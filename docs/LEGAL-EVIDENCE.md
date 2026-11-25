@@ -1,0 +1,62 @@
+# Legal evidence register and change-control policy
+
+Baseline: 2026-11-25. This is an index of evidence for the current development preview, not a new legal opinion or a complete effective-date audit. Detailed source links and exact conditions live in the referenced documents. A supported prototype is not a production-approved rule.
+
+## Two legislative timelines
+
+For a calculation, establish the applicable pension commencement-date rule set first (including transition clauses). Then, where that set refers to historical law, resolve the actual income/payment dates and the applicable historical regime. Keep these axes independent. Tax annualisation and notional tax deductions are part of the award methodology; historical tax brackets and classification are historical inputs. Do not substitute actual withholding for notional tax or assume an income category has the same treatment in successive years.
+
+For legislation cited from a consolidated website, record its effective version, not merely the date it was read. A mutable current-law URL alone is insufficient evidence of historical applicability. For a promulgated act, inspect commencement, amendments, repeal and transitional provisions. When the exact effective range is not established, explicitly mark it unknown rather than inventing an interval.
+
+## Evidence levels
+
+| Level | Meaning |
+|---|---|
+| Verified (V) | Applicable primary rule established for the stated narrow scope and an independent official worked example or reference observation validates the relevant calculation. State exactly which outputs were checked; an end-to-end match does not prove all intermediate steps. |
+| Documented (D) | Relevant primary provisions identified, but effective-date audit, interpretation, independent calculation evidence or some combination of these is incomplete. Experimental implementation may exist only with explicit boundaries and release gates. |
+| Unresolved (U) | A material rule, effective interval, classification, interpretation or source is missing or conflicting. No automatic assumption or silent fallback. |
+
+These levels describe evidence, not implementation status. Local regression tests verify software behaviour, not the correctness of the legal interpretation. An isolated contribution rule can have stronger evidence than complete annual benefit netting. A user-reported official result tied to synthetic inputs is useful reference evidence but is not an independently inspected form submission. Preserve that distinction.
+
+## Initial evidence register
+
+The following entries summarise existing research and tests, without upgrading unreviewed historical coverage. The exact supported ranges and conditions in the linked documents and code remain controlling.
+
+| ID | Scope / evidence | Level | Implementation and limitations |
+|---|---|---|---|
+| ORD-01 | 2026 ordinary calculation, three published MÁK examples 8A–C; 25 matching live synthetic cases | V, tested scenarios only | `pension.ts`, `net-earnings.ts`; `tests/pension.test.mjs`, `tests/oracle.test.mjs`; 8A final amount matches but intermediate total differs by 8 HUF. See [PENSION-ENGINE](PENSION-ENGINE.md), [ORACLE-TESTING](ORACLE-TESTING.md). Full date-version and table audit still open. |
+| ORD-02 | 1992–93 historical monthly/daily ceiling transitions | D | `early-ceilings.ts`; published fixtures use confirmed eligible gross, and the live split-1992 probe is below cap. Partial capped months and mixed above-cap allocations remain unresolved. See [NET-EARNINGS](NET-EARNINGS.md), [PENSION-ENGINE](PENSION-ENGINE.md) and [UI-PREVIEW](UI-PREVIEW.md). |
+| ORD-03 | 2026 minimum pension and low-average exception, Tny §20 and Vhr §11 | D | Local statutory tests; two live official form differences consistent with omission of these adjustments, not independent validation of the statutory amounts. See [LEGAL](LEGAL.md), [ORACLE-TESTING](ORACLE-TESTING.md). |
+| ORD-04 | 2001 intermediate rounding, additional award-date versions, delayed increase rounding and incomplete supplementation/cap paths | U for open details | Preserve existing tests and explicitly block unsupported inputs. See [NET-EARNINGS](NET-EARNINGS.md), [PENSION-ENGINE](PENSION-ENGINE.md), [ROADMAP](ROADMAP.md). |
+| BEN-01 | Selected historical contribution-only cases: 1992-03-01 onward in 1992; amended GYES regime 1996-04-15–1997; specified categories 1998–2000 | D | `historical-benefit-contributions.ts`; local tests, category/date confirmation required. This does not establish full netting. See [HISTORICAL-BENEFITS](HISTORICAL-BENEFITS.md). |
+| BEN-02 | Isolated GYES/GYET/jobseeker allowance 2013–2026 and GYED 2013–2024 | D | `benefit-netting.ts`; local synthetic tests, historical year-by-year audit and independent examples outstanding. See [BENEFIT-NETTING](BENEFIT-NETTING.md). |
+| BEN-03 | 1991 unemployment contribution and January–February 1992 bridge | U for complete applicable interval | 5% provision and transition documented; intervening amendments and March 1991 not established. No extension of executable rate table. See [HISTORICAL-BENEFITS](HISTORICAL-BENEFITS.md). |
+| BEN-04 | Historical GYES/GYET special tax reduction and 1991 unemployment tax classification; 2025+ GYED notional tax | U | Complete netting blocked in unresolved periods. Distinguish actual tax law from Vhr §15 treatment. See [BENEFIT-NETTING](BENEFIT-NETTING.md), [HISTORICAL-BENEFITS](HISTORICAL-BENEFITS.md). |
+| FAV-01 | Tny §22(2), including (h) concurrent earnings for categories (a)–(f) | D | `favourable.ts` compares one independently reviewed group with two complete annual alternatives. No official worked example yet. See [FAVOURABLE](FAVOURABLE.md). |
+| FAV-02 | Legally permitted grouping of multiple benefit periods, mixed-year tax and divisor treatment, coverage/supplementation per alternative | U | Do not infer independent subset optimisation; automatic PDF-to-benefit calculation blocked. See [FAVOURABLE](FAVOURABLE.md). |
+| FUT-01 | 2027 award rules and coefficients | U | Parliamentary adoption/draft recorded, final promulgation and implementing rules not verified in this baseline; no 2027 engine enabled. See [2027-CHANGES](2027-CHANGES.md). |
+
+## Rule change record (required for new or changed rules)
+
+Use this checklist in a detailed research document or register entry. Mark unknown items explicitly.
+
+```text
+Rule ID / scope:
+Award-date applicability and transition provisions:
+Historical income/payment date range (inclusive/exclusive stated):
+Benefit or employment category; special regimes/exclusions:
+Primary source, section/annex, effective version and retrieval date:
+Amending/repealing acts and transition checks:
+Formula, units, rounding, and treatment of missing data:
+Implementation module and exact boundary conditions:
+Independent evidence (source, inputs, date, outputs compared, differences):
+Local regression tests (before/on/after transition, unsupported cases):
+Evidence level and unresolved questions:
+Release implications:
+```
+
+For annual data packs also record the source edition, table/row and file checksum where available. Retain synthetic input and observed result as separate records. Never commit a real person's pension records or a link to such records. External sources are development references only, never fetched by the application.
+
+## Release review
+
+Review all documented and unresolved rules that can affect a supported result; restrict unsupported inputs rather than relaxing the gates. An independent pension-law review, complete privacy/security verification and browser checks remain mandatory under ROADMAP. Neither a V label nor successful automated tests alone authorises a public release.

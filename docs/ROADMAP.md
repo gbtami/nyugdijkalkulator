@@ -1,6 +1,7 @@
 # Implementation roadmap
 
 - [x] Establish scope, legal map, draft algorithm and source register.
+- [x] Establish effective-date change-control policy and initial legal evidence register; see [LEGAL-EVIDENCE.md](LEGAL-EVIDENCE.md). Evidence labels are not release approval.
 - [x] Transcribe 2026 valorisation factors and final checkpoint values; implement isolated final-stage helpers.
 - [ ] Review all 31 example pages and transcribe full row inputs (including bonus and cap details), annexes 1–4, 7. Double-check every cell against authoritative law; compare effective versions and temporary rules.
 - [ ] Resolve rounding, tax credit annualisation, historical ceiling and split-year handling, coverage days and supplementation.
@@ -29,6 +30,7 @@
 - [x] Prototype two-branch favourable-benefit comparison for an independently reviewed group, isolated modern GYES demonstration, and conditional/overlap flags in PDF review. See FAVOURABLE.md; historical grouping, netting and PDF integration remain open.
 - [x] Add restricted historical benefit-specific netting for independently reviewed isolated GYES, GYET, GYED and ordinary jobseeker allowance years (2014 onward, with GYED 2025+ blocked). See BENEFIT-NETTING.md. Earlier years, mixed netting, grouping and independent validation remain open.
 - [x] Extend isolated netting to 2013 and implement independently confirmed historical benefit contribution-stage rules for selected 1992, 1996–2000 cases. See HISTORICAL-BENEFITS.md. Historical notional tax and grouping remain open.
+- [ ] Continue PDF review/correction and explicit prefill workflow for supported, reviewed ordinary rows independently of unresolved historical benefit rules. Preserve blocked/unknown years and do not silently turn them into zero earnings; no automatic acceptance or real-user estimate until applicable release gates are met.
 - [ ] Test review panel/worker in real browsers, acquire additional layouts, reconstruct full categories and continuations, implement legally correct special-benefit and cap-day treatment, then integrate explicit review and prefill. Never silently accept ambiguous extraction; OCR deferred.
 - [ ] Production build, offline/network tests, security review, privacy notice, independent pension-law review, release.
 

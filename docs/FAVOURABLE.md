@@ -22,3 +22,7 @@ Coarse conditional-benefit hints are now considered in both insurance and earnin
 - Reconstruct complete employment and benefit labels across page breaks, associate actual payment periods, and build both whole-year alternatives without double counting income or days.
 - Address the half-coverage threshold and supplementation independently for both alternatives.
 - Add an explicit user review workflow, then integrate confirmed annual alternatives with the calculator; do not prefill unresolved years or claim real-record readiness.
+
+## Evidence status
+
+The [2026 NyugdíjGuru explanation](https://www.nyugdijguru.hu/nyugdij/oregsegi-nyugdij/mindent-a-nyugdijszamitasrol-2026-ban) describes a double calculation, supporting the existing reviewed inclusion/exclusion model. It is professional commentary, not official validation of grouping or netting. See FAV-01/FAV-02 in [LEGAL-EVIDENCE.md](LEGAL-EVIDENCE.md). No change to the algorithm or release restrictions follows from this secondary evidence.

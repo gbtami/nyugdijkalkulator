@@ -1,3 +1,21 @@
 # Project instructions
 
-Read docs/LEGAL.md, ALGORITHM.md and PRIVACY.md before modifying calculation or import. Never invent missing legal rules. Cite section and effective date for each rule change. Keep pure calculation independent from browser. No personal data in fixtures, logs, prompts or repository. No runtime network or persistence. Fail closed on unsupported cases. Add regression tests and run npm test/build. Keep Hungarian UI and English development documentation. Do not enable estimates until all release gates in ROADMAP are satisfied.
+Read [LEGAL](docs/LEGAL.md), [ALGORITHM](docs/ALGORITHM.md), [PRIVACY](docs/PRIVACY.md) and [LEGAL-EVIDENCE](docs/LEGAL-EVIDENCE.md) before modifying calculation or import. Check [ROADMAP](docs/ROADMAP.md) for release gates.
+
+## Legal correctness
+
+- Keep historical income/payment-date rules separate from pension commencement-date rules. Check the exact applicable date, including mid-year changes, transitional clauses and exceptions; a year of enactment is not an effective date.
+- Never extrapolate a rate, exemption, benefit classification or formula into an unverified period. An original act may have been amended before its scheduled provisions entered into force. Audit the effective text and amendment chain, not just the original publication or today's consolidated text.
+- Distinguish gross contribution base, actual contributions/tax, pension-specific statutory deductions and notional tax. Do not conflate tax exemption, pension-equivalent taxation and income subject to a special tax reduction.
+- Use applicable legislation first, official methodological guidance and worked examples next, professional explanations as supporting evidence. AI output is a research lead, not legal authority. Record conflicts and missing sources explicitly; do not resolve them by guessing or fitting a single expected result.
+- For each new or changed rule, record its source, section, exact effective interval (or explicitly unknown boundary), award-date applicability, category/regime and exclusions, implementation and tests in the evidence register or its linked detailed documentation. Record independent validation separately from local synthetic tests. Do not promote evidence status solely because tests pass.
+- Fail closed on unsupported cases; do not silently substitute ordinary salary rules, today's tax treatment, neighbouring-year values or zero earnings/days. Do not allow an arbitrary favourable subset merely because it maximises a result.
+- Add regression tests for both sides of each known transition, partial periods, exceptions and unsupported inputs. Keep independent observations immutable unless correcting a documented error. Investigate discrepancies against the law; an official calculator match is evidence for the tested scenario, not proof of universal correctness.
+- Preserve older award-year rule packs and fixtures when adding new years. Review final promulgated legislation and official coefficients before enabling a new award date. Do not use a draft or an announced future change as an enacted rule.
+
+## Engineering and privacy
+
+- Keep pure calculation independent from browser, PDF layout extraction and UI. Keep Hungarian UI and English development documentation.
+- No personal data in fixtures, logs, prompts or repository; use independently invented records. No runtime network or persistence. Never submit real user data to an external calculator.
+- Add regression tests and run `npm test` and `npm run build`. Report tests or checks that could not be run.
+- Do not enable real-user estimates or PDF processing for public use until all applicable release gates in ROADMAP are satisfied. Evidence status alone is not release approval.

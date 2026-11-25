@@ -46,3 +46,11 @@ No change to the ordinary pension engine, PDF classification, or public estimate
 - [2002 LIII](https://mkogy.jogtar.hu/jogszabaly?docid=a0200053.TV) contains an intermediate version of Tny §22(2) explicitly addressing earnings during benefit receipt. It is historical context, not authority for independent subset optimisation in a 2026 award. The current Tny and Vhr remain controlling.
 
 These findings narrow the outstanding source requests: obtain the effective text of 89/1990 MT §302(4) on 1991-12-31, its predecessor in March 1991, and any intervening amendments; obtain the tax classification of unemployment allowance under 1991 IV for 1991. An official worked example or methodology for current favourable calculation remains the highest-priority independent evidence. No rates, engine logic, or release gates changed in this documentation-only update.
+
+## Follow-up methodology evidence
+
+The [2026 NyugdíjGuru professional explanation](https://www.nyugdijguru.hu/nyugdij/oregsegi-nyugdij/mindent-a-nyugdijszamitasrol-2026-ban), section on Tny §22(2), explicitly describes two calculations (including and excluding the conditional benefits and relevant concurrent earnings). This is secondary evidence supporting the existing two-branch design, not an official example or proof of which groups are legally indivisible. The current Tny §22(2)(h) refers to points (a)–(f), not all benefits without distinction. Independent subset optimisation remains unresolved.
+
+Research lead for historical context: [Magyar Közlöny 2003/14](https://magyarkozlony.hu/hivatalos-lapok/ca4c5e22a9203347ebbe63dbcec8d8bc9870af3e/dokumentumok/1c80a9ba6bf4bd6030c44968226453541fbee5c7/letoltes), 2003 IV §68 (reported printed p. 1155), regarding concurrent insured earnings. Recheck the original provision and effective date before relying on it in a historical award calculation; no change to the executable rules.
+
+Priority source request remains a written MÁK methodology or official worked example addressing both grouping and historical notional taxation. Do not treat AI-generated claims of tax exemption or exhaustive subset search as evidence. See [LEGAL-EVIDENCE.md](LEGAL-EVIDENCE.md) for status and change-control requirements.
