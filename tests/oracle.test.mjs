@@ -240,3 +240,8 @@ test('below-minimum observation equals unadjusted pension, not statutory low-bas
   assert.equal(r.final,20245);
   assert.equal(r.final-ledger.observations['below-minimum'].amount,9515);
 });
+
+test('independent split-1992 observation matches combined annual taxation below the cap',()=>{
+  assert.equal(ledger.observations['split-1992'].amount,248475);
+  assert.equal(run('split-1992').final,248475);
+});

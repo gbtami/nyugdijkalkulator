@@ -15,7 +15,8 @@
 - [x] Record live supergross-2012 match (202,230 HUF); confirm service selector automation and attempt automatic period end date entry.
 - [x] Record first live discrepancy (minimum-full, 25,035 vs statutory 28,500 HUF); retain statutory minimum; restore manual date selection after live converter rejection.
 - [x] Record second live discrepancy (below-minimum, 10,730 vs statutory 20,245 HUF); keep 2026 minimum rules. Document parliamentary adoption of T/932.
-- [ ] Collect remaining 21 live outputs and investigate discrepancies; local predictions are not official observations.
+- [x] Record live split-1992 match (248,475 HUF) for combined taxation of already eligible earnings; monthly ceiling allocation remains open.
+- [ ] Collect remaining 20 live outputs and investigate discrepancies; local predictions are not official observations.
 - [ ] Test 1992 split, leap years, 2010–12 supplement, 2013 ceiling removal, 2020 changes, partial years, 15/20/50-year boundaries, low averages, delayed retirement and missing/overlapping records.
 - [ ] Implement accessible Hungarian single-page form with keyboard navigation and editable annual rows, clear errors, breakdown and reset.
 - [ ] Obtain anonymised sample documents with permission; design format-specific PDF adapters and synthetic fixtures. Never silently accept ambiguous extraction; review every imported row. OCR deferred.
