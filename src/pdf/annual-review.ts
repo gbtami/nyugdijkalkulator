@@ -25,11 +25,13 @@ export interface AnnualReview {
   sources:{page:number;serial:number}[];
   /** Coarse hints only, including insurance-only evidence of benefit periods. */
   conditionalSources:{page:number;serial:number;table:'insurance'|'earnings'}[];
+  insuranceSources:{page:number;serial:number}[];
 }
 export interface RegistryReview {
   start:string;
   coverage:ServiceStatement|null;
   serviceIssues:ReviewCode[];
+  layoutIssues:LayoutResult['issues'];
   /** Never substitutes for authority's amount-specific service time. */
   recognisedDays:number|null;
   insuranceDaySum:number;
@@ -85,6 +87,7 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     else if(last<coverage.start||from>coverage.end) issues.add('outside-document');
     else if(from<coverage.start||last>coverage.end) issues.add('partial-document-year');
     if(!records.length) issues.add('no-earnings-record');
+    if(insurance.some(r=>r.category!=='employee'&&r.category!=='conditional-benefit')) issues.add('unrecognised-category');
     const benefitInsurance=insurance.filter(r=>r.category==='conditional-benefit');
     const benefitEarnings=records.filter(r=>r.category==='conditional-benefit');
     const benefitPeriods=[...benefitInsurance,...benefitEarnings];
@@ -140,9 +143,9 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     if(ceiling!==null&&year>1993&&regular+bonus+exempt>ceiling*days) issues.add('mixed-ceiling');
     if(wages.length&&(!days||days>availableDays(year,start)||!(regular||bonus||exempt)||[regular,bonus,exempt].some(n=>!Number.isSafeInteger(n)||n<0||n>1e12))) issues.add('invalid-aggregate');
     if(!wages.length&&!issues.size) issues.add('no-earnings-record');
-    years.push({year,candidate:issues.size?null:{regular,bonus,exempt,days},issues:[...issues],sources:records.map(({page,serial})=>({page,serial})),conditionalSources});
+    years.push({year,candidate:issues.size?null:{regular,bonus,exempt,days},issues:[...issues],sources:records.map(({page,serial})=>({page,serial})),conditionalSources,insuranceSources:insurance.map(({page,serial})=>({page,serial}))});
   }
-  return {start,coverage,serviceIssues,recognisedDays,insuranceDaySum,years,requiresReview:true};
+  return {start,coverage,serviceIssues,layoutIssues:layout.issues.map(i=>({...i})),recognisedDays,insuranceDaySum,years,requiresReview:true};
 }
 
 /** Explicitly accept selected clean proposals only. Never creates zero rows,

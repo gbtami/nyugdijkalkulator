@@ -76,3 +76,18 @@ test('date changes, duplicate selections, missing and duplicate target years fai
  assert.throws(()=>s.planTransfer({...f,rows:f.rows.filter(r=>r.year!==2006)},[2006]));
  assert.throws(()=>s.planTransfer({...f,rows:[...f.rows,f.rows.find(r=>r.year===2006)]},[2006]));
 });
+
+test('batch confirmation lists only blank undocumented years and is atomic',()=>{
+ const s=create();let f=fields();const allowed=s.blankReviewYears(f);
+ assert.equal(allowed.length,19);assert.ok(allowed.includes(2026));assert.ok(!allowed.includes(2006));
+ assert.throws(()=>s.resolveBlankYears(f,[1988,2006]));assert.equal(s.status(f,1988),'pending');
+ assert.throws(()=>s.resolveBlankYears(f,[1988,1988]));
+ f=edit(f,1989,{regular:'0'});assert.ok(!s.blankReviewYears(f).includes(1989));
+ s.resolveBlankYears(f,[1988,2026]);assert.equal(s.status(f,1988),'no-earnings');assert.equal(s.status(f,2026),'no-earnings');
+ f=edit(f,2026,{regular:'500'});assert.equal(s.status(f,2026),'changed');assert.ok(!s.blankReviewYears(f).includes(2026));
+});
+test('a year with insurance-only evidence is never batch-confirmable',()=>{
+ const l=fixture();l.earnings=l.earnings.filter(r=>!r.start.startsWith('2006'));
+ const s=new PrefillSession(reviewRegistry(l,start));assert.ok(!s.blankReviewYears(fields()).includes(2006));
+ assert.throws(()=>s.resolveBlankYears(fields(),[2006]));
+});

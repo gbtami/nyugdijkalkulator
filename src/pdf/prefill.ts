@@ -68,6 +68,20 @@ export class PrefillSession {
     if(hasEnteredValues(row)!==(kind==='manual')) throw Error('Manual resolution does not match fields');
     this.resolutions.set(year,{kind,snapshot:snapshot(row)});
   }
+  /** Batch only completely undocumented blank years, never years with source
+   * evidence, proposals, conditional benefits or structural ambiguity. */
+  blankReviewYears(fields:FormFields):number[] {
+    this.checkStart(fields);
+    return this.review.years.filter(y=>!y.candidate&&!y.sources.length&&!y.insuranceSources.length&&
+      y.issues.every(i=>['no-earnings-record','outside-document','partial-document-year'].includes(i))&&
+      ['pending','changed'].includes(this.status(fields,y.year))&&!hasEnteredValues(this.row(fields,y.year))).map(y=>y.year);
+  }
+  resolveBlankYears(fields:FormFields,selected:readonly number[]) {
+    const allowed=new Set(this.blankReviewYears(fields));
+    if(new Set(selected).size!==selected.length||selected.some(y=>!allowed.has(y))) throw Error('Cannot batch resolve year');
+    // Check the entire selection before mutating review state.
+    for(const year of selected) this.resolveManually(fields,year,'no-earnings');
+  }
   status(fields:FormFields,year:number):YearStatus {
     const entry=this.year(year);
     if(unsupported(entry)) return 'unsupported';

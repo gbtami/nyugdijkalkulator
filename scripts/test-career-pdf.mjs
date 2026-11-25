@@ -1,0 +1,48 @@
+// Optional end-to-end check for the generated --career fixture ONLY.
+// No private input, no raw document text or extracted records in output.
+import {readFile} from 'node:fs/promises';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import {positionTextItems} from '../dist/pdf/text-layer.js';
+import {extractRegistryLayout} from '../dist/pdf/registry-layout.js';
+import {reviewRegistry} from '../dist/pdf/annual-review.js';
+import {PrefillSession} from '../dist/pdf/prefill.js';
+import {availableDays,calculateForm,demoFields,emptyRows} from '../dist/form-data.js';
+
+const check=(condition,stage)=>{if(!condition)throw Error(stage);};
+let task;
+try {
+  check(process.argv.length===3,'Provide only the generated --career PDF');
+  const data=new Uint8Array(await readFile(process.argv[2]));
+  check(data.length<1024*1024,'Fixture too large');
+  task=pdfjs.getDocument({data,verbosity:0,disableFontFace:true,useSystemFonts:false,useWorkerFetch:false,useWasm:false,enableXfa:false,stopAtErrors:true});
+  const pdf=await task.promise;
+  check(pdf.numPages===5,'Page count');
+  const pages=[];
+  for(let i=1;i<=pdf.numPages;i++) {
+    const page=await pdf.getPage(i);
+    pages.push(positionTextItems(i,page.getViewport({scale:1}),(await page.getTextContent()).items));
+    page.cleanup();
+  }
+  const layout=extractRegistryLayout(pages);
+  check(!layout.issues.length&&layout.insurance.length===20&&layout.earnings.length===20,'Table extraction');
+  const start='2026-12-01';
+  const review=reviewRegistry(layout,start);
+  check(review.recognisedDays===7305&&!review.serviceIssues.length,'Service statement');
+  const session=new PrefillSession(review);
+  const years=review.years.filter(y=>y.candidate).map(y=>y.year);
+  check(years.length===20&&years.every((y,i)=>y===2006+i),'Proposal years');
+  check(review.years.filter(y=>y.candidate).every(({year,candidate:c})=>c.regular===3600000&&c.bonus===0&&c.exempt===0&&c.days===availableDays(year,start)),'Annual fields');
+  let fields={...demoFields(),years:'20',days:'5',rows:emptyRows(),confirmed:false};
+  const proposed=session.planTransfer(fields,years);
+  fields={...fields,rows:fields.rows.map(r=>{const p=proposed.find(x=>x.year===r.year);return p?{...p,exempt:''}:r;})};
+  session.confirmTransfer(fields,years);
+  const blanks=session.blankReviewYears(fields);
+  check(blanks.length===19&&blanks.every(y=>y<2006||y===2026),'Blank years');
+  session.resolveBlankYears(fields,blanks);
+  check(!session.pending(fields).length,'Review guard');
+  check(calculateForm({...fields,confirmed:true}).final===274490,'Final pension');
+  console.log('Synthetic career PDF: 40 source rows, 20 proposals, 19 explicitly confirmed blank years; final pension 274490 HUF. PASS');
+} catch {
+  console.error('Synthetic career fixture check failed. Use only the generated --career fixture; no input records printed.');
+  process.exitCode=1;
+} finally {if(task)await task.destroy();}

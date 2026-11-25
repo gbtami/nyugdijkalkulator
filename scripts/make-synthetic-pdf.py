@@ -3,6 +3,7 @@
 Optional developer tool: Python + reportlab and an installed Unicode TTF.
 """
 import argparse
+import calendar
 from pathlib import Path
 
 from reportlab.pdfgen import canvas
@@ -12,6 +13,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+parser.add_argument('--career', action='store_true', help='Complete fictional ordinary 2006–2025 career')
 args = parser.parse_args()
 pdfmetrics.registerFont(TTFont('Fixture', args.font))
 c = canvas.Canvas(str(args.output), pagesize=(842, 595), invariant=1)
@@ -29,13 +31,16 @@ def title(page):
     write(f'Minta / {page}', 421, 560)
 
 
-def table(kind, top, rows):
+def table(kind, top, rows, variant=False):
     if kind == 'insurance':
         centers = [65,115,175,245,345,415,485,585,665,725,785]
         headers = ['Sorszám','kezdete','vége','Foglalkoztató','Jogviszony','Figyelembe','Jogosító idő','Munkakör','Keszonos','Bányászidő','Napok']
     else:
         centers = [65,120,180,225,295,390,455,495,535,585,630,685,745]
         headers = ['Sorszám','kezdete','vége','Napok','Foglalkoztató','Jogviszony','jövedelem','jutalom','részesedés','jövedelem','jutalom','Járulékalapot','Befizetett']
+    if variant:
+        centers = [x + (i % 3 - 1) * 3 for i, x in enumerate(centers)]
+        headers = ['SORSZ.' if i == 0 else h.upper() for i, h in enumerate(headers)]
     edges = [centers[0]-25]+[(a+b)/2 for a,b in zip(centers,centers[1:])]+[centers[-1]+30]
     header_h, row_h = 46, 28
     bottom = top+header_h+len(rows)*row_h
@@ -47,7 +52,7 @@ def table(kind, top, rows):
         c.line(edges[0],595-y,edges[-1],595-y)
     for i,(x,heading) in enumerate(zip(centers,headers)):
         lower = i in (1,2) or (kind=='earnings' and 6<=i<=10)
-        write(heading,x,top+(35 if lower else 20),7)
+        write(heading,x,top+(35 if lower else 20),6 if variant else 7)
     if kind=='insurance':
         write('napok száma',centers[5],top+32,7)
     else:
@@ -56,8 +61,38 @@ def table(kind, top, rows):
     for n,row in enumerate(rows):
         for x,value in zip(centers,row):
             if value is not None:
-                write(value,x,top+header_h+n*row_h+18,8)
+                if isinstance(value, tuple):
+                    for i, line in enumerate(value):
+                        write(line,x,top+header_h+n*row_h+12+i*10,6.5)
+                else:
+                    write(value,x,top+header_h+n*row_h+18,7 if args.career else 8)
 
+
+if args.career:
+    # All amounts and periods independently invented, no input document.
+    title(1)
+    write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
+    write('A 2006.01.01. és 2025.12.31. dátum közötti időszakra vonatkozóan Ön összesen',421,180,9)
+    write('20 év 5 nap nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel',421,195,9)
+    c.showPage()
+    page = 2
+    for kind in ('insurance', 'earnings'):
+        for group in range(2):
+            title(page)
+            write('Biztosítási jogviszonyok/korkedvezményes időszakok' if kind == 'insurance' else 'Jövedelmi adatok/munkabérrel ellátatlan időszakok',421,70,12)
+            rows = []
+            for year in range(2006 + 10*group, 2016 + 10*group):
+                common = [year-2005, f'{year}.01.01.', f'{year}.12.31.']
+                role = ('Munkaviszonyban', 'álló dolgozó') if year % 2 == 0 and year != 2016 else 'Munkaviszony'
+                if kind == 'insurance':
+                    rows.append(common + ['Minta Z',role,365+calendar.isleap(year),'N',None,'N',None,0])
+                else:
+                    rows.append(common + [None,'Minta Z',role,3600000,0,0,0,0,0,None])
+            table(kind,100,rows,variant=group==1)
+            c.showPage()
+            page += 1
+    c.save()
+    raise SystemExit(0)
 
 title(1)
 write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)

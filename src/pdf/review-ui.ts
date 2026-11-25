@@ -59,9 +59,9 @@ export function installPdfReview(form:ReviewForm) {
   const clear=document.querySelector<HTMLButtonElement>('#pdf-clear')!;
   let current:AbortController|undefined,session:PrefillSession|undefined;
   const controls=new Map<number,{state:HTMLElement;select?:HTMLInputElement;manual:HTMLButtonElement;empty:HTMLButtonElement}>();
-  let summary:HTMLElement|undefined,transfer:HTMLButtonElement|undefined;
+  let summary:HTMLElement|undefined,transfer:HTMLButtonElement|undefined,batch:HTMLButtonElement|undefined;
   function reset() {
-    current?.abort();current=undefined;session=undefined;controls.clear();summary=undefined;transfer=undefined;
+    current?.abort();current=undefined;session=undefined;controls.clear();summary=undefined;transfer=undefined;batch=undefined;
     file.value='';file.disabled=false;start.disabled=false;output.replaceChildren();output.hidden=true;status.textContent='';clear.disabled=true;
   }
   function refresh() {
@@ -76,6 +76,7 @@ export function installPdfReview(form:ReviewForm) {
     }
     const pending=session.pending(fields).length;
     summary!.textContent=pending?`${pending} év ellenőrzése még szükséges. A számítás addig nem indítható.`:'Minden év ellenőrzött. Ellenőrizze a teljes szolgálati időt és erősítse meg a számítás feltételeit.';
+    batch!.disabled=!session.blankReviewYears(fields).length;
     transfer!.disabled=![...controls.values()].some(c=>c.select?.checked&&!c.select.disabled);
   }
   function apply() {
@@ -105,13 +106,28 @@ export function installPdfReview(form:ReviewForm) {
     output.replaceChildren(el('h3','Éves adatok ellenőrzése'),el('p',`${count} évhez készült javaslat, ${review.years.length-count} év kézi vagy további szakmai ellenőrzést igényel. Jelölje ki a forrással összevetett javaslatokat. Már kitöltött sorokat nem írunk felül.`));
     if(review.coverage) output.append(el('p',`A határozatban talált időszak: ${review.coverage.start} – ${review.coverage.end}; jogosultsági szolgálati idő: ${review.coverage.years} év ${review.coverage.days} nap. A nyugdíj kezdőnapjáig és az összeghez elismert időt kézzel adja meg; ezt nem másoljuk át.`));
     for(const code of review.serviceIssues) output.append(el('p',messages[code]));
+    if(review.layoutIssues.length) {
+      const details=el('details');details.append(el('summary','Szerkezeti hibák helye és típusa'));
+      const list=el('ul');
+      const descriptions:Record<string,string>={'invalid-page':'Érvénytelen oldalméret','unrecognised-header':'Ismeretlen táblázatfejléc','unrecognised-page':'Nem azonosítható oldal','no-rows':'Nincs azonosítható adatsor','invalid-row':'Érvénytelen adatsor vagy számmező','unanchored-serial':'Dátum nélküli sorszám','missing-table':'Hiányzó táblázat','serial-sequence':'Hiányzó vagy ismétlődő sorszám'};
+      for(const {page,code} of review.layoutIssues) list.append(el('li',`${page?`${page}. oldal`:'Dokumentum'}: ${descriptions[code]??'Ismeretlen szerkezeti hiba'}`));
+      details.append(list);output.append(details);
+    }
     if(review.years.some(y=>y.conditionalSources.length)) output.append(el('p','Kedvezőbb számítás: az ellátások és az alattuk szerzett keresetek jogi ellenőrzést igényelnek. Az ilyen év nem oldható fel ezen a normál számítási felületen.'));
     output.append(el('p','A hiányzó vagy eltérő adatokat a fenti kereseti táblázatban adja meg. Utána itt jelölje az évet ellenőrzöttnek. Kereset nélküli év csak külön megerősítéssel fogadható el. A kezdőnap módosításához törölje az adatokat, majd importálja újra a PDF-et.'));
     summary=el('p');summary.setAttribute('role','status');output.append(summary);
     const toolbar=el('div');toolbar.className='toolbar';
     const selectAll=button('Minden átvehető javaslat kijelölése',()=>{for(const c of controls.values())if(c.select&&!c.select.disabled)c.select.checked=true;refresh();});
     transfer=button('Kijelölt adatok átvétele',apply);transfer.disabled=true;
-    toolbar.append(selectAll,transfer);output.append(toolbar);
+    batch=button('Üres, forrássor nélküli évek ellenőrzése',()=>{
+      if(!session)return;
+      const years=session.blankReviewYears(form.readFields());
+      if(!years.length||!window.confirm(`Ezekben az években nincs azonosított forrássor: ${years.join(', ')}. Ez önmagában NEM igazolja a kereset hiányát. Független forrásból mindegyik évre ellenőrizte, hogy nincs figyelembe veendő kereset vagy osztónap, illetve különleges eset?`))return;
+      try {session.resolveBlankYears(form.readFields(),years);form.invalidate();status.textContent=`${years.length} kereset nélküli év ellenőrzése rögzítve.`;}
+      catch {status.textContent='A csoportos ellenőrzés nem rögzíthető.';}
+      refresh();
+    });
+    toolbar.append(selectAll,transfer,batch);output.append(toolbar);
     const wrapper=el('div');wrapper.className='table-wrap pdf-table';wrapper.tabIndex=0;wrapper.setAttribute('role','region');wrapper.setAttribute('aria-label','PDF éves adatok ellenőrzése');
     const table=el('table');const thead=el('thead'),tr=el('tr');
     for(const label of ['Év','Kereset (Ft)','Jutalom (Ft)','Adómentes (Ft)','Osztónap','Ellenőrzés és átvétel']) {const th=el('th',label);th.scope='col';tr.append(th);}
@@ -122,7 +138,8 @@ export function installPdfReview(form:ReviewForm) {
       for(const value of c?[c.regular,c.bonus,c.exempt,c.days]:[null,null,null,null]) tr.append(el('td',value===null?'—':number.format(value)));
       const cell=el('td');
       cell.append(el('span',c?'Ellenőrizendő javaslat':y.issues.map(i=>messages[i]).join(' ')));
-      if(y.sources.length) cell.append(el('small',`Forrás (oldal/sorszám): ${y.sources.map(s=>`${s.page}/${s.serial}`).join(', ')}`));
+      if(y.insuranceSources.length) cell.append(el('small',`Jogviszony (oldal/sorszám): ${y.insuranceSources.map(s=>`${s.page}/${s.serial}`).join(', ')}`));
+      if(y.sources.length) cell.append(el('small',`Jövedelem (oldal/sorszám): ${y.sources.map(s=>`${s.page}/${s.serial}`).join(', ')}`));
       if(y.conditionalSources.length) cell.append(el('small',`Ellátásra utaló sorok (tábla, oldal/sorszám): ${y.conditionalSources.map(s=>`${s.table==='insurance'?'jogviszony':'jövedelem'} ${s.page}/${s.serial}`).join(', ')}`));
       const state=el('small');cell.append(state);
       const actions=el('div');actions.className='pdf-row-actions';

@@ -40,3 +40,17 @@ Expected synthetic probe result: 3 pages, 2 insurance rows, 3 earnings rows, no 
 ## Production gate
 
 Before enabling real PDF inputs in the browser, review the pinned release, serve restrictive CSP on the worker as well as the page, test offline with restrictive CSP (no network access to user data), enforce file/page/time limits, disable PDF scripting and unneeded features, and dispose of worker and buffers on reset. Acquire additional independently synthetic/anonymised layouts where possible; implement full category and row-continuation reconstruction, completeness and classification checks, and a review screen before populating any inputs. Keep the existing synthetic-only application gate until the roadmap's legal and privacy requirements are met.
+
+## Layout robustness and complete fictional career fixture
+
+The parser accepts case variations and the synthetic `Sorsz.` abbreviation in the existing semantic header family. Header-derived centers still determine columns. Wrapped role text is grouped by nearby row anchors and reconstructed in reading order; exact known ordinary labels can be recognised. Only a narrow known split phrase (`Munkaviszonyban` / `álló dolgozó`) is reconstructed across adjacent pages when the next row has its own ordinary label. Otherwise leading continuations and near-midpoint text are treated conservatively. Possible conditional-benefit hints survive ambiguous ownership and can block both affected rows. Raw role strings are not returned. This is heuristic extraction, not proof of complete row ownership or legal category. Headerless pages, arbitrary schemas, rotated text, OCR and other authentic layout families remain unsupported. The variations tested here are fictional, not evidence that another official version is supported.
+
+The optional complete career fixture uses entirely fictional 2006–2025 ordinary earnings (20 insurance and 20 earnings rows), wrapped labels, repeated headers and an intentionally varied header style. Generate it and run the actual PDF.js-to-engine integration check:
+
+```sh
+python scripts/make-synthetic-pdf.py --career /tmp/synthetic-pension-career.pdf
+npm run build
+node scripts/test-career-pdf.mjs /tmp/synthetic-pension-career.pdf
+```
+
+Expected: 5 pages, 20 annual proposals, 19 blank years requiring explicit confirmation, 20 years 5 days of service, pension 274,490 HUF for commencement 2026-12-01. The pension checkpoint is a local synthetic calculation, not a new live official observation. Never pass real documents to this fixture-specific test. The optional Python generator does not become an application dependency.

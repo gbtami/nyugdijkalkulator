@@ -38,3 +38,18 @@ For a complete ordinary synthetic history, the automated `pdf-prefill.test.mjs` 
 PDF.js is pinned in the existing lockfile and the build copies only the local module, worker and license. Text extraction only, no document rendering, PDF scripting, attachment processing, annotations, URLs, external CMaps/fonts or WebAssembly. File size, pages, text items, row count and processing time have limits; cleanup cancels the worker and clears DOM output. These are not a complete malicious-PDF sandbox. Browser navigation is blocked in the development execution environment; actual browser smoke test and dependency security review remain open.
 
 **Deployment gate:** document meta CSP constrains the main page but not necessarily a separately fetched worker's own network policy. Serve restrictive CSP response headers on both the page and worker (including `connect-src 'none'`) and verify actual behavior in supported browsers before permitting real PDFs. The current Python local server is a synthetic-only development preview, not a production privacy guarantee. No persistent storage, external runtime URLs or analytics are added. See PRIVACY.md. Other document families, full category/continuation reconstruction, favourable-benefit calculations, independently verified cap-day treatment and more complete review-to-form support remain future work.
+
+### Review usability and career fixture
+
+Source references now distinguish insurance from earnings tables, including insurance-only records; structural problems display page and issue type without raw source text. Unrecognised insurance categories block automatic ordinary proposals even when wages otherwise appear clean. Multiline and uncertain benefit evidence is retained rather than downgraded to a generic ambiguity.
+
+The **Üres, forrássor nélküli évek ellenőrzése** button lists all eligible pending/changed blank years in a confirmation prompt. Eligibility requires no insurance or earnings source rows, no annual proposal, no structural/coverage/special-case warning, and empty form fields. It is not an inference of zero earnings. Independently confirm every listed year, or cancel and review individually. The batch is validated atomically before confirmation; editing fields subsequently invalidates confirmation as before.
+
+Browser smoke test with the generated `--career` PDF (see PDF-IMPORT.md):
+
+1. Start `npm run dev`, keep 2026-12-01 as commencement date, and choose the fictional career PDF.
+2. Expect 20 proposals and 19 other years. Select all proposals and transfer them after reviewing the fixture. Check the earnings rows contain 3,600,000 HUF and appropriate calendar-day counts.
+3. Try calculating before resolving the other years: it must be blocked. Select batch blank-year confirmation; the dialog must list 1988–2005 and 2026. Cancel once and verify nothing changes; then confirm the synthetic fixture's known empty years.
+4. Enter service time manually (20 years, 5 days), confirm the synthetic-data checkbox and calculate. Expected 274,490 Ft.
+5. Edit an imported row; the result disappears and that year requires renewed review. Reset, and verify that all form and PDF review data are cleared.
+6. Repeat using the older fictional review fixture; years containing ambiguous source records must not appear in the blank-year batch. Browser/worker offline and network tests remain release gates.

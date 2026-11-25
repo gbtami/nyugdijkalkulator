@@ -97,3 +97,12 @@ test('sequential benefit and wage records are not falsely flagged as concurrent'
  const r=layout([wage({end:'2022-06-30'}),wage({serial:2,category:'conditional-benefit',start:'2022-07-01'})]);
  blocked(r,'conditional-benefit');assert.ok(!get(r).issues.includes('conditional-overlap'));
 });
+
+test('unrecognised insurance category blocks otherwise clean earnings and retains source references',()=>{
+ const r=layout([wage()],[insured(),insured({page:3,serial:2,category:'ambiguous'})]);
+ blocked(r,'unrecognised-category');assert.deepEqual(get(r).insuranceSources,[{page:1,serial:1},{page:3,serial:2}]);
+});
+test('structural warning details retain only issue code and page',()=>{
+ const r=reviewRegistry(layout([wage()],[insured()],{issues:[{page:2,code:'invalid-row'}]}),start);
+ assert.deepEqual(r.layoutIssues,[{page:2,code:'invalid-row'}]);assert.equal(r.years.find(y=>y.year===2022).candidate,null);
+});

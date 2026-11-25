@@ -51,3 +51,30 @@ test('simple employment labels become coarse hints; a page continuation is not a
  const p=basic();p.push(page(3,[...head('earnings',100),word('folytatás',390,130),...erow(2,160)]));
  const continuation=extractRegistryLayout(p);assert.equal(continuation.earnings[0].category,'ambiguous');assert.equal(continuation.earnings[1].category,'ambiguous');
 });
+
+test('wrapped exact ordinary labels and multiline benefit names are reconstructed',()=>{
+ const p=basic();p[0].runs=p[0].runs.filter(w=>w.text!=='Munkaviszony');
+ p[0].runs.push(word('Munkaviszonyban',345,134),word('álló dolgozó',345,146));
+ p[1].runs=p[1].runs.filter(w=>w.text!=='Munkaviszony');
+ p[1].runs.push(word('gyermekgondozási',390,134),word('segély',390,146));
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);
+ assert.equal(r.insurance[0].category,'employee');assert.equal(r.earnings[0].category,'conditional-benefit');
+});
+test('only a narrow recognised ordinary phrase is reconstructed across pages',()=>{
+ const p=basic();p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszony'?word('Munkaviszonyban',390,140):w);
+ p.push(page(3,[...head('earnings',100),word('álló dolgozó',390,130),...erow(2,160)]));
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.deepEqual(r.earnings.map(r=>r.category),['employee','employee']);
+});
+test('uncertain page continuation retains potential benefit evidence on both sides',()=>{
+ const p=basic();p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszony'?word('Munkanélküli',390,140):w);
+ p.push(page(3,[...head('earnings',100),word('járadékban',390,130),...erow(2,160)]));
+ const r=extractRegistryLayout(p);assert.deepEqual(r.earnings.map(r=>r.category),['conditional-benefit','conditional-benefit']);
+});
+test('midpoint fragments cannot disguise a possible benefit as ordinary',()=>{
+ const p=basic();p[1].runs.push(...erow(2,170),word('GYED',390,155));
+ const r=extractRegistryLayout(p);assert.deepEqual(r.earnings.map(r=>r.category),['conditional-benefit','conditional-benefit']);
+});
+test('synthetic header case and serial abbreviation variants preserve field mapping',()=>{
+ const p=basic();for(const pg of p)pg.runs=pg.runs.map(w=>w.y<120?{...w,text:w.text==='Sorszám'?'SORSZ.':w.text.toLocaleUpperCase('hu-HU')}:w);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[0].regular,123456);
+});
