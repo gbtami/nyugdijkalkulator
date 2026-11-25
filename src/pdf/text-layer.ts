@@ -1,4 +1,6 @@
 import type { TextPage, TextRun } from './registry-layout.js';
+import { horizontalRules } from './table-borders.js';
+import type { PDFPageProxy } from 'pdfjs-dist';
 
 // Structural interface keeps the pure geometry parser independent of PDF.js and its worker.
 export interface PdfTextItem { str: string; transform: number[]; width: number; dir?: string }
@@ -19,4 +21,16 @@ export function positionTextItems(page: number, viewport: TextViewport, items: r
     runs.push({text:item.str,x:left,y:baseline,width:right-left});
   }
   return {page,width:viewport.width,runs};
+}
+
+// Request drawing instructions only for pages containing a candidate table header.
+// Never render the page, execute PDF actions, or inspect annotation appearances.
+export async function positionRegistryPage(page:PDFPageProxy, number:number, pdfjs:typeof import('pdfjs-dist'), items:readonly unknown[]):Promise<TextPage> {
+  const viewport=page.getViewport({scale:1});
+  const positioned=positionTextItems(number,viewport,items);
+  if(positioned.runs.some(r=>/\b(?:sorszám|sorsz\.)/iu.test(r.text))) {
+    const list=await page.getOperatorList({annotationMode:pdfjs.AnnotationMode.DISABLE});
+    positioned.horizontalRules=horizontalRules(viewport,list,pdfjs.OPS);
+  }
+  return positioned;
 }

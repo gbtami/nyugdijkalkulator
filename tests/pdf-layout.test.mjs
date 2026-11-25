@@ -78,3 +78,26 @@ test('synthetic header case and serial abbreviation variants preserve field mapp
  const p=basic();for(const pg of p)pg.runs=pg.runs.map(w=>w.y<120?{...w,text:w.text==='Sorszám'?'SORSZ.':w.text.toLocaleUpperCase('hu-HU')}:w);
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[0].regular,123456);
 });
+
+const ruled=(page,ys,columns=earn)=>({...page,horizontalRules:ys.map(y=>({y,left:columns[0]-20,right:columns.at(-1)+20}))});
+test('ruled rows reconstruct long labels beyond the anchor window without borrowing neighbouring text',()=>{
+ const p=basic();
+ p[1]=ruled(page(2,[...head('earnings',100),...erow(1,180).filter(w=>w.text!=='Munkaviszony'),word('Munkaviszonyban',390,128),word('álló dolgozó',390,140),...erow(2,230)]),[117,205,250]);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.borderedRows,2);
+ assert.deepEqual(r.earnings.map(r=>r.category),['employee','employee']);
+});
+test('border geometry separates a wrapped benefit from an adjacent ordinary row',()=>{
+ const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...erow(1,140).filter(w=>w.text!=='Munkaviszony'),word('GYED',390,155),...erow(2,170)]),[118,160,190]);
+ const r=extractRegistryLayout(p);assert.equal(r.borderedRows,2);assert.deepEqual(r.earnings.map(r=>r.category),['conditional-benefit','employee']);
+});
+test('missing interior separator cannot establish ownership for a band with two anchors',()=>{
+ const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...erow(1,140),...erow(2,170),word('GYED',390,155)]),[118,190]);
+ const r=extractRegistryLayout(p);assert.equal(r.borderedRows,0);assert.deepEqual(r.earnings.map(r=>r.category),['conditional-benefit','conditional-benefit']);
+});
+test('partial-width decorations are not row borders',()=>{
+ const p=basic();p[1].horizontalRules=[{y:118,left:40,right:200},{y:160,left:40,right:200}];const r=extractRegistryLayout(p);assert.equal(r.borderedRows,0);assert.equal(r.earnings[0].category,'employee');
+});
+test('a possible benefit on a shared border is preserved on both neighbouring rows',()=>{
+ const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...erow(1,140),...erow(2,170),word('GYED',390,155)]),[118,155,190]);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.earnings.map(r=>r.category),['conditional-benefit','conditional-benefit']);
+});

@@ -1,6 +1,7 @@
+import { tableSeparators, type HorizontalRule } from './table-borders.js';
 // Experimental geometry adapter. Not a legal earnings classifier or an importer into the form.
 export interface TextRun { text: string; x: number; y: number; width: number }
-export interface TextPage { page: number; width: number; runs: TextRun[] }
+export interface TextPage { page: number; width: number; runs: TextRun[]; horizontalRules?: HorizontalRule[] }
 export type CategoryHint = 'employee' | 'unpaid' | 'conditional-benefit' | 'other' | 'ambiguous';
 export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint }
 export interface InsuranceRow extends SourceRow { recognisedDays: number }
@@ -15,6 +16,7 @@ export interface LayoutResult {
   // A single known layout is never evidence of legal completeness.
   requiresReview: true;
   serviceStatements?: ServiceStatement[];
+  borderedRows?: number;
 }
 type Token = TextRun & { center: number };
 type Header = { kind: 'insurance' | 'earnings'; top: number; bottom: number; columns: number[] };
@@ -111,7 +113,7 @@ function serviceStatements(page: TextPage): ServiceStatement[] {
 }
 
 export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
-  const result: LayoutResult = {insurance:[],earnings:[],issues:[],requiresReview:true,serviceStatements:[]};
+  const result: LayoutResult = {insurance:[],earnings:[],issues:[],requiresReview:true,serviceStatements:[],borderedRows:0};
   const issue = (page:number,code:string) => result.issues.push({page,code});
   // Transient last-row labels, never returned or persisted.
   const tails = new Map<Header['kind'],{row:SourceRow;label:string;uncertain:boolean}>();
@@ -137,6 +139,20 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       const col=(w:Token)=>bucket(w,h.columns,unit);
       const starts=body.filter(w=>col(w)===1 && datePattern.test(w.text)).sort((a,b)=>a.y-b.y);
       if(!starts.length) issue(page.page,'no-rows');
+      // A closed band spanning the semantic columns and containing exactly one
+      // date anchor can establish ownership of wrapped role text. Missing borders
+      // (including split rows at page ends) retain the previous heuristic.
+      const separators=tableSeparators(page.horizontalRules??[],h.columns,unit)
+        .filter(y=>y>=h.bottom && y<(headers[i+1]?.top??Infinity));
+      const bounds=new Map<Token,{top:number;bottom:number}>();
+      for(const start of starts) {
+        const top=separators.filter(y=>y<start.y-unit).at(-1);
+        const bottom=separators.find(y=>y>start.y+unit);
+        if(top!==undefined&&bottom!==undefined&&starts.filter(s=>s.y>top&&s.y<bottom).length===1) {
+          bounds.set(start,{top,bottom});
+        }
+      }
+      result.borderedRows!+=bounds.size;
       const roleCol=h.kind==='insurance'?4:5;
       const roles=new Map(starts.map(s=>[s,[] as Token[]]));
       const uncertain=new Set<Token>();
@@ -145,10 +161,21 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       const leading:Token[]=[];
       for(const w of body.filter(w=>col(w)===roleCol)) {
         if(!starts.length) break;
+        // Baselines nearly on a border are not reliable ownership evidence.
+        const adjacent=starts.filter(s=>{const b=bounds.get(s);return b&&(Math.abs(w.y-b.top)<=unit||Math.abs(w.y-b.bottom)<=unit);});
+        if(adjacent.length) {
+          for(const s of adjacent) {uncertain.add(s);roles.get(s)!.push(w);}
+          // If a neighbouring row is open/unruled, preserve the old ambiguity
+          // check rather than attaching a possible benefit solely to a ruled row.
+          for(const s of starts.filter(s=>!bounds.has(s)&&Math.abs(s.y-w.y)<=30*unit)) {uncertain.add(s);roles.get(s)!.push(w);}
+          continue;
+        }
+        const owners=starts.filter(s=>{const b=bounds.get(s);return b&&w.y>b.top&&w.y<b.bottom;});
+        if(owners.length===1) {roles.get(owners[0]!)!.push(w);continue;}
         // Leading text on a following page can belong to either row. Resolve
         // only a narrow, recognised split phrase below; otherwise flag both.
         if(previous && previous.row.page===page.page-1 && w.y<starts[0]!.y-2.5*unit) {leading.push(w);continue;}
-        const near=starts.filter(s=>Math.abs(s.y-w.y)<=30*unit)
+        const near=starts.filter(s=>!bounds.has(s)&&Math.abs(s.y-w.y)<=30*unit)
           .sort((a,b)=>Math.abs(a.y-w.y)-Math.abs(b.y-w.y));
         if(!near.length) {
           // Long wrapped text can carry a benefit signal outside the usual

@@ -2,7 +2,7 @@
 // No private input, no raw document text or extracted records in output.
 import {readFile} from 'node:fs/promises';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
-import {positionTextItems} from '../dist/pdf/text-layer.js';
+import {positionRegistryPage} from '../dist/pdf/text-layer.js';
 import {extractRegistryLayout} from '../dist/pdf/registry-layout.js';
 import {reviewRegistry} from '../dist/pdf/annual-review.js';
 import {PrefillSession} from '../dist/pdf/prefill.js';
@@ -20,11 +20,12 @@ try {
   const pages=[];
   for(let i=1;i<=pdf.numPages;i++) {
     const page=await pdf.getPage(i);
-    pages.push(positionTextItems(i,page.getViewport({scale:1}),(await page.getTextContent()).items));
+    pages.push(await positionRegistryPage(page,i,pdfjs,(await page.getTextContent()).items));
     page.cleanup();
   }
   const layout=extractRegistryLayout(pages);
   check(!layout.issues.length&&layout.insurance.length===20&&layout.earnings.length===20,'Table extraction');
+  check(layout.borderedRows===40,'Ruled rows');
   const start='2026-12-01';
   const review=reviewRegistry(layout,start);
   check(review.recognisedDays===7305&&!review.serviceIssues.length,'Service statement');

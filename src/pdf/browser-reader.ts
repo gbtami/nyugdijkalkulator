@@ -1,5 +1,5 @@
 import { extractRegistryLayout, type TextPage } from './registry-layout.js';
-import { positionTextItems } from './text-layer.js';
+import { positionRegistryPage } from './text-layer.js';
 import { reviewRegistry, type RegistryReview } from './annual-review.js';
 import { validStart } from '../form-data.js';
 
@@ -34,7 +34,7 @@ export async function readPdfReview(file:File,start:string,signal:AbortSignal):P
       const content=await page.getTextContent();
       count+=content.items.length;
       if(content.items.length>20_000||count>200_000) throw Error('text-limit');
-      pages.push(positionTextItems(i,page.getViewport({scale:1}),content.items));
+      pages.push(await positionRegistryPage(page,i,pdfjs,content.items));
       page.cleanup();
     }
     signal.throwIfAborted();
