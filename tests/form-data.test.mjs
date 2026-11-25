@@ -45,7 +45,7 @@ test('rejects earnings without days, days without earnings and unavailable days'
   rejects(change(demo(),2006,{exempt:'1'}),'exempt-2006');
 });
 test('early cap inputs require verified annual amounts',()=>{
-  rejects(change(demo(),1992,{regular:'420000',days:'366'}),'cap-1992');
+  rejects(change(demo(),1992,{regular:'420000',days:'366'}),'mode-1992');
   assert.equal(toPensionInput(change(demo(),1992,{regular:'420000',days:'366',capConfirmed:true})).earnings[0].capAlreadyApplied,true);
 });
 test('separate amount-time must be valid and no longer than service time',()=>{
@@ -55,4 +55,43 @@ test('separate amount-time must be valid and no longer than service time',()=>{
   rejects({...f,amountYears:'41'},'amount-years');
   rejects({...f,amountYears:'14'},'amount-years');
   rejects({...demo(),days:'365'},'days');
+});
+
+const period = (period, regular, days, bonus = 0) => ({period, regular: String(regular), bonus: String(bonus), days: String(days)});
+test('period entry reconstructs the live verified split-1992 scenario without a manual cap assertion', () => {
+  const c = cases.find(c => c.id === 'split-1992');
+  const periods = [period(1,35000,31),period(2,35000,29)];
+  for (let m=3;m<=12;m++) periods.push(period(m,35000,new Date(Date.UTC(1992,m,0)).getUTCDate(),2000));
+  const fields = change(fromCase(c),1992,{regular:'',bonus:'',exempt:'',days:'',capConfirmed:false,earlyPeriods:periods});
+  assert.deepEqual(toPensionInput(fields),c.input);
+  assert.equal(calculateForm(fields).final,248475);
+});
+test('period entry applies 1992 and 1993 caps before annual aggregation, allows uncapped partial months', () => {
+  let f = change(demo(),1992,{earlyPeriods:[period(1,90000,20),period(3,100000,31),period(4,50000,30,20000)]});
+  f = change(f,1993,{earlyPeriods:[period(1,90000,31),period(2,80000,28),period('march-december',400000,100)]});
+  const annual = toPensionInput(f).earnings;
+  assert.deepEqual(annual[0],{year:1992,days:81,regular:215000,bonus:20000,exempt:0,capAlreadyApplied:true});
+  assert.deepEqual(annual[1],{year:1993,days:159,regular:400000,bonus:0,exempt:0,capAlreadyApplied:true});
+  assert.equal(calculateForm(f).final,calculatePension(toPensionInput(f)).final);
+});
+test('early period entry rejects incomplete capped months, mixed over-cap income, and invalid days', () => {
+  rejects(change(demo(),1992,{earlyPeriods:[period(3,50000,15)]}),'days-1992-3');
+  rejects(change(demo(),1992,{earlyPeriods:[period(3,70000,31,10000)]}),'bonus-1992-3');
+  rejects(change(demo(),1993,{earlyPeriods:[period('march-december',250000,100,1)]}),'bonus-1993-march-december');
+  rejects(change(demo(),1992,{earlyPeriods:[period(2,50000,30)]}),'days-1992-2');
+  rejects(change(demo(),1993,{earlyPeriods:[period('march-december',50000,307)]}),'days-1993-march-december');
+  rejects(change(demo(),1992,{earlyPeriods:[period(1,100,0)]}),'days-1992-1');
+  rejects(change(demo(),1992,{earlyPeriods:[period(1,0,31)]}),'regular-1992-1');
+});
+test('early period entry rejects duplicate, inapplicable and mixed input modes', () => {
+  rejects(change(demo(),1992,{earlyPeriods:[period(1,50000,31),period(1,50000,31)]}),'mode-1992');
+  rejects(change(demo(),1992,{earlyPeriods:[period('march-december',50000,31)]}),'mode-1992');
+  rejects(change(demo(),1993,{earlyPeriods:[period(3,50000,31)]}),'mode-1993');
+  rejects(change(demo(),1992,{regular:'50000',earlyPeriods:[period(1,50000,31)]}),'mode-1992');
+  rejects(change(demo(),1992,{capConfirmed:true,earlyPeriods:[]}),'mode-1992');
+  rejects(change(demo(),1994,{earlyPeriods:[]}),'mode-1994');
+});
+test('blank detailed rows do not generate income or days', () => {
+  const f = change(demo(),1992,{earlyPeriods:[{period:1,regular:'',bonus:'0',days:''}]});
+  assert.deepEqual(toPensionInput(f),toPensionInput(demo()));
 });

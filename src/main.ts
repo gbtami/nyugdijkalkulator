@@ -1,4 +1,6 @@
-import {availableDays, calculateForm, demoFields, emptyRows, FormError, parseInteger, type FormFields, type RowFields} from './form-data.js';
+import {helpButton, installHelp} from './help.js';
+import type {HelpKey} from './help-content.js';
+import {availableDays, calculateForm, demoFields, earlyFieldId, earlyPeriodDefinitions, emptyRows, FormError, parseInteger, type FormFields, type RowFields} from './form-data.js';
 
 function byId<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -22,32 +24,50 @@ function make<K extends keyof HTMLElementTagNameMap>(tag: K, text = ''): HTMLEle
   el.textContent = text;
   return el;
 }
+function earlyYear(year: number): year is 1992 | 1993 { return year === 1992 || year === 1993; }
+const mode = (year: number) => byId<HTMLSelectElement>(`mode-${year}`);
+function appendRow(year: number, title: string, suffix: string, maxDays?: number, group?: string, capHint?: string) {
+  const tr = make('tr');
+  if (group) tr.dataset.earlyGroup = group;
+  const heading = make('th', title); heading.scope = 'row'; tr.append(heading);
+  if (capHint) { const hint = make('small', capHint); hint.className = 'period-cap'; heading.append(hint); }
+  for (const key of keys) {
+    const cell = make('td'); tr.append(cell);
+    if (key === 'exempt' && year > 1990) {
+      const dash = make('span', '—'); dash.className = 'dash'; dash.setAttribute('aria-label', 'Nem alkalmazható'); cell.append(dash); continue;
+    }
+    const field = make('input'); field.type = 'text'; field.inputMode = 'numeric'; field.id = `${key}-${suffix}`; field.maxLength = key === 'days' ? 3 : 17; field.placeholder = '0'; field.setAttribute('aria-label', `${title}: ${labels[key]}`); field.spellcheck = false; cell.append(field);
+    if (key === 'days') {
+      cell.className = 'day-cell'; const hint = make('small'); hint.id = `limit-${suffix}`; cell.append(hint); field.setAttribute('aria-describedby', hint.id);
+      if (maxDays !== undefined) hint.textContent = `max. ${maxDays} nap`;
+    }
+  }
+  rows.append(tr);
+}
 function buildRows() {
   for (const {year} of emptyRows()) {
-    const tr = make('tr');
-    const heading = make('th', String(year)); heading.scope = 'row'; tr.append(heading);
-    if (year === 1992 || year === 1993) {
-      const label = make('label'); label.className = 'cap-check';
-      const box = make('input'); box.type = 'checkbox'; box.id = `cap-${year}`; box.setAttribute('aria-label', `${year}: felsőhatár szerint ellenőrzött összegek`);
-      label.append(box, 'Plafon ellenőrizve'); heading.append(label);
-    }
-    for (const key of keys) {
-      const cell = make('td'); tr.append(cell);
-      if (key === 'exempt' && year > 1990) {
-        const dash = make('span', '—'); dash.className = 'dash'; dash.setAttribute('aria-label', 'Nem alkalmazható'); cell.append(dash); continue;
+    if (earlyYear(year)) {
+      const tr = make('tr'); tr.className = 'early-heading';
+      const cell = make('td'); cell.colSpan = 5;
+      const label = make('label', `${year}. – Adatbevitel módja`); label.htmlFor = `mode-${year}`;
+      const select = make('select'); select.id = label.htmlFor;
+      for (const [value, text] of [['periods', 'Időszakonként (ajánlott)'], ['verified', 'Már ellenőrzött éves összeg']]) {
+        const option = make('option', text); option.value = value!; select.append(option);
       }
-      const field = make('input'); field.type = 'text'; field.inputMode = 'numeric'; field.id = `${key}-${year}`; field.maxLength = key === 'days' ? 3 : 17; field.placeholder = '0'; field.setAttribute('aria-label', `${year}: ${labels[key]}`); field.spellcheck = false; cell.append(field);
-      if (key === 'days') {
-        cell.className = 'day-cell'; const hint = make('small'); hint.id = `limit-${year}`; cell.append(hint); field.setAttribute('aria-describedby', hint.id);
-      }
-    }
-    rows.append(tr);
+      const hint = make('small'); hint.id = `mode-hint-${year}`; select.setAttribute('aria-describedby', hint.id);
+      cell.append(label, helpButton('ceiling'), select, hint); tr.append(cell); rows.append(tr);
+      for (const p of earlyPeriodDefinitions(year)) appendRow(year, `${year}. ${p.label}`, `${year}-${p.period}`, p.maxDays, `${year}-periods`, p.ceiling === null ? 'Nincs felső határ' : p.period === 'march-december' ? '2 500 Ft/nap' : '75 000 Ft/hó');
+      appendRow(year, `${year}. éves`, String(year), undefined, `${year}-verified`);
+    } else appendRow(year, String(year), String(year));
   }
 }
 function readRows(): RowFields[] {
-  return emptyRows().map(r => ({year: r.year, regular: input(`regular-${r.year}`).value, bonus: input(`bonus-${r.year}`).value,
-    exempt: r.year <= 1990 ? input(`exempt-${r.year}`).value : '', days: input(`days-${r.year}`).value,
-    capConfirmed: (r.year === 1992 || r.year === 1993) && input(`cap-${r.year}`).checked}));
+  return emptyRows().map(r => {
+    if (earlyYear(r.year) && mode(r.year).value === 'periods') return {...r, earlyPeriods: earlyPeriodDefinitions(r.year).map(p => ({period: p.period,
+      regular: input(earlyFieldId(r.year, p.period, 'regular')).value, bonus: input(earlyFieldId(r.year, p.period, 'bonus')).value, days: input(earlyFieldId(r.year, p.period, 'days')).value}))};
+    return {year: r.year, regular: input(`regular-${r.year}`).value, bonus: input(`bonus-${r.year}`).value,
+      exempt: r.year <= 1990 ? input(`exempt-${r.year}`).value : '', days: input(`days-${r.year}`).value, capConfirmed: earlyYear(r.year)};
+  });
 }
 function readFields(): FormFields {
   return {start: input('start').value, years: input('years').value, days: input('days').value, reduced: input('reduced').checked,
@@ -56,10 +76,28 @@ function readFields(): FormFields {
 function syncFields() {
   const reduced = input('reduced').checked;
   const advanced = byId<HTMLFieldSetElement>('amount-fields'); advanced.hidden = !reduced; advanced.disabled = !reduced;
+  for (const year of [1992, 1993]) {
+    const selected = mode(year).value;
+    mode(year).dataset.previousMode = selected;
+    for (const tr of rows.querySelectorAll<HTMLTableRowElement>(`[data-early-group^="${year}-"]`)) {
+      tr.hidden = tr.dataset.earlyGroup !== `${year}-${selected}`;
+      for (const field of tr.querySelectorAll('input')) field.disabled = tr.hidden;
+    }
+    byId(`mode-hint-${year}`).textContent = selected === 'periods'
+      ? 'Havi plafonnál teljes hónapok; 1993 márciusától összevont időszak. Csak a kiválasztott mód adatai számítanak.'
+      : 'Csak függetlenül ellenőrzött, már plafonozott összegek! A nyers éves bruttó kereset nem elegendő.';
+  }
   let total = 0, invalid = false;
   for (const r of readRows()) {
     const max = availableDays(r.year, input('start').value);
     byId(`limit-${r.year}`).textContent = `max. ${max} nap`;
+    if (earlyYear(r.year) && r.earlyPeriods) {
+      for (const p of r.earlyPeriods) {
+        const def = earlyPeriodDefinitions(r.year).find(d => d.period === p.period)!;
+        try { total += parseInteger(p.days, '', '', 0, def.maxDays, true); } catch { invalid = true; }
+      }
+      continue;
+    }
     try { total += parseInteger(r.days, '', '', 0, max, true); } catch { invalid = true; }
   }
   byId('day-summary').textContent = invalid ? 'Az osztónapok között hibás érték van.' : `Megadott osztónapok: ${number.format(total)}`;
@@ -79,7 +117,13 @@ function writeFields(fields: FormFields) {
   input('confirmed').checked = fields.confirmed;
   for (const r of fields.rows) {
     for (const key of keys) if (key !== 'exempt' || r.year <= 1990) input(`${key}-${r.year}`).value = r[key];
-    if (r.year === 1992 || r.year === 1993) input(`cap-${r.year}`).checked = r.capConfirmed;
+    if (earlyYear(r.year)) {
+      mode(r.year).value = r.capConfirmed ? 'verified' : 'periods';
+      for (const def of earlyPeriodDefinitions(r.year)) {
+        const period = r.earlyPeriods?.find(p => p.period === def.period);
+        for (const key of ['regular', 'bonus', 'days'] as const) input(earlyFieldId(r.year, def.period, key)).value = period?.[key] ?? '';
+      }
+    }
   }
   clearResult(); clearError(); syncFields();
   byId('earnings').scrollTo(0, 0);
@@ -95,7 +139,11 @@ function showResult(calc: ReturnType<typeof calculateForm>, fields: FormFields) 
     ['Minimumszabály alkalmazható', calc.minimumEligible ? 'Igen' : 'Nem'], ['Minimumszabály utáni, kerekített alap', money(calc.base)], ['Felfelé kerekítés 5 Ft-ra', money(calc.final)],
   ];
   const dl = byId('breakdown');
-  for (const [label, value] of items) dl.append(make('dt', label), make('dd', value));
+  const helpByLabel: Record<string, HelpKey> = {'Összes valorizált nettó kereset': 'valorisation', 'Degresszió utáni havi átlag': 'degression', 'Minimumszabály alkalmazható': 'minimum', 'Figyelembe vett osztónapok': 'days'};
+  for (const [label, value] of items) {
+    const dt = make('dt', label); const key = helpByLabel[label]; if (key) dt.append(' ', helpButton(key));
+    dl.append(dt, make('dd', value));
+  }
   const annual = byId('annual');
   for (const r of calc.annual) {
     const tr = make('tr'); const th = make('th', String(r.year)); th.scope = 'row'; tr.append(th);
@@ -107,8 +155,21 @@ function showResult(calc: ReturnType<typeof calculateForm>, fields: FormFields) 
   status.textContent = 'A tesztszámítás elkészült.';
   byId('result-title').focus();
 }
-buildRows(); syncFields();
+buildRows(); installHelp(); syncFields();
 form.addEventListener('input', event => {
+  if (event.target instanceof HTMLSelectElement && /^mode-199[23]$/.test(event.target.id)) {
+    const select = event.target;
+    const year = select.id.slice(5);
+    const previous = select.dataset.previousMode;
+    if (previous && previous !== select.value) {
+      const previousFields = [...rows.querySelectorAll<HTMLInputElement>(`[data-early-group="${year}-${previous}"] input`)];
+      if (previousFields.some(field => field.value.trim()) && !window.confirm('Az adatbeviteli mód váltása törli az adott év eddig megadott kereseti adatait. Folytatja?')) {
+        select.value = previous;
+        return;
+      }
+      for (const field of previousFields) field.value = '';
+    }
+  }
   clearResult(); clearError(); status.textContent = '';
   if (event.target !== input('confirmed')) input('confirmed').checked = false;
   syncFields();
@@ -126,7 +187,7 @@ form.addEventListener('submit', event => {
   }
 });
 byId('demo').addEventListener('click', () => {
-  if (readRows().some(r => keys.some(k => r[k].trim()) || r.capConfirmed) || input('years').value || input('amount-years').value || input('days').value || input('amount-days').value) {
+  if ([...rows.querySelectorAll('input')].some(field => field.value.trim()) || input('years').value || input('amount-years').value || input('days').value || input('amount-days').value) {
     if (!window.confirm('A mintaadatok felülírják a jelenlegi adatokat. Folytatja?')) return;
   }
   writeFields(demoFields()); status.textContent = 'A kitalált mintaadatok betöltve. Erősítse meg a feltételeket, majd indítsa el a számítást.';

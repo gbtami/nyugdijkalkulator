@@ -1,11 +1,11 @@
 import {yearDays} from './historical.js';
 import type {AnnualEarnings} from './net-earnings.js';
 
-/** 1992–93 ordinary employee records. In the monthly-ceiling period only
- * complete paid months are supported; incomplete or mixed capped records
- * must be independently normalised before reaching the annual engine. */
+/** 1992–93 ordinary employee records. Only complete paid months are supported
+ * during the monthly-ceiling period. Incomplete or mixed capped records must
+ * be independently normalised before reaching the annual engine. */
 export interface EarlyCeilingPeriod {
-  // 1–12: one complete calendar month. 'march-december': 1993 only.
+  // 1–12: one calendar month; partial only if uncapped. 'march-december': 1993 only.
   period: number|'march-december';
   days: number;
   regular: number;
@@ -28,8 +28,9 @@ export function aggregateEarlyCeilings(year: 1992|1993, periods: readonly EarlyC
     } else {
       if(!Number.isInteger(m)||m<1||m>12||(year===1993&&m>2)) throw new RangeError('Invalid monthly period');
       const length=new Date(Date.UTC(year,m,0)).getUTCDate();
-      if(p.days!==length) throw new RangeError('Partial monthly ceiling requires verified capped earnings');
       ceiling=year===1992&&m<3?null:75000;
+      if(!Number.isInteger(p.days)||p.days<1||p.days>length) throw new RangeError('Invalid monthly divisor days');
+      if(ceiling!==null&&p.days!==length) throw new RangeError('Partial monthly ceiling requires verified capped earnings');
     }
     if(ceiling!==null&&p.regular+p.bonus>ceiling&&p.bonus) throw new RangeError('Mixed earnings above cap require verified allocation');
     const eligibleRegular=ceiling===null?p.regular:Math.min(p.regular,ceiling);

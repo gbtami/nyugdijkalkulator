@@ -23,25 +23,25 @@
       <section class="card" aria-labelledby="basics-title">
         <div class="section-heading"><span class="step" aria-hidden="true">1</span><div><h2 id="basics-title">Alapadatok</h2><p>A nyugdíj kezdőnapja és az elismert szolgálati idő.</p></div></div>
         <div class="field-grid">
-          <div class="field"><label for="start">Nyugdíj kezdőnapja</label><input id="start" type="date" min="2026-01-01" max="2026-12-31" value="2026-12-01" required aria-describedby="start-hint"><small id="start-hint">Csak 2026. évi kezdőnap. Az ezt megelőző napig számítjuk a kereseteket.</small></div>
-          <fieldset class="service"><legend class="visually-hidden">Elismert szolgálati idő</legend><div class="pair"><div class="field"><label for="years">Elismert szolgálati idő (év)</label><input id="years" type="text" inputmode="numeric" maxlength="2" required></div><div class="field"><label for="days">További nap</label><input id="days" type="text" inputmode="numeric" maxlength="3" placeholder="0"></div></div><small>15–82 teljes év (legfeljebb 30 000 nap), évenként 365 nappal.</small></fieldset>
+          <div class="field"><div class="label-help"><label for="start">Nyugdíj kezdőnapja</label><span data-help-slot="start"></span></div><input id="start" type="date" min="2026-01-01" max="2026-12-31" value="2026-12-01" required aria-describedby="start-hint"><small id="start-hint">Csak 2026. évi kezdőnap. Az ezt megelőző napig számítjuk a kereseteket.</small></div>
+          <fieldset class="service"><legend class="visually-hidden">Elismert szolgálati idő</legend><div class="pair"><div class="field"><div class="label-help"><label for="years">Elismert szolgálati idő (év)</label><span data-help-slot="service"></span></div><input id="years" type="text" inputmode="numeric" maxlength="2" required></div><div class="field"><div class="label-help"><label for="days">További nap</label></div><input id="days" type="text" inputmode="numeric" maxlength="3" placeholder="0"></div></div><small>15–82 teljes év (legfeljebb 30 000 nap), évenként 365 nappal.</small></fieldset>
         </div>
-        <label class="check"><input id="reduced" type="checkbox"> Az összeg kiszámításához elismert szolgálati idő ennél rövidebb.</label>
+        <div class="check-help"><label class="check"><input id="reduced" type="checkbox"> Az összeg kiszámításához elismert szolgálati idő ennél rövidebb.</label><span data-help-slot="reduced"></span></div>
         <fieldset id="amount-fields" class="service advanced" hidden disabled><legend>A nyugdíj összegéhez elismert szolgálati idő</legend><div class="pair"><div class="field"><label for="amount-years">Év</label><input id="amount-years" type="text" inputmode="numeric" maxlength="2"></div><div class="field"><label for="amount-days">További nap</label><input id="amount-days" type="text" inputmode="numeric" maxlength="3" placeholder="0"></div></div><small>Az arányos szolgálati idő megállapítása nem része a kalkulátornak.</small></fieldset>
       </section>
       <section class="card" aria-labelledby="earnings-title">
         <div class="section-heading"><span class="step" aria-hidden="true">2</span><div><h2 id="earnings-title">Éves keresetek</h2><p>Nyugdíjalapot képező, már megfelelően besorolt bruttó összegek, forintban.</p></div></div>
-        <div class="toolbar"><button id="demo" type="button" class="secondary" disabled>Mintaadatok betöltése</button><span class="muted">PDF-ből kitöltés: későbbi fejlesztés.</span></div>
-        <p id="table-hint">Az osztónapok a kereset figyelembe vehető naptári napjai, nem a ledolgozott munkanapok. Az üres sor kereset nélküli évet jelent. A jutalmat ne adja hozzá a keresethez kétszer. 1992–1993-ban csak a felsőhatár szerint már ellenőrzött, összevont éves összegek adhatók meg.</p>
+        <div class="toolbar"><button id="demo" type="button" class="secondary" disabled>Mintaadatok betöltése</button><span class="muted">PDF-ből kitöltés: későbbi fejlesztés.</span><span>Honnan származnak az adatok? <span data-help-slot="documents"></span></span></div>
+        <p id="table-hint">Az osztónapok a kereset figyelembe vehető naptári napjai, nem a ledolgozott munkanapok. Az üres sor kereset nélküli évet jelent. A jutalmat ne adja hozzá a keresethez kétszer. 1992–1993-ban a felső határ változása miatt időszakos bontást használunk. Ha már ellenőrzött éves összeg áll rendelkezésre, válassza az erre szolgáló módot.</p>
         <div id="earnings" class="table-scroll entry-scroll" tabindex="0" role="region" aria-label="Éves keresetek, görgethető táblázat" aria-describedby="table-hint">
-          <table class="entry-table"><thead><tr><th scope="col">Év</th><th scope="col">Kereset<br><small>jutalom nélkül (Ft)</small></th><th scope="col">Jutalom (Ft)</th><th scope="col">Adómentes<br><small>járulékköteles (Ft)</small></th><th scope="col">Osztónapok</th></tr></thead><tbody id="rows"></tbody></table>
+          <table class="entry-table"><thead><tr><th scope="col">Év / időszak</th><th scope="col">Kereset <span data-help-slot="regular"></span><br><small>jutalom nélkül (Ft)</small></th><th scope="col">Jutalom (Ft) <span data-help-slot="bonus"></span></th><th scope="col">Adómentes <span data-help-slot="exempt"></span><br><small>járulékköteles (Ft)</small></th><th scope="col">Osztónapok <span data-help-slot="days"></span></th></tr></thead><tbody id="rows"></tbody></table>
         </div>
         <p id="day-summary" class="summary-line">Megadott osztónapok: 0</p>
       </section>
       <section class="card" aria-labelledby="calculate-title">
         <div class="section-heading"><span class="step" aria-hidden="true">3</span><div><h2 id="calculate-title">Számítás</h2><p>Az előnézet a normál belföldi esetekre korlátozódik.</p></div></div>
         <details class="scope" open><summary>Az előnézet korlátai</summary><p>A keresetpótlás (1988 előtti kereset, minimálbér), a korhatár utáni nyugdíjnövelés, a különleges járulékalapok, az ellátások kedvezőbb beszámítása, az egyidejű jogviszonyok rendezése, az eltérő járulékplafon-napok, a magánnyugdíjpénztári eltérések és a nemzetközi esetek nem kezelhetők ezen a felületen. A nyugdíjra való jogosultságot nem vizsgáljuk.</p></details>
-        <label class="check confirm"><input id="confirmed" type="checkbox" required> Kizárólag kitalált tesztadatokat adtam meg. A kereseti sorok teljesek, az üres években nincs kereset, a plafonhoz figyelembe vett napok megegyeznek az osztónapokkal (ahol ez szükséges), és a felsorolt különleges esetek egyike sem áll fenn.</label>
+        <label class="check confirm"><input id="confirmed" type="checkbox" required> Kizárólag kitalált tesztadatokat adtam meg. A kereseti sorok teljesek, az üres években nincs kereset, a plafonhoz figyelembe vett napok megegyeznek az osztónapokkal (ahol ez szükséges), az ellenőrzött éves módba írt összegek már megfelelően plafonozottak, és a felsorolt különleges esetek egyike sem áll fenn.</label>
         <p id="error" class="error" role="alert" hidden></p>
         <div class="actions"><button id="calculate" type="submit" class="primary" disabled>Számítás</button><button id="clear" type="button" class="secondary" disabled>Adatok törlése</button></div>
         <p id="status" class="muted" role="status"></p>
@@ -57,5 +57,11 @@
     </section>
     <footer class="footer"><h2>Adatvédelem</h2><p>A számítás a böngészőben történik. A bevitt adatokat az alkalmazás nem továbbítja és nem menti tartósan. Az oldal kiszolgálója az oldal betöltésekor naplózhatja a szokásos kapcsolati adatokat. Közös eszközön használat után törölje az adatokat és zárja be a lapot.</p><p>Nem hivatalos szolgáltatás. A számítás alapja az 1997. évi LXXXI. törvény és a 168/1997. (X. 6.) Korm. rendelet; az ellenőrzés folyamatban van.</p></footer>
   </main>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <h2 id="help-title"></h2>
+    <div id="help-body"></div>
+    <p id="help-source" class="muted"></p>
+    <button id="help-close" type="button" class="secondary" autofocus>Bezárás</button>
+  </dialog>
 </body>
 </html>

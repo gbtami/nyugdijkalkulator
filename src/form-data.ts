@@ -1,6 +1,8 @@
+import {aggregateEarlyCeilings, type EarlyCeilingPeriod} from './early-ceilings.js';
 import {calculatePension, type PensionInput, type PensionRow} from './pension.js';
 
 const DAY = 86_400_000;
+const MONTH_LABELS = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'] as const;
 export const FIRST_YEAR = 1988;
 export const AWARD_YEAR = 2026;
 export const DEMO_DATE = '2026-12-01';
@@ -11,6 +13,27 @@ export interface RowFields {
   exempt: string;
   days: string;
   capConfirmed: boolean;
+  /** Alternative to independently checked annual amounts; never combine the two modes. */
+  earlyPeriods?: readonly EarlyPeriodFields[];
+}
+export interface EarlyPeriodFields {
+  period: EarlyCeilingPeriod['period'];
+  regular: string;
+  bonus: string;
+  days: string;
+}
+export function earlyPeriodDefinitions(year: 1992 | 1993) {
+  const months = Array.from({length: year === 1992 ? 12 : 2}, (_, i) => ({
+    period: i + 1 as EarlyCeilingPeriod['period'],
+    label: MONTH_LABELS[i]! as string,
+    maxDays: new Date(Date.UTC(year, i + 1, 0)).getUTCDate(),
+    ceiling: year === 1992 && i < 2 ? null : 75000,
+  }));
+  if (year === 1993) months.push({period: 'march-december', label: 'márc.–dec.', maxDays: 306, ceiling: 2500});
+  return months;
+}
+export function earlyFieldId(year: number, period: EarlyCeilingPeriod['period'], key: string) {
+  return `${key}-${year}-${period}`;
 }
 export interface FormFields {
   start: string;
@@ -60,6 +83,32 @@ export function toPensionInput(fields: FormFields): PensionInput {
   for (const r of fields.rows) {
     if (!Number.isInteger(r.year) || r.year < FIRST_YEAR || r.year > AWARD_YEAR || seen.has(r.year)) throw new FormError('Érvénytelen vagy ismétlődő év.', 'earnings');
     seen.add(r.year);
+    if (r.earlyPeriods !== undefined) {
+      if (r.year !== 1992 && r.year !== 1993 || r.capConfirmed || [r.regular, r.bonus, r.exempt, r.days].some(v => v.trim())) {
+        throw new FormError('A részletes és az ellenőrzött éves adatok nem keverhetők.', `mode-${r.year}`);
+      }
+      const definitions = earlyPeriodDefinitions(r.year);
+      const periods: EarlyCeilingPeriod[] = [];
+      const seenPeriods = new Set<EarlyCeilingPeriod['period']>();
+      for (const p of r.earlyPeriods) {
+        const def = definitions.find(d => d.period === p.period);
+        if (!def || seenPeriods.has(p.period)) throw new FormError('Érvénytelen vagy ismétlődő időszak.', `mode-${r.year}`);
+        seenPeriods.add(p.period);
+        const id = (key: string) => earlyFieldId(r.year, p.period, key);
+        const label = `${r.year}. ${def.label}`;
+        const regular = parseInteger(p.regular, `${label}, kereset`, id('regular'), 0, 1e12, true);
+        const bonus = parseInteger(p.bonus, `${label}, jutalom`, id('bonus'), 0, 1e12, true);
+        const days = parseInteger(p.days, `${label}, osztónapok`, id('days'), 0, def.maxDays, true);
+        if (!regular && !bonus && !days) continue;
+        if (!days || !(regular || bonus)) throw new FormError(`${label}: kereset és osztónap egyaránt szükséges.`, id(!days ? 'days' : 'regular'));
+        if (typeof p.period === 'number' && def.ceiling !== null && days !== def.maxDays) throw new FormError(`${label}: a havi felső határ időszakában csak teljes hónap adható meg. Tört hónaphoz ellenőrzött éves adat szükséges.`, id('days'));
+        const cap = p.period === 'march-december' ? 2500 * days : def.ceiling;
+        if (cap !== null && bonus && regular + bonus > cap) throw new FormError(`${label}: a felső határt meghaladó, jutalmat is tartalmazó keresethez ellenőrzött éves adat szükséges.`, id('bonus'));
+        periods.push({period: p.period, regular, bonus, days});
+      }
+      if (periods.length) earnings.push(aggregateEarlyCeilings(r.year, periods).earnings);
+      continue;
+    }
     const label = `${r.year}. év`;
     const regular = parseInteger(r.regular, `${label}, kereset`, `regular-${r.year}`, 0, 1e12, true);
     const bonus = parseInteger(r.bonus, `${label}, jutalom`, `bonus-${r.year}`, 0, 1e12, true);
@@ -67,7 +116,7 @@ export function toPensionInput(fields: FormFields): PensionInput {
     const days = parseInteger(r.days, `${label}, osztónapok`, `days-${r.year}`, 0, availableDays(r.year, fields.start), true);
     if (!regular && !bonus && !exempt && !days) continue;
     if (!days || !(regular || bonus || exempt)) throw new FormError(`${label}: kereset és osztónap egyaránt szükséges.`, !days ? `days-${r.year}` : `regular-${r.year}`);
-    if (r.year >= 1992 && r.year <= 1993 && !r.capConfirmed) throw new FormError(`${label}: a járulékfizetési felsőhatár szerint már ellenőrzött éves kereset szükséges.`, `cap-${r.year}`);
+    if (r.year >= 1992 && r.year <= 1993 && !r.capConfirmed) throw new FormError(`${label}: a járulékfizetési felsőhatár szerint már ellenőrzött éves kereset szükséges.`, `mode-${r.year}`);
     earnings.push({year: r.year, regular, bonus, exempt, days, ...(r.year >= 1992 && r.year <= 1993 ? {capAlreadyApplied: true} : {})});
   }
   if (!earnings.length) throw new FormError('Legalább egy kereseti évet töltsön ki.', 'regular-1988');
