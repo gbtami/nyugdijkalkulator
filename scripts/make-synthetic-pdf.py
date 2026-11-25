@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Generate a fictional registry-style PDF; no original document is read.
+Optional developer tool: Python + reportlab and an installed Unicode TTF.
+"""
+import argparse
+from pathlib import Path
+
+from reportlab.pdfgen import canvas
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('output', type=Path)
+parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+args = parser.parse_args()
+pdfmetrics.registerFont(TTFont('Fixture', args.font))
+c = canvas.Canvas(str(args.output), pagesize=(842, 595), invariant=1)
+c.setTitle('Fictional pension registry parser fixture')
+c.setAuthor('nyugdijkalkulator synthetic fixture')
+
+
+def write(text, x, y, size=9):
+    c.setFont('Fixture', size)
+    c.drawCentredString(x, 595-y, str(text))
+
+
+def title(page):
+    write('KITALÁLT TESZTDOKUMENTUM – NEM HATÓSÁGI IRAT', 421, 35, 14)
+    write(f'Minta / {page}', 421, 560)
+
+
+def table(kind, top, rows):
+    if kind == 'insurance':
+        centers = [65,115,175,245,345,415,485,585,665,725,785]
+        headers = ['Sorszám','kezdete','vége','Foglalkoztató','Jogviszony','Figyelembe','Jogosító idő','Munkakör','Keszonos','Bányászidő','Napok']
+    else:
+        centers = [65,120,180,225,295,390,455,495,535,585,630,685,745]
+        headers = ['Sorszám','kezdete','vége','Napok','Foglalkoztató','Jogviszony','jövedelem','jutalom','részesedés','jövedelem','jutalom','Járulékalapot','Befizetett']
+    edges = [centers[0]-25]+[(a+b)/2 for a,b in zip(centers,centers[1:])]+[centers[-1]+30]
+    header_h, row_h = 46, 28
+    bottom = top+header_h+len(rows)*row_h
+    for i, x in enumerate(edges):
+        # Internal group boundaries start below the shared heading.
+        upper = top + 24 if kind == 'earnings' and i in (7, 8, 10) else top
+        c.line(x,595-upper,x,595-bottom)
+    for y in [top,top+header_h,*[top+header_h+i*row_h for i in range(1,len(rows)+1)]]:
+        c.line(edges[0],595-y,edges[-1],595-y)
+    for i,(x,heading) in enumerate(zip(centers,headers)):
+        lower = i in (1,2) or (kind=='earnings' and 6<=i<=10)
+        write(heading,x,top+(35 if lower else 20),7)
+    if kind=='insurance':
+        write('napok száma',centers[5],top+32,7)
+    else:
+        write('Járulékköteles',495,top+14,7)
+        write('adómentes',608,top+14,7)
+    for n,row in enumerate(rows):
+        for x,value in zip(centers,row):
+            if value is not None:
+                write(value,x,top+header_h+n*row_h+18,8)
+
+
+title(1)
+write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
+write('A tesztadatok nem valós személyhez tartoznak.',421,145,11)
+c.showPage()
+title(2)
+write('Biztosítási jogviszonyok/korkedvezményes időszakok',421,80,12)
+table('insurance',100,[[1,'2004.01.01.','2004.12.31.','Minta A','Munkaviszony',366,'N',None,'N',None,0], [2,'2005.01.01.','2005.12.31.','Minta B','Munkaviszony',365,'N',None,'N',None,0]])
+write('Jövedelmi adatok/munkabérrel ellátatlan időszakok',421,245,12)
+table('earnings',265,[[1,'2004.01.01.','2004.12.31.',None,'Minta A','Munkaviszony',123456,0,None,0,0,0,12345],[None,None,None,None,None,'folytatás',None,None,None,None,None,None,None]])
+c.showPage()
+title(3)
+table('earnings',100,[[None,None,None,None,None,'folytatás',None,None,None,None,None,None,None],[2,'2004.02.01.','2004.02.03.',3,None,'Táppénz',None,None,None,None,None,None,None],[3,'2005.01.01.','2005.12.31.',None,'Minta B','Munkaviszony',234567,1234,0,0,0,0,23456]])
+write('*** Munkabérrel ellátatlan napok száma',421,300,10)
+c.showPage()
+c.save()

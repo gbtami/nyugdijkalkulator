@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {extractRegistryLayout} from '../dist/pdf/registry-layout.js';
+import {positionTextItems} from '../dist/pdf/text-layer.js';
+
+// Invented positions and values. Not derived from a person's records.
+const ins=[65,115,175,245,345,415];
+const earn=[65,120,180,225,295,390,455,495,535,585,630,685,745];
+const word=(text,center,y,width=String(text).length*4)=>({text:String(text),x:center-width/2,y,width});
+function head(kind,y){
+ const c=kind==='insurance'?ins:earn;
+ const h=[word('Sorszám',c[0],y),word('kezdete',c[1],y+14),word('vége',c[2],y+14),word('Foglalkoztató',c[kind==='insurance'?3:4],y-4),word('Jogviszony',c[kind==='insurance'?4:5],y-4)];
+ if(kind==='insurance') h.push(word('Figyelembe',c[5],y-5));
+ else {h.push(word('Napok',c[3],y-4),word('Járulékalapot',c[11],y-4),word('Befizetett',c[12],y-4)); ['jövedelem','jutalom','részesedés','jövedelem','jutalom'].forEach((s,i)=>h.push(word(s,c[6+i],y+14)));}
+ return h;
+}
+const row=(c,y,values)=>values.flatMap((v,i)=>v===null?[]:[word(v,c[i],y)]);
+const irow=(n,y)=>row(ins,y,[n,'2004.01.01.','2004.12.31.','Minta','Munkaviszony',366]);
+const erow=(n,y)=>row(earn,y,[n,'2004.01.01.','2004.12.31.',null,'Minta','Munkaviszony',123456,0,null,0,0,0,12345]);
+const page=(n,runs)=>({page:n,width:842,runs});
+const basic=()=>[page(1,[...head('insurance',100),...irow(1,140)]),page(2,[...head('earnings',100),...erow(1,140)])];
+test('two table types, both on one page, repeated headers and continuation text',()=>{
+ const pages=[page(1,[word('HATÁROZAT',300,100)]),page(2,[...head('insurance',100),...irow(1,140),...head('earnings',240),...erow(1,280)]),page(3,[...head('earnings',100),word('folytatás',390,130),...erow(2,160)])];
+ const r=extractRegistryLayout(pages); assert.deepEqual(r.issues,[]);assert.equal(r.insurance.length,1);assert.equal(r.earnings.length,2);assert.equal(r.earnings[1].serial,2);assert.equal(r.requiresReview,true);
+});
+test('blank cells remain null while printed zeros remain zero',()=>{
+ const r=extractRegistryLayout(basic());assert.deepEqual(r.issues,[]);const e=r.earnings[0];assert.equal(e.unpaidDays,null);assert.equal(e.bonus,0);assert.equal(e.profitShare,null);assert.equal(e.regular,123456);assert.equal(e.paidPensionContribution,12345);
+ assert.equal(JSON.stringify(r).includes('Minta'),false);
+});
+test('translation and proportional scaling of pages does not require fixed coordinates',()=>{
+ const p=basic().map(p=>({...p,width:p.width*1.2,runs:p.runs.map(w=>({...w,x:w.x*1.2+12,y:w.y*1.2+30,width:w.width*1.2}))}));const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[0].regular,123456);
+});
+test('a missing or duplicated serial is flagged',()=>{
+ const p=basic();p[1].runs.push(...erow(3,170),...erow(3,190));assert.ok(extractRegistryLayout(p).issues.some(i=>i.code==='serial-sequence'));
+});
+test('unrecognised or missing table headers cannot count as complete',()=>{
+ const p=basic();p[1].runs=p[1].runs.filter(w=>w.text!=='Járulékalapot');const r=extractRegistryLayout(p);assert.ok(r.issues.some(i=>i.code==='unrecognised-header'));assert.ok(r.issues.some(i=>i.code==='missing-table'));
+});
+test('invalid calendar dates and day counts are flagged, never silently normalised',()=>{
+ const p=basic();p[0].runs=p[0].runs.map(w=>w.text==='366'?{...w,text:'367'}:w);p[1].runs=p[1].runs.map(w=>w.text==='2004.12.31.'?{...w,text:'2004.02.30.'}:w);assert.equal(extractRegistryLayout(p).issues.filter(i=>i.code==='invalid-row').length,2);
+});
+test('PDF.js text transforms map to top-down page coordinates',()=>{
+ const v={width:842,convertToViewportPoint:(x,y)=>[x,600-y]};const p=positionTextItems(1,v,[{type:'beginMarkedContent'},{str:'Minta',transform:[9,0,0,9,20,400],width:30}]);assert.deepEqual(p.runs,[{text:'Minta',x:20,y:200,width:30}]);
+ assert.throws(()=>positionTextItems(1,v,[{str:'x',transform:[0,9,0,9,20,400],width:30}]),/unsupported-text-geometry/);
+});
+test('unpaid rows retain days independently of empty money columns',()=>{
+ const p=basic();p[1].runs.push(...row(earn,170,[2,'2004.01.05.','2004.01.06.',2,null,'Táppénz',null,null,null,null,null,null,null]));const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[1].unpaidDays,2);assert.equal(r.earnings[1].regular,null);
+});

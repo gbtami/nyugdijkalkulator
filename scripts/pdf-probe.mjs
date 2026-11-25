@@ -1,0 +1,39 @@
+// Optional local developer experiment. Never prints input names, paths, raw text or values.
+import { readFile, stat } from 'node:fs/promises';
+import { extractRegistryLayout } from '../dist/pdf/registry-layout.js';
+import { positionTextItems } from '../dist/pdf/text-layer.js';
+
+let loadingTask;
+let timeout;
+try {
+  if (process.argv.length !== 3) throw Error('usage');
+  const path=process.argv[2];
+  const info=await stat(path);
+  if(!info.isFile() || info.size>20*1024*1024) throw Error('size');
+  const pdfjs=await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const data=new Uint8Array(await readFile(path));
+  loadingTask=pdfjs.getDocument({data,verbosity:0,disableFontFace:true,useSystemFonts:false,isEvalSupported:false,useWorkerFetch:false,enableXfa:false,stopAtErrors:true});
+  // Reject password-protected files instead of prompting or logging secrets.
+  loadingTask.onPassword=()=>{void loadingTask.destroy();};
+  timeout=setTimeout(()=>{void loadingTask.destroy();},30_000);
+  const pdf=await loadingTask.promise;
+  if(pdf.numPages>100) throw Error('pages');
+  const pages=[];
+  for(let i=1;i<=pdf.numPages;i++) {
+    const page=await pdf.getPage(i);
+    const content=await page.getTextContent();
+    if(content.items.length>20_000) throw Error('items');
+    pages.push(positionTextItems(i,page.getViewport({scale:1}),content.items));
+    page.cleanup();
+  }
+  const result=extractRegistryLayout(pages);
+  console.log(JSON.stringify({pdfjsVersion:pdfjs.version,pages:pdf.numPages,insuranceRows:result.insurance.length,earningsRows:result.earnings.length,issues:result.issues,requiresReview:true},null,2));
+  if(result.issues.length) process.exitCode=1;
+} catch (e) {
+  if(e?.code==='ERR_MODULE_NOT_FOUND') console.error('PDF.js is not installed; see docs/PDF-IMPORT.md.');
+  else console.error('PDF probe could not complete. No records were printed. Check document type, limits and PDF.js compatibility.');
+  process.exitCode=1;
+} finally {
+  clearTimeout(timeout);
+  if(loadingTask) {try {await loadingTask.destroy();} catch {process.exitCode=1;}}
+}

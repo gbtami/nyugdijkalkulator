@@ -7,9 +7,11 @@
     "build": "tsc && node scripts/build.mjs",
     "test": "tsc && node --test tests/*.test.mjs",
     "dev": "npm run build && python3 -m http.server 8000 --directory dist",
-    "oracle": "tsc && node scripts/oracle.mjs"
+    "oracle": "tsc && node scripts/oracle.mjs",
+    "pdf:probe": "tsc && node scripts/pdf-probe.mjs"
   },
   "devDependencies": {
+    "pdfjs-dist": "6.5.438",
     "typescript": "5.9.3"
   }
 }

@@ -1,0 +1,42 @@
+# PDF import: geometry feasibility experiment
+
+This is a developer-only prototype, not a production PDF import feature. Do not use imported data to calculate a pension yet. The public application, CSP, dependency manifest (except a script command), and calculation engine are unchanged.
+
+## Document structure
+
+A reconciliation decision (`adategyeztetési határozat`) can include narrative sections and an annex with two independent numbered tables: `Biztosítási jogviszonyok/korkedvezményes időszakok` and `Jövedelmi adatok/munkabérrel ellátatlan időszakok`. The two may share a page. Headings repeat, rows may span page boundaries, and text may wrap within cells. The layouts of other years, authorities and document types are not established. Detect a supported layout from semantic headers rather than filenames, page numbers or column counts alone. The present experiment supports just one header family.
+
+The source PDF never belongs in the repository. Tests use invented data. The optional generator creates a new fictional PDF from scratch and does not modify or read an original. Merely replacing names in an authentic decision is insufficient: earnings, employer history, dates, case identifiers, PDF metadata and other content can re-identify people. Do not commit private PDFs, extracted JSON, text dumps or screenshots. Keep any source file outside the project or under ignored `private/`.
+
+## Two independent phases
+
+1. Extract geometry and reconstruct source cells. Use serial numbers, paired date anchors, and column positions derived from headings. Preserve null versus zero. Flag malformed or missing tables, invalid dates, suspicious serials and missing pages after tables begin. All output requires review, even when no structural issues are detected. The prototype only recovers numeric/date fields on row baselines; it does not reconstruct full occupation/category text or validate completeness of unnumbered continuations. A layout change can still yield an incorrect result without a warning. Real browser/worker validation and broader sample coverage remain required.
+2. Interpret records using the pension legislation. The `Figyelembe vehető napok száma` in the insurance table is not the earnings divisor. In the earnings table `Napok száma ***` means days without wages; it is not the divisor either. Retain regular earnings, bonuses, profit sharing, tax-exempt income and bonus, contribution base, and actual paid pension contribution as separate fields; never blindly sum columns or replace notional deductions with actual contributions. Recover/validate the legally recognised service-time total separately, including reduced amount-service time if present. Resolve special benefits counted only if advantageous, overlapping employment/absence periods, missing earnings, historical caps, and later years not covered by the decision. Do not assume absence of data means zero earnings. Require explicit user review of all candidates and missing periods before any form prefill or calculation.
+
+## Local PDF.js experiment
+
+PDF.js provides positioned text via `getTextContent()` and page coordinates via `getViewport()`; it is not a turnkey Camelot table parser. `src/pdf/registry-layout.ts` operates on geometry without a PDF dependency. `src/pdf/text-layer.ts` adapts PDF.js text items to that contract. Text items can be merged/split differently across versions; the adapter needs testing with actual PDF.js output. No OCR, rotated/vertical text, other document families or browser integration are supported yet.
+
+References: https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib-PDFPageProxy.html and https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib.html.
+
+The npm registry was inaccessible in the development sandbox, so the actual PDF.js package was not installed or executed there. The TypeScript parser was checked privately against positioned text and a separate grid-based extraction; only synthetic tests and code are committed. A local Node probe can validate the actual library next. Install only for the experiment (not a production dependency):
+
+```sh
+npm install --no-save --package-lock=false pdfjs-dist
+npm run --silent pdf:probe -- /absolute/path/to/private/document.pdf
+```
+
+Use a supported Node release for the selected PDF.js version. The probe reports only its version, page and row counts, structural issue codes and review status. It does not print raw text, earnings, identifiers or filenames. Do not upload private output or enable debugging that dumps records. A timeout and input limits are preliminary safeguards, not a security sandbox; use only trusted local test PDFs. If it fails, do not work around errors by disabling validation. Library warnings cannot be guaranteed to be free of sensitive details. No package installation or PDF processing occurs in the deployed application.
+
+Optional synthetic PDF generator (requires Python ReportLab and a local Unicode font; not an app dependency):
+
+```sh
+python scripts/make-synthetic-pdf.py /tmp/synthetic-pension-registry.pdf
+npm run --silent pdf:probe -- /tmp/synthetic-pension-registry.pdf
+```
+
+Expected synthetic probe result: 3 pages, 2 insurance rows, 3 earnings rows, no structural issues, `requiresReview: true`. This is a fabricated layout fixture, not a sanitised authentic decision or legal calculation example.
+
+## Production gate
+
+Before integrating PDF.js into the browser, choose and pin a security-reviewed release, bundle local worker and any needed resources, test offline with the existing restrictive CSP (no network access to user data), enforce file/page/time limits, disable PDF scripting and unneeded features, and dispose of worker and buffers on reset. Acquire additional independently synthetic/anonymised layouts where possible; implement full category and row-continuation reconstruction, completeness and classification checks, and a review screen before populating any inputs. Keep the existing synthetic-only application gate until the roadmap's legal and privacy requirements are met.
