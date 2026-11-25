@@ -13,16 +13,23 @@ const result = c => calculatePension(c.input);
 function fillSynthetic(rows) {
   if(location.origin !== 'https://kalkulator.onyf.hu' || location.pathname !== '/kalkulacio.xhtml') throw Error('Open the official calculator first');
   const fields = new Map();
+  const requested = new Set(rows.map(r=>r.period));
+  const seen = new Set();
   for(const tr of document.querySelectorAll('tr')) {
     const label = tr.cells[0]?.textContent.trim().match(/^(\d{4})\.(\d{2})\.(\d{2})/);
     if(!label) continue;
     const key = `${label[1]}-${label[2]}-${label[3]}`;
     const inputs = [...tr.querySelectorAll('input')].filter(e=>['text','number','tel'].includes(e.type) && !e.disabled && !e.readOnly && e.getClientRects().length);
-    if(inputs.length !== (+label[1]<=1990?4:3) || fields.has(key)) throw Error(`Unexpected fields for ${key}; use manual entry instead`);
+    if(seen.has(key)) throw Error(`Duplicate period ${key}; use manual entry instead`);
+    seen.add(key);
+    // Check omitted periods too, but do not require them to have editable fields.
+    const allInputs = [...tr.querySelectorAll('input')].filter(e=>['text','number','tel'].includes(e.type));
+    if(allInputs.some(e=>e.value.trim() && !/^0+$/.test(e.value.trim()))) throw Error('Reload a fresh, empty form; never overwrite existing entries');
+    if(!requested.has(key)) continue;
+    if(inputs.length !== (+label[1]<=1990?4:3)) throw Error(`Unexpected fields for ${key}: found ${inputs.length} editable fields; set commencement date first or use manual entry`);
     fields.set(key,inputs);
   }
-  if(fields.size !== 40 || rows.some(r=>!fields.has(r.period))) throw Error('Unexpected official form layout; use manual entry instead');
-  if([...fields.values()].flat().some(e=>e.value.trim() && !/^0+$/.test(e.value.trim()))) throw Error('Reload a fresh, empty form; never overwrite existing entries');
+  if(seen.size !== 40 || rows.some(r=>!fields.has(r.period))) throw Error('Unexpected official form layout; use manual entry instead');
   if(!confirm('Fill fictitious test values only? Review all fields before submitting.')) return;
   for(const r of rows) {
     const inputs=fields.get(r.period);
@@ -38,6 +45,8 @@ function inspectPage() {
     forms:[...document.forms].map(f=>({method:f.method,action:new URL(f.action).pathname,
       facesViewState:!!f.querySelector('input[name="javax.faces.ViewState"],input[name="jakarta.faces.ViewState"]')})),
     primeFaces:typeof window.PrimeFaces !== 'undefined',
+    currentYearRows:[...document.querySelectorAll('tr')].filter(tr=>/^2026\./.test(tr.cells[0]?.textContent.trim()??'')).map(tr=>({period:tr.cells[0].textContent.trim(),
+      inputs:[...tr.querySelectorAll('input')].map(e=>({type:e.type,disabled:e.disabled,readOnly:e.readOnly,visible:!!e.getClientRects().length}))})),
     buttons:[...document.querySelectorAll('button,input[type="submit"]')].filter(b=>/számol/i.test(b.textContent||b.value||'')).map(b=>({type:b.type,handler:(b.getAttribute('onclick')||'').includes('PrimeFaces')?'PrimeFaces':(b.getAttribute('onclick')?'other':'none')}))};
 }
 switch(command) {

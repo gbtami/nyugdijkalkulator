@@ -72,3 +72,22 @@ test('browser helper fills only a fresh, structurally matching synthetic form an
   assert.deepEqual(trs[5].querySelectorAll().map(i=>i.value),['350000','20000','306']);
   assert.throws(()=>vm.runInNewContext(p.stdout,ctx),/fresh, empty form/);
 });
+
+
+test('browser helper tolerates inactive omitted award-year fields but rejects nonempty data',()=>{
+  const p=spawnSync(process.execPath,['scripts/oracle.mjs','fill','service-20'],{encoding:'utf8'});
+  assert.equal(p.status,0,p.stderr);
+  const trs=[];
+  for(let y=1988;y<=2026;y++) for(const m of y===1992?['01','03']:['01']){
+    const inputs=Array.from({length:y<=1990?4:3},()=>({type:'text',value:'',disabled:y===2026,getClientRects:()=>[{}]}));
+    trs.push({cells:[{textContent:`${y}.${m}.01 -`}],querySelectorAll:()=>inputs});
+  }
+  const ctx={location:{origin:'https://kalkulator.onyf.hu',pathname:'/kalkulacio.xhtml'},document:{querySelectorAll:()=>trs},confirm:()=>true,console:{info(){}}};
+  const last=trs.at(-1).querySelectorAll();
+  last[0].value='123';
+  assert.throws(()=>vm.runInNewContext(p.stdout,ctx),/fresh, empty form/);
+  last[0].value='';
+  vm.runInNewContext(p.stdout,ctx);
+  assert.deepEqual(last.map(e=>e.value),['','','']);
+  assert.deepEqual(trs.at(-2).querySelectorAll().map(e=>e.value),['3600000','0','365']);
+});
