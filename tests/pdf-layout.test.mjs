@@ -101,3 +101,38 @@ test('a possible benefit on a shared border is preserved on both neighbouring ro
  const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...erow(1,140),...erow(2,170),word('GYED',390,155)]),[118,155,190]);
  const r=extractRegistryLayout(p);assert.deepEqual(r.earnings.map(r=>r.category),['conditional-benefit','conditional-benefit']);
 });
+
+const verticalEdges=[40,90,150,210,260,345,420,460,515,560,608,658,715,775];
+const columnRuled=(p,edges=verticalEdges)=>({...p,verticalRules:edges.map(x=>({x,top:118,bottom:160}))});
+function offCenterEarnings(){
+ const p=basic();
+ // Bonus is printed left-aligned within its actual cell, but would fall in
+ // the regular-income cell if inferred solely from header midpoints.
+ p[1].runs=p[1].runs.map(w=>w.text==='123456'?word(123456,445,140):w.text==='0'&&w.x>480&&w.x<500?word(7,467,140):w);
+ return p;
+}
+test('vertical geometry corrects off-centre numeric cells without changing blank cells',()=>{
+ const p=offCenterEarnings();
+ const legacy=extractRegistryLayout(p);
+ assert.ok(legacy.issues.length || legacy.earnings[0]?.bonus!==7);
+ p[1]=columnRuled(p[1]);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.columnRuledRows,1);
+ assert.equal(r.earnings[0].regular,123456);assert.equal(r.earnings[0].bonus,7);assert.equal(r.earnings[0].profitShare,null);
+});
+test('missing or contradictory vertical separators fall back to semantic columns',()=>{
+ const p=basic(), legacy=extractRegistryLayout(p);
+ for(const edges of [verticalEdges.filter(x=>x!==460),[...verticalEdges,470]]) {
+   p[1]=columnRuled(p[1],edges);
+   const r=extractRegistryLayout(p);assert.equal(r.columnRuledRows,0);assert.deepEqual(r.earnings,legacy.earnings);assert.deepEqual(r.issues,legacy.issues);
+ }
+});
+test('a numeric token substantially crossing a selected border creates a structural issue',()=>{
+ const p=basic();p[1]=columnRuled(p[1]);
+ const r=extractRegistryLayout(p);
+ assert.ok(r.issues.some(i=>i.code==='column-boundary'));
+});
+test('geometry cannot silently remove a benefit hint from the previous role column',()=>{
+ const p=basic();p[1]=columnRuled(p[1]);
+ p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszony'?word('GYED',344,140):w.text==='123456'?word(123456,445,140):w);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[0].category,'conditional-benefit');
+});

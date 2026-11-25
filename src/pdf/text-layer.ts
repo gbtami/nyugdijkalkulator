@@ -1,5 +1,5 @@
 import type { TextPage, TextRun } from './registry-layout.js';
-import { horizontalRules } from './table-borders.js';
+import { tableRules } from './table-borders.js';
 import type { PDFPageProxy } from 'pdfjs-dist';
 
 // Structural interface keeps the pure geometry parser independent of PDF.js and its worker.
@@ -30,7 +30,9 @@ export async function positionRegistryPage(page:PDFPageProxy, number:number, pdf
   const positioned=positionTextItems(number,viewport,items);
   if(positioned.runs.some(r=>/\b(?:sorszám|sorsz\.)/iu.test(r.text))) {
     const list=await page.getOperatorList({annotationMode:pdfjs.AnnotationMode.DISABLE});
-    positioned.horizontalRules=horizontalRules(viewport,list,pdfjs.OPS);
+    const rules=tableRules(viewport,list,pdfjs.OPS);
+    positioned.horizontalRules=rules.horizontal;
+    positioned.verticalRules=rules.vertical;
   }
   return positioned;
 }

@@ -109,7 +109,7 @@ export function installPdfReview(form:ReviewForm) {
     if(review.layoutIssues.length) {
       const details=el('details');details.append(el('summary','Szerkezeti hibák helye és típusa'));
       const list=el('ul');
-      const descriptions:Record<string,string>={'invalid-page':'Érvénytelen oldalméret','unrecognised-header':'Ismeretlen táblázatfejléc','unrecognised-page':'Nem azonosítható oldal','no-rows':'Nincs azonosítható adatsor','invalid-row':'Érvénytelen adatsor vagy számmező','unanchored-serial':'Dátum nélküli sorszám','missing-table':'Hiányzó táblázat','serial-sequence':'Hiányzó vagy ismétlődő sorszám'};
+      const descriptions:Record<string,string>={'invalid-page':'Érvénytelen oldalméret','unrecognised-header':'Ismeretlen táblázatfejléc','unrecognised-page':'Nem azonosítható oldal','no-rows':'Nincs azonosítható adatsor','invalid-row':'Érvénytelen adatsor vagy számmező','column-boundary':'Dátum vagy szám átnyúlik egy oszlophatáron','unanchored-serial':'Dátum nélküli sorszám','missing-table':'Hiányzó táblázat','serial-sequence':'Hiányzó vagy ismétlődő sorszám'};
       for(const {page,code} of review.layoutIssues) list.append(el('li',`${page?`${page}. oldal`:'Dokumentum'}: ${descriptions[code]??'Ismeretlen szerkezeti hiba'}`));
       details.append(list);output.append(details);
     }

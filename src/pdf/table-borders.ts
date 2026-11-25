@@ -1,7 +1,9 @@
-// PDF.js 6.5 constructPath adapter. Only long, thin horizontal marks are
-// candidates; semantic headers and date anchors still determine the table.
+// PDF.js 6.5 constructPath adapter. Long, thin orthogonal marks are candidates;
+// semantic headers and date anchors still determine the table.
 import type { TextViewport } from './text-layer.js';
 export interface HorizontalRule { y: number; left: number; right: number }
+export interface VerticalRule { x: number; top: number; bottom: number }
+export interface TableRules { horizontal: HorizontalRule[]; vertical: VerticalRule[] }
 interface Operators { fnArray: readonly number[]; argsArray: readonly unknown[] }
 interface OperatorCodes { save:number; restore:number; transform:number; constructPath:number; stroke:number; fill:number; eoFill:number; paintFormXObjectBegin:number; paintFormXObjectEnd:number; beginGroup:number; endGroup:number; clip:number; eoClip:number }
 type Rect = {left:number;right:number;top:number;bottom:number};
@@ -16,22 +18,23 @@ function numbers(value:unknown):number[]|undefined {
   const a=Array.from(value as ArrayLike<number>);
   return a.every(n=>typeof n==='number'&&Number.isFinite(n))?a:undefined;
 }
-export function horizontalRules(viewport:TextViewport,list:Operators,ops:OperatorCodes):HorizontalRule[] {
+export function tableRules(viewport:TextViewport,list:Operators,ops:OperatorCodes):TableRules {
+  const empty=():TableRules=>({horizontal:[],vertical:[]});
   if(list.fnArray.length>100_000||list.fnArray.length!==list.argsArray.length) throw Error('operator-limit');
   const unit=viewport.width/842;
-  if(!Number.isFinite(unit)||unit<=0) return [];
+  if(!Number.isFinite(unit)||unit<=0) return empty();
   const stack:{matrix:Matrix;clip:Rect|null|undefined}[]=[];
   let matrix=identity(), clip:Rect|null|undefined=undefined;
   let pendingClip=false;
-  const rules:HorizontalRule[]=[];
+  const horizontal:HorizontalRule[]=[],vertical:VerticalRule[]=[];
   for(let i=0;i<list.fnArray.length;i++) {
     const op=list.fnArray[i], args=list.argsArray[i];
     if(op===ops.save) {stack.push({matrix,clip});continue;}
-    if(op===ops.restore) {const state=stack.pop();if(!state)return [];({matrix,clip}=state);continue;}
-    if(op===ops.transform) {const m=numbers(args);if(m?.length!==6)return [];matrix=multiply(matrix,m as Matrix);continue;}
+    if(op===ops.restore) {const state=stack.pop();if(!state)return empty();({matrix,clip}=state);continue;}
+    if(op===ops.transform) {const m=numbers(args);if(m?.length!==6)return empty();matrix=multiply(matrix,m as Matrix);continue;}
     // Nested forms and transparency groups can have different coordinate systems.
     // Do not use their geometry until those semantics are supported.
-    if([ops.paintFormXObjectBegin,ops.paintFormXObjectEnd,ops.beginGroup,ops.endGroup].includes(op!)) return [];
+    if([ops.paintFormXObjectBegin,ops.paintFormXObjectEnd,ops.beginGroup,ops.endGroup].includes(op!)) return empty();
     if(op===ops.clip||op===ops.eoClip) {pendingClip=true;continue;}
     if(op!==ops.constructPath) continue;
     const clipping=pendingClip;pendingClip=false;
@@ -63,18 +66,72 @@ export function horizontalRules(viewport:TextViewport,list:Operators,ops:Operato
       clip={left:Math.max(left,clip?.left??-Infinity),right:Math.min(right,clip?.right??Infinity),top:Math.max(top,clip?.top??-Infinity),bottom:Math.min(bottom,clip?.bottom??Infinity)};
       continue;
     }
+    // Determine orientation before clipping; a clipped thick object is not a rule.
+    const h=right-left>=8*unit&&bottom-top<=1.8*unit;
+    const v=bottom-top>=8*unit&&right-left<=1.8*unit;
+    if(!h&&!v)continue;
     if(clip) {
-      // Do not turn a clipped thick object into a thin rule.
-      if(bottom-top>1.8*unit)continue;
       left=Math.max(left,clip.left);right=Math.min(right,clip.right);
       top=Math.max(top,clip.top);bottom=Math.min(bottom,clip.bottom);
-      if(top>bottom)continue;
+      if(top>bottom||left>right)continue;
     }
-    if(right-left<8*unit||bottom-top>1.8*unit)continue;
-    rules.push({left,right,y:(top+bottom)/2});
-    if(rules.length>10_000)throw Error('operator-limit');
+    if(h&&right-left>=8*unit)horizontal.push({left,right,y:(top+bottom)/2});
+    if(v&&bottom-top>=8*unit)vertical.push({x:(left+right)/2,top,bottom});
+    if(horizontal.length+vertical.length>10_000)throw Error('operator-limit');
   }
-  return stack.length?[]:rules;
+  return stack.length?empty():{horizontal,vertical};
+}
+
+// Retain the horizontal-only API for callers and regression tests.
+export function horizontalRules(viewport:TextViewport,list:Operators,ops:OperatorCodes):HorizontalRule[] {
+  return tableRules(viewport,list,ops).horizontal;
+}
+
+type VerticalBand={x:number;intervals:{top:number;bottom:number}[]};
+/** Merge fragments of the same vertical border, without bridging large gaps. */
+export function verticalBands(rules:readonly VerticalRule[],unit:number):VerticalBand[] {
+  const groups:VerticalRule[][]=[];
+  for(const r of [...rules].sort((a,b)=>a.x-b.x)) {
+    const last=groups.at(-1);
+    if(last&&r.x-last[0]!.x<=1.8*unit)last.push(r);else groups.push([r]);
+  }
+  // Bound work per text baseline even in decorative or malformed documents.
+  if(groups.length>128)return [];
+  return groups.map(g=>{
+    const intervals:VerticalBand['intervals']=[];
+    for(const r of [...g].sort((a,b)=>a.top-b.top)) {
+      const last=intervals.at(-1);
+      if(last&&r.top<=last.bottom+2*unit)last.bottom=Math.max(last.bottom,r.bottom);
+      else intervals.push({top:r.top,bottom:r.bottom});
+    }
+    return {x:(g[0]!.x+g.at(-1)!.x)/2,intervals};
+  });
+}
+
+/** Require a complete, unambiguous grid bracketing the semantic header anchors.
+ * Extra columns to the right (insurance table) are intentionally not interpreted.
+ * Each selected border must cover the requested vertical extent. */
+export function columnGrid(bands:readonly VerticalBand[],columns:readonly number[],top:number,bottom:number,unit:number):number[]|undefined {
+  if(columns.length<2)return;
+  const active=bands.filter(b=>{
+    // Binary search the last interval beginning at or before top.
+    let lo=0,hi=b.intervals.length;
+    while(lo<hi){const mid=(lo+hi)>>>1;if(b.intervals[mid]!.top<=top+unit)lo=mid+1;else hi=mid;}
+    return lo>0&&b.intervals[lo-1]!.bottom>=bottom-unit;
+  }).map(b=>b.x);
+  const left=active.filter(x=>x<columns[0]!-unit).at(-1);
+  const right=active.find(x=>x>columns.at(-1)!+unit);
+  if(left===undefined||right===undefined||columns[0]!-left>55*unit||right-columns.at(-1)!>75*unit)return;
+  const edges=[left];
+  for(let i=1;i<columns.length;i++) {
+    const gap=active.filter(x=>x>columns[i-1]!+unit&&x<columns[i]!-unit);
+    if(gap.length!==1)return;
+    edges.push(gap[0]!);
+  }
+  edges.push(right);
+  // A mark touching a semantic anchor cannot be an unambiguous cell boundary.
+  if(active.some(x=>columns.some(c=>Math.abs(x-c)<=unit)))return;
+  return edges;
 }
 
 /** Coalesce adjacent border segments, keeping only lines spanning the semantic columns. */

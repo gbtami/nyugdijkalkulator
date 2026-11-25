@@ -26,6 +26,7 @@ try {
   const layout=extractRegistryLayout(pages);
   check(!layout.issues.length&&layout.insurance.length===20&&layout.earnings.length===20,'Table extraction');
   check(layout.borderedRows===40,'Ruled rows');
+  check(layout.columnRuledRows===40,'Vertical column grid');
   const start='2026-12-01';
   const review=reviewRegistry(layout,start);
   check(review.recognisedDays===7305&&!review.serviceIssues.length,'Service statement');
@@ -42,7 +43,7 @@ try {
   session.resolveBlankYears(fields,blanks);
   check(!session.pending(fields).length,'Review guard');
   check(calculateForm({...fields,confirmed:true}).final===274490,'Final pension');
-  console.log('Synthetic career PDF: 40 source rows, 20 proposals, 19 explicitly confirmed blank years; final pension 274490 HUF. PASS');
+  console.log('Synthetic career PDF: 40 source rows with column grids, 20 proposals, 19 explicitly confirmed blank years; final pension 274490 HUF. PASS');
 } catch {
   console.error('Synthetic career fixture check failed. Use only the generated --career fixture; no input records printed.');
   process.exitCode=1;

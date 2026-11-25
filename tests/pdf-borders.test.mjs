@@ -30,3 +30,27 @@ test('unknown nested form geometry falls back and operator count is bounded',()=
  assert.deepEqual(extract(line(20,700,200),[OPS.paintFormXObjectBegin,null]),[]);
  assert.throws(()=>horizontalRules(view,{fnArray:new Array(100001).fill(OPS.save),argsArray:new Array(100001).fill(null)},OPS),/operator-limit/);
 });
+
+test('vertical strokes and filled fragments retain orientation and clipping',async()=>{
+ const {tableRules}=await import('../dist/pdf/table-borders.js');
+ const input=[[OPS.clip,null],path(OPS.endPath,rect(40,100,600,400)),path(OPS.stroke,[0,100,80,1,100,450]),path(OPS.fill,rect(200,150,0.75,250)),path(OPS.fill,rect(300,150,20,250)),line(20,700,200)];
+ const r=tableRules(view,{fnArray:input.map(o=>o[0]),argsArray:input.map(o=>o[1])},OPS);
+ assert.deepEqual(r.vertical,[{x:100,top:150,bottom:500},{x:200.375,top:200,bottom:450}]);
+ assert.deepEqual(r.horizontal,[{left:40,right:640,y:400}]);
+});
+test('vertical fragments merge only across short gaps; complete semantic grid required',async()=>{
+ const {verticalBands,columnGrid}=await import('../dist/pdf/table-borders.js');
+ const lines=[10,90,155,210].flatMap(x=>[{x,top:100,bottom:150},{x:x+0.5,top:151,bottom:200}]);
+ const bands=verticalBands(lines,1);
+ assert.deepEqual(columnGrid(bands,[50,120,180],120,180,1),[10.25,90.25,155.25,210.25]);
+ assert.equal(columnGrid(verticalBands(lines.filter(r=>r.x!==90.5),1),[50,120,180],120,180,1),undefined);
+ assert.equal(columnGrid(verticalBands([...lines,{x:70,top:100,bottom:200}],1),[50,120,180],120,180,1),undefined);
+ assert.equal(columnGrid(verticalBands([...lines,{x:50,top:100,bottom:200}],1),[50,120,180],120,180,1),undefined);
+ assert.equal(columnGrid(bands,[50,120,180],220,220,1),undefined);
+});
+test('extra insurance columns are ignored beyond first right boundary and excessive geometry falls back',async()=>{
+ const {verticalBands,columnGrid}=await import('../dist/pdf/table-borders.js');
+ const rules=[10,90,155,210,300,360].map(x=>({x,top:100,bottom:200}));
+ assert.deepEqual(columnGrid(verticalBands(rules,1),[50,120,180],140,140,1),[10,90,155,210]);
+ assert.deepEqual(verticalBands(Array.from({length:129},(_,i)=>({x:i*3,top:100,bottom:200})),1),[]);
+});

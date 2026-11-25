@@ -1,7 +1,7 @@
-import { tableSeparators, type HorizontalRule } from './table-borders.js';
+import { tableSeparators, verticalBands, columnGrid, type HorizontalRule, type VerticalRule } from './table-borders.js';
 // Experimental geometry adapter. Not a legal earnings classifier or an importer into the form.
 export interface TextRun { text: string; x: number; y: number; width: number }
-export interface TextPage { page: number; width: number; runs: TextRun[]; horizontalRules?: HorizontalRule[] }
+export interface TextPage { page: number; width: number; runs: TextRun[]; horizontalRules?: HorizontalRule[]; verticalRules?: VerticalRule[] }
 export type CategoryHint = 'employee' | 'unpaid' | 'conditional-benefit' | 'other' | 'ambiguous';
 export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint }
 export interface InsuranceRow extends SourceRow { recognisedDays: number }
@@ -17,6 +17,7 @@ export interface LayoutResult {
   requiresReview: true;
   serviceStatements?: ServiceStatement[];
   borderedRows?: number;
+  columnRuledRows?: number;
 }
 type Token = TextRun & { center: number };
 type Header = { kind: 'insurance' | 'earnings'; top: number; bottom: number; columns: number[] };
@@ -113,7 +114,7 @@ function serviceStatements(page: TextPage): ServiceStatement[] {
 }
 
 export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
-  const result: LayoutResult = {insurance:[],earnings:[],issues:[],requiresReview:true,serviceStatements:[],borderedRows:0};
+  const result: LayoutResult = {insurance:[],earnings:[],issues:[],requiresReview:true,serviceStatements:[],borderedRows:0,columnRuledRows:0};
   const issue = (page:number,code:string) => result.issues.push({page,code});
   // Transient last-row labels, never returned or persisted.
   const tails = new Map<Header['kind'],{row:SourceRow;label:string;uncertain:boolean}>();
@@ -134,11 +135,25 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       if(words.some(w=>w.text==='KIMUTATÁS') || words.length===0 || (result.insurance.length>0 || result.earnings.length>0)) issue(page.page,'unrecognised-page');
       continue;
     }
+    const vertical=verticalBands(page.verticalRules??[],unit);
     for(const [i,h] of headers.entries()) {
       const body=words.filter(w=>w.y>h.bottom+2*unit && w.y<(headers[i+1]?.top??Infinity));
-      const col=(w:Token)=>bucket(w,h.columns,unit);
+      // Grid evidence is local to a baseline. Incomplete or contradictory
+      // separators do not replace the semantic header-based fallback.
+      const grids=new Map<number,number[]|undefined>();
+      const gridAt=(y:number)=>{
+        if(!grids.has(y))grids.set(y,columnGrid(vertical,h.columns,y,y,unit));
+        return grids.get(y);
+      };
+      const col=(w:Token)=>{
+        const grid=gridAt(w.y);
+        if(!grid)return bucket(w,h.columns,unit);
+        if(w.center<grid[0]!||w.center>grid.at(-1)!)return -1;
+        return grid.findIndex((x,i)=>i>0&&w.center<=x)-1;
+      };
       const starts=body.filter(w=>col(w)===1 && datePattern.test(w.text)).sort((a,b)=>a.y-b.y);
       if(!starts.length) issue(page.page,'no-rows');
+      result.columnRuledRows!+=starts.filter(s=>gridAt(s.y)).length;
       // A closed band spanning the semantic columns and containing exactly one
       // date anchor can establish ownership of wrapped role text. Missing borders
       // (including split rows at page ends) retain the previous heuristic.
@@ -159,7 +174,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       const possibleBenefit=new Set<Token>();
       const previous=tails.get(h.kind);
       const leading:Token[]=[];
-      for(const w of body.filter(w=>col(w)===roleCol)) {
+      for(const w of body.filter(w=>col(w)===roleCol || (gridAt(w.y)&&bucket(w,h.columns,unit)===roleCol&&categoryHint(folded(w.text))==='conditional-benefit'))) {
         if(!starts.length) break;
         // Baselines nearly on a border are not reliable ownership evidence.
         const adjacent=starts.filter(s=>{const b=bounds.get(s);return b&&(Math.abs(w.y-b.top)<=unit||Math.abs(w.y-b.bottom)<=unit);});
@@ -213,6 +228,14 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       }
       for(const start of starts) {
         const line=body.filter(w=>Math.abs(w.y-start.y)<=2.5*unit);
+        // A date or number crossing a selected internal border is not a
+        // trustworthy cell assignment, even if its centre lies in one cell.
+        for(const w of line) {
+          const grid=gridAt(w.y);
+          if(grid&&(datePattern.test(w.text)||/^\d[\d.]*$/u.test(w.text))&&grid.slice(1,-1).some(x=>w.x<x-2*unit&&w.x+w.width>x+2*unit)) {
+            issue(page.page,'column-boundary');break;
+          }
+        }
         const cell=(n:number)=>line.filter(w=>col(w)===n);
         try {
           const serial=integer(cell(0)), end=cell(2);
