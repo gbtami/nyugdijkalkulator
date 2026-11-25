@@ -194,3 +194,77 @@ test('ruled leading fragment after a skipped page is not treated as a verified c
  const r=extractRegistryLayout(p);assert.equal(r.continuedRows,0);
  assert.ok(r.issues.some(i=>i.code==='unowned-continuation'));
 });
+
+// A headerless page can only inherit an immediately preceding ruled schema.
+function headerlessPage(split=true) {
+ const p=splitRow();
+ p[2].runs=p[2].runs.slice(head('earnings',100).length);
+ if(!split) {
+   p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszonyban'?word('Munkaviszony',390,140):w);
+   p[1].horizontalRules.push({y:190,left:40,right:775});
+   p[2].runs=p[2].runs.filter(w=>w.text!=='álló dolgozó');
+   p[2].horizontalRules=p[2].horizontalRules.filter(r=>r.y!==118);
+ }
+ return p;
+}
+test('headerless ruled earnings page inherits adjacent schema and joins a split role',()=>{
+ const r=extractRegistryLayout(headerlessPage());
+ assert.deepEqual(r.issues,[]);assert.equal(r.headerlessPages,1);assert.equal(r.continuedRows,1);
+ assert.deepEqual(r.earnings.map(r=>r.category),['employee','employee']);
+ assert.equal(r.earnings[1].regular,123456);
+});
+test('closed rows can continue across multiple consecutive headerless pages',()=>{
+ const p=headerlessPage(false);
+ p.push({...p[2],page:4,runs:erow(3,170)});
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.headerlessPages,2);
+ assert.deepEqual(r.earnings.map(r=>r.serial),[1,2,3]);
+});
+test('headerless insurance table inherits only its own semantic columns',()=>{
+ const edges=[40,...ins.slice(1).map((x,i)=>(x+ins[i])/2),445,510];
+ const make=(n,runs)=>({...ruled(page(n,runs),[118,160],ins),verticalRules:edges.map(x=>({x,top:118,bottom:160}))});
+ const r=extractRegistryLayout([make(1,[...head('insurance',100),...irow(1,140)]),make(2,irow(2,140)),{...basic()[1],page:3}]);
+ assert.deepEqual(r.issues,[]);assert.equal(r.headerlessPages,1);assert.deepEqual(r.insurance.map(r=>r.recognisedDays),[366,366]);
+});
+test('headerless schema is refused on missing or changed geometry',()=>{
+ for(const change of [p=>{p[2].verticalRules=[];},p=>{p[2].horizontalRules=[];},p=>{p[1].verticalRules=[];},p=>{p[2].verticalRules=p[2].verticalRules.map((r,i)=>i===7?{...r,x:r.x+12}:r);},p=>{p[2].width=850;},p=>{p[2].page=4;}]) {
+   const p=headerlessPage();change(p);const r=extractRegistryLayout(p);
+   assert.equal(r.headerlessPages,0);assert.equal(r.earnings.length,1);assert.ok(r.issues.some(i=>i.code==='unrecognised-page'));
+ }
+});
+test('headerless continuation cannot skip or duplicate serials',()=>{
+ for(const serial of ['1','3']) {
+   const p=headerlessPage();p[2].runs=p[2].runs.map(w=>w.text==='2'?{...w,text:serial}:w);
+   const r=extractRegistryLayout(p);assert.equal(r.headerlessPages,0);assert.ok(r.issues.length);
+ }
+});
+test('unrecognised explicit header is never treated as a missing header',()=>{
+ const p=headerlessPage();p[2].runs.push(word('Sorszám',65,80));
+ const r=extractRegistryLayout(p);assert.equal(r.headerlessPages,0);assert.ok(r.issues.some(i=>i.code==='unrecognised-header'));
+});
+test('headerless leading financial cells are not silently discarded',()=>{
+ const p=headerlessPage();p[2].runs.push(word(12345,495,135));
+ const r=extractRegistryLayout(p);assert.equal(r.headerlessPages,0);assert.ok(r.issues.length);
+});
+test('headerless table with extra unbounded row is rejected',()=>{
+ const p=headerlessPage(false);p[2].runs.push(...erow(3,210));
+ const r=extractRegistryLayout(p);assert.equal(r.headerlessPages,0);assert.ok(r.issues.length);
+});
+test('headerless continuation retains conditional benefit evidence',()=>{
+ const p=headerlessPage();p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszonyban'?word('ápolási',390,140):w);
+ p[2].runs=p[2].runs.map(w=>w.text==='álló dolgozó'?word('díj',390,135):w);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.headerlessPages,1);
+ assert.deepEqual(r.earnings.map(r=>r.category),['conditional-benefit','employee']);
+});
+test('a rejected page cannot supply a schema to a later page',()=>{
+ const p=headerlessPage();p[2].verticalRules=[];
+ p.push({...headerlessPage()[2],page:4});
+ const r=extractRegistryLayout(p);assert.equal(r.headerlessPages,0);assert.equal(r.earnings.length,1);assert.ok(r.issues.length>=2);
+});
+test('an extra short vertical rule at the anchor invalidates inherited schema',()=>{
+ const p=headerlessPage(false);p[2].verticalRules.push({x:480,top:165,bottom:175});
+ const r=extractRegistryLayout(p);assert.equal(r.headerlessPages,0);assert.ok(r.issues.length);
+});
+test('an open prior row requires a separately ruled descriptive continuation on a headerless page',()=>{
+ const p=headerlessPage(false);p[1].horizontalRules=p[1].horizontalRules.filter(r=>r.y!==190);
+ const r=extractRegistryLayout(p);assert.equal(r.headerlessPages,0);assert.ok(r.issues.length);
+});

@@ -23,12 +23,14 @@ export function positionTextItems(page: number, viewport: TextViewport, items: r
   return {page,width:viewport.width,runs};
 }
 
-// Request drawing instructions only for pages containing a candidate table header.
+// Request drawing instructions for candidate headers or multiple date tokens
+// (potential headerless table continuation).
 // Never render the page, execute PDF actions, or inspect annotation appearances.
 export async function positionRegistryPage(page:PDFPageProxy, number:number, pdfjs:typeof import('pdfjs-dist'), items:readonly unknown[]):Promise<TextPage> {
   const viewport=page.getViewport({scale:1});
   const positioned=positionTextItems(number,viewport,items);
-  if(positioned.runs.some(r=>/\b(?:sorszám|sorsz\.)/iu.test(r.text))) {
+  if(positioned.runs.some(r=>/\b(?:sorszám|sorsz\.)/iu.test(r.text)) ||
+    positioned.runs.flatMap(r=>r.text.match(/\b\d{4}\.\d{2}\.\d{2}\.?/gu)??[]).length>=2) {
     const list=await page.getOperatorList({annotationMode:pdfjs.AnnotationMode.DISABLE});
     const rules=tableRules(viewport,list,pdfjs.OPS);
     positioned.horizontalRules=rules.horizontal;

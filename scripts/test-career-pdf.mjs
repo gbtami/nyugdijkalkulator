@@ -11,8 +11,9 @@ import {availableDays,calculateForm,demoFields,emptyRows} from '../dist/form-dat
 const check=(condition,stage)=>{if(!condition)throw Error(stage);};
 let task;
 try {
-  const split=process.argv[3]==='--split';
-  check(process.argv.length===3||(process.argv.length===4&&split),'Provide only the generated --career PDF [--split]');
+  const flags=process.argv.slice(3);
+  const split=flags.includes('--split'), headerless=flags.includes('--headerless');
+  check(process.argv.length>=3&&flags.every(f=>['--split','--headerless'].includes(f))&&new Set(flags).size===flags.length,'Provide only the generated --career PDF [--split] [--headerless]');
   const data=new Uint8Array(await readFile(process.argv[2]));
   check(data.length<1024*1024,'Fixture too large');
   task=pdfjs.getDocument({data,verbosity:0,disableFontFace:true,useSystemFonts:false,useWorkerFetch:false,useWasm:false,enableXfa:false,stopAtErrors:true});
@@ -29,6 +30,7 @@ try {
   check(layout.borderedRows===(split?38:40),'Ruled rows');
   check(layout.continuedRows===(split?2:0),'Cross-page continuations');
   check(layout.columnRuledRows===40,'Vertical column grid');
+  check(layout.headerlessPages===(headerless?2:0),'Headerless pages');
   const start='2026-12-01';
   const review=reviewRegistry(layout,start);
   check(review.recognisedDays===7305&&!review.serviceIssues.length,'Service statement');

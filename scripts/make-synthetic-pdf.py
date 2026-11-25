@@ -15,9 +15,10 @@ parser.add_argument('output', type=Path)
 parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
 parser.add_argument('--career', action='store_true', help='Complete fictional ordinary 2006–2025 career')
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
+parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
-if args.split and not args.career:
-    parser.error('--split requires --career')
+if (args.split or args.headerless) and not args.career:
+    parser.error('--split and --headerless require --career')
 pdfmetrics.registerFont(TTFont('Fixture', args.font))
 c = canvas.Canvas(str(args.output), pagesize=(842, 595), invariant=1)
 c.setTitle('Fictional pension registry parser fixture')
@@ -34,7 +35,7 @@ def title(page):
     write(f'Minta / {page}', 421, 560)
 
 
-def table(kind, top, rows, variant=False, open_last=False):
+def table(kind, top, rows, variant=False, open_last=False, headerless=False):
     if kind == 'insurance':
         centers = [65,115,175,245,345,415,485,585,665,725,785]
         headers = ['Sorszám','kezdete','vége','Foglalkoztató','Jogviszony','Figyelembe','Jogosító idő','Munkakör','Keszonos','Bányászidő','Napok']
@@ -45,22 +46,23 @@ def table(kind, top, rows, variant=False, open_last=False):
         centers = [x + (i % 3 - 1) * 3 for i, x in enumerate(centers)]
         headers = ['SORSZ.' if i == 0 else h.upper() for i, h in enumerate(headers)]
     edges = [centers[0]-25]+[(a+b)/2 for a,b in zip(centers,centers[1:])]+[centers[-1]+30]
-    header_h, row_h = 46, 28
+    header_h, row_h = (0 if headerless else 46), 28
     bottom = top+header_h+len(rows)*row_h
     for i, x in enumerate(edges):
         # Internal group boundaries start below the shared heading.
-        upper = top + 24 if kind == 'earnings' and i in (7, 8, 10) else top
+        upper = top + 24 if not headerless and kind == 'earnings' and i in (7, 8, 10) else top
         c.line(x,595-upper,x,595-bottom)
-    for y in [top,top+header_h,*[top+header_h+i*row_h for i in range(1,len(rows)+(0 if open_last else 1))]]:
+    for y in [top,*([top+header_h] if header_h else []),*[top+header_h+i*row_h for i in range(1,len(rows)+(0 if open_last else 1))]]:
         c.line(edges[0],595-y,edges[-1],595-y)
-    for i,(x,heading) in enumerate(zip(centers,headers)):
-        lower = i in (1,2) or (kind=='earnings' and 6<=i<=10)
-        write(heading,x,top+(35 if lower else 20),6 if variant else 7)
-    if kind=='insurance':
-        write('napok száma',centers[5],top+32,7)
-    else:
-        write('Járulékköteles',495,top+14,7)
-        write('adómentes',608,top+14,7)
+    if not headerless:
+        for i,(x,heading) in enumerate(zip(centers,headers)):
+            lower = i in (1,2) or (kind=='earnings' and 6<=i<=10)
+            write(heading,x,top+(35 if lower else 20),6 if variant else 7)
+        if kind=='insurance':
+            write('napok száma',centers[5],top+32,7)
+        else:
+            write('Járulékköteles',495,top+14,7)
+            write('adómentes',608,top+14,7)
     for n,row in enumerate(rows):
         for x,value in zip(centers,row):
             if value is not None:
@@ -98,7 +100,7 @@ if args.career:
                 continuation = [None] * (11 if kind == 'insurance' else 13)
                 continuation[4 if kind == 'insurance' else 5] = 'álló dolgozó'
                 rows.insert(0, continuation)
-            table(kind,100,rows,variant=group==1,open_last=args.split and group==0)
+            table(kind,100,rows,variant=group==1,open_last=args.split and group==0,headerless=args.headerless and group==1)
             c.showPage()
             page += 1
     c.save()
