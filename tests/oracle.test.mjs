@@ -129,3 +129,8 @@ test('first independent official service-40 observation remains an exact match',
   assert.equal(ledger.observations['service-40'].amount,414320);
   assert.equal(run('service-40').final,414320);
 });
+
+test('independent official rounding-2001 observation supports the current rounding policy',()=>{
+  assert.equal(ledger.observations['rounding-2001'].amount,250150);
+  assert.equal(run('rounding-2001').final,ledger.observations['rounding-2001'].amount);
+});

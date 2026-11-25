@@ -10,7 +10,8 @@
 - [ ] Resolve 2001 discrepancy and verify 1992–93 partial-month/mixed cap rules, capped-year minimum-wage supplementation, intermediate rounding and delay increase rounding against authoritative sources. Compare synthetic inputs against official calculator manually; no real records sent there for testing.
 - [x] Prepare offline synthetic differential-testing suite and manual official form helper (28 cases, 27 live-eligible; see ORACLE-TESTING.md).
 - [x] Record first independent live match (service-40, 414,320 HUF); adapt synthetic histories to the official coverage restriction and separate final-year date field.
-- [ ] Collect remaining 26 live outputs and investigate discrepancies; local predictions are not official observations.
+- [x] Record live rounding-2001 match (250,150 HUF); retain current rounding policy, with the published intermediate discrepancy still open.
+- [ ] Collect remaining 25 live outputs and investigate discrepancies; local predictions are not official observations.
 - [ ] Test 1992 split, leap years, 2010–12 supplement, 2013 ceiling removal, 2020 changes, partial years, 15/20/50-year boundaries, low averages, delayed retirement and missing/overlapping records.
 - [ ] Implement accessible Hungarian single-page form with keyboard navigation and editable annual rows, clear errors, breakdown and reset.
 - [ ] Obtain anonymised sample documents with permission; design format-specific PDF adapters and synthetic fixtures. Never silently accept ambiguous extraction; review every imported row. OCR deferred.
