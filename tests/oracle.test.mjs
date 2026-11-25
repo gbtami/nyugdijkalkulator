@@ -226,3 +226,17 @@ test('minimum-full observation equals unadjusted pension, not statutory minimum'
   assert.equal(r.final,28500);
   assert.equal(r.final-ledger.observations['minimum-full'].amount,3465);
 });
+
+// Tny 20(4), 2026: a qualifying full pension with an earnings basis
+// below the minimum equals the basis, not the service-scaled amount.
+test('below-minimum observation equals unadjusted pension, not statutory low-basis exception',()=>{
+  const r=run('below-minimum');
+  assert.equal(ledger.observations['below-minimum'].amount,10730);
+  assert.equal(r.monthly,20241);
+  assert.equal(r.percent,53);
+  assert.equal(Math.ceil(Math.round(r.scaled)/5)*5,10730);
+  assert.equal(r.minimumEligible,true);
+  assert.equal(r.base,20241);
+  assert.equal(r.final,20245);
+  assert.equal(r.final-ledger.observations['below-minimum'].amount,9515);
+});

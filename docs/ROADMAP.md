@@ -14,10 +14,13 @@
 - [x] Record live partial-2026 match (235,435 HUF); add optional service-year widget selection to reduce manual work.
 - [x] Record live supergross-2012 match (202,230 HUF); confirm service selector automation and attempt automatic period end date entry.
 - [x] Record first live discrepancy (minimum-full, 25,035 vs statutory 28,500 HUF); retain statutory minimum; restore manual date selection after live converter rejection.
-- [ ] Collect remaining 22 live outputs and investigate discrepancies; local predictions are not official observations.
+- [x] Record second live discrepancy (below-minimum, 10,730 vs statutory 20,245 HUF); keep 2026 minimum rules. Document parliamentary adoption of T/932.
+- [ ] Collect remaining 21 live outputs and investigate discrepancies; local predictions are not official observations.
 - [ ] Test 1992 split, leap years, 2010–12 supplement, 2013 ceiling removal, 2020 changes, partial years, 15/20/50-year boundaries, low averages, delayed retirement and missing/overlapping records.
 - [ ] Implement accessible Hungarian single-page form with keyboard navigation and editable annual rows, clear errors, breakdown and reset.
 - [ ] Obtain anonymised sample documents with permission; design format-specific PDF adapters and synthetic fixtures. Never silently accept ambiguous extraction; review every imported row. OCR deferred.
 - [ ] Production build, offline/network tests, security review, privacy notice, independent pension-law review, release.
+
+2027 release gate: verify promulgated T/932 and implementing amendments; adapt minimum-pension eligibility and cap as well as amount, examine 2027 notional tax and other changes, and obtain official 2027 coefficients. See [2027-CHANGES.md](2027-CHANGES.md).
 
 Annual maintenance: add new year pack only after official coefficients published, compare legal versions, record source dates and checksums, rerun fixtures; do not extrapolate. Explicitly label supported award year. Choose repository license before publication.

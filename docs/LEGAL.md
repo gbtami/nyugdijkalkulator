@@ -39,3 +39,7 @@ MÁK attachments 1–7: contribution ceilings, contribution rates, tax brackets,
 ## Release condition
 
 Review rules effective on each supported commencement date, including temporary/decree overrides. The retrieved consolidated Tny is effective 2026-09-27 onward; Vhr 2026-07-01 onward. Earlier 2026 effective versions still require comparison. No claim of full legal coverage or calculator parity until the historical pipeline, fixtures and independent review are complete.
+
+## Future-year reform
+
+Parliament adopted T/932 on 2026-11-24. The proposed 2027 minimum is 120,000 HUF and the draft changes the minimum-pension exceptions as well as the amount. See [2027-CHANGES.md](2027-CHANGES.md) for sources, outstanding promulgation checks and separate year-specific implementation requirements. No change to the supported 2026 rule set.

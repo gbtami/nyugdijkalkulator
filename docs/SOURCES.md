@@ -33,3 +33,10 @@ Phase 3 supplementary authorities (accessed 2026-11-25):
 - https://mkogy.jogtar.hu/jogszabaly?docid=99200009.TV — Act IX of 1992 §21, historic cap introduction.
 - https://saldo.hu/cikk/default/mi-mennyi-2015-ben-302 — secondary explanation of 1993 transition, corroborated by MÁK annex 1.
 - MÁK worked examples pp. 2–3, 24, 27–30 and annexes 8A–C, checked for the annual inputs, coverage and final results.
+
+Future-year research (2026-11-25; not an implemented rule pack):
+
+- https://kormany.hu/hirek/megszavazta-az-orszaggyules-a-csaladi-potlek-es-a-nyugdijminimum-emeleset — official government confirmation of parliamentary adoption and 120,000 HUF minimum, dated 2026-11-24.
+- https://kormany.hu/application/documents/eebeb3d2-0c16-4f75-9ef4-6045618c6b9f/download — government draft, page 2, §§4, 7–8; not the promulgated text.
+- https://ogykarzat.hu/ckl43/iromany/932.html — parliamentary bill T/932 and vote record (secondary presentation of parliamentary API data).
+- See [2027-CHANGES.md](2027-CHANGES.md) for outstanding source checks.

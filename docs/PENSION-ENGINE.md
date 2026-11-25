@@ -33,3 +33,5 @@ Remaining: review all source tables/effective dates, special contributions and c
 ### Live minimum-pension discrepancy (2026-11-25)
 
 For `minimum-full`, the user observed 25,035 HUF, versus 28,500 HUF under the stipulated full pension and 20 amount-years. The unadjusted multiplier and upward rounding reproduce the reported amount exactly. Tny §20(3–4) and Vhr §11 still require the floor for this stipulated case; the current engine is unchanged. The official form does not determine entitlement, and this synthetic history is not an entitlement assessment. See ORACLE-TESTING.md for source links, observation provenance and the remaining comparison work.
+
+For `below-minimum`, the user subsequently observed 10,730 HUF. The 2026 engine returns 20,245 HUF (20,241 HUF earnings basis, upward rounded); 53% of that basis, rounded without the minimum adjustment, gives 10,730 HUF. Both observations are consistent with omission of minimum-pension rules by the official form. They are not parity passes. See [2027-CHANGES.md](2027-CHANGES.md) for the pending future-year reform, which must not alter these 2026 cases.
