@@ -582,3 +582,29 @@ button.help-button:hover { background: #dcece2; }
 .pdf-row-actions { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; align-items: center; }
 .pdf-row-actions button { font-size: .875rem; padding: .4rem .55rem; }
 .pdf-row-actions .check { margin: 0; }
+
+/* Local source-record inspection, independent of the calculator inputs. */
+#pdf-source-dialog {
+  width: min(48rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  box-shadow: 0 8px 36px #0004;
+}
+#pdf-source-dialog[open] { display: flex; flex-direction: column; }
+#pdf-source-dialog::backdrop { background: #102c24a6; }
+.pdf-source-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; }
+#pdf-source-body { overflow: auto; min-height: 0; overscroll-behavior: contain; }
+#pdf-source-body h3 { margin-top: 1rem; }
+.pdf-source-record { border: 1px solid var(--line); border-radius: .4rem; padding: .6rem .8rem; margin-bottom: .5rem; }
+.pdf-source-record summary { cursor: pointer; font-weight: 650; }
+.pdf-source-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .25rem .75rem; margin: .65rem 0; }
+.pdf-source-fields dt { color: var(--muted); }
+.pdf-source-fields dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) {
+  .pdf-source-fields { grid-template-columns: 1fr; }
+  .pdf-source-fields dd { margin-bottom: .35rem; }
+}

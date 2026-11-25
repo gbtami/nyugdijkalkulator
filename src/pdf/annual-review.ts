@@ -1,6 +1,7 @@
 import type { EarningsRow, InsuranceRow, LayoutResult, ServiceStatement } from './registry-layout.js';
 import { AWARD_YEAR, FIRST_YEAR, availableDays, validStart, type RowFields } from '../form-data.js';
 import { dailyCeiling } from '../historical.js';
+import { snapshotSourceRecords, type SourceRecords } from './source-records.js';
 
 const DAY=86_400_000;
 const day=(s:string)=>Date.parse(s)/DAY;
@@ -36,6 +37,8 @@ export interface RegistryReview {
   recognisedDays:number|null;
   insuranceDaySum:number;
   years:AnnualReview[];
+  /** Minimal extracted fields for local source inspection, not additional legal inputs. */
+  sourceRecords:SourceRecords;
   requiresReview:true;
 }
 
@@ -145,7 +148,7 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     if(!wages.length&&!issues.size) issues.add('no-earnings-record');
     years.push({year,candidate:issues.size?null:{regular,bonus,exempt,days},issues:[...issues],sources:records.map(({page,serial})=>({page,serial})),conditionalSources,insuranceSources:insurance.map(({page,serial})=>({page,serial}))});
   }
-  return {start,coverage,serviceIssues,layoutIssues:layout.issues.map(i=>({...i})),recognisedDays,insuranceDaySum,years,requiresReview:true};
+  return {start,coverage,serviceIssues,layoutIssues:layout.issues.map(i=>({...i})),recognisedDays,insuranceDaySum,years,sourceRecords:snapshotSourceRecords(layout,years),requiresReview:true};
 }
 
 /** Explicitly accept selected clean proposals only. Never creates zero rows,

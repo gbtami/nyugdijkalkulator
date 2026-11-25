@@ -1,3 +1,4 @@
+import { installSourceDialog } from './source-dialog.js';
 import { readPdfReview } from './browser-reader.js';
 import type { RegistryReview, ReviewCode } from './annual-review.js';
 import { FormError, validStart, type FormFields, type RowFields } from '../form-data.js';
@@ -57,10 +58,12 @@ export function installPdfReview(form:ReviewForm) {
   const status=document.querySelector<HTMLElement>('#pdf-status')!;
   const output=document.querySelector<HTMLElement>('#pdf-review')!;
   const clear=document.querySelector<HTMLButtonElement>('#pdf-clear')!;
+  const sourceDialog=installSourceDialog();
   let current:AbortController|undefined,session:PrefillSession|undefined;
   const controls=new Map<number,{state:HTMLElement;select?:HTMLInputElement;manual:HTMLButtonElement;empty:HTMLButtonElement}>();
   let summary:HTMLElement|undefined,transfer:HTMLButtonElement|undefined,batch:HTMLButtonElement|undefined;
   function reset() {
+    sourceDialog.reset();
     current?.abort();current=undefined;session=undefined;controls.clear();summary=undefined;transfer=undefined;batch=undefined;
     file.value='';file.disabled=false;start.disabled=false;output.replaceChildren();output.hidden=true;status.textContent='';clear.disabled=true;
   }
@@ -145,11 +148,13 @@ export function installPdfReview(form:ReviewForm) {
       const actions=el('div');actions.className='pdf-row-actions';
       let select:HTMLInputElement|undefined;
       if(c){select=el('input');select.type='checkbox';select.addEventListener('change',refresh);const label=el('label','Átveszem');label.className='check';select.setAttribute('aria-label',`${y.year}. évi javaslat átvétele`);label.prepend(select);actions.append(label);}
+      const inspect=button('Forrássorok',()=>sourceDialog.show(review,y.year,y.issues.map(i=>messages[i])));
+      inspect.setAttribute('aria-haspopup','dialog');inspect.setAttribute('aria-controls','pdf-source-dialog');
       const edit=button('Kereseti sorhoz',()=>form.focusYear(y.year));
       const checked=button('Megadott adat ellenőrizve',()=>manual(y.year,'manual'));
       const empty=button('Nincs kereset',()=>manual(y.year,'no-earnings'));
-      for(const b of [edit,checked,empty]) b.setAttribute('aria-label',`${y.year}: ${b.textContent}`);
-      actions.append(edit,checked,empty);cell.append(actions);controls.set(y.year,{state,select,manual:checked,empty});
+      for(const b of [inspect,edit,checked,empty]) b.setAttribute('aria-label',`${y.year}: ${b.textContent}`);
+      actions.append(inspect,edit,checked,empty);cell.append(actions);controls.set(y.year,{state,select,manual:checked,empty});
       tr.append(cell);body.append(tr);
     }
     table.append(thead,body);wrapper.append(table);output.append(wrapper);output.hidden=false;refresh();

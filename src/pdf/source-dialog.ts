@@ -1,0 +1,80 @@
+import type { RegistryReview } from './annual-review.js';
+import type { CategoryHint, SourceRow, EarningsRow, InsuranceRow } from './registry-layout.js';
+import { sourceNumber, sourceRecordsForYear } from './source-records.js';
+
+const categories:Record<CategoryHint,string>={
+  employee:'Munkaviszony', unpaid:'Bér nélküli időszak', 'conditional-benefit':'Feltételesen beszámítható ellátás lehet',
+  other:'Egyéb jogcím', ambiguous:'Nem egyértelmű jogcím',
+};
+function el<K extends keyof HTMLElementTagNameMap>(tag:K,text=''):HTMLElementTagNameMap[K] {
+  const node=document.createElement(tag);node.textContent=text;return node;
+}
+const date=(iso:string)=>iso.replaceAll('-','.')+'.';
+function field(list:HTMLDListElement,label:string,value:string) {
+  list.append(el('dt',label),el('dd',value));
+}
+function record(row:SourceRow,expanded:boolean) {
+  const detail=el('details');detail.className='pdf-source-record';detail.open=expanded;
+  detail.append(el('summary',`${row.page}. oldal / ${row.serial}. sorszám · ${date(row.start)} – ${date(row.end)}`));
+  const list=el('dl');list.className='pdf-source-fields';
+  field(list,'Felismert jogcím (nem jogi minősítés)',categories[row.category??'ambiguous']);
+  detail.append(list);return {detail,list};
+}
+function insuranceRecord(row:InsuranceRow,expanded:boolean) {
+  const {detail,list}=record(row,expanded);
+  field(list,'Figyelembe vehető napok száma',sourceNumber(row.recognisedDays,'nap'));
+  return detail;
+}
+function earningsRecord(row:EarningsRow,expanded:boolean) {
+  const {detail,list}=record(row,expanded);
+  field(list,'Munkabérrel ellátatlan napok',sourceNumber(row.unpaidDays,'nap'));
+  field(list,'Járulékköteles jövedelem',sourceNumber(row.regular,'Ft'));
+  field(list,'Járulékköteles jutalom',sourceNumber(row.bonus,'Ft'));
+  field(list,'Járulékköteles részesedés',sourceNumber(row.profitShare,'Ft'));
+  field(list,'Járulékköteles adómentes jövedelem',sourceNumber(row.exemptRegular,'Ft'));
+  field(list,'Járulékköteles adómentes jutalom',sourceNumber(row.exemptBonus,'Ft'));
+  field(list,'Járulékalapot képező összeg',sourceNumber(row.contributionBase,'Ft'));
+  field(list,'Befizetett nyugdíjcélú járulék',sourceNumber(row.paidPensionContribution,'Ft'));
+  return detail;
+}
+
+/** One native, read-only dialog. No raw PDF text, rendering, URLs or edits. */
+export function installSourceDialog() {
+  const dialog=document.querySelector<HTMLDialogElement>('#pdf-source-dialog')!;
+  const title=document.querySelector<HTMLElement>('#pdf-source-title')!;
+  const body=document.querySelector<HTMLElement>('#pdf-source-body')!;
+  const close=document.querySelector<HTMLButtonElement>('#pdf-source-close')!;
+  const clear=()=>{title.textContent='';body.replaceChildren();};
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>{if(!dialog.open)clear();});
+  return {
+    reset(){if(dialog.open)dialog.close();clear();},
+    show(review:RegistryReview,year:number,warnings:readonly string[]) {
+      if(dialog.open)return;
+      const entry=review.years.find(y=>y.year===year);
+      if(!entry)return;
+      const {insurance,earnings}=sourceRecordsForYear(review,year);
+      title.textContent=`${year}. év – forrássorok`;
+      body.replaceChildren(el('p','A PDF-ből kiolvasott mezők, nem ellenőrzött adatok. A jogcím a felismert kategória, nem a dokumentum teljes szövege. Az üres mező nem azonos a nullával. A sor teljes időszakát mutatjuk, nem csak a kiválasztott évet.'));
+      const c=entry.candidate;
+      if(c) {
+        const list=el('dl');list.className='pdf-source-fields';
+        field(list,'Kereset',sourceNumber(c.regular,'Ft'));field(list,'Jutalom',sourceNumber(c.bonus,'Ft'));
+        field(list,'Adómentes kereset',sourceNumber(c.exempt,'Ft'));field(list,'Osztónapok',sourceNumber(c.days,'nap'));
+        body.append(el('h3','Ellenőrizendő éves javaslat'),list,el('p','A javaslat a felismert munkaviszony kereseti mezőit összegzi. Az osztónapok a megfelelő kereseti időszakok naptári napjai, az azonosított bér nélküli napok egyszeri levonásával. A biztosítási napok és a befizetett járulék nem közvetlen számítási bemenetek.'));
+      } else body.append(el('p','Ehhez az évhez nincs átvehető éves javaslat. Az éves táblázatban jelzett problémákat külön kell ellenőrizni.'));
+      if(warnings.length) {
+        const list=el('ul');for(const warning of warnings)list.append(el('li',warning));
+        body.append(el('h3','Ellenőrzendő problémák'),list);
+      }
+      const expanded=insurance.length+earnings.length<=4;
+      body.append(el('h3',`Biztosítási jogviszonyok (${insurance.length})`));
+      if(insurance.length) for(const row of insurance) body.append(insuranceRecord(row,expanded));
+      else body.append(el('p','Nincs azonosított biztosítási forrássor.'));
+      body.append(el('h3',`Jövedelmi adatok / bér nélküli időszakok (${earnings.length})`));
+      if(earnings.length) for(const row of earnings) body.append(earningsRecord(row,expanded));
+      else body.append(el('p','Nincs azonosított jövedelmi forrássor. Ez nem bizonyítja a kereset hiányát.'));
+      dialog.showModal();body.scrollTop=0;close.focus();
+    },
+  };
+}

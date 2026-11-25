@@ -5,6 +5,7 @@ import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {positionRegistryPage} from '../dist/pdf/text-layer.js';
 import {extractRegistryLayout} from '../dist/pdf/registry-layout.js';
 import {reviewRegistry} from '../dist/pdf/annual-review.js';
+import {sourceRecordsForYear} from '../dist/pdf/source-records.js';
 import {PrefillSession} from '../dist/pdf/prefill.js';
 import {availableDays,calculateForm,demoFields,emptyRows} from '../dist/form-data.js';
 
@@ -38,6 +39,12 @@ try {
   const years=review.years.filter(y=>y.candidate).map(y=>y.year);
   check(years.length===20&&years.every((y,i)=>y===2006+i),'Proposal years');
   check(review.years.filter(y=>y.candidate).every(({year,candidate:c})=>c.regular===3600000&&c.bonus===0&&c.exempt===0&&c.days===availableDays(year,start)),'Annual fields');
+  check(review.sourceRecords.insurance.length===20&&review.sourceRecords.earnings.length===20,'Source snapshot');
+  for(const year of years) {
+    const sources=sourceRecordsForYear(review,year);
+    check(sources.insurance.length===1&&sources.earnings.length===1,'Source references');
+    check(sources.insurance[0].recognisedDays===availableDays(year,start)&&sources.earnings[0].regular===3600000&&sources.earnings[0].bonus===0&&sources.earnings[0].paidPensionContribution===null,'Source fields');
+  }
   let fields={...demoFields(),years:'20',days:'5',rows:emptyRows(),confirmed:false};
   const proposed=session.planTransfer(fields,years);
   fields={...fields,rows:fields.rows.map(r=>{const p=proposed.find(x=>x.year===r.year);return p?{...p,exempt:''}:r;})};
