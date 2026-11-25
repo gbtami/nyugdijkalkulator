@@ -23,7 +23,7 @@ export interface IsolatedBenefitInput {
 export function netIsolatedBenefit(input: IsolatedBenefitInput) {
   const {kind,year,gross,days}=input;
   const Y=yearDays(year);
-  if(input.isolatedConfirmed!==true||year<2014||!Number.isSafeInteger(gross)||gross<=0||gross>1e12||!Number.isSafeInteger(days)||days<1||days>Y) throw new RangeError('Unsupported or unconfirmed isolated benefit year');
+  if(input.isolatedConfirmed!==true||year<2013||!Number.isSafeInteger(gross)||gross<=0||gross>1e12||!Number.isSafeInteger(days)||days<1||days>Y) throw new RangeError('Unsupported or unconfirmed isolated benefit year');
   let taxExempt: boolean;
   switch(kind) {
     case 'gyes': case 'gyet': taxExempt=true; break;

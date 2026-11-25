@@ -28,6 +28,7 @@
 - [x] Verify locked PDF.js in Node with the offline npm wheelhouse, and add conservative annual proposals, service statement candidates, review flags and a read-only synthetic browser review panel. See PDF-REVIEW.md.
 - [x] Prototype two-branch favourable-benefit comparison for an independently reviewed group, isolated modern GYES demonstration, and conditional/overlap flags in PDF review. See FAVOURABLE.md; historical grouping, netting and PDF integration remain open.
 - [x] Add restricted historical benefit-specific netting for independently reviewed isolated GYES, GYET, GYED and ordinary jobseeker allowance years (2014 onward, with GYED 2025+ blocked). See BENEFIT-NETTING.md. Earlier years, mixed netting, grouping and independent validation remain open.
+- [x] Extend isolated netting to 2013 and implement independently confirmed historical benefit contribution-stage rules for selected 1992, 1996–2000 cases. See HISTORICAL-BENEFITS.md. Historical notional tax and grouping remain open.
 - [ ] Test review panel/worker in real browsers, acquire additional layouts, reconstruct full categories and continuations, implement legally correct special-benefit and cap-day treatment, then integrate explicit review and prefill. Never silently accept ambiguous extraction; OCR deferred.
 - [ ] Production build, offline/network tests, security review, privacy notice, independent pension-law review, release.
 

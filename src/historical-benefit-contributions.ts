@@ -1,0 +1,34 @@
+import {yearDays} from './historical.js';
+import {roundProduct} from './rounding.js';
+
+export type HistoricalBenefitKind = 'gyes' | 'gyet' | 'gyed' | 'unemploymentAllowance';
+export interface HistoricalBenefitContributionInput {
+  kind: HistoricalBenefitKind;
+  /** Actual payment dates, not the dates of insurance or benefit entitlement. */
+  paymentFrom: string;
+  paymentTo: string;
+  /** Independently verified contribution-eligible gross, with any cap resolved. */
+  gross: number;
+  /** Ordinary statutory regime, no exemption, private-fund membership or
+   * unresolved ceiling. For 1996–97 GYES, the amended Cst 13/E regime applies. */
+  regimeConfirmed: true;
+}
+function paymentYear(date: string) {
+  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date) throw new RangeError('Invalid payment date');
+  const year=Number(date.slice(0,4)); yearDays(year); return year;
+}
+
+/** Contribution-stage research prototype only. No tax, divisor, grouping or
+ * PDF classification. Dated primary sources: docs/HISTORICAL-BENEFITS.md. */
+export function historicalBenefitContribution(input: HistoricalBenefitContributionInput) {
+  const {kind,paymentFrom,paymentTo,gross}=input;
+  const year=paymentYear(paymentFrom);
+  if(paymentYear(paymentTo)!==year||paymentTo<paymentFrom||input.regimeConfirmed!==true||!Number.isSafeInteger(gross)||gross<=0||gross>1e12) throw new RangeError('Unsupported or unconfirmed historical benefit payment');
+  let rate:number|undefined;
+  if(kind==='unemploymentAllowance'&&year===1992&&paymentFrom>='1992-03-01') rate=6;
+  if(kind==='gyes'&&((year===1996&&paymentFrom>='1996-04-15')||year===1997)) rate=6;
+  if(year>=1998&&year<=2000&&(kind==='gyes'||kind==='gyet'||kind==='unemploymentAllowance'||(kind==='gyed'&&year===2000))) rate=year===1998?7:8;
+  if(rate===undefined) throw new RangeError('Historical benefit contribution rule not established');
+  const afterContributions=roundProduct(gross,100-rate,100);
+  return {kind,year,gross,pensionContributionRate:rate,pensionContribution:gross-afterContributions,afterContributions};
+}

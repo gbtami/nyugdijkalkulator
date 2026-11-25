@@ -5,13 +5,13 @@ import {isolatedBenefitYear, isolatedGyesYear, compareFavourable} from '../dist/
 import {netEarnings} from '../dist/net-earnings.js';
 import {yearDays} from '../dist/historical.js';
 const input=(kind,year,overrides={})=>({kind,year,gross:120000,days:yearDays(year),isolatedConfirmed:true,...overrides});
-for(const year of [2014,2015,2016,2019,2020,2021,2026]) {
+for(const year of [2013,2014,2015,2016,2019,2020,2021,2026]) {
   for(const kind of ['gyes','gyet']) test(`${kind} ${year} uses only pension contributions`,()=>{
     const r=netIsolatedBenefit(input(kind,year));
     assert.equal(r.pensionContribution,12000);assert.equal(r.tax,0);assert.equal(r.net,108000);assert.equal(r.taxExempt,true);
   });
 }
-for(const [year,tax,net] of [[2014,17280,90720],[2015,17280,90720],[2016,16200,91800],[2020,16200,91800],[2024,16200,91800]]) {
+for(const [year,tax,net] of [[2013,17280,90720],[2014,17280,90720],[2015,17280,90720],[2016,16200,91800],[2020,16200,91800],[2024,16200,91800]]) {
   for(const kind of ['gyed','jobseekerAllowance']) test(`${kind} ${year} deducts notional tax after pension contributions`,()=>{
     const r=netIsolatedBenefit(input(kind,year));
     assert.equal(r.pensionContribution,12000);assert.equal(r.tax,tax);assert.equal(r.net,net);assert.equal(r.taxExempt,false);
@@ -27,7 +27,7 @@ test('ordinary jobseeker allowance remains supported in 2026; no other jobseeker
   assert.throws(()=>netIsolatedBenefit(input('preRetirementAllowance',2026)));
 });
 test('invalid or historically unverified inputs fail closed',()=>{
-  for(const r of [input('gyes',2013),input('gyed',2025),input('gyed',2026),input('unemployment',2014),input('gyet',2024,{isolatedConfirmed:false}),input('gyes',2024,{gross:0}),input('gyes',2024,{gross:1.5}),input('gyes',2024,{days:367}),input('gyes',2024,{days:0}),input('gyes',2024,{days:2.5}),input('gyes',2024,{year:2027})]) assert.throws(()=>netIsolatedBenefit(r),RangeError);
+  for(const r of [input('gyes',2012),input('gyed',2025),input('gyed',2026),input('unemployment',2014),input('gyet',2024,{isolatedConfirmed:false}),input('gyes',2024,{gross:0}),input('gyes',2024,{gross:1.5}),input('gyes',2024,{days:367}),input('gyes',2024,{days:0}),input('gyes',2024,{days:2.5}),input('gyes',2024,{year:2027})]) assert.throws(()=>netIsolatedBenefit(r),RangeError);
 });
 test('adapter returns a complete annual alternative and preserves GYES compatibility',()=>{
   assert.deepEqual(isolatedBenefitYear(input('gyed',2014)),{year:2014,included:{net:90720,days:365},excluded:null});

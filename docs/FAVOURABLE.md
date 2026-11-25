@@ -8,7 +8,7 @@ Tny §22(2) makes specified benefits and, for the categories specified in point 
 
 Unchanged ordinary years must alone satisfy the coverage threshold. This deliberately conservative restriction means that supplementation and some cases where both full alternatives would meet the threshold are not supported yet. Duplicate years, overlap between ordinary and affected years, invalid amounts/days and unconfirmed inputs fail closed. No independent subset optimisation is attempted.
 
-`isolatedBenefitYear` delegates benefit-specific annual netting to `netIsolatedBenefit`. The independently confirmed isolated GYES/GYET and ordinary jobseeker allowance cases are supported for 2014–2026, and GYED for 2014–2024. The original `isolatedGyesYear` remains a compatibility adapter. See [BENEFIT-NETTING.md](BENEFIT-NETTING.md) for dated sources, calculation details, and earlier historical research gaps. Mixed years and automatic PDF classification remain unsupported.
+`isolatedBenefitYear` delegates benefit-specific annual netting to `netIsolatedBenefit`. The independently confirmed isolated GYES/GYET and ordinary jobseeker allowance cases are supported for 2013–2026, and GYED for 2013–2024. The original `isolatedGyesYear` remains a compatibility adapter. See [BENEFIT-NETTING.md](BENEFIT-NETTING.md) for dated sources, calculation details, and earlier historical research gaps. Mixed years and automatic PDF classification remain unsupported.
 
 The fixed Hungarian demonstration uses entirely invented figures, never the form or PDF. Expected inclusion: 224,130 HUF/month; exclusion: 239,640 HUF/month; difference: 15,510 HUF/month. These are engine outputs, not an official comparison case.
 

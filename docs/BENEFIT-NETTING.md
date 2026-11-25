@@ -8,12 +8,12 @@ This is the narrow next step for Tny 22(2) comparisons, not an interpretation of
 
 | Category | Supported payment years | Pension contribution | Notional tax |
 |---|---|---:|---|
-| GYES (gyermekgondozási segély / gyermekgondozást segítő ellátás) | 2014–2026 | 10% | Exempt |
-| GYET (gyermeknevelési támogatás) | 2014–2026 | 10% | Exempt |
-| GYED (gyermekgondozási díj) | 2014–2024 | 10% | 16% in 2014–15, 15% in 2016–24 |
-| Ordinary álláskeresési járadék | 2014–2026 | 10% | 16% in 2014–15, 15% from 2016 |
+| GYES (gyermekgondozási segély / gyermekgondozást segítő ellátás) | 2013–2026 | 10% | Exempt |
+| GYET (gyermeknevelési támogatás) | 2013–2026 | 10% | Exempt |
+| GYED (gyermekgondozási díj) | 2013–2024 | 10% | 16% in 2013–15, 15% in 2016–24 |
+| Ordinary álláskeresési járadék | 2013–2026 | 10% | 16% in 2013–15, 15% from 2016 |
 
-These dates are conservative prototype boundaries, not dates when benefits necessarily became subject to these rules. 2013 and earlier remain unimplemented. Do not equate pre-retirement jobseeker assistance or other similar labels with ordinary jobseeker allowance. The 2025 GYED tax-base allowance is a separate research item: Vhr 15(2) disregards additional income tax deductions/credits, so zero actual withholding alone cannot justify zero notional tax. Block both 2025 and 2026 GYED until specifically reviewed.
+These dates are conservative prototype boundaries, not dates when benefits necessarily became subject to these rules. 2012 and earlier remain unimplemented for complete netting. A separate contribution-stage prototype covers selected 1990s dates; see [HISTORICAL-BENEFITS.md](HISTORICAL-BENEFITS.md). Do not equate pre-retirement jobseeker assistance or other similar labels with ordinary jobseeker allowance. The 2025 GYED tax-base allowance is a separate research item: Vhr 15(2) disregards additional income tax deductions/credits, so zero actual withholding alone cannot justify zero notional tax. Block both 2025 and 2026 GYED until specifically reviewed.
 
 For taxable benefits, let R be gross reduced by 10%, Y days in calendar year and D confirmed eligible days. Annualise R × Y/D, apply that year's existing flat-rate tax table, prorate the resulting tax × D/Y, subtract from R. For exempt benefits there is no notional tax. These calculations follow the existing provisional whole-HUF rounding stages. No 18.5% ordinary employee contribution, no personal tax allowances, no actual paid-contribution substitution. Example (invented): 120,000 HUF full-year gross gives 108,000 HUF net for GYES/GYET; taxable benefits give 90,720 HUF in 2014 or 91,800 HUF in 2016. These are unit-test expectations, not MÁK oracle observations.
 
@@ -25,7 +25,7 @@ For taxable benefits, let R be gross reduced by 10%, Y days in calendar year and
 
 ## Older historical evidence and missing sources
 
-The earliest years are not merely smaller amounts at today's rates. Do not use an employee rate table for special benefits.
+See [HISTORICAL-BENEFITS.md](HISTORICAL-BENEFITS.md) for the subsequent dated amendment research, contribution-only implementation, and superseding source requests. The earliest years are not merely smaller amounts at today's rates. Do not use an employee rate table for special benefits.
 
 - [1996 XXII §4](https://mkogy.jogtar.hu/jogszabaly?docid=99600022.TV) establishes a 6% GYES pension contribution in the amended 1990 XXV §13/E. Need effective-date consolidated 1996–97 texts and applicable transitional provisions.
 - [Original old Tbj](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0) §19(2) originally scheduled 7% in 1998, 8% in 1999, 9% in 2000, but scheduled rates can be superseded by subsequent amendments. Do not use the original schedule as a historical table. §26 distinguishes benefits. Need consolidated payment-date versions (including private-fund treatment, caps and GYED reinstatement from 2000).
@@ -36,4 +36,4 @@ Most useful independent evidence: a published, anonymised or fictional official 
 
 ## Next gates
 
-Verify earlier effective versions; verify 2013, 2010–12 supergross rules and historic caps before extending; compare mixed annual income netting, overlapping benefits/employment, actual payment dates, and the grouping rule. Do not assume that distinct benefit periods can be independently optimised. No user-facing estimate or PDF prefill changes in this patch.
+Verify earlier effective versions; verify 2010–12 supergross rules and historic caps before extending; compare mixed annual income netting, overlapping benefits/employment, actual payment dates, and the grouping rule. Do not assume that distinct benefit periods can be independently optimised. No user-facing estimate or PDF prefill changes in this patch.
