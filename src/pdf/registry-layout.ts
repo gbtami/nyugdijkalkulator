@@ -81,7 +81,9 @@ function bucket(w: Token, columns: number[], unit: number): number {
   return i;
 }
 // Keep reconstructed labels local to this function. Only exact known ordinary
-// labels become employee hints; broad lists of possible relationships are not ordinary.
+// labels become employee hints. The exact registry employment-group heading
+// is recognised too; this is a layout/category hint, not proof of the applicable
+// contribution regime. User confirmation is still required.
 function roleLabel(words: Token[], unit:number): string {
   const lines:Token[][]=[];
   for(const w of [...words].sort((a,b)=>a.y-b.y||a.x-b.x)) {
@@ -96,7 +98,8 @@ function categoryHint(label:string, ambiguous=false): CategoryHint {
   // wrapped benefit become a manually bypassable unknown ordinary year.
   if (/gyes|gyed|gyet|gyermekgondoz|munkanélküli|álláskeres|ápolási díj|gyod|gyermekek otthongondozási díja|rehabilitációs (?:ellátás|járadék)|keresetpótló juttatás|prémiumévek/u.test(label)) return 'conditional-benefit';
   if (ambiguous || !label) return 'ambiguous';
-  if (['munkaviszony','munkaviszonyban álló dolgozó'].includes(label)) return 'employee';
+  if (['munkaviszony','munkaviszonyban álló dolgozó',
+    'munkaviszony jellegű jogviszony: munkaviszony, országgyűlési képviselő, közalkalmazotti, közszolgálati, bírósági (ügyészségi) szolgálati jogviszony, igazságügyi alkalmazotti szolgálati viszony'].includes(label)) return 'employee';
   if (['táppénz','baleseti táppénz','fizetés nélküli szabadság'].includes(label)) return 'unpaid';
   return 'other';
 }
@@ -172,8 +175,13 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
   // Transient last-row labels, never returned or persisted.
   const tails = new Map<Header['kind'],{row:SourceRow;label:string;uncertain:boolean;openBottom:boolean}>();
   let prior:PriorGrid|undefined;
+  // A row can begin with a descriptive cell before its serial/date anchor
+  // appears on the next page. Keep only transient role text and grid evidence.
+  let pendingPrefix:{page:number;width:number;kind:Header['kind'];serial:number;edges:number[];label:string}|undefined;
   for(const page of pages) {
     const previousGrid=prior;
+    const prefix=pendingPrefix;
+    pendingPrefix=undefined;
     prior=undefined;
     const issuesBefore=result.issues.length;
     const unit=page.width/842;
@@ -193,6 +201,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       if(inferred) {headers.push(inferred);result.headerlessPages!++;}
     }
     if(!headers.length) {
+      if(prefix)issue(prefix.page,'unowned-continuation');
       if(words.some(w=>w.text==='KIMUTATÁS') || words.length===0 || (result.insurance.length>0 || result.earnings.length>0)) issue(page.page,'unrecognised-page');
       continue;
     }
@@ -248,8 +257,27 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       // Only the last table on the preceding physical page may continue.
       // A table switch or skipped page must not borrow an older record.
       const leading:Token[]=[];
+      // A trailing open, anchor-free band after a closed numbered row
+      // belongs to the *next* record, not to the preceding one. Require
+      // matching full vertical borders and only descriptive cells there.
+      const trailingTop=lastStart?bounds.get(lastStart)?.bottom:undefined;
+      const trailing=trailingTop!==undefined&&i===headers.length-1&&!separators.some(y=>y>trailingTop+unit)
+        ?body.filter(w=>w.y>trailingTop+unit&&gridAt(w.y)&&col(w)>=0):[];
+      const trailingRoles=trailing.filter(w=>col(w)===roleCol);
+      const trailingGrid=trailing.length&&trailingTop!==undefined
+        ?columnGrid(vertical,h.columns,trailingTop,Math.max(...trailing.map(w=>w.y)),unit):undefined;
+      const lastRowGrid=lastStart&&gridAt(lastStart.y);
+      const matchingGrid=(a:number[]|undefined,b:number[]|undefined)=>!!a&&!!b&&a.length===b.length&&a.every((x,j)=>Math.abs(x-b[j]!)<=4*unit);
+      if(trailing.length&&trailingGrid&&matchingGrid(trailingGrid,lastRowGrid)&&trailing.every(w=>[roleCol-1,roleCol].includes(col(w)))) {
+        try {
+          const serial=integer(body.filter(w=>col(w)===0&&Math.abs(w.y-lastStart!.y)<=2.5*unit));
+          if(serial===null||serial<1)throw Error('invalid-row');
+          pendingPrefix={page:page.page,width:page.width,kind:h.kind,serial,edges:trailingGrid,label:roleLabel(trailingRoles,unit)};
+        } catch {issue(page.page,'unowned-continuation');}
+      } else if(trailing.length) issue(page.page,'unowned-continuation');
       for(const w of body.filter(w=>col(w)===roleCol || (gridAt(w.y)&&bucket(w,h.columns,unit)===roleCol&&categoryHint(folded(w.text))==='conditional-benefit'))) {
         if(!starts.length) break;
+        if(pendingPrefix&&trailing.includes(w))continue;
         // Baselines nearly on a border are not reliable ownership evidence.
         const adjacent=starts.filter(s=>{const b=bounds.get(s);return b&&(Math.abs(w.y-b.top)<=unit||Math.abs(w.y-b.bottom)<=unit);});
         if(adjacent.length) {
@@ -313,6 +341,16 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       if(first&&previous) {
         try {consecutive=integer(body.filter(w=>col(w)===0&&Math.abs(w.y-first.y)<=2.5*unit))===previous.row.serial+1;} catch { /* row validation reports invalid serial */ }
       }
+      let forwardLabel:string|undefined;
+      if(i===0&&prefix) {
+        const firstBounds=first&&bounds.get(first);
+        // The serial must be the next one in the same table; the first
+        // numbered row must be ruled, with no intervening continuation.
+        if(prefix.page===page.page-1&&prefix.kind===h.kind&&Math.abs(prefix.width-page.width)<=unit&&first&&firstBounds&&previous&&consecutive&&previous.row.serial===prefix.serial&&!previous.openBottom&&!leading.length&&matchingGrid(prefix.edges,columnGrid(vertical,h.columns,firstBounds.top,firstBounds.bottom,unit))) {
+          forwardLabel=prefix.label;
+          if(forwardLabel)result.continuedRows!++;
+        } else issue(prefix.page,'unowned-continuation');
+      }
       const ruledContinuation=previous?.openBottom && previous.row.page===page.page-1 && consecutive &&
         continuationTop!==undefined && firstTop!==undefined &&
         !!continuationGrid && leading.length>0 &&
@@ -358,7 +396,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           const serial=integer(cell(0)), end=cell(2);
           const a=day(start.text), b=end.length===1?day(end[0]!.text):undefined;
           if(serial===null||serial<1||!a||!b||a>b||cell(1).length!==1) throw Error('invalid-row');
-          const label=roleLabel(roles.get(start)!,unit);
+          const label=(start===first&&forwardLabel?`${forwardLabel} `:'')+roleLabel(roles.get(start)!,unit);
           const row={page:page.page,serial,start:a,end:b,category:possibleBenefit.has(start)?'conditional-benefit' as const:categoryHint(label,uncertain.has(start))};
           const span=Math.round((Date.parse(b)-Date.parse(a))/86400000)+1;
           if(h.kind==='insurance') {
@@ -387,9 +425,10 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         if(!starts.some(s=>Math.abs(s.y-w.y)<=2.5*unit)) issue(page.page,'unanchored-serial');
       }
     }
-    if(result.issues.length!==issuesBefore)prior=undefined;
+    if(result.issues.length!==issuesBefore){prior=undefined;if(pendingPrefix){issue(pendingPrefix.page,'unowned-continuation');pendingPrefix=undefined;}}
     for(const kind of tails.keys())if(kind!==headers.at(-1)!.kind)tails.delete(kind);
   }
+  if(pendingPrefix)issue(pendingPrefix.page,'unowned-continuation');
   for(const rows of [result.insurance,result.earnings]) {
     if(!rows.length) issue(0,'missing-table');
     rows.forEach((r,i)=>{if(r.serial!==i+1) issue(r.page,'serial-sequence');});

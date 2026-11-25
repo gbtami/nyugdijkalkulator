@@ -268,3 +268,54 @@ test('an open prior row requires a separately ruled descriptive continuation on 
  const p=headerlessPage(false);p[1].horizontalRules=p[1].horizontalRules.filter(r=>r.y!==190);
  const r=extractRegistryLayout(p);assert.equal(r.headerlessPages,0);assert.ok(r.issues.length);
 });
+
+// The registry's enumerated employment-group label is a category hint, not
+// an open-ended match for any text containing the word munkaviszony.
+const employmentGroup='Munkaviszony jellegű jogviszony: munkaviszony, országgyűlési képviselő, közalkalmazotti, közszolgálati, bírósági (ügyészségi) szolgálati jogviszony, igazságügyi alkalmazotti szolgálati viszony';
+const groupLines=['Munkaviszony jellegű','jogviszony: munkaviszony,','országgyűlési képviselő,','közalkalmazotti,','közszolgálati, bírósági','(ügyészségi) szolgálati','jogviszony, igazságügyi','alkalmazotti szolgálati','viszony'];
+function forwardSplit(prefix='Munkaviszonyban',suffix='álló dolgozó') {
+ const p=basic();
+ p[1]=ruled(page(2,[...head('earnings',100),...erow(1,140),word(prefix,390,175)]),[118,160]);
+ p[1].verticalRules=splitEdges.map(x=>({x,top:118,bottom:190}));
+ p.push(ruled(page(3,[...head('earnings',100),...erow(2,150).filter(w=>w.text!=='Munkaviszony'),word(suffix,390,140)]),[118,190]));
+ p[2].verticalRules=splitEdges.map(x=>({x,top:118,bottom:190}));
+ return p;
+}
+test('complete enumerated employment group is recognised in a ruled tall row',()=>{
+ const p=basic();
+ p[1]=ruled(page(2,[...head('earnings',100),...erow(1,185).filter(w=>w.text!=='Munkaviszony'),...groupLines.map((text,i)=>word(text,390,130+12*i))]),[118,240]);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[0].category,'employee');
+ assert.equal(JSON.stringify(r).includes(employmentGroup),false);
+});
+test('unknown or conditional extensions to the employment label are not ordinary',()=>{
+ for(const [extra,expected] of [[' egyéb jogviszony','other'],[' GYES','conditional-benefit']]){
+  const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...erow(1,185).filter(w=>w.text!=='Munkaviszony'),...groupLines.map((text,i)=>word(text,390,130+12*i)),word(extra.trim(),390,235)]),[118,250]);
+  const r=extractRegistryLayout(p);assert.equal(r.earnings[0].category,expected);
+ }
+});
+test('trailing anchor-free description is joined to next numbered row, not previous row',()=>{
+ const r=extractRegistryLayout(forwardSplit());assert.deepEqual(r.issues,[]);assert.equal(r.continuedRows,1);
+ assert.deepEqual(r.earnings.map(r=>r.category),['employee','employee']);assert.deepEqual(r.earnings.map(r=>r.regular),[123456,123456]);
+});
+test('forward split of enumerated employment label reconstructs the full label',()=>{
+ const p=forwardSplit('Munkaviszony','jellegű jogviszony:');
+ const suffix=['jellegű jogviszony:','munkaviszony,','országgyűlési képviselő,','közalkalmazotti,','közszolgálati, bírósági','(ügyészségi) szolgálati','jogviszony, igazságügyi','alkalmazotti szolgálati','viszony'];
+ p[2]=ruled(page(3,[...head('earnings',100),...erow(2,185).filter(w=>w.text!=='Munkaviszony'),...suffix.map((text,i)=>word(text,390,130+12*i))]),[118,240]);
+ p[2].verticalRules=splitEdges.map(x=>({x,top:118,bottom:240}));
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.continuedRows,1);assert.deepEqual(r.earnings.map(r=>r.category),['employee','employee']);
+});
+test('forward split benefit evidence is not assigned to preceding salary row',()=>{
+ const r=extractRegistryLayout(forwardSplit('ápolási','díj'));assert.deepEqual(r.issues,[]);assert.deepEqual(r.earnings.map(r=>r.category),['employee','conditional-benefit']);
+});
+test('forward employer-only fragment requires adjacency but does not change category',()=>{
+ const p=forwardSplit('Minta','Munkaviszony');p[1].runs=p[1].runs.map(w=>w.y===175?word('Minta',295,175):w);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.continuedRows,0);assert.deepEqual(r.earnings.map(r=>r.category),['employee','employee']);
+});
+test('unowned forward fragments fail closed at end, skipped page, wrong serial or changed grid',()=>{
+ for(const change of [p=>p.pop(),p=>{p[2].page=4;},p=>{p[2].runs=p[2].runs.map(w=>w.text==='2'?{...w,text:'3'}:w);},p=>{p[2].verticalRules=p[2].verticalRules.map((r,i)=>i===7?{...r,x:r.x+10}:r);},p=>{p[2].verticalRules=[];}]){
+  const p=forwardSplit();change(p);const r=extractRegistryLayout(p);assert.ok(r.issues.some(i=>i.code==='unowned-continuation'));assert.equal(r.continuedRows,0);
+ }
+});
+test('a financial fragment in the trailing band prevents forward joining',()=>{
+ const p=forwardSplit();p[1].runs.push(word(92837,495,175));const r=extractRegistryLayout(p);assert.ok(r.issues.some(i=>i.code==='unanchored-cell'));assert.equal(r.continuedRows,0);
+});

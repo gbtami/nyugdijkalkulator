@@ -3,7 +3,7 @@ import type { CategoryHint, SourceRow, EarningsRow, InsuranceRow } from './regis
 import { sourceNumber, sourceRecordsForYear } from './source-records.js';
 
 const categories:Record<CategoryHint,string>={
-  employee:'Munkaviszony', unpaid:'Bér nélküli időszak', 'conditional-benefit':'Feltételesen beszámítható ellátás lehet',
+  employee:'Munkaviszony / munkaviszony jellegű jogviszony', unpaid:'Bér nélküli időszak', 'conditional-benefit':'Feltételesen beszámítható ellátás lehet',
   other:'Egyéb jogcím', ambiguous:'Nem egyértelmű jogcím',
 };
 function el<K extends keyof HTMLElementTagNameMap>(tag:K,text=''):HTMLElementTagNameMap[K] {
