@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
-import { cases, formRows } from './oracle/cases.mjs';
+import { cases, formRows, periodEnd, officialMinimumDays, serviceYears } from './oracle/cases.mjs';
 import { calculatePension, pensionAmount } from '../dist/pension.js';
+import { dailyCeiling } from '../dist/historical.js';
 const byId=id=>cases.find(c=>c.id===id);
 const run=id=>calculatePension(byId(id).input);
 const ledger=JSON.parse(readFileSync(new URL('./oracle/observations.json',import.meta.url),'utf8'));
@@ -15,6 +16,13 @@ test('unique, form-representable synthetic cases and no silent supplementation',
     const r=calculatePension(c.input), rows=formRows(c);
     assert.ok(r.actualDays>=r.requiredDays,c.id);
     assert.equal(r.actualDays,r.days,c.id);
+    for(const row of c.input.earnings) {
+      const cap=dailyCeiling(row.year);
+      if(cap!==null && row.year>=1994) assert.ok(row.regular+row.bonus+row.exempt<=cap*row.days,`${c.id}: ${row.year} above eligible cap`);
+    }
+    assert.ok(r.actualDays<=c.input.serviceDays,c.id);
+    assert.equal(r.actualDays>=officialMinimumDays(c),!c.localOnly,c.id);
+    assert.equal(periodEnd(c),'2026-11-30',c.id);
     assert.equal(r.final%5,0,c.id);
     assert.equal(c.input.amountServiceDays,c.input.serviceDays,c.id);
     assert.equal(c.input.delayDays,0,c.id);
@@ -23,7 +31,8 @@ test('unique, form-representable synthetic cases and no silent supplementation',
   }
 });
 test('service multiplier scenarios isolate the multiplier within each cohort',()=>{
-  for(const [ids,percentages] of [[[15,19,20,25,26],[43,51,53,63,64]],[[36,37,40,41,49,50],[74,75.5,80,82,98,100]]]){
+  assert.equal(run('service-15').percent,43);
+  for(const [ids,percentages] of [[[19,20,25,26],[51,53,63,64]],[[36,37,40,41,49,50],[74,75.5,80,82,98,100]]]){
     const results=ids.map(y=>run(`service-${y}`));
     assert.deepEqual(results.map(r=>r.percent),percentages);
     assert.equal(new Set(results.map(r=>r.total)).size,1);
@@ -43,51 +52,80 @@ test('degression cases actually span all three bands',()=>{
 test('rounding probe discriminates the known 8 HUF annual total difference',()=>{
   const c=byId('rounding-2001'), r=calculatePension(c.input);
   const alternative=pensionAmount(r.total+8,r.days,c.input.amountServiceDays,c.input.pensionType,0,c.input.serviceDays);
-  assert.equal(r.final,172665); assert.equal(alternative.final,172670);
+  assert.equal(r.final,250150); assert.equal(alternative.final,250155);
 });
 test('recorded observations are tied to the exact immutable synthetic input',()=>{
   for(const [id,o] of Object.entries(ledger.observations)){
-    const c=byId(id);assert.ok(c,id);assert.equal(o.start,c.input.start);assert.equal(o.serviceYears,c.input.amountServiceDays/365);
+    const c=byId(id);assert.ok(c,id);assert.equal(o.start,c.input.start);assert.equal(o.serviceYears,serviceYears(c));assert.ok(!c.localOnly);
     assert.deepEqual(o.rows,formRows(c));assert.ok(Number.isSafeInteger(o.amount)&&o.amount>0);assert.match(o.observedOn,/^2026-\d\d-\d\d$/);
   }
 });
 test('offline comparison reports every pending observation and never passes incomplete evidence',()=>{
   const p=spawnSync(process.execPath,['scripts/oracle.mjs','compare'],{encoding:'utf8'});
   const observations=Object.entries(ledger.observations);
+  const eligible=cases.filter(c=>!c.localOnly);
   const differences=observations.filter(([id,o])=>run(id).final!==o.amount).length;
-  assert.equal(p.status,differences?1:observations.length<cases.length?2:0,p.stderr);
-  assert.match(p.stdout,new RegExp(`${differences} differed; ${cases.length-observations.length} pending`));
+  assert.equal(p.status,differences?1:observations.length<eligible.length?2:0,p.stderr);
+  assert.match(p.stdout,new RegExp(`${differences} differed; ${eligible.length-observations.length} pending`));
 });
-test('browser helper fills only a fresh, structurally matching synthetic form and does not submit',()=>{
-  const p=spawnSync(process.execPath,['scripts/oracle.mjs','fill','split-1992'],{encoding:'utf8'});
+function browser(id) {
+  const p=spawnSync(process.execPath,['scripts/oracle.mjs','fill',id],{encoding:'utf8'});
   assert.equal(p.status,0,p.stderr);
+  const input=(value='')=>({type:'text',value,getClientRects:()=>[{}]});
+  const cell=(inputs=[],textContent='')=>({textContent,querySelectorAll:()=>inputs});
   const trs=[];
   for(let y=1988;y<=2026;y++) for(const m of y===1992?['01','03']:['01']){
-    const inputs=Array.from({length:y<=1990?4:3},()=>({type:'text',value:'',getClientRects:()=>[{}]}));
-    trs.push({cells:[{textContent:`${y}.${m}.01 -`}],querySelectorAll:()=>inputs});
+    const cells=[cell(y===2026?[input()]:[],`${y}.${m}.01 -`),cell([input()]),cell([input()]),cell(y<=1990?[input()]:[]),cell([input('0')]),cell()];
+    trs.push({cells});
   }
   const ctx={location:{origin:'https://kalkulator.onyf.hu',pathname:'/kalkulacio.xhtml'},document:{querySelectorAll:()=>trs},confirm:()=>true,console:{info(){}}};
-  vm.runInNewContext(p.stdout,ctx);
-  assert.deepEqual(trs[4].querySelectorAll().map(i=>i.value),['70000','0','60']);
-  assert.deepEqual(trs[5].querySelectorAll().map(i=>i.value),['350000','20000','306']);
-  assert.throws(()=>vm.runInNewContext(p.stdout,ctx),/fresh, empty form/);
+  const values=tr=>tr.cells.slice(1,5).flatMap(cell=>cell.querySelectorAll()).map(e=>e.value);
+  return {trs,ctx,values,run:()=>vm.runInNewContext(p.stdout,ctx)};
+}
+test('browser helper fills only a fresh matching form, retains a selected end date, and does not submit',()=>{
+  const {trs,run,values}=browser('split-1992');
+  const date=trs.at(-1).cells[0].querySelectorAll()[0]; date.value='2026.11.30';
+  run();
+  assert.deepEqual(values(trs[4]),['70000','0','60']);
+  assert.deepEqual(values(trs[5]),['350000','20000','306']);
+  assert.equal(date.value,'2026.11.30');
+  assert.throws(run,/fresh, empty form/);
 });
-
-
-test('browser helper tolerates inactive omitted award-year fields but rejects nonempty data',()=>{
-  const p=spawnSync(process.execPath,['scripts/oracle.mjs','fill','service-20'],{encoding:'utf8'});
-  assert.equal(p.status,0,p.stderr);
-  const trs=[];
-  for(let y=1988;y<=2026;y++) for(const m of y===1992?['01','03']:['01']){
-    const inputs=Array.from({length:y<=1990?4:3},()=>({type:'text',value:'',disabled:y===2026,getClientRects:()=>[{}]}));
-    trs.push({cells:[{textContent:`${y}.${m}.01 -`}],querySelectorAll:()=>inputs});
+test('browser helper tolerates inactive omitted award-year fields but rejects nonempty earnings',()=>{
+  const {trs,run,values}=browser('service-20');
+  const last=trs.at(-1);
+  const inputs=last.cells.slice(1,5).flatMap(cell=>cell.querySelectorAll());
+  inputs.forEach(e=>e.disabled=true);
+  inputs[0].value='123';
+  assert.throws(run,/fresh, empty form/);
+  inputs[0].value='';
+  run();
+  assert.deepEqual(values(last),['','','0']);
+  assert.deepEqual(values(trs.at(-2)),['3600000','0','365']);
+});
+test('browser helper fills actual award-year earnings without touching the separate date field',()=>{
+  const {trs,run,values}=browser('partial-2026');
+  const last=trs.at(-1),date=last.cells[0].querySelectorAll()[0];
+  date.value='2026.11.25';
+  assert.throws(run,/period end date/);
+  assert.deepEqual(values(last),['','','0']);
+  date.value='2026.11.30';
+  run();
+  assert.equal(date.value,'2026.11.30');
+  assert.deepEqual(values(last),['1800000','250000','180']);
+});
+test('browser helper cancellation leaves all fields unchanged',()=>{
+  const {trs,ctx,run,values}=browser('service-40');
+  ctx.confirm=()=>false;
+  const before=trs.map(values); run(); assert.deepEqual(trs.map(values),before);
+});
+test('local-only service boundary cannot be submitted or recorded via helper',()=>{
+  for(const args of [['fill','service-15'],['record','service-15','12345','2026-11-25']]) {
+    const p=spawnSync(process.execPath,['scripts/oracle.mjs',...args],{encoding:'utf8'});
+    assert.notEqual(p.status,0); assert.match(p.stderr,/Local-only case/);
   }
-  const ctx={location:{origin:'https://kalkulator.onyf.hu',pathname:'/kalkulacio.xhtml'},document:{querySelectorAll:()=>trs},confirm:()=>true,console:{info(){}}};
-  const last=trs.at(-1).querySelectorAll();
-  last[0].value='123';
-  assert.throws(()=>vm.runInNewContext(p.stdout,ctx),/fresh, empty form/);
-  last[0].value='';
-  vm.runInNewContext(p.stdout,ctx);
-  assert.deepEqual(last.map(e=>e.value),['','','']);
-  assert.deepEqual(trs.at(-2).querySelectorAll().map(e=>e.value),['3600000','0','365']);
+});
+test('first independent official service-40 observation remains an exact match',()=>{
+  assert.equal(ledger.observations['service-40'].amount,414320);
+  assert.equal(run('service-40').final,414320);
 });

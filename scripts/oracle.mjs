@@ -1,16 +1,18 @@
 // Developer-only, offline comparison tooling. No network access or real data.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { cases, formRows } from '../tests/oracle/cases.mjs';
+import { cases, formRows, periodEnd, officialMinimumDays, serviceYears } from '../tests/oracle/cases.mjs';
 import { calculatePension } from '../dist/pension.js';
 const file = new URL('../tests/oracle/observations.json', import.meta.url);
 const ledger = JSON.parse(readFileSync(file, 'utf8'));
 const [command='list', id, value, observedOn] = process.argv.slice(2);
 const get = id => { const c=cases.find(c=>c.id===id); if(!c) throw new Error(`Unknown synthetic case: ${id}`); return c; };
-const years = c => c.input.amountServiceDays / 365;
+const years = serviceYears;
+const requireOfficial = c => { if(c.localOnly) throw Error(`Local-only case: ${c.localOnly}`); };
+const officialCases = cases.filter(c=>!c.localOnly);
 const result = c => calculatePension(c.input);
 // This function is printed as a snippet; never executed by Node or shipped in dist.
 // Do not submit forms automatically; the developer must review and press Számol.
-function fillSynthetic(rows) {
+function fillSynthetic(rows, endDate) {
   if(location.origin !== 'https://kalkulator.onyf.hu' || location.pathname !== '/kalkulacio.xhtml') throw Error('Open the official calculator first');
   const fields = new Map();
   const requested = new Set(rows.map(r=>r.period));
@@ -19,14 +21,26 @@ function fillSynthetic(rows) {
     const label = tr.cells[0]?.textContent.trim().match(/^(\d{4})\.(\d{2})\.(\d{2})/);
     if(!label) continue;
     const key = `${label[1]}-${label[2]}-${label[3]}`;
-    const inputs = [...tr.querySelectorAll('input')].filter(e=>['text','number','tel'].includes(e.type) && !e.disabled && !e.readOnly && e.getClientRects().length);
     if(seen.has(key)) throw Error(`Duplicate period ${key}; use manual entry instead`);
     seen.add(key);
-    // Check omitted periods too, but do not require them to have editable fields.
-    const allInputs = [...tr.querySelectorAll('input')].filter(e=>['text','number','tel'].includes(e.type));
-    if(allInputs.some(e=>e.value.trim() && !/^0+$/.test(e.value.trim()))) throw Error('Reload a fresh, empty form; never overwrite existing entries');
+    // The final year's end-date input lives in the first (period) cell, not
+    // an earnings cell. Never read it as earnings or overwrite it.
+    if(tr.cells.length!==6) throw Error(`Unexpected columns for ${key}; use manual entry instead`);
+    const numeric = cell => [...cell.querySelectorAll('input')].filter(e=>['text','number','tel'].includes(e.type));
+    const columns = [1,2,3,4].map(i=>numeric(tr.cells[i]));
+    if(columns.flat().some(e=>e.value.trim() && !/^0+$/.test(e.value.trim()))) throw Error('Reload a fresh, empty form; never overwrite existing entries');
+    if(key==='2026-01-01') {
+      const dateInputs=[...tr.cells[0].querySelectorAll('input')].filter(e=>['text','date'].includes(e.type) && e.getClientRects().length);
+      if(dateInputs.length!==1) throw Error('Unexpected 2026 date field; use manual entry instead');
+      const date=dateInputs[0].value.trim();
+      if(date && date.replaceAll('.','-').replace(/-$/,'')!==endDate) throw Error(`Set the 2026 period end date to ${endDate} or clear it first`);
+    }
     if(!requested.has(key)) continue;
-    if(inputs.length !== (+label[1]<=1990?4:3)) throw Error(`Unexpected fields for ${key}: found ${inputs.length} editable fields; set commencement date first or use manual entry`);
+    const editable = col => col.filter(e=>!e.disabled && !e.readOnly && e.getClientRects().length);
+    const groups=columns.map(editable);
+    const expected=[1,1,+label[1]<=1990?1:0,1];
+    if(groups.some((group,i)=>group.length!==expected[i])) throw Error(`Unexpected earnings fields for ${key}; use manual entry instead`);
+    const inputs=groups.flat();
     fields.set(key,inputs);
   }
   if(seen.size !== 40 || rows.some(r=>!fields.has(r.period))) throw Error('Unexpected official form layout; use manual entry instead');
@@ -36,7 +50,7 @@ function fillSynthetic(rows) {
     const values=inputs.length===4?[r.regular,r.bonus,r.exempt,r.days]:[r.regular,r.bonus,r.days];
     for(let i=0;i<inputs.length;i++) inputs[i].value=String(values[i]);
   }
-  console.info('Synthetic earnings filled. Check all values, set the date and service years manually, then press Számol yourself.');
+  console.info(`Synthetic earnings filled. Set the 2026 period end date to ${endDate.replaceAll('-','.')}, check service years and all fields, then press Számol yourself.`);
 }
 function inspectPage() {
   if(location.origin !== 'https://kalkulator.onyf.hu') throw Error('Open the official calculator first');
@@ -51,15 +65,15 @@ function inspectPage() {
 }
 switch(command) {
   case 'list':
-    console.table(cases.map(c=>({id:c.id,years:years(c),purpose:c.purpose,official:ledger.observations[c.id]?.amount??'pending'}))); break;
+    console.table(cases.map(c=>({id:c.id,years:years(c),purpose:c.purpose,official:c.localOnly?'local only':ledger.observations[c.id]?.amount??'pending'}))); break;
   case 'show': {
-    const c=get(id); console.log(`${c.id}: ${c.purpose}\nStart: ${c.input.start}; service years: ${years(c)}; omitted rows blank (no earnings).`);
+    const c=get(id); console.log(`${c.id}: ${c.purpose}\nPension start: ${c.input.start}; official period end: ${periodEnd(c).replaceAll('-','.')}; service years: ${years(c)}; omitted rows blank (no earnings).\nDivisor days: ${result(c).actualDays}; official coverage minimum: ${officialMinimumDays(c)}.${c.localOnly?`\nLOCAL ONLY: ${c.localOnly}`:''}`);
     console.table(formRows(c)); break;
   }
-  case 'fill': {const c=get(id); console.log(`(${fillSynthetic.toString()})(${JSON.stringify(formRows(c))})`); break;}
+  case 'fill': {const c=get(id); requireOfficial(c); console.log(`(${fillSynthetic.toString()})(${JSON.stringify(formRows(c))}, ${JSON.stringify(periodEnd(c))})`); break;}
   case 'inspect': console.log(`(${inspectPage.toString()})()`); break;
   case 'record': {
-    const c=get(id); const amount=Number(value);
+    const c=get(id); requireOfficial(c); const amount=Number(value);
     if(!/^\d+$/.test(value??'')||!Number.isSafeInteger(amount)||amount<=0) throw Error('Enter the observed monthly HUF amount as digits only');
     if(!/^2026-\d\d-\d\d$/.test(observedOn??'')||!Number.isFinite(Date.parse(observedOn))||new Date(observedOn).toISOString().slice(0,10)!==observedOn) throw Error('Provide actual observation date (YYYY-MM-DD, 2026)');
     if(ledger.observations[id]) throw Error('Observation already exists; preserve evidence and edit the ledger explicitly if correcting an error');
@@ -67,12 +81,12 @@ switch(command) {
     writeFileSync(file,JSON.stringify(ledger,null,2)+'\n'); console.log(`Recorded ${id}: ${amount} HUF (user-observed, not automatically verified)`); break;
   }
   case 'compare': {
-    const comparison=cases.map(c=>{const r=result(c),o=ledger.observations[c.id];
+    const comparison=officialCases.map(c=>{const r=result(c),o=ledger.observations[c.id];
       if(o&&(o.start!==c.input.start||o.serviceYears!==years(c)||JSON.stringify(o.rows)!==JSON.stringify(formRows(c)))) throw Error(`Stale observation for ${c.id}; review input changes`);
       return {id:c.id,monthly:r.monthly,local:r.final,official:o?.amount??'pending',delta:o?r.final-o.amount:'—',status:o?(r.final===o.amount?'MATCH':'DIFF'):'PENDING'};});
     console.table(comparison);
     const matched=comparison.filter(x=>x.status==='MATCH').length, diff=comparison.filter(x=>x.status==='DIFF').length;
-    console.log(`${matched} matched; ${diff} differed; ${comparison.length-matched-diff} pending. Pending is not a pass.`);
+    console.log(`${matched} matched; ${diff} differed; ${comparison.length-matched-diff} pending; ${cases.length-comparison.length} local only. Pending is not a pass.`);
     if(diff) process.exitCode=1; else if(matched!==comparison.length) process.exitCode=2; break;
   }
   default: throw Error('Use list, show ID, fill ID, inspect, record ID HUF YYYY-MM-DD, or compare');
