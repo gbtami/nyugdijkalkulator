@@ -245,3 +245,8 @@ test('independent split-1992 observation matches combined annual taxation below 
   assert.equal(ledger.observations['split-1992'].amount,248475);
   assert.equal(run('split-1992').final,248475);
 });
+
+test('independent bonus-1988 observation matches the historical mixed-income calculation',()=>{
+  assert.equal(ledger.observations['bonus-1988'].amount,241805);
+  assert.equal(run('bonus-1988').final,241805);
+});

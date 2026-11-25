@@ -1064,6 +1064,161 @@
           "exempt": 0
         }
       ]
+    },
+    "bonus-1988": {
+      "amount": 241805,
+      "observedOn": "2026-11-25",
+      "start": "2026-12-01",
+      "serviceYears": 25,
+      "rows": [
+        {
+          "period": "1988-01-01",
+          "days": 366,
+          "regular": 93000,
+          "bonus": 15000,
+          "exempt": 7000
+        },
+        {
+          "period": "2006-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2007-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2008-01-01",
+          "days": 366,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2009-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2010-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2011-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2012-01-01",
+          "days": 366,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2013-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2014-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2015-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2016-01-01",
+          "days": 366,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2017-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2018-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2019-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2020-01-01",
+          "days": 366,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2021-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2022-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2023-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2024-01-01",
+          "days": 366,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        },
+        {
+          "period": "2025-01-01",
+          "days": 365,
+          "regular": 2400000,
+          "bonus": 0,
+          "exempt": 0
+        }
+      ]
     }
   }
 }

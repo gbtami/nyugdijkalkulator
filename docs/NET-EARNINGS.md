@@ -15,3 +15,5 @@ Current provisional policy: nearest whole HUF, positive ties upward, at contribu
 No UI changes, network calls, storage, dependencies or personal data. Do not expose the provisional engine as a public calculator yet.
 
 The synthetic `split-1992` case matched the live official calculator at 248,475 HUF (user text report, 2026-11-25). This supports the combined annual tax treatment of the two periods for these already eligible gross inputs, not arbitrary monthly ceiling allocation. See ORACLE-TESTING.md.
+
+The synthetic `bonus-1988` case matched the live official calculator at 241,805 HUF (user text report, 2026-11-25), supporting the mixed regular/bonus/exempt calculation for the specified 1988 inputs. This does not independently validate every historical tax or contribution parameter. See ORACLE-TESTING.md.
