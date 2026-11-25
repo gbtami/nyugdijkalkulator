@@ -263,3 +263,16 @@ for(const [id, amount] of [
     assert.equal(run(id).final,amount);
   });
 }
+
+for(const [id, amount] of [
+  ['minimum-partial',15180],
+  ['degression-low',184620],
+  ['degression-high',418025],
+  ['supergross-2010',198855],
+  ['supergross-2011',201380],
+]) {
+  test(`independent ${id} observation matches the current engine`,()=>{
+    assert.equal(ledger.observations[id].amount,amount);
+    assert.equal(run(id).final,amount);
+  });
+}
