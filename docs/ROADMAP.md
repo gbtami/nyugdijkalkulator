@@ -21,7 +21,8 @@
 - [x] Record five further exact matches: minimum-partial, degression-low, degression-high, supergross-2010 and supergross-2011.
 - [x] Record remaining nine service-year live outputs; all match. Planned 2026 differential round complete: 25 exact matches, two documented minimum-pension differences, zero pending, one local-only.
 - [ ] Test 1992 split, leap years, 2010–12 supplement, 2013 ceiling removal, 2020 changes, partial years, 15/20/50-year boundaries, low averages, delayed retirement and missing/overlapping records.
-- [ ] Next development milestone: implement accessible Hungarian single-page form with keyboard navigation and editable annual rows, clear errors, breakdown and reset. Keep it a development preview until release gates are met; no real-user estimates yet.
+- [x] Implement Hungarian single-page development preview with native form controls, editable annual rows, clear errors, breakdown and reset. No frameworks or additional runtime dependencies. Synthetic testing only; no real-user estimates yet.
+- [ ] Verify layout, accessibility, keyboard interaction and offline/network/reset behavior in real browsers (see UI-PREVIEW.md). Extend UI for supported supplementation and delayed-retirement paths after legal review.
 - [ ] Obtain anonymised sample documents with permission; design format-specific PDF adapters and synthetic fixtures. Never silently accept ambiguous extraction; review every imported row. OCR deferred.
 - [ ] Production build, offline/network tests, security review, privacy notice, independent pension-law review, release.
 
