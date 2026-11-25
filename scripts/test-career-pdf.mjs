@@ -11,7 +11,8 @@ import {availableDays,calculateForm,demoFields,emptyRows} from '../dist/form-dat
 const check=(condition,stage)=>{if(!condition)throw Error(stage);};
 let task;
 try {
-  check(process.argv.length===3,'Provide only the generated --career PDF');
+  const split=process.argv[3]==='--split';
+  check(process.argv.length===3||(process.argv.length===4&&split),'Provide only the generated --career PDF [--split]');
   const data=new Uint8Array(await readFile(process.argv[2]));
   check(data.length<1024*1024,'Fixture too large');
   task=pdfjs.getDocument({data,verbosity:0,disableFontFace:true,useSystemFonts:false,useWorkerFetch:false,useWasm:false,enableXfa:false,stopAtErrors:true});
@@ -25,7 +26,8 @@ try {
   }
   const layout=extractRegistryLayout(pages);
   check(!layout.issues.length&&layout.insurance.length===20&&layout.earnings.length===20,'Table extraction');
-  check(layout.borderedRows===40,'Ruled rows');
+  check(layout.borderedRows===(split?38:40),'Ruled rows');
+  check(layout.continuedRows===(split?2:0),'Cross-page continuations');
   check(layout.columnRuledRows===40,'Vertical column grid');
   const start='2026-12-01';
   const review=reviewRegistry(layout,start);

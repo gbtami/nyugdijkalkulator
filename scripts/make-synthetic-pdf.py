@@ -14,7 +14,10 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
 parser.add_argument('--career', action='store_true', help='Complete fictional ordinary 2006–2025 career')
+parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 args = parser.parse_args()
+if args.split and not args.career:
+    parser.error('--split requires --career')
 pdfmetrics.registerFont(TTFont('Fixture', args.font))
 c = canvas.Canvas(str(args.output), pagesize=(842, 595), invariant=1)
 c.setTitle('Fictional pension registry parser fixture')
@@ -31,7 +34,7 @@ def title(page):
     write(f'Minta / {page}', 421, 560)
 
 
-def table(kind, top, rows, variant=False):
+def table(kind, top, rows, variant=False, open_last=False):
     if kind == 'insurance':
         centers = [65,115,175,245,345,415,485,585,665,725,785]
         headers = ['Sorszám','kezdete','vége','Foglalkoztató','Jogviszony','Figyelembe','Jogosító idő','Munkakör','Keszonos','Bányászidő','Napok']
@@ -48,7 +51,7 @@ def table(kind, top, rows, variant=False):
         # Internal group boundaries start below the shared heading.
         upper = top + 24 if kind == 'earnings' and i in (7, 8, 10) else top
         c.line(x,595-upper,x,595-bottom)
-    for y in [top,top+header_h,*[top+header_h+i*row_h for i in range(1,len(rows)+1)]]:
+    for y in [top,top+header_h,*[top+header_h+i*row_h for i in range(1,len(rows)+(0 if open_last else 1))]]:
         c.line(edges[0],595-y,edges[-1],595-y)
     for i,(x,heading) in enumerate(zip(centers,headers)):
         lower = i in (1,2) or (kind=='earnings' and 6<=i<=10)
@@ -84,11 +87,18 @@ if args.career:
             for year in range(2006 + 10*group, 2016 + 10*group):
                 common = [year-2005, f'{year}.01.01.', f'{year}.12.31.']
                 role = ('Munkaviszonyban', 'álló dolgozó') if year % 2 == 0 and year != 2016 else 'Munkaviszony'
+                if args.split and year == 2015:
+                    role = 'Munkaviszonyban'
                 if kind == 'insurance':
                     rows.append(common + ['Minta Z',role,365+calendar.isleap(year),'N',None,'N',None,0])
                 else:
                     rows.append(common + [None,'Minta Z',role,3600000,0,0,0,0,0,None])
-            table(kind,100,rows,variant=group==1)
+            if args.split and group == 1:
+                # Continuation is descriptive only, never a second numbered record.
+                continuation = [None] * (11 if kind == 'insurance' else 13)
+                continuation[4 if kind == 'insurance' else 5] = 'álló dolgozó'
+                rows.insert(0, continuation)
+            table(kind,100,rows,variant=group==1,open_last=args.split and group==0)
             c.showPage()
             page += 1
     c.save()

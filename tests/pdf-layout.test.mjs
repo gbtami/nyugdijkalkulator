@@ -136,3 +136,61 @@ test('geometry cannot silently remove a benefit hint from the previous role colu
  p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszony'?word('GYED',344,140):w.text==='123456'?word(123456,445,140):w);
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[0].category,'conditional-benefit');
 });
+
+// Two independently invented fragments of an open earnings row. The next
+// page has a separate anchor-free band under a repeated semantic header.
+const splitEdges=[40,...earn.slice(1).map((x,i)=>(x+earn[i])/2),775];
+function splitRow(prefix='Munkaviszonyban',suffix='álló dolgozó') {
+ const p=basic();
+ p[1]=ruled(page(2,[...head('earnings',100),...erow(1,140).filter(w=>w.text!=='Munkaviszony'),word(prefix,390,140)]),[118]);
+ p[1].verticalRules=splitEdges.map(x=>({x,top:118,bottom:190}));
+ p.push(ruled(page(3,[...head('earnings',100),word(suffix,390,135),...erow(2,170)]),[118,150,190]));
+ p[2].verticalRules=splitEdges.map(x=>({x,top:118,bottom:190}));
+ return p;
+}
+test('open row and separate ruled leading fragment reconstruct the previous label only',()=>{
+ const r=extractRegistryLayout(splitRow());
+ assert.deepEqual(r.issues,[]);assert.equal(r.continuedRows,1);
+ assert.deepEqual(r.earnings.map(r=>r.category),['employee','employee']);
+ assert.equal(r.earnings[0].regular,123456);assert.equal(r.earnings[1].regular,123456);
+});
+test('ruled split conditional benefit stays with previous row, not following employment',()=>{
+ const r=extractRegistryLayout(splitRow('ápolási','díj'));
+ assert.deepEqual(r.issues,[]);assert.equal(r.continuedRows,1);
+ assert.deepEqual(r.earnings.map(r=>r.category),['conditional-benefit','employee']);
+});
+test('known conditional evidence survives a descriptive continuation',()=>{
+ const r=extractRegistryLayout(splitRow('GYED','folytatás'));
+ assert.equal(r.continuedRows,1);assert.deepEqual(r.earnings.map(r=>r.category),['conditional-benefit','employee']);
+});
+test('closed previous row is not promoted by a ruled continuation',()=>{
+ const p=splitRow();p[1].horizontalRules.push({y:190,left:40,right:775});
+ const r=extractRegistryLayout(p);assert.equal(r.continuedRows,0);
+ assert.deepEqual(r.earnings.map(r=>r.category),['ambiguous','ambiguous']);
+});
+test('missing or conflicting continuation grid cannot establish ownership',()=>{
+ const p=splitRow();p[2].verticalRules=p[2].verticalRules.filter(r=>r.x!==422.5);
+ const r=extractRegistryLayout(p);assert.equal(r.continuedRows,0);
+ assert.deepEqual(r.earnings.map(r=>r.category),['ambiguous','ambiguous']);
+});
+test('serial discontinuity prevents ruled joining',()=>{
+ const p=splitRow();p[2].runs=p[2].runs.map(w=>w.text==='2'?{...w,text:'3'}:w);
+ const r=extractRegistryLayout(p);assert.equal(r.continuedRows,0);assert.ok(r.issues.some(i=>i.code==='serial-sequence'));
+});
+test('unanchored continuation amount blocks review rather than silently dropping money',()=>{
+ const p=splitRow();p[2].runs.push(word(98765,495,135));
+ const r=extractRegistryLayout(p);assert.equal(r.continuedRows,0);assert.ok(r.issues.some(i=>i.code==='unanchored-cell'));
+});
+test('multiple anchors in open bottom band are not ownership evidence',()=>{
+ const p=splitRow();p[1].runs.push(...erow(2,165));p[2].runs=p[2].runs.map(w=>w.text==='2'?{...w,text:'3'}:w);
+ const r=extractRegistryLayout(p);assert.equal(r.continuedRows,0);
+});
+test('open bottom row can retain long role text inside continuous vertical rules',()=>{
+ const p=splitRow();p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszonyban'?word('Munkaviszonyban',390,182):w);
+ const r=extractRegistryLayout(p);assert.equal(r.continuedRows,1);assert.equal(r.earnings[0].category,'employee');
+});
+test('ruled leading fragment after a skipped page is not treated as a verified continuation',()=>{
+ const p=splitRow();p[2].page=4;
+ const r=extractRegistryLayout(p);assert.equal(r.continuedRows,0);
+ assert.ok(r.issues.some(i=>i.code==='unowned-continuation'));
+});

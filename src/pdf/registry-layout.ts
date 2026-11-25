@@ -18,6 +18,7 @@ export interface LayoutResult {
   serviceStatements?: ServiceStatement[];
   borderedRows?: number;
   columnRuledRows?: number;
+  continuedRows?: number;
 }
 type Token = TextRun & { center: number };
 type Header = { kind: 'insurance' | 'earnings'; top: number; bottom: number; columns: number[] };
@@ -114,10 +115,10 @@ function serviceStatements(page: TextPage): ServiceStatement[] {
 }
 
 export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
-  const result: LayoutResult = {insurance:[],earnings:[],issues:[],requiresReview:true,serviceStatements:[],borderedRows:0,columnRuledRows:0};
+  const result: LayoutResult = {insurance:[],earnings:[],issues:[],requiresReview:true,serviceStatements:[],borderedRows:0,columnRuledRows:0,continuedRows:0};
   const issue = (page:number,code:string) => result.issues.push({page,code});
   // Transient last-row labels, never returned or persisted.
-  const tails = new Map<Header['kind'],{row:SourceRow;label:string;uncertain:boolean}>();
+  const tails = new Map<Header['kind'],{row:SourceRow;label:string;uncertain:boolean;openBottom:boolean}>();
   for(const page of pages) {
     const unit=page.width/842;
     if (!Number.isFinite(unit) || unit<=0) {issue(page.page,'invalid-page');continue;}
@@ -168,11 +169,18 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         }
       }
       result.borderedRows!+=bounds.size;
+      const lastStart=starts.at(-1);
+      const openTop=lastStart===undefined?undefined:separators.filter(y=>y<lastStart.y-unit).at(-1);
+      const openBottom=i===headers.length-1 && lastStart!==undefined && openTop!==undefined &&
+        starts.filter(s=>s.y>openTop).length===1 &&
+        !separators.some(y=>y>lastStart.y+unit) && !!columnGrid(vertical,h.columns,openTop,lastStart.y,unit);
       const roleCol=h.kind==='insurance'?4:5;
       const roles=new Map(starts.map(s=>[s,[] as Token[]]));
       const uncertain=new Set<Token>();
       const possibleBenefit=new Set<Token>();
-      const previous=tails.get(h.kind);
+      const previous=i===0?tails.get(h.kind):undefined;
+      // Only the last table on the preceding physical page may continue.
+      // A table switch or skipped page must not borrow an older record.
       const leading:Token[]=[];
       for(const w of body.filter(w=>col(w)===roleCol || (gridAt(w.y)&&bucket(w,h.columns,unit)===roleCol&&categoryHint(folded(w.text))==='conditional-benefit'))) {
         if(!starts.length) break;
@@ -187,6 +195,11 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         }
         const owners=starts.filter(s=>{const b=bounds.get(s);return b&&w.y>b.top&&w.y<b.bottom;});
         if(owners.length===1) {roles.get(owners[0]!)!.push(w);continue;}
+        // An open last row has no lower horizontal rule at the page break.
+        // Require continuous column borders to attach its descriptive text.
+        if(openBottom && w.y>openTop!+unit && columnGrid(vertical,h.columns,openTop!,Math.max(w.y,lastStart!.y),unit)) {
+          roles.get(lastStart!)!.push(w);continue;
+        }
         // Leading text on a following page can belong to either row. Resolve
         // only a narrow, recognised split phrase below; otherwise flag both.
         if(previous && previous.row.page===page.page-1 && w.y<starts[0]!.y-2.5*unit) {leading.push(w);continue;}
@@ -208,13 +221,51 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           uncertain.add(first);uncertain.add(near[1]!);roles.get(near[1]!)!.push(w);
         }
       }
-      if(leading.length && previous) {
+      // A separately ruled, anchor-free band immediately above the first
+      // numbered row is evidence of a continuation, not a second data row.
+      const first=starts[0];
+      const firstTop=first?bounds.get(first)?.top:undefined;
+      const continuationTop=firstTop===undefined?undefined:separators.filter(y=>y<firstTop-unit).at(-1);
+      const continuationWords=continuationTop===undefined||firstTop===undefined?[]:
+        body.filter(w=>w.y>continuationTop+unit&&w.y<firstTop-unit);
+      const numericCols=h.kind==='insurance'?[0,1,2,5]:[0,1,2,3,6,7,8,9,10,11,12];
+      // Never drop numeric fragments just because there is no date anchor on
+      // the continuation page. Financial/date-cell stitching is not supported.
+      // A full local grid is necessary to distinguish table cells from prose.
+      for(const w of body) {
+        if(!gridAt(w.y)||!numericCols.includes(col(w))||!/^[-+−(]?\d/u.test(w.text))continue;
+        if(!starts.some(s=>Math.abs(s.y-w.y)<=2.5*unit)) {
+          issue(page.page,'unanchored-cell');break;
+        }
+      }
+      const continuationGrid=continuationTop!==undefined && firstTop!==undefined &&
+        columnGrid(vertical,h.columns,continuationTop,firstTop,unit);
+      if(continuationGrid && continuationWords.some(w=>numericCols.includes(col(w))&&!/^[-+−(]?\d/u.test(w.text)))issue(page.page,'unanchored-cell');
+      if(continuationGrid && continuationWords.some(w=>col(w)===roleCol) &&
+        (!previous || previous.row.page!==page.page-1))issue(page.page,'unowned-continuation');
+      let consecutive=false;
+      if(first&&previous) {
+        try {consecutive=integer(body.filter(w=>col(w)===0&&Math.abs(w.y-first.y)<=2.5*unit))===previous.row.serial+1;} catch { /* row validation reports invalid serial */ }
+      }
+      const ruledContinuation=previous?.openBottom && previous.row.page===page.page-1 && consecutive &&
+        continuationTop!==undefined && firstTop!==undefined &&
+        !!continuationGrid && leading.length>0 &&
+        leading.every(w=>continuationWords.includes(w)&&col(w)===roleCol) &&
+        continuationWords.every(w=>col(w)===roleCol||col(w)===roleCol-1) &&
+        !body.some(w=>Math.abs(w.y-continuationTop)<=unit||Math.abs(w.y-firstTop)<=unit);
+      if(ruledContinuation && previous) {
+        const joined=`${previous.label} ${roleLabel(leading,unit)}`;
+        const combined=categoryHint(joined,previous.uncertain);
+        // Positive benefit evidence and prior ambiguity must survive joining.
+        previous.row.category=previous.row.category==='conditional-benefit'?'conditional-benefit':combined;
+        result.continuedRows!++;
+      } else if(leading.length && previous) {
         const prefix=roleLabel(leading,unit), first=starts[0]!;
         const firstLabel=roleLabel(roles.get(first)!,unit);
         const joined=`${previous.label} ${prefix}`;
         // A small exact lexical continuation, not arbitrary reconstruction of
         // text spanning pages. A complete first label is required independently.
-        if(previous.row.category==='other' && !previous.uncertain && previous.label==='munkaviszonyban' && prefix==='álló dolgozó' && categoryHint(firstLabel)==='employee' && !uncertain.has(first)) {
+        if(consecutive && !gridAt(first.y) && !previous.openBottom && previous.row.category==='other' && !previous.uncertain && previous.label==='munkaviszonyban' && prefix==='álló dolgozó' && categoryHint(firstLabel)==='employee' && !uncertain.has(first)) {
           previous.row.category='employee';
         } else {
           const combined=categoryHint(joined,true);
@@ -249,13 +300,13 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
             if(recognisedDays===null||recognisedDays>span) throw Error('invalid-days');
             const record={...row,recognisedDays};
             result.insurance.push(record);
-            tails.set(h.kind,{row:record,label,uncertain:uncertain.has(start)});
+            tails.set(h.kind,{row:record,label,uncertain:uncertain.has(start)||possibleBenefit.has(start),openBottom:openBottom&&start===lastStart});
           } else {
             const unpaidDays=integer(cell(3));
             if(unpaidDays!==null&&unpaidDays>span) throw Error('invalid-days');
             const record={...row,unpaidDays,regular:integer(cell(6)),bonus:integer(cell(7)),profitShare:integer(cell(8)),exemptRegular:integer(cell(9)),exemptBonus:integer(cell(10)),contributionBase:integer(cell(11)),paidPensionContribution:integer(cell(12))};
             result.earnings.push(record);
-            tails.set(h.kind,{row:record,label,uncertain:uncertain.has(start)});
+            tails.set(h.kind,{row:record,label,uncertain:uncertain.has(start)||possibleBenefit.has(start),openBottom:openBottom&&start===lastStart});
           }
         } catch {issue(page.page,'invalid-row');}
       }
@@ -265,6 +316,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         if(!starts.some(s=>Math.abs(s.y-w.y)<=2.5*unit)) issue(page.page,'unanchored-serial');
       }
     }
+    for(const kind of tails.keys())if(kind!==headers.at(-1)!.kind)tails.delete(kind);
   }
   for(const rows of [result.insurance,result.earnings]) {
     if(!rows.length) issue(0,'missing-table');
