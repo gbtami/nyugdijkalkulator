@@ -17,7 +17,8 @@
 - [x] Record second live discrepancy (below-minimum, 10,730 vs statutory 20,245 HUF); keep 2026 minimum rules. Document parliamentary adoption of T/932.
 - [x] Record live split-1992 match (248,475 HUF) for combined taxation of already eligible earnings; monthly ceiling allocation remains open.
 - [x] Record live bonus-1988 match (241,805 HUF) for mixed taxable and tax-exempt earnings.
-- [ ] Collect remaining 19 live outputs and investigate discrepancies; local predictions are not official observations.
+- [x] Record five further exact matches: bonus-2001, ceiling-1999, ceiling-2012, uncapped-2013 and degression-mid.
+- [ ] Collect remaining 14 live outputs and investigate discrepancies; local predictions are not official observations.
 - [ ] Test 1992 split, leap years, 2010–12 supplement, 2013 ceiling removal, 2020 changes, partial years, 15/20/50-year boundaries, low averages, delayed retirement and missing/overlapping records.
 - [ ] Implement accessible Hungarian single-page form with keyboard navigation and editable annual rows, clear errors, breakdown and reset.
 - [ ] Obtain anonymised sample documents with permission; design format-specific PDF adapters and synthetic fixtures. Never silently accept ambiguous extraction; review every imported row. OCR deferred.

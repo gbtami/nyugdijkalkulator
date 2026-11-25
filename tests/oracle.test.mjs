@@ -250,3 +250,16 @@ test('independent bonus-1988 observation matches the historical mixed-income cal
   assert.equal(ledger.observations['bonus-1988'].amount,241805);
   assert.equal(run('bonus-1988').final,241805);
 });
+
+for(const [id, amount] of [
+  ['bonus-2001',244830],
+  ['ceiling-1999',252850],
+  ['ceiling-2012',223400],
+  ['uncapped-2013',239085],
+  ['degression-mid',213235],
+]) {
+  test(`independent ${id} observation matches the current engine`,()=>{
+    assert.equal(ledger.observations[id].amount,amount);
+    assert.equal(run(id).final,amount);
+  });
+}
