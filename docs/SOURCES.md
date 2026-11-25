@@ -26,3 +26,10 @@ MÁK PDF links (relative to https://www.allamkincstar.gov.hu/pfile/file?inline=t
 | 8C | a-3.-nyugdijszamitasi-peldahoz-tartozo-melleklet — inspected |
 
 The PDFs describe fictional persons. Final checkpoints stored in tests/official-examples.json; they are not complete raw-input fixtures. No PDFs redistributed. Verify data independently before release.
+
+Phase 3 supplementary authorities (accessed 2026-11-25):
+
+- https://njt.jog.gov.hu/jogszabaly/2008-4-00-00 — Act IV of 2008 §1, upward rounding to a multiple of five HUF.
+- https://mkogy.jogtar.hu/jogszabaly?docid=99200009.TV — Act IX of 1992 §21, historic cap introduction.
+- https://saldo.hu/cikk/default/mi-mennyi-2015-ben-302 — secondary explanation of 1993 transition, corroborated by MÁK annex 1.
+- MÁK worked examples pp. 2–3, 24, 27–30 and annexes 8A–C, checked for the annual inputs, coverage and final results.

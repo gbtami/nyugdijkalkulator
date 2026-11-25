@@ -14,7 +14,7 @@ Amounts in integer HUF; dates ISO local calendar dates (no timezone arithmetic).
 6. Sum valorised earnings and eligible days. Daily average = total / days; monthly = daily * 365 / 12 (always 365 here, unlike tax annualisation). Preserve precision until verified rounding boundaries.
 7. Degress monthly M: min(M,372000) + 0.9*min(max(M-372000,0),49000) + 0.8*max(M-421000,0).
 8. Multiply by annex 2 percentage (15–25: +2 points/year from 43%; 26–36: +1; 37–40: +1.5; 41–50: +2; cap 100%). Apply statutory floor for qualifying full pension; if basis below minimum use basis itself. Apply cap before delayed-retirement increase. Verify statutory order against examples and edge cases.
-9. Add 0.5% of base per complete 30 eligible delay days if at least 20 years. Return breakdown. Final rounding policy pending; examples suggest ceiling to 5 HUF (346521 → 346525 is inconsistent with nearest 5). Do not publish exact final amount until verified.
+9. Add 0.5% of base per complete 30 eligible delay days if at least 20 years. Return breakdown. Final rounding upward to a multiple of 5 HUF is required by Act IV of 2008 §1. Intermediate rounding conventions still require independent verification. Do not publish estimates until release gates are met.
 
 ## Historical tax credits (Vhr 15(4–5))
 
@@ -22,8 +22,12 @@ Annual tax-base reductions: 1988–90 12000 HUF; 1994 10%. Tax credits: 1991 300
 
 ## Precision and trace
 
-Use exact decimal/rational arithmetic or explicitly justified integer rounding, not implicit floating-point rounding in full engine. Every row trace: raw inputs, cap, contributions, annualised tax base, tax brackets/credits, prorated tax, net, factor, valorised net, days. Final trace: coverage and supplementation, totals, averages, degression bands, service multiplier, minimum, increase and rounding. Current source implements only unrounded final-stage arithmetic; no end-to-end estimate.
+Use exact decimal/rational arithmetic or explicitly justified integer rounding, not implicit floating-point rounding in full engine. Every row trace: raw inputs, cap, contributions, annualised tax base, tax brackets/credits, prorated tax, net, factor, valorised net, days. Final trace: coverage and supplementation, totals, averages, degression bands, service multiplier, minimum, increase and rounding. Phase 3 implements the complete documented ordinary paths with exact rational arithmetic at the selected rounding boundaries; see PENSION-ENGINE.md for limitations.
 
 ## Phase 2 implementation
 
 See [NET-EARNINGS.md](NET-EARNINGS.md) for the ordinary employee implementation, verified annual checkpoints, provisional rounding and unresolved cases. The overall algorithm above remains a draft; this implementation is not a complete pension estimator.
+
+## Phase 3 implementation
+
+See [PENSION-ENGINE.md](PENSION-ENGINE.md) for the actual API, verified examples, explicit unsupported cases and remaining release gates. This supersedes the phase 2 status for coverage, final stages and arithmetic.

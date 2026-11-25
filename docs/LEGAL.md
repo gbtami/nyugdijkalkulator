@@ -9,7 +9,7 @@ Scope is the amount of a newly awarded domestic old-age pension, not entitlement
 | Full/partial pension and Nők 40 | Tny 18–20 | Assume entitlement already established; amount only; use amount-specific recognised service time, not Nők 40 qualifying time |
 | Service time | Tny 37–43, annex 2 | Accept authoritative days/years; 365 days per year, no rounding up; do not adjudicate service history |
 | Proportional service | Tny 39; Vhr 16(2) | Use reduced service time for multiplier, unreduced qualifying earning days for divisor |
-| Minimum | Tny 20(3–4); Vhr; MÁK summary | 28,500 HUF for qualifying full pensions with at least 20 amount-years; if average is lower, use average instead; no floor for partial pensions |
+| Minimum | Tny 20(3–4); Vhr 11; MÁK summary | 28,500 HUF for qualifying full pensions with at least 20 amount-years; if average is lower, use average instead; no floor for partial pensions |
 | Delayed retirement | Tny 21 | 0.5% per complete 30 additional qualifying service days after applicable retirement age, at least 20 years of service; may exceed average |
 | Private fund | Tny 21/A, annex 1 | Exclude relevant untransferred private fund cases, matching official calculator limitation |
 | Earnings | Tny 22(1–3a), Vhr 14 | Use statutory contribution base, not take-home pay or generic gross salary |
@@ -18,7 +18,7 @@ Scope is the amount of a newly awarded domestic old-age pension, not entitlement
 | Valorisation | Tny 22(9), Vhr 15(6), annex 2 | Bring earlier earnings to preceding-year level |
 | Divisor | Tny 22(10), Vhr 16–17 | Eligible calendar earning days, including relevant rest days; special overlap rules |
 | Degression | Tny 22(11) | Marginal reductions above 372,000 and 421,000 HUF |
-| Rounding | MÁK examples 8A–C | Final amounts appear rounded upward to 5 HUF; exact intermediate and final legal basis still to be verified |
+| Rounding | Act IV of 2008 §1; MÁK examples 8A–C | Final amount rounded upward to a multiple of 5 HUF; intermediate whole-HUF boundaries remain provisional |
 
 ## Earnings selection
 
@@ -26,7 +26,7 @@ For pre-1997 records, main employment generally takes precedence; later records 
 
 ## Coverage
 
-Do not interpret the half-coverage test as simply half of all years since first employment. Use the statutory averaging interval or shorter service duration. Exact day count, odd-day threshold and treatment of proportional service in this test must be confirmed from worked examples and law before enabling it. Example B uses pre-1988 records, example C minimum wages; both must eventually be supported or explicitly rejected. No silent zero substitution.
+Do not interpret the half-coverage test as simply half of all years since first employment. Use the statutory averaging interval or shorter service duration. Exact day count, odd-day threshold and treatment of proportional service in this test must be confirmed from worked examples and law before enabling it. Example B uses pre-1988 records, example C minimum wages; both are now implemented for the documented cases (see PENSION-ENGINE.md). No silent zero substitution.
 
 ## Scope limits
 

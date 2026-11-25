@@ -1,5 +1,6 @@
 import {dailyCeiling, employeeRate, taxBrackets, yearDays} from './historical.js';
 import {factorThousandths} from './valorisation-2026.js';
+import {roundProduct, roundRatio} from './rounding.js';
 
 /** Ordinary employee only. Inputs are already classified pension-eligible earnings.
  * For 1992–93 or capped mixed earnings, caller must supply verified capped amounts.
@@ -14,20 +15,21 @@ export interface AnnualEarnings {
   capAlreadyApplied?: boolean;
   /** Distinct cap days, when verified; defaults to earning days for ordinary employees. */
   capDays?: number;
+  /** Explicit synthetic minimum-wage gross, separate from actual earnings. */
+  minimumWageSupplement?: { days: number; gross: number };
 }
-const round = (n: number) => Math.round(n + 1e-9);
 function money(n: number) { if (!Number.isSafeInteger(n) || n<0 || n>1e12) throw new RangeError('Invalid HUF amount'); }
 export function progressiveTax(year: number, base: number): number {
   money(base);
   const bands=taxBrackets(year);
-  return round(bands.reduce((tax,[lower,rate],i)=>tax+Math.max(0,Math.min(base,bands[i+1]?.[0]??base)-lower)*rate/100,0));
+  return roundRatio(bands.reduce((tax,[lower,rate],i)=>tax+BigInt(Math.max(0,Math.min(base,bands[i+1]?.[0]??base)-lower))*BigInt(rate),0n),100n);
 }
 function annualCredit(year: number, base: number): number {
   if(year===1991) return 3000;
   if(year===1993) return 2400;
-  if(year===1995) return round(base*.10*.25);
+  if(year===1995) return roundProduct(base,25,1000);
   const pensionRate=year===1998?7:year===2003?8.5:8;
-  const pensionCredit=year>=1998&&year<=2003?round(base*pensionRate/400):0;
+  const pensionCredit=year>=1998&&year<=2003?roundProduct(base,Math.round(pensionRate*10),4000):0;
   let rate=0,limit=0;
   if(year===1997) [rate,limit]=[20,43200];
   if(year===1998) [rate,limit]=[20,50400];
@@ -37,39 +39,45 @@ function annualCredit(year: number, base: number): number {
   if(year>=2008&&year<=2009) [rate,limit]=[18,136080];
   if(year===2010) [rate,limit]=[17,181200];
   if(year===2011) [rate,limit]=[16,145200];
-  return pensionCredit+round(Math.min(base*rate/100,limit));
+  return pensionCredit+Math.min(roundProduct(base,rate,100),limit);
 }
 export function netEarnings(input: AnnualEarnings) {
-  const {year,days,bonus,exempt}=input;
+  const {year,days: actualDays,bonus,exempt}=input;
+  const synthetic=input.minimumWageSupplement;
+  const days=actualDays+(synthetic?.days??0);
   let {regular}=input;
   const Y=yearDays(year);
-  [regular,bonus,exempt].forEach(money);
+  [regular,bonus,exempt,synthetic?.gross??0].forEach(money);
+  if(!Number.isInteger(actualDays)||actualDays<0||(!actualDays&&(regular||bonus||exempt))) throw new RangeError("Invalid actual days");
+  if(synthetic && (year<2013||!Number.isInteger(synthetic.days)||synthetic.days<1||!synthetic.gross)) throw new RangeError("Unsupported minimum-wage supplement");
   if(!Number.isInteger(days)||days<1||days>Y) throw new RangeError('Invalid divisor days');
   if(exempt && year>1990) throw new RangeError('Unsupported exempt income');
-  const capDays=input.capDays??days;
+  const capDays=input.capDays??(actualDays||days);
   if(!Number.isInteger(capDays)||capDays<1||capDays>Y) throw new RangeError('Invalid cap days');
   const daily=dailyCeiling(year);
-  const ceiling=daily===null?null:daily*capDays;
-  if(ceiling!==null&&!input.capAlreadyApplied) {
-    if(year<=1993) throw new RangeError('1992–93 require verified capped inputs');
+  const ceiling=daily===null||year<=1993?null:daily*capDays;
+  if(year>=1992&&year<=1993&&input.capAlreadyApplied!==true) throw new RangeError("1992–93 require verified capped inputs");
+  if(input.capAlreadyApplied===true && ((ceiling!==null&&regular+bonus+exempt>ceiling)||(year===1993&&regular+bonus+exempt>915000))) throw new RangeError("Verified earnings exceed historical ceiling");
+  if(ceiling!==null&&input.capAlreadyApplied!==true) {
     if(regular+bonus+exempt>ceiling && (bonus||exempt)) throw new RangeError('Mixed income above ceiling requires verified allocation');
     regular=Math.min(regular,ceiling);
   }
   const rate=employeeRate(year);
-  const reduced=(gross:number)=>round(gross*(1000-round(rate*10))/1000);
-  const R=reduced(regular), B=reduced(bonus), E=reduced(exempt);
+  const reduced=(gross:number)=>roundProduct(gross,1000-Math.round(rate*10),1000);
+  const supplementAfterContributions=reduced(synthetic?.gross??0);
+  const R=reduced(regular)+supplementAfterContributions, B=reduced(bonus), E=reduced(exempt);
   const combined=year>=2010&&year<=2012;
-  const annualised=round(combined?(R+B)*Y/days:R*Y/days+B);
-  const supplement=year===2010||year===2011?round(annualised*.27):year===2012?round(Math.max(0,annualised-2424000)*.27):0;
+  const annualised=combined?roundProduct(R+B,Y,days):roundProduct(R,Y,days)+B;
+  const supplement=year===2010||year===2011?roundProduct(annualised,27,100):year===2012?roundProduct(Math.max(0,annualised-2424000),27,100):0;
   const supplemented=annualised+supplement;
-  const taxBase=Math.max(0,year<=1990?supplemented-12000:year===1994?supplemented-round(supplemented*.1):supplemented);
+  const taxBase=Math.max(0,year<=1990?supplemented-12000:year===1994?supplemented-roundProduct(supplemented,1,10):supplemented);
   const taxBeforeCredit=progressiveTax(year,taxBase);
   // MÁK example 1 uses annualised contribution-reduced earnings for contribution-linked credits.
   const credit=annualCredit(year,supplemented);
   const annualTax=Math.max(0,taxBeforeCredit-credit);
-  const tax=round(annualTax*days/Y);
+  const tax=roundProduct(annualTax,days,Y);
   const net=R+B+E-tax;
   if(net<0) throw new RangeError('Unsupported negative net earnings');
   const factor=factorThousandths(year);
-  return {year,days,ceiling,eligibleGross:regular+bonus+exempt,contributionRate:rate,regularAfterContributions:R,bonusAfterContributions:B,exemptAfterContributions:E,annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax,net,factorThousandths:factor,valorised:round(net*factor/1000)};
+  return {year,days,actualDays,minimumWageGross:synthetic?.gross??0,minimumWageDays:synthetic?.days??0,supplementAfterContributions,ceiling,eligibleGross:regular+bonus+exempt+(synthetic?.gross??0),contributionRate:rate,regularAfterContributions:R,bonusAfterContributions:B,exemptAfterContributions:E,annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax,net,factorThousandths:factor,valorised:roundProduct(net,factor,1000)};
 }
