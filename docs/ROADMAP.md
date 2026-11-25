@@ -25,7 +25,8 @@
 - [x] Expose the supported 1992–93 period normaliser in the UI, retain explicit verified annual fallback, and add native Hungarian contextual help. Partial capped months and mixed above-cap allocation remain release gates.
 - [ ] Verify layout, accessibility, keyboard interaction and offline/network/reset behavior in real browsers (see UI-PREVIEW.md). Extend UI for supported supplementation and delayed-retirement paths after legal review.
 - [x] Prototype header-based positioned-text extraction for one registry layout; preserve numeric source columns and null/zero distinctions, with synthetic tests and fixture generator. See PDF-IMPORT.md.
-- [ ] Run the optional PDF.js probe locally, test additional document formats, reconstruct full row categories/continuations and legally interpret source data before review/prefill. Never silently accept ambiguous extraction; OCR deferred.
+- [x] Verify locked PDF.js in Node with the offline npm wheelhouse, and add conservative annual proposals, service statement candidates, review flags and a read-only synthetic browser review panel. See PDF-REVIEW.md.
+- [ ] Test review panel/worker in real browsers, acquire additional layouts, reconstruct full categories and continuations, implement legally correct special-benefit and cap-day treatment, then integrate explicit review and prefill. Never silently accept ambiguous extraction; OCR deferred.
 - [ ] Production build, offline/network tests, security review, privacy notice, independent pension-law review, release.
 
 2027 release gate: verify promulgated T/932 and implementing amendments; adapt minimum-pension eligibility and cap as well as amount, examine 2027 notional tax and other changes, and obtain official 2027 coefficients. See [2027-CHANGES.md](2027-CHANGES.md).

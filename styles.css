@@ -570,3 +570,12 @@ button.help-button:hover { background: #dcece2; }
 @media(max-width:420px) {
   .field-grid .pair { grid-template-columns: 1fr; }
 }
+
+/* Experimental PDF review: no PDF rendering, only plain text/numeric proposals. */
+.pdf-table { overflow-x: auto; }
+.pdf-table table { min-width: 48rem; }
+.pdf-table td:last-child { min-width: 16rem; white-space: normal; text-align: left; }
+.pdf-table td:last-child small { display: block; margin-top: .3rem; }
+.pdf-candidate { color: #235b49; }
+.pdf-warning { color: #835018; }
+#pdf-file { max-width: 100%; }

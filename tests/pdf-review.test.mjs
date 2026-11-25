@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {reviewRegistry, acceptedRows} from '../dist/pdf/annual-review.js';
+import {extractRegistryLayout} from '../dist/pdf/registry-layout.js';
+import {calculateForm, demoFields, emptyRows} from '../dist/form-data.js';
+
+// Entirely invented records; no authentic dates, earnings or employer names.
+const start='2026-12-01';
+const wage=(overrides={})=>({page:2,serial:1,start:'2022-01-01',end:'2022-12-31',category:'employee',unpaidDays:null,regular:5400000,bonus:60000,profitShare:0,exemptRegular:0,exemptBonus:0,contributionBase:0,paidPensionContribution:123456,...overrides});
+const insured=(overrides={})=>({page:1,serial:1,start:'2022-01-01',end:'2022-12-31',category:'employee',recognisedDays:365,...overrides});
+const absence=(overrides={})=>wage({serial:2,start:'2022-02-01',end:'2022-02-05',category:'unpaid',unpaidDays:5,regular:null,bonus:null,profitShare:null,exemptRegular:null,exemptBonus:null,contributionBase:null,paidPensionContribution:null,...overrides});
+const statement={start:'2022-01-01',end:'2022-12-31',years:1,days:0};
+const layout=(earnings=[wage()],insurance=[insured()],extra={})=>({insurance,earnings,issues:[],serviceStatements:[statement],requiresReview:true,...extra});
+const get=(r,year=2022)=>reviewRegistry(r,start).years.find(y=>y.year===year);
+function blocked(r,code,year=2022){const y=get(r,year);assert.equal(y.candidate,null);assert.ok(y.issues.includes(code),`${code} not found: ${y.issues.join(',')}`);}
+
+test('ordinary wages propose gross inputs, not actual paid contributions',()=>{
+ const r=reviewRegistry(layout(),start);assert.equal(r.recognisedDays,365);assert.deepEqual(r.serviceIssues,[]);assert.deepEqual(get(layout()).candidate,{regular:5400000,bonus:60000,exempt:0,days:365});
+ assert.deepEqual(acceptedRows(r,[2022]),[{year:2022,regular:'5400000',bonus:'60000',exempt:'0',days:'365',capConfirmed:false}]);assert.equal(r.requiresReview,true);
+});
+test('sequential earnings aggregate within a year',()=>{
+ const a=wage({end:'2022-06-30',regular:2200000,bonus:20000});const b=wage({serial:2,start:'2022-07-01',regular:3300000,bonus:30000});
+ assert.deepEqual(get(layout([a,b])).candidate,{regular:5500000,bonus:50000,exempt:0,days:365});
+});
+test('unpaid intervals subtract inclusive days exactly once',()=>{
+ const r=layout([wage(),absence(),absence({serial:3,start:'2022-02-04',end:'2022-02-06',unpaidDays:3})]);
+ assert.equal(get(r).candidate.days,359);
+});
+test('unpaid day mismatch, nonzero amounts and unmatched absences require manual review',()=>{
+ blocked(layout([wage(),absence({unpaidDays:4})]),'unpaid-ambiguous');
+ blocked(layout([wage(),absence({regular:10})]),'unpaid-ambiguous');
+ blocked(layout([wage({start:'2022-03-01'}),absence()]),'unpaid-unmatched');
+});
+test('overlapping wage records never automatically double count money or days',()=>{
+ blocked(layout([wage(),wage({serial:2,regular:100000})]),'overlapping-earnings');
+});
+test('conditional benefits and unknown categories cannot silently be included or dropped',()=>{
+ for(const category of ['conditional-benefit','other','ambiguous',undefined]) blocked(layout([wage({category})]),category==='conditional-benefit'?'conditional-benefit':'unrecognised-category');
+});
+test('contribution base, profit share, tax-exempt bonus and unexpected exempt wages are explicit flags',()=>{
+ for(const [field,code] of [['contributionBase','contribution-base'],['profitShare','profit-share'],['exemptBonus','exempt-bonus'],['exemptRegular','exempt-after-1990']]) blocked(layout([wage({[field]:20})]),code);
+ blocked(layout([wage({regular:null})]),'missing-regular');
+});
+test('missing earnings and insurance coverage cannot silently become zero',()=>{
+ blocked(layout([]),'no-earnings-record');blocked(layout([wage({end:'2022-11-30'})]),'missing-earnings');
+ blocked(layout([wage()],[insured({recognisedDays:350})]),'insurance-coverage');
+});
+test('structural issues and unconfirmed or partial coverage prevent proposals',()=>{
+ blocked(layout([wage()],[insured()],{issues:[{page:2,code:'invalid-row'}]}),'layout-issues');
+ blocked(layout([wage()],[insured()],{serviceStatements:[]}), 'coverage-unconfirmed');
+ const part=wage({start:'2022-02-01'});const ins=insured({start:'2022-02-01',recognisedDays:334});
+ blocked(layout([part],[ins],{serviceStatements:[{start:'2022-02-01',end:'2022-12-31',years:0,days:334}]}),'partial-document-year');
+ blocked(layout(),'outside-document',2025);
+});
+test('service statement conflicts and overlaps remain independent review flags',()=>{
+ let r=reviewRegistry(layout([wage()],[insured()],{serviceStatements:[statement,{...statement,days:1}]}),start);assert.equal(r.coverage,null);assert.ok(r.serviceIssues.includes('unconfirmed-service'));
+ r=reviewRegistry(layout([wage()],[insured(),insured({serial:2})]),start);assert.ok(r.serviceIssues.includes('service-mismatch'));assert.ok(r.serviceIssues.includes('overlapping-insurance'));
+});
+test('historical ceilings, mixed earnings and cross-year amounts are not guessed',()=>{
+ const old=(year,regular)=>layout([wage({start:`${year}-01-01`,end:`${year}-12-31`,regular})],[insured({start:`${year}-01-01`,end:`${year}-12-31`,recognisedDays:365})],{serviceStatements:[{start:`${year}-01-01`,end:`${year}-12-31`,years:1,days:0}]});
+ blocked(old(1993,500000),'early-ceiling',1993);blocked(old(2001,20000000),'mixed-ceiling',2001);
+ blocked(layout([wage({end:'2023-01-05'})]),'cross-year-record');
+});
+test('award year partial period must not include future earnings',()=>{
+ const r=layout([wage({start:'2026-01-01',end:'2026-12-31'})],[insured({start:'2026-01-01',end:'2026-12-31'})],{serviceStatements:[{start:'2026-01-01',end:'2026-12-31',years:1,days:0}]});
+ blocked(r,'after-start',2026);assert.ok(reviewRegistry(r,start).serviceIssues.includes('service-after-start'));
+});
+test('acceptance requires an explicit unique selection of eligible proposals',()=>{
+ const r=reviewRegistry(layout(),start);assert.deepEqual(acceptedRows(r,[]),[]);assert.throws(()=>acceptedRows(r,[2025]));assert.throws(()=>acceptedRows(r,[2022,2022]));
+ assert.throws(()=>calculateForm({...demoFields(),rows:emptyRows().map(row=>acceptedRows(r,[2022]).find(x=>x.year===row.year)??row),confirmed:false}));
+});
+test('narrative statement is extracted and duplicate copies deduplicated without returning raw text',()=>{
+ const text='A 2002.01.01. és 2006.12.31. dátum közötti időszakra vonatkozóan Ön összesen 4 év 12 nap nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel';
+ const pages=[1,2].map(page=>({page,width:842,runs:[{text,x:20,y:80,width:600}]}));
+ assert.deepEqual(extractRegistryLayout(pages).serviceStatements,[{start:'2002-01-01',end:'2006-12-31',years:4,days:12}]);
+});
+test('registry row limit bounds review work',()=>{
+ assert.throws(()=>reviewRegistry(layout(Array.from({length:5001},()=>wage())),start),/row limit/);
+});
+test('ordinary tax-exempt earnings can be proposed only for supported historical years',()=>{
+ const a=wage({start:'1988-01-01',end:'1988-12-31',regular:120000,exemptRegular:8000,bonus:0});
+ const i=insured({start:a.start,end:a.end,recognisedDays:366});
+ const r=layout([a],[i],{serviceStatements:[{start:a.start,end:a.end,years:1,days:1}]});
+ assert.deepEqual(get(r,1988).candidate,{regular:120000,bonus:0,exempt:8000,days:366});
+});

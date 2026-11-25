@@ -1,17 +1,20 @@
 // Experimental geometry adapter. Not a legal earnings classifier or an importer into the form.
 export interface TextRun { text: string; x: number; y: number; width: number }
 export interface TextPage { page: number; width: number; runs: TextRun[] }
-export interface SourceRow { page: number; serial: number; start: string; end: string }
+export type CategoryHint = 'employee' | 'unpaid' | 'conditional-benefit' | 'other' | 'ambiguous';
+export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint }
 export interface InsuranceRow extends SourceRow { recognisedDays: number }
 export interface EarningsRow extends SourceRow {
   unpaidDays: number | null; regular: number | null; bonus: number | null;
   profitShare: number | null; exemptRegular: number | null; exemptBonus: number | null;
   contributionBase: number | null; paidPensionContribution: number | null;
 }
+export interface ServiceStatement { start: string; end: string; years: number; days: number }
 export interface LayoutResult {
   insurance: InsuranceRow[]; earnings: EarningsRow[]; issues: { page: number; code: string }[];
   // A single known layout is never evidence of legal completeness.
   requiresReview: true;
+  serviceStatements?: ServiceStatement[];
 }
 type Token = TextRun & { center: number };
 type Header = { kind: 'insurance' | 'earnings'; top: number; bottom: number; columns: number[] };
@@ -70,13 +73,41 @@ function bucket(w: Token, columns: number[], unit: number): number {
   let i=0; while(i+1<columns.length && w.center>(columns[i]!+columns[i+1]!)/2) i++;
   return i;
 }
+// Only classify simple single-line labels. Wrapped/continued text is not a
+// reliable legal category; retain a coarse hint rather than copying private text.
+function categoryHint(words: Token[], extra: boolean): CategoryHint {
+  const label = words.sort((a,b)=>a.x-b.x).map(w=>w.text).join(' ').toLocaleLowerCase('hu-HU');
+  if (extra || !label) return 'ambiguous';
+  if (label === 'munkaviszony') return 'employee';
+  if (['táppénz','baleseti táppénz','fizetés nélküli szabadság'].includes(label)) return 'unpaid';
+  if (/gyes|gyed|gyet|gyermekgondoz|munkanélküli|álláskeres|ápolási díj/u.test(label)) return 'conditional-benefit';
+  return 'other';
+}
+
+// The decision may repeat a full-history statement as well as earlier/subperiod
+// statements. Extract candidates, not an entitlement or amount-service decision.
+function serviceStatements(page: TextPage): ServiceStatement[] {
+  const text = page.runs.map(r=>r.text).join(' ').normalize('NFC').replace(/\s+/gu,' ');
+  const result: ServiceStatement[] = [];
+  const pattern = /(?:A|a) (\d{4}\.\d{2}\.\d{2}\.?) és (\d{4}\.\d{2}\.\d{2}\.?) (?:dátum közötti )?időszakra vonatkozóan (?:Ön )?összesen (\d+) év (\d+) nap nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel/gu;
+  for (const match of text.matchAll(pattern)) {
+    const start=day(match[1]!), end=day(match[2]!);
+    const years=Number(match[3]), days=Number(match[4]);
+    if(start && end && start<=end && Number.isSafeInteger(years) && years>=0 && years<=82 && days>=0 && days<365 && years*365+days<=30000 && years*365+days<=(Date.parse(end)-Date.parse(start))/86400000+1) result.push({start,end,years,days});
+  }
+  return result;
+}
+
 export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
-  const result: LayoutResult = {insurance:[],earnings:[],issues:[],requiresReview:true};
+  const result: LayoutResult = {insurance:[],earnings:[],issues:[],requiresReview:true,serviceStatements:[]};
   const issue = (page:number,code:string) => result.issues.push({page,code});
   for(const page of pages) {
     const unit=page.width/842;
     if (!Number.isFinite(unit) || unit<=0) {issue(page.page,'invalid-page');continue;}
     const words=tokens(page.runs);
+    if (!result.insurance.length && !result.earnings.length && !words.some(w=>w.text==='Sorszám')) {
+      for (const statement of serviceStatements(page)) if (!result.serviceStatements!.some(s=>JSON.stringify(s)===JSON.stringify(statement))) result.serviceStatements!.push(statement);
+    }
     const headings=words.filter(w=>w.text==='Sorszám').sort((a,b)=>a.y-b.y);
     const headers: Header[]=[];
     for(const heading of headings) {
@@ -92,6 +123,23 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       const col=(w:Token)=>bucket(w,h.columns,unit);
       const starts=body.filter(w=>col(w)===1 && datePattern.test(w.text)).sort((a,b)=>a.y-b.y);
       if(!starts.length) issue(page.page,'no-rows');
+      // Off-baseline role text is conservatively assigned as an ambiguity hint,
+      // never reconstructed by guessing at the boundary of a wrapped row.
+      const roleCol=h.kind==='insurance'?4:5;
+      const extraRoles=new Set<Token>();
+      const previousRows=h.kind==='insurance'?result.insurance:result.earnings;
+      // A leading continuation can belong to the preceding page's last row.
+      // Mark both sides ambiguous rather than attributing it as a new record.
+      if (starts.length && body.some(w=>col(w)===roleCol && w.y<starts[0]!.y-2.5*unit)) {
+        const previous=previousRows.at(-1);
+        if(previous) previous.category='ambiguous';
+        extraRoles.add(starts[0]!);
+      }
+      for (const w of body.filter(w=>col(w)===roleCol)) {
+        if (!starts.length) break;
+        const nearest=starts.reduce((a,b)=>Math.abs(a.y-w.y)<=Math.abs(b.y-w.y)?a:b);
+        if (Math.abs(nearest.y-w.y)>2.5*unit && w.y<=starts.at(-1)!.y+30*unit) extraRoles.add(nearest);
+      }
       for(const start of starts) {
         const line=body.filter(w=>Math.abs(w.y-start.y)<=2.5*unit);
         const cell=(n:number)=>line.filter(w=>col(w)===n);
@@ -99,7 +147,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           const serial=integer(cell(0)), end=cell(2);
           const a=day(start.text), b=end.length===1?day(end[0]!.text):undefined;
           if(serial===null||serial<1||!a||!b||a>b||cell(1).length!==1) throw Error('invalid-row');
-          const row={page:page.page,serial,start:a,end:b};
+          const row={page:page.page,serial,start:a,end:b,category:categoryHint(cell(roleCol),extraRoles.has(start))};
           const span=Math.round((Date.parse(b)-Date.parse(a))/86400000)+1;
           if(h.kind==='insurance') {
             const recognisedDays=integer(cell(5));

@@ -1,6 +1,6 @@
 # PDF import: geometry feasibility experiment
 
-This is a developer-only prototype, not a production PDF import feature. Do not use imported data to calculate a pension yet. The public application, CSP, dependency manifest (except a script command), and calculation engine are unchanged.
+This is a developer-only prototype, not a production PDF import feature. Do not use imported data to calculate a pension yet. The original geometry prototype has been extended with a conservative review model and a synthetic-only browser preview; see [PDF-REVIEW.md](PDF-REVIEW.md). The calculation engine remains unchanged.
 
 ## Document structure
 
@@ -19,14 +19,14 @@ PDF.js provides positioned text via `getTextContent()` and page coordinates via 
 
 References: https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib-PDFPageProxy.html and https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib.html.
 
-The npm registry was inaccessible in the development sandbox, so the actual PDF.js package was not installed or executed there. The TypeScript parser was checked privately against positioned text and a separate grid-based extraction; only synthetic tests and code are committed. A local Node probe can validate the actual library next. Install only for the experiment (not a production dependency):
+The offline npm wheelhouse enables testing the actual lockfile-pinned PDF.js package. The Node probe has been exercised with PDF.js and a separately checked layout; only synthetic tests and code are committed. Install the locked dependencies (PDF.js is a build-time dependency whose local assets are now bundled in the preview):
 
 ```sh
-npm install --no-save --package-lock=false pdfjs-dist
+npm ci
 npm run --silent pdf:probe -- /absolute/path/to/private/document.pdf
 ```
 
-Use a supported Node release for the selected PDF.js version. The probe reports only its version, page and row counts, structural issue codes and review status. It does not print raw text, earnings, identifiers or filenames. Do not upload private output or enable debugging that dumps records. A timeout and input limits are preliminary safeguards, not a security sandbox; use only trusted local test PDFs. If it fails, do not work around errors by disabling validation. Library warnings cannot be guaranteed to be free of sensitive details. No package installation or PDF processing occurs in the deployed application.
+Use a supported Node release for the selected PDF.js version. The probe reports only its version, page and row counts, structural issue codes and review status. It does not print raw text, earnings, identifiers or filenames. Do not upload private output or enable debugging that dumps records. A timeout and input limits are preliminary safeguards, not a security sandbox; use only trusted local test PDFs. If it fails, do not work around errors by disabling validation. Library warnings cannot be guaranteed to be free of sensitive details. The optional browser review preview is synthetic-only; production PDF processing is not enabled.
 
 Optional synthetic PDF generator (requires Python ReportLab and a local Unicode font; not an app dependency):
 
@@ -35,8 +35,8 @@ python scripts/make-synthetic-pdf.py /tmp/synthetic-pension-registry.pdf
 npm run --silent pdf:probe -- /tmp/synthetic-pension-registry.pdf
 ```
 
-Expected synthetic probe result: 3 pages, 2 insurance rows, 3 earnings rows, no structural issues, `requiresReview: true`. This is a fabricated layout fixture, not a sanitised authentic decision or legal calculation example.
+Expected synthetic probe result: 3 pages, 2 insurance rows, 3 earnings rows, no structural issues, one annual proposal and `requiresReview: true` (updated fictional fixture). This is a fabricated layout fixture, not a sanitised authentic decision or legal calculation example.
 
 ## Production gate
 
-Before integrating PDF.js into the browser, choose and pin a security-reviewed release, bundle local worker and any needed resources, test offline with the existing restrictive CSP (no network access to user data), enforce file/page/time limits, disable PDF scripting and unneeded features, and dispose of worker and buffers on reset. Acquire additional independently synthetic/anonymised layouts where possible; implement full category and row-continuation reconstruction, completeness and classification checks, and a review screen before populating any inputs. Keep the existing synthetic-only application gate until the roadmap's legal and privacy requirements are met.
+Before enabling real PDF inputs in the browser, review the pinned release, serve restrictive CSP on the worker as well as the page, test offline with restrictive CSP (no network access to user data), enforce file/page/time limits, disable PDF scripting and unneeded features, and dispose of worker and buffers on reset. Acquire additional independently synthetic/anonymised layouts where possible; implement full category and row-continuation reconstruction, completeness and classification checks, and a review screen before populating any inputs. Keep the existing synthetic-only application gate until the roadmap's legal and privacy requirements are met.

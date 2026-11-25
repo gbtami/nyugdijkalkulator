@@ -62,6 +62,8 @@ def table(kind, top, rows):
 title(1)
 write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
 write('A tesztadatok nem valós személyhez tartoznak.',421,145,11)
+write('A 2004.01.01. és 2005.12.31. dátum közötti időszakra vonatkozóan Ön összesen',421,180,9)
+write('2 év 1 nap nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel',421,195,9)
 c.showPage()
 title(2)
 write('Biztosítási jogviszonyok/korkedvezményes időszakok',421,80,12)

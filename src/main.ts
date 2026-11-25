@@ -1,3 +1,4 @@
+import {installPdfReview} from './pdf/review-ui.js';
 import {helpButton, installHelp} from './help.js';
 import type {HelpKey} from './help-content.js';
 import {availableDays, calculateForm, demoFields, earlyFieldId, earlyPeriodDefinitions, emptyRows, FormError, parseInteger, type FormFields, type RowFields} from './form-data.js';
@@ -156,6 +157,7 @@ function showResult(calc: ReturnType<typeof calculateForm>, fields: FormFields) 
   byId('result-title').focus();
 }
 buildRows(); installHelp(); syncFields();
+installPdfReview();
 form.addEventListener('input', event => {
   if (event.target instanceof HTMLSelectElement && /^mode-199[23]$/.test(event.target.id)) {
     const select = event.target;

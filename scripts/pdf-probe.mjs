@@ -1,6 +1,7 @@
 // Optional local developer experiment. Never prints input names, paths, raw text or values.
 import { readFile, stat } from 'node:fs/promises';
 import { extractRegistryLayout } from '../dist/pdf/registry-layout.js';
+import { reviewRegistry } from '../dist/pdf/annual-review.js';
 import { positionTextItems } from '../dist/pdf/text-layer.js';
 
 let loadingTask;
@@ -27,7 +28,12 @@ try {
     page.cleanup();
   }
   const result=extractRegistryLayout(pages);
-  console.log(JSON.stringify({pdfjsVersion:pdfjs.version,pages:pdf.numPages,insuranceRows:result.insurance.length,earningsRows:result.earnings.length,issues:result.issues,requiresReview:true},null,2));
+  const review=reviewRegistry(result,'2026-12-01');
+  const reviewIssueCounts={};
+  for(const year of review.years) for(const issue of year.issues) reviewIssueCounts[issue]=(reviewIssueCounts[issue]??0)+1;
+  // Only structural aggregates. No years, dates, service lengths or financial values.
+  const annualReview={serviceStatementFound:review.coverage!==null,serviceIssues:review.serviceIssues,candidateYears:review.years.filter(y=>y.candidate).length,reviewYears:review.years.filter(y=>!y.candidate).length,issueCounts:reviewIssueCounts};
+  console.log(JSON.stringify({annualReview,pdfjsVersion:pdfjs.version,pages:pdf.numPages,insuranceRows:result.insurance.length,earningsRows:result.earnings.length,issues:result.issues,requiresReview:true},null,2));
   if(result.issues.length) process.exitCode=1;
 } catch (e) {
   if(e?.code==='ERR_MODULE_NOT_FOUND') console.error('PDF.js is not installed; see docs/PDF-IMPORT.md.');

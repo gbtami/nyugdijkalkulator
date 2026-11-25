@@ -46,3 +46,8 @@ test('PDF.js text transforms map to top-down page coordinates',()=>{
 test('unpaid rows retain days independently of empty money columns',()=>{
  const p=basic();p[1].runs.push(...row(earn,170,[2,'2004.01.05.','2004.01.06.',2,null,'Táppénz',null,null,null,null,null,null,null]));const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[1].unpaidDays,2);assert.equal(r.earnings[1].regular,null);
 });
+test('simple employment labels become coarse hints; a page continuation is not assumed ordinary',()=>{
+ const r=extractRegistryLayout(basic());assert.equal(r.insurance[0].category,'employee');assert.equal(r.earnings[0].category,'employee');
+ const p=basic();p.push(page(3,[...head('earnings',100),word('folytatás',390,130),...erow(2,160)]));
+ const continuation=extractRegistryLayout(p);assert.equal(continuation.earnings[0].category,'ambiguous');assert.equal(continuation.earnings[1].category,'ambiguous');
+});
