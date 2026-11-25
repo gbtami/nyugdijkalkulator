@@ -23,3 +23,7 @@ Annual tax-base reductions: 1988–90 12000 HUF; 1994 10%. Tax credits: 1991 300
 ## Precision and trace
 
 Use exact decimal/rational arithmetic or explicitly justified integer rounding, not implicit floating-point rounding in full engine. Every row trace: raw inputs, cap, contributions, annualised tax base, tax brackets/credits, prorated tax, net, factor, valorised net, days. Final trace: coverage and supplementation, totals, averages, degression bands, service multiplier, minimum, increase and rounding. Current source implements only unrounded final-stage arithmetic; no end-to-end estimate.
+
+## Phase 2 implementation
+
+See [NET-EARNINGS.md](NET-EARNINGS.md) for the ordinary employee implementation, verified annual checkpoints, provisional rounding and unresolved cases. The overall algorithm above remains a draft; this implementation is not a complete pension estimator.

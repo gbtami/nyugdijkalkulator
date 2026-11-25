@@ -1,0 +1,75 @@
+import {dailyCeiling, employeeRate, taxBrackets, yearDays} from './historical.js';
+import {factorThousandths} from './valorisation-2026.js';
+
+/** Ordinary employee only. Inputs are already classified pension-eligible earnings.
+ * For 1992–93 or capped mixed earnings, caller must supply verified capped amounts.
+ * No eligibility, coverage or special benefit determination is performed here. */
+export interface AnnualEarnings {
+  year: number;
+  days: number;
+  regular: number;
+  bonus: number;
+  exempt: number;
+  /** Explicit assertion: historical cap already applied to all components. */
+  capAlreadyApplied?: boolean;
+  /** Distinct cap days, when verified; defaults to earning days for ordinary employees. */
+  capDays?: number;
+}
+const round = (n: number) => Math.round(n + 1e-9);
+function money(n: number) { if (!Number.isSafeInteger(n) || n<0 || n>1e12) throw new RangeError('Invalid HUF amount'); }
+export function progressiveTax(year: number, base: number): number {
+  money(base);
+  const bands=taxBrackets(year);
+  return round(bands.reduce((tax,[lower,rate],i)=>tax+Math.max(0,Math.min(base,bands[i+1]?.[0]??base)-lower)*rate/100,0));
+}
+function annualCredit(year: number, base: number): number {
+  if(year===1991) return 3000;
+  if(year===1993) return 2400;
+  if(year===1995) return round(base*.10*.25);
+  const pensionRate=year===1998?7:year===2003?8.5:8;
+  const pensionCredit=year>=1998&&year<=2003?round(base*pensionRate/400):0;
+  let rate=0,limit=0;
+  if(year===1997) [rate,limit]=[20,43200];
+  if(year===1998) [rate,limit]=[20,50400];
+  if(year>=1999&&year<=2001) [rate,limit]=[10,36000];
+  if(year===2002) [rate,limit]=[18,60000];
+  if(year>=2003&&year<=2007) [rate,limit]=[18,108000];
+  if(year>=2008&&year<=2009) [rate,limit]=[18,136080];
+  if(year===2010) [rate,limit]=[17,181200];
+  if(year===2011) [rate,limit]=[16,145200];
+  return pensionCredit+round(Math.min(base*rate/100,limit));
+}
+export function netEarnings(input: AnnualEarnings) {
+  const {year,days,bonus,exempt}=input;
+  let {regular}=input;
+  const Y=yearDays(year);
+  [regular,bonus,exempt].forEach(money);
+  if(!Number.isInteger(days)||days<1||days>Y) throw new RangeError('Invalid divisor days');
+  if(exempt && year>1990) throw new RangeError('Unsupported exempt income');
+  const capDays=input.capDays??days;
+  if(!Number.isInteger(capDays)||capDays<1||capDays>Y) throw new RangeError('Invalid cap days');
+  const daily=dailyCeiling(year);
+  const ceiling=daily===null?null:daily*capDays;
+  if(ceiling!==null&&!input.capAlreadyApplied) {
+    if(year<=1993) throw new RangeError('1992–93 require verified capped inputs');
+    if(regular+bonus+exempt>ceiling && (bonus||exempt)) throw new RangeError('Mixed income above ceiling requires verified allocation');
+    regular=Math.min(regular,ceiling);
+  }
+  const rate=employeeRate(year);
+  const reduced=(gross:number)=>round(gross*(1000-round(rate*10))/1000);
+  const R=reduced(regular), B=reduced(bonus), E=reduced(exempt);
+  const combined=year>=2010&&year<=2012;
+  const annualised=round(combined?(R+B)*Y/days:R*Y/days+B);
+  const supplement=year===2010||year===2011?round(annualised*.27):year===2012?round(Math.max(0,annualised-2424000)*.27):0;
+  const supplemented=annualised+supplement;
+  const taxBase=Math.max(0,year<=1990?supplemented-12000:year===1994?supplemented-round(supplemented*.1):supplemented);
+  const taxBeforeCredit=progressiveTax(year,taxBase);
+  // MÁK example 1 uses annualised contribution-reduced earnings for contribution-linked credits.
+  const credit=annualCredit(year,supplemented);
+  const annualTax=Math.max(0,taxBeforeCredit-credit);
+  const tax=round(annualTax*days/Y);
+  const net=R+B+E-tax;
+  if(net<0) throw new RangeError('Unsupported negative net earnings');
+  const factor=factorThousandths(year);
+  return {year,days,ceiling,eligibleGross:regular+bonus+exempt,contributionRate:rate,regularAfterContributions:R,bonusAfterContributions:B,exemptAfterContributions:E,annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax,net,factorThousandths:factor,valorised:round(net*factor/1000)};
+}
