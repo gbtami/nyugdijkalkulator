@@ -7,7 +7,7 @@
 - [x] Implement pure engine for supported ordinary paths, coverage, final-stage rules, explicit missing-data errors and exact rational rounding.
 - [ ] Complete remaining special-case support and typed year-specific data packs. Fail closed on missing rule/data.
 - [x] Reproduce all three MÁK final pension amounts from annual gross inputs; 8B/C match totals exactly, 8A differs by 8 HUF at 2001; 1992/93 fixture uses already-confirmed eligible gross.
-- [ ] Resolve 2001 discrepancy and verify 1992–93 partial-month/mixed cap rules, capped-year minimum-wage supplementation, intermediate rounding and delay increase rounding against authoritative sources. Compare synthetic inputs against official calculator manually; no real records sent there for testing.
+- [ ] Resolve 2001 discrepancy and verify 1992–93 partial-month/mixed cap rules, capped-year minimum-wage supplementation, intermediate rounding and delay increase rounding against authoritative sources. The planned synthetic live comparisons are complete; additional targeted tests may be needed. Never send real records there for testing.
 - [x] Prepare offline synthetic differential-testing suite and manual official form helper (28 cases, 27 live-eligible; see ORACLE-TESTING.md).
 - [x] Record first independent live match (service-40, 414,320 HUF); adapt synthetic histories to the official coverage restriction and separate final-year date field.
 - [x] Record live rounding-2001 match (250,150 HUF); retain current rounding policy, with the published intermediate discrepancy still open.
@@ -19,9 +19,9 @@
 - [x] Record live bonus-1988 match (241,805 HUF) for mixed taxable and tax-exempt earnings.
 - [x] Record five further exact matches: bonus-2001, ceiling-1999, ceiling-2012, uncapped-2013 and degression-mid.
 - [x] Record five further exact matches: minimum-partial, degression-low, degression-high, supergross-2010 and supergross-2011.
-- [ ] Collect remaining nine service-year live outputs and investigate discrepancies; local predictions are not official observations.
+- [x] Record remaining nine service-year live outputs; all match. Planned 2026 differential round complete: 25 exact matches, two documented minimum-pension differences, zero pending, one local-only.
 - [ ] Test 1992 split, leap years, 2010–12 supplement, 2013 ceiling removal, 2020 changes, partial years, 15/20/50-year boundaries, low averages, delayed retirement and missing/overlapping records.
-- [ ] Implement accessible Hungarian single-page form with keyboard navigation and editable annual rows, clear errors, breakdown and reset.
+- [ ] Next development milestone: implement accessible Hungarian single-page form with keyboard navigation and editable annual rows, clear errors, breakdown and reset. Keep it a development preview until release gates are met; no real-user estimates yet.
 - [ ] Obtain anonymised sample documents with permission; design format-specific PDF adapters and synthetic fixtures. Never silently accept ambiguous extraction; review every imported row. OCR deferred.
 - [ ] Production build, offline/network tests, security review, privacy notice, independent pension-law review, release.
 

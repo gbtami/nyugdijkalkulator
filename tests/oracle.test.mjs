@@ -276,3 +276,19 @@ for(const [id, amount] of [
     assert.equal(run(id).final,amount);
   });
 }
+
+for(const [years,amount] of [
+  [19,261175],[20,271420],[25,322630],[26,327750],
+  [36,383250],[37,391015],[41,424680],[49,507545],[50,517900],
+]) {
+  const id=`service-${years}`;
+  test(`independent ${id} observation matches the current engine`,()=>{
+    assert.equal(ledger.observations[id].amount,amount);
+    assert.equal(run(id).final,amount);
+  });
+}
+
+test('completed 2026 differential suite retains all live observations and only documented differences',()=>{
+  assert.deepEqual(Object.keys(ledger.observations).sort(),cases.filter(c=>!c.localOnly).map(c=>c.id).sort());
+  assert.deepEqual(Object.entries(ledger.observations).filter(([id,o])=>run(id).final!==o.amount).map(([id])=>id).sort(),['below-minimum','minimum-full']);
+});
