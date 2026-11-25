@@ -2,6 +2,7 @@ import {calculatePension, pensionAmount, type PensionInput} from './pension.js';
 import {factorThousandths} from './valorisation-2026.js';
 import {roundProduct} from './rounding.js';
 import {yearDays} from './historical.js';
+import {netIsolatedBenefit, type IsolatedBenefitInput} from './benefit-netting.js';
 
 /** Whole-year net pension earnings AFTER statutory contributions and notional tax,
  * BEFORE valorisation. These are not take-home pay or PDF gross/base cells. */
@@ -61,15 +62,16 @@ export function compareFavourable(common: CommonInput, group: ReviewedBenefitGro
   return {included,excluded,preferred,difference:Math.abs(included.final-excluded.final),commonAnnual:base.annual,requiredDays:base.requiredDays};
 }
 
-/** Narrow adapter for an independently reviewed year containing only ordinary,
- * pension-contribution-bearing GYES (no other earnings or concurrent benefit).
- * Tbj 25(2), 37(1); Szja Annex 1 1.7; Vhr 14(6), 15(3)(f).
- * Historical versions and mixed-year rules are not inferred from this helper. */
-export function isolatedGyesYear(input:{year:number; gross:number; days:number; isolatedConfirmed:true}):BenefitYear {
-  const {year,gross,days}=input;
-  if(input.isolatedConfirmed!==true||!Number.isInteger(year)||year<2021||year>2026||!Number.isSafeInteger(gross)||gross<=0||gross>1e12) throw new RangeError('Unsupported or unconfirmed isolated GYES year');
-  validNet({net:gross,days},yearDays(year));
-  return {year,included:{net:roundProduct(gross,9,10),days},excluded:null};
+/** Convert an independently reviewed isolated benefit year into a complete
+ * annual alternative. Legal grouping is still confirmed by the caller. */
+export function isolatedBenefitYear(input:IsolatedBenefitInput):BenefitYear {
+  const {year,net,days}=netIsolatedBenefit(input);
+  return {year,included:{net,days},excluded:null};
+}
+
+/** Compatibility adapter for the existing GYES demonstration. */
+export function isolatedGyesYear(input:Omit<IsolatedBenefitInput,'kind'>):BenefitYear {
+  return isolatedBenefitYear({...input,kind:'gyes'});
 }
 
 /** Invented demonstration only; never uses a PDF or manual form values. */

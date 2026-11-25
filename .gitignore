@@ -5,3 +5,7 @@ dist/
 *.log
 .DS_Store
 private/
+
+# Offline dependency archives are local development aids, not source.
+/nyugdijkalkulator-js-wheelhouse.zip
+/js-wheelhouse/

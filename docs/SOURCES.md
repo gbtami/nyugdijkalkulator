@@ -47,3 +47,5 @@ Favourable-benefit comparison (accessed 2026-11-25):
 - Tbj (2019. évi CXXII. törvény) §§25(2), 37(1): https://net.jogtar.hu/jogszabaly?docid=a1900122.tv
 - Szja (1995. évi CXVII. törvény), Annex 1 point 1.7: https://net.jogtar.hu/jogszabaly?docid=99500117.tv
 - The isolated GYES demonstration is provisional; historical effective versions and official benefit comparison fixtures remain unverified. See FAVOURABLE.md.
+
+Historical special-benefit sources and effective-date gaps: [BENEFIT-NETTING.md](BENEFIT-NETTING.md).
