@@ -3,6 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "scripts": {"build": "tsc && node scripts/build.mjs", "test": "tsc && node --test tests/*.test.mjs", "dev": "npm run build && python3 -m http.server 8000 --directory dist"},
-  "devDependencies": {"typescript": "5.9.3"}
+  "scripts": {
+    "build": "tsc && node scripts/build.mjs",
+    "test": "tsc && node --test tests/*.test.mjs",
+    "dev": "npm run build && python3 -m http.server 8000 --directory dist",
+    "oracle": "tsc && node scripts/oracle.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
 }
