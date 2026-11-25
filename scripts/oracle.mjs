@@ -17,6 +17,7 @@ function fillSynthetic(rows, endDate, years) {
   const fields = new Map();
   const requested = new Set(rows.map(r=>r.period));
   const seen = new Set();
+  let dateInput;
   for(const tr of document.querySelectorAll('tr')) {
     const label = tr.cells[0]?.textContent.trim().match(/^(\d{4})\.(\d{2})\.(\d{2})/);
     if(!label) continue;
@@ -24,7 +25,7 @@ function fillSynthetic(rows, endDate, years) {
     if(seen.has(key)) throw Error(`Duplicate period ${key}; use manual entry instead`);
     seen.add(key);
     // The final year's end-date input lives in the first (period) cell, not
-    // an earnings cell. Never read it as earnings or overwrite it.
+    // an earnings cell. Never read it as earnings or overwrite a nonempty date.
     if(tr.cells.length!==6) throw Error(`Unexpected columns for ${key}; use manual entry instead`);
     const numeric = cell => [...cell.querySelectorAll('input')].filter(e=>['text','number','tel'].includes(e.type));
     const columns = [1,2,3,4].map(i=>numeric(tr.cells[i]));
@@ -32,7 +33,8 @@ function fillSynthetic(rows, endDate, years) {
     if(key==='2026-01-01') {
       const dateInputs=[...tr.cells[0].querySelectorAll('input')].filter(e=>['text','date'].includes(e.type) && e.getClientRects().length);
       if(dateInputs.length!==1) throw Error('Unexpected 2026 date field; use manual entry instead');
-      const date=dateInputs[0].value.trim();
+      dateInput=dateInputs[0];
+      const date=dateInput.value.trim();
       if(date && date.replaceAll('.','-').replace(/-$/,'')!==endDate) throw Error(`Set the 2026 period end date to ${endDate} or clear it first`);
     }
     if(!requested.has(key)) continue;
@@ -43,13 +45,20 @@ function fillSynthetic(rows, endDate, years) {
     const inputs=groups.flat();
     fields.set(key,inputs);
   }
-  if(seen.size !== 40 || rows.some(r=>!fields.has(r.period))) throw Error('Unexpected official form layout; use manual entry instead');
+  if(!dateInput || seen.size !== 40 || rows.some(r=>!fields.has(r.period))) throw Error('Unexpected official form layout; use manual entry instead');
   if(!confirm('Fill fictitious test values only? Review all fields before submitting.')) return;
   for(const r of rows) {
     const inputs=fields.get(r.period);
     const values=inputs.length===4?[r.regular,r.bonus,r.exempt,r.days]:[r.regular,r.bonus,r.days];
     for(let i=0;i<inputs.length;i++) inputs[i].value=String(values[i]);
   }
+  // Set only a blank, editable date input. Like the earnings fields, this
+  // sets the DOM value without invoking widget callbacks or submitting.
+  // A read-only calendar or unexpected format remains a manual step.
+  if(!dateInput.value.trim() && !dateInput.disabled && !dateInput.readOnly) {
+    dateInput.value=dateInput.type==='date'?endDate:endDate.replaceAll('-','.');
+  }
+  const dateReady=dateInput.value.trim().replaceAll('.','-').replace(/-$/,'')===endDate;
   // Identify the service selector by its complete numeric label range, not
   // by a generated JSF component ID. Never write to a hidden select directly.
   let selected = false;
@@ -74,7 +83,7 @@ function fillSynthetic(rows, endDate, years) {
       }
     }
   } catch { /* Unknown widget version: retain manual fallback. */ }
-  console.info(`Synthetic earnings filled. ${selected ? `Service years selected: ${years}.` : `Set service years manually to ${years}.`} Set the 2026 period end date to ${endDate.replaceAll('-','.')}, verify all fields, then press Számol yourself.`);
+  console.info(`Synthetic earnings filled. ${selected ? `Service years selected: ${years}.` : `Set service years manually to ${years}.`} ${dateReady ? `Period end date filled or already correct: ${endDate.replaceAll('-','.')}.` : `Set the 2026 period end date manually to ${endDate.replaceAll('-','.')}.`} Verify all fields, then press Számol yourself.`);
 }
 function inspectPage() {
   if(location.origin !== 'https://kalkulator.onyf.hu') throw Error('Open the official calculator first');

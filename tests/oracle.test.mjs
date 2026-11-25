@@ -172,3 +172,34 @@ test('browser helper leaves an ambiguous, missing, or AJAX service widget manual
     if(mode!=='cancel') assert.match(b.messages.at(-1),/Set service years manually to 25/);
   }
 });
+
+test('independent supergross-2012 observation matches the current engine',()=>{
+  assert.equal(ledger.observations['supergross-2012'].amount,202230);
+  assert.equal(run('supergross-2012').final,202230);
+});
+test('browser helper fills the blank period end date in text and native date fields',()=>{
+  for(const [type,expected] of [['text','2026.11.30'],['date','2026-11-30']]) {
+    const b=browser('supergross-2012');
+    const date=b.trs.at(-1).cells[0].querySelectorAll()[0];
+    date.type=type;
+    b.run();
+    assert.equal(date.value,expected);
+    assert.match(b.messages.at(-1),/Period end date filled or already correct: 2026\.11\.30/);
+  }
+});
+test('browser helper leaves read-only or disabled date fields manual',()=>{
+  for(const attr of ['readOnly','disabled']) {
+    const b=browser('supergross-2012');
+    const date=b.trs.at(-1).cells[0].querySelectorAll()[0];
+    date[attr]=true;
+    b.run();
+    assert.equal(date.value,'');
+    assert.match(b.messages.at(-1),/Set the 2026 period end date manually/);
+  }
+});
+test('browser helper does not fill the date when confirmation is cancelled',()=>{
+  const b=browser('supergross-2012');
+  b.ctx.confirm=()=>false;
+  const date=b.trs.at(-1).cells[0].querySelectorAll()[0];
+  b.run(); assert.equal(date.value,'');
+});
