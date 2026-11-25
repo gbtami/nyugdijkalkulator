@@ -1,0 +1,28 @@
+# Source register
+
+Accessed 2026-11-25. Links are development references, never fetched by calculator at runtime.
+
+- Tny: https://net.jogtar.hu/jogszabaly?docid=99700081.TV — §§18–22, 37–43, annex 2; retrieved version effective 2026-09-27.
+- Vhr: https://net.jogtar.hu/jogszabaly?docid=99700168.kor — §§14–17, annex 2; retrieved version effective 2026-07-01.
+- MÁK explanation and attachments: https://www.allamkincstar.gov.hu/nyugdij/sajat-jogu-ellatasok/az-oregsegi-nyugdij-osszegenek-szamitasa
+- Official calculator guidance: https://www.allamkincstar.gov.hu/nyugdij/sajat-jogu-ellatasok/oregsegi-nyugdij/onkiszolgalo-nyugdijkalkulator
+- Official form: https://kalkulator.onyf.hu/kalkulacio.xhtml?prePage=ok — inspected form, not submitted.
+- GDPR: https://eur-lex.europa.eu/eli/reg/2016/679
+
+MÁK PDF links (relative to https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/):
+
+| Attachment | Path suffix / status |
+|---|---|
+| Examples | nyugdijszamitasi-peldak — first page inspected; remaining narrative pending |
+| 1 ceilings | 1.--sz.-melleklet---jarulekfizetesi-felsohatar — located, not transcribed |
+| 2 rates | 2.-sz.-melleklet---levonando-jarulekok-szazalekos-kulcsai — located, not transcribed |
+| 3 tax | 3.-sz.-melleklet--A-szemelyi-jovedelemado-merteke — located, not transcribed |
+| 4 allowances | linked on MÁK explanation; legal credit schedule drafted |
+| 5 factors | 5.-sz.-melleklet---valorizacios-szorzoszamok — screenshot checked, 1950–2024 transcribed |
+| 6 degression | linked on MÁK explanation; thresholds from law |
+| 7 minimum wages | linked on MÁK explanation; pending |
+| 8A | -az-1.-nyugdijszamitasi-peldahoz-tartozo-melleklet — both pages inspected |
+| 8B | -a-2.-nyugdijszamitasi-peldahoz-tartozo-melleklet — inspected |
+| 8C | a-3.-nyugdijszamitasi-peldahoz-tartozo-melleklet — inspected |
+
+The PDFs describe fictional persons. Final checkpoints stored in tests/official-examples.json; they are not complete raw-input fixtures. No PDFs redistributed. Verify data independently before release.

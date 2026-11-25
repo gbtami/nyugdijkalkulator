@@ -1,0 +1,14 @@
+# Implementation roadmap
+
+- [x] Establish scope, legal map, draft algorithm and source register.
+- [x] Transcribe 2026 valorisation factors and final checkpoint values; implement isolated final-stage helpers.
+- [ ] Review all 31 example pages and transcribe full row inputs (including bonus and cap details), annexes 1–4, 7. Double-check every cell against authoritative law; compare effective versions and temporary rules.
+- [ ] Resolve rounding, tax credit annualisation, historical ceiling and split-year handling, coverage days and supplementation.
+- [ ] Implement complete pure engine and typed year-specific data packs. Fail closed on missing rule/data.
+- [ ] Reproduce all three MÁK examples exactly, including row checkpoints. Compare synthetic inputs against official calculator manually; no real records sent there for testing.
+- [ ] Test 1992 split, leap years, 2010–12 supplement, 2013 ceiling removal, 2020 changes, partial years, 15/20/50-year boundaries, low averages, delayed retirement and missing/overlapping records.
+- [ ] Implement accessible Hungarian single-page form with keyboard navigation and editable annual rows, clear errors, breakdown and reset.
+- [ ] Obtain anonymised sample documents with permission; design format-specific PDF adapters and synthetic fixtures. Never silently accept ambiguous extraction; review every imported row. OCR deferred.
+- [ ] Production build, offline/network tests, security review, privacy notice, independent pension-law review, release.
+
+Annual maintenance: add new year pack only after official coefficients published, compare legal versions, record source dates and checksums, rerun fixtures; do not extrapolate. Explicitly label supported award year. Choose repository license before publication.

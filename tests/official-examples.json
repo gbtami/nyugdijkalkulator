@@ -1,0 +1,41 @@
+[
+  {
+    "example": "8A",
+    "start": "2026-03-16",
+    "valorisedTotal": 322603957,
+    "divisorDays": 13325,
+    "daily": 24210,
+    "monthly": 736401,
+    "degressed": 668421,
+    "serviceYears": 49,
+    "percent": 98,
+    "base": 655053,
+    "final": 655055
+  },
+  {
+    "example": "8B",
+    "start": "2026-03-16",
+    "valorisedTotal": 90006885,
+    "divisorDays": 4481,
+    "daily": 20086,
+    "monthly": 610959,
+    "degressed": 568067,
+    "serviceYears": 24,
+    "percent": 61,
+    "base": 346521,
+    "final": 346525
+  },
+  {
+    "example": "8C",
+    "start": "2026-03-16",
+    "valorisedTotal": 89868912,
+    "divisorDays": 4481,
+    "daily": 20056,
+    "monthly": 610023,
+    "degressed": 567318,
+    "serviceYears": 24,
+    "percent": 61,
+    "base": 346064,
+    "final": 346065
+  }
+]
