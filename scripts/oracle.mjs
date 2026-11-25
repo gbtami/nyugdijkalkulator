@@ -12,7 +12,7 @@ const officialCases = cases.filter(c=>!c.localOnly);
 const result = c => calculatePension(c.input);
 // This function is printed as a snippet; never executed by Node or shipped in dist.
 // Do not submit forms automatically; the developer must review and press Számol.
-function fillSynthetic(rows, endDate) {
+function fillSynthetic(rows, endDate, years) {
   if(location.origin !== 'https://kalkulator.onyf.hu' || location.pathname !== '/kalkulacio.xhtml') throw Error('Open the official calculator first');
   const fields = new Map();
   const requested = new Set(rows.map(r=>r.period));
@@ -50,7 +50,31 @@ function fillSynthetic(rows, endDate) {
     const values=inputs.length===4?[r.regular,r.bonus,r.exempt,r.days]:[r.regular,r.bonus,r.days];
     for(let i=0;i<inputs.length;i++) inputs[i].value=String(values[i]);
   }
-  console.info(`Synthetic earnings filled. Set the 2026 period end date to ${endDate.replaceAll('-','.')}, check service years and all fields, then press Számol yourself.`);
+  // Identify the service selector by its complete numeric label range, not
+  // by a generated JSF component ID. Never write to a hidden select directly.
+  let selected = false;
+  try {
+    const menus = [...document.querySelectorAll('select')].filter(menu => {
+      const labels = [...menu.options].map(o=>o.textContent.trim());
+      return !menu.disabled && !menu.multiple &&
+        Array.from({length:35},(_,i)=>String(i+15)).every(label=>labels.includes(label));
+    });
+    if(menus.length===1) {
+      const menu=menus[0];
+      const options=[...menu.options].filter(o=>!o.disabled &&
+        (years===50 ? /^50(?:\s*(?:\+|.*több))?$/i.test(o.textContent.trim()) : o.textContent.trim()===String(years)));
+      const root=menu.closest('.ui-selectonemenu');
+      if(root && options.length===1) {
+        const widgets=Object.values(window.PrimeFaces?.widgets??{}).filter(w=>w?.id===root.id && w.input?.[0]===menu && typeof w.selectValue==='function');
+        // Avoid invoking a known AJAX behavior; leave such a menu manual.
+        if(widgets.length===1 && !Object.keys(widgets[0].cfg?.behaviors??{}).length && !menu.getAttribute('onchange')) {
+          widgets[0].selectValue(options[0].value);
+          selected=menu.value===options[0].value && root.querySelector('.ui-selectonemenu-label')?.textContent.trim()===options[0].textContent.trim();
+        }
+      }
+    }
+  } catch { /* Unknown widget version: retain manual fallback. */ }
+  console.info(`Synthetic earnings filled. ${selected ? `Service years selected: ${years}.` : `Set service years manually to ${years}.`} Set the 2026 period end date to ${endDate.replaceAll('-','.')}, verify all fields, then press Számol yourself.`);
 }
 function inspectPage() {
   if(location.origin !== 'https://kalkulator.onyf.hu') throw Error('Open the official calculator first');
@@ -70,7 +94,7 @@ switch(command) {
     const c=get(id); console.log(`${c.id}: ${c.purpose}\nPension start: ${c.input.start}; official period end: ${periodEnd(c).replaceAll('-','.')}; service years: ${years(c)}; omitted rows blank (no earnings).\nDivisor days: ${result(c).actualDays}; official coverage minimum: ${officialMinimumDays(c)}.${c.localOnly?`\nLOCAL ONLY: ${c.localOnly}`:''}`);
     console.table(formRows(c)); break;
   }
-  case 'fill': {const c=get(id); requireOfficial(c); console.log(`(${fillSynthetic.toString()})(${JSON.stringify(formRows(c))}, ${JSON.stringify(periodEnd(c))})`); break;}
+  case 'fill': {const c=get(id); requireOfficial(c); console.log(`(${fillSynthetic.toString()})(${JSON.stringify(formRows(c))}, ${JSON.stringify(periodEnd(c))}, ${years(c)})`); break;}
   case 'inspect': console.log(`(${inspectPage.toString()})()`); break;
   case 'record': {
     const c=get(id); requireOfficial(c); const amount=Number(value);

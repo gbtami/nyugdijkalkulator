@@ -78,9 +78,11 @@ function browser(id) {
     const cells=[cell(y===2026?[input()]:[],`${y}.${m}.01 -`),cell([input()]),cell([input()]),cell(y<=1990?[input()]:[]),cell([input('0')]),cell()];
     trs.push({cells});
   }
-  const ctx={location:{origin:'https://kalkulator.onyf.hu',pathname:'/kalkulacio.xhtml'},document:{querySelectorAll:()=>trs},confirm:()=>true,console:{info(){}}};
+  const messages=[];
+  const menus=[];
+  const ctx={location:{origin:'https://kalkulator.onyf.hu',pathname:'/kalkulacio.xhtml'},document:{querySelectorAll:selector=>selector==='tr'?trs:menus},window:{PrimeFaces:{widgets:{}}},confirm:()=>true,console:{info(message){messages.push(message);}}};
   const values=tr=>tr.cells.slice(1,5).flatMap(cell=>cell.querySelectorAll()).map(e=>e.value);
-  return {trs,ctx,values,run:()=>vm.runInNewContext(p.stdout,ctx)};
+  return {trs,ctx,values,menus,messages,run:()=>vm.runInNewContext(p.stdout,ctx)};
 }
 test('browser helper fills only a fresh matching form, retains a selected end date, and does not submit',()=>{
   const {trs,run,values}=browser('split-1992');
@@ -133,4 +135,40 @@ test('first independent official service-40 observation remains an exact match',
 test('independent official rounding-2001 observation supports the current rounding policy',()=>{
   assert.equal(ledger.observations['rounding-2001'].amount,250150);
   assert.equal(run('rounding-2001').final,ledger.observations['rounding-2001'].amount);
+});
+
+
+test('independent partial-2026 observation matches the current engine',()=>{
+  assert.equal(ledger.observations['partial-2026'].amount,235435);
+  assert.equal(run('partial-2026').final,235435);
+});
+function serviceWidget(browserState) {
+  const label={textContent:'15'};
+  const root={id:'form:service',querySelector:()=>label};
+  const options=Array.from({length:36},(_,i)=>({value:`option-${15+i}`,textContent:String(15+i)}));
+  options.at(-1).textContent='50 vagy több';
+  const menu={options,value:options[0].value,closest:()=>root,getAttribute:()=>null};
+  browserState.menus.push(menu);
+  const widget={id:root.id,input:[menu],cfg:{},selectValue(value){menu.value=value;label.textContent=options.find(o=>o.value===value).textContent;}};
+  browserState.ctx.window.PrimeFaces.widgets.service=widget;
+  return {menu,label,widget};
+}
+test('browser helper selects service years through the unique PrimeFaces widget',()=>{
+  for(const [id,year] of [['partial-2026',25],['service-50',50]]) {
+    const b=browser(id), {menu,label}=serviceWidget(b);
+    b.run(); assert.equal(menu.value,`option-${year}`);
+    assert.match(label.textContent,new RegExp(`^${year}`));
+    assert.match(b.messages.at(-1),new RegExp(`Service years selected: ${year}`));
+  }
+});
+test('browser helper leaves an ambiguous, missing, or AJAX service widget manual',()=>{
+  for(const mode of ['ambiguous','missing','ajax','cancel']) {
+    const b=browser('partial-2026'), {menu,widget}=serviceWidget(b);
+    if(mode==='ambiguous') b.menus.push(menu);
+    if(mode==='missing') b.ctx.window.PrimeFaces.widgets={};
+    if(mode==='ajax') widget.cfg.behaviors={change(){throw Error('must not invoke');}};
+    if(mode==='cancel') b.ctx.confirm=()=>false;
+    b.run(); assert.equal(menu.value,'option-15');
+    if(mode!=='cancel') assert.match(b.messages.at(-1),/Set service years manually to 25/);
+  }
 });
