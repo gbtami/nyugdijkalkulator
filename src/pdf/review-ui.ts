@@ -10,6 +10,7 @@ const messages:Record<ReviewCode,string>={
   'no-earnings-record':'Nincs kereseti sor; ez nem igazolja a nulla keresetet.',
   'unrecognised-category':'A jogcím vagy a többsoros megnevezés kézi ellenőrzést igényel.',
   'conditional-benefit':'Csak kedvezőbb számítás esetén figyelembe vehető ellátás lehet.',
+  'conditional-overlap':'Az ellátással átfedő kereset is külön vizsgálandó (Tny. 22. § (2) h) pont).',
   'contribution-base':'A járulékalapot képező összeg értelmezése szükséges.',
   'profit-share':'A részesedés besorolása szükséges.',
   'exempt-bonus':'Az adómentes jutalom besorolása szükséges.',
@@ -50,6 +51,7 @@ export function installPdfReview() {
     output.replaceChildren(el('h3','Éves adatok ellenőrzése'),el('p',`${count} évhez készült javaslat, ${review.years.length-count} év kézi ellenőrzést igényel. Egyetlen mező sem került a kalkulátorba.`));
     if(review.coverage) output.append(el('p',`A határozatban talált időszak: ${review.coverage.start} – ${review.coverage.end}; jogosultsági szolgálati idő: ${review.coverage.years} év ${review.coverage.days} nap. A későbbi és az összeghez elismert idő külön ellenőrzendő.`));
     for(const code of review.serviceIssues) output.append(el('p',messages[code]));
+    if(review.years.some(y=>y.conditionalSources.length)) output.append(el('p','Kedvezőbb számítás: az ellátások és az alattuk szerzett keresetek beszámítását együtt kell jogilag ellenőrizni. Az előnézet nem választ automatikusan, és nem törli a szolgálati időt.'));
     const wrapper=el('div');wrapper.className='table-wrap pdf-table';wrapper.tabIndex=0;wrapper.setAttribute('role','region');wrapper.setAttribute('aria-label','PDF éves adatok ellenőrzése');
     const table=el('table');const thead=el('thead'),tr=el('tr');
     for(const label of ['Év','Kereset (Ft)','Jutalom (Ft)','Adómentes (Ft)','Osztónap','Ellenőrzés']) {const th=el('th',label);th.scope='col';tr.append(th);}
@@ -61,6 +63,7 @@ export function installPdfReview() {
       const cell=el('td');cell.className=c?'pdf-candidate':'pdf-warning';
       cell.append(el('span',c?'Ellenőrizendő javaslat':y.issues.map(i=>messages[i]).join(' ')));
       if(y.sources.length) {const detail=el('small',`Forrás (oldal/sorszám): ${y.sources.map(s=>`${s.page}/${s.serial}`).join(', ')}`);cell.append(detail);}
+      if(y.conditionalSources.length) cell.append(el('small',`Ellátásra utaló sorok (tábla, oldal/sorszám): ${y.conditionalSources.map(s=>`${s.table==='insurance'?'jogviszony':'jövedelem'} ${s.page}/${s.serial}`).join(', ')}`));
       tr.append(cell);body.append(tr);
     }
     table.append(thead,body);wrapper.append(table);output.append(wrapper);output.hidden=false;

@@ -1,3 +1,4 @@
+import {favourableDemo} from './favourable.js';
 import {installPdfReview} from './pdf/review-ui.js';
 import {helpButton, installHelp} from './help.js';
 import type {HelpKey} from './help-content.js';
@@ -203,3 +204,15 @@ byId('clear').addEventListener('click', () => {
 });
 // Disabled in static HTML until all event listeners are installed.
 for (const id of ['demo', 'clear', 'calculate']) byId<HTMLButtonElement>(id).disabled = false;
+
+// Fixed invented example: entirely independent of uploaded and manual data.
+const favourable = favourableDemo();
+for (const [label,value] of [
+  ['Ellátás beszámításával', `${number.format(favourable.included.final)} Ft/hó`],
+  ['Ellátás nélkül', `${number.format(favourable.excluded.final)} Ft/hó`],
+  ['Havi különbség', `${number.format(favourable.difference)} Ft`],
+  ['Kedvezőbb változat', favourable.preferred === 'included' ? 'Beszámítással' : favourable.preferred === 'excluded' ? 'Beszámítás nélkül' : 'Azonos összeg'],
+] as const) {
+  const term=document.createElement('dt'), description=document.createElement('dd');
+  term.textContent=label;description.textContent=value;byId('favourable-demo').append(term,description);
+}

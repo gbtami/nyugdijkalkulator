@@ -12,7 +12,7 @@ const moneyFields=(r:EarningsRow)=>[r.regular,r.bonus,r.profitShare,r.exemptRegu
 const hasMoney=(r:EarningsRow)=>moneyFields(r).some(positive);
 
 export type ReviewCode = 'layout-issues'|'coverage-unconfirmed'|'outside-document'|'partial-document-year'|'no-earnings-record'|
-  'unrecognised-category'|'conditional-benefit'|'contribution-base'|'profit-share'|'exempt-bonus'|'exempt-after-1990'|
+  'unrecognised-category'|'conditional-benefit'|'conditional-overlap'|'contribution-base'|'profit-share'|'exempt-bonus'|'exempt-after-1990'|
   'missing-regular'|'missing-earnings'|'unpaid-ambiguous'|'unpaid-unmatched'|'overlapping-earnings'|'insurance-coverage'|
   'cross-year-record'|'after-start'|'early-ceiling'|'mixed-ceiling'|'invalid-aggregate'|'unconfirmed-service'|'service-mismatch'|'overlapping-insurance'|'service-after-start';
 export interface AnnualCandidate { regular:number; bonus:number; exempt:number; days:number }
@@ -23,6 +23,8 @@ export interface AnnualReview {
   issues:ReviewCode[];
   /** Page and serial only; do not copy employer names or free text. */
   sources:{page:number;serial:number}[];
+  /** Coarse hints only, including insurance-only evidence of benefit periods. */
+  conditionalSources:{page:number;serial:number;table:'insurance'|'earnings'}[];
 }
 export interface RegistryReview {
   start:string;
@@ -83,6 +85,14 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     else if(last<coverage.start||from>coverage.end) issues.add('outside-document');
     else if(from<coverage.start||last>coverage.end) issues.add('partial-document-year');
     if(!records.length) issues.add('no-earnings-record');
+    const benefitInsurance=insurance.filter(r=>r.category==='conditional-benefit');
+    const benefitEarnings=records.filter(r=>r.category==='conditional-benefit');
+    const benefitPeriods=[...benefitInsurance,...benefitEarnings];
+    if(benefitPeriods.length) issues.add('conditional-benefit');
+    // Tny 22(2)(h): concurrent insured earnings may be conditional too.
+    // Dates alone cannot establish payment periods or their legal grouping.
+    if(records.some(r=>r.category==='employee'&&benefitPeriods.some(b=>overlaps(r,b)))) issues.add('conditional-overlap');
+    const conditionalSources=[...benefitInsurance.map(({page,serial})=>({page,serial,table:'insurance' as const})),...benefitEarnings.map(({page,serial})=>({page,serial,table:'earnings' as const}))];
     const wages:EarningsRow[]=[], absences:EarningsRow[]=[];
     for(const r of records) {
       if(yearOf(r.start)!==year||yearOf(r.end)!==year) {issues.add('cross-year-record');continue;}
@@ -130,7 +140,7 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     if(ceiling!==null&&year>1993&&regular+bonus+exempt>ceiling*days) issues.add('mixed-ceiling');
     if(wages.length&&(!days||days>availableDays(year,start)||!(regular||bonus||exempt)||[regular,bonus,exempt].some(n=>!Number.isSafeInteger(n)||n<0||n>1e12))) issues.add('invalid-aggregate');
     if(!wages.length&&!issues.size) issues.add('no-earnings-record');
-    years.push({year,candidate:issues.size?null:{regular,bonus,exempt,days},issues:[...issues],sources:records.map(({page,serial})=>({page,serial}))});
+    years.push({year,candidate:issues.size?null:{regular,bonus,exempt,days},issues:[...issues],sources:records.map(({page,serial})=>({page,serial})),conditionalSources});
   }
   return {start,coverage,serviceIssues,recognisedDays,insuranceDaySum,years,requiresReview:true};
 }

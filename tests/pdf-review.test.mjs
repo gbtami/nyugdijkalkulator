@@ -83,3 +83,17 @@ test('ordinary tax-exempt earnings can be proposed only for supported historical
  const r=layout([a],[i],{serviceStatements:[{start:a.start,end:a.end,years:1,days:1}]});
  assert.deepEqual(get(r,1988).candidate,{regular:120000,bonus:0,exempt:8000,days:366});
 });
+
+test('insurance-only conditional benefit evidence blocks a clean-looking wage proposal',()=>{
+ const r=layout([wage()],[insured(),insured({page:3,serial:2,category:'conditional-benefit',start:'2022-04-01',end:'2022-04-30',recognisedDays:30})]);
+ blocked(r,'conditional-benefit');blocked(r,'conditional-overlap');
+ assert.deepEqual(get(r).conditionalSources,[{page:3,serial:2,table:'insurance'}]);
+});
+test('conditional earnings sources and concurrent employment are flagged separately',()=>{
+ const r=layout([wage(),wage({serial:2,category:'conditional-benefit',start:'2022-05-01',end:'2022-05-31'})]);
+ blocked(r,'conditional-overlap');assert.deepEqual(get(r).conditionalSources,[{page:2,serial:2,table:'earnings'}]);
+});
+test('sequential benefit and wage records are not falsely flagged as concurrent',()=>{
+ const r=layout([wage({end:'2022-06-30'}),wage({serial:2,category:'conditional-benefit',start:'2022-07-01'})]);
+ blocked(r,'conditional-benefit');assert.ok(!get(r).issues.includes('conditional-overlap'));
+});

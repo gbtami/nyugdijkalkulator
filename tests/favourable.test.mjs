@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {compareFavourable, favourableDemo, isolatedGyesYear} from '../dist/favourable.js';
+import {calculatePension} from '../dist/pension.js';
+import {yearDays} from '../dist/historical.js';
+import {factorThousandths} from '../dist/valorisation-2026.js';
+import {roundProduct} from '../dist/rounding.js';
+const common=()=>({start:'2026-12-01',historyConfirmed:true,serviceDays:20*365,amountServiceDays:20*365,pensionType:'full',delayDays:0,earnings:Array.from({length:11},(_,i)=>({year:2013+i,days:yearDays(2013+i),regular:3600000,bonus:0,exempt:0}))});
+const gyes=()=>isolatedGyesYear({year:2024,gross:342000,days:366,isolatedConfirmed:true});
+const group=(...years)=>({alternativesConfirmed:true,years});
+test('isolated GYES uses pension contribution only and no personal income tax',()=>{
+ assert.deepEqual(gyes(),{year:2024,included:{net:307800,days:366},excluded:null});
+});
+test('inclusion and exclusion independently compute pension; service time does not change',()=>{
+ const r=favourableDemo(), base=calculatePension(common());
+ assert.equal(r.excluded.final,239640);assert.equal(r.included.final,224130);
+ assert.equal(r.preferred,'excluded');assert.equal(r.difference,15510);
+ assert.equal(r.excluded.total,base.total);assert.equal(r.excluded.days,base.days);
+ assert.equal(r.included.days-base.days,366);
+ assert.equal(r.included.total-base.total,roundProduct(307800,factorThousandths(2024),1000));
+ assert.equal(r.included.serviceYears,r.excluded.serviceYears);assert.equal(r.included.percent,r.excluded.percent);
+});
+test('a favourable inclusion wins, including for an independently reviewed historical annual alternative',()=>{
+ const r=compareFavourable(common(),group({year:1991,included:{net:1000000,days:365},excluded:null}));
+ assert.equal(r.preferred,'included');assert.ok(r.included.final>r.excluded.final);
+});
+test('mixed annual alternatives are complete replacements, not added gross or double counted days',()=>{
+ const r=compareFavourable(common(),group({year:2000,included:{net:123456,days:366},excluded:{net:100000,days:200}}));
+ assert.equal(r.included.days-r.excluded.days,166);
+ assert.equal(r.included.total-r.excluded.total,roundProduct(123456,factorThousandths(2000),1000)-roundProduct(100000,factorThousandths(2000),1000));
+});
+test('group compared as a whole across years; no independent cherry picking',()=>{
+ const r=compareFavourable(common(),group(gyes(),{year:2025,included:{net:20000000,days:365},excluded:null}));
+ assert.equal(r.included.annual.length,2);assert.equal(r.excluded.annual.length,0);assert.equal(r.preferred,'included');
+});
+test('identical or rounding-equivalent results are a tie',()=>{
+ const r=compareFavourable(common(),group({year:2024,included:{net:100000,days:100},excluded:{net:100000,days:100}}));assert.equal(r.preferred,'tie');assert.equal(r.difference,0);
+});
+test('unconfirmed group or isolated benefit cannot be evaluated',()=>{
+ assert.throws(()=>compareFavourable(common(),{alternativesConfirmed:false,years:[gyes()]}));
+ assert.throws(()=>isolatedGyesYear({year:2024,gross:342000,days:366,isolatedConfirmed:false}));
+ assert.throws(()=>isolatedGyesYear({year:1999,gross:100000,days:365,isolatedConfirmed:true}));
+});
+test('invalid earnings, dates, duplicates and overlapping years rejected',()=>{
+ for(const row of [{...gyes(),year:2013},{...gyes(),year:2027},{...gyes(),included:{net:-1,days:1}},{...gyes(),included:{net:1,days:367}},{...gyes(),year:2026,included:{net:1,days:365}},{...gyes(),excluded:{net:100,days:0}}]) assert.throws(()=>compareFavourable(common(),group(row)));
+ assert.throws(()=>compareFavourable(common(),group(gyes(),gyes())));
+ assert.throws(()=>compareFavourable({...common(),start:'2027-01-01'},group(gyes())));
+ assert.throws(()=>compareFavourable(common(),group()));
+});
+test('insufficient common coverage and supplementation fail closed',()=>{
+ assert.throws(()=>compareFavourable({...common(),earnings:common().earnings.slice(0,1)},group(gyes())));
+ assert.throws(()=>compareFavourable({...common(),pre1988Exhausted:true},group(gyes())));
+});

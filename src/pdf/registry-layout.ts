@@ -80,7 +80,7 @@ function categoryHint(words: Token[], extra: boolean): CategoryHint {
   if (extra || !label) return 'ambiguous';
   if (label === 'munkaviszony') return 'employee';
   if (['táppénz','baleseti táppénz','fizetés nélküli szabadság'].includes(label)) return 'unpaid';
-  if (/gyes|gyed|gyet|gyermekgondoz|munkanélküli|álláskeres|ápolási díj/u.test(label)) return 'conditional-benefit';
+  if (/gyes|gyed|gyet|gyermekgondoz|munkanélküli|álláskeres|ápolási díj|gyod|gyermekek otthongondozási díja|rehabilitációs (?:ellátás|járadék)|keresetpótló juttatás|prémiumévek/u.test(label)) return 'conditional-benefit';
   return 'other';
 }
 

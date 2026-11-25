@@ -22,7 +22,7 @@ Scope is the amount of a newly awarded domestic old-age pension, not entitlement
 
 ## Earnings selection
 
-For pre-1997 records, main employment generally takes precedence; later records can contain several insured jobs. Include only statutory earnings bases. Special bases (EKHO, KATA, tips, service fees, contribution floor, agreements, agricultural employment) need explicit normalisation or rejection. Tny 22(2) benefits and concurrent earnings are included only when advantageous; this requires paired earnings/day scenarios, not blindly adding benefit amounts. Earnings while already receiving own-right pension are excluded under 22(3a).
+For pre-1997 records, main employment generally takes precedence; later records can contain several insured jobs. Include only statutory earnings bases. Special bases (EKHO, KATA, tips, service fees, contribution floor, agreements, agricultural employment) need explicit normalisation or rejection. Tny 22(2) benefits and concurrent earnings are included only when advantageous; this requires paired earnings/day scenarios, not blindly adding benefit amounts. The restricted comparison prototype and unresolved legal grouping/netting questions are documented in [FAVOURABLE.md](FAVOURABLE.md). Earnings while already receiving own-right pension are excluded under 22(3a).
 
 ## Coverage
 

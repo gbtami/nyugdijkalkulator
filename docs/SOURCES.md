@@ -40,3 +40,10 @@ Future-year research (2026-11-25; not an implemented rule pack):
 - https://kormany.hu/application/documents/eebeb3d2-0c16-4f75-9ef4-6045618c6b9f/download — government draft, page 2, §§4, 7–8; not the promulgated text.
 - https://ogykarzat.hu/ckl43/iromany/932.html — parliamentary bill T/932 and vote record (secondary presentation of parliamentary API data).
 - See [2027-CHANGES.md](2027-CHANGES.md) for outstanding source checks.
+
+Favourable-benefit comparison (accessed 2026-11-25):
+
+- Tny §22(2)(a–h), Vhr §14(6), §15(3)(f), §§16–17 (links above).
+- Tbj (2019. évi CXXII. törvény) §§25(2), 37(1): https://net.jogtar.hu/jogszabaly?docid=a1900122.tv
+- Szja (1995. évi CXVII. törvény), Annex 1 point 1.7: https://net.jogtar.hu/jogszabaly?docid=99500117.tv
+- The isolated GYES demonstration is provisional; historical effective versions and official benefit comparison fixtures remain unverified. See FAVOURABLE.md.
