@@ -177,14 +177,24 @@ test('independent supergross-2012 observation matches the current engine',()=>{
   assert.equal(ledger.observations['supergross-2012'].amount,202230);
   assert.equal(run('supergross-2012').final,202230);
 });
-test('browser helper fills the blank period end date in text and native date fields',()=>{
-  for(const [type,expected] of [['text','2026.11.30'],['date','2026-11-30']]) {
+test('browser helper leaves blank dates manual after live JSF converter rejection',()=>{
+  for(const type of ['text','date']) {
     const b=browser('supergross-2012');
     const date=b.trs.at(-1).cells[0].querySelectorAll()[0];
     date.type=type;
     b.run();
-    assert.equal(date.value,expected);
-    assert.match(b.messages.at(-1),/Period end date filled or already correct: 2026\.11\.30/);
+    assert.equal(date.value,'');
+    assert.match(b.messages.at(-1),/Set the 2026 period end date manually to 2026\.11\.30/);
+  }
+});
+test('browser helper preserves a manually selected date including a trailing dot',()=>{
+  for(const value of ['2026.11.30','2026.11.30.','2026-11-30']) {
+    const b=browser('minimum-full');
+    const date=b.trs.at(-1).cells[0].querySelectorAll()[0];
+    date.value=value;
+    b.run();
+    assert.equal(date.value,value);
+    assert.match(b.messages.at(-1),/Period end date already selected/);
   }
 });
 test('browser helper leaves read-only or disabled date fields manual',()=>{
@@ -202,4 +212,17 @@ test('browser helper does not fill the date when confirmation is cancelled',()=>
   b.ctx.confirm=()=>false;
   const date=b.trs.at(-1).cells[0].querySelectorAll()[0];
   b.run(); assert.equal(date.value,'');
+});
+
+// Preserve the observed discrepancy, not a false parity assertion. Tny 20(3–4)
+// and Vhr 11 require the floor given the explicitly assumed full-pension status.
+test('minimum-full observation equals unadjusted pension, not statutory minimum',()=>{
+  const r=run('minimum-full');
+  assert.equal(ledger.observations['minimum-full'].amount,25035);
+  assert.equal(r.monthly,47228);
+  assert.equal(r.percent,53);
+  assert.equal(Math.ceil(Math.round(r.scaled)/5)*5,25035);
+  assert.equal(r.minimumEligible,true);
+  assert.equal(r.final,28500);
+  assert.equal(r.final-ledger.observations['minimum-full'].amount,3465);
 });

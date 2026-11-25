@@ -13,7 +13,8 @@
 - [x] Record live rounding-2001 match (250,150 HUF); retain current rounding policy, with the published intermediate discrepancy still open.
 - [x] Record live partial-2026 match (235,435 HUF); add optional service-year widget selection to reduce manual work.
 - [x] Record live supergross-2012 match (202,230 HUF); confirm service selector automation and attempt automatic period end date entry.
-- [ ] Collect remaining 23 live outputs and investigate discrepancies; local predictions are not official observations.
+- [x] Record first live discrepancy (minimum-full, 25,035 vs statutory 28,500 HUF); retain statutory minimum; restore manual date selection after live converter rejection.
+- [ ] Collect remaining 22 live outputs and investigate discrepancies; local predictions are not official observations.
 - [ ] Test 1992 split, leap years, 2010–12 supplement, 2013 ceiling removal, 2020 changes, partial years, 15/20/50-year boundaries, low averages, delayed retirement and missing/overlapping records.
 - [ ] Implement accessible Hungarian single-page form with keyboard navigation and editable annual rows, clear errors, breakdown and reset.
 - [ ] Obtain anonymised sample documents with permission; design format-specific PDF adapters and synthetic fixtures. Never silently accept ambiguous extraction; review every imported row. OCR deferred.

@@ -52,12 +52,9 @@ function fillSynthetic(rows, endDate, years) {
     const values=inputs.length===4?[r.regular,r.bonus,r.exempt,r.days]:[r.regular,r.bonus,r.days];
     for(let i=0;i<inputs.length;i++) inputs[i].value=String(values[i]);
   }
-  // Set only a blank, editable date input. Like the earnings fields, this
-  // sets the DOM value without invoking widget callbacks or submitting.
-  // A read-only calendar or unexpected format remains a manual step.
-  if(!dateInput.value.trim() && !dateInput.disabled && !dateInput.readOnly) {
-    dateInput.value=dateInput.type==='date'?endDate:endDate.replaceAll('-','.');
-  }
+  // The live JSF calendar rejected a directly assigned text date even though
+  // it looked correct. Do not guess its converter format or bypass the widget.
+  // Leave the calendar to the user; preserve an already selected matching date.
   const dateReady=dateInput.value.trim().replaceAll('.','-').replace(/-$/,'')===endDate;
   // Identify the service selector by its complete numeric label range, not
   // by a generated JSF component ID. Never write to a hidden select directly.
@@ -83,7 +80,7 @@ function fillSynthetic(rows, endDate, years) {
       }
     }
   } catch { /* Unknown widget version: retain manual fallback. */ }
-  console.info(`Synthetic earnings filled. ${selected ? `Service years selected: ${years}.` : `Set service years manually to ${years}.`} ${dateReady ? `Period end date filled or already correct: ${endDate.replaceAll('-','.')}.` : `Set the 2026 period end date manually to ${endDate.replaceAll('-','.')}.`} Verify all fields, then press Számol yourself.`);
+  console.info(`Synthetic earnings filled. ${selected ? `Service years selected: ${years}.` : `Set service years manually to ${years}.`} ${dateReady ? `Period end date already selected: ${endDate.replaceAll('-','.')}.` : `Set the 2026 period end date manually to ${endDate.replaceAll('-','.')}.`} Verify all fields, then press Számol yourself.`);
 }
 function inspectPage() {
   if(location.origin !== 'https://kalkulator.onyf.hu') throw Error('Open the official calculator first');
