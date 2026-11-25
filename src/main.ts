@@ -111,7 +111,7 @@ function clearResult() {
 }
 function clearError() {
   error.hidden = true; error.textContent = '';
-  for (const el of form.querySelectorAll('[aria-invalid]')) { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-errormessage'); }
+  for (const el of document.querySelectorAll('#calculator [aria-invalid], #pdf-file[aria-invalid], #pdf-review[aria-invalid]')) { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-errormessage'); }
 }
 function writeFields(fields: FormFields) {
   input('start').value = fields.start; input('years').value = fields.years; input('days').value = fields.days;
@@ -158,7 +158,24 @@ function showResult(calc: ReturnType<typeof calculateForm>, fields: FormFields) 
   byId('result-title').focus();
 }
 buildRows(); installHelp(); syncFields();
-installPdfReview();
+const pdfReview = installPdfReview({
+  readFields,
+  writeRows(proposed) {
+    for (const r of proposed) {
+      for (const key of keys) if (key !== 'exempt' || r.year <= 1990) input(`${key}-${r.year}`).value = r[key];
+    }
+    invalidateCalculation(); syncFields();
+  },
+  invalidate: invalidateCalculation,
+  focusYear(year) {
+    const target = earlyYear(year) ? mode(year) : input(`regular-${year}`);
+    target.focus();
+  },
+  resetAll: () => byId('clear').click(),
+});
+function invalidateCalculation() {
+  clearResult(); clearError(); status.textContent = ''; input('confirmed').checked = false;
+}
 form.addEventListener('input', event => {
   if (event.target instanceof HTMLSelectElement && /^mode-199[23]$/.test(event.target.id)) {
     const select = event.target;
@@ -175,11 +192,11 @@ form.addEventListener('input', event => {
   }
   clearResult(); clearError(); status.textContent = '';
   if (event.target !== input('confirmed')) input('confirmed').checked = false;
-  syncFields();
+  syncFields(); pdfReview.refresh();
 });
 form.addEventListener('submit', event => {
   event.preventDefault(); clearError(); clearResult(); status.textContent = '';
-  try { const fields = readFields(); showResult(calculateForm(fields), fields); }
+  try { const fields = readFields(); pdfReview.assertReady(fields); showResult(calculateForm(fields), fields); }
   catch (e) {
     // Do not expose raw engine errors, values or stack traces in the UI or console.
     error.textContent = e instanceof FormError ? e.message : 'A megadott adatokkal a számítás nem végezhető el. Ellenőrizze a kereseteket, a történeti felsőhatárokat és az előnézet korlátait.';
@@ -193,13 +210,13 @@ byId('demo').addEventListener('click', () => {
   if ([...rows.querySelectorAll('input')].some(field => field.value.trim()) || input('years').value || input('amount-years').value || input('days').value || input('amount-days').value) {
     if (!window.confirm('A mintaadatok felülírják a jelenlegi adatokat. Folytatja?')) return;
   }
-  writeFields(demoFields()); status.textContent = 'A kitalált mintaadatok betöltve. Erősítse meg a feltételeket, majd indítsa el a számítást.';
+  pdfReview.reset(); writeFields(demoFields()); status.textContent = 'A kitalált mintaadatok betöltve. Erősítse meg a feltételeket, majd indítsa el a számítást.';
   const region = byId('earnings');
   const firstDemoRow = byId('regular-2006').closest('tr')!;
   region.scrollTop = Math.max(0, firstDemoRow.getBoundingClientRect().top - region.getBoundingClientRect().top - region.querySelector('thead')!.getBoundingClientRect().height);
 });
 byId('clear').addEventListener('click', () => {
-  writeFields({start: '', years: '', days: '', reduced: false, amountYears: '', amountDays: '', rows: emptyRows(), confirmed: false});
+  pdfReview.reset(); writeFields({start: '', years: '', days: '', reduced: false, amountYears: '', amountDays: '', rows: emptyRows(), confirmed: false});
   status.textContent = 'A megadott adatok és az eredmény törölve.'; input('start').focus();
 });
 // Disabled in static HTML until all event listeners are installed.

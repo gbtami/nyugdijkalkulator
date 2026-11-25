@@ -579,3 +579,6 @@ button.help-button:hover { background: #dcece2; }
 .pdf-candidate { color: #235b49; }
 .pdf-warning { color: #835018; }
 #pdf-file { max-width: 100%; }
+.pdf-row-actions { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; align-items: center; }
+.pdf-row-actions button { font-size: .875rem; padding: .4rem .55rem; }
+.pdf-row-actions .check { margin: 0; }

@@ -1,0 +1,82 @@
+import type {FormFields, RowFields} from '../form-data.js';
+import {acceptedRows, type AnnualReview, type RegistryReview} from './annual-review.js';
+
+export type Resolution = 'imported' | 'manual' | 'no-earnings';
+export type YearStatus = Resolution | 'pending' | 'changed' | 'unsupported';
+
+export function hasEnteredValues(row: RowFields): boolean {
+  return [row.regular,row.bonus,row.exempt,row.days].some(v=>v.trim()!=='') ||
+    (row.earlyPeriods??[]).some(p=>[p.regular,p.bonus,p.days].some(v=>v.trim()!==''));
+}
+
+function snapshot(row: RowFields): string {
+  return JSON.stringify([row.year,row.regular,row.bonus,row.exempt,row.days,row.capConfirmed,
+    row.earlyPeriods?.map(p=>[p.period,p.regular,p.bonus,p.days])??null]);
+}
+
+function unsupported(year: AnnualReview): boolean {
+  // A favourable-benefit year cannot be made ordinary by ticking a box.
+  // Structural extraction failure also prevents a trustworthy review workflow.
+  return year.issues.some(i=>i==='conditional-benefit'||i==='conditional-overlap'||i==='layout-issues'||i==='coverage-unconfirmed');
+}
+
+/** In-memory, single-document review state. No persistence, network or legal inference. */
+export class PrefillSession {
+  private readonly resolutions = new Map<number,{kind:Resolution; snapshot:string}>();
+  constructor(readonly review:RegistryReview) {}
+
+  private year(year:number):AnnualReview {
+    const entry=this.review.years.find(y=>y.year===year);
+    if(!entry) throw Error('Unknown review year');
+    return entry;
+  }
+  private checkStart(fields:FormFields) {
+    if(fields.start!==this.review.start) throw Error('Review date changed');
+  }
+  private row(fields:FormFields,year:number):RowFields {
+    const matches=fields.rows.filter(r=>r.year===year);
+    if(matches.length!==1) throw Error('Missing or duplicate form year');
+    return matches[0]!;
+  }
+  /** Plan the complete batch before committing any resolution. Never overwrite a field. */
+  planTransfer(fields:FormFields,selected:readonly number[]):RowFields[] {
+    this.checkStart(fields);
+    const proposed=acceptedRows(this.review,selected);
+    for(const r of proposed) {
+      if(unsupported(this.year(r.year))||r.year===1992||r.year===1993||hasEnteredValues(this.row(fields,r.year))) throw Error('Cannot transfer year');
+    }
+    return proposed;
+  }
+  /** Check that the UI actually wrote exactly the planned values before marking them reviewed. */
+  confirmTransfer(fields:FormFields,selected:readonly number[]) {
+    this.checkStart(fields);
+    const proposed=acceptedRows(this.review,selected);
+    const confirmed=proposed.map(r=>{
+      if(unsupported(this.year(r.year))||r.year===1992||r.year===1993) throw Error('Cannot transfer year');
+      // The form has no exempt field after 1990. Its absent value is represented as blank.
+      const expected={...r,exempt:r.year>1990?'':r.exempt};
+      if(snapshot(this.row(fields,r.year))!==snapshot(expected)) throw Error('Transferred values differ');
+      return expected;
+    });
+    for(const r of confirmed) this.resolutions.set(r.year,{kind:'imported',snapshot:snapshot(r)});
+  }
+  /** Independent manual review; not a way to override known unsupported benefits. */
+  resolveManually(fields:FormFields,year:number,kind:'manual'|'no-earnings') {
+    this.checkStart(fields);
+    if(unsupported(this.year(year))) throw Error('Unsupported review year');
+    const row=this.row(fields,year);
+    if(hasEnteredValues(row)!==(kind==='manual')) throw Error('Manual resolution does not match fields');
+    this.resolutions.set(year,{kind,snapshot:snapshot(row)});
+  }
+  status(fields:FormFields,year:number):YearStatus {
+    const entry=this.year(year);
+    if(unsupported(entry)) return 'unsupported';
+    const resolution=this.resolutions.get(year);
+    if(!resolution) return 'pending';
+    return fields.start===this.review.start&&resolution.snapshot===snapshot(this.row(fields,year))?resolution.kind:'changed';
+  }
+  pending(fields:FormFields):number[] {
+    this.checkStart(fields);
+    return this.review.years.filter(y=>['pending','changed','unsupported'].includes(this.status(fields,y.year))).map(y=>y.year);
+  }
+}

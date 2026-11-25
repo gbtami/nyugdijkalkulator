@@ -32,7 +32,7 @@
       <section class="card" aria-labelledby="earnings-title">
         <div class="section-heading"><span class="step" aria-hidden="true">2</span><div><h2 id="earnings-title">Éves keresetek</h2><p>Nyugdíjalapot képező, már megfelelően besorolt bruttó összegek, forintban.</p></div></div>
         <div class="toolbar"><button id="demo" type="button" class="secondary" disabled>Mintaadatok betöltése</button><span class="muted">PDF-előnézet: az oldal alján.</span><span>Honnan származnak az adatok? <span data-help-slot="documents"></span></span></div>
-        <p id="table-hint">Az osztónapok a kereset figyelembe vehető naptári napjai, nem a ledolgozott munkanapok. Az üres sor kereset nélküli évet jelent. A jutalmat ne adja hozzá a keresethez kétszer. 1992–1993-ban a felső határ változása miatt időszakos bontást használunk. Ha már ellenőrzött éves összeg áll rendelkezésre, válassza az erre szolgáló módot.</p>
+        <p id="table-hint">Az osztónapok a kereset figyelembe vehető naptári napjai, nem a ledolgozott munkanapok. Kézi adatbevitelkor az üres sor kereset nélküli évet jelent; PDF ellenőrzésekor ezt évenként meg kell erősíteni. A jutalmat ne adja hozzá a keresethez kétszer. 1992–1993-ban a felső határ változása miatt időszakos bontást használunk. Ha már ellenőrzött éves összeg áll rendelkezésre, válassza az erre szolgáló módot.</p>
         <div id="earnings" class="table-scroll entry-scroll" tabindex="0" role="region" aria-label="Éves keresetek, görgethető táblázat" aria-describedby="table-hint">
           <table class="entry-table"><thead><tr><th scope="col">Év / időszak</th><th scope="col">Kereset <span data-help-slot="regular"></span><br><small>jutalom nélkül (Ft)</small></th><th scope="col">Jutalom (Ft) <span data-help-slot="bonus"></span></th><th scope="col">Adómentes <span data-help-slot="exempt"></span><br><small>járulékköteles (Ft)</small></th><th scope="col">Osztónapok <span data-help-slot="days"></span></th></tr></thead><tbody id="rows"></tbody></table>
         </div>
@@ -49,10 +49,10 @@
     </form>
     <section class="card" aria-labelledby="pdf-title">
       <h2 id="pdf-title">PDF ellenőrzése – kísérleti előnézet</h2>
-      <p>Csak kitalált teszt-PDF-et használjon. Az előnézet a határozat táblázataiból éves javaslatokat készít, nem tölti ki a kalkulátort. A fájl feldolgozása helyben történik.</p>
+      <p>Csak kitalált teszt-PDF-et használjon. Az előnézet a határozat táblázataiból éves javaslatokat készít. Az ellenőrzött javaslatok átvehetők a kalkulátor üres soraiba; minden további évet külön ellenőrizni kell. A fájl feldolgozása helyben történik.</p>
       <div class="toolbar"><label for="pdf-file">Teszt-PDF (legfeljebb 20 MB)</label><input type="file" id="pdf-file" accept="application/pdf,.pdf" disabled><button id="pdf-clear" type="button" class="secondary" disabled>PDF-adatok törlése</button></div>
       <p id="pdf-status" role="status" aria-live="polite"></p>
-      <div id="pdf-review" hidden></div>
+      <div id="pdf-review" tabindex="-1" hidden></div>
     </section>
     <section class="card" aria-labelledby="favourable-title">
       <h2 id="favourable-title">Kedvezőbb számítás – bemutató</h2>

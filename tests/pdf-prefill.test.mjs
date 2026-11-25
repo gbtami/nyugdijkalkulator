@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PrefillSession,hasEnteredValues} from '../dist/pdf/prefill.js';
+import {reviewRegistry} from '../dist/pdf/annual-review.js';
+import {availableDays,calculateForm,demoFields,earlyPeriodDefinitions,emptyRows} from '../dist/form-data.js';
+
+// Independent fictional ordinary history from the service-40 synthetic oracle case.
+const start='2026-12-01';
+function fixture(){
+ const insurance=[],earnings=[];
+ for(let year=2006;year<=2025;year++){
+  const interval={serial:year-2005,start:`${year}-01-01`,end:`${year}-12-31`,category:'employee'};
+  insurance.push({...interval,page:1,recognisedDays:availableDays(year,start)});
+  earnings.push({...interval,page:2,unpaidDays:null,regular:3600000,bonus:0,profitShare:0,exemptRegular:0,exemptBonus:0,contributionBase:0,paidPensionContribution:null});
+ }
+ return {insurance,earnings,issues:[],serviceStatements:[{start:'2006-01-01',end:'2025-12-31',years:20,days:5}],requiresReview:true};
+}
+const create=()=>new PrefillSession(reviewRegistry(fixture(),start));
+const fields=()=>({...demoFields(),rows:emptyRows(),confirmed:false});
+const write=(f,rows)=>({...f,rows:f.rows.map(r=>{
+ const updated=rows.find(x=>x.year===r.year);return updated?{...updated,exempt:updated.year>1990?'':updated.exempt}:r;
+})});
+const edit=(f,year,changes)=>({...f,rows:f.rows.map(r=>r.year===year?{...r,...changes}:r)});
+
+test('reviewed ordinary PDF history reaches the independently observed service-40 pension',()=>{
+ const s=create();let f=fields();const years=s.review.years.filter(y=>y.candidate).map(y=>y.year);
+ assert.equal(years.length,20);assert.equal(s.pending(f).length,39);
+ const proposed=s.planTransfer(f,years);assert.equal(s.pending(f).length,39);
+ f=write(f,proposed);s.confirmTransfer(f,years);
+ assert.equal(s.pending(f).length,19);assert.equal(f.years,'40');assert.equal(f.confirmed,false);
+ for(const year of s.pending(f))s.resolveManually(f,year,'no-earnings');
+ assert.deepEqual(s.pending(f),[]);assert.equal(calculateForm({...f,confirmed:true}).final,414320);
+});
+test('a nonempty target blocks the whole selected batch, including explicit zero',()=>{
+ const s=create();const f=edit(fields(),2007,{regular:'0'});
+ assert.throws(()=>s.planTransfer(f,[2006,2007]));assert.equal(s.status(f,2006),'pending');
+ assert.equal(s.status(f,2007),'pending');assert.equal(s.planTransfer(f,[2006]).length,1);
+});
+test('a pending transfer cannot confirm incorrect or partially written values',()=>{
+ const s=create();let f=fields();f=write(f,s.planTransfer(f,[2006,2007]));f=edit(f,2007,{days:'12'});
+ assert.throws(()=>s.confirmTransfer(f,[2006,2007]));assert.equal(s.status(f,2006),'pending');
+});
+test('editing an imported or manually confirmed year invalidates its review',()=>{
+ const s=create();let f=fields();f=write(f,s.planTransfer(f,[2006]));s.confirmTransfer(f,[2006]);
+ assert.equal(s.status(f,2006),'imported');f=edit(f,2006,{bonus:'10'});assert.equal(s.status(f,2006),'changed');
+ s.resolveManually(f,2006,'manual');assert.equal(s.status(f,2006),'manual');
+ f=edit(f,2006,{days:'20'});assert.equal(s.status(f,2006),'changed');
+});
+test('unknown years cannot silently become no earnings; explicit review required and tracked',()=>{
+ const s=create();let f=fields();assert.ok(s.pending(f).includes(2026));
+ assert.throws(()=>s.resolveManually(f,2026,'manual'));s.resolveManually(f,2026,'no-earnings');
+ assert.equal(s.status(f,2026),'no-earnings');f=edit(f,2026,{regular:'1234',days:'10'});
+ assert.equal(s.status(f,2026),'changed');assert.throws(()=>s.resolveManually(f,2026,'no-earnings'));
+ s.resolveManually(f,2026,'manual');assert.equal(s.status(f,2026),'manual');
+});
+test('changing historical input mode or values invalidates the reviewed year',()=>{
+ const s=create();let f=fields();const periods=earlyPeriodDefinitions(1992).map(p=>({period:p.period,regular:'',bonus:'',days:''}));
+ f=edit(f,1992,{earlyPeriods:periods});assert.equal(hasEnteredValues(f.rows.find(r=>r.year===1992)),false);
+ s.resolveManually(f,1992,'no-earnings');f=edit(f,1992,{earlyPeriods:periods.map((p,i)=>i? p:{...p,regular:'30000',days:'31'})});
+ assert.equal(s.status(f,1992),'changed');s.resolveManually(f,1992,'manual');
+ f=edit(f,1992,{earlyPeriods:undefined,capConfirmed:true,regular:'30000',days:'31'});assert.equal(s.status(f,1992),'changed');
+});
+test('conditional benefits cannot be marked ordinary or as no earnings',()=>{
+ const l=fixture();l.earnings[0].category='conditional-benefit';const s=new PrefillSession(reviewRegistry(l,start));
+ const f=fields();assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.planTransfer(f,[2006]));
+ assert.throws(()=>s.resolveManually(f,2006,'no-earnings'));assert.throws(()=>s.resolveManually(edit(f,2006,{regular:'100',days:'1'}),2006,'manual'));
+});
+test('structural and unconfirmed coverage failures cannot be bypassed by manual confirmation',()=>{
+ for(const l of [{...fixture(),issues:[{page:1,code:'invalid-row'}]},{...fixture(),serviceStatements:[]}]){
+  const s=new PrefillSession(reviewRegistry(l,start));assert.equal(s.status(fields(),2006),'unsupported');assert.throws(()=>s.resolveManually(fields(),2006,'no-earnings'));
+ }
+});
+test('date changes, duplicate selections, missing and duplicate target years fail closed',()=>{
+ const s=create();const f=fields();assert.throws(()=>s.planTransfer(f,[2006,2006]));
+ assert.throws(()=>s.pending({...f,start:'2026-11-01'}));assert.throws(()=>s.resolveManually({...f,start:'2026-11-01'},2006,'no-earnings'));
+ assert.throws(()=>s.planTransfer({...f,rows:f.rows.filter(r=>r.year!==2006)},[2006]));
+ assert.throws(()=>s.planTransfer({...f,rows:[...f.rows,f.rows.find(r=>r.year===2006)]},[2006]));
+});
