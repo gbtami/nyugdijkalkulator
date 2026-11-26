@@ -70,7 +70,6 @@ const baselineBlockers:Record<BaselineBlocker,string>={
   'service-unavailable':'A szolgálati idő vagy a dokumentum szerkezete nem felel meg a jelenlegi automatikus számítás feltételeinek.',
   'unresolved-years':'A PDF egyes évei nem készíthetők elő a jelenleg támogatott szabályokkal. Ezeket nem hagyjuk ki a számításból.',
   'insufficient-coverage':'Nincs elegendő kereseti nap; a szükséges keresetpótlás nem készíthető elő automatikusan.',
-  'amount-service-below-supported':'A feltételezett arányos szolgálati idő 15 évnél rövidebb; ezt a számítási motor még nem támogatja.',
   'engine-rejected':'Az előkészített adatokkal a jelenlegi számítási motor nem tud érvényes eredményt adni.',
 };
 function renderBaseline(review:RegistryReview):HTMLElement {

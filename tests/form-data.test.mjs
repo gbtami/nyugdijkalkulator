@@ -53,7 +53,11 @@ test('separate amount-time must be valid and no longer than service time',()=>{
   assert.equal(toPensionInput(f).amountServiceDays,19*365+364);
   assert.equal(calculateForm(f).minimumEligible,false);
   rejects({...f,amountYears:'41'},'amount-years');
-  rejects({...f,amountYears:'14'},'amount-years');
+  assert.equal(toPensionInput({...f,amountYears:'14'}).amountServiceDays,14*365+364);
+  assert.equal(calculateForm({...f,amountYears:'14'}).percent,41);
+  assert.equal(toPensionInput({...f,amountYears:'0',amountDays:'1'}).amountServiceDays,1);
+  rejects({...f,amountYears:'0',amountDays:'0'},'amount-years');
+  rejects({...f,amountYears:''},'amount-years');
   rejects({...demo(),days:'365'},'days');
 });
 

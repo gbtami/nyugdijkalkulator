@@ -36,7 +36,7 @@ export interface PensionInput {
 }
 export function pensionAmount(total: number, days: number, amountServiceDays: number, pensionType: 'full'|'partial', delayDays: number, serviceDays=amountServiceDays) {
   integer(total,0,Number.MAX_SAFE_INTEGER); integer(days,1,30000);
-  integer(serviceDays,15*365,30000); integer(amountServiceDays,15*365,serviceDays);
+  integer(serviceDays,15*365,30000); integer(amountServiceDays,1,serviceDays);
   integer(delayDays,0,serviceDays);
   if(pensionType!=='full'&&pensionType!=='partial') throw new RangeError('Unknown pension type');
   if((pensionType==='full')!==(serviceDays>=20*365)) throw new RangeError('Inconsistent domestic pension type');

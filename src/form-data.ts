@@ -96,7 +96,8 @@ export function toPensionInput(fields: FormFields): PensionInput {
   if (!validStart(fields.start)) throw new FormError('2026. évi nyugdíjkezdő napot adjon meg.', 'start');
   const serviceDays = parseInteger(fields.years, 'Szolgálati idő (év)', 'years', 15, 82) * 365 + parseInteger(fields.days, 'További napok', 'days', 0, 364, true);
   if (serviceDays > 30000) throw new FormError('A szolgálati idő legfeljebb 30 000 nap lehet.', 'years');
-  const amountServiceDays = fields.reduced ? parseInteger(fields.amountYears, 'Számításhoz elismert évek', 'amount-years', 15, 82) * 365 + parseInteger(fields.amountDays, 'Számításhoz elismert további napok', 'amount-days', 0, 364, true) : serviceDays;
+  const amountServiceDays = fields.reduced ? parseInteger(fields.amountYears, 'Számításhoz elismert évek', 'amount-years', 0, 82) * 365 + parseInteger(fields.amountDays, 'Számításhoz elismert további napok', 'amount-days', 0, 364, true) : serviceDays;
+  if (amountServiceDays < 1) throw new FormError('Az összeghez legalább egy nap szolgálati idő szükséges.', 'amount-years');
   if (amountServiceDays > serviceDays) throw new FormError('Az összeghez figyelembe vett szolgálati idő nem lehet hosszabb a teljes szolgálati időnél.', 'amount-years');
   const earnings: PensionRow[] = [];
   const seen = new Set<number>();

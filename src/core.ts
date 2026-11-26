@@ -1,6 +1,8 @@
 /** Isolated final-stage helpers, NOT a complete pension calculator. */
 export function servicePercent(years: number): number {
-  if (!Number.isSafeInteger(years) || years < 15) throw new RangeError('Unsupported service years');
+  if (!Number.isSafeInteger(years) || years < 0) throw new RangeError('Unsupported service years');
+  // Tny annex 2 also reduces the 43% rate by two points per missing
+  // completed year below 15. Entitlement is checked separately by pensionAmount.
   if (years <= 25) return 43 + (years - 15) * 2;
   if (years <= 36) return 63 + years - 25;
   if (years <= 40) return 74 + (years - 36) * 1.5;

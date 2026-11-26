@@ -84,3 +84,23 @@ test('minimum-wage supplementation chooses most recent uncovered dates, includin
  assert.deepEqual(a.supplementDates,['2023-12-01','2023-11-30']);
  assert.equal(a.minimumWageGross,16627);
 });
+
+test('annex 2 below 15 amount-years does not change entitlement or minimum protection',()=>{
+ const amount=(amountDays,serviceDays,pensionType)=>pensionAmount(480000,365,amountDays,pensionType,0,serviceDays);
+ for(const [days,percent] of [[1,13],[364,13],[365,15],[14*365,41],[15*365-1,41],[15*365,43]]) {
+  for(const [service,type] of [[15*365,'partial'],[20*365,'full']]) {
+   const r=amount(days,service,type);assert.equal(r.percent,percent);assert.equal(r.minimumEligible,false);assert.equal(r.final,400*percent);
+  }
+ }
+ assert.throws(()=>amount(14*365,15*365-1,'partial'));
+ assert.throws(()=>amount(14*365,19*365,'full'));
+ assert.throws(()=>amount(14*365,20*365,'partial'));
+ assert.throws(()=>amount(0,20*365,'full'));
+ assert.throws(()=>amount(-1,20*365,'full'));
+ assert.throws(()=>amount(20*365+1,20*365,'full'));
+ assert.throws(()=>amount(10.5,20*365,'full'));
+});
+test('full pension engine uses unscaled service for coverage and reduced service for percentage',()=>{
+ const input=inputs[0],baseline=calculatePension(input),r=calculatePension({...input,amountServiceDays:15*365-1});
+ assert.equal(r.percent,41);assert.equal(r.requiredDays,baseline.requiredDays);assert.equal(r.days,baseline.days);assert.equal(r.total,baseline.total);assert.equal(r.minimumEligible,false);
+});

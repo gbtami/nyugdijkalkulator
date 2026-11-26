@@ -18,7 +18,7 @@ export const helpTopics = {
   },
   reduced: {
     title: 'Arányos szolgálati idő', short: 'A nyugdíj összegéhez elismert idő rövidebb is lehet.',
-    paragraphs: ['Bizonyos alacsony járulékalapú időszakoknál a jogosultság és a nyugdíj összegének megállapításához eltérő szolgálati idő tartozhat.', 'A kézi tesztűrlapon az iratokban szereplő két külön időtartam megadható. Az automatikus PDF-teszt egyes munkaviszonyoknál feltételezéssel számol arányos időt; a többi időszakot nem arányosítja. A motor 15 évnél rövidebb, összeghez elismert időt még nem kezel.'],
+    paragraphs: ['Bizonyos alacsony járulékalapú időszakoknál a jogosultság és a nyugdíj összegének megállapításához eltérő szolgálati idő tartozhat.', 'A kézi tesztűrlapon az iratokban szereplő két külön időtartam megadható. Az automatikus PDF-teszt egyes munkaviszonyoknál feltételezéssel számol arányos időt; a többi időszakot nem arányosítja. A 15 évnél rövidebb, összeghez elismert idő esetén a törvény szerinti csökkentett szorzót alkalmazzuk; a jogosultság szolgálatiidő-feltétele nem változik.'],
     source: 'Tny. 39. §; MÁK: A nyugdíj összegének meghatározása.'
   },
   regular: {

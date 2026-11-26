@@ -30,7 +30,7 @@ Do not interpret the half-coverage test as simply half of all years since first 
 
 ## Scope limits
 
-Current-year calculator parity: at least 15 completed amount-years. Full pension can legally have less than 15 amount-years in special cases; annex 2 specifies reduced multipliers, but this is outside first release. Exclude international coordination, survivor benefits, disability benefits, pension increases after award, exceptional pensions, appeals, other benefit types and eligibility adjudication. Nők 40 amount is supported only after recognised amount-time is supplied. Delayed retirement increase is a proposed extension to visible official form, not confirmed parity. The official form accepts service years only; extra fields may be necessary for correct minimum and coverage checks.
+Annex 2 specifies reduced multipliers for amount-specific service below 15 completed years. Phase 70 implements this for positive amount-service days and separate qualifying unscaled service; parity with the official calculator below 15 amount-years is not established (SRV-02). Exclude international coordination, survivor benefits, disability benefits, pension increases after award, exceptional pensions, appeals, other benefit types and eligibility adjudication. Nők 40 amount is supported only after recognised amount-time is supplied. Delayed retirement increase is a proposed extension to visible official form, not confirmed parity. The official form accepts service years only; extra fields may be necessary for correct minimum and coverage checks.
 
 ## Historical data to transcribe
 

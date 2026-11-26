@@ -13,6 +13,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+parser.add_argument('--short-amount-service', action='store_true', help='Fictional 20-year career with 11 half-minimum-wage years')
 parser.add_argument('--sickness-service', action='store_true', help='Fictional 2014 low-wage year with 57 sickness days plus ordinary career')
 parser.add_argument('--proportional-service', action='store_true', help='Fictional 2017 low-wage year plus ordinary career')
 parser.add_argument('--mixed-benefit', action='store_true', help='Fictional 2024 sequential unemployment and employment')
@@ -38,6 +39,12 @@ parser.add_argument('--career', action='store_true', help='Complete fictional or
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
+if args.short_amount_service and any(v for k, v in vars(args).items() if k not in ('output', 'font', 'short_amount_service')):
+    parser.error('--short-amount-service is a separate fixture')
+if args.short_amount_service:
+    args.career = True
+# Half the annual minimum wage, including the 2021 and 2023 changes.
+short_amount_wages = {2014: 609000, 2015: 630000, 2016: 666000, 2017: 765000, 2018: 828000, 2019: 894000, 2021: 1001200, 2022: 1200000, 2023: 1409400, 2024: 1600800, 2025: 1744800}
 if args.sickness_service and any(v for k, v in vars(args).items() if k not in ('output', 'font', 'sickness_service')):
     parser.error('--sickness-service is a separate fixture')
 if args.sickness_service:
@@ -292,7 +299,7 @@ if args.jenyi_career or args.primary_jel or args.career or args.reported_bases o
                 if kind == 'insurance':
                     rows.append(common + ['Minta Z',role,recognised,'N',None,'N',None,0])
                 else:
-                    rows.append(common + [None,'Minta Z',role,(800000 if args.sickness_service and year == 2014 else 1250000 if args.proportional_service and year == 2017 else 3600000) if base is None else None,0,0,0,0,base or 0,None])
+                    rows.append(common + [None,'Minta Z',role,(800000 if args.sickness_service and year == 2014 else 1250000 if args.proportional_service and year == 2017 else short_amount_wages.get(year, 3600000) if args.short_amount_service else 3600000) if base is None else None,0,0,0,0,base or 0,None])
                     if args.sickness_service and year == 2014:
                         rows.append([common[0]+1,'2014.08.05.','2014.09.30.',57,None,'Táppénz',None,None,None,None,None,None,None])
             if args.transition_bases and group == 1:

@@ -1013,9 +1013,14 @@ test('both benefit alternatives use reduced service without altering entitlement
   const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'favourable-calculated');
   const c=e.result.detailed.comparison;assert.equal(c.included.serviceYears,19);assert.equal(c.excluded.serviceYears,19);assert.equal(c.included.days,7305);assert.equal(c.excluded.days,6939);
 });
-test('a known reduction below engine supported amount time is explicitly withheld',()=>{
+test('reduction below 15 amount-years preserves entitlement and compares benefit alternatives',()=>{
   const l=gyesCareer();for(const e of l.earnings)if(e.category==='employee')e.regular=10000;
-  withheld(get(l),'amount-service-below-supported');
+  const r=get(l),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');
+  assert.equal(p.input.serviceDays,7305);assert.equal(p.input.pensionType,'full');assert.ok(p.input.amountServiceDays<15*365);
+  const e=estimatePdfComparison(r);assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'favourable-calculated');
+  const c=e.result.detailed.comparison;assert.equal(c.included.percent,c.excluded.percent);assert.equal(c.excluded.percent,13+2*Math.floor(p.input.amountServiceDays/365));
+  assert.equal(c.included.minimumEligible,false);assert.equal(c.excluded.minimumEligible,false);
+  assert.equal(c.included.days,7305);assert.equal(c.excluded.days,6939);
 });
 for(const [name,mutate] of [
   ['bonus',l=>l.earnings.find(e=>e.start==='2017-01-01').bonus=100],

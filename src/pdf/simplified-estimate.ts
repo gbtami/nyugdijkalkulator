@@ -23,7 +23,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'no-records'|'outside-document'}
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
-export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected'|'amount-service-below-supported';
+export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
 export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service';
 interface PreparationTrace {
   years:readonly BaselineYear[];
@@ -116,7 +116,7 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
     assumptions.splice(assumptions.indexOf('amount-service-equals-entitlement'),1,'assumed-proportional-service');
   }
   const amountServiceDays=serviceDays-reduction;
-  if(amountServiceDays<15*365) {blockers.push('amount-service-below-supported');return unavailable();}
+  if(amountServiceDays<1) {blockers.push('engine-rejected');return unavailable();}
   const requiredDays=Math.ceil(Math.min((Date.parse(review.start)-Date.UTC(FIRST_YEAR,0,1))/86400000,serviceDays)/2);
   // Never assert that older earnings have been exhausted or manufacture gap
   // dates to get a result. Supplementation requires additional evidence.
