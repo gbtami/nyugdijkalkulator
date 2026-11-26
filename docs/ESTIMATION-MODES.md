@@ -730,3 +730,14 @@ The `primary-jel-base` assumption records 11.5% simplified deduction, not the
 member or JENYI label, and never select among competing pre-1997 occupations.
 The fictional `--primary-jel` fixture yields 288,010 HUF; independent validation
 and authentic field semantics remain outstanding.
+
+## Phase 62: matched JENYI salary records
+
+See ORD-17 and [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md). Narrow 1994–96
+salary-shaped JENYI assumption: all earnings days match disjoint fully
+recognised employee insurance, with no extra income or absences, and the
+reported regular/bonus total fits the aggregate daily ceiling. Keep source
+classification and show the `jenyi-salary` assumption; no claim that
+primary status or actual contribution treatment has been verified. No
+manual historical questionnaire, new detailed rule or change to release
+restrictions. Synthetic `--jenyi-career`: 287,475 HUF simplified.

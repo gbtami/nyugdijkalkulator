@@ -740,3 +740,45 @@ for(const [name,modify] of [
   ['overlapping employee',l=>{const w=wage(1996,{serial:51,regular:100000,start:'1996-04-01',end:'1996-09-30'});l.earnings.push(w);l.insurance.push(insurance(w));}],
   ['overlapping JEL earnings',l=>l.earnings.push({...l.earnings.at(-1),serial:51})],
 ])test(`1996 JEL rejects ${name}`,()=>{const l=jelCareer();modify(l);withheld(get(l),'unresolved-years');});
+
+function jenyiCareer(y=1995,records=[wage(y,{category:'mixed-insured',regular:600000,bonus:50000,serial:50})]) {
+  const l=career();l.earnings.push(...records);l.insurance.push(...records.map(r=>insurance(r)));
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  l.serviceStatements=[{start:records.map(r=>r.start).sort()[0],end:'2025-12-31',years:Math.floor(total/365),days:total%365}];
+  return l;
+}
+for(const y of [1994,1995,1996]) test(`matched ${y} JENYI salary and bonus uses the ordinary annual baseline`,()=>{
+  const r=get(jenyiCareer(y)),original=structuredClone(r),p=prepareSimplifiedPdf(r),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'jenyi-baseline');
+  assert.deepEqual(e.row,{year:y,regular:600000,bonus:50000,exempt:0,days:days(`${y}-01-01`,`${y}-12-31`),capAlreadyApplied:true});
+  assert.equal(e.trace.sources[0].bonus,50000);assert.equal(e.trace.ceiling,e.row.days*2500);
+  assert.ok(p.assumptions.includes('jenyi-salary'));assert.equal(year(r,y).candidate,null);
+  const employee=jenyiCareer(y);employee.earnings.at(-1).category='employee';
+  assert.deepEqual(estimateSimplifiedPdf(r).result,estimateSimplifiedPdf(get(employee)).result);
+  assert.equal(estimatePdfComparison(r).result.detailed.status,'not-prepared');assert.deepEqual(r,original);
+});
+test('JENYI retains the reported regular/bonus split at the ceiling and refuses allocation above it',()=>{
+  const l=jenyiCareer();l.earnings.at(-1).regular=862500;
+  const e=year(prepareSimplifiedPdf(get(l)),1995);assert.equal(e.status,'jenyi-baseline');assert.equal(e.row.regular+e.row.bonus,912500);
+  l.earnings.at(-1).regular++;withheld(get(l),'unresolved-years');
+});
+test('JENYI sequential partial-year records use only matched paid days; null bonus is zero in the scenario',()=>{
+  const l=jenyiCareer(1996,[wage(1996,{category:'mixed-insured',regular:120000,serial:50,start:'1996-02-01',end:'1996-03-31'}),wage(1996,{category:'mixed-insured',regular:150000,bonus:20000,serial:51,start:'1996-07-01',end:'1996-09-30'})]);
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');const e=year(p,1996);
+  assert.equal(e.row.days,152);assert.equal(e.row.regular,270000);assert.equal(e.row.bonus,20000);assert.equal(e.trace.sources[0].bonus,null);
+});
+for(const y of [1992,1993,1997])test(`JENYI ${y} remains outside the automatic salary scenario`,()=>withheld(get(jenyiCareer(y)),'unresolved-years'));
+for(const [name,modify] of [
+  ['generic insurance label',l=>l.insurance.at(-1).category='mixed-insured'],
+  ['contractor insurance',l=>l.insurance.at(-1).category='contractor'],
+  ['partially recognised insurance',l=>{l.insurance.at(-1).recognisedDays--;l.serviceStatements[0].days--;}],
+  ['unmatched insurance day',l=>l.earnings.at(-1).start='1995-01-02'],
+  ['unmatched earnings day',l=>{l.insurance.at(-1).start='1995-01-02';l.insurance.at(-1).recognisedDays--;l.serviceStatements[0].days--;}],
+  ['base instead of salary',l=>{l.earnings.at(-1).regular=null;l.earnings.at(-1).contributionBase=600000;}],
+  ['mixed base',l=>l.earnings.at(-1).contributionBase=100],
+  ['profit share',l=>l.earnings.at(-1).profitShare=100],
+  ['exempt income',l=>l.earnings.at(-1).exemptRegular=100],
+  ['unpaid days',l=>l.earnings.at(-1).unpaidDays=5],
+  ['duplicate earnings',l=>l.earnings.push({...l.earnings.at(-1),serial:51})],
+  ['competing occupation',l=>{const w=wage(1995,{serial:51,regular:10000,start:'1995-07-01',end:'1995-07-31'});l.earnings.push(w);l.insurance.push(insurance(w));}],
+])test(`JENYI refuses ${name}`,()=>{const l=jenyiCareer();modify(l);withheld(get(l),'unresolved-years');});

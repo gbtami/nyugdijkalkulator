@@ -543,3 +543,10 @@ research and explicit 1996 JEL-only automatic simplified scenario. The
 reviewed regime API is unchanged; the historical 10% rate is informational
 in automatic preparation. Generic JENYI and competing occupations remain
 unsupported rather than inferring primary status or working hours.
+
+## Phase 62: automatic matched JENYI salary scenario
+
+The narrow phase 61 exclusion is extended only for salary-shaped JENYI
+records in 1994–96 with complete disjoint employee insurance matching
+and an aggregate cap check. See ORD-17 and [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md).
+The source remains JENYI, not an independently confirmed payroll regime.

@@ -1,3 +1,4 @@
+import {jenyiBaseline,type JenyiBaselineTrace} from './jenyi-baseline.js';
 import {compareAssumedBenefit} from '../favourable.js';
 import {benefitBaseline,type BenefitBaselineTrace} from './benefit-baseline.js';
 import {calculateEstimates, type DetailedYearPlan} from '../estimates.js';
@@ -12,6 +13,7 @@ import type {RegistryReview, ReviewCode} from './annual-review.js';
 export type BaselineYear = {year:number} & (
   | {status:'reported'|'reported-partial-year'; row:PensionRow}
   | {status:'concurrent-baseline'; row:PensionRow; trace:ConcurrentBaselineTrace}
+  | {status:'jenyi-baseline'; row:PensionRow; trace:JenyiBaselineTrace}
   | {status:'reported-base-baseline'; row:PensionRow; trace:ReportedBaseTrace}
   | {status:'daily-ceiling-baseline'; row:PensionRow; trace:DailyBaselineTrace}
   | {status:'early-ceiling-baseline'; row:PensionRow; trace:EarlyBaselineTrace}
@@ -21,7 +23,7 @@ export type BaselineYear = {year:number} & (
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'capped-reported-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -57,6 +59,7 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
     const concurrent=concurrentBaseline(review,entry);
     const base=reportedBaseBaseline(review,entry);
     const benefit=benefitBaseline(review,entry);
+    const jenyi=jenyiBaseline(review,entry);
     if(concurrent) {
       years.push({year,status:'concurrent-baseline',...concurrent});
     } else if(reconciled&&review.concurrentService!.overlapYears.includes(year)) {
@@ -64,6 +67,8 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
       years.push({year,status:'unavailable',issues:[...issues]});
     } else if(benefit) {
       years.push(benefit.wage?{year,status:'mixed-benefit-baseline',row:benefit.wage,trace:benefit}:{year,status:'benefit-baseline',trace:benefit});
+    } else if(jenyi) {
+      years.push({year,status:'jenyi-baseline',...jenyi});
     } else if(base) {
       years.push({year,status:'reported-base-baseline',...base});
     } else if(daily) {
@@ -86,6 +91,7 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=2021)) assumptions.push('standard-reported-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year===2020)) assumptions.push('transition-reported-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=2013&&y.year<2020)) assumptions.push('historical-reported-base');
+  if(years.some(y=>y.status==='jenyi-baseline')) assumptions.push('jenyi-salary');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year===1996)) assumptions.push('primary-jel-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=1997&&y.year<2013)) assumptions.push('capped-reported-base');
   if(years.some(y=>y.status==='daily-ceiling-baseline')) assumptions.push('daily-aggregate-ceilings');

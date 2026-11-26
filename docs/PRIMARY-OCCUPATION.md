@@ -77,3 +77,51 @@ refinement, cross-checked against independently assembled engine inputs.
 No independent authority calculation, authentic export field validation or
 full historical amendment-chain audit. All synthetic-only release gates
 remain unchanged.
+
+## Phase 62: matched JENYI salary scenario (D)
+
+Rechecked 2026-11-26: [39/1993 Korm. annex 4, points 3–8](https://njt.jog.gov.hu/jogszabaly/1993-39-20-22)
+(original 1993 text) records employer/insurance dates, monthly absence
+intervals and payment categories for a broad set of insured persons, not
+just employees. [48/1992 Korm. §62](https://njt.jog.gov.hu/jogszabaly/1992-48-20-22)
+introduces the relevant historical reporting provisions. The 1996 closure
+is corroborated by the historical Adó Online account cited above. This
+supports interpreting JENYI as a source form, not a payroll classification.
+Neither source establishes the exact semantics of today's PDF export.
+Tny §22(1)(a) and Vhr §14(2) continue to limit pre-1997 eligibility as
+explained above; no new primary-occupation selection rule or effective
+amendment-chain conclusion is asserted.
+
+For 2026 commencement only, `jenyiBaseline` accepts salary-shaped JENYI
+records in calendar years 1994–1996 when the entire year's reported earnings
+consist of such rows and their paid dates exactly cover fully recognised,
+non-overlapping ordinary employment periods in the separate insurance
+table. The dates do not prove employer identity or working hours. Assume
+these earnings are eligible primary-occupation wages, with no competing
+occupation or special regime not shown in the records. Retain the source
+regular/bonus fields separately, treating empty optional bonus as zero in
+the scenario. No additional contribution base, profit share, exempt
+payments, unpaid periods or unexplained income. Require aggregate regular
+plus bonus at or below 2,500 HUF times matched paid days (ORD-08); assume
+these are both ceiling and divisor days. Use existing annual employee
+rates and shared pension engine; no new rounding or tax rules. Above-cap
+allocation, 1992–93 transitions, competing or unmatched occupations and
+JENYI-only insurance classification remain blocked. No inference from
+actual paid contribution amounts. The manual review path is unchanged.
+
+The `jenyi-salary` assumption and source trace remain visible. No new
+detailed refinement; other supported years may still be refined. Tests
+cover all three years, cap boundary, sequential partial periods, source
+immutability and rejection of missing, ambiguous or competing records.
+Fictional `--jenyi-career` adds 1995 regular 600,000 HUF and bonus 50,000
+HUF (paid contribution field zero) to the ordinary career. 7,670 service
+and divisor days, simplified 287,475 HUF, cross-checked against separately
+assembled engine inputs. Independent authority comparison, authentic PDF
+field validation and complete historical amendment audit remain outstanding.
+Synthetic-only release restrictions unchanged.
+
+```sh
+uv run --with reportlab python scripts/make-synthetic-pdf.py --jenyi-career /tmp/synthetic-pension-jenyi-career.pdf
+npm run build
+node scripts/test-jenyi-career-pdf.mjs /tmp/synthetic-pension-jenyi-career.pdf
+```
