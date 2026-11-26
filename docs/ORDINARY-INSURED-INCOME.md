@@ -697,3 +697,7 @@ classification; special-regime preparation unresolved. Synthetic-only gate uncha
 ### Phase 79 — contractual eligibility
 
 See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md) (ORD-24). Broad contractual labels now have a separate unsupported category; date/category coverage warnings do not establish eligibility, payer identity or an exclusion. The existing supported ordinary mandate scenarios and rate tables are unchanged.
+
+### Phase 80 — EKHO boundary
+
+See [EKHO](EKHO.md) (ORD-25) for verified statutory gross percentages and archived payroll return evidence. The special-regime hint blocks ordinary and simplified preparation. No numerical EKHO transformation or netting is implemented.

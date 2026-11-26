@@ -425,7 +425,7 @@ test('wrapped public employment labels retain ordinary classification',()=>{
 test('broader work relationships, special regimes and qualified public labels are not ordinary aliases',()=>{
  for(const label of ['Munkavégzésre irányuló egyéb jogviszony','Közalkalmazotti jogviszony EKHO','EKHO','Közalkalmazotti jogviszony megszűnt']) {
   const p=basic();p[1]=page(2,[...head('earnings',100),...erow(1,180).filter(w=>w.text!=='Munkaviszony'),word(label,390,180,60)]);
-  const r=extractRegistryLayout(p);assert.equal(r.earnings[0]?.category,label==='Munkavégzésre irányuló egyéb jogviszony'?'other-work':'other',JSON.stringify({label,issues:r.issues}));
+  const r=extractRegistryLayout(p);assert.equal(r.earnings[0]?.category,label==='Munkavégzésre irányuló egyéb jogviszony'?'other-work':label.includes('EKHO')?'ekho':'other',JSON.stringify({label,issues:r.issues}));
  }
  const p=basic();p[1]=page(2,[...head('earnings',100),...erow(1,180).filter(w=>w.text!=='Munkaviszony'),word('Megbízási jogviszony',390,180,60)]);
  assert.equal(extractRegistryLayout(p).earnings[0].category,'contractor');
@@ -436,4 +436,23 @@ test('broad contractual label is preserved in both tables, not a mandate alias',
  for(const pg of p) pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?word('Munkavégzésre irányuló egyéb jogviszony',w.x+w.width/2,w.y,60):w);
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);
  assert.equal(r.insurance[0].category,'other-work');assert.equal(r.earnings[0].category,'other-work');
+});
+
+test('explicit EKHO hints in both tables are not ordinary categories or verified amounts',()=>{
+ for(const label of ['EKHO','Megbízási jogviszony (ekho)','Közalkalmazotti jogviszony EKHO','Egyszerűsített közteherviselési hozzájárulás']) {
+  const p=basic();
+  for(const pg of p) pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?word(label,w.x+w.width/2,w.y,60):w);
+  const r=extractRegistryLayout(p);
+  assert.deepEqual(r.issues,[]);assert.equal(r.insurance[0].category,'ekho');assert.equal(r.earnings[0].category,'ekho');
+ }
+});
+
+test('ambiguous EKHO continuation preserves the signal for both possible owners',()=>{
+ const p=basic();p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszony'?word('Egyszerűsített',390,140):w);
+ p.push(page(3,[...head('earnings',100),word('közteherviselési hozzájárulás',390,130,60),...erow(2,160)]));
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.ok(r.earnings.every(r=>r.ekhoEvidence));
+});
+test('explicit EKHO and benefit signals can coexist without discarding either',()=>{
+ const p=basic();p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszony'?word('GYED EKHO',390,140):w);
+ const r=extractRegistryLayout(p);assert.equal(r.earnings[0].category,'conditional-benefit');assert.equal(r.earnings[0].ekhoEvidence,true);
 });

@@ -188,3 +188,22 @@ test('matching contractual coverage is a date/category hint only, not a verified
   assert.ok(y.issues.includes(category==='contractor'?'insured-income-regime':'unrecognised-category'));
  }
 });
+
+test('EKHO evidence from either table blocks both full and partial ordinary proposals',()=>{
+ for(const [a,i] of [[true,false],[false,true],[true,true]]) {
+  for(const contributionBase of [null,0,610000,1000000]) {
+   const records=[wage(),wage({serial:2,category:a?'ekho':'employee',regular:null,contributionBase,start:'2022-05-01',end:'2022-05-31'})];
+   const insurance=[insured(),...(i?[insured({serial:2,category:'ekho',start:'2022-05-01',end:'2022-05-31',recognisedDays:31})]:[])];
+   const r=reviewRegistry(layout(records,insurance),start),y=r.years.find(y=>y.year===2022);
+   assert.ok(y.issues.includes('ekho-unresolved'));assert.equal(y.candidate,null);assert.equal(y.partialCandidate,undefined);
+   assert.equal(r.sourceRecords.earnings[1].contributionBase,contributionBase);
+   assert.throws(()=>acceptedRows(r,[2022],true));
+  }
+ }
+});
+
+test('EKHO evidence coexisting with a benefit still blocks all proposals',()=>{
+ const r=reviewRegistry(layout([wage({category:'conditional-benefit',ekhoEvidence:true})],[insured()]),start);
+ const y=r.years.find(y=>y.year===2022);assert.ok(y.issues.includes('ekho-unresolved'));assert.ok(y.issues.includes('conditional-benefit'));
+ assert.equal(y.candidate,null);assert.equal(y.partialCandidate,undefined);assert.equal(r.sourceRecords.earnings[0].ekhoEvidence,true);
+});

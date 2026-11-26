@@ -124,3 +124,11 @@ test('ordinary engine consumes reviewed partial inputs without altering service 
  assert.deepEqual(s.pending(f),[]);assert.deepEqual(s.incompleteYears(f),[2006]);assert.equal(f.years,'40');
  const calc=calculateForm({...f,confirmed:true});assert.ok(calc.final>0);assert.equal(calc.days,7304);
 });
+
+test('explicit EKHO is not manually reclassified or omitted in incomplete mode',()=>{
+ const l=fixture();l.earnings[0].category='ekho';const s=new PrefillSession(reviewRegistry(l,start));
+ const f=fields();assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveManually(f,2006,'no-earnings'));
+ assert.throws(()=>s.resolveManually(edit(f,2006,{regular:'100',days:'1'}),2006,'manual'));
+ s.enableSimplified();assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveSimplified(f,2006,'omitted'));
+ assert.throws(()=>s.resolveSimplified(edit(f,2006,{regular:'100',days:'1'}),2006,'simplified-manual'));
+});

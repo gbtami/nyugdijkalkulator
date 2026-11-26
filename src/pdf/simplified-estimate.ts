@@ -54,6 +54,10 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
     !Number.isSafeInteger(review.recognisedDays)||review.recognisedDays<15*365||review.recognisedDays>30000) blockers.push('service-unavailable');
   for(const entry of review.years) {
     const {year,issues}=entry;
+    // Never pass explicit EKHO evidence to an ordinary or benefit preparer.
+    if(issues.includes('ekho-unresolved')) {
+      years.push({year,status:'unavailable',issues:[...issues]});continue;
+    }
     const candidate=issues.length===0?entry.candidate:
       issues.length===1&&issues[0]==='partial-document-year'?entry.documentCandidate:undefined;
     const early=earlyBaseline(review,entry);

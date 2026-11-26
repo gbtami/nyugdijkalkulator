@@ -138,3 +138,7 @@ The exact broad work-relationship label is retained as `other-work`, not an
 ordinary mandate or an EKHO classification. Contractual rows lacking full
 same-category insurance-date coverage receive a specific review warning;
 no automatic exclusion follows. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
+
+### Explicit EKHO hints (phase 80)
+
+Explicit EKHO role-label hints in either table receive a separate unsupported category; original amounts remain unchanged. No inference from generic contractual labels or numerical ratios. Affected years block PDF preparation; see [EKHO](EKHO.md). Synthetic layout cases only; authentic labels and field mapping remain unverified.

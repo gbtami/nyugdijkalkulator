@@ -1268,3 +1268,14 @@ test('even fully matched broad work relationships cannot use the ordinary mandat
  const r=get(l);assert.ok(!year(r,2016).issues.includes('contractual-coverage-unconfirmed'));
  assert.ok(year(withheld(r,'unresolved-years'),2016).issues.includes('unrecognised-category'));
 });
+
+test('EKHO never uses the ordinary or concurrent automatic baseline, regardless of the reported amount',()=>{
+ for(const y of [2006,2007,2008,2016,2022]) {
+  for(const table of ['insurance','earnings','both']) {
+   const l=career();
+   if(table!=='earnings')l.insurance.find(r=>r.start.startsWith(String(y))).category='ekho';
+   if(table!=='insurance')Object.assign(l.earnings.find(r=>r.start.startsWith(String(y))),{category:'ekho',regular:null,contributionBase:610000});
+   const result=withheld(get(l),'unresolved-years');assert.ok(year(result,y).issues.includes('ekho-unresolved'));
+  }
+ }
+});

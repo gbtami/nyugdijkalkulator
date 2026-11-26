@@ -14,6 +14,7 @@ const messages:Record<ReviewCode,string>={
   'outside-document':'A dokumentum nem fedi le ezt az évet.',
   'partial-document-year':'A dokumentum az évnek csak egy részét fedi le.',
   'no-earnings-record':'Nincs kereseti sor; ez nem igazolja a nulla keresetet.',
+  'ekho-unresolved':'EKHO megjelölés: nem igazolt, hogy a közölt összeg az eredeti EKHO-alap vagy a nyugdíjhoz már átszámított alap. A levonások és a beszámítás nem állapíthatók meg automatikusan.',
   'unrecognised-category':'A jogcím vagy a többsoros megnevezés kézi ellenőrzést igényel.',
   'conditional-benefit':'Csak kedvezőbb számítás esetén figyelembe vehető ellátás lehet.',
   'conditional-overlap':'Az ellátással átfedő kereset is külön vizsgálandó (Tny. 22. § (2) h) pont).',

@@ -98,5 +98,7 @@ Annual maintenance: add new year pack only after official coefficients published
 - [x] Handle merged insurance date/employer text runs and the narrowly recognised final administrative closing page. Private second-layout check and synthetic parser regressions passed; no new public-use approval. See PDF-IMPORT.md.
 - [x] Recognise exact public-employee labels in both PDF tables; preserve ordinary preparation safeguards and keep broad contractual and EKHO regimes unresolved (ORD-23).
 - [x] Research contractual insurance eligibility, distinguish the exact broad work-relationship label from mandates, and flag absent matching recognised insurance (ORD-24). No automatic eligibility or exclusion.
-- [ ] Resolve contractual monthly/payer evidence, narrative exclusions and special regimes (including 2026 registered long-term mandates); verify EKHO field semantics and pension-specific netting before automatic preparation.
+- [ ] Resolve contractual monthly/payer evidence, narrative exclusions and special regimes (including 2026 registered long-term mandates).
+- [x] Establish the statutory EKHO gross pension earnings percentages and add a blocking diagnostic for explicit regime hints without transforming reported amounts (ORD-25, phase 80, [EKHO](EKHO.md)).
+- [ ] Verify authentic EKHO PDF field semantics, historical pension-specific netting, mixed/lower-rate earnings and service treatment before automatic preparation.
 - [ ] Investigate additional historical public-sector relationship labels, partially recognised service periods, non-insured additional income and historical absence/earnings combinations using private diagnostics and independently invented regression cases.

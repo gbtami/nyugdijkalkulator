@@ -7,7 +7,7 @@ const categories:Record<CategoryHint,string>={
   employee:'Munkaviszony / munkaviszony jellegű jogviszony', unpaid:'Bér nélküli időszak', 'conditional-benefit':'Feltételesen beszámítható ellátás lehet',
   'self-employed':'Egyéni vállalkozó', 'company-member':'Társas vállalkozó / Kft. tag',
   'primary-company-member':'Társas vállalkozás biztosított (főfoglalkozású) tagja (JEL)',
-  'mixed-insured':'Munkaviszony és egyéb biztosítási jogviszony (JENYI)', contractor:'Megbízási jogviszony', 'other-work':'Munkavégzésre irányuló egyéb jogviszony (nem igazolt járulékrendszer)', other:'Egyéb jogcím', ambiguous:'Nem egyértelmű jogcím',
+  'mixed-insured':'Munkaviszony és egyéb biztosítási jogviszony (JENYI)', contractor:'Megbízási jogviszony', 'other-work':'Munkavégzésre irányuló egyéb jogviszony (nem igazolt járulékrendszer)', ekho:'EKHO megjelölés (nem igazolt számítási alap)', other:'Egyéb jogcím', ambiguous:'Nem egyértelmű jogcím',
 };
 function el<K extends keyof HTMLElementTagNameMap>(tag:K,text=''):HTMLElementTagNameMap[K] {
   const node=document.createElement(tag);node.textContent=text;return node;
@@ -21,6 +21,7 @@ function record(row:SourceRow,expanded:boolean) {
   detail.append(el('summary',`${row.page}. oldal / ${row.serial}. sorszám · ${date(row.start)} – ${date(row.end)}`));
   const list=el('dl');list.className='pdf-source-fields';
   field(list,'Felismert jogcím (nem jogi minősítés)',row.sicknessBenefit?'Táppénz – bér nélküli időszak':row.benefitKind?`${benefitLabels[row.benefitKind]} – feltételesen beszámítható ellátás`:categories[row.category??'ambiguous']);
+  if(row.ekhoEvidence&&row.category!=='ekho')field(list,'További megjelölés',categories.ekho);
   detail.append(list);return {detail,list};
 }
 function insuranceRecord(row:InsuranceRow,expanded:boolean) {
