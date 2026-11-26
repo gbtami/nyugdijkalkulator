@@ -21,7 +21,7 @@ export type BaselineYear = {year:number} & (
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'capped-reported-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'capped-reported-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -86,7 +86,8 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=2021)) assumptions.push('standard-reported-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year===2020)) assumptions.push('transition-reported-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=2013&&y.year<2020)) assumptions.push('historical-reported-base');
-  if(years.some(y=>y.status==='reported-base-baseline'&&y.year<2013)) assumptions.push('capped-reported-base');
+  if(years.some(y=>y.status==='reported-base-baseline'&&y.year===1996)) assumptions.push('primary-jel-base');
+  if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=1997&&y.year<2013)) assumptions.push('capped-reported-base');
   if(years.some(y=>y.status==='daily-ceiling-baseline')) assumptions.push('daily-aggregate-ceilings');
   if(years.some(y=>y.status==='early-ceiling-baseline')) assumptions.push('early-aggregate-ceilings');
   if(years.some(y=>y.status==='no-records')) assumptions.push('blank-years-no-reported-earnings');

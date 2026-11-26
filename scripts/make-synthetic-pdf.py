@@ -16,6 +16,7 @@ parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSa
 parser.add_argument('--mixed-benefit', action='store_true', help='Fictional 2024 sequential unemployment and employment')
 parser.add_argument('--isolated-benefit', choices=['gyet', 'gyed', 'jobseeker'], help='Fictional career with one isolated modern benefit')
 parser.add_argument('--gyes-career', action='store_true', help='Complete fictional career with isolated 2024 GYES')
+parser.add_argument('--primary-jel', action='store_true', help='Fictional 1996 primary company member plus ordinary career')
 parser.add_argument('--capped-bases', action='store_true', help='Fictional 2008 and 2012 reported bases within historical ceilings')
 parser.add_argument('--transition-bases', action='store_true', help='Fictional 2020 split mandate bases')
 parser.add_argument('--historical-bases', action='store_true', help='Fictional 2013–2019 nonemployee reported pension bases')
@@ -29,6 +30,8 @@ parser.add_argument('--career', action='store_true', help='Complete fictional or
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
+if args.primary_jel and (args.capped_bases or args.capped_concurrent or args.transition_bases or args.gyes_career or args.isolated_benefit or args.mixed_benefit or args.concurrent_career or args.historical_bases or args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
+    parser.error('--primary-jel is a separate fixture')
 if args.capped_concurrent and (args.capped_bases or args.transition_bases or args.gyes_career or args.isolated_benefit or args.mixed_benefit or args.concurrent_career or args.historical_bases or args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
     parser.error('--capped-concurrent is a separate fixture')
 if args.capped_bases and (args.transition_bases or args.gyes_career or args.isolated_benefit or args.mixed_benefit or args.concurrent_career or args.historical_bases or args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
@@ -102,9 +105,9 @@ def table(kind, top, rows, variant=False, open_last=False, headerless=False):
             if value is not None:
                 if isinstance(value, tuple):
                     for i, line in enumerate(value):
-                        write(line,x,top+header_h+n*row_h+12+i*10,6.5)
+                        write(line,x-5 if len(value)==3 else x,top+header_h+n*row_h+(8+i*8 if len(value)==3 else 12+i*10),5.5 if len(value)==3 else 6.5)
                 else:
-                    write(value,x,top+header_h+n*row_h+18,7 if args.career or args.concurrent or args.early_ceilings or args.daily_ceilings or args.reported_bases or args.historical_bases or args.transition_bases or args.capped_bases or args.capped_concurrent or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit else 8)
+                    write(value,x,top+header_h+n*row_h+18,7 if args.primary_jel or args.career or args.concurrent or args.early_ceilings or args.daily_ceilings or args.reported_bases or args.historical_bases or args.transition_bases or args.capped_bases or args.capped_concurrent or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit else 8)
 
 
 if args.concurrent:
@@ -164,12 +167,12 @@ if args.early_ceilings or args.daily_ceilings:
     c.save()
     raise SystemExit(0)
 
-if args.career or args.reported_bases or args.historical_bases or args.transition_bases or args.capped_bases or args.capped_concurrent or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit:
+if args.primary_jel or args.career or args.reported_bases or args.historical_bases or args.transition_bases or args.capped_bases or args.capped_concurrent or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit:
     # All amounts and periods independently invented, no input document.
     title(1)
     write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
-    write('A 2006.01.01. és 2025.12.31. dátum közötti időszakra vonatkozóan Ön összesen',421,180,9)
-    service_days = 7305 - (276 if args.isolated_benefit == 'jobseeker' else 0)
+    write(f'A {1996 if args.primary_jel else 2006}.01.01. és 2025.12.31. dátum közötti időszakra vonatkozóan Ön összesen',421,180,9)
+    service_days = 7305 + (366 if args.primary_jel else 0) - (276 if args.isolated_benefit == 'jobseeker' else 0)
     write(f'{service_days // 365} év {service_days % 365} nap nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel',421,195,9)
     c.showPage()
     page = 2
@@ -178,8 +181,15 @@ if args.career or args.reported_bases or args.historical_bases or args.transitio
             title(page)
             write('Biztosítási jogviszonyok/korkedvezményes időszakok' if kind == 'insurance' else 'Jövedelmi adatok/munkabérrel ellátatlan időszakok',421,70,12)
             rows = []
+            if args.primary_jel and group == 0:
+                common = [1, '1996.01.01.', '1996.12.31.']
+                if kind == 'insurance':
+                    rows.append(common + ['Minta A', 'Kft. tag', 366, 'N', None, 'N', None, 0])
+                else:
+                    role = ('Társas vállalkozás', 'biztosított (főfoglalkozású)', 'tagja (JEL)')
+                    rows.append(common + [None, 'Minta A', role, None, 0, 0, 0, 0, 915000, None])
             for year in range(2006 + 10*group, 2016 + 10*group):
-                common = [year-2005 + int(args.capped_concurrent and group == 1), f'{year}.01.01.', f'{year}.12.31.']
+                common = [year-2005 + int(args.capped_concurrent and group == 1) + int(args.primary_jel), f'{year}.01.01.', f'{year}.12.31.']
                 role = ('Munkaviszonyban', 'álló dolgozó') if year % 2 == 0 and year != 2016 else 'Munkaviszony'
                 base = None
                 if args.reported_bases and year in (2021, 2024):

@@ -26,8 +26,9 @@ export interface ReportedBaseTrace {
 export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ReportedBaseTrace}|undefined {
   const {year,issues}=entry;
   // The simplified annual scenario is not a verified historical regime.
-  // Exclude pre-1997 occupation-selection rules and generic sole-proprietor labels.
-  if(year<1997||year>2026||!issues.includes('contribution-base')||issues.some(i=>!allowedIssues.includes(i)))return;
+  // Only explicit primary-company-member (JEL) records in 1996 are
+  // eligible before 1997; never select a primary occupation from overlaps.
+  if(year<1996||year>2026||!issues.includes('contribution-base')||issues.some(i=>!allowedIssues.includes(i)))return;
   const dailyLimit=dailyCeiling(year);
   if(!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&!reconciledConcurrentService(review)))return;
   const {earnings,insurance}=sourceRecordsForYear(review,year);
@@ -35,7 +36,7 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
   const rangeStart=Date.UTC(year,0,1),rangeEnd=Math.min(Date.UTC(year+1,0,1),Date.parse(review.start));
   const insured=new Map<number,CategoryHint>();
   for(const r of insurance) {
-    if(!supported(r.category))return;
+    if(!supported(r.category)||(year===1996&&r.category!=='company-member'&&r.category!=='primary-company-member'))return;
     const a=Date.parse(r.start),b=Date.parse(r.end);
     if(!Number.isFinite(a)||!Number.isFinite(b)||b<a||r.recognisedDays!==(b-a)/DAY+1)return;
     for(let d=Math.max(a,rangeStart);d<=Math.min(b,rangeEnd-DAY);d+=DAY) {
@@ -47,7 +48,7 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
   let reportedBase=0;
   const sources:ReportedBaseTrace['sources'][number][]=[];
   for(const r of earnings) {
-    if(!supported(r.category)||r.contributionBase===null||!Number.isSafeInteger(r.contributionBase)||r.contributionBase<=0||r.contributionBase>1e12||
+    if(!supported(r.category)||(year===1996&&r.category!=='primary-company-member')||r.contributionBase===null||!Number.isSafeInteger(r.contributionBase)||r.contributionBase<=0||r.contributionBase>1e12||
       [r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.unpaidDays].some(v=>v!==null&&v!==0))return;
     const a=Date.parse(r.start),b=Date.parse(r.end);
     if(!Number.isFinite(a)||!Number.isFinite(b)||a<rangeStart||b>=rangeEnd||b<a)return;
@@ -58,7 +59,7 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
       standardRate=r.category!=='contractor'?18.5:
         r.end<'2020-07-01'?assumed2020H1MandateRateTenths/10:r.start>='2020-07-01'?18.5:null;
     } else {
-      const kind:OrdinaryIncomeKind=year>=2021?'standard-unified-insured':r.category==='contractor'?'standard-insured-mandate':'standard-entrepreneur';
+      const kind:OrdinaryIncomeKind=year===1996?'primary-company-member':year>=2021?'standard-unified-insured':r.category==='contractor'?'standard-insured-mandate':'standard-entrepreneur';
       const regime=ordinaryRegimeForYear(year,kind);
       const fullYear=regime?.from===`${year}-01-01`&&regime.to===`${year}-12-31`;
       if(year>=2013&&(!fullYear||(year>=2021&&regime.rateTenths!==employeeRate(year)*10)))return;

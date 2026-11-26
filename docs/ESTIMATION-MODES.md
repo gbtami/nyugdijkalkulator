@@ -719,3 +719,14 @@ uv run --with reportlab python scripts/make-synthetic-pdf.py --capped-concurrent
 npm run build
 node scripts/test-capped-concurrent-pdf.mjs /tmp/synthetic-pension-capped-concurrent.pdf
 ```
+
+## Phase 61: explicit 1996 primary-company-member base
+
+See [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md) and ORD-16. `reportedBaseBaseline`
+now also accepts an explicit JEL-labelled 1996 reported base with fully matched
+nonoverlapping company-member insurance and an aggregate ceiling check.
+The `primary-jel-base` assumption records 11.5% simplified deduction, not the
+10% historical standard rate. Do not infer eligibility from a generic company
+member or JENYI label, and never select among competing pre-1997 occupations.
+The fictional `--primary-jel` fixture yields 288,010 HUF; independent validation
+and authentic field semantics remain outstanding.

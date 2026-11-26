@@ -705,3 +705,38 @@ for(const [name,modify] of [
   ['mixed salary',l=>l.earnings.at(-1).regular=100],
   ['ambiguous category',l=>l.earnings.at(-1).category='self-employed'],
 ])test(`2020 transition rejects ${name}`,()=>{const l=transitionCareer();modify(l);withheld(get(l),'unresolved-years');});
+
+test('1996 explicit JEL base at the aggregate ceiling uses the simplified rate without confirming a regime',()=>{
+  const r=cappedBaseReview(1996,{category:'primary-company-member',contributionBase:915000}),p=prepareSimplifiedPdf(r),e=year(p,1996);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'reported-base-baseline');assert.equal(e.row.regular,915000);
+  assert.equal(e.row.days,366);assert.equal(e.row.capAlreadyApplied,true);
+  assert.deepEqual(e.trace.ceiling,{dailyLimit:2500,days:366,amount:915000});
+  assert.equal(e.trace.rate,11.5);assert.equal(e.trace.sources[0].standardRate,10);
+  assert.ok(p.assumptions.includes('primary-jel-base'));assert.ok(!p.assumptions.includes('capped-reported-base'));
+  assert.equal(year(r,1996).candidate,null);assert.equal(estimatePdfComparison(r).result.detailed.status,'not-prepared');
+  assert.deepEqual(estimateSimplifiedPdf(r).result,estimateSimplifiedPdf(capReview(1996,{regular:915000})).result);
+});
+test('1996 JEL base is not clipped and the earlier years remain unsupported',()=>{
+  withheld(cappedBaseReview(1996,{category:'primary-company-member',contributionBase:915001}),'unresolved-years');
+  withheld(cappedBaseReview(1995,{category:'primary-company-member',contributionBase:500000}),'unresolved-years');
+});
+for(const category of ['company-member','mixed-insured','contractor','self-employed'])test(`1996 does not infer a primary occupation from ${category}`,()=>{
+  withheld(cappedBaseReview(1996,{category,contributionBase:500000}),'unresolved-years');
+});
+function jelCareer() {
+  const l=career(),w=wage(1996,{category:'primary-company-member',regular:null,contributionBase:500000,serial:50});
+  l.earnings.push(w);l.insurance.push(insurance(w,{category:'company-member'}));
+  l.serviceStatements[0].start=w.start;l.serviceStatements[0].years++;l.serviceStatements[0].days++;
+  return l;
+}
+test('JEL source may match a generic company member insurance interval, without inventing weekly hours',()=>{
+  const p=prepareSimplifiedPdf(get(jelCareer()));assert.equal(p.status,'prepared');assert.equal(year(p,1996).row.regular,500000);
+});
+for(const [name,modify] of [
+  ['mixed earnings',l=>l.earnings.at(-1).regular=100],
+  ['missing period',l=>l.earnings.at(-1).start='1996-01-02'],
+  ['unpaid days',l=>l.earnings.at(-1).unpaidDays=1],
+  ['wrong insurance type',l=>l.insurance.at(-1).category='contractor'],
+  ['overlapping employee',l=>{const w=wage(1996,{serial:51,regular:100000,start:'1996-04-01',end:'1996-09-30'});l.earnings.push(w);l.insurance.push(insurance(w));}],
+  ['overlapping JEL earnings',l=>l.earnings.push({...l.earnings.at(-1),serial:51})],
+])test(`1996 JEL rejects ${name}`,()=>{const l=jelCareer();modify(l);withheld(get(l),'unresolved-years');});

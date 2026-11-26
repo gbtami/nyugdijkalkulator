@@ -535,3 +535,11 @@ when they fit the annual aggregate ceiling. The field's actual cap semantics
 remain unresolved; reject excess, do not infer actual paid contributions or
 apply category-specific netting. Detailed capped regimes and shared ceilings
 remain pending; reviewed contribution APIs are unchanged (ORD-14).
+
+## Pre-1997 primary occupation (phase 61)
+
+See [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md) for the legal and reporting
+research and explicit 1996 JEL-only automatic simplified scenario. The
+reviewed regime API is unchanged; the historical 10% rate is informational
+in automatic preparation. Generic JENYI and competing occupations remain
+unsupported rather than inferring primary status or working hours.
