@@ -1,7 +1,7 @@
 import {roundProduct} from './rounding.js';
 
 /** Contribution regime, not a registry label or a paid-contribution inference. */
-export type OrdinaryIncomeKind = 'primary-sole-proprietor'|'primary-company-member'|'standard-entrepreneur'|'standard-unified-insured';
+export type OrdinaryIncomeKind = 'primary-sole-proprietor'|'primary-company-member'|'standard-entrepreneur'|'standard-unified-insured'|'standard-insured-mandate';
 export interface ReviewedOrdinaryIncome {
   kind: OrdinaryIncomeKind;
   /** Payment interval, not the insured relationship dates. */
@@ -14,7 +14,7 @@ export interface ReviewedOrdinaryIncome {
    * benefit, unresolved transitional or other special regime. */
   regimeConfirmed: true;
 }
-interface RegimeWindow {
+export interface RegimeWindow {
   kind: OrdinaryIncomeKind;
   from: string;
   to: string;
@@ -33,13 +33,19 @@ const windows: readonly RegimeWindow[] = [
   // Standard entrepreneur personal deductions after the separate levy ended.
   // Confirmation excludes old-law payments and differing contribution bases.
   ...Array.from({length:10},(_,i):RegimeWindow=>({kind:'standard-entrepreneur',from:i===0?'2010-01-11':`${2010+i}-01-01`,to:`${2010+i}-12-31`,rateTenths:i===0?170:i===1?175:185})),
+  // Tbj 25/A(a): insured mandates (5(1)(g)) do not pay the labour-market levy.
+  ...Array.from({length:10},(_,i):RegimeWindow=>({kind:'standard-insured-mandate',from:i===0?'2010-01-11':`${2010+i}-01-01`,to:`${2010+i}-12-31`,rateTenths:i===0?155:i===1?160:170})),
   ...Array.from({length:7},(_,i):RegimeWindow=>({kind:'standard-unified-insured',from:i===0?'2020-07-01':`${2020+i}-01-01`,to:`${2020+i}-12-31`,rateTenths:185})),
 ];
-/** Return a copy so callers cannot mutate the legal rule table. */
-export function ordinaryRegimeForYear(year:number): RegimeWindow|undefined {
-  if(!Number.isInteger(year))return;
-  const w=windows.find(w=>w.from.slice(0,4)===String(year));
-  return w&&{...w};
+/** All documented options for a year. Never choose between regimes by rate. */
+export function ordinaryRegimesForYear(year:number): RegimeWindow[] {
+  if(!Number.isInteger(year))return [];
+  return windows.filter(w=>w.from.slice(0,4)===String(year)).map(w=>({...w}));
+}
+/** Resolve only an explicit kind or a year with exactly one supported regime. */
+export function ordinaryRegimeForYear(year:number,kind?:OrdinaryIncomeKind): RegimeWindow|undefined {
+  const options=ordinaryRegimesForYear(year);
+  return kind===undefined?(options.length===1?options[0]:undefined):options.find(w=>w.kind===kind);
 }
 function validDate(date:string):boolean {
   return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date;
@@ -52,7 +58,7 @@ export function ordinaryInsuredContribution(input:ReviewedOrdinaryIncome) {
   if(input.regimeConfirmed!==true||!validDate(paymentFrom)||!validDate(paymentTo)||paymentFrom>paymentTo||
     paymentFrom.slice(0,4)!==paymentTo.slice(0,4)||!Number.isSafeInteger(gross)||gross<=0||gross>1e12) throw new RangeError('Unconfirmed ordinary insured income');
   const year=Number(paymentFrom.slice(0,4));
-  const window=ordinaryRegimeForYear(year);
+  const window=ordinaryRegimeForYear(year,kind);
   if(!window||window.kind!==kind||paymentFrom<window.from||paymentTo>window.to) throw new RangeError('Unsupported ordinary insured contribution regime');
   const rate=window.rateTenths/10;
   const afterContributions=roundProduct(gross,1000-window.rateTenths,1000);

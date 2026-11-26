@@ -137,3 +137,41 @@ test('JENYI staging preserves null bonus and rejects unsafe source combinations'
  }
  assert.equal(jenyiSalaryDraft(reviewRegistry(datedLayout(1993,'mixed-insured'),start),1993),undefined);
 });
+
+test('explicit regime selection is required when a year has multiple options',()=>{
+ const o={gross:'100000',paymentFrom:'2019-01-01',paymentTo:'2019-12-31',capDays:'',confirmed:true};
+ for(const kind of [undefined,'','standard-unified-insured','primary-sole-proprietor','invalid']){
+  assert.throws(()=>toPensionInput(form(row(2019,{days:'365',ordinaryIncome:{...o,kind}}))),e=>e.field==='insured-kind-2019');
+ }
+ for(const [kind,rate] of [['standard-insured-mandate',17],['standard-entrepreneur',18.5]]){
+  const r=toPensionInput(form(row(2019,{days:'365',ordinaryIncome:{...o,kind}}))).earnings.find(r=>r.year===2019);
+  assert.equal(netEarnings(r).ordinaryInsuredContribution.rate,rate);
+ }
+});
+test('mandate PDF draft preselects a possible regime, never confirms the deduction',()=>{
+ const review=reviewRegistry(datedLayout(2019,'contractor'),start);
+ const draft=planOrdinaryDraft(review,start,row(2019,{}));
+ assert.deepEqual(draft.ordinaryIncome,{kind:'standard-insured-mandate',gross:'160000',paymentFrom:'',paymentTo:'',capDays:'',confirmed:false});
+ assert.equal(draft.days,'');assert.equal(new PrefillSession(review).status(form(draft),2019),'pending');
+ assert.throws(()=>toPensionInput(form(draft)));
+ assert.throws(()=>planOrdinaryDraft(review,start,draft));
+ const complete={...draft,days:'365',ordinaryIncome:{...draft.ordinaryIncome,paymentFrom:'2019-01-01',paymentTo:'2019-12-31',confirmed:true}};
+ assert.equal(netEarnings(toPensionInput(form(complete)).earnings.find(r=>r.year===2019)).ordinaryInsuredContribution.rate,17);
+ const session=new PrefillSession(review);session.resolveManually(form(complete),2019,'manual');
+ assert.equal(session.status(form({...complete,ordinaryIncome:{...complete.ordinaryIncome,kind:'standard-entrepreneur'}}),2019),'changed');
+});
+test('choosing a regime is an edit, and a second distinct source regime blocks a single-component draft',()=>{
+ const l=datedLayout(2019,'contractor','2019-01-01','2019-06-30');
+ const review=reviewRegistry(l,start);
+ const chosen=row(2019,{ordinaryIncome:{kind:'standard-insured-mandate',gross:'',paymentFrom:'',paymentTo:'',capDays:'',confirmed:false}});
+ assert.equal(hasEnteredValues(chosen),true);assert.throws(()=>planOrdinaryDraft(review,start,chosen));
+ l.earnings.push({...l.earnings[0],start:'2019-07-01',end:'2019-12-31',serial:2,category:'self-employed'});
+ assert.equal(ordinaryBaseDraft(reviewRegistry(l,start),2019),undefined);
+});
+test('mandate draft refuses mixed financial cells, overlap, benefits and transition windows',()=>{
+ for(const mutate of [l=>l.earnings[0].regular=100,l=>l.insurance.push({...l.insurance[0],serial:2,category:'employee'}),l=>l.earnings.push({...l.earnings[0],serial:2,category:'employee'}),l=>l.insurance[0].category='conditional-benefit']){
+  const l=datedLayout(2019,'contractor');mutate(l);assert.equal(ordinaryBaseDraft(reviewRegistry(l,start),2019),undefined);
+ }
+ assert.equal(ordinaryBaseDraft(reviewRegistry(datedLayout(2010,'contractor'),start),2010),undefined);
+ assert.equal(ordinaryBaseDraft(reviewRegistry(datedLayout(1998,'contractor'),start),1998),undefined);
+});

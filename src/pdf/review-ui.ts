@@ -179,7 +179,7 @@ export function installPdfReview(form:ReviewForm) {
         const stage=button('Jövedelemalap előtöltése (ellenőrizendő)',()=>{
           if(!session)return;
           const fields=form.readFields(),row=fields.rows.find(r=>r.year===y.year)!;
-          if(!window.confirm('Csak a kiolvasott járulékalapot másoljuk át. A jogosult alapot, fizetési időszakot, jogcímet, plafont és osztónapokat külön ellenőrizze; ez nem az év jóváhagyása. Folytatja?'))return;
+          if(!window.confirm('Csak a kiolvasott járulékalapot és szükség esetén a lehetséges járulékszabályt töltjük elő. A jogosult alapot, fizetési időszakot, jogcímet, plafont és osztónapokat külön ellenőrizze; ez nem az év jóváhagyása. Folytatja?'))return;
           try {form.writeRows([planOrdinaryDraft(session.review,fields.start,row)]);form.focusOrdinary(y.year);status.textContent='A jövedelemalap előtöltve; a többi mező és az év ellenőrzése még szükséges.';}
           catch {status.textContent='Az előtöltés nem lehetséges. A már kitöltött jövedelemalap mezőket nem írjuk felül.';}
           refresh();

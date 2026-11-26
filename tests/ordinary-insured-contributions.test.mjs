@@ -91,3 +91,25 @@ test('2012 versus 2013 reviewed entrepreneur cap and tax transition',()=>{
  const r=netEarnings({...input,year:2013,ordinaryInsuredIncome:component(2013)});
  assert.equal(r.ceiling,null);assert.equal(r.regularAfterContributions,7335000);assert.equal(r.supplement,0);
 });
+
+for(const year of Array.from({length:10},(_,i)=>2010+i)) {
+ test(`standard insured mandate ${year}: no labour-market contribution`,()=>{
+  const rate=year===2010?15.5:year===2011?16:17;
+  const r=ordinaryInsuredContribution(reviewed('standard-insured-mandate',year===2010?'2010-01-11':`${year}-01-01`,`${year}-12-31`));
+  assert.equal(r.rate,rate);assert.equal(r.afterContributions,100000-rate*1000);
+ });
+}
+test('mandate regime rejects unsupported, transitional and unconfirmed payments',()=>{
+ for(const [from,to] of [['1998-01-01','1998-12-31'],['2009-01-01','2009-12-31'],['2010-01-10','2010-01-11'],['2019-12-31','2020-01-01'],['2020-01-01','2020-06-30'],['2020-07-01','2020-12-31']])assert.throws(()=>ordinaryInsuredContribution(reviewed('standard-insured-mandate',from,to)));
+ assert.throws(()=>ordinaryInsuredContribution({...reviewed('standard-insured-mandate','2019-01-01','2019-12-31'),regimeConfirmed:false}));
+});
+test('reviewed mandate and employee netting combine before annual tax',()=>{
+ const r=netEarnings({year:2019,days:365,regular:1000000,bonus:0,exempt:0,capAlreadyApplied:true,ordinaryInsuredIncome:reviewed('standard-insured-mandate','2019-07-01','2019-12-31',1000000)});
+ assert.equal(r.regularAfterContributions,1645000);assert.equal(r.tax,246750);assert.equal(r.net,1398250);
+});
+test('mandate cap transition is not bypassed by a reviewed contribution rate',()=>{
+ const base={days:365,regular:0,bonus:0,exempt:0,capAlreadyApplied:true,capDays:365};
+ const component=year=>reviewed('standard-insured-mandate',`${year}-01-01`,`${year}-12-31`,9000000);
+ assert.throws(()=>netEarnings({...base,year:2012,ordinaryInsuredIncome:component(2012)}));
+ assert.equal(netEarnings({...base,year:2013,ordinaryInsuredIncome:component(2013)}).regularAfterContributions,7470000);
+});

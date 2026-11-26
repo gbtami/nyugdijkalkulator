@@ -12,7 +12,7 @@ export function hasEnteredValues(row: RowFields): boolean {
 function snapshot(row: RowFields): string {
   return JSON.stringify([row.year,row.regular,row.bonus,row.exempt,row.days,row.capConfirmed,
     row.earlyPeriods?.map(p=>[p.period,p.regular,p.bonus,p.days])??null,
-    ordinaryFieldsPresent(row.ordinaryIncome)?[row.ordinaryIncome!.gross,row.ordinaryIncome!.paymentFrom,row.ordinaryIncome!.paymentTo,row.ordinaryIncome!.capDays,row.ordinaryIncome!.confirmed]:null]);
+    ordinaryFieldsPresent(row.ordinaryIncome)?[row.ordinaryIncome!.kind??'',row.ordinaryIncome!.gross,row.ordinaryIncome!.paymentFrom,row.ordinaryIncome!.paymentTo,row.ordinaryIncome!.capDays,row.ordinaryIncome!.confirmed]:null]);
 }
 
 function unsupported(year: AnnualReview): boolean {

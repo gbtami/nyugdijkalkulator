@@ -305,3 +305,69 @@ Tests: explicit 2010–2019 rate cases; 2009/2010 and 2019/2020 refusal
 boundaries; 2012/2013 cap and tax; form and raw base staging; synthetic
 JENYI no-overwrite, null bonus, invalidation and refusal cases. The browser
 confirmation still requires live testing. No private fixture data retained.
+
+## Reviewed insured mandates, 2010–2019 (D, 2026-11-26)
+
+A mandate (`megbízási jogviszony`) is not automatically an insured employment
+relationship. The historical Tbj (1997 LXXX) §5(1)(g) sets a threshold for
+insurance based on the eligible income, not the gross contractual fee.
+§19(2)–(3) and §24 establish personal pension and health deductions; §25/A(a)
+expressly excludes insured persons under §5(1)(g) from the labour-market
+contribution. Thus the employee/standard entrepreneur total in MÁK annex 2
+cannot be blindly applied to this relationship.
+
+Sources retrieved 2026-11-26:
+
+- [MÁK annex 2, contribution deductions](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=%2Fnyugdij%2Fjogszabalyi-hivatkozasok%2Flevonando-jarulekok-szazalekos-kulcsai), p. 1, table image and text checked, rows 2010–2019 and transitional footnote. Use the health and pension columns, not the employee total.
+- [Tbj effective 2010-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.41), §§5, 19, 24, 25/A; [effective 2012-11-30](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.64), same sections; [later historical version](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.100), §25/A and footnote 197, which identifies the insertion by 2009 LXXVII §116 and effective-income rule under §223(1). The sample effective texts and amendment provenance corroborate the exemption; the full effective-text chain remains to be audited.
+- [2009 LXXVII](https://njt.jog.gov.hu/jogszabaly/2009-77-00-00), §§116, 223. As in the prior entrepreneur prototype, exclude 2010-01-01 through 2010-01-10 conservatively because old-law payments can fall in that interval. Exclude other transitional payments by independent confirmation.
+
+| Payment window (inclusive; 2026 awards only) | Pension | Health | Labour market | Total |
+|---|---:|---:|---:|---:|
+| 2010-01-11 – 2010-12-31 | 9.5% | 6% | 0% | 15.5% |
+| 2011-01-01 – 2011-12-31 | 10% | 6% | 0% | 16% |
+| Each calendar year 2012–2019 | 10% | 7% | 0% | 17% |
+
+`standard-insured-mandate` is restricted to independently verified insured,
+ordinary taxable income on a common base, no special tax or contribution
+regime, no overlapping occupations/benefits, no own-right pension or
+private-fund exceptions, and verified combined cap (through 2012) and
+annual divisor days. It does not calculate the eligibility threshold, expense
+allowances, contribution bases or proportional service time. The 2020 H1
+transition remains excluded; H2 uses the existing unified regime. This is a
+contribution-stage extension using the existing notional tax pipeline; the
+combined pension calculation is not independently validated.
+
+`ordinaryRegimesForYear` returns all documented alternatives; the resolver
+requires an explicit kind for multi-option years. The browser uses a blank
+selector in such years and shows the chosen interval/rate. Selection changes
+clear the combined confirmation and invalidate the PDF review snapshot. A
+single supported regime is still fixed for other years. Only one reviewed
+additional component per year is supported: no simultaneous entrepreneur and
+mandate component. A single unambiguous base-only contractor source record
+can stage a possible regime plus the raw amount, but never confirms either.
+No overwrite, dates, cap/divisor days, eligibility, or conditional benefit
+resolution are inferred. Multiple candidate source regimes, overlapping
+records, structural/coverage issues and conditional benefits block drafting.
+The existing simplified manual review path is unchanged.
+
+### Earlier mandates and entrepreneurs: research leads, not new rules
+
+The [original 1997 LXXX text](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0)
+§§19, 24, 27, 29 includes 1998 pension (7%) and health (3%) deductions, but
+also scheduled a 9% pension rate in 2000, contrary to MÁK's effective 8%.
+This demonstrates why the effective amendment chain is necessary. See also
+[1998 LXVII amendment](https://mkogy.jogtar.hu/jogszabaly?docid=99800067.TV)
+and [1995 CXXIV amendment to the Flt](https://mkogy.jogtar.hu/jogszabaly?docid=99500124.TV)
+for the employment-based scope of the employee levy. Pre-2010 mandate and
+1997–2004 entrepreneur deductions are not enabled by this patch; the original
+text alone does not establish all applicable effective exceptions and rates.
+The earlier mandate with concurrent employment or conditional benefits is
+also outside the current reviewed nonoverlap contract. Further work should
+address that independently of the contribution-rate table.
+
+Tests: 10 rate cases, transition and unconfirmed refusals, cap transition,
+mixed employee/mandate annual tax, explicit form choice, draft and snapshot
+invalidation, refusal of multiple candidate regimes and overlaps. Synthetic
+arithmetic only; evidence D, no release gate change. Live browser selector
+and confirmation behavior still require smoke testing.
