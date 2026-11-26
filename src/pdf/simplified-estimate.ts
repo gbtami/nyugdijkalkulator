@@ -92,7 +92,7 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year===2020)) assumptions.push('transition-reported-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=2013&&y.year<2020)) assumptions.push('historical-reported-base');
   if(years.some(y=>y.status==='jenyi-baseline')) assumptions.push('jenyi-salary');
-  if(years.some(y=>y.status==='reported-base-baseline'&&y.year<1997)) assumptions.push('primary-jel-base');
+  if(years.some(y=>y.status==='reported-base-baseline'&&y.year<1997&&y.trace.sources.some(s=>s.category==='primary-company-member'))) assumptions.push('primary-jel-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=1997&&y.year<2013)) assumptions.push('capped-reported-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.trace.sources.some(s=>s.category==='self-employed'))) assumptions.push('historical-sole-proprietor-base');
   if(years.some(y=>y.status==='daily-ceiling-baseline')) assumptions.push('daily-aggregate-ceilings');

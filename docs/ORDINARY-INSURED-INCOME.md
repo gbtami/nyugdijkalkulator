@@ -599,3 +599,64 @@ integration `--sole-proprietor-bases` (2008 2,400,000 HUF, 2012 7,942,200 HUF;
 286,745 HUF monthly result). D evidence: no independent MÁK result, authentic
 field semantics, full historical amendment audit or independently confirmed
 regime. Synthetic-only release gate unchanged.
+
+
+## Phase 67: pre-1997 sole-proprietor reported bases (ORD-22)
+
+**Scope:** 1992-03-01–1996-12-31 reported bases, 2026 pension commencement;
+restricted simplified scenario, not a confirmed primary occupation or a
+reconstruction of the actual monthly contribution settlement. Sources retrieved
+2026-11-26:
+
+- [1992 IX §49(4)](https://njt.jog.gov.hu/jogszabaly/1992-9-00-00): the
+  separate transitional ceiling for T. 103/D (2)–(3) is 480,000 HUF for
+  March–December 1992 (48,000/month, 1,600/day), rather than the general
+  750,000 HUF or the JEL transition under §49(3). §49(1) distinguishes
+  March and July effective provisions; [1992 XLVIII §§1, 3](https://njt.jog.gov.hu/jogszabaly/1992-48-00-00)
+  replaces the minimum-base rule on July 1 but retains the ordinary nominal
+  900,000 HUF annual / 75,000 monthly / 2,500 daily limit; the special 1992
+  transitional limit is not expressly repealed by that amendment.
+- [1993 VIII §§27–30, 39](https://njt.jog.gov.hu/jogszabaly/1993-8-00-00)
+  changes general and company-member rules from March 1, without replacing
+  the ordinary sole-proprietor upper-limit text. For 1993–96 use the ordinary
+  75,000 HUF monthly / 900,000 annual ceiling as a conservative aggregate
+  assumption. [1995 XII §11](https://njt.jog.gov.hu/jogszabaly/1995-12-00-00)
+  modifies starting businesses, excluded periods and company-tax income;
+  [73/1995 AB, reasoning II.3 and III.2](https://njt.jog.gov.hu/jogszabaly/1995-73-30-75)
+  confirms the 900,000 annual/75,000 monthly/2,500 daily ordinary base and
+  the separate personal contributions, and identifies the concurrent-company
+  issue. [1995 CXVIII §§11,13,27](https://njt.jog.gov.hu/jogszabaly/1995-118-00-00)
+  confirms the same ordinary limit from 1996-01-01. The complete intervening
+  amendment and exception audit is still outstanding; these are ordinary
+  scenario limits, not all regimes.
+- [48/1992 Korm. rendelet](https://njt.jog.gov.hu/jogszabaly/1992-48-20-22)
+  contains transitional treatment for certain contribution-class cases and
+  new businesses. Earlier contribution-class rules and January–February 1992
+  remain unresolved. No inference of actual tax regime or paid contributions.
+- Tny §22(1)(a) and Vhr §14(2), ORD-16/PRIMARY-OCCUPATION: pre-1997 eligibility
+  depends on historical rules; generic sole-proprietor labels do not establish
+  primary status. Assume primary, pension-eligible, taxable base only in a
+  year of fully matched, isolated sole-proprietor income and insurance.
+
+**Implementation:** `reported-base-baseline.ts` extends ORD-21 only for one
+insurance interval consisting of whole paid calendar months; all recognised
+insurance days must be covered by positive base-only records. Reject early
+1992 rows crossing the March boundary, mixed or overlapping occupations,
+partial months, and above-limit amounts. Use unchanged base if it fits both
+category-specific aggregate monthly limit and applicable general MÁK aggregate
+limit (1993 hybrid or 1994–96 daily; for a short February the general daily
+limit may be lower). The latter is a conservative intersection, not evidence
+of a universal statutory sole-proprietor settlement limit. No allocation of
+monthly amounts, minimum base or excluded days is inferred. No additional
+historical deduction, proportional service calculation or confirmation of
+actual primary occupation. `historical-sole-proprietor-base` explicitly
+states assumptions; `primary-jel-base` now appears only for actual JEL rows.
+Detailed method retains baseline. Synthetic-only gate unchanged.
+
+**Validation:** exact and excess 1992/1993–96 limits, pre-March 1992 rejection,
+whole/partial month and February daily ceiling intersection, competing
+occupations, multiple insurance intervals, distinct JEL assumptions. New
+`--early-sole-proprietor` synthetic fixture (1992 March–December 480,000;
+1993 900,000; April–June 1995 225,000; 1996 900,000; 8,433 days;
+331,760 HUF monthly) checked against independently assembled engine input.
+Evidence D, no independent official or authentic PDF validation. No new rates.

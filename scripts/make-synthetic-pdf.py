@@ -20,6 +20,7 @@ parser.add_argument('--jenyi-career', action='store_true', help='Fictional 1995 
 parser.add_argument('--oldest-jel', action='store_true', help='Fictional 1989–1991 primary company-member bases plus ordinary career')
 parser.add_argument('--early-jel', action='store_true', help='Fictional 1992–1995 primary company-member bases plus ordinary career')
 parser.add_argument('--primary-jel', action='store_true', help='Fictional 1996 primary company member plus ordinary career')
+parser.add_argument('--early-sole-proprietor', action='store_true', help='Fictional 1992–1996 sole-proprietor bases plus ordinary career')
 parser.add_argument('--sole-proprietor-bases', action='store_true', help='Fictional 2008 and 2012 sole-proprietor bases within historical ceilings')
 parser.add_argument('--capped-bases', action='store_true', help='Fictional 2008 and 2012 reported bases within historical ceilings')
 parser.add_argument('--transition-bases', action='store_true', help='Fictional 2020 split mandate bases')
@@ -35,6 +36,8 @@ parser.add_argument('--career', action='store_true', help='Complete fictional or
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
+if args.early_sole_proprietor and any(v for k, v in vars(args).items() if k not in ('output', 'font', 'early_sole_proprietor')):
+    parser.error('--early-sole-proprietor is a separate fixture')
 if args.sole_proprietor_bases and any(v for k, v in vars(args).items() if k not in ('output', 'font', 'sole_proprietor_bases')):
     parser.error('--sole-proprietor-bases is a separate fixture')
 if (args.early_jel or args.oldest_jel) and any((args.early_jenyi, args.jenyi_career, args.primary_jel, args.capped_bases, args.capped_concurrent, args.transition_bases, args.gyes_career, args.isolated_benefit, args.mixed_benefit, args.concurrent_career, args.historical_bases, args.reported_bases, args.daily_ceilings, args.early_ceilings, args.career, args.concurrent, args.split, args.headerless)):
@@ -122,7 +125,7 @@ def table(kind, top, rows, variant=False, open_last=False, headerless=False):
                     for i, line in enumerate(value):
                         write(line,x-5 if len(value)==3 else x,top+header_h+n*row_h+(8+i*8 if len(value)==3 else 12+i*10),5.5 if len(value)==3 else 6.5)
                 else:
-                    write(value,x,top+header_h+n*row_h+18,7 if args.jenyi_career or args.primary_jel or args.career or args.concurrent or args.early_ceilings or args.early_jenyi or args.early_jel or args.oldest_jel or args.daily_ceilings or args.reported_bases or args.historical_bases or args.transition_bases or args.sole_proprietor_bases or args.capped_bases or args.capped_concurrent or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit else 8)
+                    write(value,x,top+header_h+n*row_h+18,7 if args.jenyi_career or args.primary_jel or args.career or args.concurrent or args.early_ceilings or args.early_jenyi or args.early_jel or args.oldest_jel or args.daily_ceilings or args.reported_bases or args.historical_bases or args.transition_bases or args.early_sole_proprietor or args.sole_proprietor_bases or args.capped_bases or args.capped_concurrent or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit else 8)
 
 
 if args.concurrent:
@@ -145,7 +148,7 @@ if args.concurrent:
     c.save()
     raise SystemExit(0)
 
-if args.early_ceilings or args.daily_ceilings or args.early_jenyi or args.early_jel or args.oldest_jel:
+if args.early_ceilings or args.daily_ceilings or args.early_jenyi or args.early_jel or args.oldest_jel or args.early_sole_proprietor:
     # Historical ceiling and matched JENYI probes. Not actual historical payroll.
     title(1)
     write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
@@ -154,6 +157,12 @@ if args.early_ceilings or args.daily_ceilings or args.early_jenyi or args.early_
                  ('1996.01.01.','1996.12.31.',366,1000000),
                  ('1999.07.01.','1999.12.31.',184,2000000)]
         gross_overrides = {2012: 9000000, 2013: 9000000}
+    elif args.early_sole_proprietor:
+        early = [('1992.03.01.','1992.12.31.',306,480000),
+                 ('1993.01.01.','1993.12.31.',365,900000),
+                 ('1995.04.01.','1995.06.30.',91,225000),
+                 ('1996.01.01.','1996.12.31.',366,900000)]
+        gross_overrides = {}
     elif args.oldest_jel:
         early = [('1989.07.01.','1989.12.31.',184,120000),
                  ('1990.01.01.','1990.12.31.',365,240000),
@@ -190,8 +199,11 @@ if args.early_ceilings or args.daily_ceilings or args.early_jenyi or args.early_
             for serial,(start,end,days,gross) in enumerate(records[offset:offset+10],offset+1):
                 common = [serial,start,end]
                 jel = (args.early_jel or args.oldest_jel) and serial <= len(early)
+                sole = args.early_sole_proprietor and serial <= len(early)
                 if kind == 'insurance':
-                    rows.append(common+['Minta Z','Kft. tag' if jel else 'Munkaviszony',days,'N',None,'N',None,0])
+                    rows.append(common+['Minta Z','Egyéni vállalkozó' if sole else 'Kft. tag' if jel else 'Munkaviszony',days,'N',None,'N',None,0])
+                elif sole:
+                    rows.append(common+[None,'Minta Z','Egyéni vállalkozó',None,0,0,0,0,gross,None])
                 elif jel:
                     role = ('Társas vállalkozás', 'biztosított (főfoglalkozású)', 'tagja (JEL)')
                     rows.append(common+[None,'Minta Z',role,None,0,0,0,0,gross,None])
