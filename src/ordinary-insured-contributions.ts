@@ -26,6 +26,10 @@ export interface RegimeWindow {
 const windows: readonly RegimeWindow[] = [
   {kind:'primary-sole-proprietor',from:'1995-04-01',to:'1995-12-31',rateTenths:100},
   {kind:'primary-company-member',from:'1996-01-01',to:'1996-12-31',rateTenths:100},
+  // Pre-2005 standard nonemployee regimes: no employee or entrepreneur levy.
+  // Only a verified common taxable base, without concurrent occupation or exemptions.
+  ...[100,100,110,110,110,110,115,125].flatMap((rateTenths,i):RegimeWindow[]=>
+    (['standard-entrepreneur','standard-insured-mandate'] as const).map(kind=>({kind,from:`${1997+i}-01-01`,to:`${1997+i}-12-31`,rateTenths}))),
   {kind:'standard-entrepreneur',from:'2005-01-01',to:'2005-12-31',rateTenths:165},
   {kind:'standard-entrepreneur',from:'2007-01-01',to:'2007-12-31',rateTenths:195},
   {kind:'standard-entrepreneur',from:'2008-01-01',to:'2008-12-31',rateTenths:195},

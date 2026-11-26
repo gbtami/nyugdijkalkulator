@@ -43,6 +43,7 @@
 - [x] Expand the reviewed nonemployee regime allowlist, form and raw PDF base drafts to 2005, 2007–08, 2009 H1 and standard unified 2020 H2–2026. See ORDINARY-INSURED-INCOME.md; evidence D.
 - [x] Document historical JENYI/JEL form provenance, stage reviewed JENYI salary cells, and extend standard entrepreneur deductions through 2010–19 (restricted windows, evidence D).
 - [x] Add reviewed insured mandate deductions for 2010–19, explicit selection when multiple regimes exist, and unconfirmed base-only PDF drafts. Evidence D; no automatic eligibility or overlap resolution.
+- [x] Extend reviewed standard entrepreneur and insured mandate common-base deductions to 1997–2004. Evidence D; concurrent relationships, special bases and independent calculation validation remain open.
 - [ ] Audit remaining ordinary insured regimes, resolve remaining JENYI/mandate classifications and complete year aggregation, verify the new browser controls, and obtain independent validation; do not map nonemployee bases to employee salary automatically.
 - [ ] Production build, offline/network tests, security review, privacy notice, independent pension-law review, release.
 

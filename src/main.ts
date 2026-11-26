@@ -51,7 +51,7 @@ const regimeLabels:Record<OrdinaryIncomeKind,string>={
   'primary-sole-proprietor':'Főfoglalkozású egyéni vállalkozó',
   'primary-company-member':'Főfoglalkozású társas vállalkozó',
   'standard-entrepreneur':'Vállalkozó, általános járulékszabály',
-  'standard-insured-mandate':'Biztosított megbízott, munkaerőpiaci járulék nélkül',
+  'standard-insured-mandate':'Biztosított megbízott, csak egészségbiztosítási és nyugdíjjárulék',
   'standard-unified-insured':'Biztosított, egységes társadalombiztosítási járulék',
 };
 const hasOrdinary=(year:number)=>ordinaryRegimesForYear(year).length>0;

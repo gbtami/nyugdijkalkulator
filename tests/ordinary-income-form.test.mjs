@@ -173,5 +173,28 @@ test('mandate draft refuses mixed financial cells, overlap, benefits and transit
   const l=datedLayout(2019,'contractor');mutate(l);assert.equal(ordinaryBaseDraft(reviewRegistry(l,start),2019),undefined);
  }
  assert.equal(ordinaryBaseDraft(reviewRegistry(datedLayout(2010,'contractor'),start),2010),undefined);
- assert.equal(ordinaryBaseDraft(reviewRegistry(datedLayout(1998,'contractor'),start),1998),undefined);
+ assert.equal(ordinaryBaseDraft(reviewRegistry(datedLayout(1998,'contractor'),start),1998).kind,'standard-insured-mandate');
+});
+
+test('1997–2004 PDF drafts offer explicit regime selection without confirming eligibility',()=>{
+ for(const year of [1997,1998,1999,2000,2001,2002,2003,2004]) {
+  for(const [category,kind] of [['self-employed','standard-entrepreneur'],['primary-company-member','standard-entrepreneur'],['contractor','standard-insured-mandate']]) {
+   const review=reviewRegistry(datedLayout(year,category),start);
+   const draft=planOrdinaryDraft(review,start,row(year,{}));
+   assert.deepEqual(draft.ordinaryIncome,{kind,gross:'160000',paymentFrom:'',paymentTo:'',capDays:'',confirmed:false});
+   assert.equal(draft.days,'');assert.equal(new PrefillSession(review).status(form(draft),year),'pending');
+   assert.throws(()=>toPensionInput(form(draft)));
+   const days=String((Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000);
+   const complete={...draft,days,ordinaryIncome:{...draft.ordinaryIncome,paymentFrom:`${year}-01-01`,paymentTo:`${year}-12-31`,capDays:days,confirmed:true}};
+   const result=toPensionInput(form(complete)).earnings.find(r=>r.year===year);
+   assert.equal(netEarnings(result).ordinaryInsuredContribution.rate,year<=1998?10:year<=2002?11:year===2003?11.5:12.5);
+  }
+ }
+});
+test('1998 concurrent relationship or benefit evidence continues to block a mandate draft',()=>{
+ for(const category of ['employee','conditional-benefit']) {
+  const l=datedLayout(1998,'contractor');
+  l.insurance.push({...l.insurance[0],serial:2,category});
+  assert.equal(ordinaryBaseDraft(reviewRegistry(l,start),1998),undefined);
+ }
 });

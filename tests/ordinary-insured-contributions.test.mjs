@@ -52,7 +52,7 @@ for(const [year,rate,net,last] of [[2005,16.5,83500,'12-31'],[2007,19.5,80500,'1
  });
 }
 test('entrepreneur regime rejects unverified years and 2009 threshold transition',()=>{
- for(const [from,to] of [['2004-01-01','2004-12-31'],['2006-01-01','2006-08-31'],['2006-09-01','2006-12-31'],['2009-06-01','2009-07-01'],['2009-07-01','2009-12-31'],['2010-01-01','2010-01-10']])
+ for(const [from,to] of [['1996-01-01','1996-12-31'],['2006-01-01','2006-08-31'],['2006-09-01','2006-12-31'],['2009-06-01','2009-07-01'],['2009-07-01','2009-12-31'],['2010-01-01','2010-01-10']])
   assert.throws(()=>ordinaryInsuredContribution(reviewed('standard-entrepreneur',from,to)),/Unsupported/);
 });
 for(const year of [2020,2021,2022,2023,2024,2025,2026]) {
@@ -100,7 +100,7 @@ for(const year of Array.from({length:10},(_,i)=>2010+i)) {
  });
 }
 test('mandate regime rejects unsupported, transitional and unconfirmed payments',()=>{
- for(const [from,to] of [['1998-01-01','1998-12-31'],['2009-01-01','2009-12-31'],['2010-01-10','2010-01-11'],['2019-12-31','2020-01-01'],['2020-01-01','2020-06-30'],['2020-07-01','2020-12-31']])assert.throws(()=>ordinaryInsuredContribution(reviewed('standard-insured-mandate',from,to)));
+ for(const [from,to] of [['1996-01-01','1996-12-31'],['2009-01-01','2009-12-31'],['2010-01-10','2010-01-11'],['2019-12-31','2020-01-01'],['2020-01-01','2020-06-30'],['2020-07-01','2020-12-31']])assert.throws(()=>ordinaryInsuredContribution(reviewed('standard-insured-mandate',from,to)));
  assert.throws(()=>ordinaryInsuredContribution({...reviewed('standard-insured-mandate','2019-01-01','2019-12-31'),regimeConfirmed:false}));
 });
 test('reviewed mandate and employee netting combine before annual tax',()=>{
@@ -112,4 +112,34 @@ test('mandate cap transition is not bypassed by a reviewed contribution rate',()
  const component=year=>reviewed('standard-insured-mandate',`${year}-01-01`,`${year}-12-31`,9000000);
  assert.throws(()=>netEarnings({...base,year:2012,ordinaryInsuredIncome:component(2012)}));
  assert.equal(netEarnings({...base,year:2013,ordinaryInsuredIncome:component(2013)}).regularAfterContributions,7470000);
+});
+
+// Earlier ordinary regimes, under the explicitly reviewed common-base contract.
+for(const [year,rate] of [[1997,10],[1998,10],[1999,11],[2000,11],[2001,11],[2002,11],[2003,11.5],[2004,12.5]]) {
+ for(const kind of ['standard-entrepreneur','standard-insured-mandate']) {
+  test(`${kind} ${year}: documented common-base personal deductions`,()=>{
+   const r=ordinaryInsuredContribution(reviewed(kind,`${year}-01-01`,`${year}-12-31`));
+   assert.equal(r.rate,rate);assert.equal(r.afterContributions,100000-rate*1000);
+   assert.equal(ordinaryInsuredContribution(reviewed(kind,`${year}-06-01`,`${year}-06-30`)).rate,rate);
+  });
+ }
+}
+test('earlier ordinary income refuses cross-year payments and unsupported regime boundaries',()=>{
+ for(const kind of ['standard-entrepreneur','standard-insured-mandate']) {
+  assert.throws(()=>ordinaryInsuredContribution(reviewed(kind,'1996-12-31','1997-01-01')));
+  assert.throws(()=>ordinaryInsuredContribution(reviewed(kind,'2003-12-31','2004-01-01')));
+  assert.throws(()=>ordinaryInsuredContribution(reviewed(kind,'2004-12-31','2005-01-01')));
+  assert.throws(()=>ordinaryInsuredContribution({...reviewed(kind,'1998-01-01','1998-12-31'),regimeConfirmed:false}));
+ }
+ assert.throws(()=>ordinaryInsuredContribution(reviewed('standard-insured-mandate','2005-01-01','2005-12-31')));
+});
+test('1998 mixed ordinary netting uses a single annual tax calculation and verified cap',()=>{
+ const component=reviewed('standard-insured-mandate','1998-07-01','1998-12-31',200000);
+ const input={year:1998,days:365,regular:300000,bonus:0,exempt:0,capDays:365,capAlreadyApplied:true,ordinaryInsuredIncome:component};
+ const r=netEarnings(input);
+ assert.equal(r.eligibleGross,500000);assert.equal(r.regularAfterContributions,445500);
+ assert.equal(r.annualised,445500);assert.equal(r.ordinaryInsuredContribution.rate,10);
+ assert.throws(()=>netEarnings({...input,capAlreadyApplied:false}));
+ assert.throws(()=>netEarnings({...input,capDays:1}));
+ // Tax is the existing pension-specific notional-tax model, not actual payroll tax.
 });

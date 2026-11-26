@@ -371,3 +371,67 @@ mixed employee/mandate annual tax, explicit form choice, draft and snapshot
 invalidation, refusal of multiple candidate regimes and overlaps. Synthetic
 arithmetic only; evidence D, no release gate change. Live browser selector
 and confirmation behavior still require smoke testing.
+
+## Reviewed standard entrepreneur and insured mandate, 1997–2004 (D, 2026-11-26)
+
+Supersedes the earlier unsupported-period note for this restricted subset.
+This is a pension-specific deduction model for independently established
+eligible ordinary taxable gross, not a historical payroll simulator. The
+payment year determines the rate; the source registry interval is not proof
+of payment date. Scope: 2026 awards, within the existing award-date audit
+limitations. For each calendar year below, both `standard-entrepreneur` and
+`standard-insured-mandate` are selectable for January 1 through December 31
+(inclusive), only when the indicated standard rules apply. No employee levy
+or separate entrepreneur levy applies in these reviewed nonemployee cases.
+
+| Payment year | Pension | Health | Total |
+|---|---:|---:|---:|
+| 1997 | 6% | 4% | 10% |
+| 1998 | 7% | 3% | 10% |
+| 1999–2002 (each year) | 8% | 3% | 11% |
+| 2003 | 8.5% | 3% | 11.5% |
+| 2004 | 8.5% | 4% | 12.5% |
+
+Sources retrieved 2026-11-26 (promulgated amending texts, not today's
+consolidated Tbj projected backwards):
+
+- [MÁK 2026 annex 2](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=%2Fnyugdij%2Fjogszabalyi-hivatkozasok%2F2.-sz.-melleklet---levonando-jarulekok-szazalekos-kulcsai), p. 1, checked table image and text, rows 1997–2004. The two personal insurance columns corroborate the rates above. The employee total is not the nonemployee total.
+- 1997: [1995 CXVIII §11](https://mkogy.jogtar.hu/jogszabaly?docid=99500118.TV) sets old T. 103(2) at 4%/6%; [1996 LXXXVII §§1, 10–15, 27](https://mkogy.jogtar.hu/jogszabaly?docid=99600087.TV) changes the old T. from 1997-01-01, retaining the reference to 103(2) for insured mandates and entrepreneurs, including separate rules for concurrent insurance. §27(5) applies the relevant new provisions first to January 1997 contributions. Exclude old-law and exceptional payments by confirmation.
+- 1998–99: [original 1997 LXXX §§5, 9, 19(2)(a), 19(3), 24, 27, 29, 31](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0) establishes insured relationships and the standard personal rates from 1998-01-01. [1998 LXVII §5](https://mkogy.jogtar.hu/jogszabaly?docid=99800067.TV) changes employer rates and the private-fund component, not the scheduled 1999 standard personal rates. Private-fund exceptions are excluded from this prototype.
+- 2000–02: [1999 XCIX §100(2)](https://mkogy.jogtar.hu/jogszabaly?docid=99900099.TV&pagenum=2) replaces Tbj 19(2) with the standard 8% rate from 2000, rather than the originally scheduled 9%. [2000 CXIII §151](https://mkogy.jogtar.hu/jogszabaly?docid=a0000113.TV&pagenum=3) changes employer rates for 2001/02, not personal 19(2)–(3). MÁK confirms 8% and 3% in all these years.
+- 2003: [2002 XLII §193](https://mkogy.jogtar.hu/jogszabaly?docid=A0200042.TV&pagenum=3) replaces Tbj 19(2), including 8.5% standard pension; §195 modifies certain health exemptions and pension cap. MÁK confirms 3% health in 2003.
+- 2004: [2003 XCI §153](https://mkogy.jogtar.hu/jogszabaly?docid=A0300091.TV&pagenum=3) amends Tbj 19(3) to 4% health; §154 changes the ceiling. MÁK confirms 8.5% pension and 4% health.
+- [1995 CXXIV §13](https://mkogy.jogtar.hu/jogszabaly?docid=99500124.TV) replaces Flt 41 with an employment-based levy. [2004 CI, Flt 44–46/B insertion](https://mkogy.jogtar.hu/jogszabaly?docid=a0400101.TV&pagenum=3) establishes the separate entrepreneur levy from 2005; MÁK annex 2 confirms its 2005–09 period. No extrapolation of the earlier rates to 2005 mandates.
+
+The existing contract requires verified taxable pension-eligible gross on
+one common base, no concurrent occupation, conditional benefit, contribution
+exemption, private-fund exception, special taxation/base or unresolved
+transition, and verified combined historical ceiling and divisor days.
+This excludes cases such as secondary entrepreneurs with a 36-hour job,
+whose health contribution treatment could differ, as well as unverified
+EVA bases. The engine does not establish insurance eligibility or expense
+allowances from contractual fees. Payment windows alone do not prove any
+of these facts. Full historical effective-version and transition audit
+remains outstanding. The 1997 and 1998 law transitions are not automatic
+classification rules. Combined gross cap checks remain conservative; no
+component-specific above-ceiling allocation has been added.
+
+Implementation: `ordinary-insured-contributions.ts` adds 16 regime windows;
+existing `ordinaryRegimesForYear`, form selector and `ordinaryBaseDraft`
+share these definitions. The two rates are deliberately separate regime
+choices even when numerically equal. `roundProduct` retains existing
+whole-HUF rounding, and `netEarnings` combines contribution-reduced income
+before annual notional PIT. No change to existing PIT/credit formulas;
+nonemployee application of these historical credits and rounding still needs
+independent verification. The single additional income component limitation
+remains. Only unambiguous, nonoverlapping base-only PDF records can stage a
+raw amount and proposed regime. No automatic transfer or confirmation, no
+source-date-to-payment-date inference, no automatic divisor calculation.
+The concurrent/conditional cases remain blocked, even in newly covered years.
+
+Tests: 16 standard rate cases with full and partial payment windows,
+transition and unconfirmed rejections, 1998 mixed annual arithmetic and
+cap checks, form and PDF draft integration across all eight years, and
+refusal of overlaps and benefits. Local synthetic tests do not validate
+legal parity; no independent worked calculation identified. Evidence D,
+release gates unchanged, browser smoke test outstanding.
