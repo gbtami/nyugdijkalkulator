@@ -672,3 +672,50 @@ contains a 2008 company-member base of 7,137,000 HUF and a 2012 mandate base of
 4,800,000 HUF; simplified 292,285 HUF, detailed not prepared. Unit tests cover
 all 16 cap boundaries and partial/sequential records. Authentic PDF semantics,
 independent MÁK comparison and legal validation remain outstanding.
+
+
+## Phase 60: shared historical ceiling check for concurrent ordinary income
+
+For 2026 commencement only, extend phase 53 to 1997-01-01–2012-12-31.
+[1996 LXXXVII](https://njt.jog.gov.hu/jogszabaly/1996-87-00-00), §12
+(replacing T. 103/B(2)–(5), effective 1997-01-01), establishes a combined
+pension contribution ceiling of 3,300 HUF/day. The amended pension earnings
+provision also refers to combined eligible earnings after 1996. The original
+[1997 LXXX §31(1)](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0)
+(effective 1998-01-01) and [2012 historical version §§24,31(2)](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.62)
+confirm the combined limit; §24 excludes periods without contributory income.
+Sources rechecked 2026-11-26. Daily amounts use the previously checked MÁK
+schedule (ORD-08/14); full intervening amendment/exception audit outstanding.
+
+`concurrent-baseline.ts` reuses phase 53's service union reconciliation and
+conservative owner matching. Require fully recognised insurance periods and
+fully paid days in every active relationship, distinct supported category
+families, no absence rows, no mixed money fields, no bonuses or conditional
+benefits. Calculate one aggregate ceiling = daily limit times unique insured
+days. Under the explicit fully paid scenario these days also serve as cap
+and divisor days, but they are not generally interchangeable. Accept combined
+regular earnings and reported contribution bases unchanged only at or below
+this ceiling. No clipping, allocation among employers, deduction reconstruction
+from paid contributions, or claim that the generic exported base is already
+capped. `capAlreadyApplied` asserts only the scenario aggregate check. Standard
+simplified annual rate; no pre-2013 detailed deduction or 36-hour exemption.
+Existing uncapped and manual paths unchanged. Retain the simplified annual
+input in any later detailed comparison. Trace and Hungarian explanation
+identify the single shared cap and assumptions.
+
+Unit tests exercise all 16 annual boundaries, one HUF above each limit,
+partial-year unique days, absence and ambiguous overlap rejection, and
+coexistence with an uncapped detailed refinement. Synthetic `--capped-concurrent`
+fixture contains 2012 salary 3,600,000 HUF and concurrent mandate base
+4,342,200 HUF, total 7,942,200 HUF (21,700 × 366), 183 overlap days.
+Service row sum 7,488, reconciled service and divisor days 7,305;
+simplified 291,215 HUF, no detailed refinement. Evidence D, not independent
+pension validation. Authentic field semantics, special regimes, above-cap
+allocation, absences, same-family overlap and 2020 concurrent transition
+remain unresolved; synthetic-only release gate unchanged.
+
+```sh
+uv run --with reportlab python scripts/make-synthetic-pdf.py --capped-concurrent /tmp/synthetic-pension-capped-concurrent.pdf
+npm run build
+node scripts/test-capped-concurrent-pdf.mjs /tmp/synthetic-pension-capped-concurrent.pdf
+```

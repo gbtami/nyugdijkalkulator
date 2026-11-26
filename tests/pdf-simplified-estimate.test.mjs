@@ -410,7 +410,49 @@ for(const y of [2013,2019,2021,2025])test(`concurrent full paid days and standar
   assert.equal(year(e,y).row.days,365);assert.equal(e.result.simplified.days,7305);
   assert.equal(e.result.detailed.status,y<=2019?'calculated':'not-prepared');
 });
-for(const y of [2012,2020])test(`concurrent unsupported transition ${y} remains blocked`,()=>withheld(get(concurrentCareer(y)),'service-unavailable'));
+for(const y of [2020])test(`concurrent unsupported transition ${y} remains blocked`,()=>withheld(get(concurrentCareer(y)),'service-unavailable'));
+function cappedConcurrentCareer(y,excess=0) {
+  const cap=annualCaps[y-1994];
+  const l=career();
+  let w=l.earnings.find(w=>w.start===`${y}-01-01`);
+  if(!w) {
+    w=wage(y,{serial:40});l.earnings.push(w);l.insurance.push(insurance(w));
+    const statement=l.serviceStatements[0];statement.start=w.start;
+    const service=7305+days(w.start,w.end);statement.years=Math.floor(service/365);statement.days=service%365;
+  }
+  w.regular=Math.floor(cap/2);
+  const extra=wage(y,{serial:41,start:`${y}-04-01`,end:`${y}-09-30`,category:'contractor',regular:null,contributionBase:cap-w.regular+excess});
+  l.earnings.push(extra);l.insurance.push(insurance(extra,{category:'contractor'}));
+  return l;
+}
+for(let y=1997;y<=2012;y++)test(`shared historical ceiling ${y}: exact limit accepted, one forint above rejected`,()=>{
+  const l=cappedConcurrentCareer(y),r=get(l),copy=structuredClone(r),p=prepareSimplifiedPdf(r);
+  assert.equal(p.status,'prepared');const e=year(p,y),cap=annualCaps[y-1994],d=days(`${y}-01-01`,`${y}-12-31`);
+  assert.equal(e.status,'concurrent-baseline');assert.equal(e.row.regular,cap);assert.equal(e.row.days,d);assert.equal(e.row.capAlreadyApplied,true);
+  assert.deepEqual(e.trace.ceiling,{dailyLimit:cap/d,days:d,amount:cap});assert.equal(e.trace.concurrentDays,183);
+  assert.ok(p.assumptions.includes('concurrent-capped'));assert.deepEqual(r,copy);
+  const result=estimatePdfComparison(r);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'not-prepared');
+  assert.equal(result.result.simplified.annual.find(a=>a.year===y).eligibleGross,cap);
+  withheld(get(cappedConcurrentCareer(y,1)),'unresolved-years');
+});
+test('partial-year concurrent ceiling uses unique days, not the annual maximum or sum of rows',()=>{
+  const l=cappedConcurrentCareer(2012);const w=l.earnings.find(w=>w.start==='2012-01-01');const i=l.insurance.find(w=>w.start==='2012-01-01');
+  w.start=i.start='2012-04-01';i.recognisedDays=275;
+  const service=7305-91;l.serviceStatements[0].years=Math.floor(service/365);l.serviceStatements[0].days=service%365;
+  w.regular=3000000;l.earnings.at(-1).contributionBase=2967500;
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.deepEqual(year(p,2012).trace.ceiling,{dailyLimit:21700,days:275,amount:5967500});
+  l.earnings.at(-1).contributionBase++;withheld(get(l),'unresolved-years');
+});
+test('capped concurrent years with unpaid time or same-family overlap remain blocked',()=>{
+  const l=cappedConcurrentCareer(2012);l.earnings.push(concurrentAbsence(2012));withheld(get(l),'unresolved-years');
+  const same=cappedConcurrentCareer(2012);same.earnings.at(-1).category='employee';same.earnings.at(-1).regular=100000;same.earnings.at(-1).contributionBase=null;same.insurance.at(-1).category='employee';withheld(get(same),'unresolved-years');
+});
+test('capped concurrent company member and mandate can coexist with a later detailed refinement',()=>{
+  const l=cappedConcurrentCareer(2008);const wageRow=l.earnings.find(w=>w.start==='2008-01-01');wageRow.category='company-member';wageRow.contributionBase=wageRow.regular;wageRow.regular=null;l.insurance.find(w=>w.start==='2008-01-01').category='company-member';
+  const later=concurrentCareer(2019);l.earnings.push(later.earnings.at(-1));l.insurance.push(later.insurance.at(-1));
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'calculated');
+  assert.equal(year(e,2008).trace.reportedRegular,0);assert.equal(e.result.detailed.years.find(y=>y.year===2008).status,'simplified');
+});
 for(const [name,mutate] of [
   ['incorrect statement',l=>l.serviceStatements[0].days++],
   ['partially recognised insurance',l=>l.insurance.at(-1).recognisedDays--],
