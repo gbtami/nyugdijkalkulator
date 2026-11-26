@@ -741,3 +741,14 @@ classification and show the `jenyi-salary` assumption; no claim that
 primary status or actual contribution treatment has been verified. No
 manual historical questionnaire, new detailed rule or change to release
 restrictions. Synthetic `--jenyi-career`: 287,475 HUF simplified.
+
+
+## Phase 63: early matched JENYI
+
+ORD-18 extends the phase 62 salary-shaped assumption to March 1992–1993,
+using the same early aggregate ceiling helper as phase 47. Separate
+uncapped January–February 1992 ordinary wages are accepted unchanged;
+JENYI labels before March, partial capped months and above-cap totals
+remain blocked. No allocation, manual questionnaire or new detailed
+refinement. Fictional `--early-jenyi`: 327,400 HUF, 8,036 divisor days.
+See [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md) for limitations.

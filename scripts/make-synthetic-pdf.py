@@ -23,6 +23,7 @@ parser.add_argument('--transition-bases', action='store_true', help='Fictional 2
 parser.add_argument('--historical-bases', action='store_true', help='Fictional 2013–2019 nonemployee reported pension bases')
 parser.add_argument('--reported-bases', action='store_true', help='Fictional 2021–2025 nonemployee reported pension bases')
 parser.add_argument('--daily-ceilings', action='store_true', help='Fictional 1994–2013 daily ceiling transition probes')
+parser.add_argument('--early-jenyi', action='store_true', help='Fictional 1992 split employee/JENYI and 1993 JENYI records')
 parser.add_argument('--early-ceilings', action='store_true', help='Add fictional 1992–93 records to the ordinary career fixture')
 parser.add_argument('--capped-concurrent', action='store_true', help='Complete fictional career with a concurrent 2012 mandate at the shared ceiling')
 parser.add_argument('--concurrent-career', action='store_true', help='Complete fictional career with a concurrent 2019 mandate')
@@ -31,6 +32,8 @@ parser.add_argument('--career', action='store_true', help='Complete fictional or
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
+if args.early_jenyi and any((args.jenyi_career, args.primary_jel, args.capped_bases, args.capped_concurrent, args.transition_bases, args.gyes_career, args.isolated_benefit, args.mixed_benefit, args.concurrent_career, args.historical_bases, args.reported_bases, args.daily_ceilings, args.early_ceilings, args.career, args.concurrent, args.split, args.headerless)):
+    parser.error('--early-jenyi is a separate fixture')
 if args.jenyi_career and (args.primary_jel or args.capped_bases or args.capped_concurrent or args.transition_bases or args.gyes_career or args.isolated_benefit or args.mixed_benefit or args.concurrent_career or args.historical_bases or args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
     parser.error('--jenyi-career is a separate fixture')
 if args.primary_jel and (args.capped_bases or args.capped_concurrent or args.transition_bases or args.gyes_career or args.isolated_benefit or args.mixed_benefit or args.concurrent_career or args.historical_bases or args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
@@ -110,7 +113,7 @@ def table(kind, top, rows, variant=False, open_last=False, headerless=False):
                     for i, line in enumerate(value):
                         write(line,x-5 if len(value)==3 else x,top+header_h+n*row_h+(8+i*8 if len(value)==3 else 12+i*10),5.5 if len(value)==3 else 6.5)
                 else:
-                    write(value,x,top+header_h+n*row_h+18,7 if args.jenyi_career or args.primary_jel or args.career or args.concurrent or args.early_ceilings or args.daily_ceilings or args.reported_bases or args.historical_bases or args.transition_bases or args.capped_bases or args.capped_concurrent or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit else 8)
+                    write(value,x,top+header_h+n*row_h+18,7 if args.jenyi_career or args.primary_jel or args.career or args.concurrent or args.early_ceilings or args.early_jenyi or args.daily_ceilings or args.reported_bases or args.historical_bases or args.transition_bases or args.capped_bases or args.capped_concurrent or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit else 8)
 
 
 if args.concurrent:
@@ -133,8 +136,8 @@ if args.concurrent:
     c.save()
     raise SystemExit(0)
 
-if args.early_ceilings or args.daily_ceilings:
-    # Deliberately above-cap gross probes. Not actual historical payroll.
+if args.early_ceilings or args.daily_ceilings or args.early_jenyi:
+    # Historical ceiling and matched JENYI probes. Not actual historical payroll.
     title(1)
     write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
     if args.daily_ceilings:
@@ -142,6 +145,11 @@ if args.early_ceilings or args.daily_ceilings:
                  ('1996.01.01.','1996.12.31.',366,1000000),
                  ('1999.07.01.','1999.12.31.',184,2000000)]
         gross_overrides = {2012: 9000000, 2013: 9000000}
+    elif args.early_jenyi:
+        early = [('1992.01.01.','1992.02.29.',60,100000),
+                 ('1992.03.01.','1992.12.31.',306,700000),
+                 ('1993.01.01.','1993.12.31.',365,865000)]
+        gross_overrides = {}
     else:
         early = [('1992.01.01.','1992.02.29.',60,100000),
                  ('1992.03.01.','1992.12.31.',306,800000),
@@ -163,7 +171,10 @@ if args.early_ceilings or args.daily_ceilings:
                 if kind == 'insurance':
                     rows.append(common+['Minta Z','Munkaviszony',days,'N',None,'N',None,0])
                 else:
-                    rows.append(common+[None,'Minta Z','Munkaviszony',gross,0,0,0,0,0,None])
+                    jenyi = args.early_jenyi and serial in (2, 3)
+                    role = ('Munkaviszony és egyéb', 'biztosítási', 'jogviszony (JENYI)') if jenyi else 'Munkaviszony'
+                    bonus = (50000 if jenyi else 10000 if serial == 1 else 0) if args.early_jenyi else 0
+                    rows.append(common+[None,'Minta Z',role,gross,bonus,0,0,0,0,0 if jenyi else None])
             table(kind,100,rows)
             c.showPage()
             page += 1

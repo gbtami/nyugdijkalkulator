@@ -125,3 +125,48 @@ uv run --with reportlab python scripts/make-synthetic-pdf.py --jenyi-career /tmp
 npm run build
 node scripts/test-jenyi-career-pdf.mjs /tmp/synthetic-pension-jenyi-career.pdf
 ```
+
+
+## Phase 63: matched JENYI and the 1992–93 ceiling transition (D)
+
+Rechecked 2026-11-26: [ÁSZ report 25025, annex III, p. 19](https://www.asz.hu/en/dokumentumok/25025.pdf/)
+independently corroborates the JENYI reporting interval 1992-03-01–1996-12-31
+and the separate one-off reporting of 1988-01-01–1992-02-29 earnings in 1996.
+[48/1992 Korm. §62](https://njt.jog.gov.hu/jogszabaly/1992-48-20-22),
+[39/1993 Korm. annex 4](https://njt.jog.gov.hu/jogszabaly/1993-39-20-22)
+and the [MÁK earnings guide, p. 1](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=%2Fnyugdij%2Fjogszabalyi-hivatkozasok%2Futmutato-a-kereseti-adatok-rogzitesehez)
+support the reporting and aggregate ceiling scenario already documented in
+ORD-02/17. No new historical rate or verified primary-occupation rule.
+
+For 2026 commencement only, extend the phase 62 matching assumption to
+JENYI rows from March 1992 and throughout 1993. The separate January–February
+1992 records must be ordinary salary-shaped employee rows, and are uncapped.
+JENYI-labelled rows beginning before March 1992 (including an unsplit annual
+JENYI row) remain blocked because their source interval is not established.
+Require exact, nonoverlapping coverage by fully recognised employee periods
+and all other phase 62 safeguards. Reuse `earlyAggregateCeiling` from the
+ordinary early baseline: March–December 1992 at 75,000 HUF per complete paid
+month; January–February 1993 at 75,000 HUF per complete paid month, March onward
+at 2,500 HUF per paid day. This is the existing aggregate scenario, not a
+verified month-by-month payroll allocation. No partial capped months. Preserve
+salary and bonus separately, include uncapped early 1992 earnings unchanged,
+and refuse any excess over the capped aggregate rather than clip JENYI amounts.
+No extra earnings, unpaid periods or competing occupations; no invented hours,
+actual deductions or allocations. Trace retains source categories, full capped
+months, daily-ceiling days and uncapped earnings. No changes to manual review,
+engine, detailed refinement or release restrictions.
+
+Tests cover exact and above-cap, monthly/daily boundaries, partial months,
+pre-March labels, competing and unmatched records, source immutability and
+ordinary baseline equivalence. Fictional `--early-jenyi`: 1992 uncapped
+110,000 HUF and capped 750,000 HUF; 1993 915,000 HUF including bonuses.
+8,036 service/divisor days and 327,400 HUF simplified; PDF.js extraction
+cross-checked against separately assembled engine inputs. Independent
+MÁK comparison, authentic PDF field semantics and full historical amendment
+chain remain outstanding.
+
+```sh
+uv run --with reportlab python scripts/make-synthetic-pdf.py --early-jenyi /tmp/synthetic-pension-early-jenyi.pdf
+npm run build
+node scripts/test-early-jenyi-pdf.mjs /tmp/synthetic-pension-early-jenyi.pdf
+```

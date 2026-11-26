@@ -95,7 +95,7 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year===1996)) assumptions.push('primary-jel-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=1997&&y.year<2013)) assumptions.push('capped-reported-base');
   if(years.some(y=>y.status==='daily-ceiling-baseline')) assumptions.push('daily-aggregate-ceilings');
-  if(years.some(y=>y.status==='early-ceiling-baseline')) assumptions.push('early-aggregate-ceilings');
+  if(years.some(y=>y.status==='early-ceiling-baseline'||y.status==='jenyi-baseline'&&y.trace.earlyLimit)) assumptions.push('early-aggregate-ceilings');
   if(years.some(y=>y.status==='no-records')) assumptions.push('blank-years-no-reported-earnings');
   if(reconciled&&review.concurrentService!.overlapYears.some(y=>!years.some(e=>e.year===y&&e.status==='concurrent-baseline')))blockers.push('service-unavailable');
   if(years.some(y=>y.status==='unavailable')) blockers.push('unresolved-years');

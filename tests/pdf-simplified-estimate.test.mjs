@@ -767,7 +767,7 @@ test('JENYI sequential partial-year records use only matched paid days; null bon
   const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');const e=year(p,1996);
   assert.equal(e.row.days,152);assert.equal(e.row.regular,270000);assert.equal(e.row.bonus,20000);assert.equal(e.trace.sources[0].bonus,null);
 });
-for(const y of [1992,1993,1997])test(`JENYI ${y} remains outside the automatic salary scenario`,()=>withheld(get(jenyiCareer(y)),'unresolved-years'));
+for(const y of [1991,1992,1997])test(`JENYI ${y} remains outside the automatic salary scenario`,()=>withheld(get(jenyiCareer(y)),'unresolved-years'));
 for(const [name,modify] of [
   ['generic insurance label',l=>l.insurance.at(-1).category='mixed-insured'],
   ['contractor insurance',l=>l.insurance.at(-1).category='contractor'],
@@ -782,3 +782,43 @@ for(const [name,modify] of [
   ['duplicate earnings',l=>l.earnings.push({...l.earnings.at(-1),serial:51})],
   ['competing occupation',l=>{const w=wage(1995,{serial:51,regular:10000,start:'1995-07-01',end:'1995-07-31'});l.earnings.push(w);l.insurance.push(insurance(w));}],
 ])test(`JENYI refuses ${name}`,()=>{const l=jenyiCareer();modify(l);withheld(get(l),'unresolved-years');});
+
+function earlyJenyi1992(capped=700000,bonus=50000) {
+  return jenyiCareer(1992,[wage(1992,{serial:50,start:'1992-01-01',end:'1992-02-29',regular:100000,bonus:10000}),
+    wage(1992,{serial:51,category:'mixed-insured',start:'1992-03-01',regular:capped,bonus})]);
+}
+test('1992 separately reported uncapped wages and matched JENYI at the capped limit',()=>{
+  const l=earlyJenyi1992(),r=get(l),copy=structuredClone(r),p=prepareSimplifiedPdf(r),e=year(p,1992);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'jenyi-baseline');
+  assert.deepEqual(e.row,{year:1992,regular:800000,bonus:60000,exempt:0,days:366,capAlreadyApplied:true});
+  assert.equal(e.trace.ceiling,750000);assert.equal(e.trace.dailyLimit,null);
+  assert.deepEqual(e.trace.earlyLimit,{cappedPeriodMonths:10,dailyPeriodDays:0,uncappedEarnings:110000});
+  assert.ok(p.assumptions.includes('early-aggregate-ceilings'));assert.ok(p.assumptions.includes('jenyi-salary'));
+  assert.deepEqual(r,copy);assert.equal(year(r,1992).candidate,null);
+  l.earnings.at(-1).category='employee';assert.deepEqual(estimateSimplifiedPdf(r).result,estimateSimplifiedPdf(get(l)).result);
+});
+test('1992 JENYI refuses one forint above the capped limit even with separate uncapped wages',()=>withheld(get(earlyJenyi1992(700001)),'unresolved-years'));
+test('1992 JENYI March-only full month uses monthly rather than daily ceiling',()=>{
+  const l=jenyiCareer(1992,[wage(1992,{category:'mixed-insured',serial:50,start:'1992-03-01',end:'1992-03-31',regular:75000})]);
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,1992).trace.ceiling,75000);
+  l.earnings.at(-1).regular++;withheld(get(l),'unresolved-years');
+});
+test('1992 JENYI refuses a partial capped month',()=>withheld(get(jenyiCareer(1992,[wage(1992,{category:'mixed-insured',serial:50,start:'1992-03-02',end:'1992-03-31',regular:50000})])),'unresolved-years'));
+test('1993 full year JENYI retains wages and bonus at 915000 Ft',()=>{
+  const l=jenyiCareer(1993,[wage(1993,{category:'mixed-insured',serial:50,regular:865000,bonus:50000})]);
+  const p=prepareSimplifiedPdf(get(l)),e=year(p,1993);assert.equal(p.status,'prepared');assert.equal(e.trace.ceiling,915000);
+  assert.deepEqual(e.trace.earlyLimit,{cappedPeriodMonths:2,dailyPeriodDays:306,uncappedEarnings:0});
+  l.earnings.at(-1).regular++;withheld(get(l),'unresolved-years');
+});
+for(const [start,end,amount,limit] of [['1993-02-01','1993-03-01',77500,77500],['1993-03-02','1993-03-03',5000,5000]])test(`1993 JENYI period ${start} to ${end} uses exact aggregate ceiling`,()=>{
+  const l=jenyiCareer(1993,[wage(1993,{category:'mixed-insured',serial:50,start,end,regular:amount})]);
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,1993).trace.ceiling,limit);
+  l.earnings.at(-1).regular++;withheld(get(l),'unresolved-years');
+});
+test('1993 JENYI refuses a partial monthly ceiling period',()=>withheld(get(jenyiCareer(1993,[wage(1993,{category:'mixed-insured',serial:50,start:'1993-02-02',end:'1993-03-31',regular:50000})])),'unresolved-years'));
+for(const [name,modify] of [
+ ['pre-March JENYI label',l=>l.earnings.at(-2).category='mixed-insured'],
+ ['unmatched earnings',l=>l.earnings.at(-1).start='1992-03-02'],
+ ['overlapping income',l=>l.earnings.push({...l.earnings.at(-1),serial:52})],
+ ['competing occupation',l=>l.insurance.at(-1).category='company-member'],
+])test(`early JENYI refuses ${name}`,()=>{const l=earlyJenyi1992();modify(l);withheld(get(l),'unresolved-years');});
