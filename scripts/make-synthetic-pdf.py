@@ -16,6 +16,7 @@ parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSa
 parser.add_argument('--mixed-benefit', action='store_true', help='Fictional 2024 sequential unemployment and employment')
 parser.add_argument('--isolated-benefit', choices=['gyet', 'gyed', 'jobseeker'], help='Fictional career with one isolated modern benefit')
 parser.add_argument('--gyes-career', action='store_true', help='Complete fictional career with isolated 2024 GYES')
+parser.add_argument('--transition-bases', action='store_true', help='Fictional 2020 split mandate bases')
 parser.add_argument('--historical-bases', action='store_true', help='Fictional 2013–2019 nonemployee reported pension bases')
 parser.add_argument('--reported-bases', action='store_true', help='Fictional 2021–2025 nonemployee reported pension bases')
 parser.add_argument('--daily-ceilings', action='store_true', help='Fictional 1994–2013 daily ceiling transition probes')
@@ -26,6 +27,8 @@ parser.add_argument('--career', action='store_true', help='Complete fictional or
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
+if args.transition_bases and (args.gyes_career or args.isolated_benefit or args.mixed_benefit or args.concurrent_career or args.historical_bases or args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
+    parser.error('--transition-bases is a separate fixture')
 if (args.gyes_career or args.isolated_benefit or args.mixed_benefit) and (args.concurrent_career or args.historical_bases or args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
     parser.error('Isolated-benefit careers are separate fixtures')
 if sum(bool(x) for x in (args.gyes_career, args.isolated_benefit, args.mixed_benefit)) > 1:
@@ -95,7 +98,7 @@ def table(kind, top, rows, variant=False, open_last=False, headerless=False):
                     for i, line in enumerate(value):
                         write(line,x,top+header_h+n*row_h+12+i*10,6.5)
                 else:
-                    write(value,x,top+header_h+n*row_h+18,7 if args.career or args.concurrent or args.early_ceilings or args.daily_ceilings or args.reported_bases or args.historical_bases or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit else 8)
+                    write(value,x,top+header_h+n*row_h+18,7 if args.career or args.concurrent or args.early_ceilings or args.daily_ceilings or args.reported_bases or args.historical_bases or args.transition_bases or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit else 8)
 
 
 if args.concurrent:
@@ -155,7 +158,7 @@ if args.early_ceilings or args.daily_ceilings:
     c.save()
     raise SystemExit(0)
 
-if args.career or args.reported_bases or args.historical_bases or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit:
+if args.career or args.reported_bases or args.historical_bases or args.transition_bases or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit:
     # All amounts and periods independently invented, no input document.
     title(1)
     write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
@@ -180,6 +183,9 @@ if args.career or args.reported_bases or args.historical_bases or args.concurren
                     role = 'Kft. tag' if year == 2013 else ('Megbízási', 'jogviszony')
                     base = 4800000 if year == 2013 else 6000000
                 recognised = 365 + calendar.isleap(year)
+                if args.transition_bases and year == 2020:
+                    common[2] = '2020.06.30.'
+                    role, base, recognised = ('Megbízási', 'jogviszony'), 2100000, 182
                 if args.mixed_benefit and year == 2024:
                     common[2] = '2024.03.30.'
                     role, base, recognised = ('Álláskeresési', 'járadék'), 600000, 90
@@ -197,6 +203,13 @@ if args.career or args.reported_bases or args.historical_bases or args.concurren
                     rows.append(common + ['Minta Z',role,recognised,'N',None,'N',None,0])
                 else:
                     rows.append(common + [None,'Minta Z',role,3600000 if base is None else None,0,0,0,0,base or 0,None])
+            if args.transition_bases and group == 1:
+                common = [21, '2020.07.01.', '2020.12.31.']
+                role = ('Megbízási', 'jogviszony')
+                if kind == 'insurance':
+                    rows.append(common + ['Minta Z', role, 184, 'N', None, 'N', None, 0])
+                else:
+                    rows.append(common + [None, 'Minta Z', role, None, 0, 0, 0, 0, 3900000, None])
             if args.mixed_benefit and group == 1:
                 common = [21, '2024.03.31.', '2024.12.31.']
                 if kind == 'insurance':

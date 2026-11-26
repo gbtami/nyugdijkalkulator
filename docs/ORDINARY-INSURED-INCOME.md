@@ -514,3 +514,15 @@ prepared as annual simplified inputs. A mandate's documented standard 17%
 rate differs from the baseline's 18.5%; the trace reports the distinction
 without asserting a verified regime or automatically applying it. Existing
 reviewed netting and payment-date requirements remain unchanged. Evidence D.
+
+
+### Phase 58: automatic 2020 reported-base scenario
+
+The reviewed regime windows above are unchanged (H1 remains excluded from
+that independently confirmed API). The narrower automatic estimated path
+can now use complete 2020 reported company-member/mandate bases. An explicit
+old-law H1 mandate subset receives 17% in the detailed scenario only when
+separately dated PDF records support that allocation; otherwise the annual
+18.5% baseline remains. See [ESTIMATION-MODES](ESTIMATION-MODES.md), phase 58,
+for exact boundaries, Tbj §§99–100 transitional clauses and pandemic relief
+limitations. No confirmed payment dates or special-regime treatment inferred.

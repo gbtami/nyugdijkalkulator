@@ -561,3 +561,69 @@ assumptions, legal evidence and synthetic validation.
    defensibly prepared; retain independent unavailable-result handling.
 5. Complete independent legal, oracle, browser, privacy and release checks.
    The existing synthetic-only gate remains unchanged.
+
+
+## Phase 58: 2020 nonemployee transition (D)
+
+For 2026 commencement only, extend the unmixed reported-base scenario
+(ORD-09/10) to 2020. The ordinary annual rate remains 18.5%. The standard
+payroll rates for the supported insured categories are:
+
+| Applicable ordinary regime (inclusive) | Company member | Insured mandate |
+|---|---:|---:|
+| 2020-01-01–2020-06-30, old law | 18.5% | 17% |
+| 2020-07-01–2020-12-31, new law | 18.5% | 18.5% |
+
+Sources checked 2026-11-26: [1997 LXXX, effective 2020-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.100),
+§§5(1)(g),18(5),19(2–3),25/A(a); [2019 CXXII](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00.3),
+§§24–25,97,99–100; [MÁK annex 2](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/levonando-jarulekok-szazalekos-kulcsai),
+p. 1, image checked, both 2020 rows. The new law takes effect 2020-07-01;
+§99 retains old-law rules for specified June income acquired by July 10,
+and §100 covers retrospective insurance assessment and certain earlier-period
+income. Under Tny §22(6)(a) pension netting depends on the applicable rates,
+not the actual deductions shown on a payslip. The pandemic-related sector
+relief in [61/2020 (III.23.) Korm. rendelet](https://njt.jog.gov.hu/jogszabaly/2020-61-20-22.2)
+and [2020 LVIII](https://njt.jog.gov.hu/jogszabaly/2020-58-00-00.1)
+for March–June is another exception to ordinary payroll. Its pension-specific
+application and individual eligibility are not established here.
+
+The PDF dates are **record periods, not verified payment dates**. In the
+simplified mode use the complete reported annual base and 18.5% for all
+supported sequential or single records, including a full-year unsplit
+mandate. In the detailed mode assume old-law 17% only on separately reported
+mandate bases wholly before July 1; assume ordinary 18.5% on the rest.
+When any mandate record straddles July 1, retain the whole annual baseline;
+no time-proportional allocation or partial guessed refinement. Display the
+unknown allocation and the standard-regime assumption, including the absence
+of special transition or pandemic relief. The actual paid-contribution cell
+is not used to resolve it. Company members retain the equal standard rate.
+
+`reported-base-baseline.ts` retains source periods and standard-rate hints
+(null for a crossing mandate); all original matching, completeness and
+category guards remain. `prepareDetailedPlan` sets `assumedMandateBase` and
+`assumedMandatePeriod: '2020-H1'` for the separated old-law subset. The shared
+`netEarnings` stage accepts the new marker only in 2020 with a valid subset
+and existing restrictions; `calculateEstimates` rejects it in baseline
+inputs. Aggregate and round each rate subtotal once with existing rounding,
+then recompute annual PIT. No reviewed payment window or manual confirmation
+is added; the reviewed regime allowlist, concurrent-2020 guard, generic sole
+proprietor, mixed wage/base, special benefit and unpaid-period restrictions
+remain unchanged. No mandatory historical inputs, no release gate change.
+
+Synthetic integration: 2020 mandate bases 2,100,000 HUF for Jan–Jun (182 days)
+and 3,900,000 HUF for Jul–Dec (184 days), other years as the ordinary career.
+Simplified annual net 4,156,500 HUF; detailed annual net 4,183,275 HUF;
+7,305 total days, 279,775 vs 279,860 HUF (+85/month). Tests cover split and
+unsplit records, crossing with a separate H1 record, equal-rate company
+members, distinct sequential categories, missing or overlapping periods,
+invalid markers and annual tax recalculation. Independent official examples,
+complete effective-version and special-regime audit, authentic field
+validation and browser verification remain outstanding. Evidence D for the
+standard-rate scenario; not confirmation of individual payroll or pension
+netting in transitional cases.
+
+```sh
+uv run --with reportlab python scripts/make-synthetic-pdf.py --transition-bases /tmp/synthetic-pension-2020-transition.pdf
+npm run build
+node scripts/test-transition-bases-pdf.mjs /tmp/synthetic-pension-2020-transition.pdf
+```

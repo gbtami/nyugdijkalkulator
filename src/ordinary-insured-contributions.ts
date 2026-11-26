@@ -41,6 +41,9 @@ const windows: readonly RegimeWindow[] = [
   ...Array.from({length:10},(_,i):RegimeWindow=>({kind:'standard-insured-mandate',from:i===0?'2010-01-11':`${2010+i}-01-01`,to:`${2010+i}-12-31`,rateTenths:i===0?155:i===1?160:170})),
   ...Array.from({length:7},(_,i):RegimeWindow=>({kind:'standard-unified-insured',from:i===0?'2020-07-01':`${2020+i}-01-01`,to:`${2020+i}-12-31`,rateTenths:185})),
 ];
+/** Standard old-law mandate rate for the explicit 2020 H1 PDF scenario.
+ * Not a verified payment window; the reviewed regime allowlist stays unchanged. */
+export const assumed2020H1MandateRateTenths=170;
 /** All documented options for a year. Never choose between regimes by rate. */
 export function ordinaryRegimesForYear(year:number): RegimeWindow[] {
   if(!Number.isInteger(year))return [];

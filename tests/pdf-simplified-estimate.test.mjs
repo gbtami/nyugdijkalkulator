@@ -276,8 +276,8 @@ for(const [name,modify] of [
 ]) test(`reported-base baseline rejects ${name}`,()=>{
   const l=baseCareer();modify(l);withheld(get(l),'unresolved-years');
 });
-for(const y of [2012,2020]) test(`reported-base baseline excludes ${y} despite recognised relationship`,()=>{
-  withheld(get(baseCareer(y)),'unresolved-years');
+test('reported-base baseline excludes 2012 despite recognised relationship',()=>{
+  withheld(get(baseCareer(2012)),'unresolved-years');
 });
 
 for(const category of ['contractor','company-member','primary-company-member']) {
@@ -326,7 +326,7 @@ test('detailed comparison retains baseline when there is no distinct supported r
   }
 });
 test('detailed comparison never bypasses baseline blockers',()=>{
-  for(const y of [2012,2020])assert.deepEqual(estimatePdfComparison(get(baseCareer(y))),estimateSimplifiedPdf(get(baseCareer(y))));
+  assert.deepEqual(estimatePdfComparison(get(baseCareer(2012))),estimateSimplifiedPdf(get(baseCareer(2012))));
   const l=baseCareer(2019);l.earnings.push({...l.earnings[13],serial:50});
   assert.equal(estimatePdfComparison(get(l)).status,'unavailable');
 });
@@ -570,3 +570,53 @@ test('different statutory benefit categories across years retain exactly the sim
  assert.equal(e.result.simplified.days,6850);
  assert.match(e.result.detailed.reason,/csoportosítás/);
 });
+
+function transitionCareer(category='contractor',secondCategory=category) {
+  const l=baseCareer(2020,category),r=l.earnings[14];
+  r.end='2020-06-30';r.contributionBase=2100000;
+  const next={...r,serial:50,start:'2020-07-01',end:'2020-12-31',category:secondCategory,contributionBase:3900000};
+  l.earnings.push(next);
+  l.insurance[14]=insurance(r,{category});l.insurance.push(insurance(next,{category:secondCategory}));
+  return l;
+}
+test('2020 split mandate bases: annual baseline and H1-only assumed refinement',()=>{
+  const r=get(transitionCareer()),before=structuredClone(r),p=prepareSimplifiedPdf(r);
+  assert.equal(p.status,'prepared');assert.ok(p.assumptions.includes('transition-reported-base'));
+  const entry=year(p,2020);assert.equal(entry.row.regular,6000000);assert.equal(entry.row.days,366);
+  assert.deepEqual(entry.trace.sources.map(s=>s.standardRate),[17,18.5]);
+  const e=estimatePdfComparison(r),d=e.result.detailed;
+  assert.equal(d.status,'calculated');assert.equal(year(d,2020).row.assumedMandatePeriod,'2020-H1');
+  assert.equal(year(d,2020).row.assumedMandateBase,2100000);
+  const a=d.calculation.annual.find(a=>a.year===2020),b=e.result.simplified.annual.find(a=>a.year===2020);
+  assert.equal(b.net,4156500);assert.equal(a.net,4183275);assert.equal(a.regularAfterContributions-b.regularAfterContributions,31500);
+  assert.equal(d.calculation.days,e.result.simplified.days);assert.deepEqual(r,before);
+});
+test('2020 company-member full-year base has equal standard rates',()=>{
+  for(const category of ['company-member','primary-company-member']) {
+    const e=estimatePdfComparison(get(baseCareer(2020,category)));assert.equal(e.status,'calculated');
+    assert.equal(year(e,2020).trace.sources[0].standardRate,18.5);assert.equal(e.result.detailed.status,'not-prepared');
+  }
+});
+test('unsplit 2020 mandate preserves all earnings without inventing allocation',()=>{
+  const e=estimatePdfComparison(get(baseCareer(2020)));assert.equal(e.status,'calculated');
+  assert.equal(year(e,2020).trace.sources[0].standardRate,null);assert.equal(year(e,2020).row.regular,4800000);
+  assert.equal(e.result.detailed.status,'not-prepared');assert.equal(e.result.simplified.annual.find(a=>a.year===2020).eligibleGross,4800000);
+});
+test('2020 split company/mandate only refines old-law mandate',()=>{
+  const e=estimatePdfComparison(get(transitionCareer('contractor','company-member')));assert.equal(e.result.detailed.status,'calculated');
+  assert.equal(year(e.result.detailed,2020).row.assumedMandateBase,2100000);
+  const reverse=estimatePdfComparison(get(transitionCareer('company-member','contractor')));assert.equal(reverse.status,'calculated');assert.equal(reverse.result.detailed.status,'not-prepared');
+});
+test('straddling mandate plus a separated H1 base does not guess any allocation',()=>{
+  const l=transitionCareer();l.earnings[14].end='2020-05-31';l.earnings.at(-1).start='2020-06-01';
+  l.insurance[14]=insurance(l.earnings[14],{category:'contractor'});l.insurance[l.insurance.length-1]=insurance(l.earnings.at(-1),{category:'contractor'});
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'not-prepared');
+  assert.equal(year(e,2020).row.regular,6000000);
+});
+for(const [name,modify] of [
+  ['overlap',l=>l.earnings.at(-1).start='2020-06-30'],
+  ['missing period',l=>l.earnings.at(-1).start='2020-07-02'],
+  ['missing base',l=>l.earnings.at(-1).contributionBase=null],
+  ['mixed salary',l=>l.earnings.at(-1).regular=100],
+  ['ambiguous category',l=>l.earnings.at(-1).category='self-employed'],
+])test(`2020 transition rejects ${name}`,()=>{const l=transitionCareer();modify(l);withheld(get(l),'unresolved-years');});

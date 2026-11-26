@@ -62,3 +62,9 @@ test('assumed mandate base is a subset, not extra earnings, and requires a narro
   const a=netEarnings(row);assert.equal(a.eligibleGross,6000000);assert.equal(a.regularAfterContributions,4980000);assert.equal(a.tax,747000);assert.equal(a.net,4233000);
   for(const invalid of [{year:2012},{year:2020},{year:2021},{assumedMandateBase:0},{assumedMandateBase:-1},{assumedMandateBase:1.5},{assumedMandateBase:6000001},{bonus:1},{exempt:1},{capDays:365},{capAlreadyApplied:true},{minimumWageSupplement:{days:1,gross:10000},days:364}])assert.throws(()=>netEarnings({...row,...invalid}),RangeError);
 });
+
+test('2020 old-law mandate subset requires explicit half-year scenario and recomputes annual PIT',()=>{
+  const row={year:2020,regular:6000000,bonus:0,exempt:0,days:366,assumedMandateBase:2100000,assumedMandatePeriod:'2020-H1'};
+  const a=netEarnings(row);assert.equal(a.eligibleGross,6000000);assert.equal(a.regularAfterContributions,4921500);assert.equal(a.tax,738225);assert.equal(a.net,4183275);
+  for(const invalid of [{assumedMandatePeriod:undefined},{assumedMandatePeriod:'2020-H2'},{year:2019},{year:2021},{assumedMandateBase:undefined},{assumedMandateBase:6000001},{bonus:1},{capAlreadyApplied:true}])assert.throws(()=>netEarnings({...row,...invalid}),RangeError);
+});

@@ -21,7 +21,7 @@ export type BaselineYear = {year:number} & (
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'concurrent-ordinary'|'isolated-benefit'|'mixed-benefit';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'transition-reported-base'|'concurrent-ordinary'|'isolated-benefit'|'mixed-benefit';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -83,6 +83,7 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
   if(years.some(y=>y.status==='benefit-baseline')) assumptions.push('isolated-benefit');
   if(years.some(y=>y.status==='concurrent-baseline')) assumptions.push('concurrent-ordinary');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=2021)) assumptions.push('standard-reported-base');
+  if(years.some(y=>y.status==='reported-base-baseline'&&y.year===2020)) assumptions.push('transition-reported-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year<2020)) assumptions.push('historical-reported-base');
   if(years.some(y=>y.status==='daily-ceiling-baseline')) assumptions.push('daily-aggregate-ceilings');
   if(years.some(y=>y.status==='early-ceiling-baseline')) assumptions.push('early-aggregate-ceilings');
@@ -170,6 +171,15 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
     if(!('row' in entry))return [];
     const fallback:DetailedYearPlan={year:entry.year,status:'simplified',reason:'Nincs további alkalmazott részletes szabály; az egyszerűsített éves adatokat megtartjuk.'};
     if(entry.status==='mixed-benefit-baseline')return [{...fallback,reason:'A munkabér az ellátás nélküli éves változat alapja; a két teljes éves nettó összeget külön hasonlítjuk össze.'}];
+    if(entry.year===2020&&entry.status==='reported-base-baseline') {
+      // A crossing row may hide an arbitrary allocation; retain the entire
+      // annual baseline in this case, even if another row is separable.
+      if(entry.trace.sources.some(s=>s.standardRate===null))return [{...fallback,reason:'A július 1-jén átnyúló megbízási alap időbeli felosztása nem ismert; az egyszerűsített éves adatokat megtartjuk.'}];
+      const base=entry.trace.sources.filter(s=>s.category==='contractor'&&s.end<'2020-07-01'&&s.standardRate===17).reduce((sum,s)=>sum+s.base,0);
+      if(!base)return [fallback];
+      return [{year:2020,status:'estimated',row:{...entry.row,assumedMandateBase:base,assumedMandatePeriod:'2020-H1'},
+        reason:'Feltételezés: a július 1. előtti külön közölt megbízási alapra a régi Tbj. általános 17%-os kulcsa alkalmazható; a többi alapra 18,5%. A forrássor időszaka nem igazolt kifizetési időpont; eltérő átmeneti és járványügyi szabályt nem alkalmazunk.'}];
+    }
     if(entry.year<2013||entry.year>2019)return [fallback];
     const base=entry.status==='concurrent-baseline'?entry.trace.mandateBase:
       entry.status==='reported-base-baseline'?entry.trace.sources.filter(s=>s.category==='contractor'&&s.standardRate===17).reduce((sum,s)=>sum+s.base,0):0;
