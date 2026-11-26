@@ -804,3 +804,7 @@ Both automatic methods now share a narrow assumed proportional-service preparati
 ## Phase 69 — partial-month and sickness service
 
 The shared amount-service preparation now covers matched ordinary employee periods in 2014–19 and 2021–26, using monthly minima for full paid months and 1/30 per partial paid day. Exact recognised ordinary sickness days are added back at full value; generic absence labels retain the previous fallback. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md) for the MÁK 2014 worked example, scope and rational rounding decision. Entitlement and previously prepared divisor days are unchanged. No historical input is requested.
+
+## Phase 71 — historical proportional service
+
+The shared amount-service preparation now covers 1997–2019 and 2021–2026 in the existing narrow matched employee scenario. The 2026 award rule explicitly reaches back to 1997; historical minimum wages for 1997–2013 were checked against KSH. The same full-time exception uncertainty, recognised sickness, partial-month arithmetic and fallback rules remain. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md), phase 71. Synthetic historical-service fixture: 230,240 HUF, 7,670 entitlement/divisor days and 7,124 amount-days. No release approval.

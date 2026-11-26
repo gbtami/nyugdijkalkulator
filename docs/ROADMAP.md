@@ -74,7 +74,8 @@
 - [x] Add assumed proportional amount-specific service for single matched whole-month ordinary wage periods, 2017–19 and 2021–26; official 2017 day-count example, both automatic methods share amount time. See PROPORTIONAL-SERVICE, SRV-01.
 - [x] Extend matched ordinary proportional service to 2014–16, partial months and explicit ordinary sickness days; reproduce MÁK 2014 example. See PROPORTIONAL-SERVICE, SRV-01.
 - [x] Support positive amount-specific service below 15 completed years, retaining independent entitlement and minimum-pension checks (Tny annex 2, SRV-02; synthetic tests only).
-- [ ] Extend proportional service to 1997–2013, 2020, multiple records, other absences and special categories; verify authentic amount-service statement formats.
+- [x] Extend matched ordinary proportional service to 1997–2013 under the 2026 award rule; cross-check all 17 ordinary minimum wages with KSH. See PROPORTIONAL-SERVICE, phase 71.
+- [ ] Extend proportional service to 2020, multiple records, other absences and special categories; verify authentic amount-service statement formats.
 - [ ] Investigate pre-March 1992 sole-proprietor contribution classes, partial-month settlements, post-2012 special tax regime labels, proportional service and actual pension-base field semantics before broadening sole-proprietor scenarios.
 - [ ] Audit early JEL partial-month settlements, excluded days, detailed historical deduction and authentic field semantics; no inference of competing primary occupations.
 - [ ] Verify reported historical pension bases and shared ceiling days/allocations where available and relevant to estimates; investigate NYENYI field semantics as needed.

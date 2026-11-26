@@ -13,6 +13,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+parser.add_argument('--historical-proportional-service', action='store_true', help='Fictional 1997, 2006 and 2013 half-minimum-wage periods')
 parser.add_argument('--short-amount-service', action='store_true', help='Fictional 20-year career with 11 half-minimum-wage years')
 parser.add_argument('--sickness-service', action='store_true', help='Fictional 2014 low-wage year with 57 sickness days plus ordinary career')
 parser.add_argument('--proportional-service', action='store_true', help='Fictional 2017 low-wage year plus ordinary career')
@@ -39,6 +40,8 @@ parser.add_argument('--career', action='store_true', help='Complete fictional or
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
+if args.historical_proportional_service and any(v for k, v in vars(args).items() if k not in ('output', 'font', 'historical_proportional_service')):
+    parser.error('--historical-proportional-service is a separate fixture')
 if args.short_amount_service and any(v for k, v in vars(args).items() if k not in ('output', 'font', 'short_amount_service')):
     parser.error('--short-amount-service is a separate fixture')
 if args.short_amount_service:
@@ -142,7 +145,7 @@ def table(kind, top, rows, variant=False, open_last=False, headerless=False):
                     for i, line in enumerate(value):
                         write(line,x-5 if len(value)==3 else x,top+header_h+n*row_h+(8+i*8 if len(value)==3 else 12+i*10),5.5 if len(value)==3 else 6.5)
                 else:
-                    write(value,x,top+header_h+n*row_h+18,7 if args.jenyi_career or args.primary_jel or args.career or args.concurrent or args.early_ceilings or args.early_jenyi or args.early_jel or args.oldest_jel or args.daily_ceilings or args.reported_bases or args.historical_bases or args.transition_bases or args.early_sole_proprietor or args.sole_proprietor_bases or args.capped_bases or args.capped_concurrent or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit else 8)
+                    write(value,x,top+header_h+n*row_h+18,7 if args.historical_proportional_service or args.jenyi_career or args.primary_jel or args.career or args.concurrent or args.early_ceilings or args.early_jenyi or args.early_jel or args.oldest_jel or args.daily_ceilings or args.reported_bases or args.historical_bases or args.transition_bases or args.early_sole_proprietor or args.sole_proprietor_bases or args.capped_bases or args.capped_concurrent or args.concurrent_career or args.gyes_career or args.isolated_benefit or args.mixed_benefit else 8)
 
 
 if args.concurrent:
@@ -165,11 +168,14 @@ if args.concurrent:
     c.save()
     raise SystemExit(0)
 
-if args.early_ceilings or args.daily_ceilings or args.early_jenyi or args.early_jel or args.oldest_jel or args.early_sole_proprietor:
+if args.historical_proportional_service or args.early_ceilings or args.daily_ceilings or args.early_jenyi or args.early_jel or args.oldest_jel or args.early_sole_proprietor:
     # Historical ceiling and matched JENYI probes. Not actual historical payroll.
     title(1)
     write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
-    if args.daily_ceilings:
+    if args.historical_proportional_service:
+        early = [('1997.01.01.','1997.12.31.',365,102000)]
+        gross_overrides = {2006: 375000, 2013: 588000}
+    elif args.daily_ceilings:
         early = [('1994.01.01.','1994.12.31.',365,1000000),
                  ('1996.01.01.','1996.12.31.',366,1000000),
                  ('1999.07.01.','1999.12.31.',184,2000000)]

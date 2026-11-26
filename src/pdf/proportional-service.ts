@@ -27,7 +27,9 @@ function validInterval(start:string,end:string):boolean {
 export function proportionalPeriodService(start:string,end:string,gross:number,sickness:readonly Period[]=[]):ProportionalServiceTrace|undefined {
   if(!validInterval(start,end)||!Number.isSafeInteger(gross)||gross<=0||gross>1e12)return;
   const year=Number(start.slice(0,4));
-  if(year<2014||year>2026||year===2020)return;
+  // Tny 39 reaches back to 1997 for the supported 2026 award.
+  // Pandemic-year 2020 remains outside the reviewed PDF assumption.
+  if(year<1997||year>2026||year===2020)return;
   const a=Date.parse(start),b=Date.parse(end),excluded=new Set<number>();
   for(const period of sickness) {
     if(!validInterval(period.start,period.end)||period.start<start||period.end>end)return;
