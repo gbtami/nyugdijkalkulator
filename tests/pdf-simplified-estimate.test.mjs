@@ -276,6 +276,31 @@ for(const [name,modify] of [
 ]) test(`reported-base baseline rejects ${name}`,()=>{
   const l=baseCareer();modify(l);withheld(get(l),'unresolved-years');
 });
-for(const y of [2019,2020]) test(`reported-base baseline excludes ${y} despite recognised relationship`,()=>{
+for(const y of [2012,2020]) test(`reported-base baseline excludes ${y} despite recognised relationship`,()=>{
   withheld(get(baseCareer(y)),'unresolved-years');
 });
+
+for(const category of ['contractor','company-member','primary-company-member']) {
+  for(const y of [2013,2014,2015,2016,2017,2018,2019]) test(`historical ${category} ${y} uses explicit simplified rate`,()=>{
+    const r=get(baseCareer(y,category)),before=structuredClone(r),p=prepareSimplifiedPdf(r);
+    assert.equal(p.status,'prepared');const entry=year(p,y);
+    assert.equal(entry.status,'reported-base-baseline');assert.equal(entry.row.regular,4800000);
+    assert.equal(entry.row.days,y===2016?366:365);assert.equal(entry.trace.rate,18.5);
+    assert.equal(entry.trace.sources[0].standardRate,category==='contractor'?17:18.5);
+    assert.ok(p.assumptions.includes('historical-reported-base'));assert.ok(!p.assumptions.includes('standard-reported-base'));
+    const equivalent=career();equivalent.earnings[y-2006].regular=4800000;
+    assert.deepEqual(estimateSimplifiedPdf(r).result,estimateSimplifiedPdf(get(equivalent)).result);
+    assert.equal(estimateSimplifiedPdf(r).result.detailed.status,'not-prepared');assert.deepEqual(r,before);
+  });
+}
+test('historical sequential distinct regimes retain separate rate provenance',()=>{
+  const l=baseCareer(2016,'contractor');const r=l.earnings[10];r.end='2016-06-30';r.contributionBase=2100000;
+  l.insurance[10].end=r.end;l.insurance[10].recognisedDays=182;
+  const next={...r,serial:50,start:'2016-07-01',end:'2016-12-31',category:'company-member',contributionBase:2700000};
+  l.earnings.push(next);l.insurance.push(insurance(next,{category:next.category}));
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');const entry=year(p,2016);
+  assert.equal(entry.row.regular,4800000);assert.equal(entry.row.days,366);
+  assert.deepEqual(entry.trace.sources.map(s=>s.standardRate).sort((a,b)=>a-b),[17,18.5]);
+});
+test('historical generic sole proprietor remains ambiguous',()=>withheld(get(baseCareer(2016,'self-employed')),'unresolved-years'));
+test('historical mixed base and salary remains blocked',()=>withheld(get(baseCareer(2016,'contractor',{regular:100})),'unresolved-years'));

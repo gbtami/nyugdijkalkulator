@@ -505,3 +505,12 @@ changing the reviewed nonemployee API or confirming special regimes.
 Earlier periods, generic sole proprietors, mixed records and concurrent
 relationships still require separate research. Evidence D; independent
 validation and public release remain outstanding.
+
+## Historical simplified reported-base scenario (phase 51)
+
+See [ESTIMATION-MODES](ESTIMATION-MODES.md#phase-51-reported-nonemployee-bases-20132019-d).
+2013–2019 standard-regime company-member and mandate bases can now be
+prepared as annual simplified inputs. A mandate's documented standard 17%
+rate differs from the baseline's 18.5%; the trace reports the distinction
+without asserting a verified regime or automatically applying it. Existing
+reviewed netting and payment-date requirements remain unchanged. Evidence D.

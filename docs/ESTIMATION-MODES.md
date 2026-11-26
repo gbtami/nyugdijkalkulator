@@ -344,6 +344,53 @@ npm run build
 node scripts/test-reported-bases-pdf.mjs /tmp/synthetic-pension-reported-bases.pdf
 ```
 
+## Phase 51: reported nonemployee bases, 2013–2019 (D)
+
+Extends the phase 50 record-only scenario to uncapped calendar years
+2013–2019, for the same company-member and mandate categories and the same
+complete matching insurance/earnings-day checks. The MÁK earnings entry
+[guide](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/utmutato-a-kereseti-adatok-rogzitesehez),
+pp. 1–2 (images rechecked 2026-11-26), describes annual regular earnings,
+entrepreneur earnings and the end of the ceiling on 2013-01-01. The
+[MÁK 2026 annex 2](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/2.-sz.-melleklet---levonando-jarulekok-szazalekos-kulcsai),
+p. 1 (image rechecked 2026-11-26), lists 7% health, 10% pension and 1.5%
+labour-market contribution for those years. Existing ORD-05 evidence
+(Tbj 1997 LXXX §§19,25/A,27,29; see ORDINARY-INSURED-INCOME for the
+amendments and exclusions) documents standard entrepreneur 18.5% and
+insured mandate 17% rates for those same full calendar years.
+
+The **simplified** baseline explicitly uses the ordinary annual 18.5%
+deduction and notional tax, as a regular taxable input bucket, even for
+mandates. The trace retains each source category, reported base and the
+corresponding documented standard regime rate for comparison; the latter
+is NOT a confirmed rate for the individual. Hungarian UI identifies a
+possible difference and does not apply the alternative rate. This is a
+methodological scenario consistent with the annual input design, not an
+independently verified MÁK calculator result for nonemployee income. No
+payment dates or reviewed regime confirmations are inferred; the detailed
+estimate is not prepared. For 2021–26, the phase 50 equal-rate assumption
+remains unchanged. The 2020 transition, all capped years through 2012,
+generic sole proprietors, mixed salary/base rows, conditional benefits,
+unknown categories, unmatched insurance and overlaps are still blocked.
+No new deduction, PIT or rounding rule; existing award-date scope (2026)
+and proportional service assumptions unchanged. Full effective-version
+audit, special-regime/field validation and independent comparisons remain
+open. No mandatory historical inputs or release approval.
+
+Synthetic tests cover each year/category, the 2012 and 2020 exclusions,
+sequential distinct categories and blocked ambiguous records. The fictional
+`--historical-bases` fixture replaces two years in the ordinary career:
+2013 company member, 4,800,000 HUF; 2019 mandate, 6,000,000 HUF. Expected
+7,305 divisor days and 284,935 HUF simplified test amount; the mandate's
+17% standard rate is informational. Integration compares an independently
+constructed annual input to the actual imported result, not an authority award.
+
+```sh
+uv run --with reportlab python scripts/make-synthetic-pdf.py --historical-bases /tmp/synthetic-pension-historical-bases.pdf
+npm run build
+node scripts/test-historical-bases-pdf.mjs /tmp/synthetic-pension-historical-bases.pdf
+```
+
 ## Next milestones
 
 1. Extend the narrow automatic baseline to more PDF record types and verify

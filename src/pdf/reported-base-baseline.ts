@@ -1,5 +1,5 @@
 import {dailyCeiling,employeeRate} from '../historical.js';
-import {ordinaryRegimeForYear} from '../ordinary-insured-contributions.js';
+import {ordinaryRegimeForYear, type OrdinaryIncomeKind} from '../ordinary-insured-contributions.js';
 import type {PensionRow} from '../pension.js';
 import type {AnnualReview,RegistryReview,ReviewCode} from './annual-review.js';
 import type {CategoryHint} from './registry-layout.js';
@@ -11,21 +11,21 @@ const allowedIssues:readonly ReviewCode[]=['insured-income-regime','contribution
 export interface ReportedBaseTrace {
   reportedBase:number;
   rate:number;
-  sources:readonly {page:number;serial:number;category:CategoryHint|undefined;base:number}[];
+  sources:readonly {page:number;serial:number;category:CategoryHint|undefined;base:number;standardRate:number}[];
 }
 
 /** A simplified scenario for a positive, unmixed reported pension base in
- * the unified contribution era. The standard nonemployee and employee
- * deductions coincide; regular is the engine's taxable annual input bucket,
+ * the uncapped era, excluding the 2020 transition. Historical standard
+ * nonemployee rates are informational; the baseline uses the ordinary
+ * annual rate explicitly. Regular is the engine's taxable annual input bucket,
  * not a reclassification of the source as wages. No actual contribution or
  * payment-date reconstruction, and no inferred reviewed regime confirmation. */
 export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ReportedBaseTrace}|undefined {
   const {year,issues}=entry;
-  // Exclude the 2020 transition, all capped years and generic sole-proprietor
-  // labels (including potentially KATA). Earlier rates can differ.
-  if(year<2021||year>2026||!issues.includes('contribution-base')||issues.some(i=>!allowedIssues.includes(i)))return;
-  const regime=ordinaryRegimeForYear(year,'standard-unified-insured');
-  if(!regime||regime.from!==`${year}-01-01`||regime.to!==`${year}-12-31`||regime.rateTenths!==employeeRate(year)*10||dailyCeiling(year)!==null)return;
+  // The simplified annual scenario is not a verified historical regime.
+  // Exclude capped years, 2020 and generic sole-proprietor labels.
+  if(year<2013||year===2020||year>2026||!issues.includes('contribution-base')||issues.some(i=>!allowedIssues.includes(i)))return;
+  if(dailyCeiling(year)!==null)return;
   if(!review.coverage||review.layoutIssues.length||review.serviceIssues.length)return;
   const {earnings,insurance}=sourceRecordsForYear(review,year);
   if(!earnings.length||earnings.length!==entry.sources.length||!insurance.length||insurance.length!==entry.insuranceSources.length)return;
@@ -46,6 +46,10 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
   for(const r of earnings) {
     if(!supported(r.category)||r.contributionBase===null||!Number.isSafeInteger(r.contributionBase)||r.contributionBase<=0||r.contributionBase>1e12||
       [r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.unpaidDays].some(v=>v!==null&&v!==0))return;
+    const kind:OrdinaryIncomeKind=year>=2021?'standard-unified-insured':r.category==='contractor'?'standard-insured-mandate':'standard-entrepreneur';
+    const regime=ordinaryRegimeForYear(year,kind);
+    if(!regime||regime.from!==`${year}-01-01`||regime.to!==`${year}-12-31`||
+      (year>=2021&&regime.rateTenths!==employeeRate(year)*10))return;
     const a=Date.parse(r.start),b=Date.parse(r.end);
     if(!Number.isFinite(a)||!Number.isFinite(b)||a<rangeStart||b>=rangeEnd||b<a)return;
     for(let d=a;d<=b;d+=DAY) {
@@ -54,7 +58,7 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
       paid.add(d);
     }
     reportedBase+=r.contributionBase;
-    sources.push({page:r.page,serial:r.serial,category:r.category,base:r.contributionBase});
+    sources.push({page:r.page,serial:r.serial,category:r.category,base:r.contributionBase,standardRate:regime.rateTenths/10});
   }
   // Every recognised insurance day must be accounted for. A missing record
   // or unmatched period is not presumed to have zero income.

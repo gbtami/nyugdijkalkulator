@@ -49,6 +49,7 @@ const baselineAssumptions:Record<BaselineAssumption,string>={
   'amount-service-equals-entitlement':'Feltételezés: az összeghez figyelembe vehető szolgálati idő megegyezik a jogosultsági szolgálati idővel; nincs arányos csökkentés.',
   'standard-ordinary-netting':'A támogatott normál munkabéreknél az általános éves járulék- és képzettadó-szabályokat alkalmazzuk. Az üres opcionális jutalom- és adómentes mezőket nem közölt összegként kezeljük, nulla további összeggel.',
   'standard-reported-base':'2021-től az egyértelmű, járulékalapot közlő társas vállalkozói és biztosított megbízási éveknél a közölt alapot használjuk, az általános 18,5%-os járulékkal és képzett adóval. Feltételezzük, hogy nincs különleges adózási vagy járulékszabály, illetve szünetelés. A jogviszony megnevezése önmagában ezt nem igazolja.',
+  'historical-reported-base':'2013–2019: a közölt járulékalapot az egyszerűsített éves módszer 18,5%-os levonásával vesszük figyelembe. A biztosított megbízási jogviszony általános történeti kulcsa 17% is lehet; ezt a részletes számítás még nem alkalmazza. Feltételezzük, hogy a közölt alap beszámítható és nincs különleges adózási, járulék- vagy szünetelési szabály.',
   'daily-aggregate-ceilings':'1994–2012: a plafon feletti, kizárólag rendszeres munkabérnél a keresettel ellátott naptári napok és a napi határ szorzatát alkalmazzuk. Ez egyszerűsített éves összesítés, nem a tényleges járulékalap igazolása.',
   'early-aggregate-ceilings':'1992–1993: az egyszerűsített számítás a teljes, keresettel ellátott hónapok és az alkalmazható napi határ alapján összesített járulékplafonnal számol. A történeti havi kifizetések pontos eloszlását nem rekonstruáljuk.',
   'ordinary-domestic-no-delay':'Feltételezés: szokásos belföldi öregségi nyugdíj, a jogosultság fennáll, nincs későbbi nyugdíjba vonulás miatti növelés vagy egyéb különleges szabály.',
@@ -85,7 +86,7 @@ function renderBaseline(review:RegistryReview):HTMLElement {
     let text:string;
     if(year.status==='reported-base-baseline') {
       const t=year.trace;
-      text=`Közölt járulékalap: ${number.format(t.reportedBase)} Ft (${t.sources.length} forrássor); feltételezett általános járulék: ${t.rate}%, ${year.row.days} osztónap. Nem munkabérként azonosított forrásadat, hanem egyszerűsített adóköteles számítási alap.`;
+      text=`Közölt járulékalap: ${number.format(t.reportedBase)} Ft (${t.sources.length} forrássor); egyszerűsített járulékkulcs: ${t.rate}%, ${year.row.days} osztónap. Nem munkabérként azonosított forrásadat, hanem egyszerűsített adóköteles számítási alap.${t.sources.some(s=>s.standardRate!==t.rate)?` Az eltérő általános történeti kulcs (${[...new Set(t.sources.filter(s=>s.standardRate!==t.rate).map(s=>s.standardRate))].join(', ')}%) itt még nincs alkalmazva.`:''}`;
     } else if(year.status==='daily-ceiling-baseline') {
       const t=year.trace;
       text=`Egyszerűsített plafonszámítás: közölt kereset ${number.format(t.reportedRegular)} Ft; napi határ ${number.format(t.dailyLimit)} Ft × ${t.ceilingDays} nap = ${number.format(t.ceiling)} Ft. Beszámított kereset ${number.format(year.row.regular)} Ft, ${year.row.days} osztónap.`;
