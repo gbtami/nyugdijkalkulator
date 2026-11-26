@@ -716,9 +716,9 @@ test('1996 explicit JEL base at the aggregate ceiling uses the simplified rate w
   assert.equal(year(r,1996).candidate,null);assert.equal(estimatePdfComparison(r).result.detailed.status,'not-prepared');
   assert.deepEqual(estimateSimplifiedPdf(r).result,estimateSimplifiedPdf(capReview(1996,{regular:915000})).result);
 });
-test('1996 JEL base is not clipped and pre-1992 remains unsupported',()=>{
+test('1996 JEL base is not clipped and pre-July 1989 remains unsupported',()=>{
   withheld(cappedBaseReview(1996,{category:'primary-company-member',contributionBase:915001}),'unresolved-years');
-  withheld(cappedBaseReview(1991,{category:'primary-company-member',contributionBase:200000}),'unresolved-years');
+  withheld(cappedBaseReview(1989,{category:'primary-company-member',contributionBase:200000}),'unresolved-years');
 });
 for(const category of ['company-member','mixed-insured','contractor','self-employed'])test(`1996 does not infer a primary occupation from ${category}`,()=>{
   withheld(cappedBaseReview(1996,{category,contributionBase:500000}),'unresolved-years');
@@ -862,4 +862,32 @@ for(const [start,end,base,limit] of [['1992-01-01','1992-01-31',20000,20000],['1
 });
 for(const [start,end] of [['1992-01-02','1992-01-31'],['1992-03-02','1992-03-31'],['1993-02-02','1993-03-31']])test(`JEL refuses partial capped month ${start}`,()=>{
   const y=Number(start.slice(0,4));withheld(get(earlyJelCareer(y,[jel(y,{start,end,contributionBase:10000})])),'unresolved-years');
+});
+
+for(const [y,start,end,limit] of [[1989,'1989-07-01','1989-12-31',120000],[1990,'1990-01-01','1990-12-31',240000],[1991,'1991-01-01','1991-12-31',240000],[1990,'1990-02-01','1990-04-30',60000]])test(`${start}–${end} explicit JEL uses whole-month ceiling`,()=>{
+  const l=earlyJelCareer(y,[jel(y,{start,end,contributionBase:limit})]),r=get(l),copy=structuredClone(r),p=prepareSimplifiedPdf(r),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'reported-base-baseline');assert.equal(e.row.regular,limit);assert.equal(e.row.days,days(start,end));assert.equal(e.row.capAlreadyApplied,true);
+  assert.equal(e.trace.earlyCeiling.amount,limit);assert.equal(e.trace.earlyCeiling.periods[0].reportedBase,limit);assert.equal(e.trace.rate,y===1991?10.2:10);
+  assert.equal(e.trace.sources[0].standardRate,null);assert.ok(p.assumptions.includes('primary-jel-base'));assert.deepEqual(r,copy);
+  assert.equal(estimatePdfComparison(r).status,'calculated');assert.equal(estimatePdfComparison(r).result.detailed.status,'not-prepared');
+  l.earnings.at(-1).contributionBase++;withheld(get(l),'unresolved-years');
+});
+test('1990 JEL split records across May replacement use same aggregate ceiling',()=>{
+  const l=earlyJelCareer(1990,[jel(1990,{end:'1990-04-30',contributionBase:90000}),jel(1990,{serial:51,start:'1990-05-01',contributionBase:150000})]);
+  l.insurance.splice(-2,2,insurance(jel(1990),{category:'company-member'}));
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,1990).trace.earlyCeiling.amount,240000);
+});
+for(const [y,start,end] of [[1988,'1988-07-01','1988-12-31'],[1989,'1989-06-01','1989-06-30'],[1989,'1989-06-01','1989-07-31'],[1989,'1989-07-02','1989-12-31'],[1991,'1991-01-01','1991-02-27']])test(`early JEL rejects unsupported period ${start}–${end}`,()=>{
+  withheld(get(earlyJelCareer(y,[jel(y,{start,end,contributionBase:10000})])),'unresolved-years');
+});
+for(const [name,modify] of [
+  ['generic company base',l=>l.earnings.at(-1).category='company-member'],
+  ['unpaid period',l=>l.earnings.at(-1).unpaidDays=1],
+  ['unmatched earnings',l=>l.earnings.at(-1).start='1991-02-01'],
+  ['competing occupation',l=>l.insurance.at(-1).category='employee'],
+])test(`early JEL rejects ${name}`,()=>{const l=earlyJelCareer(1991,[jel(1991,{contributionBase:200000})]);modify(l);withheld(get(l),'unresolved-years');});
+
+test('early JEL does not transfer unused ceiling across distinct insurance intervals',()=>{
+  const l=earlyJelCareer(1990,[jel(1990,{end:'1990-04-30',contributionBase:90000}),jel(1990,{serial:51,start:'1990-05-01',contributionBase:150000})]);
+  withheld(get(l),'unresolved-years');
 });

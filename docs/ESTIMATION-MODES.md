@@ -765,3 +765,14 @@ capped months, invented allocations or clipping. The 1989–91 amendment audit
 remains open. See [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md) for evidence,
 limits and fixture. Synthetic `--early-jel`: 356,900 HUF, 8,766 divisor days;
 no new detailed refinement, user questionnaire or release approval.
+
+
+## Phase 65: earliest explicit JEL
+
+ORD-20 extends the narrow reported-base scenario to July 1989–1991.
+Use the 20,000 HUF complete-month ceiling (240,000 for a full year),
+only one fully matched company-member insurance interval per year.
+No clipping, partial months, invented allocations or historical questionnaire.
+Annual baseline deduction unchanged; no detailed rate refinement. See
+[PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md) for the legal chain and limits.
+Synthetic `--oldest-jel`: 300,490 HUF, 8,219 divisor days. Release gate unchanged.

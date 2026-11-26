@@ -28,13 +28,17 @@ export interface ReportedBaseTrace {
 export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ReportedBaseTrace}|undefined {
   const {year,issues}=entry;
   // The simplified annual scenario is not a verified historical regime.
-  // Only explicit primary-company-member (JEL) records from 1992 are
+  // Only explicit primary-company-member (JEL) records from July 1989 are
   // eligible before 1997; never select a primary occupation from overlaps.
-  if(year<1992||year>2026||!issues.includes('contribution-base')||issues.some(i=>!allowedIssues.includes(i)))return;
+  if(year<1989||year>2026||!issues.includes('contribution-base')||issues.some(i=>!allowedIssues.includes(i)))return;
   const dailyLimit=year<=1993?null:dailyCeiling(year);
   if(!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&!reconciledConcurrentService(review)))return;
   const {earnings,insurance}=sourceRecordsForYear(review,year);
   if(!earnings.length||earnings.length!==entry.sources.length||!insurance.length||insurance.length!==entry.insuranceSources.length)return;
+  // Before 1992 a membership starting or ending within the year has its
+  // own settlement limit. Do not infer identity or transfer headroom between
+  // multiple insurance intervals. Split earnings within one interval are OK.
+  if(year<1992&&insurance.length!==1)return;
   const rangeStart=Date.UTC(year,0,1),rangeEnd=Math.min(Date.UTC(year+1,0,1),Date.parse(review.start));
   const insured=new Map<number,CategoryHint>();
   for(const r of insurance) {
@@ -57,6 +61,7 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
     if(!Number.isFinite(a)||!Number.isFinite(b)||a<rangeStart||b>=rangeEnd||b<a)return;
     // Company members already had a ceiling before March 1992.
     // Never allocate an unsplit source across the transition.
+    if(year===1989&&a<Date.UTC(1989,6,1))return;
     if(year===1992) {
       if(a<march1992&&b>=march1992)return;
       if(b<march1992)early1992Base+=r.contributionBase;
@@ -88,7 +93,21 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
   // or unmatched period is not presumed to have zero income.
   if(!paid.size||paid.size!==insured.size||reportedBase>1e12)return;
   let earlyCeiling:ReportedBaseTrace['earlyCeiling'];
-  if(year===1992||year===1993) {
+  if(year<1992) {
+    // Historical company-member ceiling, not the general employee ceiling.
+    // Only whole paid months are supported; no reconstruction of partial
+    // membership or excluded benefit days. Preserve the reported base.
+    let months=0;
+    for(let m=0;m<12;m++) {
+      const a=Date.UTC(year,m,1),b=Date.UTC(year,m+1,1);
+      let count=0;for(let d=a;d<b;d+=DAY)if(paid.has(d))count++;
+      if(count&&count!==(b-a)/DAY)return;
+      if(count)months++;
+    }
+    const amount=20000*months;
+    if(reportedBase>amount)return;
+    earlyCeiling={amount,periods:[{label:`${months} teljes hónap × 20 000 Ft`,amount,reportedBase}]};
+  } else if(year===1992||year===1993) {
     const limit=earlyAggregateCeiling(year,paid);
     if(!limit)return;
     if(year===1992) {

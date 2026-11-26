@@ -213,3 +213,46 @@ uv run --with reportlab python scripts/make-synthetic-pdf.py --early-jel /tmp/sy
 npm run build
 node scripts/test-early-jel-pdf.mjs /tmp/synthetic-pension-early-jel.pdf
 ```
+
+## Phase 65: July 1989–1991 JEL whole-month ceiling (D, 2026-11-26)
+
+The 240,000 HUF annual company-member pension contribution ceiling is
+supported by successive historical texts, not extrapolated from 1992:
+
+- [116/1988 (XII. 31.) MT rendelet §§79, 81, 97(1)](https://www.kodb.hu/jsz/1988_116_mt_rendelet_5626234): effective 1989-01-01, replaces R. §278/A with the 240,000 annual, 20,000 monthly and 670 daily limits; §278/C excludes specified periods. The [1989 MK 3 correction](https://njt.jog.gov.hu/jogszabaly/1989-3-40-00) corrects the cross-reference, not these limits. The repeal list in 89/1990 §487 identifies 147/1989 as the subsequent general amendment; 105/1989 and 33/1990 are distinct subject amendments.
+- [147/1989 (XII. 27.) MT rendelet §§40, 42, 57(1)](https://njt.jog.gov.hu/jogszabaly/1989-147-20-65): effective 1990-01-01, retains the annual ceiling and changes §278/C, retaining monthly/daily limits and excluded-period rules.
+- [89/1990 (V. 1.) MT rendelet §§374, 377, 442(2), 487(1)](https://njt.jog.gov.hu/jogszabaly/1990-89-20-65): effective 1990-05-01, replaces 17/1975 and keeps the same ceiling structure. §442(2) explicitly requires the primary-member contribution settlement sheet. The [31/1990 amendment](https://njt.jog.gov.hu/jogszabaly/1990-31-20-22) does not modify these limits; [1991 II §8](https://njt.jog.gov.hu/jogszabaly/1991-2-00-00) changes the authority for setting contributions from 1992, not their amounts. The [annotated consolidated 89/1990 text](https://www.kodb.hu/jsz/1990_89_mt_rendelet_4824856), notes 512 and 515, identifies repeal of §§374 and 377 by 48/1992 §71(1), without identifying an intervening replacement of either section.
+- [1992 IX §49(3)](https://njt.jog.gov.hu/jogszabaly/1992-9-00-00) independently confirms the 240,000 annual, 20,000 monthly, 670 daily limits through February 1992. The ÁSZ reporting chronology in phase 63 restricts the JEL source scenario to 1989-07-01 onward; this is a reporting boundary, not the inception of the statutory ceiling.
+
+For 2026 awards, `reportedBaseBaseline` now permits 1989-07-01 through
+1991-12-31 only for explicit JEL, one fully recognised company-member
+insurance interval per year, matched positive bases covering every insured
+day, complete calendar months, no competing occupation, other income or
+unpaid periods. Check the combined reported base against 20,000 HUF per
+complete paid month, at most 240,000 HUF per year. Multiple earnings rows
+within the one interval are acceptable. Multiple insurance intervals are
+not: relationship identity and separate settlement limits are not resolved.
+Never apply the daily 670 HUF partial-period rule automatically here;
+no assumption about excluded days, actual payment dates, monthly allocation
+or special contributions. Reject pre-July 1989 labels and crossing records.
+Do not clip or change the source amount. Trace the aggregate ceiling and
+reported base. Keep the existing MÁK-style annual deduction (10% in 1989–90,
+10.2% in 1991), not a new detailed category-specific deduction. Historical
+primary-member rate hints remain unconfirmed in the automatic path.
+
+The evidence supports this narrow aggregate scenario, not a complete audit
+of every historical exception, actual payroll settlement or field semantics.
+Synthetic-only gate unchanged. Tests cover six-month 1989 boundary, annual
+1990–91 and partial complete months, exact/one-forint excess, May 1990 split,
+unsupported partial months, unmatched and unpaid rows, ambiguous category,
+multiple insurance intervals and source immutability. `--oldest-jel` adds
+120,000 (1989), 240,000 (1990), 200,000 HUF (1991) to the ordinary career;
+8,219 recognised/divisor days, 300,490 HUF simplified, cross-checked with
+separately assembled engine inputs. Independent MÁK comparison and authentic
+PDF field validation remain outstanding.
+
+```sh
+uv run --with reportlab python scripts/make-synthetic-pdf.py --oldest-jel /tmp/synthetic-pension-oldest-jel.pdf
+npm run build
+node scripts/test-oldest-jel-pdf.mjs /tmp/synthetic-pension-oldest-jel.pdf
+```
