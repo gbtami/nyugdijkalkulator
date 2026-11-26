@@ -38,6 +38,8 @@
 - [x] Add bounded headerless continuation schema inheritance with matching ruled geometry and consecutive serials; test four fictional career PDF variants. Combined headerless/split fixture browser smoke test confirmed at 274,490 HUF; additional authentic layouts remain open.
 - [x] Add read-only annual source-record inspection with separate insurance/earnings records, raw numeric null/zero distinction, warnings and in-memory reset. See PDF-REVIEW.md. Dialog browser smoke test remains open.
 - [ ] Test review panel/worker in real browsers, acquire additional layouts, reconstruct full categories and continuations, implement legally correct special-benefit and cap-day treatment, then extend the existing explicit review and prefill to the newly supported cases. Never silently accept ambiguous extraction; OCR deferred.
+- [x] Distinguish ordinary insured nonemployee category hints from conditional benefits; add a narrow reviewed 1995–96 contribution and mixed annual tax prototype. See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md).
+- [ ] Audit remaining ordinary insured regimes, integrate independently confirmed base, dates and divisor days into the form/prefill, and obtain independent validation; do not map nonemployee bases to employee salary automatically.
 - [ ] Production build, offline/network tests, security review, privacy notice, independent pension-law review, release.
 
 2027 release gate: verify promulgated T/932 and implementing amendments; adapt minimum-pension eligibility and cap as well as amount, examine 2027 notional tax and other changes, and obtain official 2027 coefficients. See [2027-CHANGES.md](2027-CHANGES.md).

@@ -324,3 +324,14 @@ test('sole proprietor is identified without making it an ordinary employee',()=>
  const p=basic();for(const pg of p)pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?{...w,text:'Egyéni vállalkozó'}:w);
  const r=extractRegistryLayout(p);assert.equal(r.insurance[0].category,'self-employed');assert.equal(r.earnings[0].category,'self-employed');
 });
+
+for(const [label,category] of [
+ ['Társas vállalkozó','company-member'], ['Kft. tag','company-member'],
+ ['Társas vállalkozás biztosított (főfoglalkozású) tagja (JEL)','primary-company-member'],
+ ['Munkaviszony és egyéb biztosítási jogviszony (JENYI)','mixed-insured'],
+ ['Megbízási jogviszony','contractor'], ['Vállalkozói járadék','conditional-benefit'],
+ ['Egyéni vállalkozó GYES','conditional-benefit'], ['Egyéni vállalkozó (ismeretlen változat)','other'],
+]) test(`recognises registry label without assuming netting: ${label}`,()=>{
+ const p=basic();for(const pg of p)pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?word(label,pg.page===1?345:390,140,42):w);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.insurance[0].category,category);assert.equal(r.earnings[0].category,category);
+});

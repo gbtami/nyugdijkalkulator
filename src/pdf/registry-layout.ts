@@ -2,7 +2,7 @@ import { tableSeparators, verticalBands, columnGrid, type HorizontalRule, type V
 // Experimental geometry adapter. Not a legal earnings classifier or an importer into the form.
 export interface TextRun { text: string; x: number; y: number; width: number }
 export interface TextPage { page: number; width: number; runs: TextRun[]; horizontalRules?: HorizontalRule[]; verticalRules?: VerticalRule[] }
-export type CategoryHint = 'employee' | 'self-employed' | 'unpaid' | 'conditional-benefit' | 'other' | 'ambiguous';
+export type CategoryHint = 'employee' | 'self-employed' | 'company-member' | 'primary-company-member' | 'mixed-insured' | 'contractor' | 'unpaid' | 'conditional-benefit' | 'other' | 'ambiguous';
 export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint }
 export interface InsuranceRow extends SourceRow { recognisedDays: number }
 export interface EarningsRow extends SourceRow {
@@ -45,7 +45,7 @@ function headerAt(words: Token[], serial: Token, unit: number): Header | undefin
   const employers = nearby.filter(w => folded(w.text) === 'foglalkoztató');
   if (income.map(w => folded(w.text)).join(' ') === 'jövedelem jutalom részesedés jövedelem jutalom' && base && paid && unpaid && employers.length === 1) {
     const employer = employers[0]!;
-    const role = nearby.filter(w => folded(w.text) === 'jogviszony' && w.center > employer.center && w.center < income[0]!.center);
+    const role = nearby.filter(w => folded(w.text) === 'jogviszony' && w.y<=bottom+2*unit && w.center > employer.center && w.center < income[0]!.center);
     if (role.length !== 1) return;
     const columns = [serial,start,end,unpaid,employer,role[0]!,...income,base,paid].map(w=>w.center);
     if (columns.some((c,i)=> i>0 && c<=columns[i-1]!)) return;
@@ -54,7 +54,7 @@ function headerAt(words: Token[], serial: Token, unit: number): Header | undefin
   const recognised = one('Figyelembe');
   if (recognised && employers.length === 1 && !base) {
     const employer = employers[0]!;
-    const role = nearby.filter(w => folded(w.text) === 'jogviszony' && w.center > employer.center && w.center < recognised.center);
+    const role = nearby.filter(w => folded(w.text) === 'jogviszony' && w.y<=bottom+2*unit && w.center > employer.center && w.center < recognised.center);
     if (role.length !== 1) return;
     const columns = [serial,start,end,employer,role[0]!,recognised].map(w=>w.center);
     if (columns.some((c,i)=> i>0 && c<=columns[i-1]!)) return;
@@ -96,11 +96,15 @@ function roleLabel(words: Token[], unit:number): string {
 function categoryHint(label:string, ambiguous=false): CategoryHint {
   // Positive benefit evidence must survive ambiguous layout: never let a
   // wrapped benefit become a manually bypassable unknown ordinary year.
-  if (/gyes|gyed|gyet|gyermekgondoz|munkanélküli|álláskeres|ápolási díj|gyod|gyermekek otthongondozási díja|rehabilitációs (?:ellátás|járadék)|keresetpótló juttatás|prémiumévek/u.test(label)) return 'conditional-benefit';
+  if (/gyes|gyed|gyet|gyermekgondoz|munkanélküli|álláskeres|vállalkozói járadék|ápolási díj|gyod|gyermekek otthongondozási díja|rehabilitációs (?:ellátás|járadék)|keresetpótló juttatás|prémiumévek/u.test(label)) return 'conditional-benefit';
   if (ambiguous || !label) return 'ambiguous';
   if (['munkaviszony','munkaviszonyban álló dolgozó',
     'munkaviszony jellegű jogviszony: munkaviszony, országgyűlési képviselő, közalkalmazotti, közszolgálati, bírósági (ügyészségi) szolgálati jogviszony, igazságügyi alkalmazotti szolgálati viszony'].includes(label)) return 'employee';
   if (label==='egyéni vállalkozó') return 'self-employed';
+  if (label==='társas vállalkozás biztosított (főfoglalkozású) tagja (jel)') return 'primary-company-member';
+  if (['társas vállalkozó','kft tag','kft. tag','kft.-tag'].includes(label)) return 'company-member';
+  if (label==='munkaviszony és egyéb biztosítási jogviszony (jenyi)') return 'mixed-insured';
+  if (label==='megbízási jogviszony') return 'contractor';
   if (['táppénz','baleseti táppénz','fizetés nélküli szabadság'].includes(label)) return 'unpaid';
   return 'other';
 }

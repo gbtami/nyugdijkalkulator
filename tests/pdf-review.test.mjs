@@ -147,3 +147,17 @@ test('structural failures and absent coverage cannot generate partial proposals'
   assert.equal(y.partialCandidate,undefined);
  }
 });
+
+for(const category of ['company-member','primary-company-member','mixed-insured','contractor']) test(`${category}: ordinary insured hint, not a benefit or automatic salary`,()=>{
+ const a=wage({category,regular:null,contributionBase:200000});
+ const r=layout([a],[insured({category})]);const y=get(r);
+ assert.ok(y.issues.includes('insured-income-regime'));assert.ok(y.issues.includes('contribution-base'));
+ assert.ok(!y.issues.includes('conditional-benefit'));assert.ok(!y.issues.includes('unrecognised-category'));assert.ok(!y.issues.includes('missing-regular'));
+ assert.equal(y.candidate,null);assert.equal(y.partialCandidate,undefined);
+ assert.throws(()=>acceptedRows(reviewRegistry(r,start),[2022],true));
+});
+test('nonemployee insured income overlapping conditional benefit is also flagged',()=>{
+ const a=wage({category:'self-employed',regular:null,contributionBase:200000});
+ const r=layout([a],[insured({category:'self-employed'}),insured({serial:2,category:'conditional-benefit',start:'2022-03-01',end:'2022-03-05',recognisedDays:5})]);
+ blocked(r,'conditional-overlap');
+});

@@ -1,8 +1,10 @@
 import {dailyCeiling, employeeRate, taxBrackets, yearDays} from './historical.js';
 import {factorThousandths} from './valorisation-2026.js';
 import {roundProduct, roundRatio} from './rounding.js';
+import {ordinaryInsuredContribution, type ReviewedOrdinaryIncome} from './ordinary-insured-contributions.js';
 
-/** Ordinary employee only. Inputs are already classified pension-eligible earnings.
+/** Ordinary employee and narrowly supported independently reviewed nonemployee
+ * income. Inputs are already classified pension-eligible earnings.
  * For 1992–93 or capped mixed earnings, caller must supply verified capped amounts.
  * No eligibility, coverage or special benefit determination is performed here. */
 export interface AnnualEarnings {
@@ -11,6 +13,11 @@ export interface AnnualEarnings {
   regular: number;
   bonus: number;
   exempt: number;
+  /** Additional taxable regular gross from ONE reviewed nonemployee regime.
+   * Employee regular/bonus exclude this gross. All dates, main occupations,
+   * nonoverlapping eligible divisor days and combined ceilings must be checked
+   * independently; not available through the PDF/form adapter yet. */
+  ordinaryInsuredIncome?: ReviewedOrdinaryIncome;
   /** Explicit assertion: historical cap already applied to all components. */
   capAlreadyApplied?: boolean;
   /** Distinct cap days, when verified; defaults to earning days for ordinary employees. */
@@ -47,8 +54,11 @@ export function netEarnings(input: AnnualEarnings) {
   const days=actualDays+(synthetic?.days??0);
   let {regular}=input;
   const Y=yearDays(year);
+  const insured=input.ordinaryInsuredIncome===undefined?undefined:ordinaryInsuredContribution(input.ordinaryInsuredIncome);
+  if(insured&&(insured.year!==year||input.capAlreadyApplied!==true||synthetic)) throw new RangeError('Reviewed ordinary insured income requires matching year and verified combined cap');
+  const insuredGross=insured?.gross??0;
   [regular,bonus,exempt,synthetic?.gross??0].forEach(money);
-  if(!Number.isInteger(actualDays)||actualDays<0||(!actualDays&&(regular||bonus||exempt))) throw new RangeError("Invalid actual days");
+  if(!Number.isInteger(actualDays)||actualDays<0||(!actualDays&&(regular||bonus||exempt||insuredGross))) throw new RangeError("Invalid actual days");
   if(synthetic && (year<2013||!Number.isInteger(synthetic.days)||synthetic.days<1||!synthetic.gross)) throw new RangeError("Unsupported minimum-wage supplement");
   if(!Number.isInteger(days)||days<1||days>Y) throw new RangeError('Invalid divisor days');
   if(exempt && year>1990) throw new RangeError('Unsupported exempt income');
@@ -57,15 +67,15 @@ export function netEarnings(input: AnnualEarnings) {
   const daily=dailyCeiling(year);
   const ceiling=daily===null||year<=1993?null:daily*capDays;
   if(year>=1992&&year<=1993&&input.capAlreadyApplied!==true) throw new RangeError("1992–93 require verified capped inputs");
-  if(input.capAlreadyApplied===true && ((ceiling!==null&&regular+bonus+exempt>ceiling)||(year===1993&&regular+bonus+exempt>915000))) throw new RangeError("Verified earnings exceed historical ceiling");
+  if(input.capAlreadyApplied===true && ((ceiling!==null&&regular+bonus+exempt+insuredGross>ceiling)||(year===1993&&regular+bonus+exempt>915000))) throw new RangeError("Verified earnings exceed historical ceiling");
   if(ceiling!==null&&input.capAlreadyApplied!==true) {
-    if(regular+bonus+exempt>ceiling && (bonus||exempt)) throw new RangeError('Mixed income above ceiling requires verified allocation');
+    if(regular+bonus+exempt+insuredGross>ceiling && (bonus||exempt)) throw new RangeError('Mixed income above ceiling requires verified allocation');
     regular=Math.min(regular,ceiling);
   }
   const rate=employeeRate(year);
   const reduced=(gross:number)=>roundProduct(gross,1000-Math.round(rate*10),1000);
   const supplementAfterContributions=reduced(synthetic?.gross??0);
-  const R=reduced(regular)+supplementAfterContributions, B=reduced(bonus), E=reduced(exempt);
+  const R=reduced(regular)+supplementAfterContributions+(insured?.afterContributions??0), B=reduced(bonus), E=reduced(exempt);
   const combined=year>=2010&&year<=2012;
   const annualised=combined?roundProduct(R+B,Y,days):roundProduct(R,Y,days)+B;
   const supplement=year===2010||year===2011?roundProduct(annualised,27,100):year===2012?roundProduct(Math.max(0,annualised-2424000),27,100):0;
@@ -79,5 +89,5 @@ export function netEarnings(input: AnnualEarnings) {
   const net=R+B+E-tax;
   if(net<0) throw new RangeError('Unsupported negative net earnings');
   const factor=factorThousandths(year);
-  return {year,days,actualDays,minimumWageGross:synthetic?.gross??0,minimumWageDays:synthetic?.days??0,supplementAfterContributions,ceiling,eligibleGross:regular+bonus+exempt+(synthetic?.gross??0),contributionRate:rate,regularAfterContributions:R,bonusAfterContributions:B,exemptAfterContributions:E,annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax,net,factorThousandths:factor,valorised:roundProduct(net,factor,1000)};
+  return {year,days,actualDays,minimumWageGross:synthetic?.gross??0,minimumWageDays:synthetic?.days??0,supplementAfterContributions,ceiling,eligibleGross:regular+bonus+exempt+insuredGross+(synthetic?.gross??0),contributionRate:rate,ordinaryInsuredContribution:insured,regularAfterContributions:R,bonusAfterContributions:B,exemptAfterContributions:E,annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax,net,factorThousandths:factor,valorised:roundProduct(net,factor,1000)};
 }

@@ -4,7 +4,9 @@ import { sourceNumber, sourceRecordsForYear } from './source-records.js';
 
 const categories:Record<CategoryHint,string>={
   employee:'Munkaviszony / munkaviszony jellegű jogviszony', unpaid:'Bér nélküli időszak', 'conditional-benefit':'Feltételesen beszámítható ellátás lehet',
-  'self-employed':'Egyéni vállalkozó', other:'Egyéb jogcím', ambiguous:'Nem egyértelmű jogcím',
+  'self-employed':'Egyéni vállalkozó', 'company-member':'Társas vállalkozó / Kft. tag',
+  'primary-company-member':'Társas vállalkozás biztosított (főfoglalkozású) tagja (JEL)',
+  'mixed-insured':'Munkaviszony és egyéb biztosítási jogviszony (JENYI)', contractor:'Megbízási jogviszony', other:'Egyéb jogcím', ambiguous:'Nem egyértelmű jogcím',
 };
 function el<K extends keyof HTMLElementTagNameMap>(tag:K,text=''):HTMLElementTagNameMap[K] {
   const node=document.createElement(tag);node.textContent=text;return node;

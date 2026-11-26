@@ -102,3 +102,7 @@ applicable historical rules. A contribution base is not evidence of an ordinary
 employee salary or its deduction regime. Historical sole-proprietor netting,
 mixed employment/insurance labels and legal treatment of competing occupations
 remain unverified; no new legal calculation is enabled by this category hint.
+
+### Ordinary insured nonemployee categories
+
+Recognise JENYI, JEL, company members and mandates separately from salary and conditional benefits. Recognition does not automatically establish the deduction regime or enable transfer. A contribution-base-only row for these recognised categories is not a missing salary field; the base requires review. See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md).

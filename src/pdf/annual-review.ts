@@ -1,4 +1,4 @@
-import type { EarningsRow, InsuranceRow, LayoutResult, ServiceStatement } from './registry-layout.js';
+import type { CategoryHint, EarningsRow, InsuranceRow, LayoutResult, ServiceStatement } from './registry-layout.js';
 import { AWARD_YEAR, FIRST_YEAR, availableDays, validStart, type RowFields } from '../form-data.js';
 import { dailyCeiling } from '../historical.js';
 import { snapshotSourceRecords, type SourceRecords } from './source-records.js';
@@ -11,9 +11,13 @@ const positive=(n:number|null)=>n!==null && n>0;
 const overlaps=(a:{start:string;end:string},b:{start:string;end:string})=>a.start<=b.end&&b.start<=a.end;
 const moneyFields=(r:EarningsRow)=>[r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.contributionBase];
 const hasMoney=(r:EarningsRow)=>moneyFields(r).some(positive);
+// These are recognition hints for potentially ordinary insured income, not
+// evidence that employee deductions or even an insured regime apply.
+const otherOrdinary=(category:CategoryHint|undefined)=>category==='self-employed'||category==='company-member'||category==='primary-company-member'||category==='mixed-insured'||category==='contractor';
+const ordinary=(category:CategoryHint|undefined)=>category==='employee'||otherOrdinary(category);
 
 export type ReviewCode = 'layout-issues'|'coverage-unconfirmed'|'outside-document'|'partial-document-year'|'no-earnings-record'|
-  'unrecognised-category'|'self-employed'|'conditional-benefit'|'conditional-overlap'|'contribution-base'|'profit-share'|'exempt-bonus'|'exempt-after-1990'|
+  'unrecognised-category'|'self-employed'|'insured-income-regime'|'conditional-benefit'|'conditional-overlap'|'contribution-base'|'profit-share'|'exempt-bonus'|'exempt-after-1990'|
   'missing-regular'|'missing-earnings'|'unpaid-ambiguous'|'unpaid-unmatched'|'overlapping-earnings'|'insurance-coverage'|
   'cross-year-record'|'after-start'|'early-ceiling'|'mixed-ceiling'|'invalid-aggregate'|'unconfirmed-service'|'service-mismatch'|'overlapping-insurance'|'service-after-start';
 export interface AnnualCandidate { regular:number; bonus:number; exempt:number; days:number }
@@ -123,14 +127,15 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     else if(from<coverage.start||last>coverage.end) issues.add('partial-document-year');
     if(!records.length) issues.add('no-earnings-record');
     if([...insurance,...records].some(r=>r.category==='self-employed')) issues.add('self-employed');
-    if(insurance.some(r=>r.category!=='employee'&&r.category!=='conditional-benefit'&&r.category!=='self-employed')) issues.add('unrecognised-category');
+    if([...insurance,...records].some(r=>otherOrdinary(r.category)&&r.category!=='self-employed')) issues.add('insured-income-regime');
+    if(insurance.some(r=>!ordinary(r.category)&&r.category!=='conditional-benefit')) issues.add('unrecognised-category');
     const benefitInsurance=insurance.filter(r=>r.category==='conditional-benefit');
     const benefitEarnings=records.filter(r=>r.category==='conditional-benefit');
     const benefitPeriods=[...benefitInsurance,...benefitEarnings];
     if(benefitPeriods.length) issues.add('conditional-benefit');
     // Tny 22(2)(h): concurrent insured earnings may be conditional too.
     // Dates alone cannot establish payment periods or their legal grouping.
-    if(records.some(r=>r.category==='employee'&&benefitPeriods.some(b=>overlaps(r,b)))) issues.add('conditional-overlap');
+    if(records.some(r=>ordinary(r.category)&&benefitPeriods.some(b=>overlaps(r,b)))) issues.add('conditional-overlap');
     const conditionalSources=[...benefitInsurance.map(({page,serial})=>({page,serial,table:'insurance' as const})),...benefitEarnings.map(({page,serial})=>({page,serial,table:'earnings' as const}))];
     const wages:EarningsRow[]=[], absences:EarningsRow[]=[];
     for(const r of records) {
@@ -141,12 +146,12 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
         if(hasMoney(r)||positive(r.paidPensionContribution)||r.unpaidDays!==span(r)) issues.add('unpaid-ambiguous');
         else absences.push(r);
         continue;
-      } else if(r.category!=='employee'&&r.category!=='self-employed') issues.add('unrecognised-category');
+      } else if(!ordinary(r.category)) issues.add('unrecognised-category');
       if(positive(r.contributionBase)) issues.add('contribution-base');
       if(positive(r.profitShare)) issues.add('profit-share');
       if(positive(r.exemptBonus)) issues.add('exempt-bonus');
       if(year>1990&&positive(r.exemptRegular)) issues.add('exempt-after-1990');
-      if(r.regular===null) issues.add('missing-regular');
+      if(r.regular===null&&!(otherOrdinary(r.category)&&positive(r.contributionBase))) issues.add('missing-regular');
       if(!hasMoney(r)) issues.add('missing-earnings');
       if(positive(r.unpaidDays)) issues.add('unpaid-ambiguous');
       if(r.category==='employee'&&hasMoney(r)) wages.push(r);
