@@ -78,7 +78,8 @@
 - [x] Support January–August 2020 matched ordinary wages for proportional service; statutory pandemic relief protection and minimum wage checked. See SRV-01 / PROPORTIONAL-SERVICE phase 72.
 - [x] Research the September 2020 employee contribution floor and implement the single complete month assumption for earnings and proportional service; explicitly flag unresolved employee years (SRV-03).
 - [ ] Resolve multi-month/partial-month employee floor allocations, exemptions, authentic PDF base semantics, §39 interpretation and independent final amount validation.
-- [ ] Complete primary-law minimum-wage effective-date audit before 2020 (KSH series cross-checks alone are not legal verification); reconcile 1995 date discrepancy. Phase 73 checked ordinary 2020–26 statutory values, not every historical exception.
+- [x] Check general statutory monthly minima for 1997 and 1999–2019 against their decrees; resolve the general February 1995 date and document the 1995–97/1999 sector exceptions (phase 74, [MINIMUM-WAGE-EVIDENCE](MINIMUM-WAGE-EVIDENCE.md)).
+- [ ] Obtain original 223/1997 decree for 1998, complete pre-1995 general minimum-wage audit and historical amendment/exception review; establish pension-reference treatment of sector-specific minima. Phase 73 checked general 2020–26 values; neither audit establishes every exception.
 - [ ] Extend proportional service to multiple records, other absences and special categories; verify authentic amount-service statement formats.
 - [ ] Investigate pre-March 1992 sole-proprietor contribution classes, partial-month settlements, post-2012 special tax regime labels, proportional service and actual pension-base field semantics before broadening sole-proprietor scenarios.
 - [ ] Audit early JEL partial-month settlements, excluded days, detailed historical deduction and authentic field semantics; no inference of competing primary occupations.
