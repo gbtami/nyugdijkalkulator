@@ -796,3 +796,7 @@ tax regime, or primary occupation, and no new historical questions for users.
 See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md), phase 66, for evidence
 and unresolved questions. Synthetic `--sole-proprietor-bases`: 286,745 HUF,
 7,305 divisor days; no release approval.
+
+## Phase 68 — proportional service time
+
+Both automatic methods now share a narrow assumed proportional-service preparation, with unchanged entitlement and divisor days. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md) for the applicable 2017–19 and 2021–26 matched whole-month employee scenario, MÁK worked example, exceptions, fallback and release limitations. Other periods retain the earlier no-reduction assumption.

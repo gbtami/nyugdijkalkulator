@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reviewRegistry} from '../dist/pdf/annual-review.js';
 import {prepareSimplifiedPdf,estimateSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
+import {wholeMonthService} from '../dist/pdf/proportional-service.js';
 import {calculateEstimates} from '../dist/estimates.js';
 
 const start='2026-12-01';
@@ -502,6 +503,11 @@ test('isolated 2024 GYES is a documented exclusion from baseline, not a missing 
 });
 test('the higher inclusion alternative is selected when the fictional common earnings are sufficiently low',()=>{
   const l=gyesCareer();for(const e of l.earnings)if(e.category==='employee')e.regular=10000;
+  // Retain the low earnings counterexample, but supply earlier recognised
+  // service so the assumed reduction does not leave fewer than 15 amount-years.
+  const old=insurance(wage(1978,{serial:99,end:'1987-12-31'}));
+  l.insurance.push(old);const total=7305+old.recognisedDays;
+  l.serviceStatements=[{start:old.start,end:'2025-12-31',years:Math.floor(total/365),days:total%365}];
   const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');const d=e.result.detailed;
   assert.equal(d.status,'favourable-calculated');assert.equal(d.comparison.preferred,'included');assert.ok(d.difference>0);
   assert.equal(d.difference,d.comparison.included.final-e.result.simplified.final);
@@ -964,4 +970,58 @@ test('early sole proprietor refuses a competing occupation',()=>{
   const records=[...career().earnings,w,w2],l=career(records,{insurance:records.map(r=>insurance(r,{category:r.category}))});
   l.serviceStatements[0].start=w.start;
   withheld(get(l),'unresolved-years');
+});
+
+
+test('MÁK published 2017 part-time example: 299 amount days, not 298',()=>{
+  assert.deepEqual(wholeMonthService('2017-01-01','2017-12-31',1250000),{gross:1250000,minimumWageTotal:1530000,months:12,insuredDays:365,amountDays:299});
+});
+test('whole-month service calculation uses actual calendar days and exact ceiling',()=>{
+  assert.equal(wholeMonthService('2024-02-01','2024-02-29',133400).amountDays,15);
+  assert.equal(wholeMonthService('2024-02-01','2024-02-29',266800).amountDays,29);
+  assert.equal(wholeMonthService('2024-02-01','2024-02-29',266801).amountDays,29);
+  assert.equal(wholeMonthService('2024-02-01','2024-02-29',1).amountDays,1);
+});
+test('whole-month threshold follows January 2021 and December 2023 minimum-wage changes',()=>{
+  assert.equal(wholeMonthService('2021-01-01','2021-02-28',100000).minimumWageTotal,328400);
+  assert.equal(wholeMonthService('2023-01-01','2023-12-31',1000000).minimumWageTotal,2818800);
+});
+for(const [a,b,gross] of [['2016-01-01','2016-12-31',100],['2020-01-01','2020-12-31',100],['2024-02-02','2024-02-29',100],['2024-02-01','2024-02-28',100],['2024-02-01','2024-02-30',100],['2024-12-01','2025-01-31',100],['2024-02-01','2024-02-29',0]])test(`whole-month service rejects unsupported ${a}/${b}/${gross}`,()=>assert.equal(wholeMonthService(a,b,gross),undefined));
+test('automatic amount-service reduction does not change entitlement, coverage or divisor days',()=>{
+  const l=career();l.earnings.find(e=>e.start==='2017-01-01').regular=1250000;
+  const r=get(l),copy=structuredClone(r),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');
+  assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7239);assert.equal(p.input.pensionType,'full');
+  assert.equal(year(p,2017).proportionalService.amountDays,299);assert.equal(year(p,2017).row.days,365);
+  assert.ok(p.assumptions.includes('assumed-proportional-service'));assert.ok(!p.assumptions.includes('amount-service-equals-entitlement'));
+  const e=estimatePdfComparison(r);assert.equal(e.status,'calculated');assert.equal(e.result.simplified.days,7305);assert.equal(e.result.simplified.serviceYears,19);
+  assert.equal(e.result.simplified.minimumEligible,false);assert.equal(e.result.detailed.status,'not-prepared');
+  const unreduced=calculateEstimates({...p.input,amountServiceDays:7305}).simplified;
+  assert.equal(e.result.simplified.total,unreduced.total);assert.equal(e.result.simplified.requiredDays,unreduced.requiredDays);assert.ok(e.result.simplified.final<unreduced.final);
+  assert.deepEqual(r,copy);
+});
+test('amount-service reductions from distinct years add independently',()=>{
+  const l=career();for(const e of l.earnings)if(e.start==='2017-01-01')e.regular=1250000;else if(e.start==='2024-01-01')e.regular=1600800;
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,7305-66-183);
+});
+test('a reduced ordinary year and a mandate refinement share the reduced service duration',()=>{
+  const l=career();l.earnings.find(e=>e.start==='2017-01-01').regular=1250000;
+  const w=l.earnings.find(e=>e.start==='2019-01-01');Object.assign(w,{category:'contractor',regular:null,contributionBase:6000000});l.insurance.find(i=>i.start===w.start).category='contractor';
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'calculated');assert.equal(e.result.detailed.calculation.serviceYears,19);assert.equal(e.result.simplified.serviceYears,19);
+});
+test('both benefit alternatives use reduced service without altering entitlement or divisor days',()=>{
+  const l=gyesCareer();l.earnings.find(e=>e.start==='2017-01-01').regular=1250000;
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'favourable-calculated');
+  const c=e.result.detailed.comparison;assert.equal(c.included.serviceYears,19);assert.equal(c.excluded.serviceYears,19);assert.equal(c.included.days,7305);assert.equal(c.excluded.days,6939);
+});
+test('a known reduction below engine supported amount time is explicitly withheld',()=>{
+  const l=gyesCareer();for(const e of l.earnings)if(e.category==='employee')e.regular=10000;
+  withheld(get(l),'amount-service-below-supported');
+});
+for(const [name,mutate] of [
+  ['bonus',l=>l.earnings.find(e=>e.start==='2017-01-01').bonus=100],
+  ['unpaid row',l=>l.earnings.push(wage(2017,{serial:99,category:'unpaid',start:'2017-02-01',end:'2017-02-05',regular:null,unpaidDays:5}))],
+  ['split income',l=>{const e=l.earnings.find(e=>e.start==='2017-01-01');e.end='2017-06-30';l.earnings.push({...e,serial:99,start:'2017-07-01',end:'2017-12-31',regular:10000});}],
+])test(`low earnings with ${name} retain the explicit no-reduction assumption`,()=>{
+  const l=career();l.earnings.find(e=>e.start==='2017-01-01').regular=10000;mutate(l);
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,7305);assert.ok(p.assumptions.includes('amount-service-equals-entitlement'));assert.equal(year(p,2017).proportionalService,undefined);
 });

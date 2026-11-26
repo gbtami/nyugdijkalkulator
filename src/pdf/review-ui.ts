@@ -47,7 +47,8 @@ const number=new Intl.NumberFormat('hu-HU');
 const baselineAssumptions:Record<BaselineAssumption,string>={
   'reported-history-only':'Csak a határozatban szereplő időszak adataival számolunk. Feltételezés: a dokumentum előtti és utáni, nem közölt időszakokban nincs további figyelembe veendő kereset vagy szolgálati idő. Nincs jövőbeli kereseti előrejelzés.',
   'blank-years-no-reported-earnings':'A dokumentum időszakába eső, forrássor nélküli évekre nem számolunk további keresetet. Ez feltételezés, nem igazolt nulla kereset.',
-  'amount-service-equals-entitlement':'Feltételezés: az összeghez figyelembe vehető szolgálati idő megegyezik a jogosultsági szolgálati idővel; nincs arányos csökkentés.',
+  'amount-service-equals-entitlement':'Feltételezés: az összeghez figyelembe vehető szolgálati idő megegyezik a jogosultsági szolgálati idővel; nem találtunk alkalmazható arányosítást (ez nem zárja ki annak szükségességét).',
+  'assumed-proportional-service':'Mindkét számításban feltételezett arányos szolgálati időt használunk az éves részletekben jelölt, egyező, teljes hónapokból álló munkaviszonyoknál (2017–2019, 2021–2026). A közölt munkabért járulékalapnak tekintjük, és feltételezzük, hogy az arányosítás alóli teljes munkaidős vagy más kivétel nem alkalmazható. A munkaidő nem ismert. A többi időszakban nem alkalmazunk arányos csökkentést; ez is feltételezés. A jogosultsági napok és az osztónapok változatlanok.',
   'standard-ordinary-netting':'A támogatott normál munkabéreknél az általános éves járulék- és képzettadó-szabályokat alkalmazzuk. Az üres opcionális jutalom- és adómentes mezőket nem közölt összegként kezeljük, nulla további összeggel.',
   'standard-reported-base':'2021-től az egyértelmű, járulékalapot közlő társas vállalkozói és biztosított megbízási éveknél a közölt alapot használjuk, az általános 18,5%-os járulékkal és képzett adóval. Feltételezzük, hogy nincs különleges adózási vagy járulékszabály, illetve szünetelés. A jogviszony megnevezése önmagában ezt nem igazolja.',
   'jenyi-salary':'1992. március–1996: a JENYI adatszolgáltatási lap, nem önálló jogviszony. Ha a kereseti sorok és a teljesen elismert munkaviszony időszakai átfedés nélkül egyeznek, feltételezzük, hogy a közölt kereset és jutalom beszámítható főfoglalkozású munkabér. A kereseti napokat plafonnapnak is tekintjük (1992–1993-ban a havi/napi határral), és az általános éves munkavállalói kulcsot alkalmazzuk. Az 1992. január–februári külön munkabér nem plafonozott. Ez nem igazolja a tényleges munkaidőt vagy járulékfizetést.',
@@ -69,6 +70,7 @@ const baselineBlockers:Record<BaselineBlocker,string>={
   'service-unavailable':'A szolgálati idő vagy a dokumentum szerkezete nem felel meg a jelenlegi automatikus számítás feltételeinek.',
   'unresolved-years':'A PDF egyes évei nem készíthetők elő a jelenleg támogatott szabályokkal. Ezeket nem hagyjuk ki a számításból.',
   'insufficient-coverage':'Nincs elegendő kereseti nap; a szükséges keresetpótlás nem készíthető elő automatikusan.',
+  'amount-service-below-supported':'A feltételezett arányos szolgálati idő 15 évnél rövidebb; ezt a számítási motor még nem támogatja.',
   'engine-rejected':'Az előkészített adatokkal a jelenlegi számítási motor nem tud érvényes eredményt adni.',
 };
 function renderBaseline(review:RegistryReview):HTMLElement {
@@ -84,7 +86,10 @@ function renderBaseline(review:RegistryReview):HTMLElement {
     simplifiedPanel.append(el('h4','Egyszerűsített számítás'),el('p','Havi tesztösszeg'),amount);
     detailedPanel.append(el('h4','Részletes számítás'));
     comparison.append(simplifiedPanel,detailedPanel);section.append(comparison);
-    section.append(el('p',`Kezdőnap: ${review.start}; osztónap: ${number.format(result.days)}; szolgálati idő a számításhoz: ${review.coverage!.years} év ${review.coverage!.days} nap.`));
+    const reduction=estimate.years.reduce((sum,y)=>sum+(y.proportionalService?y.proportionalService.insuredDays-y.proportionalService.amountDays:0),0);
+    const amountDays=review.recognisedDays!-reduction;
+    section.append(el('p',`Kezdőnap: ${review.start}; osztónap: ${number.format(result.days)}; szolgálati idő a számításhoz: ${Math.floor(amountDays/365)} év ${amountDays%365} nap.`));
+    if(reduction)section.append(el('p',`Jogosultsághoz elismert szolgálati idő: ${review.coverage!.years} év ${review.coverage!.days} nap. Feltételezett arányos csökkentés: ${number.format(reduction)} nap.`));
     const detailed=estimate.result.detailed;
     if(detailed.status==='calculated') {
       const detailedAmount=el('p',`${number.format(detailed.calculation.final)} Ft`);detailedAmount.className='amount';
@@ -152,6 +157,7 @@ function renderBaseline(review:RegistryReview):HTMLElement {
       if(year.year<1997&&(review.concurrentService?.overlapYears.includes(year.year)||year.issues.includes('overlapping-earnings')||year.issues.includes('overlapping-insurance')||year.issues.includes('insured-income-regime')))text+=' 1997 előtt a főfoglalkozás és a mellékfoglalkozás beszámíthatósága külön szabálytól függ; a szükséges munkaidő, jogviszonybesorolás vagy történeti szabály nem minden esetben állapítható meg. Nem választunk a keresetek közül találgatással.';
     }
     else text=year.status==='outside-document'?'A dokumentum időszakán kívül; nincs beszámított további kereset.':'Nincs forrássor; nincs beszámított további kereset.';
+    if(year.proportionalService) {const t=year.proportionalService;text+=` Arányos szolgálati idő (feltételezés): ${number.format(t.gross)} Ft / ${number.format(t.minimumWageTotal)} Ft minimálbér × ${t.insuredDays} nap, felfelé kerekítve: ${t.amountDays} nap (−${t.insuredDays-t.amountDays} nap).`; }
     years.append(el('li',`${year.year}: ${text}`));
   }
   details.append(years);section.append(details,el('p','A részletes PDF-alapú számítás még fejlesztés alatt áll. A kézi ellenőrzési felület külön fejlesztői eszköz, nem szükséges az automatikus számításhoz.'));
