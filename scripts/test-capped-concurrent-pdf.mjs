@@ -23,6 +23,7 @@ try {
   assert.equal(review.recognisedDays,7305);assert.equal(review.insuranceDaySum,7488);
   assert.deepEqual(review.concurrentService,{uniqueDays:7305,overlapYears:[2012]});
   const estimate=estimatePdfComparison(review);assert.equal(estimate.status,'calculated');
+  assert.ok(estimate.assumptions.includes('unresolved-concurrent-proportional-service'));
   const entry=estimate.years.find(y=>y.year===2012);
   assert.equal(entry.status,'concurrent-baseline');assert.equal(entry.row.regular,7942200);assert.equal(entry.row.days,366);
   assert.deepEqual(entry.trace,{reportedRegular:3600000,reportedBase:4342200,mandateBase:4342200,rate:18.5,insuredDays:366,concurrentDays:183,excludedDays:0,ceiling:{dailyLimit:21700,days:366,amount:7942200}});

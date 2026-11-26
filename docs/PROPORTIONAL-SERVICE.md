@@ -98,3 +98,29 @@ Synthetic `--contribution-floor` PDF replaces the ordinary 2020 record with Sept
 ## Phase 74 — general minimum-wage primary-law audit (2026-11-26)
 
 See [MINIMUM-WAGE-EVIDENCE](MINIMUM-WAGE-EVIDENCE.md) for individual decree provisions and intervals, the resolved general February 1995 date, agricultural/fishing-sector exceptions, and the missing original 1998 decree. The general 1997 and 1999–2019 values agree with the executable table. The sector-specific employment minimum does not by itself establish the pension-specific reference. No new inference of employer industry or other historical data, no changed calculations, no independent final-amount verification. Historical applicability and release gates remain open.
+
+
+## Phase 76 — concurrent proportional service grouping (2026-11-26)
+
+### Primary rules and unresolved interaction
+
+- [Tny §§39(1)–(2), 43(1)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00), consolidated version effective 2026-09-27: proportional recognition for eligible contribution-bearing relationships after 1996-12-31 affects the amount under §20, with full statutory working-time and vocational-training contract exceptions. Count the same period only once. The latter establishes a calendar-day limit, not a prescription for pooling contribution bases or merging already rounded fractional service days.
+- [Vhr §56(1)–(2)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22), consolidated version effective 2026-07-01: establishes the annual/insurance-period reference, ratio, upward rounding and exclusion of non-contributory days. It does not expressly specify in these provisions whether overlapping eligible sub-minimum bases should be pooled before computing the ratio, or how independently reduced periods should be reconciled. Vhr §16(3) is an earnings-divisor rule, not evidence for the proportional-service grouping algorithm. Earlier award-date versions and special-category amendment chains are still open.
+- [2003 CXVI §§97(3), 108(1)](https://mkogy.jogtar.hu/jogszabaly?docid=a0300116.TV&pagenum=2): the changed proportional rule applies to awards after 2003-12-31 and explicitly covers insurance after 1996-12-31. This supports the separation of earnings-period boundaries and commencement-date rules already used in our 2026 scenario. [Kúria published decision 179 (2025), paragraphs 20–26](https://kuria-birosag.hu/hu/kuriai-dontesek/179-nyugellatas-megallapitasa-iranti-eljarasban-tny-67-ss-anak-megallapitott) reinforces the distinction between entitlement and amount service, including when a final service recognition decision exists. It does not resolve concurrent low-base grouping. Judicial interpretation is supporting evidence, not a new legislated parameter.
+
+No decisive primary provision or independent official concurrent worked example located in this phase. Do not equate aggregate pension earnings, shared contribution ceiling, union of insured days, or divisor days with a verified proportional-service base for overlaps. The existing parser also cannot establish same-category relationship identity, actual weekly working hours, special exemptions, monthly contribution-floor allocations, or the attribution of income across overlapping and nonoverlapping portions. Even coextensive periods do not settle the legal grouping choice.
+
+### Discriminating synthetic arithmetic (not alternative legally approved rules)
+
+Use two hypothetical Tny §39-eligible relationships spanning the same 365 days in 2019, no absences, full recognised entitlement; assume reported earnings equal the applicable contribution bases. The general monthly minimum is 149,000 HUF (324/2018 Korm. rendelet §2; MW-01), annual reference 1,788,000 HUF. Reuse the single-period arithmetic solely to illustrate possible grouping differences:
+
+| Base per relationship | Each individually, rounded up | Combine bases before rounding | Sum separately rounded counts, capped at 365 | Largest individual count |
+|---:|---:|---:|---:|---:|
+| 894,000 | 183 | 365 | 365 | 183 |
+| 600,000 | 123 | 245 | 246 | 123 |
+
+None of these columns establishes the legally permissible reconciliation. Merely capping a sum at the union duration does not resolve double counting or rounding. In the 20-year fictional career, replacing the 2019 amount-service duration of 365 by 183 would change 7,305 to 7,123 amount-service days and the multiplier from 53% to 51%, leaving entitlement and divisor days at 7,305. The final amount depends on which interpretation is applied. These are hypothetical comparisons, not bounds on the actual official result.
+
+### Implementation and validation
+
+Preserve the pre-existing no-proportional-reduction assumption for every successfully prepared concurrent-baseline year (1997–2019, 2021–26), and disclose it explicitly in the shared automatic assumptions and affected annual details (`unresolved-concurrent-proportional-service`). This is not a finding that the year qualifies for full amount-specific service. Independently supported single-relationship reductions in other years are still applied; historical ceiling and detailed mandate refinements are unchanged. Existing unsupported overlap/identity cases remain blocked. No user questionnaire, grouping optimisation, new pension formula or legal evidence upgrade. Unit tests cover the two coextensive examples and coexistence of the warning with an independently supported reduction. Existing concurrent and capped-concurrent integration fixtures retain their amounts and verify the new assumption. Independent grouping/rounding evidence, authentic field validation and release gates remain open.

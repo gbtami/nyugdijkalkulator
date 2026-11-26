@@ -1212,3 +1212,44 @@ test('detailed mandate comparison shares the prepared contribution floor and red
     assert.equal(result.serviceYears,19);assert.equal(result.days,6969);
   }
 });
+
+// Phase 76: hypothetical alternatives demonstrate the unresolved legal
+// grouping issue; none is adopted as a statutory concurrent formula.
+for(const [base,individual,combined,cappedSum] of [
+  [894000,183,365,365], [600000,123,245,246],
+])test(`coextensive low wage and mandate (${base} each): grouping unresolved`,()=>{
+  const l=concurrentCareer(2019);
+  l.earnings.find(w=>w.start==='2019-01-01').regular=base;
+  const extra=l.earnings.at(-1),i=l.insurance.at(-1);
+  extra.start=i.start='2019-01-01';extra.end=i.end='2019-12-31';
+  extra.contributionBase=base;i.recognisedDays=365;
+  const r=get(l),copy=structuredClone(r),p=prepareSimplifiedPdf(r);
+  assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);
+  assert.equal(p.input.amountServiceDays,7305);
+  assert.equal(year(p,2019).row.regular,2*base);assert.equal(year(p,2019).row.days,365);
+  assert.equal(year(p,2019).trace.concurrentDays,365);
+  assert.equal(year(p,2019).proportionalService,undefined);
+  assert.ok(p.assumptions.includes('unresolved-concurrent-proportional-service'));
+  // Pure single-period arithmetic only, not a legal rule for overlaps.
+  const service=b=>wholeMonthService('2019-01-01','2019-12-31',b).amountDays;
+  assert.equal(service(base),individual);assert.equal(service(2*base),combined);
+  assert.equal(Math.min(365,2*service(base)),cappedSum);
+  const e=estimatePdfComparison(r);assert.equal(e.status,'calculated');
+  assert.equal(e.result.detailed.status,'calculated');
+  assert.equal(e.result.simplified.percent,53);assert.equal(e.result.detailed.calculation.percent,53);
+  const hypothetical=calculateEstimates({...p.input,amountServiceDays:7305-365+individual}).simplified;
+  assert.equal(hypothetical.percent,51);assert.equal(hypothetical.days,e.result.simplified.days);
+  assert.ok(hypothetical.final<e.result.simplified.final);
+  assert.deepEqual(r,copy);
+});
+test('concurrent service warning survives independently supported proportional reduction',()=>{
+  const l=concurrentCareer(2019);
+  l.earnings.find(w=>w.start==='2017-01-01').regular=1250000;
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');
+  assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7239);
+  assert.equal(year(p,2017).proportionalService.amountDays,299);
+  assert.equal(year(p,2019).proportionalService,undefined);
+  assert.ok(p.assumptions.includes('unresolved-concurrent-proportional-service'));
+  assert.ok(p.assumptions.includes('assumed-proportional-service'));
+  assert.ok(!prepareSimplifiedPdf(normal()).assumptions.includes('unresolved-concurrent-proportional-service'));
+});

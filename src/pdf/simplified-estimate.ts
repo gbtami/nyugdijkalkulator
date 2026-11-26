@@ -25,7 +25,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -88,7 +88,9 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
   }
   if(years.some(y=>y.status==='mixed-benefit-baseline')) assumptions.push('mixed-benefit');
   if(years.some(y=>y.status==='benefit-baseline')) assumptions.push('isolated-benefit');
-  if(years.some(y=>y.status==='concurrent-baseline')) assumptions.push('concurrent-ordinary');
+  if(years.some(y=>y.status==='concurrent-baseline')) {
+    assumptions.push('concurrent-ordinary','unresolved-concurrent-proportional-service');
+  }
   if(years.some(y=>y.status==='concurrent-baseline'&&y.trace.ceiling)) assumptions.push('concurrent-capped');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=2021)) assumptions.push('standard-reported-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year===2020)) assumptions.push('transition-reported-base');
@@ -116,6 +118,9 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
     } else if('row' in entry&&entry.year>=2020&&sourceRecordsForYear(review,entry.year).earnings.some(e=>e.category==='employee'&&e.end>='2020-09-01')) {
       entry.contributionFloorUnresolved=true;
     }
+    // Tny 43(1) establishes unique service days, not how overlapping
+    // sub-minimum bases are combined under Tny 39 and Vhr 56. The
+    // concurrent years retain the explicitly disclosed no-reduction fallback.
     if(!ordinary)continue;
     const trace=floor?.service??assumedProportionalService(review,entry.row);
     if(trace&&trace.amountDays<trace.insuredDays) {entry.proportionalService=trace;reduction+=trace.insuredDays-trace.amountDays;}
