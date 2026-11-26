@@ -241,3 +241,38 @@ test('historical sequential wage and exempt bonus records aggregate without extr
  l.earnings.push({...l.earnings[0],serial:2,start:'1988-07-01',end:'1988-12-31',regular:30000,bonus:0,exemptRegular:null,exemptBonus:3000});
  assert.deepEqual(get(l,1988).candidate,{regular:123000,bonus:15000,exempt:10000,days:366});
 });
+
+// Phase 83: equal extracted values are a warning, not deduplication evidence.
+for(const category of ['employee','contractor','self-employed','company-member','primary-company-member','mixed-insured','other-work'])test(`identical-looking ${category} rows remain separate and unresolved`,()=>{
+ const a=wage({category}),b={...a,page:3,serial:9};
+ const r=reviewRegistry(layout([a,b],[insured({category})]),start),y=r.years.find(y=>y.year===2022);
+ assert.ok(y.issues.includes('overlapping-earnings'));assert.ok(y.issues.includes('identical-looking-earnings'));
+ assert.equal(y.candidate,null);assert.equal(y.partialCandidate,undefined);
+ assert.deepEqual(r.sourceRecords.earnings,[a,b]);assert.throws(()=>acceptedRows(r,[2022],true));
+});
+for(const [label,changes] of [
+ ['different amount',{regular:5400001}],['different contribution',{paidPensionContribution:123457}],
+ ['different absence field',{unpaidDays:0}],['different optional cell',{bonus:null}],
+ ['different end',{end:'2022-10-01'}],['standalone bonus',{regular:null,bonus:10000}],
+ ['different label in company family',{category:'primary-company-member'}],
+ ['different label in contract family',{category:'other-work'}],
+])test(`overlap with ${label} is not an identical-looking record`,()=>{
+ const category=changes.category==='primary-company-member'?'company-member':changes.category==='other-work'?'contractor':'employee';
+ const a=wage({category}),b={...a,serial:2,...changes};const y=get(layout([b,a],[insured({category})]));
+ assert.ok(y.issues.includes('overlapping-earnings'));assert.ok(!y.issues.includes('identical-looking-earnings'));assert.equal(y.partialCandidate,undefined);
+});
+test('nested intervals and inclusive boundary overlap are detected independent of order',()=>{
+ const a=wage({end:'2022-10-01'}),b=wage({serial:2,start:'2022-02-01',end:'2022-03-01'}),c=wage({serial:3,start:'2022-10-01'});
+ for(const rows of [[a,b,c],[c,b,a]])assert.ok(get(layout(rows)).issues.includes('overlapping-earnings'));
+});
+test('adjacent ordinary base records and distinct concurrent category families are not same-family overlap',()=>{
+ const a=wage({category:'contractor',end:'2022-06-30',regular:null,contributionBase:1000000});
+ const b=wage({...a,serial:2,start:'2022-07-01',end:'2022-12-31'});
+ assert.ok(!get(layout([a,b],[insured({category:'contractor'})])).issues.includes('overlapping-earnings'));
+ const c=wage({serial:3});assert.ok(!get(layout([c,a],[insured(),insured({serial:2,category:'contractor'})])).issues.includes('overlapping-earnings'));
+});
+test('overlap in one part of a year prevents partial transfer of otherwise clean wages',()=>{
+ const a=wage({end:'2022-06-30'}),b=wage({serial:2,start:'2022-07-01',category:'contractor'}),c={...b,serial:3};
+ const r=reviewRegistry(layout([a,b,c],[insured()]),start),y=r.years.find(y=>y.year===2022);
+ assert.ok(y.issues.includes('overlapping-earnings'));assert.equal(y.partialCandidate,undefined);assert.throws(()=>acceptedRows(r,[2022],true));
+});

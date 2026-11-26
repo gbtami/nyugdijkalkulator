@@ -56,8 +56,8 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
     !Number.isSafeInteger(review.recognisedDays)||review.recognisedDays<15*365||review.recognisedDays>30000) blockers.push('service-unavailable');
   for(const entry of review.years) {
     const {year,issues}=entry;
-    // Never pass explicit EKHO evidence to an ordinary or benefit preparer.
-    if(issues.includes('ekho-unresolved')) {
+    // Never pass unresolved same-family earnings or explicit EKHO evidence to a preparer.
+    if(issues.includes('overlapping-earnings')||issues.includes('ekho-unresolved')) {
       years.push({year,status:'unavailable',issues:[...issues]});continue;
     }
     if(issues.includes('partially-recognised-insurance')) {

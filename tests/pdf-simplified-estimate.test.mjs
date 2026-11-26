@@ -1347,3 +1347,12 @@ test('partial historical boundary year retains both exempt amounts without annua
 test('1991 exempt bonus withholds the complete automatic estimate',()=>{
  const e=withheld(get(historicBonusCareer(1991)),'unresolved-years');assert.ok(year(e,1991).issues.includes('exempt-bonus'));
 });
+
+for(const category of ['employee','contractor','self-employed','company-member'])test(`automatic comparison withholds identical-looking ${category} records without changing recognised service`,()=>{
+ const l=career(),a=l.earnings[10];a.category=l.insurance[10].category=category;
+ if(category!=='employee'){a.contributionBase=a.regular;a.regular=null;}
+ l.earnings.push({...a,serial:99,page:3});const r=get(l),copy=structuredClone(r);
+ assert.equal(r.recognisedDays,7305);assert.deepEqual(r.serviceIssues,[]);
+ const e=withheld(r,'unresolved-years');assert.ok(year(e,2016).issues.includes('identical-looking-earnings'));
+ const comparison=estimatePdfComparison(r);assert.equal(comparison.status,'unavailable');assert.deepEqual(r,copy);
+});

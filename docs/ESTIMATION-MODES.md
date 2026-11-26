@@ -819,3 +819,5 @@ Both modes now apply the existing matched-wage proportional service assumption t
 See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md) for the narrow 2013–2019 ordinary unpaid-leave reconciliation scenario, separate service and divisor counts, safeguards and remaining evidence gaps. No automatic allocation of an unexplained service deficit. Synthetic-only gate unchanged.
 
 Phase 82 extends the ordinary reported and reported-partial-year candidate paths to explicit 1988–90 exempt bonuses accompanying positive regular wages. The engine is unchanged; unresolved later or standalone awards still withhold the baseline. See [EXEMPT-BONUSES](EXEMPT-BONUSES.md).
+
+Phase 83 withholds both estimates for unresolved same-family overlapping earnings, including equal-looking records; the incomplete manual review preview also cannot omit such a year. Existing independently supported distinct-family concurrent paths remain unchanged. See [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).

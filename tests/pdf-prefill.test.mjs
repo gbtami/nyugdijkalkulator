@@ -139,3 +139,11 @@ test('partially recognised insurance cannot be silently omitted in incomplete mo
  assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveManually(f,2006,'no-earnings'));
  s.enableSimplified();assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveSimplified(f,2006,'omitted'));
 });
+
+for(const category of ['employee','contractor','company-member'])test(`unresolved ${category} earnings cannot be manually overridden or omitted`,()=>{
+ const l=fixture();l.earnings[0].category=category;l.earnings.push({...l.earnings[0],serial:99});
+ const s=new PrefillSession(reviewRegistry(l,start)),f=fields(),filled=edit(f,2006,{regular:'3600000',days:'365'});
+ assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveManually(f,2006,'no-earnings'));assert.throws(()=>s.resolveManually(filled,2006,'manual'));
+ s.enableSimplified();assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveSimplified(f,2006,'omitted'));assert.throws(()=>s.resolveSimplified(filled,2006,'simplified-manual'));assert.throws(()=>s.planTransfer(f,[2006]));
+ assert.equal(s.planTransfer(f,[2007]).length,1);
+});

@@ -24,9 +24,29 @@ const exemptGross=(year:number,r:EarningsRow)=>(r.exemptRegular??0)+(supportedEx
 const otherOrdinary=(category:CategoryHint|undefined)=>category==='self-employed'||category==='company-member'||category==='primary-company-member'||category==='mixed-insured'||category==='contractor';
 const ordinary=(category:CategoryHint|undefined)=>category==='employee'||otherOrdinary(category);
 
+// Category families are recognition hints, not relationship identifiers.
+// Compare only projected source fields: identical values are NOT proof of
+// duplicate reporting, and different values are NOT proof of distinct payments.
+function earningsOverlapIssues(records:readonly EarningsRow[]):ReviewCode[] {
+  const latest=new Map<CategoryHint,string>(), seen=new Set<string>();
+  let overlap=false,identical=false;
+  for(const r of [...records].sort((a,b)=>a.start.localeCompare(b.start))) {
+    if(!ordinary(r.category)&&r.category!=='other-work')continue;
+    if(!hasMoney(r)&&!positive(r.paidPensionContribution))continue;
+    const family=r.category==='primary-company-member'?'company-member':r.category==='other-work'?'contractor':r.category!;
+    const end=latest.get(family)??'';
+    if(r.start<=end)overlap=true;
+    if(r.end>end)latest.set(family,r.end);
+    const signature=JSON.stringify([r.category,r.start,r.end,r.unpaidDays,...moneyFields(r),r.paidPensionContribution,r.ekhoEvidence??false,r.benefitKind??null,r.sicknessBenefit??false,r.unpaidLeave??false]);
+    if(seen.has(signature))identical=true;
+    seen.add(signature);
+  }
+  return [...(overlap?['overlapping-earnings' as const]:[]),...(identical?['identical-looking-earnings' as const]:[])];
+}
+
 export type ReviewCode = 'layout-issues'|'coverage-unconfirmed'|'outside-document'|'partial-document-year'|'no-earnings-record'|
   'unrecognised-category'|'ekho-unresolved'|'self-employed'|'insured-income-regime'|'conditional-benefit'|'conditional-overlap'|'contribution-base'|'profit-share'|'exempt-bonus'|'exempt-after-1990'|
-  'missing-regular'|'missing-earnings'|'unpaid-ambiguous'|'unpaid-unmatched'|'overlapping-earnings'|'insurance-coverage'|'partially-recognised-insurance'|'contractual-coverage-unconfirmed'|
+  'missing-regular'|'missing-earnings'|'unpaid-ambiguous'|'unpaid-unmatched'|'overlapping-earnings'|'identical-looking-earnings'|'insurance-coverage'|'partially-recognised-insurance'|'contractual-coverage-unconfirmed'|
   'cross-year-record'|'after-start'|'early-ceiling'|'mixed-ceiling'|'invalid-aggregate'|'unconfirmed-service'|'service-mismatch'|'overlapping-insurance'|'service-after-start';
 export interface AnnualCandidate { regular:number; bonus:number; exempt:number; days:number }
 export interface AnnualReview {
@@ -89,7 +109,7 @@ function coveredByInsurance(wages:readonly EarningsRow[], insurance:readonly Ins
  * invent divisor days, or use actual contributions as gross earnings. The
  * result is NOT a legally complete annual income or favourable calculation. */
 function partialOrdinary(year:number,range:{start:string;end:string},records:EarningsRow[],insurance:InsuranceRow[],issues:Set<ReviewCode>) {
-  if ([1992,1993].includes(year)||issues.has('ekho-unresolved')||issues.has('exempt-bonus')||issues.has('partially-recognised-insurance')||issues.has('layout-issues')||issues.has('coverage-unconfirmed')) return;
+  if ([1992,1993].includes(year)||issues.has('overlapping-earnings')||issues.has('ekho-unresolved')||issues.has('exempt-bonus')||issues.has('partially-recognised-insurance')||issues.has('layout-issues')||issues.has('coverage-unconfirmed')) return;
   const benefits=[...insurance,...records].filter(r=>r.category==='conditional-benefit');
   const employees=records.filter(r=>r.category==='employee');
   const unpaid=records.filter(r=>r.category==='unpaid');
@@ -197,11 +217,9 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
       if(positive(r.unpaidDays)) issues.add('unpaid-ambiguous');
       if(r.category==='employee'&&hasMoney(r)) wages.push(r);
     }
-    // An income record overlapping another is not necessarily a duplicate, but
-    // without employment association and cap-day verification we cannot decide.
-    const sortedWages=[...wages].sort((a,b)=>a.start.localeCompare(b.start));
-    let latestWageEnd='';
-    for(const r of sortedWages) {if(r.start<=latestWageEnd) {issues.add('overlapping-earnings');break;} if(r.end>latestWageEnd) latestWageEnd=r.end;}
+    // Distinct category families may still pass the independent concurrent
+    // preparer. Same-family overlap cannot establish payment identity.
+    for(const issue of earningsOverlapIssues(records))issues.add(issue);
     if(ambiguousEmployeeInsurance(insurance,range)) issues.add('overlapping-insurance');
     if(wages.length&&!coveredByInsurance(wages,insurance,range)) issues.add('insurance-coverage');
     // Date/category evidence is necessary, not sufficient to establish identity

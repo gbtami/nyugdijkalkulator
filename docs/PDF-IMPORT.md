@@ -148,3 +148,5 @@ Explicit EKHO role-label hints in either table receive a separate unsupported ca
 See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md) for the narrow 2013–2019 ordinary unpaid-leave reconciliation scenario, separate service and divisor counts, safeguards and remaining evidence gaps. No automatic allocation of an unexplained service deficit. Synthetic-only gate unchanged.
 
 Phase 82 maps the two distinct contribution-liable exempt fields to a single annual exempt gross component for eligible 1988–90 ordinary employee rows. The original source fields, actual paid contributions and day counts are not changed; see [EXEMPT-BONUSES](EXEMPT-BONUSES.md).
+
+Phase 83 detects overlapping earnings within recognition families and identical-looking projected rows; both source records remain inspectable. No deduplication or partial/manual fallback is inferred from dates, amounts or serial numbers. See [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).

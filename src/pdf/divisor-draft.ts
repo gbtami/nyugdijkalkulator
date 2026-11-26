@@ -21,7 +21,7 @@ const index=(date:string,from:string)=>(Date.parse(date)-Date.parse(from))/DAY;
  * or infer payment periods, contribution regimes or ceiling days. */
 export function divisorDraft(review:RegistryReview,year:number) {
   const entry=review.years.find(y=>y.year===year);
-  if(year<1997||!entry||entry.candidate||entry.issues.some(i=>['ekho-unresolved','partially-recognised-insurance','layout-issues','coverage-unconfirmed','outside-document','partial-document-year','conditional-benefit','conditional-overlap','unrecognised-category','contractual-coverage-unconfirmed','cross-year-record','after-start'].includes(i)))return;
+  if(year<1997||!entry||entry.candidate||entry.issues.some(i=>['overlapping-earnings','ekho-unresolved','partially-recognised-insurance','layout-issues','coverage-unconfirmed','outside-document','partial-document-year','conditional-benefit','conditional-overlap','unrecognised-category','contractual-coverage-unconfirmed','cross-year-record','after-start'].includes(i)))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   if(!insurance.length||!earnings.length||insurance.length+earnings.length>500)return;
   const length=availableDays(year,review.start);
