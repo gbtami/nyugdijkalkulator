@@ -13,7 +13,7 @@ const moneyFields=(r:EarningsRow)=>[r.regular,r.bonus,r.profitShare,r.exemptRegu
 const hasMoney=(r:EarningsRow)=>moneyFields(r).some(positive);
 
 export type ReviewCode = 'layout-issues'|'coverage-unconfirmed'|'outside-document'|'partial-document-year'|'no-earnings-record'|
-  'unrecognised-category'|'conditional-benefit'|'conditional-overlap'|'contribution-base'|'profit-share'|'exempt-bonus'|'exempt-after-1990'|
+  'unrecognised-category'|'self-employed'|'conditional-benefit'|'conditional-overlap'|'contribution-base'|'profit-share'|'exempt-bonus'|'exempt-after-1990'|
   'missing-regular'|'missing-earnings'|'unpaid-ambiguous'|'unpaid-unmatched'|'overlapping-earnings'|'insurance-coverage'|
   'cross-year-record'|'after-start'|'early-ceiling'|'mixed-ceiling'|'invalid-aggregate'|'unconfirmed-service'|'service-mismatch'|'overlapping-insurance'|'service-after-start';
 export interface AnnualCandidate { regular:number; bonus:number; exempt:number; days:number }
@@ -21,6 +21,9 @@ export interface AnnualReview {
   year:number;
   /** A proposal only; null means do not prefill this year. */
   candidate:AnnualCandidate|null;
+  /** Only for explicitly acknowledged incomplete calculations. */
+  partialCandidate?:AnnualCandidate;
+  partialSources?:{page:number;serial:number}[];
   issues:ReviewCode[];
   /** Page and serial only; do not copy employer names or free text. */
   sources:{page:number;serial:number}[];
@@ -60,6 +63,35 @@ function coveredByInsurance(wages:readonly EarningsRow[], insurance:readonly Ins
   return wages.every(r=>{for(let d=day(r.start);d<=day(r.end);d++) if(!days.has(d)) return false;return true;});
 }
 
+/** A subset of independently usable employee rows. Never split gross amounts,
+ * invent divisor days, or use actual contributions as gross earnings. The
+ * result is NOT a legally complete annual income or favourable calculation. */
+function partialOrdinary(year:number,range:{start:string;end:string},records:EarningsRow[],insurance:InsuranceRow[],issues:Set<ReviewCode>) {
+  if ([1992,1993].includes(year)||issues.has('layout-issues')||issues.has('coverage-unconfirmed')) return;
+  const benefits=[...insurance,...records].filter(r=>r.category==='conditional-benefit');
+  const employees=records.filter(r=>r.category==='employee');
+  const unpaid=records.filter(r=>r.category==='unpaid');
+  const wages=employees.filter(r=>r.start>=range.start&&r.end<=range.end&&r.regular!==null&&hasMoney(r)&&
+    !positive(r.contributionBase)&&!positive(r.profitShare)&&!positive(r.exemptBonus)&&!(year>1990&&positive(r.exemptRegular))&&!positive(r.unpaidDays)&&
+    !benefits.some(b=>overlaps(r,b))&&!employees.some(w=>w!==r&&overlaps(w,r))&&
+    ![...records,...insurance].some(w=>(w.category==='ambiguous'||!w.category)&&overlaps(w,r))&&
+    // Before 1997 only the primary occupation counts; don't choose between overlapping occupations.
+    !(year<=1996&&[...insurance,...records].some(w=>w.category!=='employee'&&w.category!=='unpaid'&&overlaps(w,r)))&&
+    coveredByInsurance([r],insurance,range)&&
+    !unpaid.some(a=>overlaps(a,r)&&(a.start<r.start||a.end>r.end||a.unpaidDays!==span(a)||hasMoney(a)||positive(a.paidPensionContribution))));
+  if(!wages.length)return;
+  const absences=unpaid.filter(a=>wages.some(r=>a.start>=r.start&&a.end<=r.end));
+  const days=new Set<number>(),excludedDays=new Set<number>();
+  for(const r of wages)addDays(days,r);
+  for(const a of absences)addDays(excludedDays,a);
+  for(const d of excludedDays)days.delete(d);
+  const candidate={regular:wages.reduce((n,r)=>n+r.regular!,0),bonus:wages.reduce((n,r)=>n+(r.bonus??0),0),exempt:wages.reduce((n,r)=>n+(r.exemptRegular??0),0),days:days.size};
+  const cap=dailyCeiling(year);
+  if(!candidate.days||!(candidate.regular||candidate.bonus||candidate.exempt)||[candidate.regular,candidate.bonus,candidate.exempt].some(n=>!Number.isSafeInteger(n)||n<0||n>1e12)||
+    (cap!==null&&candidate.regular+candidate.bonus+candidate.exempt>cap*candidate.days))return;
+  return {partialCandidate:candidate,partialSources:[...wages,...absences].map(({page,serial})=>({page,serial}))};
+}
+
 /** Conservative review model for a single supported registry layout. Never calculates a pension. */
 export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview {
   if(!validStart(start)) throw new RangeError('Only 2026 commencement dates are supported');
@@ -90,7 +122,8 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     else if(last<coverage.start||from>coverage.end) issues.add('outside-document');
     else if(from<coverage.start||last>coverage.end) issues.add('partial-document-year');
     if(!records.length) issues.add('no-earnings-record');
-    if(insurance.some(r=>r.category!=='employee'&&r.category!=='conditional-benefit')) issues.add('unrecognised-category');
+    if([...insurance,...records].some(r=>r.category==='self-employed')) issues.add('self-employed');
+    if(insurance.some(r=>r.category!=='employee'&&r.category!=='conditional-benefit'&&r.category!=='self-employed')) issues.add('unrecognised-category');
     const benefitInsurance=insurance.filter(r=>r.category==='conditional-benefit');
     const benefitEarnings=records.filter(r=>r.category==='conditional-benefit');
     const benefitPeriods=[...benefitInsurance,...benefitEarnings];
@@ -108,7 +141,7 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
         if(hasMoney(r)||positive(r.paidPensionContribution)||r.unpaidDays!==span(r)) issues.add('unpaid-ambiguous');
         else absences.push(r);
         continue;
-      } else if(r.category!=='employee') issues.add('unrecognised-category');
+      } else if(r.category!=='employee'&&r.category!=='self-employed') issues.add('unrecognised-category');
       if(positive(r.contributionBase)) issues.add('contribution-base');
       if(positive(r.profitShare)) issues.add('profit-share');
       if(positive(r.exemptBonus)) issues.add('exempt-bonus');
@@ -146,19 +179,20 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     if(ceiling!==null&&year>1993&&regular+bonus+exempt>ceiling*days) issues.add('mixed-ceiling');
     if(wages.length&&(!days||days>availableDays(year,start)||!(regular||bonus||exempt)||[regular,bonus,exempt].some(n=>!Number.isSafeInteger(n)||n<0||n>1e12))) issues.add('invalid-aggregate');
     if(!wages.length&&!issues.size) issues.add('no-earnings-record');
-    years.push({year,candidate:issues.size?null:{regular,bonus,exempt,days},issues:[...issues],sources:records.map(({page,serial})=>({page,serial})),conditionalSources,insuranceSources:insurance.map(({page,serial})=>({page,serial}))});
+    years.push({year,candidate:issues.size?null:{regular,bonus,exempt,days},...(issues.size?partialOrdinary(year,range,records,insurance,issues):undefined),issues:[...issues],sources:records.map(({page,serial})=>({page,serial})),conditionalSources,insuranceSources:insurance.map(({page,serial})=>({page,serial}))});
   }
   return {start,coverage,serviceIssues,layoutIssues:layout.issues.map(i=>({...i})),recognisedDays,insuranceDaySum,years,sourceRecords:snapshotSourceRecords(layout,years),requiresReview:true};
 }
 
-/** Explicitly accept selected clean proposals only. Never creates zero rows,
+/** Explicitly accept selected clean proposals, or partial ones in simplified mode. Never creates zero rows,
  * confirms the full history, changes service time, or overwrites manual fields. */
-export function acceptedRows(review:RegistryReview,selected:readonly number[]):RowFields[] {
+export function acceptedRows(review:RegistryReview,selected:readonly number[],simplified=false):RowFields[] {
   if(new Set(selected).size!==selected.length) throw Error('Duplicate reviewed year');
   return selected.map(year=>{
     const r=review.years.find(r=>r.year===year);
-    if(!r?.candidate||r.issues.length) throw Error('Year requires manual review');
-    const {regular,bonus,exempt,days}=r.candidate;
+    const candidate=r?.candidate??(simplified?r?.partialCandidate:undefined);
+    if(!candidate||!r||(r.issues.length&&!simplified)) throw Error('Year requires manual review');
+    const {regular,bonus,exempt,days}=candidate;
     return {year,regular:String(regular),bonus:String(bonus),exempt:String(exempt),days:String(days),capConfirmed:false};
   });
 }

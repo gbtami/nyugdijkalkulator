@@ -43,3 +43,15 @@ Additional browser smoke checks (synthetic only):
 4. Repeat offline after static assets load. Help must work without requesting resources. Browser-managed state and the outstanding privacy/release gates remain unchanged.
 
 Automated tests verify annual and period adapter parity, both cap transitions, invalid/mixed period input, static help content and dialog markup. They do not establish live DOM accessibility or layout; Chromium local navigation was blocked by the environment.
+
+### Simplified PDF review smoke test
+
+Use invented records only. Check that a partial proposal is visible but cannot
+be transferred until the user explicitly enables `Egyszerűsített (hiányos)
+számítás`. Inspect source rows, confirm a partial transfer, then edit the
+transferred amount and verify that calculation is blocked until re-confirmed.
+Check explicit omission of an unresolved year is labelled differently from
+verified zero earnings. The result must display the incomplete-year list and
+warning, while the ordinary coverage check remains active. Clear the PDF and
+verify the mode and review state disappear. The existing complete synthetic
+career PDFs must still yield 274,490 Ft without enabling simplified mode.

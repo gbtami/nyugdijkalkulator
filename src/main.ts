@@ -133,6 +133,8 @@ function writeFields(fields: FormFields) {
 function showResult(calc: ReturnType<typeof calculateForm>, fields: FormFields) {
   byId('pension').textContent = money(calc.final);
   byId('result-context').textContent = `${fields.start.replaceAll('-', '. ')}. · ${Number(fields.years) >= 20 ? 'Teljes nyugdíj' : 'Résznyugdíj'} (a megadott szolgálati idő alapján)`;
+  const incomplete=pdfReview.incompleteYears(fields);
+  if(incomplete.length)byId('result-context').append(make('br'),make('span',`EGYSZERŰSÍTETT, HIÁNYOS TESZTSZÁMÍTÁS – nem nyugdíjbecslés. Nem teljesen figyelembe vett évek: ${incomplete.join(', ')}. A tényleges összeg magasabb vagy alacsonyabb is lehet.`));
   const items: [string, string][] = [
     ['Minimálisan szükséges osztónapok', number.format(calc.requiredDays)], ['Figyelembe vett osztónapok', number.format(calc.days)],
     ['Összes valorizált nettó kereset', money(calc.total)], ['Napi átlagkereset', moneyDecimal(calc.daily)], ['Havi átlagkereset', money(calc.monthly)],

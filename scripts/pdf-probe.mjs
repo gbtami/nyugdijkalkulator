@@ -32,7 +32,7 @@ try {
   const reviewIssueCounts={};
   for(const year of review.years) for(const issue of year.issues) reviewIssueCounts[issue]=(reviewIssueCounts[issue]??0)+1;
   // Only structural aggregates. No years, dates, service lengths or financial values.
-  const annualReview={serviceStatementFound:review.coverage!==null,serviceIssues:review.serviceIssues,candidateYears:review.years.filter(y=>y.candidate).length,reviewYears:review.years.filter(y=>!y.candidate).length,issueCounts:reviewIssueCounts};
+  const annualReview={serviceStatementFound:review.coverage!==null,serviceIssues:review.serviceIssues,candidateYears:review.years.filter(y=>y.candidate).length,partialCandidateYears:review.years.filter(y=>y.partialCandidate).length,reviewYears:review.years.filter(y=>!y.candidate).length,issueCounts:reviewIssueCounts};
   console.log(JSON.stringify({annualReview,pdfjsVersion:pdfjs.version,pages:pdf.numPages,insuranceRows:result.insurance.length,earningsRows:result.earnings.length,borderedRows:result.borderedRows,columnRuledRows:result.columnRuledRows,continuedRows:result.continuedRows,headerlessPages:result.headerlessPages,issues:result.issues,requiresReview:true},null,2));
   if(result.issues.length) process.exitCode=1;
 } catch (e) {

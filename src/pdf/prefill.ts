@@ -1,7 +1,7 @@
 import type {FormFields, RowFields} from '../form-data.js';
 import {acceptedRows, type AnnualReview, type RegistryReview} from './annual-review.js';
 
-export type Resolution = 'imported' | 'manual' | 'no-earnings';
+export type Resolution = 'imported' | 'manual' | 'no-earnings' | 'partial' | 'simplified-manual' | 'omitted';
 export type YearStatus = Resolution | 'pending' | 'changed' | 'unsupported';
 
 export function hasEnteredValues(row: RowFields): boolean {
@@ -23,7 +23,17 @@ function unsupported(year: AnnualReview): boolean {
 /** In-memory, single-document review state. No persistence, network or legal inference. */
 export class PrefillSession {
   private readonly resolutions = new Map<number,{kind:Resolution; snapshot:string}>();
+  private simplifiedMode=false;
   constructor(readonly review:RegistryReview) {}
+  get simplified(){return this.simplifiedMode;}
+  enableSimplified(){this.simplifiedMode=true;}
+  private blocked(entry:AnnualReview):boolean {
+    return this.simplified?entry.issues.some(i=>i==='layout-issues'||i==='coverage-unconfirmed'):unsupported(entry);
+  }
+  incompleteYears(fields:FormFields):number[]{
+    return this.review.years.filter(y=>['partial','simplified-manual','omitted'].includes(this.status(fields,y.year))).map(y=>y.year);
+  }
+
 
   private year(year:number):AnnualReview {
     const entry=this.review.years.find(y=>y.year===year);
@@ -41,24 +51,24 @@ export class PrefillSession {
   /** Plan the complete batch before committing any resolution. Never overwrite a field. */
   planTransfer(fields:FormFields,selected:readonly number[]):RowFields[] {
     this.checkStart(fields);
-    const proposed=acceptedRows(this.review,selected);
+    const proposed=acceptedRows(this.review,selected,this.simplified);
     for(const r of proposed) {
-      if(unsupported(this.year(r.year))||r.year===1992||r.year===1993||hasEnteredValues(this.row(fields,r.year))) throw Error('Cannot transfer year');
+      if(this.blocked(this.year(r.year))||r.year===1992||r.year===1993||hasEnteredValues(this.row(fields,r.year))) throw Error('Cannot transfer year');
     }
     return proposed;
   }
   /** Check that the UI actually wrote exactly the planned values before marking them reviewed. */
   confirmTransfer(fields:FormFields,selected:readonly number[]) {
     this.checkStart(fields);
-    const proposed=acceptedRows(this.review,selected);
+    const proposed=acceptedRows(this.review,selected,this.simplified);
     const confirmed=proposed.map(r=>{
-      if(unsupported(this.year(r.year))||r.year===1992||r.year===1993) throw Error('Cannot transfer year');
+      if(this.blocked(this.year(r.year))||r.year===1992||r.year===1993) throw Error('Cannot transfer year');
       // The form has no exempt field after 1990. Its absent value is represented as blank.
       const expected={...r,exempt:r.year>1990?'':r.exempt};
       if(snapshot(this.row(fields,r.year))!==snapshot(expected)) throw Error('Transferred values differ');
       return expected;
     });
-    for(const r of confirmed) this.resolutions.set(r.year,{kind:'imported',snapshot:snapshot(r)});
+    for(const r of confirmed) this.resolutions.set(r.year,{kind:this.year(r.year).candidate?'imported':'partial',snapshot:snapshot(r)});
   }
   /** Independent manual review; not a way to override known unsupported benefits. */
   resolveManually(fields:FormFields,year:number,kind:'manual'|'no-earnings') {
@@ -66,6 +76,15 @@ export class PrefillSession {
     if(unsupported(this.year(year))) throw Error('Unsupported review year');
     const row=this.row(fields,year);
     if(hasEnteredValues(row)!==(kind==='manual')) throw Error('Manual resolution does not match fields');
+    this.resolutions.set(year,{kind,snapshot:snapshot(row)});
+  }
+  /** Explicitly acknowledge incomplete ordinary-only data. Never pretend an
+   * omitted record/year is verified zero income. Structural failures stay blocked. */
+  resolveSimplified(fields:FormFields,year:number,kind:'simplified-manual'|'omitted') {
+    this.checkStart(fields);
+    const entry=this.year(year),row=this.row(fields,year);
+    if(!this.simplified||this.blocked(entry)||!entry.issues.length||(!entry.sources.length&&!entry.insuranceSources.length)) throw Error('Cannot simplify year');
+    if(hasEnteredValues(row)!==(kind==='simplified-manual')) throw Error('Manual resolution does not match fields');
     this.resolutions.set(year,{kind,snapshot:snapshot(row)});
   }
   /** Batch only completely undocumented blank years, never years with source
@@ -84,7 +103,7 @@ export class PrefillSession {
   }
   status(fields:FormFields,year:number):YearStatus {
     const entry=this.year(year);
-    if(unsupported(entry)) return 'unsupported';
+    if(this.blocked(entry)) return 'unsupported';
     const resolution=this.resolutions.get(year);
     if(!resolution) return 'pending';
     return fields.start===this.review.start&&resolution.snapshot===snapshot(this.row(fields,year))?resolution.kind:'changed';

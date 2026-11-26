@@ -4,7 +4,7 @@ import { sourceNumber, sourceRecordsForYear } from './source-records.js';
 
 const categories:Record<CategoryHint,string>={
   employee:'Munkaviszony / munkaviszony jellegű jogviszony', unpaid:'Bér nélküli időszak', 'conditional-benefit':'Feltételesen beszámítható ellátás lehet',
-  other:'Egyéb jogcím', ambiguous:'Nem egyértelmű jogcím',
+  'self-employed':'Egyéni vállalkozó', other:'Egyéb jogcím', ambiguous:'Nem egyértelmű jogcím',
 };
 function el<K extends keyof HTMLElementTagNameMap>(tag:K,text=''):HTMLElementTagNameMap[K] {
   const node=document.createElement(tag);node.textContent=text;return node;
@@ -56,12 +56,12 @@ export function installSourceDialog() {
       const {insurance,earnings}=sourceRecordsForYear(review,year);
       title.textContent=`${year}. év – forrássorok`;
       body.replaceChildren(el('p','A PDF-ből kiolvasott mezők, nem ellenőrzött adatok. A jogcím a felismert kategória, nem a dokumentum teljes szövege. Az üres mező nem azonos a nullával. A sor teljes időszakát mutatjuk, nem csak a kiválasztott évet.'));
-      const c=entry.candidate;
+      const c=entry.candidate??entry.partialCandidate;
       if(c) {
         const list=el('dl');list.className='pdf-source-fields';
         field(list,'Kereset',sourceNumber(c.regular,'Ft'));field(list,'Jutalom',sourceNumber(c.bonus,'Ft'));
         field(list,'Adómentes kereset',sourceNumber(c.exempt,'Ft'));field(list,'Osztónapok',sourceNumber(c.days,'nap'));
-        body.append(el('h3','Ellenőrizendő éves javaslat'),list,el('p','A javaslat a felismert munkaviszony kereseti mezőit összegzi. Az osztónapok a megfelelő kereseti időszakok naptári napjai, az azonosított bér nélküli napok egyszeri levonásával. A biztosítási napok és a befizetett járulék nem közvetlen számítási bemenetek.'));
+        body.append(el('h3',entry.candidate?'Ellenőrizendő éves javaslat':'Részleges éves javaslat (nem teljes kereset)'),list,el('p','A javaslat a felismert munkaviszony kereseti mezőit összegzi. Az osztónapok a megfelelő kereseti időszakok naptári napjai, az azonosított bér nélküli napok egyszeri levonásával. A biztosítási napok és a befizetett járulék nem közvetlen számítási bemenetek.'));
       } else body.append(el('p','Ehhez az évhez nincs átvehető éves javaslat. Az éves táblázatban jelzett problémákat külön kell ellenőrizni.'));
       if(warnings.length) {
         const list=el('ul');for(const warning of warnings)list.append(el('li',warning));
@@ -72,7 +72,11 @@ export function installSourceDialog() {
       if(insurance.length) for(const row of insurance) body.append(insuranceRecord(row,expanded));
       else body.append(el('p','Nincs azonosított biztosítási forrássor.'));
       body.append(el('h3',`Jövedelmi adatok / bér nélküli időszakok (${earnings.length})`));
-      if(earnings.length) for(const row of earnings) body.append(earningsRecord(row,expanded));
+      if(earnings.length) for(const row of earnings) {
+        const detail=earningsRecord(row,expanded);
+        if(entry.partialCandidate){const used=entry.partialSources?.some(r=>r.page===row.page&&r.serial===row.serial);detail.append(el('p',used?'A részleges javaslatban figyelembe vett sor (kereset vagy bér nélküli időszak).':'A részleges javaslatból kihagyott sor; jogi ellenőrzés szükséges.'));}
+        body.append(detail);
+      }
       else body.append(el('p','Nincs azonosított jövedelmi forrássor. Ez nem bizonyítja a kereset hiányát.'));
       dialog.showModal();body.scrollTop=0;close.focus();
     },

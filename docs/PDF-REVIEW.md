@@ -65,3 +65,40 @@ Firefox smoke test: import the fictional `--career --split --headerless` PDF and
 ### Distinguish extraction from annual proposals
 
 The annual review now explicitly labels the displayed amounts as proposals and reports extracted source-record counts for each year. A year with recognised source rows but no transferable proposal is not an empty year. Inspect the **Forrássorok** button (with count) for its actual extracted numbers and the review warnings. In particular, historical contribution-base-only records, benefit years, overlapping records and missing earnings remain subject to the existing restrictions even when ordinary wage records also exist in that year. An exact enumerated employment-type label can now be reconstructed across a forward page break, but its classification still requires confirmation. There is no partial-year automatic transfer or override of unsupported benefit years. Test the fictional career fixtures as before and inspect a blocked year using the fictional review fixture; its source count must remain visible even though its proposal cells show dashes.
+
+## Opt-in incomplete ordinary calculation
+
+The default review workflow still accepts complete proposals only. A separate,
+explicitly enabled simplified mode allows partial ordinary wage proposals. It is
+an incomplete synthetic test calculation, not a legal favourable comparison or
+an actual pension estimate. The official MÁK calculator consumes manually
+provided annual inputs; it is not evidence that excluded records are legally
+irrelevant. The result can be higher or lower than the actual pension.
+
+A partial proposal uses whole, nonoverlapping recognised employee earnings
+records with supported financial columns, ordinary insurance coverage and only
+unambiguously matched unpaid intervals. It does not divide gross money over dates
+or duplicate divisor days. Overlapping benefit periods, ambiguous category
+ownership, alternative occupations overlapping before 1997 and unresolved cap
+issues prevent the affected ordinary row or aggregate from being proposed.
+The 1992–93 transitions still require manual review. Separate unsupported
+income records may be omitted in simplified mode, with explicit acknowledgement;
+source references identify the included and omitted earnings/absence rows.
+
+No-proposal years with source evidence may be explicitly omitted or supplied
+with independently verified ordinary inputs, rather than marked as verified
+zero earnings. All years still need a resolution and edits invalidate the
+associated snapshot. Structural extraction errors and unconfirmed document
+coverage cannot be bypassed. Simplified mode persists for the import session
+only, and the result identifies the incompletely considered years. Service time
+is still a separate manual input and the ordinary calculation's coverage check
+is unchanged. The synthetic-only restriction remains in force.
+
+The exact label `Egyéni vállalkozó` is identified as self-employed, not employee.
+The [MÁK explanation of pension earnings](https://www.allamkincstar.gov.hu/nyugdij/sajat-jogu-ellatasok/az-oregsegi-nyugdij-osszegenek-szamitasa)
+notes statutory contribution bases for sole proprietors and other categories,
+and the primary-occupation rule up to 1996. See also Tny. 22. § and Vhr. for the
+applicable historical rules. A contribution base is not evidence of an ordinary
+employee salary or its deduction regime. Historical sole-proprietor netting,
+mixed employment/insurance labels and legal treatment of competing occupations
+remain unverified; no new legal calculation is enabled by this category hint.

@@ -13,6 +13,7 @@ const messages:Record<ReviewCode,string>={
   'unrecognised-category':'A jogcím vagy a többsoros megnevezés kézi ellenőrzést igényel.',
   'conditional-benefit':'Csak kedvezőbb számítás esetén figyelembe vehető ellátás lehet.',
   'conditional-overlap':'Az ellátással átfedő kereset is külön vizsgálandó (Tny. 22. § (2) h) pont).',
+  'self-employed':'Egyéni vállalkozói jövedelem: a járulékalap és a korabeli vállalkozói szabályok külön ellenőrzendők.',
   'contribution-base':'A járulékalapot képező összeg értelmezése szükséges.',
   'profit-share':'A részesedés besorolása szükséges.',
   'exempt-bonus':'Az adómentes jutalom besorolása szükséges.',
@@ -47,7 +48,7 @@ interface ReviewForm {
 }
 const stateLabels:Record<YearStatus,string>={
   pending:'Ellenőrzésre vár', changed:'Módosítva – újra ellenőrizendő', unsupported:'Nem támogatott eset',
-  imported:'Átvéve és ellenőrizve', manual:'Kézzel ellenőrizve', 'no-earnings':'Kereset nélküli évként ellenőrizve',
+  imported:'Átvéve és ellenőrizve', manual:'Kézzel ellenőrizve', 'no-earnings':'Kereset nélküli évként ellenőrizve', partial:'Részleges javaslat átvéve', 'simplified-manual':'Részleges kézi adat elfogadva', omitted:'Kihagyva az egyszerűsített számításból',
 };
 function button(text:string,action:()=>void) {
   const b=el('button',text);b.type='button';b.className='secondary';b.addEventListener('click',action);return b;
@@ -73,12 +74,17 @@ export function installPdfReview(form:ReviewForm) {
     for(const [year,c] of controls) {
       const state=session.status(fields,year), row=fields.rows.find(r=>r.year===year)!;
       const filled=hasEnteredValues(row);
-      c.state.textContent=stateLabels[state];c.state.className=state==='pending'||state==='changed'||state==='unsupported'?'pdf-warning':'pdf-candidate';
+      c.state.textContent=stateLabels[state];c.state.className=['pending','changed','unsupported','partial','simplified-manual','omitted'].includes(state)?'pdf-warning':'pdf-candidate';
       c.manual.disabled=state==='unsupported'||!filled;c.empty.disabled=state==='unsupported'||filled;
-      if(c.select){c.select.disabled=filled||state==='unsupported';if(c.select.disabled)c.select.checked=false;}
+      const entry=session.review.years.find(y=>y.year===year)!;
+      const incomplete=session.simplified&&entry.issues.length>0&&(entry.sources.length>0||entry.insuranceSources.length>0);
+      c.manual.textContent=incomplete?'Részleges kézi adat elfogadása':'Megadott adat ellenőrizve';
+      c.empty.textContent=incomplete?'Év kihagyása (részleges)':'Nincs kereset';
+      c.manual.setAttribute('aria-label',`${year}: ${c.manual.textContent}`);c.empty.setAttribute('aria-label',`${year}: ${c.empty.textContent}`);
+      if(c.select){c.select.disabled=filled||state==='unsupported'||(!entry.candidate&&!session.simplified);if(c.select.disabled)c.select.checked=false;}
     }
     const pending=session.pending(fields).length;
-    summary!.textContent=pending?`${pending} év ellenőrzése még szükséges. A számítás addig nem indítható.`:'Minden év ellenőrzött. Ellenőrizze a teljes szolgálati időt és erősítse meg a számítás feltételeit.';
+    summary!.textContent=pending?`${pending} év ellenőrzése még szükséges. A számítás addig nem indítható.`:(session.simplified?'Minden évhez rögzített döntés tartozik. Az egyszerűsített számítás hiányos lehet. ':'Minden év ellenőrzött. ')+'Ellenőrizze a teljes szolgálati időt és erősítse meg a számítás feltételeit.';
     batch!.disabled=!session.blankReviewYears(fields).length;
     transfer!.disabled=![...controls.values()].some(c=>c.select?.checked&&!c.select.disabled);
   }
@@ -86,27 +92,31 @@ export function installPdfReview(form:ReviewForm) {
     if(!session)return;
     const selected=[...controls].filter(([,c])=>c.select?.checked&&!c.select.disabled).map(([year])=>year);
     if(!selected.length)return;
+    const partial=selected.filter(year=>!session!.review.years.find(y=>y.year===year)!.candidate);
+    if(partial.length&&!window.confirm(`Részleges javaslatok: ${partial.join(', ')}. A ki nem választott forrássorok jövedelme és esetleges további osztónapjai kimaradnak. Ez nem kedvezőbb vagy teljes jogszabály szerinti számítás; az összeg magasabb vagy alacsonyabb is lehet. Átveszi a forrással ellenőrzött részleges adatokat?`))return;
     if(!window.confirm('A kijelölt éves javaslatokat összevetette a forrásdokumentummal, és a normál keresetként való besorolásukat, valamint az osztónapokat is ellenőrizte? Csak üres sorokba kerülnek adatok.'))return;
     try {
       const proposed=session.planTransfer(form.readFields(),selected);
       form.writeRows(proposed);session.confirmTransfer(form.readFields(),selected);
-      status.textContent=`${proposed.length} ellenőrzött év átvéve. A többi évet és a szolgálati időt külön ellenőrizze.`;
+      status.textContent=`${proposed.length} év átvéve (${partial.length} részleges). A többi évet és a szolgálati időt külön ellenőrizze.`;
     } catch {status.textContent='Az átvétel nem igazolható. Ellenőrizze a kalkulátor mezőit; meglévő adatokat nem írunk felül.';}
     refresh();
   }
   function manual(year:number,kind:'manual'|'no-earnings') {
     if(!session)return;
-    const message=kind==='manual'
+    const entry=session.review.years.find(y=>y.year===year)!;
+    const incomplete=session.simplified&&entry.issues.length>0&&(entry.sources.length>0||entry.insuranceSources.length>0);
+    const message=incomplete?`${year}: ${kind==='manual'?'Csak az önállóan ellenőrzött, normál számításhoz alkalmas keresetet és hozzá tartozó osztónapokat használja?':'Kihagyja az egész év keresetét és osztónapjait?'} A fennmaradó tételek nem tekinthetők nulla keresetnek vagy jogszerűen kizárt ellátásnak. Az eredmény hiányos, magasabb vagy alacsonyabb is lehet.`:kind==='manual'
       ? `${year}: a kalkulátorban szereplő keresetet, osztónapokat és a történeti felső határt (ha szükséges) független forrásból ellenőrizte? Az adott év teljes, és nem igényel a felület által nem támogatott különleges számítást?`
       : `${year}: függetlenül ellenőrizte, hogy erre az évre nincs figyelembe veendő kereset vagy osztónap, és nincs megoldatlan különleges eset? Az üres PDF-mező önmagában nem elegendő.`;
     if(!window.confirm(message))return;
-    try {session.resolveManually(form.readFields(),year,kind);form.invalidate();status.textContent=`${year}. év ellenőrzése rögzítve.`;}
+    try {if(incomplete)session.resolveSimplified(form.readFields(),year,kind==='manual'?'simplified-manual':'omitted');else session.resolveManually(form.readFields(),year,kind);form.invalidate();status.textContent=`${year}. év ellenőrzése rögzítve.`;}
     catch {status.textContent='Az év nem jelölhető ellenőrzöttnek. Ellenőrizze az adatokat és a támogatott eseteket.';}
     refresh();
   }
   function render(review:RegistryReview) {
-    const count=review.years.filter(y=>y.candidate!==null).length;
-    output.replaceChildren(el('h3','Éves adatok ellenőrzése'),el('p',`Kiolvasott forrássorok a számítás időszakából: ${review.sourceRecords.insurance.length} jogviszony, ${review.sourceRecords.earnings.length} jövedelmi vagy bér nélküli sor.`),el('p',`${count} évhez készült javaslat, ${review.years.length-count} év kézi vagy további szakmai ellenőrzést igényel. Jelölje ki a forrással összevetett javaslatokat. Már kitöltött sorokat nem írunk felül.`));
+    const count=review.years.filter(y=>y.candidate!==null).length,partialCount=review.years.filter(y=>y.partialCandidate).length;
+    output.replaceChildren(el('h3','Éves adatok ellenőrzése'),el('p',`Kiolvasott forrássorok a számítás időszakából: ${review.sourceRecords.insurance.length} jogviszony, ${review.sourceRecords.earnings.length} jövedelmi vagy bér nélküli sor.`),el('p',`${count} teljes és ${partialCount} részleges javaslat készült; ${review.years.length-count-partialCount} évhez nincs átvehető javaslat. A részleges és hiányzó adatok külön ellenőrzést igényelnek. Jelölje ki a forrással összevetett javaslatokat. Már kitöltött sorokat nem írunk felül.`));
     if(review.coverage) output.append(el('p',`A határozatban talált időszak: ${review.coverage.start} – ${review.coverage.end}; jogosultsági szolgálati idő: ${review.coverage.years} év ${review.coverage.days} nap. A nyugdíj kezdőnapjáig és az összeghez elismert időt kézzel adja meg; ezt nem másoljuk át.`));
     for(const code of review.serviceIssues) output.append(el('p',messages[code]));
     if(review.layoutIssues.length) {
@@ -116,7 +126,12 @@ export function installPdfReview(form:ReviewForm) {
       for(const {page,code} of review.layoutIssues) list.append(el('li',`${page?`${page}. oldal`:'Dokumentum'}: ${descriptions[code]??'Ismeretlen szerkezeti hiba'}`));
       details.append(list);output.append(details);
     }
-    if(review.years.some(y=>y.conditionalSources.length)) output.append(el('p','Kedvezőbb számítás: az ellátások és az alattuk szerzett keresetek jogi ellenőrzést igényelnek. Az ilyen év nem oldható fel ezen a normál számítási felületen.'));
+    if(review.years.some(y=>y.conditionalSources.length)) output.append(el('p','Kedvezőbb számítás: az ellátások és az alattuk szerzett keresetek jogi ellenőrzést igényelnek. A teljes jogszabály szerinti kedvezőbb számítás még nem támogatott.'));
+    const enable=button('Egyszerűsített (hiányos) számítás engedélyezése',()=>{
+      if(!session||!window.confirm('A részleges számítás nem nyugdíjbecslés. A nem támogatott tételek kihagyása felfelé vagy lefelé torzíthatja az eredményt. Az éves hiányokat egyenként kell elfogadni. A mód a PDF törléséig aktív. Folytatja?'))return;
+      session.enableSimplified();enable.disabled=true;enable.textContent='Egyszerűsített mód aktív';form.invalidate();refresh();
+    });
+    output.append(enable,el('p','Alapértelmezésben csak teljes javaslat vehető át. A részleges javaslatok külön engedélyezéssel vehetők át. A szerkezeti hibák és a nem azonosítható dokumentumidőszak továbbra is kizárják a számítást.'));
     output.append(el('p','A hiányzó vagy eltérő adatokat a fenti kereseti táblázatban adja meg. Utána itt jelölje az évet ellenőrzöttnek. Kereset nélküli év csak külön megerősítéssel fogadható el. A kezdőnap módosításához törölje az adatokat, majd importálja újra a PDF-et.'));
     summary=el('p');summary.setAttribute('role','status');output.append(summary);
     output.append(el('p','Az éves javaslat hiánya önmagában nem jelenti, hogy a kiolvasás sikertelen volt vagy nincs kereset. A Forrássorok gombbal a nem átvehető évek kiolvasott adatai is megtekinthetők.'));
@@ -138,10 +153,10 @@ export function installPdfReview(form:ReviewForm) {
     thead.append(tr);const body=el('tbody');
     for(const y of review.years) {
       const tr=el('tr'),th=el('th',String(y.year));th.scope='row';tr.append(th);
-      const c=y.candidate;
+      const c=y.candidate??y.partialCandidate;
       for(const value of c?[c.regular,c.bonus,c.exempt,c.days]:[null,null,null,null]) tr.append(el('td',value===null?'—':number.format(value)));
       const cell=el('td');
-      cell.append(el('span',c?'Ellenőrizendő javaslat':`Nincs átvehető javaslat. ${y.issues.map(i=>messages[i]).join(' ')}`));
+      cell.append(el('span',y.candidate?'Teljes javaslat (ellenőrizendő)':`${c?'Részleges javaslat.':'Nincs átvehető javaslat.'} ${y.issues.map(i=>messages[i]).join(' ')}`));
       cell.append(el('small',`Kiolvasott forrássorok: ${y.insuranceSources.length} jogviszony, ${y.sources.length} jövedelem vagy bér nélküli időszak.`));
       if(y.insuranceSources.length) cell.append(el('small',`Jogviszony (oldal/sorszám): ${y.insuranceSources.map(s=>`${s.page}/${s.serial}`).join(', ')}`));
       if(y.sources.length) cell.append(el('small',`Jövedelem (oldal/sorszám): ${y.sources.map(s=>`${s.page}/${s.serial}`).join(', ')}`));
@@ -182,7 +197,7 @@ export function installPdfReview(form:ReviewForm) {
   start.addEventListener('input',()=>{if(!session)reset();});
   window.addEventListener('pagehide',()=>form.resetAll());
   file.disabled=false;
-  return {reset,refresh,assertReady(fields:FormFields){
+  return {reset,refresh,incompleteYears(fields:FormFields){return session?.incompleteYears(fields)??[];},assertReady(fields:FormFields){
     if(current)throw new FormError('Várja meg a PDF ellenőrzésének végét, vagy törölje a PDF-et.','pdf-file');
     if(!session)return;
     if(fields.start!==session.review.start)throw new FormError('A kezdőnap eltér a PDF ellenőrzésétől. Törölje az adatokat és importálja újra.','pdf-review');

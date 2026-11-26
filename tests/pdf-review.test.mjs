@@ -106,3 +106,44 @@ test('structural warning details retain only issue code and page',()=>{
  const r=reviewRegistry(layout([wage()],[insured()],{issues:[{page:2,code:'invalid-row'}]}),start);
  assert.deepEqual(r.layoutIssues,[{page:2,code:'invalid-row'}]);assert.equal(r.years.find(y=>y.year===2022).candidate,null);
 });
+
+test('sequential ordinary earnings remain a partial proposal alongside a conditional benefit',()=>{
+ const a=wage({end:'2022-06-30',regular:2500000,bonus:20000});
+ const b=wage({serial:2,start:'2022-07-01',category:'conditional-benefit',regular:null,contributionBase:200000});
+ const r=layout([a,b],[insured({end:a.end,recognisedDays:181}),insured({serial:2,start:b.start,recognisedDays:184,category:'conditional-benefit'})]);
+ const y=get(r);assert.equal(y.candidate,null);assert.deepEqual(y.partialCandidate,{regular:2500000,bonus:20000,exempt:0,days:181});
+ assert.deepEqual(y.partialSources,[{page:2,serial:1}]);assert.throws(()=>acceptedRows(reviewRegistry(r,start),[2022]));
+ assert.equal(acceptedRows(reviewRegistry(r,start),[2022],true)[0].days,'181');
+});
+test('concurrent benefit or ambiguous role prevents using an overlapping salary without splitting it',()=>{
+ for(const category of ['conditional-benefit','ambiguous']){
+  const r=layout([wage(),wage({serial:2,category,start:'2022-04-01',end:'2022-04-30'})]);
+  assert.equal(get(r).partialCandidate,undefined);
+ }
+});
+test('partial ordinary days subtract only matched unpaid periods, once each',()=>{
+ const a=wage({end:'2022-09-30',regular:3000000});
+ const b=wage({serial:3,start:'2022-10-01',category:'other',regular:null,contributionBase:100000});
+ const y=get(layout([a,absence(),b,absence({serial:4,start:'2022-02-04',end:'2022-02-06',unpaidDays:3})]));
+ assert.equal(y.partialCandidate.days,267);assert.equal(y.partialSources.length,3);
+ assert.equal(get(layout([a,absence({unpaidDays:2}),b])).partialCandidate,undefined);
+});
+test('pre-1997 overlapping alternative occupations and early ceilings are not simplified automatically',()=>{
+ const a=wage({start:'1994-01-01',end:'1994-12-31',regular:100000,bonus:0});
+ const b=wage({...a,serial:2,category:'self-employed',regular:null,contributionBase:50000});
+ const i=insured({start:a.start,end:a.end});
+ const l=layout([a,b],[i],{serviceStatements:[{start:a.start,end:a.end,years:1,days:0}]});
+ assert.equal(get(l,1994).partialCandidate,undefined);
+ const old=JSON.parse(JSON.stringify(l).replaceAll('1994','1993'));assert.equal(get(old,1993).partialCandidate,undefined);
+});
+test('sole-proprietor contribution base remains visible but is not converted into employee salary',()=>{
+ const a=wage({category:'self-employed',regular:null,contributionBase:200000});
+ const y=get(layout([a],[insured({category:'self-employed'})]));
+ assert.ok(y.issues.includes('self-employed'));assert.equal(y.candidate,null);assert.equal(y.partialCandidate,undefined);
+});
+test('structural failures and absent coverage cannot generate partial proposals',()=>{
+ for(const extra of [{issues:[{page:2,code:'invalid-row'}]},{serviceStatements:[]}]){
+  const y=get(layout([wage({end:'2022-06-30'}),wage({serial:2,start:'2022-07-01',category:'other'})],[insured()],extra));
+  assert.equal(y.partialCandidate,undefined);
+ }
+});

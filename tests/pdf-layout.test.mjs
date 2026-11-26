@@ -319,3 +319,8 @@ test('unowned forward fragments fail closed at end, skipped page, wrong serial o
 test('a financial fragment in the trailing band prevents forward joining',()=>{
  const p=forwardSplit();p[1].runs.push(word(92837,495,175));const r=extractRegistryLayout(p);assert.ok(r.issues.some(i=>i.code==='unanchored-cell'));assert.equal(r.continuedRows,0);
 });
+
+test('sole proprietor is identified without making it an ordinary employee',()=>{
+ const p=basic();for(const pg of p)pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?{...w,text:'Egyéni vállalkozó'}:w);
+ const r=extractRegistryLayout(p);assert.equal(r.insurance[0].category,'self-employed');assert.equal(r.earnings[0].category,'self-employed');
+});

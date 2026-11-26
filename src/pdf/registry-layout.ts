@@ -2,7 +2,7 @@ import { tableSeparators, verticalBands, columnGrid, type HorizontalRule, type V
 // Experimental geometry adapter. Not a legal earnings classifier or an importer into the form.
 export interface TextRun { text: string; x: number; y: number; width: number }
 export interface TextPage { page: number; width: number; runs: TextRun[]; horizontalRules?: HorizontalRule[]; verticalRules?: VerticalRule[] }
-export type CategoryHint = 'employee' | 'unpaid' | 'conditional-benefit' | 'other' | 'ambiguous';
+export type CategoryHint = 'employee' | 'self-employed' | 'unpaid' | 'conditional-benefit' | 'other' | 'ambiguous';
 export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint }
 export interface InsuranceRow extends SourceRow { recognisedDays: number }
 export interface EarningsRow extends SourceRow {
@@ -100,6 +100,7 @@ function categoryHint(label:string, ambiguous=false): CategoryHint {
   if (ambiguous || !label) return 'ambiguous';
   if (['munkaviszony','munkaviszonyban álló dolgozó',
     'munkaviszony jellegű jogviszony: munkaviszony, országgyűlési képviselő, közalkalmazotti, közszolgálati, bírósági (ügyészségi) szolgálati jogviszony, igazságügyi alkalmazotti szolgálati viszony'].includes(label)) return 'employee';
+  if (label==='egyéni vállalkozó') return 'self-employed';
   if (['táppénz','baleseti táppénz','fizetés nélküli szabadság'].includes(label)) return 'unpaid';
   return 'other';
 }

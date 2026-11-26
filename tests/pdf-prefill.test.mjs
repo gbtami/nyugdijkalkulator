@@ -91,3 +91,36 @@ test('a year with insurance-only evidence is never batch-confirmable',()=>{
  const s=new PrefillSession(reviewRegistry(l,start));assert.ok(!s.blankReviewYears(fields()).includes(2006));
  assert.throws(()=>s.resolveBlankYears(fields(),[2006]));
 });
+
+test('simplified mode is opt-in, records partial transfer, and invalidates edited rows',()=>{
+ const l=fixture();const r=l.earnings[0];r.end='2006-06-30';r.regular=1800000;
+ l.earnings.push({...r,serial:50,start:'2006-07-01',end:'2006-12-31',category:'conditional-benefit',regular:null,contributionBase:100000});
+ const s=new PrefillSession(reviewRegistry(l,start));let f=fields();
+ assert.throws(()=>s.planTransfer(f,[2006]));assert.throws(()=>s.resolveSimplified(f,2006,'omitted'));
+ s.enableSimplified();f=write(f,s.planTransfer(f,[2006]));s.confirmTransfer(f,[2006]);
+ assert.equal(s.status(f,2006),'partial');assert.deepEqual(s.incompleteYears(f),[2006]);
+ f=edit(f,2006,{bonus:'10'});assert.equal(s.status(f,2006),'changed');assert.ok(s.pending(f).includes(2006));
+ s.resolveSimplified(f,2006,'simplified-manual');assert.deepEqual(s.incompleteYears(f),[2006]);
+});
+test('omitting an unresolved year is distinct from independently verified no earnings',()=>{
+ const l=fixture();l.earnings[0].category='conditional-benefit';const s=new PrefillSession(reviewRegistry(l,start));let f=fields();
+ s.enableSimplified();assert.throws(()=>s.resolveManually(f,2006,'no-earnings'));assert.throws(()=>s.resolveSimplified(f,2006,'simplified-manual'));
+ s.resolveSimplified(f,2006,'omitted');assert.equal(s.status(f,2006),'omitted');assert.deepEqual(s.incompleteYears(f),[2006]);
+ assert.throws(()=>s.resolveSimplified(f,1988,'omitted'));f=edit(f,2006,{regular:'10'});assert.equal(s.status(f,2006),'changed');
+});
+test('simplified mode cannot bypass unknown document layout or coverage',()=>{
+ for(const extra of [{issues:[{page:1,code:'invalid-row'}]},{serviceStatements:[]}]){
+  const s=new PrefillSession(reviewRegistry({...fixture(),...extra},start));s.enableSimplified();
+  assert.throws(()=>s.resolveSimplified(fields(),2006,'omitted'));assert.equal(s.status(fields(),2006),'unsupported');
+ }
+});
+
+test('ordinary engine consumes reviewed partial inputs without altering service time or bypassing coverage',()=>{
+ const l=fixture();const r=l.earnings[0];r.end='2006-12-30';r.regular=3500000;
+ l.earnings.push({...r,serial:50,start:'2006-12-31',end:'2006-12-31',category:'conditional-benefit',regular:null,contributionBase:100});
+ const s=new PrefillSession(reviewRegistry(l,start));s.enableSimplified();let f=fields();
+ const years=s.review.years.filter(y=>y.candidate||y.partialCandidate).map(y=>y.year);
+ f=write(f,s.planTransfer(f,years));s.confirmTransfer(f,years);s.resolveBlankYears(f,s.blankReviewYears(f));
+ assert.deepEqual(s.pending(f),[]);assert.deepEqual(s.incompleteYears(f),[2006]);assert.equal(f.years,'40');
+ const calc=calculateForm({...f,confirmed:true});assert.ok(calc.final>0);assert.equal(calc.days,7304);
+});
