@@ -154,3 +154,62 @@ node scripts/test-isolated-benefit-pdf.mjs /tmp/synthetic-pension-gyet-career.pd
 node scripts/test-isolated-benefit-pdf.mjs /tmp/synthetic-pension-gyed-career.pdf gyed
 node scripts/test-isolated-benefit-pdf.mjs /tmp/synthetic-pension-jobseeker-career.pdf jobseekerAllowance
 ```
+
+## Phase 56: sequential regular wages and one modern benefit (2026-11-26)
+
+Rechecked the MÁK earnings guide p. 2 and divisor guide p. 1 (page images),
+Vhr §§14(6), 15(1–3,6), 16(1) for the 2026 award. The simplified
+method omits benefit earnings and nonworking/benefit days while retaining
+ordinary paid periods. In the hypothetical included alternative, Vhr 15
+annualisation is applied to the combined taxable contribution-reduced
+amount, with tax-exempt benefit added after PIT (15(3)(f)). The rate and
+category evidence remains BEN-02 / FAV-04; no new rate or effective date.
+The treatment of mixed-year tax and benefit classification is a documented
+scenario, not an independently verified authority calculation.
+
+Automatic scope: calendar years 2021–2025 (GYED only through 2024),
+exactly one benefit pair and one or more ordinary regular-wage pairs.
+Each pair must have matching category and dates in the earnings and
+insurance tables, all dates within the same fully covered calendar year,
+full recognition for the stated period, positive base or regular wages,
+no bonuses, unpaid days, special bases or other earnings, and pairwise
+disjoint periods. Gaps remain excluded; a single ordinary unemployment
+award is limited to 90 days. Partial childcare benefits are allowed only
+with matched sequential employment in this extension. Overlapping
+employment/benefits, unknown categories, multiple benefit years in the
+favourable comparison, special regimes and supplementation remain open.
+The ordinary and benefit payment-year assumptions and provisional whole-HUF
+rounding remain unchanged. No historical questionnaire.
+
+`benefitBaseline` returns the complete ordinary wage row alongside the
+benefit trace. The simplified engine receives just that wage row. The
+mixed helper in `benefit-netting.ts` uses the ordinary netting engine for
+salary and existing benefit-specific contributions, then recalculates the
+included year's taxable annualised income and notional PIT. For an exempt
+benefit, only its contribution-reduced amount is added outside PIT. It
+reports total annual tax, not an invented allocation of tax to the benefit.
+The favourable comparator verifies the wage-only annual row against the
+complete common baseline and replaces the annual net/valorised total once
+in each alternative. Coverage is tested on the full excluded baseline and
+both alternatives; no duplicate wage amount or days, no service change.
+Earlier independently reviewed and isolated assumed APIs retain their
+calculation behaviour. Other ordinary detailed refinements apply in both
+branches. Multiple supported benefit years retain the simplified result
+but withhold detailed grouping; invalid mixed detail cannot suppress an
+otherwise valid baseline.
+
+Fictional 2024 case: unemployment Jan 1–Mar 30 (90 days), gross 600,000;
+regular wages Mar 31–Dec 31 (276 days), gross 2,700,000. Contributions
+reduce wages to 2,200,500 and benefit to 540,000; excluded annual tax
+330,075 and net 1,870,425; included annual tax 411,075 and net 2,329,425.
+Service 7,305 days in both branches. Excluded 7,215 divisor days and
+276,175 HUF/month; included 7,305 days and 274,175 HUF/month. Synthetic
+outputs, not official oracle observations. Unit tests cover taxable and
+exempt categories, favourable inclusion, gaps, ambiguous/overlapping rows,
+coverage near the threshold and combination with mandate refinement.
+
+```sh
+uv run --with reportlab python scripts/make-synthetic-pdf.py --mixed-benefit /tmp/synthetic-pension-mixed-benefit-career.pdf
+npm run build
+node scripts/test-mixed-benefit-pdf.mjs /tmp/synthetic-pension-mixed-benefit-career.pdf
+```

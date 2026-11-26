@@ -497,10 +497,65 @@ test('different exact benefit hints are not interchangeable',()=>{
 test('jobseeker allowance dates must match even if both periods have the same duration',()=>{
   const l=modernBenefitCareer('jobseekerAllowance',2024,90);Object.assign(l.earnings[18],{start:'2024-01-02',end:'2024-03-31'});withheld(get(l),'unresolved-years');
 });
-test('jobseeker allowance mixed with sequential work is still unsupported',()=>{
-  const l=modernBenefitCareer('jobseekerAllowance',2024,90);const w=wage(2024,{serial:99,start:'2024-04-01',end:'2024-12-31'});l.earnings.push(w);l.insurance.push(insurance(w));withheld(get(l),'unresolved-years');
+function mixedCareer(kind='jobseekerAllowance',gross=600000,y=2024) {
+  const l=modernBenefitCareer(kind,y,90,gross);
+  const end=l.earnings.find(r=>r.start===`${y}-01-01`).end;
+  const next=new Date(Date.parse(end)+86400000).toISOString().slice(0,10);
+  const w=wage(y,{serial:99,start:next,regular:2700000});
+  l.earnings.push(w);l.insurance.push(insurance(w));
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});return l;
+}
+for(const [kind,gross,tax,net] of [
+  ['jobseekerAllowance',600000,411075,2329425],
+  ['gyed',600000,411075,2329425],
+  ['gyes',85500,330075,1947375],
+  ['gyet',85500,330075,1947375],
+])test(`sequential ${kind} retains wages and recalculates complete annual alternatives`,()=>{
+  const r=get(mixedCareer(kind,gross)),p=prepareSimplifiedPdf(r),e=estimatePdfComparison(r);
+  assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);
+  const y=year(p,2024);assert.equal(y.status,'mixed-benefit-baseline');assert.equal(y.row.days,276);assert.equal(y.row.regular,2700000);
+  assert.equal(e.status,'calculated');assert.deepEqual(e.result.simplified,estimateSimplifiedPdf(r).result.simplified);
+  const d=e.result.detailed;assert.equal(d.status,'favourable-calculated');const c=d.comparison;
+  assert.equal(c.netting.tax,null);assert.equal(c.mixedAnnual.included.tax,tax);assert.equal(c.mixedAnnual.included.net,net);
+  assert.equal(c.mixedAnnual.excluded.net,1870425);assert.equal(c.excluded.final,e.result.simplified.final);
+  assert.equal(c.included.days,7305);assert.equal(c.excluded.days,7215);assert.equal(c.included.serviceYears,c.excluded.serviceYears);
+  assert.equal(d.difference,Math.max(c.included.final,c.excluded.final)-e.result.simplified.final);
+});
+for(const [name,mutate] of [
+  ['overlap',l=>{l.earnings.at(-1).start=l.insurance.at(-1).start='2024-03-30';l.insurance.at(-1).recognisedDays++;l.serviceStatements[0].days++;}],
+  ['unmatched wage',l=>{l.earnings.at(-1).start='2024-04-01';}],
+  ['bonus',l=>l.earnings.at(-1).bonus=1],
+  ['unpaid wage',l=>l.earnings.at(-1).unpaidDays=1],
+  ['missing wage',l=>l.earnings.at(-1).regular=null],
+  ['unmatched insurance',l=>{l.insurance.push({...l.insurance.at(-1),serial:100});}],
+  ['second benefit',l=>{l.earnings.push({...l.earnings[18],serial:100});}],
+  ['unknown benefit',l=>delete l.insurance[18].benefitKind],
+])test(`mixed year refuses ${name}`,()=>{const l=mixedCareer();mutate(l);withheld(get(l),'unresolved-years');});
+test('mixed GYED 2025 remains unsupported',()=>withheld(get(mixedCareer('gyed',600000,2025)),'unresolved-years'));
+test('mixed year with high benefit can favour inclusion',()=>{
+  const e=estimatePdfComparison(get(mixedCareer('gyed',3600000)));assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'favourable-calculated');assert.equal(e.result.detailed.comparison.preferred,'included');assert.ok(e.result.detailed.difference>0);
+});
+test('mixed and isolated benefit years preserve baseline without arbitrary grouping',()=>{
+  const l=mixedCareer(),other=modernBenefitCareer('gyes',2023);l.earnings[17]=other.earnings[17];l.insurance[17]=other.insurance[17];
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'favourable-unavailable');
 });
 test('different isolated benefit years preserve baseline but do not optimise arbitrary groups',()=>{
   const l=modernBenefitCareer('gyet'),other=modernBenefitCareer('gyed',2023);l.earnings[17]=other.earnings[17];l.insurance[17]=other.insurance[17];
   const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'favourable-unavailable');
+});
+test('mixed benefit supports separated wage records and a gap without inventing earnings days',()=>{
+  const l=mixedCareer();const w=l.earnings.at(-1),i=l.insurance.at(-1);
+  w.end=i.end='2024-06-30';i.recognisedDays=92;w.regular=900000;
+  const next=wage(2024,{serial:100,start:'2024-08-01',regular:1500000});l.earnings.push(next);l.insurance.push(insurance(next));
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(year(e,2024).row.days,245);assert.equal(year(e,2024).row.regular,2400000);
+  assert.equal(e.result.detailed.status,'favourable-calculated');assert.equal(e.result.detailed.comparison.included.days-e.result.detailed.comparison.excluded.days,90);
+  assert.equal(e.result.detailed.comparison.excluded.final,e.result.simplified.final);
+});
+test('mixed alternative retains other historical mandate refinements',()=>{
+  const l=mixedCareer();Object.assign(l.earnings[13],{category:'contractor',regular:null,contributionBase:6000000});l.insurance[13].category='contractor';
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');const d=e.result.detailed;assert.equal(d.status,'favourable-calculated');
+  assert.equal(d.comparison.commonAnnual.find(y=>y.year===2019).assumedMandateContribution.contributions,1020000);
+  assert.equal(d.years.find(y=>y.year===2024).status,'simplified');
 });

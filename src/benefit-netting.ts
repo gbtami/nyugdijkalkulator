@@ -1,5 +1,5 @@
 import {taxBrackets, yearDays} from './historical.js';
-import {progressiveTax} from './net-earnings.js';
+import {netEarnings,progressiveTax,type AnnualEarnings} from './net-earnings.js';
 import {roundProduct} from './rounding.js';
 
 export type IsolatedBenefitKind = 'gyes' | 'gyet' | 'gyed' | 'jobseekerAllowance';
@@ -58,4 +58,28 @@ function netBenefit(input:Omit<IsolatedBenefitInput,'isolatedConfirmed'>) {
   const annualTax=taxExempt?0:progressiveTax(year,annualised);
   const tax=roundProduct(annualTax,days,Y);
   return {kind,year,gross,days,pensionContributionRate:10,taxExempt,afterContributions,pensionContribution,annualised,annualTax,tax,net:afterContributions-tax};
+}
+
+/** Hypothetical complete mixed year: one disjoint benefit and standard regular
+ * salary. No special regimes, bonuses, caps or supplements. The caller must
+ * establish disjoint eligible dates; this helper checks only annual totals.
+ * Taxable parts are annualised together, exempt benefit added after PIT.
+ */
+export function netAssumedMixedBenefit(input:Omit<IsolatedBenefitInput,'isolatedConfirmed'>,wage:AnnualEarnings) {
+  const {kind,year,days}=input,Y=yearDays(year);
+  if(!Number.isInteger(year)||year<2021||year>2025||wage.year!==year||
+    Object.keys(wage).some(k=>!['year','regular','bonus','exempt','days'].includes(k))||
+    !Number.isSafeInteger(wage.days)||wage.days<1||days+wage.days>Y||wage.regular<=0||wage.bonus!==0||wage.exempt!==0||
+    (kind==='jobseekerAllowance'&&days>90))throw new RangeError('Unsupported assumed mixed benefit year');
+  const benefit=netBenefit(input),excluded=netEarnings(wage);
+  const includedDays=wage.days+days;
+  const taxable=excluded.regularAfterContributions+(benefit.taxExempt?0:benefit.afterContributions);
+  const exempt=benefit.taxExempt?benefit.afterContributions:0;
+  const annualised=roundProduct(taxable,Y,includedDays);
+  const annualTax=progressiveTax(year,annualised);
+  const tax=roundProduct(annualTax,includedDays,Y);
+  const included={net:taxable+exempt-tax,days:includedDays,annualised,annualTax,tax};
+  // The isolated benefit's tax/net are not an allocation of mixed annual PIT.
+  const {tax:_tax,net:_net,annualised:_a,annualTax:_t,...netting}=benefit;
+  return {netting:{...netting,tax:null},mixedAnnual:{included,excluded}};
 }

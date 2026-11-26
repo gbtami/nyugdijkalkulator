@@ -16,11 +16,12 @@ export type BaselineYear = {year:number} & (
   | {status:'daily-ceiling-baseline'; row:PensionRow; trace:DailyBaselineTrace}
   | {status:'early-ceiling-baseline'; row:PensionRow; trace:EarlyBaselineTrace}
   | {status:'benefit-baseline'; trace:BenefitBaselineTrace}
+  | {status:'mixed-benefit-baseline'; row:PensionRow; trace:BenefitBaselineTrace}
   | {status:'no-records'|'outside-document'}
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'concurrent-ordinary'|'isolated-benefit';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'concurrent-ordinary'|'isolated-benefit'|'mixed-benefit';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -62,7 +63,7 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
       // Do not fall back to a wage-only candidate in a concurrent year.
       years.push({year,status:'unavailable',issues:[...issues]});
     } else if(benefit) {
-      years.push({year,status:'benefit-baseline',trace:benefit});
+      years.push(benefit.wage?{year,status:'mixed-benefit-baseline',row:benefit.wage,trace:benefit}:{year,status:'benefit-baseline',trace:benefit});
     } else if(base) {
       years.push({year,status:'reported-base-baseline',...base});
     } else if(daily) {
@@ -78,6 +79,7 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
       years.push({year,status:'unavailable',issues:[...issues]});
     }
   }
+  if(years.some(y=>y.status==='mixed-benefit-baseline')) assumptions.push('mixed-benefit');
   if(years.some(y=>y.status==='benefit-baseline')) assumptions.push('isolated-benefit');
   if(years.some(y=>y.status==='concurrent-baseline')) assumptions.push('concurrent-ordinary');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=2021)) assumptions.push('standard-reported-base');
@@ -116,7 +118,7 @@ function estimatePdf(review:RegistryReview,compare:boolean):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review);
   if(preparation.status==='unavailable')return preparation;
   const {years,assumptions,input}=preparation;
-  const benefits=years.flatMap(y=>y.status==='benefit-baseline'?[y.trace]:[]);
+  const benefits=years.flatMap(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'?[y.trace]:[]);
   const plan=compare?prepareDetailedPlan(years,benefits.length>0):undefined;
   if(compare&&benefits.length) {
     try {
@@ -126,7 +128,7 @@ function estimatePdf(review:RegistryReview,compare:boolean):PdfEstimate {
         // Reuse ordinary detailed refinements in BOTH alternatives. The baseline
         // is independently preserved even if the benefit comparison fails.
         const common={...input,earnings:input.earnings.map(row=>plan?.find(p=>p.year===row.year)?.row??row)};
-        const comparison=compareAssumedBenefit(common,benefits[0]!);
+        const comparison=compareAssumedBenefit(common,benefits[0]!,benefits[0]!.wage);
         const preferred=comparison.preferred==='included'?comparison.included:comparison.excluded;
         return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'favourable-calculated',comparison,difference:preferred.final-simplified.final,years:plan??[]}}};
       } catch(error) {
@@ -167,6 +169,7 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
   const plan:DetailedYearPlan[]=years.flatMap((entry):DetailedYearPlan[]=>{
     if(!('row' in entry))return [];
     const fallback:DetailedYearPlan={year:entry.year,status:'simplified',reason:'Nincs további alkalmazott részletes szabály; az egyszerűsített éves adatokat megtartjuk.'};
+    if(entry.status==='mixed-benefit-baseline')return [{...fallback,reason:'A munkabér az ellátás nélküli éves változat alapja; a két teljes éves nettó összeget külön hasonlítjuk össze.'}];
     if(entry.year<2013||entry.year>2019)return [fallback];
     const base=entry.status==='concurrent-baseline'?entry.trace.mandateBase:
       entry.status==='reported-base-baseline'?entry.trace.sources.filter(s=>s.category==='contractor'&&s.standardRate===17).reduce((sum,s)=>sum+s.base,0):0;

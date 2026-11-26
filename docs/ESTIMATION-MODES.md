@@ -531,6 +531,16 @@ existing benefit-specific netting. Multiple isolated benefit years still have
 no automatic detailed grouping. Mixed years, partial childcare years, generic
 labels and 2025+ GYED remain unsupported. No new rates or user questions.
 
+## Phase 56: sequential benefit and wage years
+
+Supported 2021–25 benefit categories (GYED through 2024) can now have
+sequential fully matched ordinary regular-wage records in the same calendar
+year. The simplified estimate retains the wages and their days; the detailed
+comparison recalculates both complete annual nets while retaining recognised
+service. No overlapping or multiple benefit grouping, ambiguous sources or
+manual historical reconstruction. See FAVOURABLE phase 56 and FAV-05 for
+assumptions, legal evidence and synthetic validation.
+
 ## Next milestones
 
 1. Extend the narrow automatic baseline to more PDF record types and verify

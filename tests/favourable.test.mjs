@@ -51,3 +51,16 @@ test('insufficient common coverage and supplementation fail closed',()=>{
  assert.throws(()=>compareFavourable({...common(),earnings:common().earnings.slice(0,1)},group(gyes())));
  assert.throws(()=>compareFavourable({...common(),pre1988Exhausted:true},group(gyes())));
 });
+
+test('mixed benefit comparison checks coverage on the entire excluded baseline',async()=>{
+  const {compareAssumedBenefit}=await import('../dist/favourable.js');
+  const wage={year:2024,regular:2700000,bonus:0,exempt:0,days:276};
+  const earnings=Array.from({length:10},(_,i)=>({year:2013+i,regular:3600000,bonus:0,exempt:0,days:365}));
+  const common={start:'2026-12-01',historyConfirmed:true,earnings:[...earnings,wage],serviceDays:7600,amountServiceDays:7600,pensionType:'full',delayDays:0};
+  const benefit={kind:'jobseekerAllowance',year:2024,gross:600000,days:90};
+  const c=compareAssumedBenefit(common,benefit,wage);
+  assert.equal(c.requiredDays,3800);assert.equal(c.excluded.days,3926);assert.equal(c.included.days,4016);assert.equal(c.commonAnnual.length,10);
+  assert.throws(()=>compareAssumedBenefit(common,benefit,{...wage,regular:1}),RangeError);
+  assert.throws(()=>compareAssumedBenefit(common,benefit,{...wage,days:277}),RangeError);
+  assert.throws(()=>compareAssumedBenefit({...common,earnings},benefit,wage),RangeError);
+});

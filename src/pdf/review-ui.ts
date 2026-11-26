@@ -51,6 +51,7 @@ const baselineAssumptions:Record<BaselineAssumption,string>={
   'standard-ordinary-netting':'A támogatott normál munkabéreknél az általános éves járulék- és képzettadó-szabályokat alkalmazzuk. Az üres opcionális jutalom- és adómentes mezőket nem közölt összegként kezeljük, nulla további összeggel.',
   'standard-reported-base':'2021-től az egyértelmű, járulékalapot közlő társas vállalkozói és biztosított megbízási éveknél a közölt alapot használjuk, az általános 18,5%-os járulékkal és képzett adóval. Feltételezzük, hogy nincs különleges adózási vagy járulékszabály, illetve szünetelés. A jogviszony megnevezése önmagában ezt nem igazolja.',
   'historical-reported-base':'2013–2019: a közölt járulékalapot az egyszerűsített éves módszer 18,5%-os levonásával vesszük figyelembe. A biztosított megbízási jogviszony általános történeti kulcsa 17% is lehet; a részletes tesztszámítás ezt feltételezésként alkalmazhatja. Feltételezzük, hogy a közölt alap beszámítható és nincs különleges adózási, járulék- vagy szünetelési szabály.',
+  'mixed-benefit':'2021–2025: egymást nem átfedő munkabér és egy támogatott ellátás (GYED csak 2024-ig). Az egyszerűsített átlagban csak a munkabér és napjai szerepelnek. A részletes változatban a közölt ellátási alapot bruttó összegnek tekintjük, az adott évben fizetettnek feltételezzük, 10% nyugdíjjárulékkal és jogcím szerinti képzett adóval. A teljes éves képzett adót újraszámítjuk; a szolgálati idő nem változik.',
   'isolated-benefit':'2021–2025: más kereset nélküli, egyértelműen jelölt teljes éves GYES/GYET, 2021–2024 GYED vagy legfeljebb 90 napos álláskeresési járadék esetén az ellátást és napjait az egyszerűsített átlagban nem vesszük figyelembe (MÁK útmutatók). Az elismert szolgálati idő megmarad. A részletes számítás feltételezi, hogy a közölt alap az ellátás bruttó összege, a folyósítás és az adóév megegyezik, az általános 10%-os nyugdíjjárulék és a jogcím szerinti képzett adó alkalmazható.',
   'concurrent-ordinary':'2013–2019 és 2021–2026: az egyértelmű párhuzamos jogviszonyok rendszeres keresetét és közölt járulékalapját összeadjuk, az általános járulékkulcs feltételezésével. Egy nap csak egyszer számít szolgálati időnek; osztónapként csak az összes fennálló jogviszonyban keresettel ellátott napokat vesszük figyelembe. A közölt alap beszámíthatósága és a különleges szabályok hiánya feltételezés.',
   'daily-aggregate-ceilings':'1994–2012: a plafon feletti, kizárólag rendszeres munkabérnél a keresettel ellátott naptári napok és a napi határ szorzatát alkalmazzuk. Ez egyszerűsített éves összesítés, nem a tényleges járulékalap igazolása.',
@@ -96,10 +97,10 @@ function renderBaseline(review:RegistryReview):HTMLElement {
       const amount=el('p',`${number.format(chosen.final)} Ft`);amount.className='amount';
       detailedPanel.append(el('p','Havi tesztösszeg (feltételezéssel)'),amount,el('p',`Eltérés az egyszerűsített tesztszámítástól: ${detailed.difference>0?'+':''}${number.format(detailed.difference)} Ft/hó.`),el('p',`Osztónap: ${number.format(chosen.days)}.`));
       const details=el('details');details.open=true;details.append(el('summary',`Kedvezőbb számítás – ${benefitLabels[c.netting.kind]}`),
-        el('p',`${c.netting.year}: közölt járulékalap ${number.format(c.netting.gross)} Ft; feltételezett nyugdíjjárulék ${number.format(c.netting.pensionContribution)} Ft; képzett adó ${number.format(c.netting.tax)} Ft.`),
+        el('p',`${c.netting.year}: közölt járulékalap ${number.format(c.netting.gross)} Ft; feltételezett nyugdíjjárulék ${number.format(c.netting.pensionContribution)} Ft; ${c.mixedAnnual?`éves képzett adó ellátással ${number.format(c.mixedAnnual.included.tax)} Ft, nélküle ${number.format(c.mixedAnnual.excluded.tax)} Ft`:`képzett adó ${number.format(c.netting.tax!)} Ft`}.`),
         el('p',`Ellátással együtt: ${number.format(c.included.final)} Ft/hó (${number.format(c.included.days)} osztónap); ellátás nélkül: ${number.format(c.excluded.final)} Ft/hó (${number.format(c.excluded.days)} osztónap).`),
         el('p',c.preferred==='included'?'Az ellátás beszámítása kedvezőbb.':c.preferred==='excluded'?'Az ellátás kihagyása kedvezőbb.':'A két változat azonos havi összeget ad; a kihagyott változatot jelenítjük meg.'));
-      details.append(el('p',`${detailed.years.filter(y=>y.status==='simplified').length} egyéb kereseti évben az egyszerűsített adatokat és szabályokat tartjuk meg.`));
+      details.append(el('p',`${detailed.years.filter(y=>y.status==='simplified'&&(!c.mixedAnnual||y.year!==c.netting.year)).length} egyéb kereseti évben az egyszerűsített adatokat és szabályokat tartjuk meg.`));
       for(const decision of detailed.years.filter(y=>y.status==='estimated'))details.append(el('p',`${decision.year}: ${decision.reason} Mindkét változatban alkalmazva.`));
       section.append(details);
     } else if(detailed.status==='favourable-unavailable') detailedPanel.append(el('p',`${detailed.reason} Az egyszerűsített eredmény érvényben marad.`));
@@ -120,7 +121,9 @@ function renderBaseline(review:RegistryReview):HTMLElement {
   const years=el('ul');
   for(const year of estimate.years) {
     let text:string;
-    if(year.status==='benefit-baseline') {
+    if(year.status==='mixed-benefit-baseline') {
+      text=`${number.format(year.row.regular)} Ft munkabér, ${year.row.days} osztónap; ${benefitLabels[year.trace.kind]} ${number.format(year.trace.gross)} Ft közölt járulékalap és ${year.trace.days} nap csak a részletes összehasonlításban. A szolgálati időt nem csökkentjük.`;
+    } else if(year.status==='benefit-baseline') {
       text=`${benefitLabels[year.trace.kind]}: közölt járulékalap ${number.format(year.trace.gross)} Ft, ${year.trace.days} elismert nap; az egyszerűsített átlagban 0 Ft és 0 osztónap. A szolgálati időt nem csökkentjük.`;
     } else if(year.status==='concurrent-baseline') {
       const t=year.trace;
