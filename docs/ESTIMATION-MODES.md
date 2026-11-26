@@ -439,6 +439,69 @@ conservation, tax recalculation and malformed scenario inputs. This is local
 synthetic evidence only; authentic field and legal validation, independent MÁK
 comparison and browser verification remain outstanding.
 
+## Phase 53: concurrent ordinary income preparation (D)
+
+For 2026 commencement only, extend the uncapped standard-regime scenario to
+2013-01-01–2019-12-31 and 2021-01-01–2026-12-31 (inclusive, before the award).
+The 2020 transition, capped years, generic sole proprietors, unknown/mixed
+categories, same-family overlapping insurance, bonus/exempt/profit-sharing
+amounts, cross-year records, partial-document-year concurrent records and
+conditional benefits remain unsupported. Sources and evidence: ORD-06,
+ORD-09–11; Vhr §16(3) as documented in DIVISOR-DAYS, Tny §43(1) (2026-07-01
+version [NJT](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.101), checked
+2026-11-26) counts each service period only once. Tny §39 amount-specific
+service reduction is not resolved by the union. No new historical rate or
+statutory engine rule is introduced.
+
+`annual-review.ts` retains the raw insurance-day sum and all manual warnings.
+A separate `concurrentService` diagnostic computes the union of complete
+recognised calendar intervals over the *entire* extracted history, including
+pre-1988 records, and lists calendar years with overlaps. This is possible
+only if every insurance interval is fully recognised. Automatic preparation
+requires the union to equal the authority's recognised service total, no
+other service or layout error, and a successfully prepared concurrent year
+for every overlap; no fallback to wage-only or zero income in such years.
+The authority's total remains the actual input, not a replacement service
+adjudication. The amount-service-equals-entitlement assumption is unchanged.
+Manual review and prefill remain separate and retain their prior guards.
+
+`concurrent-baseline.ts` reuses `divisorDraft` to establish unique category/
+date association for each ordinary source record and full day coverage.
+Only employee regular salary and unambiguous reported bases of insured company
+members or mandates are accepted. Distinct supported category families can
+overlap; no inference of same-family relationship identity. The day-only draft
+must actually identify concurrent days. An explicit no-pay interval outside
+all other active relationships may be assigned to its unique owner and excluded
+from the divisor; an absence during overlap or missing income is not inferred.
+The simplified regular bucket is the sum of all reported salary and bases,
+with the existing annual standard deduction (18.5%); source categories remain
+unchanged. Divisor days count each eligible calendar day once, not the sum of
+relationship durations. Source payment year, standard regime, eligibility of
+the reported base and no special rules/suspension remain assumptions, not facts
+established by PDF labels. The detailed plan refines only the mandate subset
+in 2013–19 at the existing 17% assumed rate, rerunning the whole engine; all
+other years retain existing inputs unless independently refined. Separate
+ceiling-day allocation and historical 36-hour exemptions remain deferred.
+
+The new full-career `--concurrent-career` fixture contains 20 ordinary career
+years plus a 2,400,000 HUF mandate April–September 2019 and five explicit
+nonconcurrent unpaid days in February. Service row sum 7,488, union and
+statement 7,305; 2019 has 365 unique insured days, 183 concurrent days and
+360 divisor days. Career divisor 7,300; expected 280,455 HUF simplified,
+280,560 HUF detailed, +105 HUF/month. The old one-year `--concurrent` draft
+fixture remains withheld (unsupported sole proprietor and insufficient service).
+Local tests cover the supported years, regime boundaries, malformed/ambiguous
+records, missing earnings and service mismatch. PDF.js integration compares
+both estimates with independently assembled fictional engine inputs. Independent
+MÁK/pension-authority comparison, authentic layout/field validation and browser
+checks remain open. No new release approval or historical questions for users.
+
+```sh
+uv run --with reportlab python scripts/make-synthetic-pdf.py --concurrent-career /tmp/synthetic-pension-concurrent-career.pdf
+npm run build
+node scripts/test-concurrent-career-pdf.mjs /tmp/synthetic-pension-concurrent-career.pdf
+```
+
 ## Next milestones
 
 1. Extend the narrow automatic baseline to more PDF record types and verify

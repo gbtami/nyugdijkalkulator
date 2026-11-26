@@ -45,6 +45,8 @@ export interface RegistryReview {
   /** Never substitutes for authority's amount-specific service time. */
   recognisedDays:number|null;
   insuranceDaySum:number;
+  /** Full recognised intervals only; diagnostic for automatic concurrent scenarios. */
+  concurrentService?:{uniqueDays:number;overlapYears:number[]};
   years:AnnualReview[];
   /** Minimal extracted fields for local source inspection, not additional legal inputs. */
   sourceRecords:SourceRecords;
@@ -102,6 +104,27 @@ function partialOrdinary(year:number,range:{start:string;end:string},records:Ear
   if(!candidate.days||!(candidate.regular||candidate.bonus||candidate.exempt)||[candidate.regular,candidate.bonus,candidate.exempt].some(n=>!Number.isSafeInteger(n)||n<0||n>1e12)||
     (cap!==null&&candidate.regular+candidate.bonus+candidate.exempt>cap*candidate.days))return;
   return {partialCandidate:candidate,partialSources:[...wages,...absences].map(({page,serial})=>({page,serial}))};
+}
+
+/** Reconcile the authority's total without double-counting overlapping dates.
+ * Do not infer the placement of partially recognised days. Preserve the old
+ * manual review warnings; automatic preparation must still validate each overlap. */
+function concurrentServiceEvidence(rows:readonly InsuranceRow[]):RegistryReview['concurrentService'] {
+  if(rows.some(r=>r.recognisedDays!==span(r)||!Number.isSafeInteger(r.recognisedDays)||r.recognisedDays<=0))return;
+  const sorted=[...rows].sort((a,b)=>a.start.localeCompare(b.start));
+  let end=-Infinity,uniqueDays=0;
+  const overlapYears=new Set<number>();
+  for(const r of sorted) {
+    const a=day(r.start),b=day(r.end);
+    if(!Number.isFinite(a)||!Number.isFinite(b)||b<a)return;
+    if(a<=end) {
+      const last=new Date(Math.min(b,end)*DAY).getUTCFullYear();
+      for(let y=yearOf(r.start);y<=last;y++)overlapYears.add(y);
+    }
+    uniqueDays+=Math.max(0,b-Math.max(a,end+1)+1);
+    end=Math.max(end,b);
+  }
+  if(overlapYears.size)return {uniqueDays,overlapYears:[...overlapYears].sort((a,b)=>a-b)};
 }
 
 /** Conservative review model for a single supported registry layout. Never calculates a pension. */
@@ -196,7 +219,7 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     const aggregate={regular,bonus,exempt,days};
     years.push({year,candidate:issues.size?null:aggregate,...(wages.length&&issues.size===1&&issues.has('partial-document-year')?{documentCandidate:aggregate}:{}),...(issues.size?partialOrdinary(year,range,records,insurance,issues):undefined),issues:[...issues],sources:records.map(({page,serial})=>({page,serial})),conditionalSources,insuranceSources:insurance.map(({page,serial})=>({page,serial}))});
   }
-  return {start,coverage,serviceIssues,layoutIssues:layout.issues.map(i=>({...i})),recognisedDays,insuranceDaySum,years,sourceRecords:snapshotSourceRecords(layout,years),requiresReview:true};
+  return {start,coverage,serviceIssues,layoutIssues:layout.issues.map(i=>({...i})),recognisedDays,insuranceDaySum,concurrentService:concurrentServiceEvidence(layout.insurance),years,sourceRecords:snapshotSourceRecords(layout,years),requiresReview:true};
 }
 
 /** Explicitly accept selected clean proposals, or partial ones in simplified mode. Never creates zero rows,

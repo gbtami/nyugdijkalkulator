@@ -20,3 +20,14 @@ A draft is separate from partial salary proposals. The UI shows the unique insur
 `tests/divisor-days.test.mjs`: synthetic overlaps, unpaid days, uninsured gaps, duplicated earning intervals, leap days, pre-1997/1997 boundary, award cutoff, invalid dates, missing/ambiguous PDF evidence, no-overwrite and confirmation invalidation. `scripts/make-synthetic-pdf.py --concurrent` generates an invented one-year example; `scripts/test-concurrent-pdf.mjs` checks PDF.js through draft staging. It has 365 unique insured days, 183 concurrent days, 5 nonconcurrent unpaid days and a 360-day draft. This is not a complete pension history. The service sum warning is expected because concurrent insurance rows are summed in that separate diagnostic; it must not be used to set amount-service time. The three complete career fixtures are unchanged.
 
 Firefox smoke test: import the concurrent fixture with commencement 2026-12-01, open the 2019 source records, check the 360-day draft and use **Osztónap előtöltése (ellenőrizendő)**. Confirm the input is staged, the annual review is still pending, an existing divisor is not overwritten, and the reset clears all state. Do not calculate a pension from this one-year fixture. Concurrent contribution eligibility and shared cap allocation still require independent review. No official worked example yet; local tests do not establish legal parity. All existing release gates remain in force.
+
+## Phase 53 automatic scenario
+
+The existing unconfirmed manual draft and one-year fixture remain unchanged.
+The automatic synthetic baseline now reuses the same conservative association
+and day result in supported uncapped concurrent ordinary years only. Service
+interval union must reconcile to the authority statement; every overlapping
+calendar year must be prepared and all earnings accounted for. See the phase
+53 section of [ESTIMATION-MODES](ESTIMATION-MODES.md) for precise exclusions,
+assumptions, the complete career fixture and expected dual amounts. No inference
+of missing pay, same-family ownership or a shared historical ceiling.

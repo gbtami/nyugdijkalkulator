@@ -1,6 +1,7 @@
 import {calculateEstimates, type DetailedYearPlan} from '../estimates.js';
 import {availableDays, FIRST_YEAR, AWARD_YEAR, validStart} from '../form-data.js';
 import type {PensionInput, PensionRow} from '../pension.js';
+import {concurrentBaseline,reconciledConcurrentService,type ConcurrentBaselineTrace} from './concurrent-baseline.js';
 import {dailyBaseline,type DailyBaselineTrace} from './daily-baseline.js';
 import {reportedBaseBaseline,type ReportedBaseTrace} from './reported-base-baseline.js';
 import {earlyBaseline,type EarlyBaselineTrace} from './early-baseline.js';
@@ -8,6 +9,7 @@ import type {RegistryReview, ReviewCode} from './annual-review.js';
 
 export type BaselineYear = {year:number} & (
   | {status:'reported'|'reported-partial-year'; row:PensionRow}
+  | {status:'concurrent-baseline'; row:PensionRow; trace:ConcurrentBaselineTrace}
   | {status:'reported-base-baseline'; row:PensionRow; trace:ReportedBaseTrace}
   | {status:'daily-ceiling-baseline'; row:PensionRow; trace:DailyBaselineTrace}
   | {status:'early-ceiling-baseline'; row:PensionRow; trace:EarlyBaselineTrace}
@@ -15,7 +17,7 @@ export type BaselineYear = {year:number} & (
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'concurrent-ordinary';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -39,7 +41,8 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
   if(!validStart(review.start)||review.years.length!==expected.length||expected.some((y,i)=>review.years[i]?.year!==y)) {
     blockers.push('invalid-review');return unavailable();
   }
-  if(review.layoutIssues.length||!review.coverage||review.serviceIssues.length||review.recognisedDays===null||
+  const reconciled=reconciledConcurrentService(review);
+  if(review.layoutIssues.length||!review.coverage||(review.serviceIssues.length&&!reconciled)||review.recognisedDays===null||
     !Number.isSafeInteger(review.recognisedDays)||review.recognisedDays<15*365||review.recognisedDays>30000) blockers.push('service-unavailable');
   for(const entry of review.years) {
     const {year,issues}=entry;
@@ -47,8 +50,14 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
       issues.length===1&&issues[0]==='partial-document-year'?entry.documentCandidate:undefined;
     const early=earlyBaseline(review,entry);
     const daily=dailyBaseline(review,entry);
+    const concurrent=concurrentBaseline(review,entry);
     const base=reportedBaseBaseline(review,entry);
-    if(base) {
+    if(concurrent) {
+      years.push({year,status:'concurrent-baseline',...concurrent});
+    } else if(reconciled&&review.concurrentService!.overlapYears.includes(year)) {
+      // Do not fall back to a wage-only candidate in a concurrent year.
+      years.push({year,status:'unavailable',issues:[...issues]});
+    } else if(base) {
       years.push({year,status:'reported-base-baseline',...base});
     } else if(daily) {
       years.push({year,status:'daily-ceiling-baseline',...daily});
@@ -63,11 +72,13 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
       years.push({year,status:'unavailable',issues:[...issues]});
     }
   }
+  if(years.some(y=>y.status==='concurrent-baseline')) assumptions.push('concurrent-ordinary');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=2021)) assumptions.push('standard-reported-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year<2020)) assumptions.push('historical-reported-base');
   if(years.some(y=>y.status==='daily-ceiling-baseline')) assumptions.push('daily-aggregate-ceilings');
   if(years.some(y=>y.status==='early-ceiling-baseline')) assumptions.push('early-aggregate-ceilings');
   if(years.some(y=>y.status==='no-records')) assumptions.push('blank-years-no-reported-earnings');
+  if(reconciled&&review.concurrentService!.overlapYears.some(y=>!years.some(e=>e.year===y&&e.status==='concurrent-baseline')))blockers.push('service-unavailable');
   if(years.some(y=>y.status==='unavailable')) blockers.push('unresolved-years');
   if(blockers.length)return unavailable();
   const serviceDays=review.recognisedDays!;
@@ -124,8 +135,9 @@ export function prepareDetailedPlan(years:readonly BaselineYear[]):DetailedYearP
   const plan:DetailedYearPlan[]=years.flatMap((entry):DetailedYearPlan[]=>{
     if(!('row' in entry))return [];
     const fallback:DetailedYearPlan={year:entry.year,status:'simplified',reason:'Nincs további alkalmazott részletes szabály; az egyszerűsített éves adatokat megtartjuk.'};
-    if(entry.status!=='reported-base-baseline'||entry.year<2013||entry.year>2019)return [fallback];
-    const base=entry.trace.sources.filter(s=>s.category==='contractor'&&s.standardRate===17).reduce((sum,s)=>sum+s.base,0);
+    if(entry.year<2013||entry.year>2019)return [fallback];
+    const base=entry.status==='concurrent-baseline'?entry.trace.mandateBase:
+      entry.status==='reported-base-baseline'?entry.trace.sources.filter(s=>s.category==='contractor'&&s.standardRate===17).reduce((sum,s)=>sum+s.base,0):0;
     if(!base)return [fallback];
     return [{year:entry.year,status:'estimated',row:{...entry.row,assumedMandateBase:base},
       reason:'Feltételezés: a közölt megbízási járulékalapra az adott év általános 17%-os kulcsa alkalmazható (18,5% helyett); nincs eltérő fizetési időpont vagy különleges szabály.'}];

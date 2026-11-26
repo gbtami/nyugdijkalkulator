@@ -1,3 +1,4 @@
+import {reconciledConcurrentService} from './concurrent-baseline.js';
 import {dailyCeiling,employeeRate} from '../historical.js';
 import {ordinaryRegimeForYear, type OrdinaryIncomeKind} from '../ordinary-insured-contributions.js';
 import type {PensionRow} from '../pension.js';
@@ -26,7 +27,7 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
   // Exclude capped years, 2020 and generic sole-proprietor labels.
   if(year<2013||year===2020||year>2026||!issues.includes('contribution-base')||issues.some(i=>!allowedIssues.includes(i)))return;
   if(dailyCeiling(year)!==null)return;
-  if(!review.coverage||review.layoutIssues.length||review.serviceIssues.length)return;
+  if(!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&!reconciledConcurrentService(review)))return;
   const {earnings,insurance}=sourceRecordsForYear(review,year);
   if(!earnings.length||earnings.length!==entry.sources.length||!insurance.length||insurance.length!==entry.insuranceSources.length)return;
   const rangeStart=Date.UTC(year,0,1),rangeEnd=Math.min(Date.UTC(year+1,0,1),Date.parse(review.start));

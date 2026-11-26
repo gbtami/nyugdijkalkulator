@@ -340,3 +340,54 @@ test('sequential mixed standard reported-base regimes apply the reduced rate onl
   assert.equal(a.assumedMandateContribution.gross,2100000);assert.equal(a.eligibleGross,4800000);
   assert.equal(a.regularAfterContributions,2100000*0.83+2700000*0.815);
 });
+
+function concurrentCareer(y=2019) {
+  const layout=career();
+  const extra=wage(y,{serial:31,start:`${y}-04-01`,end:`${y}-09-30`,category:'contractor',regular:null,contributionBase:2400000});
+  layout.earnings.push(extra);layout.insurance.push(insurance(extra,{category:'contractor'}));
+  return layout; // authority service total unchanged; additional days overlap.
+}
+function concurrentAbsence(y=2019,startDate='02-01',endDate='02-05') {
+  return wage(y,{serial:32,start:`${y}-${startDate}`,end:`${y}-${endDate}`,category:'unpaid',regular:null,unpaidDays:days(`${y}-${startDate}`,`${y}-${endDate}`)});
+}
+test('concurrent mandate and salary: aggregate all earnings, reconcile service once and refine mandate only',()=>{
+  const layout=concurrentCareer();layout.earnings.push(concurrentAbsence());
+  const r=get(layout),copy=structuredClone(r),p=prepareSimplifiedPdf(r);
+  assert.deepEqual(r.concurrentService,{uniqueDays:7305,overlapYears:[2019]});
+  assert.equal(r.insuranceDaySum,7488);assert.ok(r.serviceIssues.includes('service-mismatch'));
+  assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);
+  assert.deepEqual(year(p,2019),{year:2019,status:'concurrent-baseline',row:{year:2019,regular:6000000,bonus:0,exempt:0,days:360},trace:{reportedRegular:3600000,reportedBase:2400000,mandateBase:2400000,rate:18.5,insuredDays:365,concurrentDays:183,excludedDays:5}});
+  const e=estimatePdfComparison(r);assert.equal(e.status,'calculated');assert.equal(e.result.simplified.days,7300);
+  assert.equal(e.result.detailed.status,'calculated');assert.equal(e.result.detailed.calculation.days,7300);
+  assert.equal(e.result.detailed.calculation.annual.find(a=>a.year===2019).assumedMandateContribution.gross,2400000);
+  assert.deepEqual(r,copy);assert.ok(e.assumptions.includes('concurrent-ordinary'));
+});
+for(const y of [2013,2019,2021,2025])test(`concurrent full paid days and standard regime in ${y}`,()=>{
+  const e=estimatePdfComparison(get(concurrentCareer(y)));assert.equal(e.status,'calculated');
+  assert.equal(year(e,y).row.days,365);assert.equal(e.result.simplified.days,7305);
+  assert.equal(e.result.detailed.status,y<=2019?'calculated':'not-prepared');
+});
+for(const y of [2012,2020])test(`concurrent unsupported transition ${y} remains blocked`,()=>withheld(get(concurrentCareer(y)),'service-unavailable'));
+for(const [name,mutate] of [
+  ['incorrect statement',l=>l.serviceStatements[0].days++],
+  ['partially recognised insurance',l=>l.insurance.at(-1).recognisedDays--],
+  ['double-counted statement',l=>l.serviceStatements[0].days+=183],
+  ['ambiguous same category',l=>{l.insurance.at(-1).category='employee';l.earnings.at(-1).category='employee';l.earnings.at(-1).regular=2400000;l.earnings.at(-1).contributionBase=null;}],
+  ['missing earnings',l=>l.earnings.pop()],
+  ['unmatched income date',l=>l.earnings.at(-1).start='2019-04-02'],
+  ['ambiguous absence during overlap',l=>l.earnings.push(concurrentAbsence(2019,'05-01','05-05'))],
+  ['generic self-employment',l=>{l.insurance.at(-1).category='self-employed';l.earnings.at(-1).category='self-employed';}],
+  ['bonus allocation',l=>l.earnings.find(w=>w.start==='2019-01-01').bonus=100],
+  ['conditional benefit',l=>l.earnings.at(-1).category='conditional-benefit'],
+  ['duplicate earnings',l=>l.earnings.push({...l.earnings.at(-1),serial:33})],
+  ['unresolved older overlap',l=>{l.insurance.push({...l.insurance[0],serial:34});}],
+])test(`concurrent scenario rejects ${name}`,()=>{const l=concurrentCareer();mutate(l);withheld(get(l),'service-unavailable');});
+test('concurrent company member uses common deduction without manufacturing a detailed difference',()=>{
+  const l=concurrentCareer();l.earnings.at(-1).category='company-member';l.insurance.at(-1).category='company-member';
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(year(e,2019).trace.mandateBase,0);assert.equal(e.result.detailed.status,'not-prepared');
+});
+test('a nonconcurrent reported-base year is not blocked by independently reconciled overlap elsewhere',()=>{
+  const l=concurrentCareer();const w=l.earnings.find(w=>w.start==='2021-01-01');w.category='company-member';w.regular=null;w.contributionBase=4800000;
+  l.insurance.find(r=>r.start===w.start).category='company-member';
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(year(e,2021).status,'reported-base-baseline');assert.equal(year(e,2019).status,'concurrent-baseline');
+});
