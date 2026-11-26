@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {calculateForm,demoFields,toPensionInput} from '../dist/form-data.js';
 import {netEarnings} from '../dist/net-earnings.js';
 import {reviewRegistry} from '../dist/pdf/annual-review.js';
-import {ordinaryBaseDraft,planOrdinaryDraft} from '../dist/pdf/ordinary-draft.js';
+import {ordinaryBaseDraft,planOrdinaryDraft,jenyiSalaryDraft,planJenyiSalaryDraft} from '../dist/pdf/ordinary-draft.js';
 import {hasEnteredValues,PrefillSession} from '../dist/pdf/prefill.js';
 
 const start='2026-12-01';
@@ -86,4 +86,54 @@ test('new draft rules reject ambiguous categories and unsupported windows',()=>{
  for(const [year,category,from,to] of [[2006,'self-employed'],[2009,'self-employed','2009-01-01','2009-12-31'],[2020,'self-employed','2020-01-01','2020-12-31'],[2024,'mixed-insured'],[2024,'company-member'],[2008,'contractor']]){
   assert.equal(ordinaryBaseDraft(reviewRegistry(datedLayout(year,category,from,to),start),year),undefined);
  }
+});
+
+test('2010–2019 entrepreneur draft and form share the same supported windows',()=>{
+ for(const year of [2010,2011,2012,2013,2019]){
+  const from=year===2010?'2010-01-11':`${year}-01-01`,to=`${year}-12-31`;
+  const review=reviewRegistry(datedLayout(year,'self-employed',from,to),start);
+  const draft=planOrdinaryDraft(review,start,row(year,{}));
+  assert.equal(draft.ordinaryIncome.gross,'160000');assert.equal(draft.ordinaryIncome.confirmed,false);
+  const days=String((Date.parse(to)-Date.parse(from))/86400000+1);
+  const complete={...draft,days,ordinaryIncome:{...draft.ordinaryIncome,paymentFrom:from,paymentTo:to,capDays:year<=2012?days:'',confirmed:true}};
+  const result=toPensionInput(form(complete)).earnings.find(r=>r.year===year);
+  assert.equal(netEarnings(result).ordinaryInsuredContribution.rate,year===2010?17:year===2011?17.5:18.5);
+  assert.equal(result.capDays,year<=2012?Number(days):undefined);
+ }
+ assert.equal(ordinaryBaseDraft(reviewRegistry(datedLayout(2010,'self-employed'),start),2010),undefined);
+});
+
+function jenyiLayout(){
+ const l=datedLayout(1996,'mixed-insured','1996-01-01','1996-02-29');
+ Object.assign(l.earnings[0],{regular:120000,bonus:5000,contributionBase:null});
+ return l;
+}
+test('JENYI salary draft copies only reported salary cells, not a confirmed regime or days',()=>{
+ const review=reviewRegistry(jenyiLayout(),start);
+ assert.deepEqual(jenyiSalaryDraft(review,1996),{regular:120000,bonus:5000,page:2,serial:1});
+ assert.equal(review.years.find(y=>y.year===1996).candidate,null);
+ const staged=planJenyiSalaryDraft(review,start,row(1996,{}));
+ assert.equal(staged.regular,'120000');assert.equal(staged.bonus,'5000');assert.equal(staged.days,'');
+ assert.equal(new PrefillSession(review).status(form(staged),1996),'pending');
+ assert.throws(()=>toPensionInput(form(staged)));
+ assert.throws(()=>planJenyiSalaryDraft(review,start,staged));
+ assert.throws(()=>planJenyiSalaryDraft(review,'2026-11-01',row(1996,{})));
+});
+test('JENYI staging preserves business input but invalidates combined confirmation',()=>{
+ const review=reviewRegistry(jenyiLayout(),start);
+ const original={...company,regular:'',bonus:''};
+ const staged=planJenyiSalaryDraft(review,start,original);
+ assert.equal(staged.days,original.days);assert.equal(staged.ordinaryIncome.gross,original.ordinaryIncome.gross);
+ assert.equal(staged.ordinaryIncome.confirmed,false);
+ assert.throws(()=>toPensionInput(form(staged)));
+ const s=new PrefillSession(review);s.resolveManually(form(original),1996,'manual');
+ assert.equal(s.status(form(staged),1996),'changed');
+});
+test('JENYI staging preserves null bonus and rejects unsafe source combinations',()=>{
+ const l=jenyiLayout();l.earnings[0].bonus=null;
+ assert.equal(planJenyiSalaryDraft(reviewRegistry(l,start),start,row(1996,{})).bonus,'');
+ for(const mutate of [l=>l.earnings[0].contributionBase=100,l=>l.earnings[0].unpaidDays=1,l=>l.earnings[0].regular=null,l=>l.earnings.push({...l.earnings[0],serial:2}),l=>l.earnings.push({...l.earnings[0],serial:2,category:'employee'}),l=>l.insurance[0].category='conditional-benefit',l=>l.issues.push({page:1,code:'invalid-row'}),l=>l.serviceStatements=[]]){
+  const l=jenyiLayout();mutate(l);assert.equal(jenyiSalaryDraft(reviewRegistry(l,start),1996),undefined);
+ }
+ assert.equal(jenyiSalaryDraft(reviewRegistry(datedLayout(1993,'mixed-insured'),start),1993),undefined);
 });

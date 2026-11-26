@@ -1,7 +1,7 @@
 // Optional local developer experiment. Never prints input names, paths, raw text or values.
 import { readFile, stat } from 'node:fs/promises';
 import { extractRegistryLayout } from '../dist/pdf/registry-layout.js';
-import { ordinaryBaseDraft } from '../dist/pdf/ordinary-draft.js';
+import { ordinaryBaseDraft, jenyiSalaryDraft } from '../dist/pdf/ordinary-draft.js';
 import { reviewRegistry } from '../dist/pdf/annual-review.js';
 import { positionRegistryPage } from '../dist/pdf/text-layer.js';
 
@@ -33,7 +33,7 @@ try {
   const reviewIssueCounts={};
   for(const year of review.years) for(const issue of year.issues) reviewIssueCounts[issue]=(reviewIssueCounts[issue]??0)+1;
   // Only structural aggregates. No years, dates, service lengths or financial values.
-  const annualReview={serviceStatementFound:review.coverage!==null,serviceIssues:review.serviceIssues,candidateYears:review.years.filter(y=>y.candidate).length,ordinaryBaseDraftYears:review.years.filter(y=>ordinaryBaseDraft(review,y.year)).length,partialCandidateYears:review.years.filter(y=>y.partialCandidate).length,reviewYears:review.years.filter(y=>!y.candidate).length,issueCounts:reviewIssueCounts};
+  const annualReview={serviceStatementFound:review.coverage!==null,serviceIssues:review.serviceIssues,candidateYears:review.years.filter(y=>y.candidate).length,ordinaryBaseDraftYears:review.years.filter(y=>ordinaryBaseDraft(review,y.year)).length,jenyiSalaryDraftYears:review.years.filter(y=>jenyiSalaryDraft(review,y.year)).length,partialCandidateYears:review.years.filter(y=>y.partialCandidate).length,reviewYears:review.years.filter(y=>!y.candidate).length,issueCounts:reviewIssueCounts};
   console.log(JSON.stringify({annualReview,pdfjsVersion:pdfjs.version,pages:pdf.numPages,insuranceRows:result.insurance.length,earningsRows:result.earnings.length,borderedRows:result.borderedRows,columnRuledRows:result.columnRuledRows,continuedRows:result.continuedRows,headerlessPages:result.headerlessPages,issues:result.issues,requiresReview:true},null,2));
   if(result.issues.length) process.exitCode=1;
 } catch (e) {

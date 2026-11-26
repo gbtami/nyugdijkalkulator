@@ -72,3 +72,22 @@ test('modern reviewed mixed income netting, with no historical cap',()=>{
  const r=netEarnings({year:2024,days:366,regular:1000000,bonus:0,exempt:0,capAlreadyApplied:true,ordinaryInsuredIncome:reviewed('standard-unified-insured','2024-07-01','2024-12-31',1000000)});
  assert.equal(r.ceiling,null);assert.equal(r.regularAfterContributions,1630000);assert.equal(r.tax,244500);assert.equal(r.net,1385500);
 });
+
+for(const year of Array.from({length:10},(_,i)=>2010+i)) {
+ test(`standard entrepreneur ${year}: reviewed same-base contributions`,()=>{
+  const rate=year===2010?17:year===2011?17.5:18.5;
+  const r=ordinaryInsuredContribution(reviewed('standard-entrepreneur',year===2010?'2010-01-11':`${year}-01-01`,`${year}-12-31`));
+  assert.equal(r.rate,rate);assert.equal(r.afterContributions,100000-rate*1000);
+ });
+}
+test('2010 transition and 2020 H1 remain blocked; confirmation required',()=>{
+ for(const [from,to] of [['2010-01-10','2010-01-11'],['2009-12-31','2010-01-11'],['2019-12-31','2020-01-01'],['2020-01-01','2020-06-30']])assert.throws(()=>ordinaryInsuredContribution(reviewed('standard-entrepreneur',from,to)));
+ assert.throws(()=>ordinaryInsuredContribution({...reviewed('standard-entrepreneur','2019-01-01','2019-12-31'),regimeConfirmed:false}));
+});
+test('2012 versus 2013 reviewed entrepreneur cap and tax transition',()=>{
+ const input={days:365,regular:0,bonus:0,exempt:0,capAlreadyApplied:true,capDays:365};
+ const component=year=>reviewed('standard-entrepreneur',`${year}-01-01`,`${year}-12-31`,9000000);
+ assert.throws(()=>netEarnings({...input,year:2012,ordinaryInsuredIncome:component(2012)}));
+ const r=netEarnings({...input,year:2013,ordinaryInsuredIncome:component(2013)});
+ assert.equal(r.ceiling,null);assert.equal(r.regularAfterContributions,7335000);assert.equal(r.supplement,0);
+});

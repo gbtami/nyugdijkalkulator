@@ -30,6 +30,9 @@ const windows: readonly RegimeWindow[] = [
   {kind:'standard-entrepreneur',from:'2007-01-01',to:'2007-12-31',rateTenths:195},
   {kind:'standard-entrepreneur',from:'2008-01-01',to:'2008-12-31',rateTenths:195},
   {kind:'standard-entrepreneur',from:'2009-01-01',to:'2009-06-30',rateTenths:195},
+  // Standard entrepreneur personal deductions after the separate levy ended.
+  // Confirmation excludes old-law payments and differing contribution bases.
+  ...Array.from({length:10},(_,i):RegimeWindow=>({kind:'standard-entrepreneur',from:i===0?'2010-01-11':`${2010+i}-01-01`,to:`${2010+i}-12-31`,rateTenths:i===0?170:i===1?175:185})),
   ...Array.from({length:7},(_,i):RegimeWindow=>({kind:'standard-unified-insured',from:i===0?'2020-07-01':`${2020+i}-01-01`,to:`${2020+i}-12-31`,rateTenths:185})),
 ];
 /** Return a copy so callers cannot mutate the legal rule table. */

@@ -1,4 +1,4 @@
-import {ordinaryBaseDraft,planOrdinaryDraft} from './ordinary-draft.js';
+import {ordinaryBaseDraft,planOrdinaryDraft,jenyiSalaryDraft,planJenyiSalaryDraft} from './ordinary-draft.js';
 import { installSourceDialog } from './source-dialog.js';
 import { readPdfReview } from './browser-reader.js';
 import type { RegistryReview, ReviewCode } from './annual-review.js';
@@ -185,6 +185,19 @@ export function installPdfReview(form:ReviewForm) {
           refresh();
         });
         cell.append(el('small',`Ellenőrizendő forrásalap: ${number.format(draft.gross)} Ft (${draft.page}/${draft.serial}).`));actions.append(stage);
+      }
+      const jenyi=jenyiSalaryDraft(review,y.year);
+      if(jenyi){
+        cell.append(el('small','A JENYI történeti adatszolgáltatási lap, nem önálló járulékszabály. A kereset csak a tényleges jogviszony ellenőrzése után kezelhető munkabérként.'));
+        const stage=button('JENYI kereset előtöltése (ellenőrizendő)',()=>{
+          if(!session)return;
+          const fields=form.readFields(),row=fields.rows.find(r=>r.year===y.year)!;
+          if(!window.confirm('Független forrásból ellenőrizte, hogy ez a JENYI sor főfoglalkozású munkaviszonyból származó, a normál munkavállalói levonással számítható kereset? Csak a kereset és jutalom mezőt másoljuk át; az osztónapokat, a plafont és az év többi jövedelmét külön ellenőrizze.'))return;
+          try {form.writeRows([planJenyiSalaryDraft(session.review,fields.start,row)]);form.focusYear(y.year);status.textContent='A JENYI kereset előtöltve; az éves adatok ellenőrzése továbbra is szükséges.';}
+          catch {status.textContent='A JENYI előtöltés nem lehetséges. Meglévő kereseti mezőket nem írunk felül.';}
+          refresh();
+        });
+        actions.append(stage);
       }
       actions.append(inspect,edit,checked,empty);cell.append(actions);controls.set(y.year,{state,select,manual:checked,empty});
       tr.append(cell);body.append(tr);

@@ -220,3 +220,88 @@ Regression evidence: synthetic rate and boundary tests, historic and modern
 mixed-year netting, form/award-date checks, and draft refusal/transfer tests
 in the ordinary-income test files. No independent authority result for these
 new regimes. Evidence remains D.
+
+## Historical reporting forms and 2010–2019 standard entrepreneurs (D, 2026-11-26)
+
+### JENYI and JEL are source-document types, not deduction rates
+
+The [State Audit Office report 25025, annex III, printed p. 19](https://www.asz.hu/dokumentumok/25025.pdf)
+identifies JENYI as the *járulék elszámolási nyilvántartó lap* used for
+reported earnings from 1992-03-01 through 1996-12-31, and JEL as the
+*járulék elszámolási lap* used for primary company members from 1989-07-01
+through 1996-12-31. Both the PDF text and page image were checked on
+2026-11-26. [Adó Online, A nyugdíjbiztosítási adatszolgáltatás](https://ado.hu/tb-nyugdij/a-nyugdijbiztositasi-adatszolgaltatas/)
+corroborates the historical form types and points to R. §§441–442 and
+annexes V–VI, and 203/1996 (XII. 23.) Korm. rendelet §72(4). The original
+forms and their complete instructions have not yet been recovered. This
+establishes provenance, not a universal employment or deduction regime.
+
+For 1994–96 (the 1992–93 ceiling-specific UI is deliberately excluded),
+`jenyiSalaryDraft` can stage one salary-shaped JENYI earnings record after
+explicit user confirmation of actual primary employment and ordinary
+employee deductions. It refuses ambiguous multiple wage sources,
+positive or nonzero other financial/absence fields, overlapping earnings,
+unsupported coverage, structural errors and conditional benefit years.
+Only the reported regular/bonus cells are copied, preserving blank bonus;
+no divisor days, caps or pension eligibility are inferred. Existing salary
+fields are never overwritten. Existing nonemployee fields and days are
+preserved, but the combined regime confirmation is cleared. The year is
+not resolved and must still be manually reviewed. The extraction category,
+source snapshot and automatic proposal counts do not change. This adds no
+new employee calculation rule. In particular, a paid pension contribution
+alone cannot prove employee status or the other personal deductions.
+
+### Additional standard entrepreneur windows (2026 awards only)
+
+| Supported payment dates (inclusive) | Personal deduction |
+|---|---:|
+| 2010-01-11 – 2010-12-31 | 17% (9.5 + 6 + 1.5) |
+| 2011-01-01 – 2011-12-31 | 17.5% (10 + 6 + 1.5) |
+| Each calendar year 2012–2019 | 18.5% (10 + 7 + 1.5) |
+
+Sources retrieved 2026-11-26:
+
+- MÁK annex 2 (2026 edition, same link as above), rows 2010–2019 and
+  footnote on the termination of separate employer/employee/entrepreneur
+  levies at the end of 2009. Checked table image as well as text.
+  The combined health and labour-market contribution applies from 2010;
+  the prior regime remains applicable to specified income acquired by
+  2010-01-10. We conservatively exclude that entire ten-day payment window.
+- Historical Tbj (1997 LXXX) §§19, 27, 29 and 31:
+  [2010-03-01 version](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.42),
+  [2011-03-12 version](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.49),
+  [2013-08-01 version](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.68),
+  [2019-07-10 version](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.98).
+  These corroborate the standard insured personal contribution regime;
+  they are sampled effective texts, not a complete amendment chain.
+  The 2013 and 2019 texts also establish why different contribution bases
+  must not be collapsed into a single rate: the health/labour-market
+  minimum base can exceed the pension minimum base. The 2013 transition
+  retains the old ceiling for specified December 2012 income paid by
+  2013-01-10; the 2012 transition has a comparable old-rate rule for
+  specified December 2011 income. Confirmation excludes both cases.
+- [2011 CLXXXVIII](https://njt.jog.gov.hu/jogszabaly/2011-188-00-00),
+  2012 daily pension contribution ceiling (21,700 HUF), with the old Tbj
+  transitional clause referenced above. 2013 onward no annual cap field.
+
+Only the standard primary sole/company entrepreneur regime with all
+personal deductions applicable to the same independently reviewed eligible
+base is accepted. The form confirmation excludes differing minimum bases,
+concurrent occupation, pensioner/student/exempt and special regimes
+(including KATA, EVA or EKHO cases with different base/deduction treatment),
+private-fund exceptions and unresolved old-law payments. This is the same
+restricted contract as the prior entrepreneur windows; no inference from
+actual paid contributions. Historical cap verification continues through
+2012. The deduction and annual tax order and rounding are unchanged.
+The same window table is used by the form and PDF base draft. A 2010 source
+interval including the first ten days is not offered as a draft. The 2020
+first-half regime remains unsupported because the current annual model
+accepts at most one nonemployee component/window; 1997–2004, 2006,
+2009 H2 and historical mandates remain open. The full amendment audit,
+notional tax and independent authority validation remain required. No
+release gate or evidence-level promotion.
+
+Tests: explicit 2010–2019 rate cases; 2009/2010 and 2019/2020 refusal
+boundaries; 2012/2013 cap and tax; form and raw base staging; synthetic
+JENYI no-overwrite, null bonus, invalidation and refusal cases. The browser
+confirmation still requires live testing. No private fixture data retained.

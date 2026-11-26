@@ -30,3 +30,29 @@ export function planOrdinaryDraft(review:RegistryReview,start:string,row:RowFiel
   if(start!==review.start||!draft||ordinaryFieldsPresent(row.ordinaryIncome))throw Error('Cannot stage ordinary income draft');
   return {...row,ordinaryIncome:{gross:String(draft.gross),paymentFrom:'',paymentTo:'',capDays:'',confirmed:false}};
 }
+
+/** JENYI identifies a historical reporting form, not an employee regime.
+ * Stage only the salary-shaped cells of a single unambiguous source row.
+ * No dates, divisor days, cap or review confirmation are inferred. */
+export function jenyiSalaryDraft(review:RegistryReview,year:number) {
+  const entry=review.years.find(y=>y.year===year);
+  if(year<1994||year>1996||!entry||entry.issues.some(i=>['layout-issues','coverage-unconfirmed','conditional-benefit','conditional-overlap','outside-document','partial-document-year'].includes(i)))return;
+  const {earnings}=sourceRecordsForYear(review,year);
+  const matches=earnings.filter(r=>r.category==='mixed-insured');
+  if(matches.length!==1||earnings.some(r=>r.category==='employee'))return;
+  const r=matches[0]!;
+  const amount=(n:number|null)=>n!==null&&Number.isSafeInteger(n)&&n>=0&&n<=1e12;
+  if(r.start<`${year}-01-01`||r.end>`${year}-12-31`||r.regular===null||!amount(r.regular)||
+    (r.bonus!==null&&!amount(r.bonus))||!(r.regular+(r.bonus??0))||
+    [r.contributionBase,r.profitShare,r.exemptRegular,r.exemptBonus,r.unpaidDays].some(n=>n!==null&&n!==0)||
+    earnings.some(o=>o!==r&&o.start<=r.end&&o.end>=r.start))return;
+  return {regular:r.regular,bonus:r.bonus,page:r.page,serial:r.serial};
+}
+export function planJenyiSalaryDraft(review:RegistryReview,start:string,row:RowFields):RowFields {
+  const draft=jenyiSalaryDraft(review,row.year);
+  if(start!==review.start||!draft||[row.regular,row.bonus,row.exempt].some(v=>v.trim()!==''))throw Error('Cannot stage JENYI salary draft');
+  // Keep already entered dates/days and business base, but invalidate the
+  // combined-base confirmation when another income component is introduced.
+  return {...row,regular:String(draft.regular),bonus:draft.bonus===null?'':String(draft.bonus),capConfirmed:false,
+    ...(row.ordinaryIncome?{ordinaryIncome:{...row.ordinaryIncome,confirmed:false}}:{})};
+}

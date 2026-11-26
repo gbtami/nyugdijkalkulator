@@ -41,7 +41,8 @@
 - [x] Distinguish ordinary insured nonemployee category hints from conditional benefits; add a narrow reviewed 1995–96 contribution and mixed annual tax prototype. See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md).
 - [x] Expose reviewed 1995–96 nonemployee input and stage a raw source base without automatic confirmation; include fields in review/reset and result trace.
 - [x] Expand the reviewed nonemployee regime allowlist, form and raw PDF base drafts to 2005, 2007–08, 2009 H1 and standard unified 2020 H2–2026. See ORDINARY-INSURED-INCOME.md; evidence D.
-- [ ] Audit remaining ordinary insured regimes, resolve JENYI/mandates and complete year aggregation, verify the new browser controls, and obtain independent validation; do not map nonemployee bases to employee salary automatically.
+- [x] Document historical JENYI/JEL form provenance, stage reviewed JENYI salary cells, and extend standard entrepreneur deductions through 2010–19 (restricted windows, evidence D).
+- [ ] Audit remaining ordinary insured regimes, resolve remaining JENYI/mandate classifications and complete year aggregation, verify the new browser controls, and obtain independent validation; do not map nonemployee bases to employee salary automatically.
 - [ ] Production build, offline/network tests, security review, privacy notice, independent pension-law review, release.
 
 2027 release gate: verify promulgated T/932 and implementing amendments; adapt minimum-pension eligibility and cap as well as amount, examine 2027 notional tax and other changes, and obtain official 2027 coefficients. See [2027-CHANGES.md](2027-CHANGES.md).

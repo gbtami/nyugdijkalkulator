@@ -60,7 +60,7 @@ function appendOrdinaryFields(year:number) {
     if(key==='capDays'&&year>2012){label.hidden=true;field.disabled=true;}
     label.append(field);group.append(label);
   }
-  const confirm=make('label',`Független forrásból ellenőriztem a jogviszonyt (vállalkozónál a főfoglalkozást), a fizetési dátumokat, az adóköteles nyugdíjalapot, a feltüntetett ${decimal.format(regime.rateTenths/10)}%-os levonási szabály alkalmazhatóságát azonos alapra, a plafont (ha van) és az osztónapokat. Nincs átfedő foglalkozás, ellátás, KATA, adómentes alap vagy eltérő, átmeneti járulékszabály.`);confirm.className='check';
+  const confirm=make('label',`Független forrásból ellenőriztem a jogviszonyt (vállalkozónál a főfoglalkozást), a fizetési dátumokat, az adóköteles nyugdíjalapot, a feltüntetett ${decimal.format(regime.rateTenths/10)}%-os levonási szabály alkalmazhatóságát azonos alapra, a plafont (ha van) és az osztónapokat. Nincs átfedő foglalkozás, ellátás, KATA, eltérő járulékalap (például eltérő minimumalap), adómentes alap vagy eltérő, átmeneti járulékszabály.`);confirm.className='check';
   const checkbox=make('input');checkbox.type='checkbox';checkbox.id=`insured-confirmed-${year}`;confirm.prepend(checkbox);details.append(group,confirm);cell.append(details);tr.append(cell);rows.append(tr);
 }
 function writeOrdinary(row:RowFields) {
