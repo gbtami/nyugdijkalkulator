@@ -43,3 +43,32 @@ test('isolated reviewed nonemployee gross can enter the ordinary pension pipelin
 test('combined cap, matching year and confirmation are required',()=>{
  for(const x of [{...row,capAlreadyApplied:false},{...row,ordinaryInsuredIncome:sole},{...row,regular:900000},{...row,days:1},{...row,ordinaryInsuredIncome:{...company,regimeConfirmed:false}},{...row,days:0}]) assert.throws(()=>netEarnings(x));
 });
+
+const reviewed=(kind,from,to,gross=100000)=>({kind,paymentFrom:from,paymentTo:to,gross,regimeConfirmed:true});
+for(const [year,rate,net,last] of [[2005,16.5,83500,'12-31'],[2007,19.5,80500,'12-31'],[2008,19.5,80500,'12-31'],[2009,19.5,80500,'06-30']]) {
+ test(`standard entrepreneur ${year}: MÁK annex 2, exact deduction`,()=>{
+  const r=ordinaryInsuredContribution(reviewed('standard-entrepreneur',`${year}-01-01`,`${year}-${last}`));
+  assert.equal(r.rate,rate);assert.equal(r.afterContributions,net);assert.equal(r.contributions,100000-net);
+ });
+}
+test('entrepreneur regime rejects unverified years and 2009 threshold transition',()=>{
+ for(const [from,to] of [['2004-01-01','2004-12-31'],['2006-01-01','2006-08-31'],['2006-09-01','2006-12-31'],['2009-06-01','2009-07-01'],['2009-07-01','2009-12-31'],['2010-01-01','2010-01-10']])
+  assert.throws(()=>ordinaryInsuredContribution(reviewed('standard-entrepreneur',from,to)),/Unsupported/);
+});
+for(const year of [2020,2021,2022,2023,2024,2025,2026]) {
+ test(`unified insured regime ${year}: 18.5%`,()=>{
+  const r=ordinaryInsuredContribution(reviewed('standard-unified-insured',year===2020?'2020-07-01':`${year}-01-01`,`${year}-12-31`));
+  assert.equal(r.rate,18.5);assert.equal(r.afterContributions,81500);
+ });
+}
+test('unified regime rejects pre-transition, cross-year and future payments',()=>{
+ for(const [from,to] of [['2020-06-30','2020-07-01'],['2019-01-01','2019-12-31'],['2025-12-31','2026-01-01'],['2027-01-01','2027-12-31']])assert.throws(()=>ordinaryInsuredContribution(reviewed('standard-unified-insured',from,to)));
+});
+test('historical entrepreneur mixed annual netting applies different rates before annual tax',()=>{
+ const r=netEarnings({year:2007,days:365,regular:1000000,bonus:0,exempt:0,capAlreadyApplied:true,capDays:365,ordinaryInsuredIncome:reviewed('standard-entrepreneur','2007-07-01','2007-12-31',1000000)});
+ assert.equal(r.regularAfterContributions,1635000);assert.equal(r.annualised,1635000);assert.equal(r.taxBeforeCredit,294300);assert.equal(r.credit,108000);assert.equal(r.net,1448700);
+});
+test('modern reviewed mixed income netting, with no historical cap',()=>{
+ const r=netEarnings({year:2024,days:366,regular:1000000,bonus:0,exempt:0,capAlreadyApplied:true,ordinaryInsuredIncome:reviewed('standard-unified-insured','2024-07-01','2024-12-31',1000000)});
+ assert.equal(r.ceiling,null);assert.equal(r.regularAfterContributions,1630000);assert.equal(r.tax,244500);assert.equal(r.net,1385500);
+});

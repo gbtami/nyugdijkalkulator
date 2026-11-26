@@ -55,3 +55,16 @@ verified zero earnings. The result must display the incomplete-year list and
 warning, while the ordinary coverage check remains active. Clear the PDF and
 verify the mode and review state disappear. The existing complete synthetic
 career PDFs must still yield 274,490 Ft without enabling simplified mode.
+
+
+Expanded nonemployee preview smoke test: open the 2009 extra row and confirm
+that the displayed window ends on June 30, and that a later payment date is
+rejected. In the 2024 extra row, enter a synthetic taxable base of 1,000,000
+Ft for July–December alongside 1,000,000 Ft ordinary earnings for the other
+part of the year, 366 verified divisor days, and confirm the standard
+unified regime. There must be no ceiling-days input. With the rest of the
+synthetic demo history retained, the annual trace should show 185,000 Ft
+separate contribution deduction and 1,385,500 Ft annual net. Editing the
+annual amount or dates must clear the regime confirmation. Reset must clear
+all added fields. Browser checks are still required; this is not a public
+release test or authority-validated nonemployee pension example.

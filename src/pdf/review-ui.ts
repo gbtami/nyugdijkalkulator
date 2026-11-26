@@ -176,15 +176,15 @@ export function installPdfReview(form:ReviewForm) {
       for(const b of [inspect,edit,checked,empty]) b.setAttribute('aria-label',`${y.year}: ${b.textContent}`);
       const draft=ordinaryBaseDraft(review,y.year);
       if(draft){
-        const stage=button('Vállalkozói alap előtöltése (ellenőrizendő)',()=>{
+        const stage=button('Jövedelemalap előtöltése (ellenőrizendő)',()=>{
           if(!session)return;
           const fields=form.readFields(),row=fields.rows.find(r=>r.year===y.year)!;
           if(!window.confirm('Csak a kiolvasott járulékalapot másoljuk át. A jogosult alapot, fizetési időszakot, jogcímet, plafont és osztónapokat külön ellenőrizze; ez nem az év jóváhagyása. Folytatja?'))return;
-          try {form.writeRows([planOrdinaryDraft(session.review,fields.start,row)]);form.focusOrdinary(y.year);status.textContent='A vállalkozói alap előtöltve; a többi mező és az év ellenőrzése még szükséges.';}
-          catch {status.textContent='Az előtöltés nem lehetséges. A már kitöltött vállalkozói mezőket nem írjuk felül.';}
+          try {form.writeRows([planOrdinaryDraft(session.review,fields.start,row)]);form.focusOrdinary(y.year);status.textContent='A jövedelemalap előtöltve; a többi mező és az év ellenőrzése még szükséges.';}
+          catch {status.textContent='Az előtöltés nem lehetséges. A már kitöltött jövedelemalap mezőket nem írjuk felül.';}
           refresh();
         });
-        cell.append(el('small',`Ellenőrizendő vállalkozói forrásalap: ${number.format(draft.gross)} Ft (${draft.page}/${draft.serial}).`));actions.append(stage);
+        cell.append(el('small',`Ellenőrizendő forrásalap: ${number.format(draft.gross)} Ft (${draft.page}/${draft.serial}).`));actions.append(stage);
       }
       actions.append(inspect,edit,checked,empty);cell.append(actions);controls.set(y.year,{state,select,manual:checked,empty});
       tr.append(cell);body.append(tr);

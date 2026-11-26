@@ -1,36 +1,57 @@
 import {roundProduct} from './rounding.js';
 
-/** Independently classified, ordinary insured income. Not a benefit or a
- * deduction inferred from a registry label or the actual paid contribution. */
+/** Contribution regime, not a registry label or a paid-contribution inference. */
+export type OrdinaryIncomeKind = 'primary-sole-proprietor'|'primary-company-member'|'standard-entrepreneur'|'standard-unified-insured';
 export interface ReviewedOrdinaryIncome {
-  kind: 'primary-sole-proprietor'|'primary-company-member';
+  kind: OrdinaryIncomeKind;
   /** Payment interval, not the insured relationship dates. */
   paymentFrom: string;
   paymentTo: string;
   /** Eligible taxable statutory gross, all applicable ceilings already resolved. */
   gross: number;
-  /** Confirmed primary occupation, standard personal contributions on this
-   * same base, no employee levy, exemptions, other concurrent occupation,
-   * conditional benefit or other special regime. */
+  /** Independently verified eligible base, applicable regime and contributions
+   * on the same base, no exemptions, overlapping occupation, conditional
+   * benefit, unresolved transitional or other special regime. */
   regimeConfirmed: true;
+}
+interface RegimeWindow {
+  kind: OrdinaryIncomeKind;
+  from: string;
+  to: string;
+  /** Tenths of one percentage point; use exact integer arithmetic. */
+  rateTenths: number;
+}
+// Documented standard cases only. See ORDINARY-INSURED-INCOME.md for sources,
+// exclusions and why 2006 and the second half of 2009 are not supported.
+const windows: readonly RegimeWindow[] = [
+  {kind:'primary-sole-proprietor',from:'1995-04-01',to:'1995-12-31',rateTenths:100},
+  {kind:'primary-company-member',from:'1996-01-01',to:'1996-12-31',rateTenths:100},
+  {kind:'standard-entrepreneur',from:'2005-01-01',to:'2005-12-31',rateTenths:165},
+  {kind:'standard-entrepreneur',from:'2007-01-01',to:'2007-12-31',rateTenths:195},
+  {kind:'standard-entrepreneur',from:'2008-01-01',to:'2008-12-31',rateTenths:195},
+  {kind:'standard-entrepreneur',from:'2009-01-01',to:'2009-06-30',rateTenths:195},
+  ...Array.from({length:7},(_,i):RegimeWindow=>({kind:'standard-unified-insured',from:i===0?'2020-07-01':`${2020+i}-01-01`,to:`${2020+i}-12-31`,rateTenths:185})),
+];
+/** Return a copy so callers cannot mutate the legal rule table. */
+export function ordinaryRegimeForYear(year:number): RegimeWindow|undefined {
+  if(!Number.isInteger(year))return;
+  const w=windows.find(w=>w.from.slice(0,4)===String(year));
+  return w&&{...w};
 }
 function validDate(date:string):boolean {
   return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date;
 }
 
-/** Documented experimental historical deductions, not independently validated
- * pension examples. See ORDINARY-INSURED-INCOME.md for evidence and limits. */
+/** Documented experimental deductions, not independently validated pension
+ * examples. No eligibility or contribution-base calculation is performed. */
 export function ordinaryInsuredContribution(input:ReviewedOrdinaryIncome) {
   const {kind,paymentFrom,paymentTo,gross}=input;
   if(input.regimeConfirmed!==true||!validDate(paymentFrom)||!validDate(paymentTo)||paymentFrom>paymentTo||
     paymentFrom.slice(0,4)!==paymentTo.slice(0,4)||!Number.isSafeInteger(gross)||gross<=0||gross>1e12) throw new RangeError('Unconfirmed ordinary insured income');
   const year=Number(paymentFrom.slice(0,4));
-  if(!((kind==='primary-sole-proprietor'&&paymentFrom>='1995-04-01'&&paymentTo<='1995-12-31')||
-    (kind==='primary-company-member'&&paymentFrom>='1996-01-01'&&paymentTo<='1996-12-31'))) throw new RangeError('Unsupported ordinary insured contribution regime');
-  // 4% personal health + 6% personal pension; no employee levy. Do not
-  // deduct the employer/business social-insurance charge. Annual rounding
-  // convention is provisional, as in the existing employee engine.
-  const rate=10;
-  const afterContributions=roundProduct(gross,100-rate,100);
+  const window=ordinaryRegimeForYear(year);
+  if(!window||window.kind!==kind||paymentFrom<window.from||paymentTo>window.to) throw new RangeError('Unsupported ordinary insured contribution regime');
+  const rate=window.rateTenths/10;
+  const afterContributions=roundProduct(gross,1000-window.rateTenths,1000);
   return {year,kind,gross,rate,afterContributions,contributions:gross-afterContributions};
 }

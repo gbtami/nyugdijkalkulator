@@ -55,3 +55,35 @@ test('nonemployee inputs participate in review snapshots and empty-state checks'
  for(const changes of [{gross:'170000'},{paymentFrom:'1995-05-02'},{paymentTo:'1995-08-30'},{capDays:'122'},{confirmed:false}])assert.equal(s.status(form({...sole,ordinaryIncome:{...ordinary,...changes}}),1995),'changed');
  assert.equal(hasEnteredValues(row(1995,{ordinaryIncome:{gross:'',paymentFrom:'',paymentTo:'',capDays:'',confirmed:false}})),false);
 });
+
+test('new historical and modern form regimes use the supported interval and cap policy',()=>{
+ const historic=row(2009,{days:'181',ordinaryIncome:{gross:'400000',paymentFrom:'2009-01-01',paymentTo:'2009-06-30',capDays:'181',confirmed:true}});
+ assert.equal(netEarnings(toPensionInput(form(historic)).earnings.find(r=>r.year===2009)).ordinaryInsuredContribution.rate,19.5);
+ assert.throws(()=>toPensionInput(form({...historic,ordinaryIncome:{...historic.ordinaryIncome,paymentTo:'2009-07-01'}})));
+ const modern=row(2026,{days:'120',ordinaryIncome:{gross:'1600000',paymentFrom:'2026-01-01',paymentTo:'2026-04-30',capDays:'',confirmed:true}});
+ const r=toPensionInput(form(modern)).earnings.find(r=>r.year===2026);
+ assert.equal(r.capDays,undefined);assert.equal(netEarnings(r).ordinaryInsuredContribution.rate,18.5);
+ assert.throws(()=>calculateForm(form({...modern,ordinaryIncome:{...modern.ordinaryIncome,paymentTo:start}})));
+ assert.throws(()=>calculateForm(form({...modern,ordinaryIncome:{...modern.ordinaryIncome,capDays:'120'}})));
+ assert.throws(()=>calculateForm(form({...modern,ordinaryIncome:{...modern.ordinaryIncome,confirmed:false}})));
+});
+function datedLayout(year,category,from=`${year}-01-01`,to=`${year}-12-31`){
+ const l=layout();const count=(Date.parse(to)-Date.parse(from))/86400000+1;
+ for(const r of [...l.insurance,...l.earnings])Object.assign(r,{start:from,end:to,category});
+ l.insurance[0].recognisedDays=count;
+ l.serviceStatements=[{start:`${year}-01-01`,end:`${year}-12-31`,years:Math.floor(count/365),days:count%365}];
+ return l;
+}
+test('new PDF base drafts retain uncertainty and never copy dates or confirmation',()=>{
+ for(const [year,category] of [[2005,'self-employed'],[2007,'primary-company-member'],[2024,'contractor']]){
+  const review=reviewRegistry(datedLayout(year,category),start);
+  const draft=planOrdinaryDraft(review,start,row(year,{}));
+  assert.deepEqual(draft.ordinaryIncome,{gross:'160000',paymentFrom:'',paymentTo:'',capDays:'',confirmed:false});
+  assert.equal(new PrefillSession(review).status(form(draft),year),'pending');
+ }
+});
+test('new draft rules reject ambiguous categories and unsupported windows',()=>{
+ for(const [year,category,from,to] of [[2006,'self-employed'],[2009,'self-employed','2009-01-01','2009-12-31'],[2020,'self-employed','2020-01-01','2020-12-31'],[2024,'mixed-insured'],[2024,'company-member'],[2008,'contractor']]){
+  assert.equal(ordinaryBaseDraft(reviewRegistry(datedLayout(year,category,from,to),start),year),undefined);
+ }
+});

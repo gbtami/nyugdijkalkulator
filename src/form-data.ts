@@ -1,5 +1,5 @@
 import {aggregateEarlyCeilings, type EarlyCeilingPeriod} from './early-ceilings.js';
-import {ordinaryInsuredContribution, type ReviewedOrdinaryIncome} from './ordinary-insured-contributions.js';
+import {ordinaryInsuredContribution, ordinaryRegimeForYear, type ReviewedOrdinaryIncome} from './ordinary-insured-contributions.js';
 import {netEarnings} from './net-earnings.js';
 import {calculatePension, type PensionInput, type PensionRow} from './pension.js';
 
@@ -19,7 +19,7 @@ export function ordinaryFieldsPresent(value: OrdinaryIncomeFields | undefined): 
   return !!value && (value.confirmed || [value.gross,value.paymentFrom,value.paymentTo,value.capDays].some(v=>v.trim()!==''));
 }
 export function ordinaryKind(year:number): ReviewedOrdinaryIncome['kind'] | undefined {
-  return year===1995?'primary-sole-proprietor':year===1996?'primary-company-member':undefined;
+  return ordinaryRegimeForYear(year)?.kind;
 }
 export interface RowFields {
   year: number;
@@ -134,10 +134,12 @@ export function toPensionInput(fields: FormFields): PensionInput {
     let capDays: number | undefined;
     if (ordinaryFieldsPresent(r.ordinaryIncome)) {
       const o=r.ordinaryIncome!,kind=ordinaryKind(r.year),field=`insured-gross-${r.year}`;
-      if(!kind || !o.confirmed) throw new FormError(`${label}: a vállalkozói jogcímet, járulékalapot, fizetési időszakot és napokat külön ellenőrizze.`, `insured-confirmed-${r.year}`);
-      ordinaryInsuredIncome={kind,gross:parseInteger(o.gross,`${label}, vállalkozói alap`,field,1,1e12),paymentFrom:o.paymentFrom,paymentTo:o.paymentTo,regimeConfirmed:true};
-      capDays=parseInteger(o.capDays,`${label}, plafonhoz tartozó napok`,`insured-capDays-${r.year}`,1,availableDays(r.year,fields.start));
-      try {ordinaryInsuredContribution(ordinaryInsuredIncome);} catch {throw new FormError(`${label}: a vállalkozói fizetési időszak nem támogatott.`, `insured-paymentFrom-${r.year}`);}
+      if(!kind || !o.confirmed) throw new FormError(`${label}: a jövedelem jogcímét, járulékalapot, fizetési időszakot és napokat külön ellenőrizze.`, `insured-confirmed-${r.year}`);
+      ordinaryInsuredIncome={kind,gross:parseInteger(o.gross,`${label}, jövedelemalap`,field,1,1e12),paymentFrom:o.paymentFrom,paymentTo:o.paymentTo,regimeConfirmed:true};
+      if(o.paymentTo>=fields.start) throw new FormError(`${label}: a fizetési időszak vége legyen a nyugdíj kezdőnapja előtt.`, `insured-paymentTo-${r.year}`);
+      if(r.year<=2012) capDays=parseInteger(o.capDays,`${label}, plafonhoz tartozó napok`,`insured-capDays-${r.year}`,1,availableDays(r.year,fields.start));
+      else if(o.capDays.trim()) throw new FormError(`${label}: nincs járulékplafon.`, `insured-capDays-${r.year}`);
+      try {ordinaryInsuredContribution(ordinaryInsuredIncome);} catch {throw new FormError(`${label}: a fizetési időszak nem támogatott.`, `insured-paymentFrom-${r.year}`);}
     }
     if (!regular && !bonus && !exempt && !days && !ordinaryInsuredIncome) continue;
     if (!days || !(regular || bonus || exempt || ordinaryInsuredIncome)) throw new FormError(`${label}: kereset és osztónap egyaránt szükséges.`, !days ? `days-${r.year}` : `regular-${r.year}`);
@@ -145,7 +147,7 @@ export function toPensionInput(fields: FormFields): PensionInput {
     const row:PensionRow={year: r.year, regular, bonus, exempt, days, ...(r.year >= 1992 && r.year <= 1993 ? {capAlreadyApplied: true} : {}),
       ...(ordinaryInsuredIncome?{ordinaryInsuredIncome,capDays,capAlreadyApplied:true}:{})};
     if(ordinaryInsuredIncome) {
-      try {netEarnings(row);} catch {throw new FormError(`${label}: az együttes kereset vagy a történeti plafon adatai nem megfelelőek.`, `insured-capDays-${r.year}`);}
+      try {netEarnings(row);} catch {throw new FormError(`${label}: az együttes kereset vagy a járulékalap adatai nem megfelelőek.`, r.year<=2012?`insured-capDays-${r.year}`:`insured-gross-${r.year}`);}
     }
     earnings.push(row);
   }

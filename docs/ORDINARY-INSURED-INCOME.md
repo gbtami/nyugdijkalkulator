@@ -21,7 +21,7 @@ Sources (retrieved 2026-11-26):
 
 ## Narrow historical prototype (D; not independently validated)
 
-The executable `ordinaryInsuredContribution()` accepts only independently
+The original `ordinaryInsuredContribution()` prototype accepted only independently
 verified primary sole proprietor income paid 1995-04-01 through 1995-12-31,
 and primary insured nonemployee company-member income paid 1996-01-01
 through 1996-12-31. These are intentionally narrow supported test windows,
@@ -83,13 +83,13 @@ local and no source labels beyond the coarse categories are retained.
    is not a flat universal rate; 2005–2009 bases, thresholds, exemptions and
    payment-date handling remain unresolved for this engine. From 2020-07-01
    the standard 18.5% Tbj regime has separate exceptions, including KATA.
-   No extrapolation or executable rates for these periods in this patch.
+   See the later extension below for the executable subset; the remaining periods are still unsupported.
 5. Keep conditional-benefit optimisation as a separate calculation concern.
 
 ## Reviewed form and PDF draft workflow (D; unchanged calculation rules)
 
-The existing 1995 and 1996 windows are the only newly exposed nonemployee
-inputs. The annual employee regular/bonus fields exclude the nonemployee
+The first form integration exposed the 1995 and 1996 windows. The extension
+below supersedes that scope. The annual employee regular/bonus fields exclude the nonemployee
 component. The annual divisor is the independently established combined
 (nonoverlapping) eligible days; a separate cap-day field is required. The
 payment interval is entered explicitly and is not treated as an insurance
@@ -132,3 +132,91 @@ Local synthetic tests: `ordinary-income-form.test.mjs` checks sole-only and
 mixed-year calculation, missing/invalid inputs, draft isolation, refusal to
 overwrite or resolve unconfirmed data, unsupported source shapes, and review
 snapshot invalidation. Independent authority results remain missing.
+
+
+## Expanded standard regimes (D, 2026-11-26)
+
+`ordinaryRegimeForYear` is now the common allowlist used by the deduction
+engine, form date constraints and PDF draft screening. The existing 1995–96
+windows are unchanged. Newly supported windows for 2026 awards are:
+
+| Income/payment window | Reviewed regime | Personal deduction |
+|---|---|---:|
+| 2005-01-01 – 2005-12-31 | Standard primary sole/company entrepreneur | 16.5% |
+| 2007-01-01 – 2007-12-31 | Same, independently confirmed | 19.5% |
+| 2008-01-01 – 2008-12-31 | Same, independently confirmed | 19.5% |
+| 2009-01-01 – 2009-06-30 | Same, independently confirmed | 19.5% |
+| 2020-07-01 – 2020-12-31 | Standard unified insured contribution | 18.5% |
+| Each calendar year 2021–2026 | Standard unified insured contribution | 18.5% |
+
+Sources (retrieved 2026-11-26; full historical amendment audit remains open):
+
+- [MÁK annex 2, 2026 edition](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/2.-sz.-melleklet---levonando-jarulekok-szazalekos-kulcsai)
+  gives the pension-specific deduction totals separately for entrepreneurs
+  and employees, including each 2020–2026 period. The above numbers use that
+  table, not a reconstruction of actual payroll. PDF text was accessible;
+  the remote page-image retrieval failed.
+- [2005 XXVI §47 and transitional provisions](https://mkogy.jogtar.hu/jogszabaly?docid=a0500026.TV)
+  amends Flt §46/B, with retroactive application of (1) and (4) from 2005-01-01.
+  The 4% levy has exceptions for certain pensioners, concurrent 36-hour
+  employment, students and multiple business relationships. The reviewed
+  regime must exclude any case where it is not applicable.
+- [2006 LXI §137](https://mkogy.jogtar.hu/jogszabaly?docid=a0600061.TV&pagenum=2)
+  changes the personal healthcare rate from 2006-09-01 and specifies 7% from
+  2007-01-01. The annex lists 17.1% as the 2006 entrepreneur annual total;
+  it is not a proven rate for arbitrary partial payment periods. 2006 is
+  deliberately blocked pending verification of the pension annualisation
+  convention for mixed payment periods.
+- [2007 CXXVI §224](https://mkogy.jogtar.hu/jogszabaly?docid=a0700126.TV&pagenum=4)
+  gives 9.5% standard pension and 6% personal healthcare rates, corroborating
+  the components in the 2008 and first-half 2009 annex rows.
+- [2009 XXXV §33](https://mkogy.jogtar.hu/jogszabaly?docid=a0900035.TV)
+  and annex 2 footnotes: from 2009-07-01 through 2009-12-31 the entrepreneur
+  levy is 2.5% up to twice the minimum wage and 4% above it. The 18% annex
+  total is not universal. Second-half 2009 and early-2010 transitional
+  payments are not supported; do not split a whole-year amount by days.
+- [2019 CXXII §§23,25,27,39–40,97,99–100](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00.0)
+  and MÁK annex 2: the standard unified 18.5% personal deduction starts
+  2020-07-01. §§99–100 retain old-law treatment for specified earlier-period
+  earnings, including June earnings acquired by July 10. The date interval
+  alone does not establish the new regime; the caller must confirm that no
+  transition applies. The unified regime can cover an independently verified
+  insured mandate as well as business income. It excludes KATA, exempt or
+  special bases, supplementary pensioner activity, unresolved cost
+  deductions, competing occupations and conditional benefits. The full
+  2026 statutory version and every intermediate amendment still require audit.
+
+Each annual row accepts at most one reviewed nonemployee component. All
+personal deductions must apply to the same independently verified taxable
+pension base, with all statutory minimum bases, pension ceilings, eligible
+non-overlapping divisor days and income tax classifications resolved before
+entry. The engine does not establish these facts from the business revenue,
+PDF contribution base, paid contribution or label. Earlier employee annual
+rates and historical notional tax algorithms are unchanged. As before, net
+contributions of separate components are rounded then combined for annual
+notional tax; mixed-component rounding and the application of historical
+credits to entrepreneurs are not independently validated. Do not enable
+public use on the basis of these synthetic tests.
+
+The form shows only supported date windows, with a regime-specific rate and
+explicit confirmation. From 2020 onward there is no ceiling-day input; for
+historical capped windows it is required. Reviewed payment dates at or after
+the award date are rejected in this restricted path (late-paid income is
+outside its scope). Changes to the gross, dates, cap days, ordinary annual
+salary, bonus or divisor days invalidate the regime confirmation.
+
+The PDF draft path can now stage a single unmixed positive contribution-base
+cell for exact sole-proprietor and primary company-member hints in the new
+entrepreneur windows, and additionally a contractor hint in the unified
+window. Only the amount is copied; no dates, divisor days, cap days or
+confirmation. Unsupported intervals and ambiguous/overlapping records remain
+blocked. Generic company-member and JENYI hints do not prove the regime;
+no automatic conversion of those records or of salary-column amounts is
+introduced. Historical mandates and JENYI, KATA, casual employment and all
+unlisted entrepreneur windows remain unresolved. No favourable calculation
+behavior changes.
+
+Regression evidence: synthetic rate and boundary tests, historic and modern
+mixed-year netting, form/award-date checks, and draft refusal/transfer tests
+in the ordinary-income test files. No independent authority result for these
+new regimes. Evidence remains D.
