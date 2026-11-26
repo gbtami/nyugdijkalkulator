@@ -8,6 +8,6 @@ Two estimates from the data available to the applicant: a simplified MÁK-method
 
 ## Development
 
-Node.js 22+, npm. `npm install`, `npm test`, `npm run build`, `npm run dev`. Open `http://localhost:8000`. The preview supports editing annual earnings, loading a synthetic example, inspecting calculation details and clearing the form. It requires explicit confirmation of fictitious data and supported conditions. The calculation engine is independent of the UI. See [UI-PREVIEW](docs/UI-PREVIEW.md) for the supported subset and browser checks.
+Node.js 22+, npm. `npm install`, `npm test`, `npm run build`, `npm run dev`. Open `http://localhost:8000`. The primary workflow is selecting the commencement date and importing a fictional PDF; the supported automatic result (or its limitations) is displayed directly below. The collapsed developer tools retain manual annual earnings, review, example loading and confirmation of fictitious data and supported conditions. The calculation engine is independent of the UI. See [UI-PREVIEW](docs/UI-PREVIEW.md) for the supported subset and browser checks.
 
 Start with [LEGAL](docs/LEGAL.md), [ALGORITHM](docs/ALGORITHM.md), [SOURCES](docs/SOURCES.md), [PRIVACY](docs/PRIVACY.md) and [ROADMAP](docs/ROADMAP.md). No real personal data belongs in this repository, issues or tests. No license selected yet; choose one before publishing as open source.

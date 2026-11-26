@@ -77,3 +77,36 @@ planned simplified estimate. See [ESTIMATION-MODES](ESTIMATION-MODES.md). In
 Firefox verify that the introduction expands and collapses, that the demo still
 returns 414,320 HUF, and that the incomplete PDF button and result warning use
 the new labels without changing the confirmation requirements.
+
+## Phase 48: PDF-first developer preview
+
+The primary panel contains the shared commencement date, synthetic PDF file
+selector and automatic result or blockers. The result is visible without
+opening the initially collapsed `Kézi fejlesztői tesztek és PDF-ellenőrzés`
+panel or pressing a calculation button. The assumptions are initially open;
+annual preparation details are expandable. Manual PDF review, form, result and
+favourable-benefit demo live in the developer panel. Manual and import status
+messages have separate DOM targets. The same date is read by both methods,
+but its input listener is now outside the manual form. No engine, preparation
+rule or review guard has changed. The date is still locked after import, and
+clearing the imported PDF clears the entire input state including the date.
+
+Firefox smoke checks (synthetic only):
+
+1. Start with the developer panel closed. Set 2026-12-01 and import the
+   `--early-ceilings` fixture. Expect **327,105 HUF**, 8,036 divisor days,
+   22 years 6 days; no annual confirmation is required. Verify the
+   1992–93 trace and assumptions are accessible without opening developer tools.
+2. Open developer tools: manual review still reports unresolved years. Press
+   `Kézi tesztszámítás` without resolving them; only the manual result is
+   blocked, and the automatic amount remains visible and unchanged. Check
+   the source dialog, `Kereseti sorhoz` focus, and manual field changes.
+3. Clear the PDF and confirm. Both result containers, review/source dialog,
+   manual values and date are cleared; file and date controls are enabled.
+   Enter the date again and import `--career`; expect **274,490 HUF**.
+   Repeat with `--concurrent`: an unavailable result, not zero, is expected.
+4. Without a PDF, load the manual example and confirm; expect **414,320 HUF**.
+   Change the shared date and verify the manual result and confirmation are
+   invalidated and annual day limits update. Verify clear, narrow layout and
+   keyboard interaction. The browser environment here blocked localhost
+   navigation; actual DOM interaction checks remain outstanding.

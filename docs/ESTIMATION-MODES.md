@@ -234,6 +234,14 @@ node scripts/test-early-ceilings-pdf.mjs /tmp/synthetic-pension-early-ceilings.p
 The synthetic-only release gate remains in force. Browser and independent
 above-cap checks remain outstanding.
 
+## Phase 48: primary workflow
+
+The automatic PDF panel now precedes the collapsed manual developer tools.
+Successful and unavailable automatic results are rendered separately from
+manual review and calculation status. The existing annual confirmation guard
+remains strictly a manual test guard. No new historical inputs are required
+and no calculation methodology changes in this phase. See [UI-PREVIEW](UI-PREVIEW.md).
+
 ## Next milestones
 
 1. Extend the narrow automatic baseline to more PDF record types and verify

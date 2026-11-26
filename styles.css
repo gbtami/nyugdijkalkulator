@@ -614,3 +614,9 @@ button.help-button:hover { background: #dcece2; }
 .ordinary-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .7rem; margin-block: .8rem; }
 .ordinary-fields label { display: grid; gap: .25rem; }
 .ordinary-extra .check { align-items: flex-start; white-space: normal; }
+
+/* The automatic workflow precedes the optional manual test tools. */
+.pdf-start { max-width: 25rem; margin-bottom: .7rem; }
+.pdf-baseline { border: 1px solid var(--line); border-top: 4px solid var(--green); border-radius: .5rem; padding: clamp(1rem, 3vw, 1.5rem); margin-top: 1rem; }
+.developer-tools > summary { font-weight: 700; font-size: 1.15rem; }
+.developer-tools[open] > summary { margin-bottom: 1rem; }

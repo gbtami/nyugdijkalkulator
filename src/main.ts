@@ -178,7 +178,7 @@ function clearResult() {
 }
 function clearError() {
   error.hidden = true; error.textContent = '';
-  for (const el of document.querySelectorAll('#calculator [aria-invalid], #pdf-file[aria-invalid], #pdf-review[aria-invalid]')) { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-errormessage'); }
+  for (const el of document.querySelectorAll('#calculator [aria-invalid], #start[aria-invalid], #pdf-file[aria-invalid], #pdf-review[aria-invalid]')) { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-errormessage'); }
 }
 function writeFields(fields: FormFields) {
   input('start').value = fields.start; input('years').value = fields.years; input('days').value = fields.days;
@@ -254,7 +254,7 @@ function invalidateOrdinary(year:number) {
   input(`insured-confirmed-${year}`).checked=false;
   if(hasExtraOrdinary(year))input(`insured-confirmed-extra-${year}`).checked=false;
 }
-form.addEventListener('input', event => {
+function handleFormInput(event: Event) {
   if(event.target instanceof HTMLInputElement){
     const m=event.target.id.match(/^(?:insured-(?!confirmed)[A-Za-z]+(?:-extra)?|regular|bonus|days)-(\d{4})$/);
     if(m)invalidateOrdinary(Number(m[1]));
@@ -279,7 +279,10 @@ form.addEventListener('input', event => {
   clearResult(); clearError(); status.textContent = '';
   if (event.target !== input('confirmed')) input('confirmed').checked = false;
   syncFields(); pdfReview.refresh();
-});
+}
+form.addEventListener('input', handleFormInput);
+// The shared commencement date is outside the manual form, so listen separately.
+input('start').addEventListener('input', handleFormInput);
 form.addEventListener('submit', event => {
   event.preventDefault(); clearError(); clearResult(); status.textContent = '';
   try { const fields = readFields(); pdfReview.assertReady(fields); showResult(calculateForm(fields), fields); }

@@ -59,18 +59,22 @@ const baselineBlockers:Record<BaselineBlocker,string>={
   'engine-rejected':'Az előkészített adatokkal a jelenlegi számítási motor nem tud érvényes eredményt adni.',
 };
 function renderBaseline(review:RegistryReview):HTMLElement {
-  const section=el('section');section.className='notice';
+  const section=el('section');section.className='pdf-baseline result';
   const estimate=estimateSimplifiedPdf(review);
-  section.append(el('h3','Egyszerűsített számítás – automatikus PDF-teszt'),el('p','Kizárólag kitalált tesztadatokhoz. Nem hivatalos nyugdíjösszeg és nem használható nyugdíjbecslésként. A számítás csak a PDF és a megadott kezdőnap adatait használja; a kézi tesztűrlap mezőit nem.'));
+  const eyebrow=el('p','TESZTEREDMÉNY · NEM NYUGDÍJBECSLÉS');eyebrow.className='eyebrow';
+  section.append(eyebrow,el('h3','Egyszerűsített számítás – automatikus PDF-teszt'),el('p','Kizárólag kitalált tesztadatokhoz. Nem hivatalos nyugdíjösszeg és nem használható nyugdíjbecslésként. A számítás csak a PDF és a megadott kezdőnap adatait használja; a kézi tesztűrlap mezőit nem.'));
   if(estimate.status==='calculated') {
     const result=estimate.result.simplified;
-    section.append(el('p',`Havi tesztösszeg: ${number.format(result.final)} Ft`),el('p',`Kezdőnap: ${review.start}; osztónap: ${number.format(result.days)}; szolgálati idő a számításhoz: ${review.coverage!.years} év ${review.coverage!.days} nap.`));
+    const amount=el('p',`${number.format(result.final)} Ft`);amount.className='amount';
+    section.append(el('p','Havi tesztösszeg'),amount,el('p',`Kezdőnap: ${review.start}; osztónap: ${number.format(result.days)}; szolgálati idő a számításhoz: ${review.coverage!.years} év ${review.coverage!.days} nap.`));
   } else {
     section.append(el('p','Az automatikus tesztszámítás nem áll rendelkezésre. Nem szükséges hiányzó történeti adatokat megadni.'));
     const list=el('ul');for(const code of estimate.blockers)list.append(el('li',baselineBlockers[code]));section.append(list);
+    const unavailable=estimate.years.filter(year=>year.status==='unavailable').map(year=>year.year);
+    if(unavailable.length)section.append(el('p',`Nem előkészíthető évek: ${unavailable.join(', ')}. A részletek az éves előkészítésnél olvashatók.`));
   }
-  section.append(el('h4','Feltételezések és a számítás hatóköre'));
-  const list=el('ul');for(const assumption of estimate.assumptions)list.append(el('li',baselineAssumptions[assumption]));section.append(list);
+  const assumptions=el('details');assumptions.open=true;assumptions.append(el('summary','Feltételezések és a számítás hatóköre'));
+  const list=el('ul');for(const assumption of estimate.assumptions)list.append(el('li',baselineAssumptions[assumption]));assumptions.append(list);section.append(assumptions);
   if(review.coverage)section.append(el('p',`A PDF időszaka: ${review.coverage.start} – ${review.coverage.end}.`));
   for(const code of review.serviceIssues)section.append(el('p',messages[code]));
   const details=el('details');details.append(el('summary','Az automatikus éves előkészítés részletei'));
@@ -85,7 +89,7 @@ function renderBaseline(review:RegistryReview):HTMLElement {
     else text=year.status==='outside-document'?'A dokumentum időszakán kívül; nincs beszámított további kereset.':'Nincs forrássor; nincs beszámított további kereset.';
     years.append(el('li',`${year.year}: ${text}`));
   }
-  details.append(years);section.append(details,el('p','A részletes PDF-alapú számítás még fejlesztés alatt áll. A lenti kézi ellenőrzési felület külön fejlesztői eszköz.'));
+  details.append(years);section.append(details,el('p','A részletes PDF-alapú számítás még fejlesztés alatt áll. A kézi ellenőrzési felület külön fejlesztői eszköz, nem szükséges az automatikus számításhoz.'));
   return section;
 }
 
@@ -107,7 +111,9 @@ function button(text:string,action:()=>void) {
 export function installPdfReview(form:ReviewForm) {
   const file=document.querySelector<HTMLInputElement>('#pdf-file')!;
   const start=document.querySelector<HTMLInputElement>('#start')!;
-  const status=document.querySelector<HTMLElement>('#pdf-status')!;
+  const pdfStatus=document.querySelector<HTMLElement>('#pdf-status')!;
+  const baselineOutput=document.querySelector<HTMLElement>('#pdf-estimate')!;
+  const status=el('p');status.setAttribute('role','status');
   const output=document.querySelector<HTMLElement>('#pdf-review')!;
   const clear=document.querySelector<HTMLButtonElement>('#pdf-clear')!;
   const sourceDialog=installSourceDialog();
@@ -117,7 +123,7 @@ export function installPdfReview(form:ReviewForm) {
   function reset() {
     sourceDialog.reset();
     current?.abort();current=undefined;session=undefined;controls.clear();summary=undefined;transfer=undefined;batch=undefined;
-    file.value='';file.disabled=false;start.disabled=false;output.replaceChildren();output.hidden=true;status.textContent='';clear.disabled=true;
+    file.value='';file.disabled=false;start.disabled=false;output.replaceChildren();output.hidden=true;baselineOutput.replaceChildren();baselineOutput.hidden=true;status.textContent='';pdfStatus.textContent='';clear.disabled=true;
   }
   function refresh() {
     if(!session)return;
@@ -135,7 +141,7 @@ export function installPdfReview(form:ReviewForm) {
       if(c.select){c.select.disabled=filled||state==='unsupported'||(!entry.candidate&&!session.simplified);if(c.select.disabled)c.select.checked=false;}
     }
     const pending=session.pending(fields).length;
-    summary!.textContent=pending?`${pending} év ellenőrzése még szükséges. A számítás addig nem indítható.`:(session.simplified?'Minden évhez rögzített döntés tartozik. A hiányos tesztszámítás nem nyugdíjbecslés. ':'Minden év ellenőrzött. ')+'Ellenőrizze a teljes szolgálati időt és erősítse meg a számítás feltételeit.';
+    summary!.textContent=pending?`${pending} év ellenőrzése még szükséges. A kézi tesztszámítás addig nem indítható.`:(session.simplified?'Minden évhez rögzített döntés tartozik. A hiányos tesztszámítás nem nyugdíjbecslés. ':'Minden év ellenőrzött. ')+'Ellenőrizze a teljes szolgálati időt és erősítse meg a számítás feltételeit.';
     batch!.disabled=!session.blankReviewYears(fields).length;
     transfer!.disabled=![...controls.values()].some(c=>c.select?.checked&&!c.select.disabled);
   }
@@ -167,7 +173,8 @@ export function installPdfReview(form:ReviewForm) {
   }
   function render(review:RegistryReview) {
     const count=review.years.filter(y=>y.candidate!==null).length,partialCount=review.years.filter(y=>y.partialCandidate).length;
-    output.replaceChildren(renderBaseline(review),el('h3','Éves adatok ellenőrzése – kézi fejlesztői teszt'),el('p',`Kiolvasott forrássorok a számítás időszakából: ${review.sourceRecords.insurance.length} jogviszony, ${review.sourceRecords.earnings.length} jövedelmi vagy bér nélküli sor.`),el('p',`${count} teljes és ${partialCount} részleges javaslat készült; ${review.years.length-count-partialCount} évhez nincs átvehető javaslat. A részleges és hiányzó adatok külön ellenőrzést igényelnek. Jelölje ki a forrással összevetett javaslatokat. Már kitöltött sorokat nem írunk felül.`));
+    baselineOutput.replaceChildren(renderBaseline(review));baselineOutput.hidden=false;
+    output.replaceChildren(el('h3','Éves adatok ellenőrzése – kézi fejlesztői teszt'),el('p',`Kiolvasott forrássorok a számítás időszakából: ${review.sourceRecords.insurance.length} jogviszony, ${review.sourceRecords.earnings.length} jövedelmi vagy bér nélküli sor.`),el('p',`${count} teljes és ${partialCount} részleges javaslat készült; ${review.years.length-count-partialCount} évhez nincs átvehető javaslat. A részleges és hiányzó adatok külön ellenőrzést igényelnek. Jelölje ki a forrással összevetett javaslatokat. Már kitöltött sorokat nem írunk felül.`));
     if(review.coverage) output.append(el('p',`A határozatban talált időszak: ${review.coverage.start} – ${review.coverage.end}; jogosultsági szolgálati idő: ${review.coverage.years} év ${review.coverage.days} nap. A nyugdíj kezdőnapjáig és az összeghez elismert időt kézzel adja meg; ezt nem másoljuk át.`));
     for(const code of review.serviceIssues) output.append(el('p',messages[code]));
     if(review.layoutIssues.length) {
@@ -183,8 +190,8 @@ export function installPdfReview(form:ReviewForm) {
       session.enableSimplified();enable.disabled=true;enable.textContent='Hiányos tesztmód aktív';form.invalidate();refresh();
     });
     output.append(enable,el('p','Alapértelmezésben csak teljes javaslat vehető át. A részleges javaslatok külön engedélyezéssel vehetők át. A szerkezeti hibák és a nem azonosítható dokumentumidőszak továbbra is kizárják a számítást.'));
-    output.append(el('p','A hiányzó vagy eltérő adatokat a fenti kereseti táblázatban adja meg. Utána itt jelölje az évet ellenőrzöttnek. Kereset nélküli év csak külön megerősítéssel fogadható el. A kezdőnap módosításához törölje az adatokat, majd importálja újra a PDF-et.'));
-    summary=el('p');summary.setAttribute('role','status');output.append(summary);
+    output.append(el('p','A hiányzó vagy eltérő adatokat a lenti kézi kereseti táblázatban adja meg. Utána itt jelölje az évet ellenőrzöttnek. Kereset nélküli év csak külön megerősítéssel fogadható el. A kezdőnap módosításához törölje az adatokat, majd importálja újra a PDF-et.'));
+    summary=el('p');summary.setAttribute('role','status');output.append(summary,status);
     output.append(el('p','Az éves javaslat hiánya önmagában nem jelenti, hogy a kiolvasás sikertelen volt vagy nincs kereset. A Forrássorok gombbal a nem átvehető évek kiolvasott adatai is megtekinthetők.'));
     const toolbar=el('div');toolbar.className='toolbar';
     const selectAll=button('Minden átvehető javaslat kijelölése',()=>{for(const c of controls.values())if(c.select&&!c.select.disabled)c.select.checked=true;refresh();});
@@ -267,15 +274,15 @@ export function installPdfReview(form:ReviewForm) {
   file.addEventListener('change',async()=>{
     if(session)return;
     const selected=file.files?.[0];reset();if(!selected)return;
-    if(!validStart(start.value)){status.textContent='Előbb adjon meg egy 2026. évi nyugdíjkezdő napot.';return;}
-    const controller=new AbortController();current=controller;clear.disabled=false;form.invalidate();status.textContent='A helyi PDF ellenőrzése folyamatban…';
+    if(!validStart(start.value)){pdfStatus.textContent='Előbb adjon meg egy 2026. évi nyugdíjkezdő napot.';return;}
+    const controller=new AbortController();current=controller;clear.disabled=false;form.invalidate();pdfStatus.textContent='A helyi PDF ellenőrzése folyamatban…';
     try {
       const review=await readPdfReview(selected,start.value,controller.signal);
       if(current!==controller)return;
       session=new PrefillSession(review);start.disabled=true;file.disabled=true;
-      render(review);status.textContent='A szerkezeti ellenőrzés elkészült. Az automatikus PDF-tesztszámítás és az éves ellenőrzés alább látható.';
+      render(review);pdfStatus.textContent='A helyi PDF-feldolgozás elkészült. Az automatikus tesztszámítás eredménye vagy a korlátai alább láthatók.';
     } catch {
-      if(current===controller) {reset();status.textContent='A PDF nem olvasható biztonságosan vagy nem támogatott. Próbálja meg egy másik kitalált tesztdokumentummal.';}
+      if(current===controller) {reset();pdfStatus.textContent='A PDF nem olvasható biztonságosan vagy nem támogatott. Próbálja meg egy másik kitalált tesztdokumentummal.';}
     } finally {if(current===controller) current=undefined;}
   });
   clear.addEventListener('click',()=>{
@@ -290,6 +297,6 @@ export function installPdfReview(form:ReviewForm) {
     if(!session)return;
     if(fields.start!==session.review.start)throw new FormError('A kezdőnap eltér a PDF ellenőrzésétől. Törölje az adatokat és importálja újra.','pdf-review');
     const pending=session.pending(fields);
-    if(pending.length)throw new FormError(`A PDF alapján ${pending.length} év még ellenőrizendő vagy nem támogatott. A számítás nem végezhető el.`, 'pdf-review');
+    if(pending.length)throw new FormError(`A PDF alapján ${pending.length} év még ellenőrizendő vagy nem támogatott a kézi tesztben. A kézi tesztszámítás nem végezhető el.`, 'pdf-review');
   }};
 }
