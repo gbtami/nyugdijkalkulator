@@ -102,3 +102,5 @@ Annual maintenance: add new year pack only after official coefficients published
 - [x] Establish the statutory EKHO gross pension earnings percentages and add a blocking diagnostic for explicit regime hints without transforming reported amounts (ORD-25, phase 80, [EKHO](EKHO.md)).
 - [ ] Verify authentic EKHO PDF field semantics, historical pension-specific netting, mixed/lower-rate earnings and service treatment before automatic preparation.
 - [ ] Investigate additional historical public-sector relationship labels, partially recognised service periods, non-insured additional income and historical absence/earnings combinations using private diagnostics and independently invented regression cases.
+
+- [x] Add explicit partially recognised insurance diagnostics and support a narrow reconciled unpaid-leave scenario for uncapped ordinary earnings in 2013–2019 (SRV-05, [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md)); other causes, low wages and authentic field validation remain unresolved.

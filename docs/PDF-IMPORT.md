@@ -142,3 +142,7 @@ no automatic exclusion follows. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIB
 ### Explicit EKHO hints (phase 80)
 
 Explicit EKHO role-label hints in either table receive a separate unsupported category; original amounts remain unchanged. No inference from generic contractual labels or numerical ratios. Affected years block PDF preparation; see [EKHO](EKHO.md). Synthetic layout cases only; authentic labels and field mapping remain unverified.
+
+## Phase 81: partially recognised insurance
+
+See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md) for the narrow 2013–2019 ordinary unpaid-leave reconciliation scenario, separate service and divisor counts, safeguards and remaining evidence gaps. No automatic allocation of an unexplained service deficit. Synthetic-only gate unchanged.

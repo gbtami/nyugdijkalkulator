@@ -813,3 +813,7 @@ The shared amount-service preparation now covers 1997–2019 and 2021–2026 in 
 ## Phase 72: 2020 ordinary proportional service (D)
 
 Both modes now apply the existing matched-wage proportional service assumption to ordinary employee periods ending no later than August 31, 2020. Pandemic payment relief preserves benefits under the cited primary legislation. September onward introduces a distinct contribution-floor complication; no monthly top-ups inferred, existing no-reduction fallback retained for 2020 periods crossing or following the boundary. The post-2020 wage-as-base assumption requires further audit. KSH is a supporting statistical cross-check only. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md), phase 72. No change to pension netting or release status.
+
+## Phase 81: partially recognised insurance
+
+See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md) for the narrow 2013–2019 ordinary unpaid-leave reconciliation scenario, separate service and divisor counts, safeguards and remaining evidence gaps. No automatic allocation of an unexplained service deficit. Synthetic-only gate unchanged.

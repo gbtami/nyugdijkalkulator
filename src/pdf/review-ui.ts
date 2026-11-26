@@ -30,6 +30,7 @@ const messages:Record<ReviewCode,string>={
   'unpaid-unmatched':'A bér nélküli időszak nem rendelhető egyetlen kereseti sorhoz.',
   'overlapping-earnings':'Átfedő kereseti időszakok, kézi egyeztetés szükséges.',
   'contractual-coverage-unconfirmed':'A megbízási vagy egyéb munkavégzési jövedelemhez nem azonosítható teljes, azonos kategóriájú elismert biztosítási időszak. Ez önmagában nem igazolja a jövedelem kizárását; az automatikus beszámítás sem igazolható.',
+  'partially-recognised-insurance':'A közölt elismert napok száma kisebb a naptári időszaknál. A hiányzó napok helye és oka külön igazolandó; az elismert napok nem automatikusan osztónapok.',
   'insurance-coverage':'A kereseti napok biztosítási fedezete nem igazolható.',
   'cross-year-record':'Évhatáron átnyúló sor, nem osztható fel automatikusan.',
   'after-start':'A kereseti sor a nyugdíj kezdőnapján vagy utána is tart.',
@@ -49,6 +50,7 @@ const number=new Intl.NumberFormat('hu-HU');
 const baselineAssumptions:Record<BaselineAssumption,string>={
   'reported-history-only':'Csak a határozatban szereplő időszak adataival számolunk. Feltételezés: a dokumentum előtti és utáni, nem közölt időszakokban nincs további figyelembe veendő kereset vagy szolgálati idő. Nincs jövőbeli kereseti előrejelzés.',
   'blank-years-no-reported-earnings':'A dokumentum időszakába eső, forrássor nélküli évekre nem számolunk további keresetet. Ez feltételezés, nem igazolt nulla kereset.',
+  'reconciled-unpaid-leave':'2013–2019: a külön megjelölt fizetés nélküli szabadság napjai pontosan egyeznek az elismert szolgálati idő hiányával. A közölt munkabért változatlanul, beszámítható alapként kezeljük; az osztónapokat a szabadság dátumaiból számítjuk. A határozat szolgálati idejét nem csökkentjük újra. Csak a teljes időszak minimálbérét is elérő keresetet fogadjuk el.',
   'amount-service-equals-entitlement':'Feltételezés: az összeghez figyelembe vehető szolgálati idő megegyezik a jogosultsági szolgálati idővel; nem találtunk alkalmazható arányosítást (ez nem zárja ki annak szükségességét). A 2020. szeptemberétől érvényes járulékfizetési alsó határ hatása nem állapítható meg minden esetben a közölt munkabérből.',
   'assumed-proportional-service':'Mindkét számításban feltételezett arányos szolgálati időt használunk az éves részletekben jelölt, egyező munkaviszonyoknál (1997–2019, 2020. január–augusztus és a külön jelölt teljes havi esetek, 2021–2026); a tört hónapokban napi 1/30 minimálbérrel, az egyértelmű táppénzes napokat teljes értékkel számítjuk. A közölt munkabért járulékalapnak tekintjük, és feltételezzük, hogy az arányosítás alóli teljes munkaidős vagy más kivétel nem alkalmazható. A munkaidő nem ismert. A járulékfizetési alsó határt csak a külön jelölt, egyetlen teljes havi esetben számítjuk ki. A 2020. szeptemberét érintő vagy későbbi 2020-as időszakokban egyébként nem alkalmazunk arányosítást. A többi időszakban nem alkalmazunk arányos csökkentést; ez is feltételezés. A jogosultsági napok és az osztónapok változatlanok.',
   'assumed-contribution-floor':'2020. szeptemberétől a külön jelölt, egyetlen teljes hónapot lefedő egyező munkaviszony és kereset esetén feltételezzük, hogy a közölt munkabér a teljes havi, alsó határ előtti járulékalap, és a Tbj. 27. § szerinti kivétel nem alkalmazható. Mindkét számításban legalább a minimálbér 30%-át használjuk kereseti alapként, az általános képzett levonással. Feltételezzük, hogy az így megállapított alap az arányos szolgálati időhöz is alkalmazható. Ez nem igazolja a tényleges járulékalapot vagy a mentesség hiányát.',
@@ -155,6 +157,9 @@ function renderBaseline(review:RegistryReview):HTMLElement {
     } else if(year.status==='early-ceiling-baseline') {
       const t=year.trace;
       text=`Egyszerűsített plafonszámítás: közölt kereset ${number.format(t.reportedRegular)} Ft, jutalom ${number.format(t.reportedBonus)} Ft; a korlátozott időszak határa ${t.ceiling===null?'nincs':number.format(t.ceiling)+' Ft'} (${t.cappedPeriodMonths} teljes hónap, ${t.dailyPeriodDays} napi határú nap). Beszámított kereset ${number.format(year.row.regular)} Ft, jutalom ${number.format(year.row.bonus)} Ft, ${year.row.days} osztónap.${t.unsplit1992?' A március 1-jén átnyúló adat a teljes összeggel sem lépi túl a korlátozott időszak határát; felosztást nem feltételezünk.':''}`;
+    } else if(year.status==='partial-insurance-baseline') {
+      const t=year.trace;
+      text=`Egyeztetett fizetés nélküli szabadság: ${t.calendarDays} naptári nap, ${t.unpaidLeaveDays} kizárt nap, ${t.recognisedDays} közölt elismert nap, ${year.row.days} osztónap; ${number.format(year.row.regular)} Ft változatlan kereset. Teljes időszaki minimálbér: ${number.format(t.fullPeriodMinimum)} Ft.`;
     } else if('row' in year)text=`${number.format(year.row.regular)} Ft kereset, ${number.format(year.row.bonus)} Ft jutalom, ${number.format(year.row.exempt)} Ft adómentes, ${year.row.days} osztónap${year.status==='reported-partial-year'?' (a PDF által lefedett évrész)':''}.`;
     else if(year.status==='unavailable') {
       text=year.issues.map(code=>messages[code]).join(' ')||'Nem támogatott éves adat.';

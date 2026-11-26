@@ -132,3 +132,10 @@ test('explicit EKHO is not manually reclassified or omitted in incomplete mode',
  s.enableSimplified();assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveSimplified(f,2006,'omitted'));
  assert.throws(()=>s.resolveSimplified(edit(f,2006,{regular:'100',days:'1'}),2006,'simplified-manual'));
 });
+
+test('partially recognised insurance cannot be silently omitted in incomplete mode',()=>{
+ const l=fixture();l.insurance[0].recognisedDays--;l.serviceStatements[0].days--;
+ const s=new PrefillSession(reviewRegistry(l,start)),f=fields();
+ assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveManually(f,2006,'no-earnings'));
+ s.enableSimplified();assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveSimplified(f,2006,'omitted'));
+});

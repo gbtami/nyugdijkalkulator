@@ -31,3 +31,7 @@ calendar year must be prepared and all earnings accounted for. See the phase
 53 section of [ESTIMATION-MODES](ESTIMATION-MODES.md) for precise exclusions,
 assumptions, the complete career fixture and expected dual amounts. No inference
 of missing pay, same-family ownership or a shared historical ceiling.
+
+## Phase 81: partially recognised insurance
+
+See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md) for the narrow 2013–2019 ordinary unpaid-leave reconciliation scenario, separate service and divisor counts, safeguards and remaining evidence gaps. No automatic allocation of an unexplained service deficit. Synthetic-only gate unchanged.

@@ -1279,3 +1279,47 @@ test('EKHO never uses the ordinary or concurrent automatic baseline, regardless 
   }
  }
 });
+
+function partialLeaveCareer(y=2016) {
+  const l=career(),i=l.insurance.find(r=>r.start.startsWith(String(y)));
+  i.recognisedDays-=10;
+  l.earnings.push(wage(y,{serial:50,category:'unpaid',unpaidLeave:true,start:`${y}-02-01`,end:`${y}-02-10`,regular:null,unpaidDays:10}));
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
+  return l;
+}
+for(const y of [2013,2016,2019])test(`reconciled unpaid leave ${y} uses the reported service and independently derived divisor`,()=>{
+  const l=partialLeaveCareer(y),r=get(l),before=structuredClone(r),p=prepareSimplifiedPdf(r);
+  assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7295);assert.equal(p.input.amountServiceDays,7295);
+  assert.equal(p.input.pensionType,'partial');const entry=year(p,y),n=y===2016?366:365;
+  assert.equal(entry.status,'partial-insurance-baseline');assert.deepEqual(entry.row,{year:y,regular:3600000,bonus:0,exempt:0,days:n-10});
+  assert.equal(entry.trace.calendarDays,n);assert.equal(entry.trace.recognisedDays,n-10);assert.equal(entry.trace.unpaidLeaveDays,10);
+  assert.ok(p.assumptions.includes('reconciled-unpaid-leave'));assert.equal(entry.proportionalService,undefined);
+  const e=estimatePdfComparison(r);assert.equal(e.status,'calculated');assert.equal(e.result.simplified.days,7295);
+  assert.equal(e.result.simplified.final,calculateEstimates({...p.input,earnings:p.input.earnings.map(row=>row.year===y?{year:y,regular:3600000,bonus:0,exempt:0,days:n-10}:row)}).simplified.final);
+  assert.deepEqual(r,before);
+});
+for(const y of [2012,2020,2021])test(`partial leave ${y} stays outside the narrow audited scenario`,()=>withheld(get(partialLeaveCareer(y)),'unresolved-years'));
+for(const [name,modify] of [
+ ['generic absence',l=>delete l.earnings.at(-1).unpaidLeave],
+ ['sickness',l=>{delete l.earnings.at(-1).unpaidLeave;l.earnings.at(-1).sicknessBenefit=true;}],
+ ['short absence',l=>Object.assign(l.earnings.at(-1),{end:'2016-02-09',unpaidDays:9})],
+ ['incorrect absence count',l=>l.earnings.at(-1).unpaidDays=9],
+ ['duplicate absence',l=>l.earnings.push({...l.earnings.at(-1),serial:51})],
+ ['paid absence',l=>l.earnings.at(-1).regular=100],
+ ['low wage',l=>l.earnings.find(w=>w.start==='2016-01-01').regular=100000],
+ ['bonus',l=>l.earnings.find(w=>w.start==='2016-01-01').bonus=100],
+ ['EKHO hint',l=>l.earnings.at(-1).ekhoEvidence=true],
+ ['other insurance',l=>l.insurance.push({...l.insurance[10],serial:51,recognisedDays:0})],
+ ['cross-year insurance',l=>l.insurance[10].start='2015-12-31'],
+])test(`partial insurance refuses ${name}`,()=>{
+ const l=partialLeaveCareer();modify(l);const r=get(l);const e=withheld(r,'unresolved-years');assert.ok(year(e,2016).issues.includes('partially-recognised-insurance'));
+});
+test('partial insurance does not override the authority total mismatch',()=>{
+ const l=partialLeaveCareer();l.serviceStatements[0].days--;withheld(get(l),'service-unavailable');
+});
+test('two distinct explicit leave periods reconcile exactly without double subtraction',()=>{
+ const l=partialLeaveCareer();Object.assign(l.earnings.at(-1),{end:'2016-02-05',unpaidDays:5});
+ l.earnings.push({...l.earnings.at(-1),serial:51,start:'2016-06-01',end:'2016-06-05'});
+ const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,2016).row.days,356);assert.equal(p.input.serviceDays,7295);
+});

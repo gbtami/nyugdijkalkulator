@@ -13,7 +13,7 @@ function benefitHint(label:string):IsolatedBenefitKind|undefined {
   }
 }
 export const benefitLabels:Record<IsolatedBenefitKind,string>={gyes:'GYES',gyet:'GYET',gyed:'GYED',jobseekerAllowance:'Álláskeresési járadék'};
-export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true; ekhoEvidence?: true }
+export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true; unpaidLeave?: true; ekhoEvidence?: true }
 export interface InsuranceRow extends SourceRow { recognisedDays: number }
 export interface EarningsRow extends SourceRow {
   unpaidDays: number | null; regular: number | null; bonus: number | null;
@@ -429,6 +429,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         // Positive benefit evidence and prior ambiguity must survive joining.
         delete previous.row.benefitKind;
         delete previous.row.sicknessBenefit;
+        delete previous.row.unpaidLeave;
         previous.row.category=previous.row.category==='conditional-benefit'?'conditional-benefit':previous.row.category==='ekho'&&combined!=='conditional-benefit'?'ekho':combined;
         result.continuedRows!++;
       } else if(leading.length && previous) {
@@ -444,6 +445,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           if(hasEkho(joined)) {previous.row.ekhoEvidence=true;possibleEkho.add(first);}
           delete previous.row.benefitKind;
           delete previous.row.sicknessBenefit;
+          delete previous.row.unpaidLeave;
           previous.row.category=previous.row.category==='conditional-benefit'||combined==='conditional-benefit'?'conditional-benefit':
             previous.row.category==='ekho'||combined==='ekho'?'ekho':'ambiguous';
           uncertain.add(first);roles.get(first)!.push(...leading);
@@ -480,7 +482,10 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
             if(row.category==='conditional-benefit') {
               const hint=benefitHint(label);
               if(hint)row.benefitKind=hint;
-            } else if(h.kind==='earnings'&&row.category==='unpaid'&&label==='táppénz') row.sicknessBenefit=true;
+            } else if(h.kind==='earnings'&&row.category==='unpaid') {
+              if(label==='táppénz')row.sicknessBenefit=true;
+              if(label==='fizetés nélküli szabadság')row.unpaidLeave=true;
+            }
           }
           const span=Math.round((Date.parse(b)-Date.parse(a))/86400000)+1;
           if(h.kind==='insurance') {

@@ -456,3 +456,17 @@ test('explicit EKHO and benefit signals can coexist without discarding either',(
  const p=basic();p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszony'?word('GYED EKHO',390,140):w);
  const r=extractRegistryLayout(p);assert.equal(r.earnings[0].category,'conditional-benefit');assert.equal(r.earnings[0].ekhoEvidence,true);
 });
+
+test('only an exact closed ruled unpaid leave label provides the leave hint',()=>{
+ for(const [label,expected] of [['Fizetés nélküli szabadság',true],['Táppénz',undefined],['Baleseti táppénz',undefined],['Fizetés nélküli szabadság egyéb',undefined]]) {
+  const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...row(earn,140,[1,'2004.01.05.','2004.01.06.',2,null,null,null,null,null,null,null,null,null]),word(label,390,140,50)]),[118,160]);
+  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[0].unpaidLeave,expected);
+ }
+ const p=basic();p[1].runs.push(...row(earn,170,[2,'2004.01.05.','2004.01.06.',2,null,null,null,null,null,null,null,null,null]),word('Fizetés nélküli szabadság',390,170,50));
+ assert.equal(extractRegistryLayout(p).earnings[1].unpaidLeave,undefined);
+});
+test('unpaid leave hint is revoked by ambiguous continuation',()=>{
+ const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...row(earn,140,[1,'2004.01.05.','2004.01.06.',2,null,null,null,null,null,null,null,null,null]),word('Fizetés nélküli szabadság',390,140,50)]),[118,160]);
+ p.push(page(3,[...head('earnings',100),word('egyéb jogviszony',390,130),...erow(2,160)]));
+ assert.equal(extractRegistryLayout(p).earnings[0].unpaidLeave,undefined);
+});
