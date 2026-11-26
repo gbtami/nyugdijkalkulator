@@ -13,6 +13,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+parser.add_argument('--reported-bases', action='store_true', help='Fictional 2021–2025 nonemployee reported pension bases')
 parser.add_argument('--daily-ceilings', action='store_true', help='Fictional 1994–2013 daily ceiling transition probes')
 parser.add_argument('--early-ceilings', action='store_true', help='Add fictional 1992–93 records to the ordinary career fixture')
 parser.add_argument('--concurrent', action='store_true', help='Fictional 2019 mixed insured relationships and divisor draft')
@@ -20,6 +21,8 @@ parser.add_argument('--career', action='store_true', help='Complete fictional or
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
+if args.reported_bases and (args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
+    parser.error('--reported-bases is a separate fixture')
 if args.daily_ceilings and (args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
     parser.error('--daily-ceilings is a separate fixture')
 if args.early_ceilings and (args.career or args.concurrent or args.split or args.headerless):
@@ -79,7 +82,7 @@ def table(kind, top, rows, variant=False, open_last=False, headerless=False):
                     for i, line in enumerate(value):
                         write(line,x,top+header_h+n*row_h+12+i*10,6.5)
                 else:
-                    write(value,x,top+header_h+n*row_h+18,7 if args.career or args.concurrent or args.early_ceilings or args.daily_ceilings else 8)
+                    write(value,x,top+header_h+n*row_h+18,7 if args.career or args.concurrent or args.early_ceilings or args.daily_ceilings or args.reported_bases else 8)
 
 
 if args.concurrent:
@@ -139,7 +142,7 @@ if args.early_ceilings or args.daily_ceilings:
     c.save()
     raise SystemExit(0)
 
-if args.career:
+if args.career or args.reported_bases:
     # All amounts and periods independently invented, no input document.
     title(1)
     write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
@@ -155,12 +158,16 @@ if args.career:
             for year in range(2006 + 10*group, 2016 + 10*group):
                 common = [year-2005, f'{year}.01.01.', f'{year}.12.31.']
                 role = ('Munkaviszonyban', 'álló dolgozó') if year % 2 == 0 and year != 2016 else 'Munkaviszony'
+                base = None
+                if args.reported_bases and year in (2021, 2024):
+                    role = 'Kft. tag' if year == 2021 else ('Megbízási', 'jogviszony')
+                    base = 4800000 if year == 2021 else 6000000
                 if args.split and year == 2015:
                     role = 'Munkaviszonyban'
                 if kind == 'insurance':
                     rows.append(common + ['Minta Z',role,365+calendar.isleap(year),'N',None,'N',None,0])
                 else:
-                    rows.append(common + [None,'Minta Z',role,3600000,0,0,0,0,0,None])
+                    rows.append(common + [None,'Minta Z',role,3600000 if base is None else None,0,0,0,0,base or 0,None])
             if args.split and group == 1:
                 # Continuation is descriptive only, never a second numbered record.
                 continuation = [None] * (11 if kind == 'insurance' else 13)

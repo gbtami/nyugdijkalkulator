@@ -495,3 +495,13 @@ See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md) for the
 identified payroll exemption chronology, including the January–August 2006
 gap. Pension-specific treatment remains unresolved; the existing regime
 confirmation contract and executable deduction table are unchanged.
+
+## Automatic simplified reported-base scenario (phase 50)
+
+See [ESTIMATION-MODES](ESTIMATION-MODES.md#phase-50-reported-nonemployee-bases-in-the-unified-era-d).
+The 2021–2026 standard unified deduction allows the narrow automatic
+reported-base scenario for insured company members and mandates without
+changing the reviewed nonemployee API or confirming special regimes.
+Earlier periods, generic sole proprietors, mixed records and concurrent
+relationships still require separate research. Evidence D; independent
+validation and public release remain outstanding.

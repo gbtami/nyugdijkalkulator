@@ -293,6 +293,57 @@ npm run build
 node scripts/test-daily-ceilings-pdf.mjs /tmp/synthetic-pension-daily-ceilings.pdf
 ```
 
+## Phase 50: reported nonemployee bases in the unified era (D)
+
+Tny §22(1)(b–c) treats insured pension-contribution earnings and prescribed
+bases as potentially eligible income; the [MÁK pension calculation explanation](https://www.allamkincstar.gov.hu/nyugdij/sajat-jogu-ellatasok/az-oregsegi-nyugdij-osszegenek-szamitasa)
+explicitly describes statutory bases for entrepreneurs. [Tbj 2019 CXXII
+§§23,25](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00.0) and the
+[MÁK annex 2](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/2.-sz.-melleklet---levonando-jarulekok-szazalekos-kulcsai)
+(2026 edition, table and footnote visually rechecked 2026-11-26) establish
+the standard unified 18.5% deduction from 2020-07-01. Vhr §16(1–4)
+requires eligible earning days and excludes certain suspension periods.
+Existing ORD-05 evidence and caveats still apply; no new rate is introduced.
+
+`reported-base-baseline.ts` supports calendar years 2021–2026 only (2020
+transition intentionally excluded), for recognised insured company members,
+primary company members and mandate records with positive, unmixed reported
+contribution bases. Every earning day must match a fully recognised insurance
+day of a compatible category, with no gaps, additional earnings, overlaps,
+absences or conditional benefits. Multiple sequential eligible records are
+summed. Generic sole-proprietor labels remain blocked because they do not
+resolve KATA and other special regimes. Mixed salary/base years and older
+regimes remain unresolved. The original source records and stricter manual
+review are unchanged.
+
+This is an explicit **standard-regime scenario**, not proof that the PDF
+contains a legally verified common taxable base or that no special payment,
+contribution, tax or suspension rule applies. Assume the reported base is
+the pension-eligible taxable base, all covered days are earning days and
+standard annual notional netting applies. The 18.5% rates coincide in both
+existing engine paths; a runtime guard checks equality and absence of a
+ceiling. The annual `regular` bucket is used for the taxable base, not to
+reclassify the source as employee salary, and no reviewed-regime confirmation
+or payment date is manufactured. The trace retains original category,
+source references and base amounts; Hungarian output identifies the
+reported base and states the assumptions. Actual paid contributions are
+not used to infer rates or bases. The existing proportional-service
+assumption remains a limitation. No user questionnaire. Independent MÁK
+comparison for these inputs, authentic field validation and the complete
+historical legal audit remain open; the synthetic-only gate is unchanged.
+
+The `--reported-bases` fictional PDF replaces two years of the ordinary
+career with a 2021 company-member base of 4,800,000 HUF and a 2024 mandate
+base of 6,000,000 HUF. Expected 7,305 days and 280,120 HUF; the integration
+test compares the complete result with an independently constructed annual
+input, not an authority award. Run:
+
+```sh
+uv run --with reportlab python scripts/make-synthetic-pdf.py --reported-bases /tmp/synthetic-pension-reported-bases.pdf
+npm run build
+node scripts/test-reported-bases-pdf.mjs /tmp/synthetic-pension-reported-bases.pdf
+```
+
 ## Next milestones
 
 1. Extend the narrow automatic baseline to more PDF record types and verify

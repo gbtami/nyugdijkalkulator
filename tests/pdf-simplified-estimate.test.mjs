@@ -224,3 +224,58 @@ test('sequential employee records use a single annual aggregate ceiling',()=>{
 test('overlapping employee records cannot enter the automatic ceiling scenario',()=>{
   withheld(withEarly(wage(1999,{regular:2000000}),wage(1999,{regular:1000000})),'unresolved-years');
 });
+
+function baseCareer(y=2022,category='contractor',overrides={}) {
+  const wages=career().earnings;
+  const i=y-2006;
+  wages[i]={...wages[i],category,regular:null,contributionBase:4800000,...overrides};
+  const layout=career(wages);
+  layout.insurance[i]=insurance(wages[i],{category});
+  return layout;
+}
+for(const category of ['contractor','company-member','primary-company-member']) {
+  for(const y of [2021,2024,2025]) test(`reported ${category} base ${y} uses standard unified rate and complete days`,()=>{
+    const r=get(baseCareer(y,category)),before=structuredClone(r),p=prepareSimplifiedPdf(r);
+    assert.equal(p.status,'prepared');const entry=year(p,y);
+    assert.equal(entry.status,'reported-base-baseline');assert.equal(entry.row.regular,4800000);
+    assert.equal(entry.row.days,y===2024?366:365);assert.equal(entry.trace.rate,18.5);
+    assert.equal(entry.trace.sources[0].category,category);assert.equal(entry.trace.reportedBase,4800000);
+    assert.ok(p.assumptions.includes('standard-reported-base'));assert.equal(year(r,y).candidate,null);
+    assert.equal(estimateSimplifiedPdf(r).status,'calculated');assert.deepEqual(r,before);
+    const equivalent=career();equivalent.earnings[y-2006].regular=4800000;
+    assert.deepEqual(estimateSimplifiedPdf(r).result,estimateSimplifiedPdf(get(equivalent)).result);
+  });
+}
+test('compatible generic company-member insurance and more specific earnings hint',()=>{
+  const l=baseCareer(2022,'primary-company-member');l.insurance[16].category='company-member';
+  assert.equal(year(prepareSimplifiedPdf(get(l)),2022).status,'reported-base-baseline');
+});
+test('sequential base records are summed, but actual paid contribution is not a base or a deduction',()=>{
+  const l=baseCareer();const r=l.earnings[16];r.end='2022-06-30';r.contributionBase=2100000;r.paidPensionContribution=100;
+  l.earnings.push({...r,serial:50,start:'2022-07-01',end:'2022-12-31',contributionBase:2700000,paidPensionContribution:900000});
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,2022).row.regular,4800000);assert.equal(year(p,2022).trace.sources.length,2);
+});
+test('partial 2026 base year uses only reported period before award',()=>{
+  const l=career();const w=wage(2026,{category:'contractor',regular:null,contributionBase:1800000,end:'2026-03-31'});
+  l.earnings.push(w);l.insurance.push(insurance(w,{category:w.category}));l.serviceStatements[0].end=w.end;l.serviceStatements[0].days+=90;
+  const p=prepareSimplifiedPdf(get(l,'2026-04-01'));assert.equal(p.status,'prepared');assert.equal(year(p,2026).row.days,90);
+});
+for(const [name,modify] of [
+  ['mixed salary and base',l=>l.earnings[16].regular=100],
+  ['bonus',l=>l.earnings[16].bonus=100],
+  ['zero base',l=>l.earnings[16].contributionBase=0],
+  ['missing base with paid contribution',l=>{l.earnings[16].contributionBase=null;l.earnings[16].paidPensionContribution=100;}],
+  ['missing coverage',l=>l.insurance[16].category='employee'],
+  ['partial coverage',l=>l.earnings[16].end='2022-06-30'],
+  ['absence',l=>l.earnings[16].unpaidDays=1],
+  ['overlapping base rows',l=>l.earnings.push({...l.earnings[16],serial:50})],
+  ['special or ambiguous relationship',l=>l.earnings[16].category='other'],
+  ['generic sole proprietor possibly KATA',l=>{l.earnings[16].category='self-employed';l.insurance[16].category='self-employed';}],
+  ['conditional benefit',l=>l.earnings.push({...l.earnings[16],serial:50,category:'conditional-benefit'})],
+  ['separate employee income',l=>l.earnings.push(wage(2022,{serial:50}))],
+]) test(`reported-base baseline rejects ${name}`,()=>{
+  const l=baseCareer();modify(l);withheld(get(l),'unresolved-years');
+});
+for(const y of [2019,2020]) test(`reported-base baseline excludes ${y} despite recognised relationship`,()=>{
+  withheld(get(baseCareer(y)),'unresolved-years');
+});
