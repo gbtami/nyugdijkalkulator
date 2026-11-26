@@ -526,3 +526,12 @@ separately dated PDF records support that allocation; otherwise the annual
 18.5% baseline remains. See [ESTIMATION-MODES](ESTIMATION-MODES.md), phase 58,
 for exact boundaries, Tbj §§99–100 transitional clauses and pandemic relief
 limitations. No confirmed payment dates or special-regime treatment inferred.
+
+### Phase 59: capped reported bases, simplified only
+
+See [ESTIMATION-MODES](ESTIMATION-MODES.md#phase-59-reported-nonemployee-bases-in-capped-years-19972012).
+1997–2012 sequential eligible-base scenarios now use reported amounts unchanged
+when they fit the annual aggregate ceiling. The field's actual cap semantics
+remain unresolved; reject excess, do not infer actual paid contributions or
+apply category-specific netting. Detailed capped regimes and shared ceilings
+remain pending; reviewed contribution APIs are unchanged (ORD-14).

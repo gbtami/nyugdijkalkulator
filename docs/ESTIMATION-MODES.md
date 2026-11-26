@@ -627,3 +627,48 @@ uv run --with reportlab python scripts/make-synthetic-pdf.py --transition-bases 
 npm run build
 node scripts/test-transition-bases-pdf.mjs /tmp/synthetic-pension-2020-transition.pdf
 ```
+
+## Phase 59: reported nonemployee bases in capped years (1997–2012)
+
+For 2026 commencement only, extend the simplified reported-base scenario to
+1997-01-01–2012-12-31. The [MÁK earnings entry guide, pp. 1–2](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=%2Fnyugdij%2Fjogszabalyi-hivatkozasok%2Futmutato-a-kereseti-adatok-rogzitesehez)
+and [annex 1](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=%2Fnyugdij%2Fjogszabalyi-hivatkozasok%2F1.--sz.-melleklet---jarulekfizetesi-felsohatar)
+(checked 2026-11-26, including page images) establish the daily and annual
+ceilings and the simplified annual earnings input; MÁK's [amount guidance](https://www.allamkincstar.gov.hu/nyugdij/sajat-jogu-ellatasok/az-oregsegi-nyugdij-osszegenek-szamitasa)
+excludes earnings beyond the historical pension contribution ceiling. See ORD-05
+for dated regimes, ORD-07 for concurrent exemptions and the earlier daily-ceiling
+scenario for the historical statute references (1996 LXXXVII §12 for 1997;
+1997 LXXX §24 and entrepreneur provisions for 1998–2012).
+
+The generic PDF `Járulékalapot` column does not establish whether the recorded
+amount is already capped, or whether the pension, health and other contribution
+bases coincide. MÁK's [reporting guidance](https://www.allamkincstar.gov.hu/nyugdij/nyugdijbiztositasi-nyilvantartas/nyugdijbiztositasi-nyilvantartas/adatszolgaltatasi-kotelezettseg-teljesitese-a-nyugdijbiztositasi-igazgatasi-szervek-reszere)
+confirms the 2010 NYENYI/NAV transition but does not establish field semantics
+for this layout. A historical [2008 NAV guide](https://nav.gov.hu/pfile/file?path=%2Fnyomtatvanyok%2Fletoltesek%2Fnyomtatvanykitolto_programok%2Farchiv_programok%2Fnyomtatvanykitolto_2008%2F0853%2F0853)
+(section 0853-10) distinguishes capped pension and uncapped health bases;
+this is not evidence that the exported PDF field is universally capped.
+
+Use the already supported company-member/primary-company-member/insured-mandate
+categories, positive unmixed contribution-base records and matching fully
+recognised non-overlapping insurance days. Assume the reported base is eligible
+regular taxable income, all matched paid days are also ceiling days, and no
+special regime, delayed payment, private-fund exception or missing income alters
+the scenario. Compare the **sum** of reported amounts with daily ceiling times
+unique matched days. Accept the amount unchanged at or below the aggregate cap;
+reject above-cap records rather than silently clipping an ambiguous reported base.
+`capAlreadyApplied` tells the engine to verify the scenario's aggregate instead
+of clipping; it is not independent confirmation of payroll treatment. Preserve
+raw base and source category and show cap/day/rate provenance. Do not derive a
+base or actual deductions from the paid contribution field.
+
+The simplified annual employee rate and tax engine are unchanged. Where ORD-05
+has a full-year category-specific standard window, retain its rate as a hint
+only; otherwise show the rate as unresolved (including partially audited 2009
+and 2010 windows). No pre-2013 detailed refinement, no fabricated payment dates,
+no generic sole-proprietor or JENYI support, no pre-1997 occupation selection,
+no mixed salary/base or shared concurrent ceiling allocation. The manual review
+workflow and release gates are unchanged. The new synthetic PDF (`--capped-bases`)
+contains a 2008 company-member base of 7,137,000 HUF and a 2012 mandate base of
+4,800,000 HUF; simplified 292,285 HUF, detailed not prepared. Unit tests cover
+all 16 cap boundaries and partial/sequential records. Authentic PDF semantics,
+independent MÁK comparison and legal validation remain outstanding.

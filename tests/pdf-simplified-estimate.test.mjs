@@ -276,8 +276,49 @@ for(const [name,modify] of [
 ]) test(`reported-base baseline rejects ${name}`,()=>{
   const l=baseCareer();modify(l);withheld(get(l),'unresolved-years');
 });
-test('reported-base baseline excludes 2012 despite recognised relationship',()=>{
-  withheld(get(baseCareer(2012)),'unresolved-years');
+function cappedBaseReview(y,overrides={}) {
+  const w=wage(y,{category:'contractor',regular:null,contributionBase:annualCaps[y-1994],...overrides});
+  const records=career().earnings.filter(r=>!r.start.startsWith(String(y)));
+  records.push(w);
+  const l=career(records,{insurance:records.map(r=>insurance(r,{category:r.category}))});
+  l.serviceStatements[0].start=records.map(r=>r.start).sort()[0];
+  return get(l);
+}
+for(let y=1997;y<=2012;y++)test(`capped reported base ${y} accepts exact ceiling, rejects one forint above`,()=>{
+  const cap=annualCaps[y-1994],r=cappedBaseReview(y),p=prepareSimplifiedPdf(r);
+  assert.equal(p.status,'prepared');const e=year(p,y);
+  assert.equal(e.status,'reported-base-baseline');assert.equal(e.row.regular,cap);
+  assert.equal(e.row.capAlreadyApplied,true);assert.equal(e.trace.ceiling.amount,cap);
+  assert.equal(e.trace.ceiling.days,days(`${y}-01-01`,`${y}-12-31`));
+  assert.ok(p.assumptions.includes('capped-reported-base'));assert.ok(!p.assumptions.includes('historical-reported-base'));
+  assert.equal(year(r,y).candidate,null);
+  assert.equal(estimatePdfComparison(r).result.detailed.status,'not-prepared');
+  const equivalent=estimateSimplifiedPdf(capReview(y,{regular:cap}));
+  assert.deepEqual(estimateSimplifiedPdf(r).result,equivalent.result);
+  withheld(cappedBaseReview(y,{contributionBase:cap+1}),'unresolved-years');
+});
+test('partial capped year preserves reported base and checks only matched days',()=>{
+  const options={category:'company-member',start:'1999-07-01',contributionBase:900000};
+  const p=prepareSimplifiedPdf(cappedBaseReview(1999,options)),e=year(p,1999);
+  assert.equal(p.status,'prepared');assert.equal(e.row.regular,900000);assert.equal(e.row.days,184);
+  assert.deepEqual(e.trace.ceiling,{dailyLimit:5080,days:184,amount:934720});
+  withheld(cappedBaseReview(1999,{...options,contributionBase:934721}),'unresolved-years');
+});
+test('old category rate hints do not invent full-year regimes for partial or unaudited windows',()=>{
+  for(const [y,category,rate] of [[1997,'contractor',10],[2004,'company-member',12.5],[2006,'contractor',null],[2009,'company-member',null],[2010,'contractor',null],[2011,'contractor',16],[2012,'company-member',18.5]]) {
+    const e=year(prepareSimplifiedPdf(cappedBaseReview(y,{category})),y);
+    assert.equal(e.trace.sources[0].standardRate,rate);
+  }
+});
+test('capped sequential bases use one aggregate ceiling and ignore actual paid contributions',()=>{
+  const l=baseCareer(2012,'company-member'),w=l.earnings[6];w.end='2012-06-30';w.contributionBase=5000000;w.paidPensionContribution=100;
+  l.earnings.push({...w,serial:50,start:'2012-07-01',end:'2012-12-31',contributionBase:2942200});
+  const p=prepareSimplifiedPdf(get(l)),e=year(p,2012);assert.equal(p.status,'prepared');assert.equal(e.row.regular,7942200);
+  l.earnings.at(-1).contributionBase++;withheld(get(l),'unresolved-years');
+});
+test('pre-1997 selection and overlapping capped relationships remain blocked',()=>{
+  withheld(cappedBaseReview(1996,{contributionBase:500000}),'unresolved-years');
+  const l=baseCareer(2012);l.earnings.push({...l.earnings[6],serial:50});withheld(get(l),'unresolved-years');
 });
 
 for(const category of ['contractor','company-member','primary-company-member']) {
@@ -326,7 +367,9 @@ test('detailed comparison retains baseline when there is no distinct supported r
   }
 });
 test('detailed comparison never bypasses baseline blockers',()=>{
-  assert.deepEqual(estimatePdfComparison(get(baseCareer(2012))),estimateSimplifiedPdf(get(baseCareer(2012))));
+  const over=get(baseCareer(2012,'contractor',{contributionBase:7942201}));
+  assert.equal(estimatePdfComparison(over).status,'unavailable');
+  assert.deepEqual(estimatePdfComparison(over),estimateSimplifiedPdf(over));
   const l=baseCareer(2019);l.earnings.push({...l.earnings[13],serial:50});
   assert.equal(estimatePdfComparison(get(l)).status,'unavailable');
 });

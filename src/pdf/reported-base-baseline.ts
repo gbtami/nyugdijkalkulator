@@ -12,11 +12,13 @@ const allowedIssues:readonly ReviewCode[]=['insured-income-regime','contribution
 export interface ReportedBaseTrace {
   reportedBase:number;
   rate:number;
+  /** Aggregate scenario check, not evidence that the source was capped. */
+  ceiling?:{dailyLimit:number;days:number;amount:number};
   sources:readonly {page:number;serial:number;category:CategoryHint|undefined;base:number;start:string;end:string;standardRate:number|null}[];
 }
 
 /** A simplified scenario for a positive, unmixed reported pension base in
- * the uncapped era. Historical standard
+ * a matched, non-overlapping insured period. Historical standard
  * nonemployee rates are informational; the baseline uses the ordinary
  * annual rate explicitly. Regular is the engine's taxable annual input bucket,
  * not a reclassification of the source as wages. No actual contribution or
@@ -24,9 +26,9 @@ export interface ReportedBaseTrace {
 export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ReportedBaseTrace}|undefined {
   const {year,issues}=entry;
   // The simplified annual scenario is not a verified historical regime.
-  // Exclude capped years and generic sole-proprietor labels.
-  if(year<2013||year>2026||!issues.includes('contribution-base')||issues.some(i=>!allowedIssues.includes(i)))return;
-  if(dailyCeiling(year)!==null)return;
+  // Exclude pre-1997 occupation-selection rules and generic sole-proprietor labels.
+  if(year<1997||year>2026||!issues.includes('contribution-base')||issues.some(i=>!allowedIssues.includes(i)))return;
+  const dailyLimit=dailyCeiling(year);
   if(!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&!reconciledConcurrentService(review)))return;
   const {earnings,insurance}=sourceRecordsForYear(review,year);
   if(!earnings.length||earnings.length!==entry.sources.length||!insurance.length||insurance.length!==entry.insuranceSources.length)return;
@@ -58,9 +60,11 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
     } else {
       const kind:OrdinaryIncomeKind=year>=2021?'standard-unified-insured':r.category==='contractor'?'standard-insured-mandate':'standard-entrepreneur';
       const regime=ordinaryRegimeForYear(year,kind);
-      if(!regime||regime.from!==`${year}-01-01`||regime.to!==`${year}-12-31`||
-        (year>=2021&&regime.rateTenths!==employeeRate(year)*10))return;
-      standardRate=regime.rateTenths/10;
+      const fullYear=regime?.from===`${year}-01-01`&&regime.to===`${year}-12-31`;
+      if(year>=2013&&(!fullYear||(year>=2021&&regime.rateTenths!==employeeRate(year)*10)))return;
+      // In capped years the simplified method is independent of the historical
+      // category-specific rate. Do not extrapolate a partially audited window.
+      standardRate=fullYear?regime.rateTenths/10:null;
     }
     for(let d=a;d<=b;d+=DAY) {
       const category=insured.get(d);
@@ -73,5 +77,11 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
   // Every recognised insurance day must be accounted for. A missing record
   // or unmatched period is not presumed to have zero income.
   if(!paid.size||paid.size!==insured.size||reportedBase>1e12)return;
-  return {row:{year,regular:reportedBase,bonus:0,exempt:0,days:paid.size},trace:{reportedBase,rate:employeeRate(year),sources}};
+  const ceiling=dailyLimit===null?undefined:{dailyLimit,days:paid.size,amount:dailyLimit*paid.size};
+  // Use the reported amount unchanged only if it fits the aggregate pension
+  // ceiling. The generic PDF field does not prove that payroll capped it.
+  // No clipping, reconstruction from actual contributions or per-row caps.
+  if(ceiling&&reportedBase>ceiling.amount)return;
+  return {row:{year,regular:reportedBase,bonus:0,exempt:0,days:paid.size,...(ceiling?{capAlreadyApplied:true}:{})},
+    trace:{reportedBase,rate:employeeRate(year),sources,...(ceiling?{ceiling}:{})}};
 }
