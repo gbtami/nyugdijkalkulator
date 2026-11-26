@@ -13,6 +13,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+parser.add_argument('--sickness-service', action='store_true', help='Fictional 2014 low-wage year with 57 sickness days plus ordinary career')
 parser.add_argument('--proportional-service', action='store_true', help='Fictional 2017 low-wage year plus ordinary career')
 parser.add_argument('--mixed-benefit', action='store_true', help='Fictional 2024 sequential unemployment and employment')
 parser.add_argument('--isolated-benefit', choices=['gyet', 'gyed', 'jobseeker'], help='Fictional career with one isolated modern benefit')
@@ -37,6 +38,10 @@ parser.add_argument('--career', action='store_true', help='Complete fictional or
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
+if args.sickness_service and any(v for k, v in vars(args).items() if k not in ('output', 'font', 'sickness_service')):
+    parser.error('--sickness-service is a separate fixture')
+if args.sickness_service:
+    args.career = True
 if args.proportional_service and any(v for k, v in vars(args).items() if k not in ('output', 'font', 'proportional_service')):
     parser.error('--proportional-service is a separate fixture')
 if args.proportional_service:
@@ -252,7 +257,7 @@ if args.jenyi_career or args.primary_jel or args.career or args.reported_bases o
                     role = ('Társas vállalkozás', 'biztosított (főfoglalkozású)', 'tagja (JEL)')
                     rows.append(common + [None, 'Minta A', role, None, 0, 0, 0, 0, 915000, None])
             for year in range(2006 + 10*group, 2016 + 10*group):
-                common = [year-2005 + int(args.capped_concurrent and group == 1) + int(args.primary_jel or args.jenyi_career), f'{year}.01.01.', f'{year}.12.31.']
+                common = [year-2005 + int(args.capped_concurrent and group == 1) + int(args.primary_jel or args.jenyi_career) + int(args.sickness_service and kind == 'earnings' and year > 2014), f'{year}.01.01.', f'{year}.12.31.']
                 role = ('Munkaviszonyban', 'álló dolgozó') if year % 2 == 0 and year != 2016 else 'Munkaviszony'
                 base = None
                 if args.reported_bases and year in (2021, 2024):
@@ -287,7 +292,9 @@ if args.jenyi_career or args.primary_jel or args.career or args.reported_bases o
                 if kind == 'insurance':
                     rows.append(common + ['Minta Z',role,recognised,'N',None,'N',None,0])
                 else:
-                    rows.append(common + [None,'Minta Z',role,(1250000 if args.proportional_service and year == 2017 else 3600000) if base is None else None,0,0,0,0,base or 0,None])
+                    rows.append(common + [None,'Minta Z',role,(800000 if args.sickness_service and year == 2014 else 1250000 if args.proportional_service and year == 2017 else 3600000) if base is None else None,0,0,0,0,base or 0,None])
+                    if args.sickness_service and year == 2014:
+                        rows.append([common[0]+1,'2014.08.05.','2014.09.30.',57,None,'Táppénz',None,None,None,None,None,None,None])
             if args.transition_bases and group == 1:
                 common = [21, '2020.07.01.', '2020.12.31.']
                 role = ('Megbízási', 'jogviszony')

@@ -349,3 +349,17 @@ test('GYES hint is revoked when a following page adds ambiguous continuation tex
  p.push(page(3,[...head('earnings',100),word('egyéb jogviszony',390,130),...erow(2,160)]));
  const r=extractRegistryLayout(p);assert.equal(r.earnings[0].category,'conditional-benefit');assert.equal(r.earnings[0].benefitKind,undefined);
 });
+
+test('only an exact ruled ordinary sickness label preserves the full-value hint',()=>{
+ for(const [label,expected] of [['Táppénz',true],['Baleseti táppénz',undefined],['Fizetés nélküli szabadság',undefined],['Táppénz egyéb',undefined]]) {
+  const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...row(earn,140,[1,'2004.01.05.','2004.01.06.',2,null,label,null,null,null,null,null,null,null])]),[118,160]);
+  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[0].sicknessBenefit,expected);
+ }
+ const p=basic();p[1].runs.push(...row(earn,170,[2,'2004.01.05.','2004.01.06.',2,null,'Táppénz',null,null,null,null,null,null,null]));
+ assert.equal(extractRegistryLayout(p).earnings[1].sicknessBenefit,undefined);
+});
+test('sickness hint is revoked by ambiguous cross-page continuation',()=>{
+ const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...row(earn,140,[1,'2004.01.05.','2004.01.06.',2,null,'Táppénz',null,null,null,null,null,null,null])]),[118,160]);
+ p.push(page(3,[...head('earnings',100),word('egyéb jogviszony',390,130),...erow(2,160)]));
+ assert.equal(extractRegistryLayout(p).earnings[0].sicknessBenefit,undefined);
+});

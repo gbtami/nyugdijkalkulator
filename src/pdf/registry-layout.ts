@@ -13,7 +13,7 @@ function benefitHint(label:string):IsolatedBenefitKind|undefined {
   }
 }
 export const benefitLabels:Record<IsolatedBenefitKind,string>={gyes:'GYES',gyet:'GYET',gyed:'GYED',jobseekerAllowance:'Álláskeresési járadék'};
-export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind }
+export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true }
 export interface InsuranceRow extends SourceRow { recognisedDays: number }
 export interface EarningsRow extends SourceRow {
   unpaidDays: number | null; regular: number | null; bonus: number | null;
@@ -377,6 +377,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         const combined=categoryHint(joined,previous.uncertain);
         // Positive benefit evidence and prior ambiguity must survive joining.
         delete previous.row.benefitKind;
+        delete previous.row.sicknessBenefit;
         previous.row.category=previous.row.category==='conditional-benefit'?'conditional-benefit':combined;
         result.continuedRows!++;
       } else if(leading.length && previous) {
@@ -390,6 +391,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         } else {
           const combined=categoryHint(joined,true);
           delete previous.row.benefitKind;
+          delete previous.row.sicknessBenefit;
           previous.row.category=previous.row.category==='conditional-benefit'||combined==='conditional-benefit'?'conditional-benefit':'ambiguous';
           uncertain.add(first);roles.get(first)!.push(...leading);
           if(combined==='conditional-benefit') {
@@ -417,9 +419,11 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           const row:SourceRow={page:page.page,serial,start:a,end:b,category:possibleBenefit.has(start)?'conditional-benefit' as const:categoryHint(label,uncertain.has(start))};
           // A narrow lexical hint, not a legal classification. Only a closed,
           // ruled, unambiguous row is eligible; continuation evidence revokes it.
-          if(row.category==='conditional-benefit'&&bounds.has(start)&&!uncertain.has(start)&&!possibleBenefit.has(start)&&!(openBottom&&start===lastStart)&&!(start===first&&forwardLabel)) {
-            const hint=benefitHint(label);
-            if(hint)row.benefitKind=hint;
+          if(bounds.has(start)&&!uncertain.has(start)&&!possibleBenefit.has(start)&&!(openBottom&&start===lastStart)&&!(start===first&&forwardLabel)) {
+            if(row.category==='conditional-benefit') {
+              const hint=benefitHint(label);
+              if(hint)row.benefitKind=hint;
+            } else if(h.kind==='earnings'&&row.category==='unpaid'&&label==='táppénz') row.sicknessBenefit=true;
           }
           const span=Math.round((Date.parse(b)-Date.parse(a))/86400000)+1;
           if(h.kind==='insurance') {

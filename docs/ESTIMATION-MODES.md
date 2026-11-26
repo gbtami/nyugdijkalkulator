@@ -800,3 +800,7 @@ and unresolved questions. Synthetic `--sole-proprietor-bases`: 286,745 HUF,
 ## Phase 68 — proportional service time
 
 Both automatic methods now share a narrow assumed proportional-service preparation, with unchanged entitlement and divisor days. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md) for the applicable 2017–19 and 2021–26 matched whole-month employee scenario, MÁK worked example, exceptions, fallback and release limitations. Other periods retain the earlier no-reduction assumption.
+
+## Phase 69 — partial-month and sickness service
+
+The shared amount-service preparation now covers matched ordinary employee periods in 2014–19 and 2021–26, using monthly minima for full paid months and 1/30 per partial paid day. Exact recognised ordinary sickness days are added back at full value; generic absence labels retain the previous fallback. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md) for the MÁK 2014 worked example, scope and rational rounding decision. Entitlement and previously prepared divisor days are unchanged. No historical input is requested.

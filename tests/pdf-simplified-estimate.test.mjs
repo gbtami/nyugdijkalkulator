@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reviewRegistry} from '../dist/pdf/annual-review.js';
 import {prepareSimplifiedPdf,estimateSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
-import {wholeMonthService} from '../dist/pdf/proportional-service.js';
+import {wholeMonthService,proportionalPeriodService} from '../dist/pdf/proportional-service.js';
 import {calculateEstimates} from '../dist/estimates.js';
 
 const start='2026-12-01';
@@ -986,7 +986,7 @@ test('whole-month threshold follows January 2021 and December 2023 minimum-wage 
   assert.equal(wholeMonthService('2021-01-01','2021-02-28',100000).minimumWageTotal,328400);
   assert.equal(wholeMonthService('2023-01-01','2023-12-31',1000000).minimumWageTotal,2818800);
 });
-for(const [a,b,gross] of [['2016-01-01','2016-12-31',100],['2020-01-01','2020-12-31',100],['2024-02-02','2024-02-29',100],['2024-02-01','2024-02-28',100],['2024-02-01','2024-02-30',100],['2024-12-01','2025-01-31',100],['2024-02-01','2024-02-29',0]])test(`whole-month service rejects unsupported ${a}/${b}/${gross}`,()=>assert.equal(wholeMonthService(a,b,gross),undefined));
+for(const [a,b,gross] of [['2013-01-01','2013-12-31',100],['2020-01-01','2020-12-31',100],['2024-02-02','2024-02-29',100],['2024-02-01','2024-02-28',100],['2024-02-01','2024-02-30',100],['2024-12-01','2025-01-31',100],['2024-02-01','2024-02-29',0]])test(`whole-month service rejects unsupported ${a}/${b}/${gross}`,()=>assert.equal(wholeMonthService(a,b,gross),undefined));
 test('automatic amount-service reduction does not change entitlement, coverage or divisor days',()=>{
   const l=career();l.earnings.find(e=>e.start==='2017-01-01').regular=1250000;
   const r=get(l),copy=structuredClone(r),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');
@@ -1024,4 +1024,65 @@ for(const [name,mutate] of [
 ])test(`low earnings with ${name} retain the explicit no-reduction assumption`,()=>{
   const l=career();l.earnings.find(e=>e.start==='2017-01-01').regular=10000;mutate(l);
   const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,7305);assert.ok(p.assumptions.includes('amount-service-equals-entitlement'));assert.equal(year(p,2017).proportionalService,undefined);
+});
+
+test('MÁK published 2014 sickness example: 240 paid amount days plus 57 sickness days',()=>{
+  const t=proportionalPeriodService('2014-01-01','2014-12-31',800000,[{start:'2014-08-05',end:'2014-09-30'}]);
+  assert.equal(t.minimumWageTotal,30856000/30);assert.equal(Math.round(t.minimumWageTotal),1028533);
+  assert.equal(t.months,10);assert.equal(t.insuredDays,365);assert.equal(t.amountDays,297);
+  assert.deepEqual(t.paidPeriod,{days:308,partialMonthDays:4,sicknessDays:57,amountDays:240});
+});
+test('partial months use thirtieths, but full February uses the monthly minimum',()=>{
+  const t=proportionalPeriodService('2014-01-17','2014-02-28',76125);
+  assert.equal(t.minimumWageTotal,152250);assert.equal(t.months,1);assert.equal(t.insuredDays,43);
+  assert.deepEqual(t.paidPeriod,{days:43,partialMonthDays:15,sicknessDays:0,amountDays:22});
+  assert.equal(t.amountDays,22);
+  assert.equal(proportionalPeriodService('2024-02-01','2024-02-28',1).minimumWageTotal,266800*28/30);
+  assert.equal(proportionalPeriodService('2024-02-01','2024-02-29',1).minimumWageTotal,266800);
+});
+test('partial-period threshold respects changing monthly minima',()=>{
+  const t=proportionalPeriodService('2023-11-16','2023-12-15',124700);
+  assert.equal(t.minimumWageTotal,249400);assert.equal(t.amountDays,15);
+  assert.equal(proportionalPeriodService('2023-11-16','2023-12-15',249400).amountDays,30);
+});
+for(const [year,min] of [[2014,101500],[2015,105000],[2016,111000]])test(`verified ${year} minimum wage is used`,()=>{
+  assert.equal(wholeMonthService(`${year}-01-01`,`${year}-12-31`,min*6).minimumWageTotal,min*12);
+  assert.equal(wholeMonthService(`${year}-01-01`,`${year}-12-31`,min*6).amountDays,Math.ceil(days(`${year}-01-01`,`${year}-12-31`)/2));
+});
+for(const [name,periods] of [
+  ['outside insurance',[{start:'2014-01-01',end:'2014-04-30'}]],
+  ['duplicate overlap',[{start:'2014-08-01',end:'2014-08-10'},{start:'2014-08-10',end:'2014-08-20'}]],
+  ['invalid date',[{start:'2014-08-01',end:'2014-09-31'}]],
+  ['all days excluded',[{start:'2014-05-01',end:'2014-12-31'}]],
+])test(`partial service rejects ${name}`,()=>assert.equal(proportionalPeriodService('2014-05-01','2014-12-31',800000,periods),undefined));
+function sicknessCareer(){
+  const l=career();l.earnings.find(e=>e.start==='2014-01-01').regular=800000;
+  l.earnings.push(wage(2014,{serial:99,category:'unpaid',sicknessBenefit:true,start:'2014-08-05',end:'2014-09-30',regular:null,unpaidDays:57}));return l;
+}
+test('automatic sickness example reduces amount time by 68 days, not 125',()=>{
+  const l=sicknessCareer(),r=get(l),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');
+  assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7237);
+  assert.equal(year(p,2014).row.days,308);assert.equal(year(p,2014).proportionalService.amountDays,297);
+  assert.equal(r.sourceRecords.earnings.find(e=>e.serial===99).sicknessBenefit,true);
+  const e=estimatePdfComparison(r);assert.equal(e.status,'calculated');assert.equal(e.result.simplified.days,7248);assert.equal(e.result.simplified.serviceYears,19);
+  const unreduced=calculateEstimates({...p.input,amountServiceDays:7305}).simplified;
+  assert.equal(e.result.simplified.total,unreduced.total);assert.ok(e.result.simplified.final<unreduced.final);
+});
+test('partial employment months automatically reduce only fully recognised matched service',()=>{
+  const wages=career().earnings;const w=wages.find(e=>e.start==='2014-01-01');Object.assign(w,{start:'2014-01-17',end:'2014-02-28',regular:76125});
+  const p=prepareSimplifiedPdf(get(career(wages)));assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,6983);assert.equal(p.input.amountServiceDays,6962);
+  assert.equal(year(p,2014).row.days,43);assert.equal(year(p,2014).proportionalService.amountDays,22);
+});
+for(const [name,change] of [
+  ['unclassified absence',l=>delete l.earnings.at(-1).sicknessBenefit],
+  ['duplicate sickness row',l=>l.earnings.push({...l.earnings.at(-1),serial:100})],
+  ['salary bonus',l=>l.earnings.find(e=>e.start==='2014-01-01').bonus=100],
+])test(`sickness service retains no-reduction assumption for ${name}`,()=>{
+  const l=sicknessCareer();change(l);const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');
+  assert.equal(p.input.amountServiceDays,p.input.serviceDays);assert.equal(year(p,2014).proportionalService,undefined);
+});
+
+test('partly recognised insurance with sickness does not bypass the ordinary coverage guard',()=>{
+  const l=sicknessCareer();l.insurance.find(i=>i.start==='2014-01-01').recognisedDays--;l.serviceStatements[0].days--;
+  withheld(get(l),'unresolved-years');
 });

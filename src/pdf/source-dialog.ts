@@ -20,7 +20,7 @@ function record(row:SourceRow,expanded:boolean) {
   const detail=el('details');detail.className='pdf-source-record';detail.open=expanded;
   detail.append(el('summary',`${row.page}. oldal / ${row.serial}. sorszám · ${date(row.start)} – ${date(row.end)}`));
   const list=el('dl');list.className='pdf-source-fields';
-  field(list,'Felismert jogcím (nem jogi minősítés)',row.benefitKind?`${benefitLabels[row.benefitKind]} – feltételesen beszámítható ellátás`:categories[row.category??'ambiguous']);
+  field(list,'Felismert jogcím (nem jogi minősítés)',row.sicknessBenefit?'Táppénz – bér nélküli időszak':row.benefitKind?`${benefitLabels[row.benefitKind]} – feltételesen beszámítható ellátás`:categories[row.category??'ambiguous']);
   detail.append(list);return {detail,list};
 }
 function insuranceRecord(row:InsuranceRow,expanded:boolean) {
