@@ -123,7 +123,7 @@ function estimatePdf(review:RegistryReview,compare:boolean):PdfEstimate {
   if(compare&&benefits.length) {
     try {
       const {simplified}=calculateEstimates(input);
-      if(benefits.length!==1)return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'favourable-unavailable',reason:'Több ellátási év együttes kedvezőbb számítása még nem támogatott.'}}};
+      if(benefits.length!==1)return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'favourable-unavailable',reason:'Több ellátási év esetén a kedvezőbb számításhoz szükséges jogszabályi csoportosítás még nem tisztázott.'}}};
       try {
         // Reuse ordinary detailed refinements in BOTH alternatives. The baseline
         // is independently preserved even if the benefit comparison fails.

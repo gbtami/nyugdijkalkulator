@@ -559,3 +559,14 @@ test('mixed alternative retains other historical mandate refinements',()=>{
   assert.equal(d.comparison.commonAnnual.find(y=>y.year===2019).assumedMandateContribution.contributions,1020000);
   assert.equal(d.years.find(y=>y.year===2024).status,'simplified');
 });
+
+test('different statutory benefit categories across years retain exactly the simplified baseline',()=>{
+ const l=mixedCareer(),other=modernBenefitCareer('gyes',2023);
+ l.earnings[17]=other.earnings[17];l.insurance[17]=other.insurance[17];
+ const r=get(l),base=estimateSimplifiedPdf(r),e=estimatePdfComparison(r);
+ assert.equal(base.status,'calculated');assert.equal(e.status,'calculated');
+ assert.deepEqual(e.result.simplified,base.result.simplified);
+ assert.equal(e.result.detailed.status,'favourable-unavailable');
+ assert.equal(e.result.simplified.days,6850);
+ assert.match(e.result.detailed.reason,/csoportosítás/);
+});

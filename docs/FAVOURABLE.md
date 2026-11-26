@@ -213,3 +213,94 @@ uv run --with reportlab python scripts/make-synthetic-pdf.py --mixed-benefit /tm
 npm run build
 node scripts/test-mixed-benefit-pdf.mjs /tmp/synthetic-pension-mixed-benefit-career.pdf
 ```
+
+
+## Phase 57: legal grouping research (2026-11-26)
+
+### Evidence for the 2026 award
+
+- [Tny §22(2)](https://net.jogtar.hu/jogszabaly?docid=99700081.TV),
+  consolidated version effective 2026-09-27, inspected 2026-11-26.
+  Points (a)–(g) identify conditional income types; (h) includes earnings
+  from insured work during payment of (a)–(f), not (g). The single
+  favourable-treatment condition applies to the list independently of
+  payment date. It does not expressly specify an all-career, per-point,
+  per-benefit-type or per-period comparison algorithm. The paragraph's
+  current structure alone does not establish an entitlement to choose
+  arbitrary subsets.
+- [Vhr §§14(6), 15, 16(1)](https://net.jogtar.hu/jogszabaly?docid=99700168.kor),
+  consolidated version effective 2026-07-01, inspected 2026-11-26: benefits
+  must be accounted for as earnings using the applicable annual netting
+  rules and the divisor must match included income days. Annual netting
+  is not evidence that calendar years are independently selectable groups.
+- [1998 LXXVII §3 and §20](https://njt.jog.gov.hu/jogszabaly/1998-77-00-00):
+  amendment effective 1999-01-01 for awards after 1998-12-31. The then
+  wording explicitly included the combined amount (együttes összegét)
+  of listed benefits and insured earnings during their payment in the
+  favourable alternative. This is historical evidence for joint treatment,
+  particularly of concurrent earnings, not a complete amendment audit
+  or proof of the exact 2026 grouping granularity.
+- [MÁK pension methodology](https://www.allamkincstar.gov.hu/nyugdij/sajat-jogu-ellatasok/az-oregsegi-nyugdij-osszegenek-szamitasa),
+  inspected 2026-11-26, identifies the conditional income categories and
+  the favourable condition but does not specify which separate benefit
+  periods are grouped. The simplified guides already documented in FAV-03
+  and FAV-04 omit these benefits; that baseline cannot validate detailed
+  grouping through differential comparison.
+- [NyugdíjGuru 2026 methodology](https://www.nyugdijguru.hu/nyugdij/oregsegi-nyugdij/mindent-a-nyugdijszamitasrol-2026-ban)
+  describes two whole-pension calculations, with the listed benefits and
+  associated wages included and excluded. This supports the collective
+  interpretation more strongly than independent subset maximisation, but
+  is professional commentary, not an authority ruling. Similar older
+  commentary is not independent confirmation of the same interpretation.
+
+The collective all-in/all-out interpretation is the leading research
+hypothesis. The exact legally permissible group, including repeated
+periods of one type, different types in the same statutory point, and
+benefits across statutory points, remains unresolved (FAV-02, U). Neither
+an explicit official grouping instruction nor a discriminating official
+worked example was found in the sources inspected. Exact historical
+intervals for a grouping rule have not been established. No new rule is
+being enabled. A future primary-source clarification or official example
+must distinguish the candidate interpretations, not merely show that low
+benefits are generally excluded.
+
+### Numerical counterexample
+
+A synthetic engine-only scenario fixes recognised service at 7,300 days,
+commencement 2026-12-01, full pension, no delay; ordinary regular earnings
+of 1,200,000 HUF in each full year 2012–2022, no bonuses or exempt wages.
+Two invented isolated benefits: full-year 2023 GYES gross 342,000 HUF
+(net 307,800), full-year 2024 GYED gross 4,000,000 HUF (net 3,060,000).
+Both are within the existing assumed benefit-netting windows. The engine's
+reviewed-group interface is used with synthetic complete annual alternatives;
+this is not authentic PDF data, a legally confirmed grouping or an oracle.
+
+| Counterfactual earnings selection | Monthly amount (HUF) |
+|---|---:|
+| Exclude both | 89,275 |
+| Include both | 88,145 |
+| Include GYES only | 83,240 |
+| Include GYED only | 94,085 |
+
+Both benefits are within point (b). A collective or per-point comparison
+selects 89,275; individual selection could yield 94,085 (4,810 more).
+The numerical maximum cannot be assumed legally permissible. This also
+illustrates why a test with two uniformly low benefits would not settle
+grouping. Tests pin all four hypothetical outputs, unchanged service,
+and order-independent whole-group evaluation. They do not enable a subset
+optimiser or imply that independent selection is prohibited by proven law.
+
+### Implementation decision
+
+Retain the existing single supported automatic benefit comparison and
+`compareFavourable` for a caller-established complete reviewed group.
+Multiple supported benefit years keep the valid simplified result; the
+UI explains the unresolved legal grouping rather than requesting missing
+history. No new executable pension rules, grouping defaults, manual
+questionnaire or release permissions. Same-year multiple benefits and
+concurrent earnings remain separate preparation problems. In future, if
+collective grouping is confirmed, build one complete included/excluded
+annual alternative per affected year and evaluate all years together;
+never add two independently annualised taxes for one calendar year.
+Coverage/supplementation must remain valid in both branches. Continue
+other supported PDF preparation work while FAV-02 is unresolved.

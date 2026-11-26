@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compareFavourable, favourableDemo, isolatedGyesYear} from '../dist/favourable.js';
+import {compareFavourable, favourableDemo, isolatedGyesYear, isolatedBenefitYear} from '../dist/favourable.js';
 import {calculatePension} from '../dist/pension.js';
 import {yearDays} from '../dist/historical.js';
 import {factorThousandths} from '../dist/valorisation-2026.js';
@@ -63,4 +63,20 @@ test('mixed benefit comparison checks coverage on the entire excluded baseline',
   assert.throws(()=>compareAssumedBenefit(common,benefit,{...wage,regular:1}),RangeError);
   assert.throws(()=>compareAssumedBenefit(common,benefit,{...wage,days:277}),RangeError);
   assert.throws(()=>compareAssumedBenefit({...common,earnings},benefit,wage),RangeError);
+});
+
+// Numerical sensitivity only: the separate calls below are counterfactual
+// groupings, NOT a rule allowing automatic selection of individual periods.
+test('collective childcare inclusion can lose even when GYED alone would win',()=>{
+ const input={...common(),earnings:Array.from({length:11},(_,i)=>({year:2012+i,days:yearDays(2012+i),regular:1200000,bonus:0,exempt:0}))};
+ const low=isolatedBenefitYear({year:2023,kind:'gyes',gross:342000,days:365,isolatedConfirmed:true});
+ const high=isolatedBenefitYear({year:2024,kind:'gyed',gross:4000000,days:366,isolatedConfirmed:true});
+ const both=compareFavourable(input,group(low,high));
+ const onlyLow=compareFavourable(input,group(low)),onlyHigh=compareFavourable(input,group(high));
+ assert.equal(both.excluded.final,89275);assert.equal(both.included.final,88145);
+ assert.equal(onlyLow.included.final,83240);assert.equal(onlyHigh.included.final,94085);
+ assert.equal(both.preferred,'excluded');assert.equal(onlyHigh.preferred,'included');
+ assert.equal(both.included.days-both.excluded.days,731);
+ assert.equal(both.included.serviceYears,both.excluded.serviceYears);
+ assert.deepEqual(compareFavourable(input,group(high,low)),both);
 });
