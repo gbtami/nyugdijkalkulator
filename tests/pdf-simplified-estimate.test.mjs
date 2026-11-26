@@ -1323,3 +1323,27 @@ test('two distinct explicit leave periods reconcile exactly without double subtr
  l.earnings.push({...l.earnings.at(-1),serial:51,start:'2016-06-01',end:'2016-06-05'});
  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,2016).row.days,356);assert.equal(p.input.serviceDays,7295);
 });
+
+// MÁK published 2026 worked example p. 6 supplies the independent 1988
+// annual net checkpoint, not a real person's registry row or whole career.
+function historicBonusCareer(year,overrides={}) {
+ const w=wage(year,{serial:40,regular:93000,bonus:0,exemptBonus:7000,...overrides});
+ const l=career([w,...career().earnings]);l.serviceStatements[0].start=w.start;return l;
+}
+test('explicit 1988 exempt bonus reaches the published MÁK annual checkpoint through PDF preparation',()=>{
+ const r=get(historicBonusCareer(1988)),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');
+ assert.equal(year(p,1988).status,'reported');assert.deepEqual(year(p,1988).row,{year:1988,regular:93000,bonus:0,exempt:7000,days:366});
+ const e=estimateSimplifiedPdf(r);assert.equal(e.status,'calculated');
+ const n=e.result.simplified.annual.find(x=>x.year===1988);
+ assert.equal(n.ceiling,null);assert.equal(n.regularAfterContributions,83700);assert.equal(n.exemptAfterContributions,6300);assert.equal(n.taxBase,71700);assert.equal(n.tax,4825);assert.equal(n.net,85175);assert.equal(n.valorised,5859614);
+ const b=estimateSimplifiedPdf(get(historicBonusCareer(1988,{exemptBonus:0})));assert.equal(b.status,'calculated');
+ assert.equal(b.result.simplified.annual.find(x=>x.year===1988).tax,n.tax);assert.equal(b.result.simplified.days,e.result.simplified.days);assert.ok(e.result.simplified.final>b.result.simplified.final);
+});
+test('partial historical boundary year retains both exempt amounts without annualising or adding days for the bonus',()=>{
+ const l=historicBonusCareer(1990,{start:'1990-07-01',regular:60000,bonus:10000,exemptRegular:2000,exemptBonus:5000});
+ const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,1990).status,'reported-partial-year');assert.deepEqual(year(p,1990).row,{year:1990,regular:60000,bonus:10000,exempt:7000,days:184});
+ const e=estimateSimplifiedPdf(get(l));assert.equal(e.status,'calculated');assert.equal(e.result.simplified.annual.find(x=>x.year===1990).exemptAfterContributions,6300);
+});
+test('1991 exempt bonus withholds the complete automatic estimate',()=>{
+ const e=withheld(get(historicBonusCareer(1991)),'unresolved-years');assert.ok(year(e,1991).issues.includes('exempt-bonus'));
+});

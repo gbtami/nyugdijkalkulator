@@ -104,3 +104,6 @@ Annual maintenance: add new year pack only after official coefficients published
 - [ ] Investigate additional historical public-sector relationship labels, partially recognised service periods, non-insured additional income and historical absence/earnings combinations using private diagnostics and independently invented regression cases.
 
 - [x] Add explicit partially recognised insurance diagnostics and support a narrow reconciled unpaid-leave scenario for uncapped ordinary earnings in 2013–2019 (SRV-05, [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md)); other causes, low wages and authentic field validation remain unresolved.
+
+- [x] Support explicitly classified pension-contributory exempt bonuses in ordinary wage rows from 1988–1990, combining both exempt columns for netting without changing service or divisor days; match the published 1988 annual netting checkpoint (ORD-26, [EXEMPT-BONUSES](EXEMPT-BONUSES.md)).
+- [ ] Verify authentic populated exempt-bonus columns, standalone awards and any other historical classifications; investigate overlapping earnings records and relationship ownership without double-counting or guessing primary occupation.

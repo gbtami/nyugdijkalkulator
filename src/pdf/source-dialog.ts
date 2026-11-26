@@ -66,6 +66,7 @@ export function installSourceDialog() {
         field(list,'Kereset',sourceNumber(c.regular,'Ft'));field(list,'Jutalom',sourceNumber(c.bonus,'Ft'));
         field(list,'Adómentes kereset',sourceNumber(c.exempt,'Ft'));field(list,'Osztónapok',sourceNumber(c.days,'nap'));
         body.append(el('h3',entry.candidate?'Ellenőrizendő éves javaslat':'Részleges éves javaslat (nem teljes kereset)'),list,el('p','A javaslat a felismert munkaviszony kereseti mezőit összegzi. Az osztónapok a megfelelő kereseti időszakok naptári napjai, az azonosított bér nélküli napok egyszeri levonásával. A biztosítási napok és a befizetett járulék nem közvetlen számítási bemenetek.'));
+        if(year>=1988&&year<=1990&&c.exempt>0)body.append(el('p','Az éves adómentes kereset a figyelembe vett adómentes jövedelem és adómentes jutalom együttes bruttó összege. A számítás járulékot von le, képzett személyi jövedelemadót nem.'));
       } else body.append(el('p','Ehhez az évhez nincs átvehető éves javaslat. Az éves táblázatban jelzett problémákat külön kell ellenőrizni.'));
       if(warnings.length) {
         const list=el('ul');for(const warning of warnings)list.append(el('li',warning));

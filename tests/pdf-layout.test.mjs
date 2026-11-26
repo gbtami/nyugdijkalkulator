@@ -470,3 +470,10 @@ test('unpaid leave hint is revoked by ambiguous continuation',()=>{
  p.push(page(3,[...head('earnings',100),word('egyéb jogviszony',390,130),...erow(2,160)]));
  assert.equal(extractRegistryLayout(p).earnings[0].unpaidLeave,undefined);
 });
+
+test('historical tax-exempt regular earnings and bonuses remain separate source columns',()=>{
+ const p=[page(1,[...head('insurance',100),...row(ins,140,[1,'1988.01.01.','1988.12.31.','Minta','Munkaviszony',366])]),
+  page(2,[...head('earnings',100),...row(earn,140,[1,'1988.01.01.','1988.12.31.',null,'Minta','Munkaviszony',93000,15000,null,2000,5000,null,11500])])];
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);
+ const e=r.earnings[0];assert.equal(e.regular,93000);assert.equal(e.bonus,15000);assert.equal(e.exemptRegular,2000);assert.equal(e.exemptBonus,5000);assert.equal(e.profitShare,null);assert.equal(e.paidPensionContribution,11500);
+});

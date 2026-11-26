@@ -207,3 +207,37 @@ test('EKHO evidence coexisting with a benefit still blocks all proposals',()=>{
  const y=r.years.find(y=>y.year===2022);assert.ok(y.issues.includes('ekho-unresolved'));assert.ok(y.issues.includes('conditional-benefit'));
  assert.equal(y.candidate,null);assert.equal(y.partialCandidate,undefined);assert.equal(r.sourceRecords.earnings[0].ekhoEvidence,true);
 });
+
+function historicExempt(year,overrides={}) {
+ const a=wage({start:`${year}-01-01`,end:`${year}-12-31`,regular:93000,bonus:15000,exemptRegular:2000,exemptBonus:5000,...overrides});
+ const i=insured({start:a.start,end:a.end,recognisedDays:(Date.parse(a.end)-Date.parse(a.start))/86400000+1});
+ return layout([a],[i],{serviceStatements:[{start:a.start,end:a.end,years:1,days:i.recognisedDays-365}]});
+}
+for(const year of [1988,1989,1990])test(`aggregates both explicitly exempt columns once in ${year}`,()=>{
+ const l=historicExempt(year),copy=structuredClone(l),r=reviewRegistry(l,start),y=r.years.find(x=>x.year===year);
+ assert.deepEqual(y.issues,[]);assert.deepEqual(y.candidate,{regular:93000,bonus:15000,exempt:7000,days:year===1988?366:365});
+ assert.equal(r.sourceRecords.earnings[0].exemptRegular,2000);assert.equal(r.sourceRecords.earnings[0].exemptBonus,5000);
+ assert.equal(acceptedRows(r,[year])[0].exempt,'7000');assert.deepEqual(l,copy);
+});
+test('1991 transition blocks exempt bonuses even when another ordinary wage could be selected',()=>{
+ const l=historicExempt(1991,{start:'1991-01-01',end:'1991-06-30',exemptRegular:null});
+ const b=wage({serial:2,start:'1991-07-01',end:'1991-12-31',regular:60000,bonus:0});
+ l.earnings.push(b);l.insurance.push(insured({serial:2,start:b.start,end:b.end,recognisedDays:184}));
+ l.serviceStatements=[{start:'1991-01-01',end:'1991-12-31',years:1,days:0}];
+ const r=reviewRegistry(l,start),y=r.years.find(x=>x.year===1991);
+ assert.ok(y.issues.includes('exempt-bonus'));assert.equal(y.candidate,null);assert.equal(y.partialCandidate,undefined);assert.throws(()=>acceptedRows(r,[1991],true));
+});
+for(const regular of [null,0])test(`standalone historic exempt bonus without positive wages (${regular}) is not evidence of paid days`,()=>{
+ const l=historicExempt(1988,{regular,bonus:null,exemptRegular:null});blocked(l,'exempt-bonus',1988);assert.equal(get(l,1988).partialCandidate,undefined);
+});
+for(const [field,value,issue] of [['profitShare',2000,'profit-share'],['contributionBase',2000,'contribution-base'],['ekhoEvidence',true,'ekho-unresolved'],['category','contractor','exempt-bonus']])test(`historical exempt bonus does not bypass ${issue}`,()=>{
+ blocked(historicExempt(1988,{[field]:value}),issue,1988);
+});
+test('overlapping historical wage rows with exempt bonuses remain unresolved',()=>{
+ const l=historicExempt(1988);l.earnings.push({...l.earnings[0],serial:2});blocked(l,'overlapping-earnings',1988);
+});
+test('historical sequential wage and exempt bonus records aggregate without extra days',()=>{
+ const l=historicExempt(1988);l.earnings[0].end='1988-06-30';
+ l.earnings.push({...l.earnings[0],serial:2,start:'1988-07-01',end:'1988-12-31',regular:30000,bonus:0,exemptRegular:null,exemptBonus:3000});
+ assert.deepEqual(get(l,1988).candidate,{regular:123000,bonus:15000,exempt:10000,days:366});
+});

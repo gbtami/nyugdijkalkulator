@@ -22,7 +22,7 @@ const messages:Record<ReviewCode,string>={
   'insured-income-regime':'Felismert egyéb biztosítási jogviszony: a kereseti alap, a korabeli levonások és az osztónapok ellenőrzendők; nem önmagában kedvezőbb számítási eset.',
   'contribution-base':'A járulékalapot képező összeg értelmezése szükséges.',
   'profit-share':'A részesedés besorolása szükséges.',
-  'exempt-bonus':'Az adómentes jutalom besorolása szükséges.',
+  'exempt-bonus':'Az adómentes jutalom csak 1988–1990. évi, azonos sorban közölt munkabér mellett vehető át automatikusan; más esetben ellenőrzés szükséges.',
   'exempt-after-1990':'Az adómentes kereset történeti besorolása szükséges.',
   'missing-regular':'A kereset mező üres, kézi ellenőrzés szükséges.',
   'missing-earnings':'A biztosítási idő egy részéhez nem rendelhető igazolt kereset.',
