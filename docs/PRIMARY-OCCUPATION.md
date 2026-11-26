@@ -170,3 +170,46 @@ uv run --with reportlab python scripts/make-synthetic-pdf.py --early-jenyi /tmp/
 npm run build
 node scripts/test-early-jenyi-pdf.mjs /tmp/synthetic-pension-early-jenyi.pdf
 ```
+
+
+## Phase 64: explicit 1992–1995 JEL reported bases (D, 2026-11-26)
+
+JEL provenance (1989-07-01–1996-12-31) does not establish uniform ceiling
+rules. In particular, the general employee ceiling introduced on 1992-03-01
+was not the first ceiling for company members:
+
+- [89/1990 (V. 1.) MT rendelet §§373–374, 377](https://njt.jog.gov.hu/jogszabaly/1990-89-20-65): the original text limits primary company-member pension contributions to 240,000 HUF/year, or 20,000/month (670/day) for partial membership, with specified periods excluded. The complete effective-date/amendment chain from July 1989 through 1991 is not yet verified. No executable pre-1992 extension.
+- [1992 IX, §49(3) and new T. §103/E(3)–(4)](https://njt.jog.gov.hu/jogszabaly/1992-9-00-00): explicitly retains the 20,000 HUF monthly ceiling for Jan–Feb 1992 for the named company-member categories (40,000 for two complete months), then 75,000/month for March–December (750,000 for ten complete months). Partial-month daily rates exist but are not modelled here. Never apply the uncapped employee Jan–Feb rule to JEL.
+- [1993 VIII, §§30, 39(1)](https://njt.jog.gov.hu/jogszabaly/1993-8-00-00): from 1993-03-01 replaces T. §103/E(3)–(5) with the daily 2,500 HUF ceiling and excludes after-tax distributions. The simplified 1993 scenario follows the existing MÁK aggregate guide (ORD-02): 75,000 per complete paid month in Jan–Feb and 2,500/day thereafter, 915,000 for a full year. This is a MÁK-style aggregate check, not an independently verified company-member final settlement. For 1994–95 reuse the existing 2,500/day aggregate scenario (ORD-08). The full intervening category-specific amendment and payment-date audit is outstanding.
+
+For 2026 awards only, extend `reportedBaseBaseline` from 1996 back to
+1992-01-01. Require explicitly JEL-classified positive reported bases,
+fully recognised matching company-member insurance, complete paid coverage,
+no competing or overlapping occupations, other income components or unpaid
+periods, and an amount within the applicable aggregate ceiling. Use the
+reported amount unchanged as the taxable regular calculation bucket, not
+as reclassified salary or verified historical gross. In 1992 require each
+source wholly on one side of March 1 and check the two period totals
+separately; headroom from one period cannot be transferred to the other.
+Reject partial capped months in 1992 or Jan–Feb 1993. Do not infer a split
+for annual crossing records, clip reported bases or derive bases from
+actual paid contributions. 1993 uses the combined aggregate check, not
+separate period allocation. Retain the source base and ceiling trace and
+explicit `primary-jel-base` assumption. Use existing annual employee-rate
+netting, no new detailed rates or statutory engine formulas; the older
+full-year category-rate hints remain unknown. No user questionnaire.
+
+Tests cover exact and one-forint-above boundaries, 1992 offsetting excesses,
+unsplit source rejection, partial monthly/daily periods, source immutability
+and ambiguous/unpaid records. The fictional `--early-jel` adds four years
+(1992: 40,000 + 750,000; 1993: 915,000; 1994: 912,500; 1995: 600,000 HUF)
+to the ordinary career. 8,766 recognised/divisor days, 356,900 HUF simplified,
+PDF.js import compared with separately assembled engine inputs. Independent
+MÁK comparison, authentic PDF semantics and full historical amendment audit
+remain outstanding; synthetic-only release gate unchanged.
+
+```sh
+uv run --with reportlab python scripts/make-synthetic-pdf.py --early-jel /tmp/synthetic-pension-early-jel.pdf
+npm run build
+node scripts/test-early-jel-pdf.mjs /tmp/synthetic-pension-early-jel.pdf
+```

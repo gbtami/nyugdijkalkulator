@@ -716,9 +716,9 @@ test('1996 explicit JEL base at the aggregate ceiling uses the simplified rate w
   assert.equal(year(r,1996).candidate,null);assert.equal(estimatePdfComparison(r).result.detailed.status,'not-prepared');
   assert.deepEqual(estimateSimplifiedPdf(r).result,estimateSimplifiedPdf(capReview(1996,{regular:915000})).result);
 });
-test('1996 JEL base is not clipped and the earlier years remain unsupported',()=>{
+test('1996 JEL base is not clipped and pre-1992 remains unsupported',()=>{
   withheld(cappedBaseReview(1996,{category:'primary-company-member',contributionBase:915001}),'unresolved-years');
-  withheld(cappedBaseReview(1995,{category:'primary-company-member',contributionBase:500000}),'unresolved-years');
+  withheld(cappedBaseReview(1991,{category:'primary-company-member',contributionBase:200000}),'unresolved-years');
 });
 for(const category of ['company-member','mixed-insured','contractor','self-employed'])test(`1996 does not infer a primary occupation from ${category}`,()=>{
   withheld(cappedBaseReview(1996,{category,contributionBase:500000}),'unresolved-years');
@@ -822,3 +822,44 @@ for(const [name,modify] of [
  ['overlapping income',l=>l.earnings.push({...l.earnings.at(-1),serial:52})],
  ['competing occupation',l=>l.insurance.at(-1).category='company-member'],
 ])test(`early JENYI refuses ${name}`,()=>{const l=earlyJenyi1992();modify(l);withheld(get(l),'unresolved-years');});
+
+function earlyJelCareer(y,records) {
+  const l=career();l.earnings.push(...records);l.insurance.push(...records.map(r=>insurance(r,{category:'company-member'})));
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  l.serviceStatements=[{start:records.map(r=>r.start).sort()[0],end:'2025-12-31',years:Math.floor(total/365),days:total%365}];
+  return l;
+}
+const jel=(y,overrides={})=>wage(y,{category:'primary-company-member',regular:null,contributionBase:500000,serial:50,...overrides});
+for(const y of [1993,1994,1995])test(`${y} explicit JEL accepts aggregate limit, rejects excess`,()=>{
+  const limit=y===1993?915000:912500;
+  const r=cappedBaseReview(y,{category:'primary-company-member',contributionBase:limit}),copy=structuredClone(r),p=prepareSimplifiedPdf(r),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(e.row.regular,limit);assert.equal(e.row.days,365);assert.equal(e.row.capAlreadyApplied,true);
+  assert.equal((e.trace.earlyCeiling??e.trace.ceiling).amount,limit);assert.equal(e.trace.sources[0].standardRate,null);
+  assert.ok(p.assumptions.includes('primary-jel-base'));assert.deepEqual(r,copy);
+  assert.equal(estimatePdfComparison(r).result.detailed.status,'not-prepared');
+  withheld(cappedBaseReview(y,{category:'primary-company-member',contributionBase:limit+1}),'unresolved-years');
+});
+const splitJel92=()=>earlyJelCareer(1992,[jel(1992,{end:'1992-02-29',contributionBase:40000}),jel(1992,{serial:51,start:'1992-03-01',contributionBase:750000})]);
+test('1992 JEL has a separate Jan–Feb ceiling, unlike employee wages',()=>{
+  const r=get(splitJel92()),p=prepareSimplifiedPdf(r),e=year(p,1992);
+  assert.equal(p.status,'prepared');assert.deepEqual(e.row,{year:1992,regular:790000,bonus:0,exempt:0,days:366,capAlreadyApplied:true});
+  assert.deepEqual(e.trace.earlyCeiling,{amount:790000,periods:[{label:'január–február',amount:40000,reportedBase:40000},{label:'március–december',amount:750000,reportedBase:750000}]});
+  assert.equal(estimatePdfComparison(r).status,'calculated');
+});
+for(const [name,modify] of [
+  ['early excess despite acceptable annual total',l=>{l.earnings.at(-2).contributionBase++;l.earnings.at(-1).contributionBase--;}],
+  ['late excess despite acceptable annual total',l=>{l.earnings.at(-2).contributionBase--;l.earnings.at(-1).contributionBase++;}],
+  ['unclassified company base',l=>l.earnings.at(-2).category='company-member'],
+  ['unpaid period',l=>l.earnings.at(-1).unpaidDays=1],
+])test(`1992 JEL rejects ${name}`,()=>{const l=splitJel92();modify(l);withheld(get(l),'unresolved-years');});
+test('1992 JEL refuses unsplit crossing source even below annual aggregate',()=>{
+  withheld(cappedBaseReview(1992,{category:'primary-company-member',contributionBase:500000}),'unresolved-years');
+});
+for(const [start,end,base,limit] of [['1992-01-01','1992-01-31',20000,20000],['1992-03-01','1992-03-31',75000,75000],['1993-02-01','1993-03-02',80000,80000],['1994-03-02','1994-03-03',5000,5000]])test(`partial JEL ${start} checks aggregate limit`,()=>{
+  const y=Number(start.slice(0,4)),l=earlyJelCareer(y,[jel(y,{start,end,contributionBase:base})]);
+  const p=prepareSimplifiedPdf(get(l)),e=year(p,y);assert.equal(p.status,'prepared');assert.equal((e.trace.earlyCeiling??e.trace.ceiling).amount,limit);
+  l.earnings.at(-1).contributionBase++;withheld(get(l),'unresolved-years');
+});
+for(const [start,end] of [['1992-01-02','1992-01-31'],['1992-03-02','1992-03-31'],['1993-02-02','1993-03-31']])test(`JEL refuses partial capped month ${start}`,()=>{
+  const y=Number(start.slice(0,4));withheld(get(earlyJelCareer(y,[jel(y,{start,end,contributionBase:10000})])),'unresolved-years');
+});

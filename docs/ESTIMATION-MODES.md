@@ -752,3 +752,16 @@ JENYI labels before March, partial capped months and above-cap totals
 remain blocked. No allocation, manual questionnaire or new detailed
 refinement. Fictional `--early-jenyi`: 327,400 HUF, 8,036 divisor days.
 See [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md) for limitations.
+
+
+## Phase 64: early explicit JEL
+
+ORD-19 extends the narrow reported-base assumption to 1992–95. A separate
+company-member ceiling applied in January–February 1992 (20,000 HUF per
+complete month), unlike ordinary wages. Require separate reported periods
+around March 1 and independently check their aggregate limits. 1993 uses
+the existing MÁK-style aggregate ceiling, 1994–95 the daily limit. No partial
+capped months, invented allocations or clipping. The 1989–91 amendment audit
+remains open. See [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md) for evidence,
+limits and fixture. Synthetic `--early-jel`: 356,900 HUF, 8,766 divisor days;
+no new detailed refinement, user questionnaire or release approval.
