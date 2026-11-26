@@ -110,3 +110,9 @@ Firefox smoke checks (synthetic only):
    invalidated and annual day limits update. Verify clear, narrow layout and
    keyboard interaction. The browser environment here blocked localhost
    navigation; actual DOM interaction checks remain outstanding.
+
+Phase 49: the primary PDF panel also reports the 1994–2012 aggregate ceiling
+assumption and affected annual amounts, daily limits and paid-day counts.
+Use the fictional `--daily-ceilings` fixture at 2026-12-01: expect 348,045 HUF,
+8,220 divisor days and 22 years 190 days service; no manual confirmations.
+The developer review still flags above-ceiling rows. See ESTIMATION-MODES.

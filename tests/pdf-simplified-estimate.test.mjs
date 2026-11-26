@@ -106,7 +106,7 @@ test('1993 below-cap annual earnings are prepared but later mixed capped earning
   const layout=career();const w=wage(1993,{regular:100000});layout.earnings.push(w);layout.insurance.push(insurance(w));
   layout.serviceStatements[0].start=w.start;layout.serviceStatements[0].years++;
   const e=prepareSimplifiedPdf(get(layout));assert.equal(e.status,'prepared');assert.equal(year(e,1993).status,'early-ceiling-baseline');assert.equal(year(e,1993).row.regular,100000);assert.ok(e.assumptions.includes('early-aggregate-ceilings'));
-  const capped=career();capped.earnings[0].regular=10000000;assert.ok(year(withheld(get(capped),'unresolved-years'),2006).issues.includes('mixed-ceiling'));
+  const capped=career();capped.earnings[0].regular=10000000;capped.earnings[0].bonus=1;assert.ok(year(withheld(get(capped),'unresolved-years'),2006).issues.includes('mixed-ceiling'));
 });
 test('malformed year sequence and invalid engine input never yield an amount',()=>{
   const r=normal();r.years.pop();withheld(r,'invalid-review');
@@ -179,4 +179,48 @@ test('actual pension contributions are not used to invent eligible income or net
   const a=withEarly(earlyWage(1993,950000,{paidPensionContribution:1234}));
   const b=withEarly(earlyWage(1993,950000,{paidPensionContribution:9876}));
   assert.deepEqual(estimateSimplifiedPdf(a),estimateSimplifiedPdf(b));
+});
+
+// Published MÁK guide annual values, independently transcribed for all years.
+const annualCaps=[912500,912500,915000,1204500,1565850,1854200,2020320,2197300,2368850,3905500,5307000,6000600,6325450,6748850,7137000,7446000,7453300,7665000,7942200];
+function capReview(y,overrides={}) {
+  const records=career().earnings.filter(w=>!w.start.startsWith(String(y)));
+  records.push(wage(y,{regular:annualCaps[y-1994]+1,...overrides}));
+  const layout=career(records);
+  layout.serviceStatements[0].start=records.map(r=>r.start).sort()[0];
+  return get(layout);
+}
+for(const [i,cap] of annualCaps.entries())test(`automatic ordinary aggregate ceiling ${1994+i}`,()=>{
+  const y=1994+i,r=capReview(y),p=prepareSimplifiedPdf(r);
+  assert.equal(p.status,'prepared');const e=year(p,y);
+  assert.equal(e.status,'daily-ceiling-baseline');assert.equal(e.row.regular,cap);
+  assert.equal(e.trace.reportedRegular,cap+1);assert.equal(e.trace.ceilingDays,days(`${y}-01-01`,`${y}-12-31`));
+  assert.equal(e.trace.dailyLimit*e.trace.ceilingDays,cap);
+  assert.ok(p.assumptions.includes('daily-aggregate-ceilings'));
+  assert.equal(year(r,y).candidate,null);assert.ok(year(r,y).issues.includes('mixed-ceiling'));
+  const at=prepareSimplifiedPdf(capReview(y,{regular:cap}));assert.equal(year(at,y).row.regular,cap);assert.notEqual(year(at,y).status,'daily-ceiling-baseline');
+  const above=estimateSimplifiedPdf(r),exact=estimateSimplifiedPdf(capReview(y,{regular:cap}));
+  assert.equal(above.status,'calculated');assert.equal(exact.status,'calculated');assert.deepEqual(above.result,exact.result);
+});
+test('partial first year uses paid calendar days, not full annual ceiling',()=>{
+  const p=prepareSimplifiedPdf(capReview(1999,{start:'1999-07-01',end:'1999-12-31',regular:2000000}));
+  assert.equal(p.status,'prepared');const e=year(p,1999);assert.equal(e.row.regular,934720);assert.equal(e.row.days,184);
+});
+test('2013 is uncapped and has no daily ceiling provenance',()=>{
+  const p=prepareSimplifiedPdf(capReview(2013,{regular:10000000,bonus:10000}));assert.equal(p.status,'prepared');assert.equal(year(p,2013).row.regular,10000000);assert.equal(year(p,2013).status,'reported');assert.ok(!p.assumptions.includes('daily-aggregate-ceilings'));
+});
+test('above-ceiling regular plus bonus and unresolved other fields stay blocked',()=>{
+  for(const extra of [{bonus:1},{contributionBase:1000},{unpaidDays:1},{category:'contractor'},{profitShare:1},{exemptRegular:1}])withheld(capReview(1999,extra),'unresolved-years');
+});
+test('matched unpaid row still blocks automatic above-cap preparation',()=>{
+  const layout=career();layout.earnings[0].regular=10000000;
+  layout.earnings.push(wage(2006,{serial:100,category:'unpaid',start:'2006-02-01',end:'2006-02-05',regular:null,unpaidDays:5}));
+  withheld(get(layout),'unresolved-years');
+});
+test('sequential employee records use a single annual aggregate ceiling',()=>{
+  const r=withEarly(wage(1999,{start:'1999-01-01',end:'1999-06-30',regular:1000000}),wage(1999,{start:'1999-07-01',end:'1999-12-31',regular:1000000}));
+  const p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');assert.equal(year(p,1999).row.regular,1854200);
+});
+test('overlapping employee records cannot enter the automatic ceiling scenario',()=>{
+  withheld(withEarly(wage(1999,{regular:2000000}),wage(1999,{regular:1000000})),'unresolved-years');
 });

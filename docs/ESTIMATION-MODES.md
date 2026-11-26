@@ -242,6 +242,57 @@ manual review and calculation status. The existing annual confirmation guard
 remains strictly a manual test guard. No new historical inputs are required
 and no calculation methodology changes in this phase. See [UI-PREVIEW](UI-PREVIEW.md).
 
+## Phase 49: ordinary daily-ceiling aggregate scenario (1994–2012)
+
+For 2026 commencement dates only, `src/pdf/daily-baseline.ts` extends the
+simplified preparation to ordinary regular-only employee income above the
+annual daily ceiling. MÁK's [earnings entry guide, pp. 1–2](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/utmutato-a-kereseti-adatok-rogzitesehez)
+lists all daily and full-year limits from 1994-01-01 through 2012-12-31 and
+confirms abolition from 2013-01-01. The existing `dailyCeiling()` values agree
+with every listed annual limit (including leap years); no rate table change.
+Historical statutory support: [1993 VIII §29](https://njt.jog.gov.hu/jogszabaly/1993-8-00-00)
+replaced 1975 II §103/B(2),(4)–(5) from March 1993 with the daily 2,500 HUF
+annual aggregate and exclusion of unpaid periods, including part-year
+insurance; [1996 LXXXVII §12](https://njt.jog.gov.hu/jogszabaly/1996-87-00-00)
+replaced it for 1997 with 3,300 HUF and a no-contributory-income exclusion;
+[1997 LXXX §24(2),(4)](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0)
+provides the annual daily-limit framework from 1998; the
+[later text](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.58) also records
+annual budget-law references and exclusions. These sources support the
+narrow scenario, not an exhaustive audit of the intervening amendments or
+transitional payment-date rules.
+
+Only `mixed-ceiling` (the legacy review code also used for regular-only
+above-cap years) and optional `partial-document-year` may be present. All
+referenced records must be ordinary employee income, nonoverlapping, with
+positive regular wages, no other nonzero monetary fields except actual paid
+pension contribution (unused), no unpaid days, and full recognised insurance
+intervals. Assume the unique paid calendar days are also ceiling days in this
+narrow scenario, not that divisor days always equal ceiling days. Clip the
+annual regular total once to daily limit × days; retain original amount,
+limit, day count and capped amount in trace and show the assumption in the
+Hungarian PDF panel. Multiple sequential rows are aggregated, not capped
+individually. This is the existing engine's ordinary annual clipping approach
+made available in automatic PDF preparation; it does not establish a verified
+historical contribution base. `capAlreadyApplied` prevents double clipping.
+The 1992–93 path, manual review, below-cap candidates and 2013+ treatment are
+unchanged. Mixed above-cap earnings, reported separate bases, conditional
+benefits, concurrent occupations, unpaid intervals in above-cap years and
+unresolved primary occupations remain outside this extension. No new historical
+questionnaire or independent MÁK result; no public release approval.
+
+Tests cover all 19 annual limits, exact versus one-forint-above cap,
+partial years, sequential records and blocked cases. The new independently
+invented `--daily-ceilings` PDF includes ordinary 1994, leap-year 1996,
+partial 1999, capped 2012 and uncapped 2013; expected 8,220 divisor days,
+348,045 HUF test amount. Run:
+
+```sh
+uv run --with reportlab python scripts/make-synthetic-pdf.py --daily-ceilings /tmp/synthetic-pension-daily-ceilings.pdf
+npm run build
+node scripts/test-daily-ceilings-pdf.mjs /tmp/synthetic-pension-daily-ceilings.pdf
+```
+
 ## Next milestones
 
 1. Extend the narrow automatic baseline to more PDF record types and verify
