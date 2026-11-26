@@ -33,3 +33,25 @@ test('July 2009 guaranteed wage minimum change does not affect ordinary minimum'
   assert.equal(minimumWage('2009-06-30'),71500);
   assert.equal(minimumWage('2009-07-01'),71500);
 });
+
+
+// Phase 75: compatibility checkpoints for the early general table.
+// Direct rate/start evidence is not an audit of every applicable exception.
+test('1988 initial minimum wage — provisional original pending',()=>{
+  assert.equal(minimumWage('1988-01-01'),3000);
+  assert.equal(minimumWage('1988-12-31'),3000);
+});
+for (const [before, start, previous, value, evidence] of [
+  ['1989-02-28','1989-03-01',3000,3700,'provisional'],
+  ['1989-09-30','1989-10-01',3700,4000,'provisional'],
+  ['1990-01-31','1990-02-01',4000,4800,'partial evidence; AB retroactivity'],
+  ['1990-08-31','1990-09-01',4800,5600,'corroborating decree; AB retroactivity'],
+  ['1990-11-30','1990-12-01',5600,5800,'direct earnings-month rule; AB retroactivity'],
+  ['1991-03-31','1991-04-01',5800,7000,'partial evidence'],
+  ['1991-12-31','1992-01-01',7000,8000,'direct general start'],
+  ['1993-01-31','1993-02-01',8000,9000,'direct general start'],
+  ['1994-01-31','1994-02-01',9000,10500,'provisional'],
+]) test(`early minimum wage ${start} — ${evidence}`,()=>{
+  assert.equal(minimumWage(before),previous);
+  assert.equal(minimumWage(start),value);
+});
