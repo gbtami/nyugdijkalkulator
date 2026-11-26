@@ -1,3 +1,4 @@
+import {divisorDraft,planDivisorDraft} from './divisor-draft.js';
 import {ordinaryBaseDraft,planOrdinaryDraft,jenyiSalaryDraft,planJenyiSalaryDraft} from './ordinary-draft.js';
 import { installSourceDialog } from './source-dialog.js';
 import { readPdfReview } from './browser-reader.js';
@@ -198,6 +199,18 @@ export function installPdfReview(form:ReviewForm) {
           refresh();
         });
         actions.append(stage);
+      }
+      const divisor=divisorDraft(review,y.year);
+      if(divisor){
+        cell.append(el('small',`Ellenőrizendő osztónap: ${divisor.days}; biztosítási naptári nap: ${divisor.insuredDays}, párhuzamos: ${divisor.concurrentDays}, kereset hiánya miatt kizárt: ${divisor.excludedDays}. Nem szolgálati idő és nem járulékplafon.`));
+        actions.append(button('Osztónap előtöltése (ellenőrizendő)',()=>{
+          if(!session)return;
+          const fields=form.readFields(),row=fields.rows.find(r=>r.year===y.year)!;
+          if(!window.confirm('Ellenőrizte a jogviszonyok és a kereseti, bér nélküli időszakok összerendelését? Minden párhuzamos jogviszonyban keresettel ellátott napok számítanak. Ez az összes figyelembe veendő keresethez tartozó javaslat, részleges kereseti adatokhoz nem használható ellenőrzés nélkül. Csak az osztónap mezőt töltjük elő; a keresetet, járulékszabályt és plafont külön ellenőrizze. Ez nem az év jóváhagyása.'))return;
+          try {form.writeRows([planDivisorDraft(session.review,fields.start,row)]);form.focusYear(y.year);status.textContent='Az osztónap előtöltve; az éves jövedelem és a számítási feltételek ellenőrzése még szükséges.';}
+          catch {status.textContent='Az osztónap előtöltése nem lehetséges. Meglévő értéket nem írunk felül.';}
+          refresh();
+        }));
       }
       actions.append(inspect,edit,checked,empty);cell.append(actions);controls.set(y.year,{state,select,manual:checked,empty});
       tr.append(cell);body.append(tr);

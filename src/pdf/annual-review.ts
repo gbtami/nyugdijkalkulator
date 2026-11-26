@@ -59,6 +59,12 @@ function statement(layout:LayoutResult):ServiceStatement|null {
 function addDays(set:Set<number>,r:{start:string;end:string}) {
   for(let d=day(r.start);d<=day(r.end);d++) set.add(d);
 }
+function ambiguousEmployeeInsurance(insurance:readonly InsuranceRow[],range:{start:string;end:string}):boolean {
+  const rows=insurance.filter(r=>r.category==='employee'&&overlaps(r,range)).sort((a,b)=>a.start.localeCompare(b.start));
+  let last='';
+  for(const r of rows){if(r.start<=last)return true;if(r.end>last)last=r.end;}
+  return false;
+}
 function coveredByInsurance(wages:readonly EarningsRow[], insurance:readonly InsuranceRow[], range:{start:string;end:string}):boolean {
   // Only fully recognised, ordinary insurance intervals may establish the
   // tentative coverage of an ordinary wage record. Not a legal service-time calculation.
@@ -81,7 +87,7 @@ function partialOrdinary(year:number,range:{start:string;end:string},records:Ear
     ![...records,...insurance].some(w=>(w.category==='ambiguous'||!w.category)&&overlaps(w,r))&&
     // Before 1997 only the primary occupation counts; don't choose between overlapping occupations.
     !(year<=1996&&[...insurance,...records].some(w=>w.category!=='employee'&&w.category!=='unpaid'&&overlaps(w,r)))&&
-    coveredByInsurance([r],insurance,range)&&
+    coveredByInsurance([r],insurance,range)&&!ambiguousEmployeeInsurance(insurance,r)&&
     !unpaid.some(a=>overlaps(a,r)&&(a.start<r.start||a.end>r.end||a.unpaidDays!==span(a)||hasMoney(a)||positive(a.paidPensionContribution))));
   if(!wages.length)return;
   const absences=unpaid.filter(a=>wages.some(r=>a.start>=r.start&&a.end<=r.end));
@@ -161,6 +167,7 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     const sortedWages=[...wages].sort((a,b)=>a.start.localeCompare(b.start));
     let latestWageEnd='';
     for(const r of sortedWages) {if(r.start<=latestWageEnd) {issues.add('overlapping-earnings');break;} if(r.end>latestWageEnd) latestWageEnd=r.end;}
+    if(ambiguousEmployeeInsurance(insurance,range)) issues.add('overlapping-insurance');
     if(wages.length&&!coveredByInsurance(wages,insurance,range)) issues.add('insurance-coverage');
     const earningDays=new Set<number>(),unpaidDays=new Set<number>();
     for(const r of wages) addDays(earningDays,r);

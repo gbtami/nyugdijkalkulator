@@ -129,3 +129,7 @@ regime and calculation; the annual breakdown must show separate gross and
 result clear. Reset and verify no values remain. On a suitable fictional
 registry, the draft action must fill the base only; all other fields and
 review status must remain unconfirmed. No browser verification claimed.
+
+## Concurrent ordinary insured divisor draft
+
+See [DIVISOR-DAYS](DIVISOR-DAYS.md) for the rule, narrow source association, independent confirmation and synthetic Firefox smoke test. A day-only draft is not a complete or partial wage proposal, a contribution ceiling, or an authority service-time determination.

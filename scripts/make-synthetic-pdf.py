@@ -13,12 +13,15 @@ from reportlab.pdfbase.ttfonts import TTFont
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+parser.add_argument('--concurrent', action='store_true', help='Fictional 2019 mixed insured relationships and divisor draft')
 parser.add_argument('--career', action='store_true', help='Complete fictional ordinary 2006–2025 career')
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
 if (args.split or args.headerless) and not args.career:
     parser.error('--split and --headerless require --career')
+if args.concurrent and args.career:
+    parser.error('--concurrent and --career are mutually exclusive')
 pdfmetrics.registerFont(TTFont('Fixture', args.font))
 c = canvas.Canvas(str(args.output), pagesize=(842, 595), invariant=1)
 c.setTitle('Fictional pension registry parser fixture')
@@ -70,8 +73,28 @@ def table(kind, top, rows, variant=False, open_last=False, headerless=False):
                     for i, line in enumerate(value):
                         write(line,x,top+header_h+n*row_h+12+i*10,6.5)
                 else:
-                    write(value,x,top+header_h+n*row_h+18,7 if args.career else 8)
+                    write(value,x,top+header_h+n*row_h+18,7 if args.career or args.concurrent else 8)
 
+
+if args.concurrent:
+    title(1)
+    write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
+    write('A 2019.01.01. és 2019.12.31. dátum közötti időszakra vonatkozóan Ön összesen',421,180,9)
+    write('1 év 0 nap nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel',421,195,9)
+    c.showPage()
+    title(2)
+    write('Biztosítási jogviszonyok/korkedvezményes időszakok',421,70,12)
+    table('insurance',100,[[1,'2019.01.01.','2019.12.31.','Minta A','Munkaviszony',365,'N',None,'N',None,0],
+                          [2,'2019.04.01.','2019.09.30.','Minta B','Egyéni vállalkozó',183,'N',None,'N',None,0]])
+    c.showPage()
+    title(3)
+    write('Jövedelmi adatok/munkabérrel ellátatlan időszakok',421,70,12)
+    table('earnings',100,[[1,'2019.01.01.','2019.12.31.',None,'Minta A','Munkaviszony',1500000,0,0,0,0,0,None],
+                          [2,'2019.02.01.','2019.02.05.',5,None,'Táppénz',None,None,None,None,None,None,None],
+                          [3,'2019.04.01.','2019.09.30.',None,'Minta B','Egyéni vállalkozó',None,0,0,0,0,300000,None]])
+    c.showPage()
+    c.save()
+    raise SystemExit(0)
 
 if args.career:
     # All amounts and periods independently invented, no input document.
