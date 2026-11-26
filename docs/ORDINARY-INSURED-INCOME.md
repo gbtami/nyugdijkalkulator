@@ -550,3 +550,52 @@ The narrow phase 61 exclusion is extended only for salary-shaped JENYI
 records in 1994–96 with complete disjoint employee insurance matching
 and an aggregate cap check. See ORD-17 and [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md).
 The source remains JENYI, not an independently confirmed payroll regime.
+
+
+## Phase 66: historical sole-proprietor reported bases (ORD-21)
+
+**Scope:** 1997-01-01–2012-12-31 reported income, 2026 pension commencement;
+assumed eligible taxable statutory pension base only, not a confirmed regime.
+Sources retrieved 2026-11-26:
+
+- [1996 LXXXVII](https://njt.jog.gov.hu/jogszabaly/1996-87-00-00), 1997
+  transition, §14 amending T. 103/D, especially (4)–(8): sole-proprietor
+  contribution base, monthly 99,000 HUF / daily 3,300 HUF limit and concurrent
+  annual limit, starting business and excluded-period rules. See ORD-14/15.
+- [1997 LXXX, original §29–30](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0),
+  effective 1998-01-01: withdrawal or flat-rate income, minimum and upper limit,
+  reporting and payment. [Later version §29–29/A](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.56)
+  includes EVA and excluded periods; [later §29](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.59)
+  expressly caps pension contributions. These are selected historical versions,
+  not a complete amendment audit of all tax regimes and exemptions.
+- [2012 CXLVII §30(3)](https://njt.jog.gov.hu/jogszabaly/2012-147-00-00.4):
+  substantive KATA provisions effective 2013-01-01. Absence of KATA earlier
+  does not establish an ordinary tax regime (EVA and flat-rate regimes existed).
+- [MÁK pension methodology](https://www.allamkincstar.gov.hu/nyugdij/sajat-jogu-ellatasok/az-oregsegi-nyugdij-osszegenek-szamitasa),
+  Tny §22(1)(b–c), (6), recognises statutory contribution bases and the
+  historical ceiling; proportional amount-specific service time may be relevant.
+  Existing ORD-14 aggregate ceiling and standard annual netting assumptions
+  are reused. The generic PDF field does not prove a pension-specific base.
+
+**Algorithm:** `reported-base-baseline.ts`: restrict new category to a whole
+annual preparation consisting solely of matched sole-proprietor records, with
+no overlaps, other occupations or unsupported issues. Each recognised day
+must be covered by exactly one positive base-only earnings record. Preserve
+reported amount if sum <= existing daily ceiling × matched days. Use ordinary
+annual simplified deduction and notional PIT, not an actual payroll calculation.
+`historical-sole-proprietor-base` assumption is displayed; no detailed rate
+refinement. No reconstruction of monthly cap settlements, tax regime, payment
+of contribution arrears, minimum base, proportional amount-specific service,
+or allocation between relationships. Existing general assumption that amount
+service equals entitlement service remains; no inference of verified common
+contribution bases. Pre-1997 primary-occupation and post-2012 KATA ambiguity,
+mixed records and above-ceiling records remain blocked. Manual review remains
+unchanged.
+
+**Validation:** every 1997–2012 annual exact/above cap boundary, partial year,
+1996/2013 boundaries, subsequent generic categories, mismatched and mixed
+records, sequential earnings, paid-contribution independence, synthetic PDF
+integration `--sole-proprietor-bases` (2008 2,400,000 HUF, 2012 7,942,200 HUF;
+286,745 HUF monthly result). D evidence: no independent MÁK result, authentic
+field semantics, full historical amendment audit or independently confirmed
+regime. Synthetic-only release gate unchanged.

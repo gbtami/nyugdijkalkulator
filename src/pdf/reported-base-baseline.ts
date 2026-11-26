@@ -8,8 +8,8 @@ import type {CategoryHint} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
 
 const DAY=86400000;
-const supported=(category:CategoryHint|undefined)=>category==='company-member'||category==='primary-company-member'||category==='contractor';
-const allowedIssues:readonly ReviewCode[]=['insured-income-regime','contribution-base','missing-earnings','partial-document-year','early-ceiling'];
+const supported=(category:CategoryHint|undefined,year:number)=>category==='company-member'||category==='primary-company-member'||category==='contractor'||(category==='self-employed'&&year>=1997&&year<=2012);
+const allowedIssues:readonly ReviewCode[]=['insured-income-regime','self-employed','contribution-base','missing-earnings','partial-document-year','early-ceiling'];
 export interface ReportedBaseTrace {
   reportedBase:number;
   rate:number;
@@ -30,11 +30,16 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
   // The simplified annual scenario is not a verified historical regime.
   // Only explicit primary-company-member (JEL) records from July 1989 are
   // eligible before 1997; never select a primary occupation from overlaps.
+  // Generic sole proprietors are restricted to the pre-KATA capped years.
   if(year<1989||year>2026||!issues.includes('contribution-base')||issues.some(i=>!allowedIssues.includes(i)))return;
   const dailyLimit=year<=1993?null:dailyCeiling(year);
   if(!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&!reconciledConcurrentService(review)))return;
   const {earnings,insurance}=sourceRecordsForYear(review,year);
   if(!earnings.length||earnings.length!==entry.sources.length||!insurance.length||insurance.length!==entry.insuranceSources.length)return;
+  // Do not infer the tax regime, mix sole-proprietor and other income, or
+  // resolve concurrent occupations. Only a sole-proprietor-only year qualifies.
+  const sole=[...earnings,...insurance].some(r=>r.category==='self-employed');
+  if(sole&&[...earnings,...insurance].some(r=>r.category!=='self-employed'))return;
   // Before 1992 a membership starting or ending within the year has its
   // own settlement limit. Do not infer identity or transfer headroom between
   // multiple insurance intervals. Split earnings within one interval are OK.
@@ -42,7 +47,7 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
   const rangeStart=Date.UTC(year,0,1),rangeEnd=Math.min(Date.UTC(year+1,0,1),Date.parse(review.start));
   const insured=new Map<number,CategoryHint>();
   for(const r of insurance) {
-    if(!supported(r.category)||(year<1997&&r.category!=='company-member'&&r.category!=='primary-company-member'))return;
+    if(!supported(r.category,year)||(year<1997&&r.category!=='company-member'&&r.category!=='primary-company-member'))return;
     const a=Date.parse(r.start),b=Date.parse(r.end);
     if(!Number.isFinite(a)||!Number.isFinite(b)||b<a||r.recognisedDays!==(b-a)/DAY+1)return;
     for(let d=Math.max(a,rangeStart);d<=Math.min(b,rangeEnd-DAY);d+=DAY) {
@@ -55,7 +60,7 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
   const march1992=Date.UTC(1992,2,1);
   const sources:ReportedBaseTrace['sources'][number][]=[];
   for(const r of earnings) {
-    if(!supported(r.category)||(year<1997&&r.category!=='primary-company-member')||r.contributionBase===null||!Number.isSafeInteger(r.contributionBase)||r.contributionBase<=0||r.contributionBase>1e12||
+    if(!supported(r.category,year)||(year<1997&&r.category!=='primary-company-member')||r.contributionBase===null||!Number.isSafeInteger(r.contributionBase)||r.contributionBase<=0||r.contributionBase>1e12||
       [r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.unpaidDays].some(v=>v!==null&&v!==0))return;
     const a=Date.parse(r.start),b=Date.parse(r.end);
     if(!Number.isFinite(a)||!Number.isFinite(b)||a<rangeStart||b>=rangeEnd||b<a)return;

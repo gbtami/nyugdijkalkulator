@@ -69,6 +69,8 @@
 - [x] Extend matched JENYI to March 1992–1993 with the existing monthly/daily aggregate ceiling scenario and separately reported uncapped Jan–Feb employee wages. No clipping, partial capped months or crossing March 1992 JENYI labels; independent comparison and authentic field validation pending (ORD-18).
 - [x] Extend explicit matched JEL to 1992–1995; distinct early 1992 company-member ceilings, preserve reported bases and reject crossing/unmatched records (ORD-19).
 - [x] Trace the July 1989–1991 JEL ceiling through the 1988, 1989, 1990 and 1992 provisions; support explicit matched JEL within the whole-month aggregate scenario (ORD-20).
+- [x] Support matched sole-proprietor-only reported bases in 1997–2012 within aggregate ceilings; explicit assumption, no KATA inference, no historical tax reconstruction or detailed deduction (ORD-21).
+- [ ] Investigate pre-1997 sole-proprietor records and post-2012 special tax regime labels, proportional service and actual pension-base field semantics before broadening sole-proprietor scenarios.
 - [ ] Audit early JEL partial-month settlements, excluded days, detailed historical deduction and authentic field semantics; no inference of competing primary occupations.
 - [ ] Verify reported historical pension bases and shared ceiling days/allocations where available and relevant to estimates; investigate NYENYI field semantics as needed.
 - [ ] Deferred: resolve pension-specific treatment of concurrent contribution exemptions and establish PDF input availability or defensible fallback before enabling the rates; full historical payroll reconstruction is out of scope.

@@ -891,3 +891,40 @@ test('early JEL does not transfer unused ceiling across distinct insurance inter
   const l=earlyJelCareer(1990,[jel(1990,{end:'1990-04-30',contributionBase:90000}),jel(1990,{serial:51,start:'1990-05-01',contributionBase:150000})]);
   withheld(get(l),'unresolved-years');
 });
+
+for(let y=1997;y<=2012;y++)test(`sole proprietor ${y} accepts exact ceiling, rejects excess`,()=>{
+  const cap=annualCaps[y-1994],options={category:'self-employed',contributionBase:cap};
+  const r=cappedBaseReview(y,options),p=prepareSimplifiedPdf(r),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'reported-base-baseline');
+  assert.equal(e.row.regular,cap);assert.equal(e.row.capAlreadyApplied,true);
+  assert.equal(e.trace.sources[0].category,'self-employed');assert.equal(e.trace.ceiling.amount,cap);
+  assert.ok(p.assumptions.includes('historical-sole-proprietor-base'));
+  assert.equal(year(r,y).candidate,null);
+  assert.equal(estimatePdfComparison(r).result.detailed.status,'not-prepared');
+  assert.deepEqual(estimateSimplifiedPdf(r).result,estimateSimplifiedPdf(capReview(y,{regular:cap})).result);
+  withheld(cappedBaseReview(y,{...options,contributionBase:cap+1}),'unresolved-years');
+});
+test('sole proprietor partial year keeps only matched days',()=>{
+  const options={category:'self-employed',start:'1999-07-01',contributionBase:900000};
+  const p=prepareSimplifiedPdf(cappedBaseReview(1999,options)),e=year(p,1999);
+  assert.equal(p.status,'prepared');assert.equal(e.row.regular,900000);assert.equal(e.row.days,184);
+  assert.equal(e.trace.ceiling.amount,934720);
+  withheld(cappedBaseReview(1999,{...options,contributionBase:934721}),'unresolved-years');
+});
+for(const y of [2013,2020,2024])test(`generic sole proprietor ${y} is not inferred to be non-KATA`,()=>withheld(get(baseCareer(y,'self-employed')),'unresolved-years'));
+test('1996 sole proprietor does not infer primary occupation',()=>withheld(cappedBaseReview(1996,{category:'self-employed',contributionBase:500000}),'unresolved-years'));
+for(const [name,modify] of [
+  ['missing base',l=>l.earnings[6].contributionBase=null],
+  ['mixed salary',l=>l.earnings[6].regular=100],
+  ['unpaid days',l=>l.earnings[6].unpaidDays=1],
+  ['missing insurance days',l=>l.earnings[6].end='2012-06-30'],
+  ['different insurance category',l=>l.insurance[6].category='company-member'],
+  ['overlapping earnings',l=>l.earnings.push({...l.earnings[6],serial:50})],
+  ['reduced recognised days',l=>{l.insurance[6].recognisedDays--;l.serviceStatements[0].days--;}],
+  ['mixed sequential occupations',l=>{const w=l.earnings[6];w.end='2012-06-30';l.insurance[6].end=w.end;l.insurance[6].recognisedDays=182;const next={...w,serial:50,start:'2012-07-01',end:'2012-12-31',category:'company-member',contributionBase:500000};l.earnings.push(next);l.insurance.push(insurance(next,{category:next.category}));}],
+])test(`historical sole proprietor rejects ${name}`,()=>{const l=baseCareer(2012,'self-employed');modify(l);withheld(get(l),'unresolved-years');});
+test('sole proprietor sequential bases preserve amount despite actual paid contributions',()=>{
+  const l=baseCareer(2012,'self-employed'),w=l.earnings[6];w.end='2012-06-30';w.contributionBase=2000000;w.paidPensionContribution=0;
+  l.earnings.push({...w,serial:50,start:'2012-07-01',end:'2012-12-31',contributionBase:2800000,paidPensionContribution:900000});
+  const p=prepareSimplifiedPdf(get(l)),e=year(p,2012);assert.equal(p.status,'prepared');assert.equal(e.row.regular,4800000);assert.equal(e.trace.sources.length,2);
+});

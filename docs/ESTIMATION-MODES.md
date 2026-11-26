@@ -776,3 +776,23 @@ No clipping, partial months, invented allocations or historical questionnaire.
 Annual baseline deduction unchanged; no detailed rate refinement. See
 [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md) for the legal chain and limits.
 Synthetic `--oldest-jel`: 300,490 HUF, 8,219 divisor days. Release gate unchanged.
+
+
+## Phase 66: pre-KATA sole-proprietor reported bases
+
+ORD-21 extends the capped reported-base scenario to exact `self-employed`
+(egyéni vállalkozó) labels for 1997–2012 inclusive, for 2026 commencement only.
+This supersedes earlier generic sole-proprietor exclusions only in this narrow
+scenario. Both tables must identify sole proprietorship, with fully recognised,
+disjoint insurance periods and positive base-only earnings covering exactly the
+same days. No other category, benefit, absence, overlapping income or unaccounted
+insurance day in that year. Use the existing daily pension ceiling times those
+matched days as an aggregate scenario check (not a reconstruction of monthly
+settlements); preserve reported bases at or below it, otherwise withhold. Use
+existing simplified annual deductions; the source category is not reclassified
+as wages and standard entrepreneur rates are informational only. The detailed
+path retains the baseline for these years. No inference of actual contributions,
+tax regime, or primary occupation, and no new historical questions for users.
+See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md), phase 66, for evidence
+and unresolved questions. Synthetic `--sole-proprietor-bases`: 286,745 HUF,
+7,305 divisor days; no release approval.
