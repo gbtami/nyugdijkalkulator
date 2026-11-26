@@ -401,3 +401,32 @@ test('administrative page exception rejects extra records, unknown text, wrong p
   const p=closingFixture();change(p);assert.ok(extractRegistryLayout(p).issues.some(i=>i.code==='unrecognised-page'));
  }
 });
+
+test('exact public employee aliases are ordinary employment hints in both tables',()=>{
+ for(const label of ['Közalkalmazott','közalkalmazotti jogviszony','KÖZALKALMAZOTT']) {
+  const p=basic();
+  for(const pg of p) pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?word(label,w.x+w.width/2,w.y,Math.min(76,label.length*3)):w);
+  const r=extractRegistryLayout(p);
+  assert.deepEqual(r.issues,[]);
+  assert.equal(r.insurance[0].category,'employee');assert.equal(r.earnings[0].category,'employee');
+  assert.equal(r.earnings[0].regular,123456);
+ }
+});
+test('wrapped public employment labels retain ordinary classification',()=>{
+ const p=basic();
+ for(const pg of p) {
+  const center=pg.page===1?345:390;
+  pg.runs=pg.runs.filter(w=>w.text!=='Munkaviszony');
+  pg.runs.push(word('Közalkalmazotti',center,134),word('jogviszony',center,146));
+ }
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);
+ assert.equal(r.insurance[0].category,'employee');assert.equal(r.earnings[0].category,'employee');
+});
+test('broader work relationships, special regimes and qualified public labels are not ordinary aliases',()=>{
+ for(const label of ['Munkavégzésre irányuló egyéb jogviszony','Közalkalmazotti jogviszony EKHO','EKHO','Közalkalmazotti jogviszony megszűnt']) {
+  const p=basic();p[1]=page(2,[...head('earnings',100),...erow(1,180).filter(w=>w.text!=='Munkaviszony'),word(label,390,180,60)]);
+  const r=extractRegistryLayout(p);assert.equal(r.earnings[0]?.category,'other',JSON.stringify({label,issues:r.issues}));
+ }
+ const p=basic();p[1]=page(2,[...head('earnings',100),...erow(1,180).filter(w=>w.text!=='Munkaviszony'),word('Megbízási jogviszony',390,180,60)]);
+ assert.equal(extractRegistryLayout(p).earnings[0].category,'contractor');
+});

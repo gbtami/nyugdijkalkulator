@@ -108,7 +108,7 @@ function categoryHint(label:string, ambiguous=false): CategoryHint {
   // wrapped benefit become a manually bypassable unknown ordinary year.
   if (/gyes|gyed|gyet|gyermeknevelési támogatás|gyermekgondoz|munkanélküli|álláskeres|vállalkozói járadék|ápolási díj|gyod|gyermekek otthongondozási díja|rehabilitációs (?:ellátás|járadék)|keresetpótló juttatás|prémiumévek/u.test(label)) return 'conditional-benefit';
   if (ambiguous || !label) return 'ambiguous';
-  if (['munkaviszony','munkaviszonyban álló dolgozó',
+  if (['munkaviszony','munkaviszonyban álló dolgozó','közalkalmazott','közalkalmazotti jogviszony',
     'munkaviszony jellegű jogviszony: munkaviszony, országgyűlési képviselő, közalkalmazotti, közszolgálati, bírósági (ügyészségi) szolgálati jogviszony, igazságügyi alkalmazotti szolgálati viszony'].includes(label)) return 'employee';
   if (label==='egyéni vállalkozó') return 'self-employed';
   if (label==='társas vállalkozás biztosított (főfoglalkozású) tagja (jel)') return 'primary-company-member';

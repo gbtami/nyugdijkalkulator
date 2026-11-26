@@ -119,3 +119,15 @@ PDF.js can merge two insurance date cells and employer text into one text item. 
 A final page consisting solely of the known administrative office heading, identification line, valid `Kelt:` closing date and matching page number can follow a closed ruled earnings table without creating an `unrecognised-page` issue. It must be the adjacent final page at the same width, with no pending continuation or additional text/date tokens. Arbitrary trailing prose, missing table geometry, open rows and extra records remain unsupported. The closing-page text is not retained. These checks do not prove document completeness or legal eligibility.
 
 A second authentic document was checked privately with the pinned PDF.js version: an in-memory before/after comparison found unchanged extracted insurance, earnings and service statement records, with the structural warnings resolved. Public regression tests use independently invented text, dates, values and geometry only. No authentic records, images, identifiers or private calculation checkpoints are included. Browser verification, legal classification and preparation of unsupported real-world income/absence scenarios remain open.
+
+### Exact public-employee labels (phase 78)
+
+`Közalkalmazott` and `Közalkalmazotti jogviszony` now map to the existing
+`employee` hint in both tables, including case variants and reliably reconstructed
+wrapped text. No substring matching or new calculation rate is introduced.
+Additional qualifiers, ambiguous ownership, generic work relationships and EKHO
+remain outside this alias rule. See ORD-23 in [LEGAL-EVIDENCE](LEGAL-EVIDENCE.md).
+All annual matching, ceiling, absence, overlap and special-income checks still
+apply. The parser does not preserve the raw role string or establish the actual
+historical contribution regime. Private compatibility checks are separate from
+public fixtures; no authentic records or numerical checkpoints are included here.

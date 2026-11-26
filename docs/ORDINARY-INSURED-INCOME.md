@@ -660,3 +660,36 @@ occupations, multiple insurance intervals, distinct JEL assumptions. New
 1993 900,000; April–June 1995 225,000; 1996 900,000; 8,433 days;
 331,760 HUF monthly) checked against independently assembled engine input.
 Evidence D, no independent official or authentic PDF validation. No new rates.
+
+## Phase 78: public employment aliases and distinct special regimes (ORD-23)
+
+Primary sources checked 2026-11-26:
+- [1992 IX §2, replacing 1975 II §10(1)(a)](https://njt.jog.gov.hu/jogszabaly/1992-9-00-00), text dated 1992-03-01, includes public employment in the employee insurance category.
+- [1997 LXXX §5(1)(a), (g), §9(1)–(2)](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0), text effective 1998-01-01: public employment belongs to the statutory employee group; other work relationships have distinct insurance conditions. Insurance is assessed separately by relationship, with same-payer monthly aggregation for the specified contractual relationships. The historical threshold uses the preceding month's minimum wage in this version; do not extrapolate it to all years.
+- [2019 CXXII §6(1)(a), (f), (2)](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00.0), new Tbj. starting 2020-07-01: analogous employee grouping and distinct contractual insurance conditions. Later amendments and exceptions require separate review.
+
+For the 2026 award preview, the parser accepts the exact public-employee aliases
+as coarse employee hints, not a new historical deduction regime. Existing annual
+preparation checks and assumptions remain controlling. No changes to formula,
+rate, rounding, contribution ceiling or service-time calculation. The complete
+historical amendment chain and exceptional public-sector payment regimes are not
+audited by this classification change. Local synthetic parser tests cover both
+tables, case, wrapping and negative cases; private layout/review diagnostics are
+not independent legal or pension-amount validation.
+
+`Munkavégzésre irányuló egyéb jogviszony` is broader than `Megbízási jogviszony`.
+The former remains `other`; do not automatically apply the ordinary mandate
+regime merely because an earnings row exists or there is another insured job.
+The insurance threshold, assessment period, payer identity, eligible income and
+relationship matching require further research. Unmatched records must not be
+silently dropped.
+
+EKHO is a payment regime, not a relationship type. [2005 CXX §§3–4, 14(1),(3)](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.0)
+and [Tny §22(1)(g), 2026-09-27 text](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00)
+provide a research lead: 50% of qualifying 15%-EKHO base, increasing to 61% from
+2008-01-01, counts as pension earnings. These are not deduction rates. Before
+implementation verify the complete historical effective versions,
+netting, ceilings, service days and the PDF field semantics (original EKHO base
+versus already transformed pension base). No inference of EKHO from generic
+contractual labels and no automatic EKHO treatment in this phase. Evidence D for
+classification; special-regime preparation unresolved. Synthetic-only gate unchanged.
