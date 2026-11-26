@@ -808,3 +808,8 @@ The shared amount-service preparation now covers matched ordinary employee perio
 ## Phase 71 — historical proportional service
 
 The shared amount-service preparation now covers 1997–2019 and 2021–2026 in the existing narrow matched employee scenario. The 2026 award rule explicitly reaches back to 1997; historical minimum wages for 1997–2013 were checked against KSH. The same full-time exception uncertainty, recognised sickness, partial-month arithmetic and fallback rules remain. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md), phase 71. Synthetic historical-service fixture: 230,240 HUF, 7,670 entitlement/divisor days and 7,124 amount-days. No release approval.
+
+
+## Phase 72: 2020 ordinary proportional service (D)
+
+Both modes now apply the existing matched-wage proportional service assumption to ordinary employee periods ending no later than August 31, 2020. Pandemic payment relief preserves benefits under the cited primary legislation. September onward introduces a distinct contribution-floor complication; no monthly top-ups inferred, existing no-reduction fallback retained for 2020 periods crossing or following the boundary. The post-2020 wage-as-base assumption requires further audit. KSH is a supporting statistical cross-check only. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md), phase 72. No change to pension netting or release status.

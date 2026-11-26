@@ -75,7 +75,10 @@
 - [x] Extend matched ordinary proportional service to 2014–16, partial months and explicit ordinary sickness days; reproduce MÁK 2014 example. See PROPORTIONAL-SERVICE, SRV-01.
 - [x] Support positive amount-specific service below 15 completed years, retaining independent entitlement and minimum-pension checks (Tny annex 2, SRV-02; synthetic tests only).
 - [x] Extend matched ordinary proportional service to 1997–2013 under the 2026 award rule; cross-check all 17 ordinary minimum wages with KSH. See PROPORTIONAL-SERVICE, phase 71.
-- [ ] Extend proportional service to 2020, multiple records, other absences and special categories; verify authentic amount-service statement formats.
+- [x] Support January–August 2020 matched ordinary wages for proportional service; statutory pandemic relief protection and minimum wage checked. See SRV-01 / PROPORTIONAL-SERVICE phase 72.
+- [ ] Audit the September 2020 onward contribution floor (Tbj §27(2), Tny §22(1)(h)) and wage/base ambiguity, including already supported post-2020 proportional assumptions.
+- [ ] Complete primary-law minimum-wage effective-date audit (KSH series cross-checks alone are not legal verification); reconcile 1995 date discrepancy.
+- [ ] Extend proportional service to multiple records, other absences and special categories; verify authentic amount-service statement formats.
 - [ ] Investigate pre-March 1992 sole-proprietor contribution classes, partial-month settlements, post-2012 special tax regime labels, proportional service and actual pension-base field semantics before broadening sole-proprietor scenarios.
 - [ ] Audit early JEL partial-month settlements, excluded days, detailed historical deduction and authentic field semantics; no inference of competing primary occupations.
 - [ ] Verify reported historical pension bases and shared ceiling days/allocations where available and relevant to estimates; investigate NYENYI field semantics as needed.

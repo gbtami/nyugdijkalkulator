@@ -28,8 +28,9 @@ export function proportionalPeriodService(start:string,end:string,gross:number,s
   if(!validInterval(start,end)||!Number.isSafeInteger(gross)||gross<=0||gross>1e12)return;
   const year=Number(start.slice(0,4));
   // Tny 39 reaches back to 1997 for the supported 2026 award.
-  // Pandemic-year 2020 remains outside the reviewed PDF assumption.
-  if(year<1997||year>2026||year===2020)return;
+  // The arithmetic accepts an already established base, including 2020.
+  // PDF wage-to-base assumptions are guarded separately below.
+  if(year<1997||year>2026)return;
   const a=Date.parse(start),b=Date.parse(end),excluded=new Set<number>();
   for(const period of sickness) {
     if(!validInterval(period.start,period.end)||period.start<start||period.end>end)return;
@@ -70,6 +71,9 @@ export function assumedProportionalService(review:RegistryReview,row:PensionRow)
   const wages=earnings.filter(e=>e.category==='employee'),absences=earnings.filter(e=>e.category==='unpaid');
   if(insurance.length!==1||wages.length!==1||wages.length+absences.length!==earnings.length)return;
   const i=insurance[0]!,e=wages[0]!;
+  // From September 2020 the statutory contribution floor may exceed wages
+  // (Tbj 27(2), 104(7); Tny 22(1)(h)). No monthly base allocation available.
+  if(row.year===2020&&e.end>='2020-09-01')return;
   if(i.category!=='employee'||i.start!==e.start||i.end!==e.end||
     e.start.slice(0,4)!==String(row.year)||e.end>=review.start||e.regular!==row.regular||row.bonus!==0||row.exempt!==0||
     [e.bonus,e.profitShare,e.exemptRegular,e.exemptBonus,e.contributionBase,e.unpaidDays].some(v=>v!==null&&v!==0))return;

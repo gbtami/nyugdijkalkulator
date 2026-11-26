@@ -8,6 +8,10 @@ For a calculation, establish the applicable pension commencement-date rule set f
 
 For legislation cited from a consolidated website, record its effective version, not merely the date it was read. A mutable current-law URL alone is insufficient evidence of historical applicability. For a promulgated act, inspect commencement, amendments, repeal and transitional provisions. When the exact effective range is not established, explicitly mark it unknown rather than inventing an interval.
 
+## Source hierarchy
+
+Applicable promulgated law and its effective amended text are the final authority for statutory parameters and rules. KSH series are statistical cross-checks, not legal authority; MÁK/NAV guidance and independent worked examples validate methodology or specific outputs, not the law itself. Record discrepancies and an open primary-source audit if only supporting evidence is available. The phase-71 minimum-wage cross-check does not establish primary-source verification of each historical value.
+
 ## Evidence levels
 
 | Level | Meaning |
@@ -24,7 +28,7 @@ The following entries summarise existing research and tests, without upgrading u
 
 | ID | Scope / evidence | Level | Implementation and limitations |
 |---|---|---|---|
-| SRV-01 | Proportional amount-specific service, Tny §39 and Vhr §56, 2026 awards | D; official 2017 and 2014 sickness examples validate day arithmetic only | [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md), matched ordinary wages, partial months and exact sickness periods in 1997–2019, 2021–26, explicit applicability assumption; no inferred working hours, independent final amount/field validation outstanding. |
+| SRV-01 | Proportional amount-specific service, Tny §39 and Vhr §56, 2026 awards | D; official 2017 and 2014 sickness examples validate day arithmetic only | [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md), matched ordinary wages, partial months and exact sickness periods in 1997–2019, January–August 2020, 2021–26, explicit applicability assumption; post-August 2020 contribution-floor audit pending; no inferred working hours, independent final amount/field validation outstanding. |
 | SRV-02 | Tny annex 2 reduced multiplier below 15 amount-years, 2026 awards | D; primary rule and official table agree, no independent low-service final-amount example | `core.ts`, `pension.ts`, `form-data.ts`, `pdf/simplified-estimate.ts`; positive amount-service days, separate entitlement and floor checks. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md), phase 70. |
 | ORD-01 | 2026 ordinary calculation, three published MÁK examples 8A–C; 25 matching live synthetic cases | V, tested scenarios only | `pension.ts`, `net-earnings.ts`; `tests/pension.test.mjs`, `tests/oracle.test.mjs`; 8A final amount matches but intermediate total differs by 8 HUF. See [PENSION-ENGINE](PENSION-ENGINE.md), [ORACLE-TESTING](ORACLE-TESTING.md). Full date-version and table audit still open. |
 | ORD-02 | 1992–93 historical monthly/daily ceiling transitions | D | `early-ceilings.ts`; published fixtures use confirmed eligible gross, and the live split-1992 probe is below cap. Phase 47 adds a documented MÁK-guide aggregate ceiling scenario to automatic simplified PDF preparation only; no verified monthly allocation or new independent match. Partial capped months and mixed above-cap allocations remain unresolved. See [ESTIMATION-MODES](ESTIMATION-MODES.md), [NET-EARNINGS](NET-EARNINGS.md), [PENSION-ENGINE](PENSION-ENGINE.md) and [UI-PREVIEW](UI-PREVIEW.md). |

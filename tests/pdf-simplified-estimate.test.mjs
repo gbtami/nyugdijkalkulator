@@ -986,7 +986,7 @@ test('whole-month threshold follows January 2021 and December 2023 minimum-wage 
   assert.equal(wholeMonthService('2021-01-01','2021-02-28',100000).minimumWageTotal,328400);
   assert.equal(wholeMonthService('2023-01-01','2023-12-31',1000000).minimumWageTotal,2818800);
 });
-for(const [a,b,gross] of [['1996-01-01','1996-12-31',100],['2020-01-01','2020-12-31',100],['2024-02-02','2024-02-29',100],['2024-02-01','2024-02-28',100],['2024-02-01','2024-02-30',100],['2024-12-01','2025-01-31',100],['2024-02-01','2024-02-29',0]])test(`whole-month service rejects unsupported ${a}/${b}/${gross}`,()=>assert.equal(wholeMonthService(a,b,gross),undefined));
+for(const [a,b,gross] of [['1996-01-01','1996-12-31',100],['2024-02-02','2024-02-29',100],['2024-02-01','2024-02-28',100],['2024-02-01','2024-02-30',100],['2024-12-01','2025-01-31',100],['2024-02-01','2024-02-29',0]])test(`whole-month service rejects unsupported ${a}/${b}/${gross}`,()=>assert.equal(wholeMonthService(a,b,gross),undefined));
 test('automatic amount-service reduction does not change entitlement, coverage or divisor days',()=>{
   const l=career();l.earnings.find(e=>e.start==='2017-01-01').regular=1250000;
   const r=get(l),copy=structuredClone(r),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');
@@ -1092,7 +1092,7 @@ test('partly recognised insurance with sickness does not bypass the ordinary cov
   withheld(get(l),'unresolved-years');
 });
 
-// KSH STADAT 20.1.1.62, ordinary minimum wages effective on January 1.
+// KSH STADAT 20.1.1.62 statistical cross-check only; primary-law audit pending.
 const historicalMinimums=[17000,19500,22500,25500,40000,50000,50000,53000,57000,62500,65500,69000,71500,73500,78000,93000,98000];
 for(const [offset,minimum] of historicalMinimums.entries())test(`historical proportional service ${1997+offset}: minimum wage and threshold`,()=>{
   const y=1997+offset,a=`${y}-01-01`,b=`${y}-12-31`,n=days(a,b);
@@ -1102,10 +1102,10 @@ for(const [offset,minimum] of historicalMinimums.entries())test(`historical prop
   // Just below the minimum, upward rounding still yields full days.
   assert.equal(wholeMonthService(a,b,minimum*12-1).amountDays,n);
 });
-test('1997 is the first historical period; earlier years and 2020 remain outside scope',()=>{
+test('1997 is the first historical period; earlier years remain outside scope',()=>{
   assert.equal(proportionalPeriodService('1996-12-01','1996-12-31',10000),undefined);
   assert.equal(proportionalPeriodService('1997-01-16','1997-01-31',4533).amountDays,8);
-  assert.equal(proportionalPeriodService('2020-01-01','2020-12-31',966000),undefined);
+  assert.equal(proportionalPeriodService('2020-01-01','2020-12-31',966000).amountDays,183);
 });
 test('historical sickness days retain full service in the matched scenario',()=>{
   const t=proportionalPeriodService('2000-01-01','2000-12-31',140250,[{start:'2000-02-01',end:'2000-02-29'}]);
@@ -1118,4 +1118,24 @@ test('historical PDF reductions preserve earnings, entitlement and divisor days'
   assert.equal(year(p,2006).row.days,365);assert.equal(year(p,2013).row.days,365);
   assert.equal(year(p,2006).proportionalService.amountDays,183);assert.equal(year(p,2013).proportionalService.amountDays,183);
   const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(e.result.simplified.days,7305);assert.equal(e.result.simplified.serviceYears,19);
+});
+
+// 367/2019 Korm. rendelet §2(1); Tbj 104(7) and Tny 22(1)(h).
+test('2020 statutory minimum wage and leap-year arithmetic with a known base',()=>{
+  assert.deepEqual(wholeMonthService('2020-01-01','2020-08-31',644000),{gross:644000,minimumWageTotal:1288000,months:8,insuredDays:244,amountDays:122});
+  assert.equal(wholeMonthService('2020-02-01','2020-02-29',80500).amountDays,15);
+  assert.equal(wholeMonthService('2020-01-01','2020-08-31',1288000).amountDays,244);
+});
+test('2020 pandemic relief does not turn a reported wage into zero contribution base',()=>{
+  const wages=career().earnings;Object.assign(wages.find(e=>e.start==='2020-01-01'),{end:'2020-08-31',regular:644000,paidPensionContribution:0});
+  const r=get(career(wages)),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');
+  assert.equal(p.input.serviceDays,7183);assert.equal(p.input.amountServiceDays,7061);
+  assert.equal(year(p,2020).row.days,244);assert.equal(year(p,2020).proportionalService.amountDays,122);
+  const e=estimatePdfComparison(r);assert.equal(e.status,'calculated');assert.equal(e.result.simplified.days,7183);
+  assert.equal(e.result.simplified.serviceYears,19);assert.equal(e.result.simplified.final,261560);
+});
+for(const [a,b] of [['2020-01-01','2020-09-01'],['2020-09-01','2020-12-31'],['2020-01-01','2020-12-31']])test(`2020 contribution floor uncertainty preserves baseline for ${a}–${b}`,()=>{
+  const wages=career().earnings;Object.assign(wages.find(e=>e.start==='2020-01-01'),{start:a,end:b,regular:10000});
+  const p=prepareSimplifiedPdf(get(career(wages)));assert.equal(p.status,'prepared');
+  assert.equal(p.input.serviceDays,p.input.amountServiceDays);assert.equal(year(p,2020).proportionalService,undefined);
 });
