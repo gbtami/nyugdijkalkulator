@@ -94,3 +94,6 @@
 2027 release gate: verify promulgated T/932 and implementing amendments; adapt minimum-pension eligibility and cap as well as amount, examine 2027 notional tax and other changes, and obtain official 2027 coefficients. See [2027-CHANGES.md](2027-CHANGES.md).
 
 Annual maintenance: add new year pack only after official coefficients published, compare legal versions, record source dates and checksums, rerun fixtures; do not extrapolate. Explicitly label supported award year. Choose repository license before publication.
+
+- [x] Handle merged insurance date/employer text runs and the narrowly recognised final administrative closing page. Private second-layout check and synthetic parser regressions passed; no new public-use approval. See PDF-IMPORT.md.
+- [ ] Investigate additional historical public-sector relationship labels, partially recognised service periods, non-insured additional income and historical absence/earnings combinations using private diagnostics and independently invented regression cases.

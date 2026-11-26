@@ -31,7 +31,7 @@ export interface LayoutResult {
   continuedRows?: number;
   headerlessPages?: number;
 }
-type Token = TextRun & { center: number };
+type Token = TextRun & { center: number; source: TextRun };
 type Header = { kind: 'insurance' | 'earnings'; top: number; bottom: number; columns: number[]; end?: number };
 const folded = (s:string) => s.normalize('NFC').toLocaleLowerCase('hu-HU');
 const serialHeader = (w:Token) => ['sorszám','sorsz.'].includes(folded(w.text));
@@ -40,7 +40,7 @@ function tokens(runs: TextRun[]): Token[] {
   return runs.flatMap(r => Array.from(r.text.normalize('NFC').matchAll(/\S+/gu), m => {
     const x = r.x + r.width * m.index / Math.max(1, r.text.length);
     const width = r.width * m[0].length / Math.max(1, r.text.length);
-    return { text: m[0], x, y: r.y, width, center: x + width / 2 };
+    return { text: m[0], x, y: r.y, width, center: x + width / 2, source:r };
   }));
 }
 function headerAt(words: Token[], serial: Token, unit: number): Header | undefined {
@@ -184,6 +184,46 @@ function inheritedHeader(page:TextPage,words:Token[],prior:PriorGrid,unit:number
   return {kind:prior.kind,top:first.top,bottom:first.top-2.5*unit,end:last.bottom,columns};
 }
 
+// PDF.js may merge the two dates and part of the employer cell into one
+// text run. Proportional character widths are then only estimates. Accept
+// this specific insurance-row shape only with independent local grid evidence;
+// do not relax boundary checks for standalone dates or financial cells.
+function mergedInsuranceDates(line:Token[],grid:number[],col:(w:Token)=>number,unit:number):Set<Token> {
+  const dates=line.filter(w=>datePattern.test(w.text));
+  if(dates.length!==2)return new Set();
+  const [a,b]=dates.sort((x,y)=>x.x-y.x);
+  if(!a||!b||a.source!==b.source||col(a)!==1||col(b)!==2)return new Set();
+  const start=day(a.text),end=day(b.text);
+  if(!start||!end||start>end)return new Set();
+  const run=a.source;
+  const parts=line.filter(w=>w.source===run).sort((x,y)=>x.x-y.x);
+  if(parts.length<3||parts[0]!==a||parts[1]!==b||parts.slice(2).some(w=>col(w)!==3||!/^\p{L}[\p{L}.,()/-]*$/u.test(w.text)))return new Set();
+  if(run.x<=grid[1]!+unit||run.x>=grid[2]!-unit||run.x+run.width>grid[4]!)return new Set();
+  // Centres must sit comfortably within the respective cells, not on a divider.
+  if(a.center<=grid[1]!+unit||a.center>=grid[2]!-unit||b.center<=grid[2]!+unit||b.center>=grid[3]!-unit)return new Set();
+  return new Set(dates);
+}
+
+// A final administrative closing page is not a missing earnings table.
+// Recognise only the complete known text shape, after a closed ruled table;
+// arbitrary prose, additional numbers/dates or intervening pages still fail.
+function closingPage(page:TextPage,words:Token[],prior:PriorGrid|undefined,unit:number):boolean {
+  if(!prior||prior.kind!=='earnings'||prior.openBottom||prior.page!==page.page-1||Math.abs(prior.width-page.width)>unit)return false;
+  const lines:Token[][]=[];
+  for(const w of [...words].sort((a,b)=>a.y-b.y||a.x-b.x)) {
+    const last=lines.at(-1);
+    if(last&&Math.abs(last[0]!.y-w.y)<=2.5*unit)last.push(w);
+    else lines.push([w]);
+  }
+  if(lines.length!==4)return false;
+  const [office,identity,closing,footer]=lines.map(line=>line.sort((a,b)=>a.x-b.x).map(w=>w.text).join(' '));
+  return !!office&&/^\p{L}[\p{L} -]* Kormányhivatal$/u.test(office)&&
+    !!identity&&/^Név: [\p{L} .-]+ TAJ:\s*\d{9} Ügyszám:\s*[\p{L}\d/.-]+$/u.test(identity)&&
+    !!closing&&/^Kelt: [\p{L} -]+, \d{4}\.\d{2}\.\d{2}\.?$/u.test(closing)&&
+    !!day(closing.split(' ').at(-1)!)&&footer===String(page.page)&&
+    words.filter(w=>datePattern.test(w.text)).length===1;
+}
+
 export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
   const result: LayoutResult = {insurance:[],earnings:[],issues:[],requiresReview:true,serviceStatements:[],borderedRows:0,columnRuledRows:0,continuedRows:0,headerlessPages:0};
   const issue = (page:number,code:string) => result.issues.push({page,code});
@@ -216,6 +256,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       if(inferred) {headers.push(inferred);result.headerlessPages!++;}
     }
     if(!headers.length) {
+      if(!prefix&&!headings.length&&page===pages.at(-1)&&closingPage(page,words,previousGrid,unit))continue;
       if(prefix)issue(prefix.page,'unowned-continuation');
       if(words.some(w=>w.text==='KIMUTATÁS') || words.length===0 || (result.insurance.length>0 || result.earnings.length>0)) issue(page.page,'unrecognised-page');
       continue;
@@ -404,9 +445,11 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         const line=body.filter(w=>Math.abs(w.y-start.y)<=2.5*unit);
         // A date or number crossing a selected internal border is not a
         // trustworthy cell assignment, even if its centre lies in one cell.
+        const dateGrid=gridAt(start.y);
+        const mergedDates=h.kind==='insurance'&&dateGrid&&bounds.has(start)?mergedInsuranceDates(line,dateGrid,col,unit):new Set<Token>();
         for(const w of line) {
           const grid=gridAt(w.y);
-          if(grid&&(datePattern.test(w.text)||/^\d[\d.]*$/u.test(w.text))&&grid.slice(1,-1).some(x=>w.x<x-2*unit&&w.x+w.width>x+2*unit)) {
+          if(grid&&!mergedDates.has(w)&&(datePattern.test(w.text)||/^\d[\d.]*$/u.test(w.text))&&grid.slice(1,-1).some(x=>w.x<x-2*unit&&w.x+w.width>x+2*unit)) {
             issue(page.page,'column-boundary');break;
           }
         }

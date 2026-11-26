@@ -111,3 +111,11 @@ Continuation ambiguity revokes this specific hint; the broad conditional-benefit
 category remains. No raw role text or identities are retained. The source
 inspection dialog shows the hint, not a legal classification. Both tables must
 independently provide the hint for automatic preparation; see FAVOURABLE.
+
+### Merged date runs and final administrative closing page
+
+PDF.js can merge two insurance date cells and employer text into one text item. The parser's proportional character-width estimates can then appear to cross date column boundaries even though the two date tokens have unambiguous ownership. A narrow exception requires a closed numbered insurance row, a complete local column grid, exactly two valid ordered dates in the same original run with centres strictly inside the respective date columns, and only alphabetic descriptive words in the employer column for the remainder of the run. The whole run must start within the first date column and end no later than the employer-column boundary. No financial cell or standalone date receives this exception; unknown geometry and unanchored numeric fragments remain review issues. Original text-run references are transient, not part of extracted records.
+
+A final page consisting solely of the known administrative office heading, identification line, valid `Kelt:` closing date and matching page number can follow a closed ruled earnings table without creating an `unrecognised-page` issue. It must be the adjacent final page at the same width, with no pending continuation or additional text/date tokens. Arbitrary trailing prose, missing table geometry, open rows and extra records remain unsupported. The closing-page text is not retained. These checks do not prove document completeness or legal eligibility.
+
+A second authentic document was checked privately with the pinned PDF.js version: an in-memory before/after comparison found unchanged extracted insurance, earnings and service statement records, with the structural warnings resolved. Public regression tests use independently invented text, dates, values and geometry only. No authentic records, images, identifiers or private calculation checkpoints are included. Browser verification, legal classification and preparation of unsupported real-world income/absence scenarios remain open.

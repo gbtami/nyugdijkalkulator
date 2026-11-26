@@ -363,3 +363,41 @@ test('sickness hint is revoked by ambiguous cross-page continuation',()=>{
  p.push(page(3,[...head('earnings',100),word('egyéb jogviszony',390,130),...erow(2,160)]));
  assert.equal(extractRegistryLayout(p).earnings[0].sicknessBenefit,undefined);
 });
+
+// Independently invented geometry: the PDF text layer merges two dates and
+// employer words, so proportional character widths cross the date dividers.
+function mergedDateRow() {
+ const p=basic();
+ p[0]=ruled(page(1,[...head('insurance',100),...irow(1,140).filter(w=>!w.text.startsWith('2004.')&&w.text!=='Minta'),{text:'2004.01.01. 2004.12.31. Példa Intézet',x:96,y:140,width:190}]),[118,160],ins);
+ p[0].verticalRules=[40,90,145,200,300,380,445].map(x=>({x,top:118,bottom:160}));
+ return p;
+}
+test('merged insurance date pair and employer text retain exact dates with closed grid evidence',()=>{
+ const p=mergedDateRow();const r=extractRegistryLayout(p);
+ assert.deepEqual(r.issues,[]);assert.equal(r.columnRuledRows,1);
+ assert.deepEqual(r.insurance,[{page:1,serial:1,start:'2004-01-01',end:'2004-12-31',category:'employee',recognisedDays:366}]);
+ assert.ok(!JSON.stringify(r).includes('Intézet'));
+});
+test('standalone date crossing still triggers a structural warning',()=>{
+ const p=mergedDateRow();p[0].runs=p[0].runs.flatMap(w=>w.text.includes('Példa')?[word('2004.01.01.',121,140,66),word('2004.12.31.',175,140,40),word('Minta',245,140)]:[w]);
+ assert.ok(extractRegistryLayout(p).issues.some(i=>i.code==='column-boundary'));
+});
+test('merged date exception does not cover an open row, numeric suffix or a run entering the role cell',()=>{
+ for(const change of [p=>{p[0].horizontalRules.pop();},p=>{p[0].runs.find(w=>w.text.includes('Példa')).text='2004.01.01. 2004.12.31. Példa 1234567';},p=>{p[0].runs.find(w=>w.text.includes('Példa')).width=220;}]){
+  const p=mergedDateRow();change(p);assert.ok(extractRegistryLayout(p).issues.length);
+ }
+});
+function closingFixture(){
+ const p=basic();p[1]=ruled(p[1],[118,160]);p[1].verticalRules=splitEdges.map(x=>({x,top:118,bottom:160}));
+ p.push(page(3,[word('Minta Vármegyei Kormányhivatal',420,50),word('Név: Fiktív Minta TAJ:000000000 Ügyszám: TESZT/0',420,80),word('Kelt: Mintaváros, 2005.01.01',180,120),word('3',790,560)]));
+ return p;
+}
+test('strict final administrative closing page is not treated as a missing table',()=>{
+ const r=extractRegistryLayout(closingFixture());assert.deepEqual(r.issues,[]);assert.equal(r.earnings.length,1);assert.equal(r.requiresReview,true);
+ assert.ok(!JSON.stringify(r).includes('Fiktív'));
+});
+test('administrative page exception rejects extra records, unknown text, wrong page and nonfinal pages',()=>{
+ for(const change of [p=>p[2].runs.push(...erow(2,180)),p=>p[2].runs.push(word('Ismeretlen',300,180)),p=>p[2].runs.push(word(12345,450,180)),p=>{p[2].runs=p[2].runs.map(w=>w.text==='3'?{...w,text:'4'}:w);},p=>p.push(page(4,[word('Minta',300,100)])),p=>{p[1].verticalRules=[];},p=>{p[1].horizontalRules.pop();}]){
+  const p=closingFixture();change(p);assert.ok(extractRegistryLayout(p).issues.some(i=>i.code==='unrecognised-page'));
+ }
+});
