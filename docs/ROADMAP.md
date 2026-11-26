@@ -45,6 +45,8 @@
 - [x] Add reviewed insured mandate deductions for 2010–19, explicit selection when multiple regimes exist, and unconfirmed base-only PDF drafts. Evidence D; no automatic eligibility or overlap resolution.
 - [x] Extend reviewed standard entrepreneur and insured mandate common-base deductions to 1997–2004. Evidence D; concurrent relationships, special bases and independent calculation validation remain open.
 - [x] Add multiple independently reviewed nonemployee components, then a post-1996 concurrent divisor-day helper and conservative PDF day-only draft. See DIVISOR-DAYS.md; D, independent example and browser checks outstanding.
+- [x] Research 36-hour payroll exemption chronology, including the 2006 gap, separate levy and base rules; see CONCURRENT-CONTRIBUTIONS.md.
+- [ ] Resolve pension-specific treatment of concurrent contribution exemptions with authoritative interpretation or independent worked example before enabling the rates.
 - [ ] Audit remaining ordinary insured regimes, resolve remaining JENYI/mandate classifications and complete year aggregation, verify the new browser controls, and obtain independent validation; do not map nonemployee bases to employee salary automatically.
 - [ ] Production build, offline/network tests, security review, privacy notice, independent pension-law review, release.
 

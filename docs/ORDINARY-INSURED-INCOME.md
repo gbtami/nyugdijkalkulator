@@ -488,3 +488,10 @@ independent ordinary employee comparisons are unchanged; no new authority
 calculation for mixed nonemployee income is available. Evidence remains D;
 full historical amendment audit, legal validation and release gates remain
 outstanding. Browser controls require live smoke testing.
+
+## Concurrent contribution research update
+
+See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md) for the
+identified payroll exemption chronology, including the January–August 2006
+gap. Pension-specific treatment remains unresolved; the existing regime
+confirmation contract and executable deduction table are unchanged.
