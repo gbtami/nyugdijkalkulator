@@ -620,3 +620,9 @@ button.help-button:hover { background: #dcece2; }
 .pdf-baseline { border: 1px solid var(--line); border-top: 4px solid var(--green); border-radius: .5rem; padding: clamp(1rem, 3vw, 1.5rem); margin-top: 1rem; }
 .developer-tools > summary { font-weight: 700; font-size: 1.15rem; }
 .developer-tools[open] > summary { margin-bottom: 1rem; }
+
+/* Keep both estimates visible without requiring a second calculation action. */
+.pdf-estimate-comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem; }
+.pdf-estimate-comparison > div { min-width: 0; }
+.pdf-estimate-comparison h4 { margin: 0 0 .5rem; font-size: 1.15rem; }
+.pdf-estimate-comparison .amount { font-size: clamp(2rem, 5vw, 3.5rem); }

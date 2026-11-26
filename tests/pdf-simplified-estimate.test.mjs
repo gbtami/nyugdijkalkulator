@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reviewRegistry} from '../dist/pdf/annual-review.js';
-import {prepareSimplifiedPdf,estimateSimplifiedPdf} from '../dist/pdf/simplified-estimate.js';
+import {prepareSimplifiedPdf,estimateSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
 import {calculateEstimates} from '../dist/estimates.js';
 
 const start='2026-12-01';
@@ -304,3 +304,39 @@ test('historical sequential distinct regimes retain separate rate provenance',()
 });
 test('historical generic sole proprietor remains ambiguous',()=>withheld(get(baseCareer(2016,'self-employed')),'unresolved-years'));
 test('historical mixed base and salary remains blocked',()=>withheld(get(baseCareer(2016,'contractor',{regular:100})),'unresolved-years'));
+
+for(const y of [2013,2014,2015,2016,2017,2018,2019]) test(`PDF comparison uses assumed mandate rate in ${y}`,()=>{
+  const r=get(baseCareer(y,'contractor')),before=structuredClone(r);
+  const e=estimatePdfComparison(r), baseline=estimateSimplifiedPdf(r);
+  assert.equal(e.status,'calculated');assert.deepEqual(e.result.simplified,baseline.result.simplified);
+  const d=e.result.detailed;assert.equal(d.status,'calculated');assert.equal(d.years.length,20);
+  const plan=year(d,y);assert.equal(plan.status,'estimated');assert.equal(plan.row.assumedMandateBase,4800000);
+  assert.equal(plan.row.ordinaryInsuredIncome,undefined);assert.equal(d.years.filter(p=>p.status==='simplified').length,19);
+  const a=d.calculation.annual.find(a=>a.year===y),b=e.result.simplified.annual.find(a=>a.year===y);
+  assert.deepEqual(a.assumedMandateContribution,{gross:4800000,rate:17,afterContributions:3984000,contributions:816000});
+  assert.equal(a.eligibleGross,b.eligibleGross);assert.equal(a.days,b.days);
+  assert.equal(a.regularAfterContributions-b.regularAfterContributions,72000);
+  assert.equal(a.net-b.net,y<=2015?60480:61200);
+  assert.equal(d.calculation.days,e.result.simplified.days);assert.ok(d.difference>0);
+  assert.deepEqual(r,before);
+});
+test('detailed comparison retains baseline when there is no distinct supported rate',()=>{
+  for(const r of [normal(),get(baseCareer(2019,'company-member')),get(baseCareer(2021,'contractor'))]) {
+    assert.deepEqual(estimatePdfComparison(r),estimateSimplifiedPdf(r));
+  }
+});
+test('detailed comparison never bypasses baseline blockers',()=>{
+  for(const y of [2012,2020])assert.deepEqual(estimatePdfComparison(get(baseCareer(y))),estimateSimplifiedPdf(get(baseCareer(y))));
+  const l=baseCareer(2019);l.earnings.push({...l.earnings[13],serial:50});
+  assert.equal(estimatePdfComparison(get(l)).status,'unavailable');
+});
+test('sequential mixed standard reported-base regimes apply the reduced rate only to the mandate portion',()=>{
+  const l=baseCareer(2016,'contractor');const r=l.earnings[10];r.end='2016-06-30';r.contributionBase=2100000;
+  l.insurance[10].end=r.end;l.insurance[10].recognisedDays=182;
+  const next={...r,serial:50,start:'2016-07-01',end:'2016-12-31',category:'company-member',contributionBase:2700000};
+  l.earnings.push(next);l.insurance.push(insurance(next,{category:next.category}));
+  const d=estimatePdfComparison(get(l)).result.detailed;assert.equal(d.status,'calculated');
+  const a=d.calculation.annual.find(a=>a.year===2016);
+  assert.equal(a.assumedMandateContribution.gross,2100000);assert.equal(a.eligibleGross,4800000);
+  assert.equal(a.regularAfterContributions,2100000*0.83+2700000*0.815);
+});

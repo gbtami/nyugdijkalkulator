@@ -391,6 +391,54 @@ npm run build
 node scripts/test-historical-bases-pdf.mjs /tmp/synthetic-pension-historical-bases.pdf
 ```
 
+## Phase 52: first automatic detailed refinement (D)
+
+Reuse ORD-05 and ORD-10 for 2013-01-01 through 2019-12-31 (inclusive),
+2026 commencement dates only. [Tbj 1997 LXXX §25/A(a)](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.81)
+excludes the insured persons in §5(1)(g) from the labour-market contribution;
+§19 supplies the standard health and pension rates. See ORDINARY-INSURED-INCOME
+for the documented effective intervals, amendments and exclusions. Tny §22(6)(a)
+requires contribution netting using payment-time legislation. We have not
+established a separately validated pension-specific example for this category.
+The 17% rate is already in the reviewed standard regime table; no new rate or
+change to the simplified annual convention is introduced.
+
+`estimatePdfComparison` builds on exactly the phase 51 baseline checks. Only
+supported positive reported mandate bases in 2013–19 are refined, assuming
+standard insured mandate treatment, the stated income year is the payment year,
+and no special base, exemption or transition applies. These are assumptions,
+not confirmation from the relationship label. Other reported bases (including
+sequential company-member records in the same year) retain the ordinary 18.5%
+deduction. `assumedMandateBase` is a subset of regular gross, not extra earnings;
+`netEarnings` accepts it only in uncapped 2013–19, with no bonus, exempt income,
+reviewed components, cap overrides or synthetic supplement. Aggregate by rate,
+round each contribution-reduced subtotal once with existing rational rounding,
+and run the shared annual notional PIT, valorisation and final pension pipeline.
+The output separately traces the assumed mandate gross, rate and contributions.
+No fabricated `regimeConfirmed` or payment dates; the existing reviewed regime
+contract and manual form stay unchanged. `calculateEstimates` rejects this field
+in the simplified baseline. This is a narrow estimated scenario, not an official
+reconstruction. Actual contributions are not used to infer rates.
+
+Every other baseline earnings year gets an explicit `simplified` decision. The
+UI shows two amounts, monthly difference, estimated years and fallback count;
+without an applicable refinement it shows no second amount rather than duplicating
+an estimate. If the detailed calculation fails but the baseline is valid, retain
+the latter and mark the detailed result unavailable. Unresolved baseline years
+still block both. Independent detailed-only availability and branch-specific
+service and favourable-benefit treatment remain open. No manual historical
+questionnaire and no change to the synthetic-only release gate.
+
+Reuse the `--historical-bases` fixture (phase 51). Expected 284,935 HUF simplified,
+285,200 HUF detailed, +265 HUF/month; 7,305 days in both. The 2019 base of
+6,000,000 HUF has 4,980,000 HUF after assumed contributions and 4,233,000 HUF
+net after notional PIT. Integration cross-checks the existing reviewed regime
+engine on these independently invented inputs. Tests cover each supported year,
+2012/2020/2021 exclusions, sequential mixed regimes, no refinement, gross
+conservation, tax recalculation and malformed scenario inputs. This is local
+synthetic evidence only; authentic field and legal validation, independent MÁK
+comparison and browser verification remain outstanding.
+
 ## Next milestones
 
 1. Extend the narrow automatic baseline to more PDF record types and verify

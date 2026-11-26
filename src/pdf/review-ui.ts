@@ -2,7 +2,7 @@ import {divisorDraft,planDivisorDraft} from './divisor-draft.js';
 import {ordinaryBaseDraft,planOrdinaryDraft,jenyiSalaryDraft,planJenyiSalaryDraft} from './ordinary-draft.js';
 import { installSourceDialog } from './source-dialog.js';
 import { readPdfReview } from './browser-reader.js';
-import {estimateSimplifiedPdf, type BaselineAssumption, type BaselineBlocker} from './simplified-estimate.js';
+import {estimatePdfComparison, type BaselineAssumption, type BaselineBlocker} from './simplified-estimate.js';
 import type { RegistryReview, ReviewCode } from './annual-review.js';
 import { FormError, validStart, type FormFields, type RowFields } from '../form-data.js';
 import { hasEnteredValues, PrefillSession, type YearStatus } from './prefill.js';
@@ -49,7 +49,7 @@ const baselineAssumptions:Record<BaselineAssumption,string>={
   'amount-service-equals-entitlement':'Feltételezés: az összeghez figyelembe vehető szolgálati idő megegyezik a jogosultsági szolgálati idővel; nincs arányos csökkentés.',
   'standard-ordinary-netting':'A támogatott normál munkabéreknél az általános éves járulék- és képzettadó-szabályokat alkalmazzuk. Az üres opcionális jutalom- és adómentes mezőket nem közölt összegként kezeljük, nulla további összeggel.',
   'standard-reported-base':'2021-től az egyértelmű, járulékalapot közlő társas vállalkozói és biztosított megbízási éveknél a közölt alapot használjuk, az általános 18,5%-os járulékkal és képzett adóval. Feltételezzük, hogy nincs különleges adózási vagy járulékszabály, illetve szünetelés. A jogviszony megnevezése önmagában ezt nem igazolja.',
-  'historical-reported-base':'2013–2019: a közölt járulékalapot az egyszerűsített éves módszer 18,5%-os levonásával vesszük figyelembe. A biztosított megbízási jogviszony általános történeti kulcsa 17% is lehet; ezt a részletes számítás még nem alkalmazza. Feltételezzük, hogy a közölt alap beszámítható és nincs különleges adózási, járulék- vagy szünetelési szabály.',
+  'historical-reported-base':'2013–2019: a közölt járulékalapot az egyszerűsített éves módszer 18,5%-os levonásával vesszük figyelembe. A biztosított megbízási jogviszony általános történeti kulcsa 17% is lehet; a részletes tesztszámítás ezt feltételezésként alkalmazhatja. Feltételezzük, hogy a közölt alap beszámítható és nincs különleges adózási, járulék- vagy szünetelési szabály.',
   'daily-aggregate-ceilings':'1994–2012: a plafon feletti, kizárólag rendszeres munkabérnél a keresettel ellátott naptári napok és a napi határ szorzatát alkalmazzuk. Ez egyszerűsített éves összesítés, nem a tényleges járulékalap igazolása.',
   'early-aggregate-ceilings':'1992–1993: az egyszerűsített számítás a teljes, keresettel ellátott hónapok és az alkalmazható napi határ alapján összesített járulékplafonnal számol. A történeti havi kifizetések pontos eloszlását nem rekonstruáljuk.',
   'ordinary-domestic-no-delay':'Feltételezés: szokásos belföldi öregségi nyugdíj, a jogosultság fennáll, nincs későbbi nyugdíjba vonulás miatti növelés vagy egyéb különleges szabály.',
@@ -63,13 +63,32 @@ const baselineBlockers:Record<BaselineBlocker,string>={
 };
 function renderBaseline(review:RegistryReview):HTMLElement {
   const section=el('section');section.className='pdf-baseline result';
-  const estimate=estimateSimplifiedPdf(review);
+  const estimate=estimatePdfComparison(review);
   const eyebrow=el('p','TESZTEREDMÉNY · NEM NYUGDÍJBECSLÉS');eyebrow.className='eyebrow';
-  section.append(eyebrow,el('h3','Egyszerűsített számítás – automatikus PDF-teszt'),el('p','Kizárólag kitalált tesztadatokhoz. Nem hivatalos nyugdíjösszeg és nem használható nyugdíjbecslésként. A számítás csak a PDF és a megadott kezdőnap adatait használja; a kézi tesztűrlap mezőit nem.'));
+  section.append(eyebrow,el('h3','Automatikus PDF-tesztszámítás'),el('p','Kizárólag kitalált tesztadatokhoz. Nem hivatalos nyugdíjösszeg és nem használható nyugdíjbecslésként. A számítás csak a PDF és a megadott kezdőnap adatait használja; a kézi tesztűrlap mezőit nem.'));
   if(estimate.status==='calculated') {
     const result=estimate.result.simplified;
     const amount=el('p',`${number.format(result.final)} Ft`);amount.className='amount';
-    section.append(el('p','Havi tesztösszeg'),amount,el('p',`Kezdőnap: ${review.start}; osztónap: ${number.format(result.days)}; szolgálati idő a számításhoz: ${review.coverage!.years} év ${review.coverage!.days} nap.`));
+    const comparison=el('div');comparison.className='pdf-estimate-comparison';
+    const simplifiedPanel=el('div'),detailedPanel=el('div');
+    simplifiedPanel.append(el('h4','Egyszerűsített számítás'),el('p','Havi tesztösszeg'),amount);
+    detailedPanel.append(el('h4','Részletes számítás'));
+    comparison.append(simplifiedPanel,detailedPanel);section.append(comparison);
+    section.append(el('p',`Kezdőnap: ${review.start}; osztónap: ${number.format(result.days)}; szolgálati idő a számításhoz: ${review.coverage!.years} év ${review.coverage!.days} nap.`));
+    const detailed=estimate.result.detailed;
+    if(detailed.status==='calculated') {
+      const detailedAmount=el('p',`${number.format(detailed.calculation.final)} Ft`);detailedAmount.className='amount';
+      detailedPanel.append(el('p','Havi tesztösszeg (feltételezéssel)'),detailedAmount,el('p',`Eltérés az egyszerűsített tesztszámítástól: ${detailed.difference>0?'+':''}${number.format(detailed.difference)} Ft/hó.`));
+      const refinements=el('details');refinements.open=true;refinements.append(el('summary','Részletes mód: feltételezések és éves eltérések'));
+      const fallbackCount=detailed.years.filter(y=>y.status==='simplified').length;
+      refinements.append(el('p',`${fallbackCount} kereseti évben az egyszerűsített adatokat és szabályokat tartjuk meg.`));
+      const list=el('ul');
+      for(const decision of detailed.years.filter(y=>y.status!=='simplified')) {
+        const trace=detailed.calculation.annual.find(a=>a.year===decision.year)?.assumedMandateContribution;
+        list.append(el('li',`${decision.year}: ${decision.reason}${trace?` Közölt alap: ${number.format(trace.gross)} Ft; levonás: ${number.format(trace.contributions)} Ft.`:''}`));
+      }
+      refinements.append(list);section.append(refinements);
+    } else detailedPanel.append(el('p',detailed.status==='unavailable'?'A részletes tesztszámítás nem áll rendelkezésre; az egyszerűsített eredmény érvényben marad.':'Ehhez a PDF-hez még nincs alkalmazható részletes finomítás.'));
   } else {
     section.append(el('p','Az automatikus tesztszámítás nem áll rendelkezésre. Nem szükséges hiányzó történeti adatokat megadni.'));
     const list=el('ul');for(const code of estimate.blockers)list.append(el('li',baselineBlockers[code]));section.append(list);
@@ -86,7 +105,7 @@ function renderBaseline(review:RegistryReview):HTMLElement {
     let text:string;
     if(year.status==='reported-base-baseline') {
       const t=year.trace;
-      text=`Közölt járulékalap: ${number.format(t.reportedBase)} Ft (${t.sources.length} forrássor); egyszerűsített járulékkulcs: ${t.rate}%, ${year.row.days} osztónap. Nem munkabérként azonosított forrásadat, hanem egyszerűsített adóköteles számítási alap.${t.sources.some(s=>s.standardRate!==t.rate)?` Az eltérő általános történeti kulcs (${[...new Set(t.sources.filter(s=>s.standardRate!==t.rate).map(s=>s.standardRate))].join(', ')}%) itt még nincs alkalmazva.`:''}`;
+      text=`Közölt járulékalap: ${number.format(t.reportedBase)} Ft (${t.sources.length} forrássor); egyszerűsített járulékkulcs: ${t.rate}%, ${year.row.days} osztónap. Nem munkabérként azonosított forrásadat, hanem egyszerűsített adóköteles számítási alap.${t.sources.some(s=>s.standardRate!==t.rate)?` Az eltérő általános történeti kulcs (${[...new Set(t.sources.filter(s=>s.standardRate!==t.rate).map(s=>s.standardRate))].join(', ')}%) az egyszerűsített módban nincs alkalmazva.`:''}`;
     } else if(year.status==='daily-ceiling-baseline') {
       const t=year.trace;
       text=`Egyszerűsített plafonszámítás: közölt kereset ${number.format(t.reportedRegular)} Ft; napi határ ${number.format(t.dailyLimit)} Ft × ${t.ceilingDays} nap = ${number.format(t.ceiling)} Ft. Beszámított kereset ${number.format(year.row.regular)} Ft, ${year.row.days} osztónap.`;

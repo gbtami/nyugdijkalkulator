@@ -62,3 +62,8 @@ test('baseline cannot be relabelled from detailed income or invalid history', ()
   }
   assert.throws(()=>calculateEstimates({...baseline,historyConfirmed:false}),RangeError);
 });
+
+test('assumed mandate inputs cannot be used in the simplified baseline',()=>{
+  const row=baseline.earnings.find(r=>r.year===2019);
+  assert.throws(()=>calculateEstimates({...baseline,earnings:baseline.earnings.map(r=>r===row?{...row,assumedMandateBase:100}:r)}),RangeError);
+});

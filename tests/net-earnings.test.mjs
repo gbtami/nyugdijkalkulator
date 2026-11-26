@@ -56,3 +56,9 @@ test('2001 published discrepancy is explicit, not silently corrected',()=>{
  assert.equal(r.net,1369205);
  assert.equal(1369206-r.net,1); // Published example differs by 1 HUF.
 });
+
+test('assumed mandate base is a subset, not extra earnings, and requires a narrow supported scenario',()=>{
+  const row={year:2019,regular:6000000,bonus:0,exempt:0,days:365,assumedMandateBase:6000000};
+  const a=netEarnings(row);assert.equal(a.eligibleGross,6000000);assert.equal(a.regularAfterContributions,4980000);assert.equal(a.tax,747000);assert.equal(a.net,4233000);
+  for(const invalid of [{year:2012},{year:2020},{year:2021},{assumedMandateBase:0},{assumedMandateBase:-1},{assumedMandateBase:1.5},{assumedMandateBase:6000001},{bonus:1},{exempt:1},{capDays:365},{capAlreadyApplied:true},{minimumWageSupplement:{days:1,gross:10000},days:364}])assert.throws(()=>netEarnings({...row,...invalid}),RangeError);
+});

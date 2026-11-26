@@ -1,4 +1,4 @@
-import {calculateEstimates} from '../estimates.js';
+import {calculateEstimates, type DetailedYearPlan} from '../estimates.js';
 import {availableDays, FIRST_YEAR, AWARD_YEAR, validStart} from '../form-data.js';
 import type {PensionInput, PensionRow} from '../pension.js';
 import {dailyBaseline,type DailyBaselineTrace} from './daily-baseline.js';
@@ -87,16 +87,53 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
 
 /** Calculate only when the complete scenario is prepared; keep engine failures
  * distinct from unclassified source records. No partial estimate on failure. */
-export function estimateSimplifiedPdf(review:RegistryReview):
+type PdfEstimate =
   | (PreparationTrace & {status:'calculated'; result:ReturnType<typeof calculateEstimates>})
-  | (PreparationTrace & {status:'unavailable'; blockers:readonly BaselineBlocker[]}) {
+  | (PreparationTrace & {status:'unavailable'; blockers:readonly BaselineBlocker[]});
+function estimatePdf(review:RegistryReview,compare:boolean):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review);
   if(preparation.status==='unavailable')return preparation;
-  const {years,assumptions}=preparation;
+  const {years,assumptions,input}=preparation;
+  const plan=compare?prepareDetailedPlan(years):undefined;
   try {
-    return {status:'calculated',years,assumptions,result:calculateEstimates(preparation.input)};
+    return {status:'calculated',years,assumptions,result:calculateEstimates(input,plan)};
   } catch(error) {
     if(!(error instanceof RangeError))throw error;
+    if(plan) {
+      // Retry the unchanged baseline only. A failed detailed branch must not
+      // suppress it or quietly publish an identical detailed result.
+      try {
+        const {simplified}=calculateEstimates(input);
+        const decisions:DetailedYearPlan[]=plan.map(p=>p.status==='estimated'?{year:p.year,status:'unavailable',reason:'A részletes tesztszámítás nem ad érvényes eredményt.'}:p);
+        return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'unavailable',years:decisions}}};
+      } catch(baselineError) {
+        if(!(baselineError instanceof RangeError))throw baselineError;
+      }
+    }
     return {status:'unavailable',years,assumptions,blockers:['engine-rejected']};
   }
+}
+export function estimateSimplifiedPdf(review:RegistryReview):PdfEstimate {
+  return estimatePdf(review,false);
+}
+
+/** Refine only years with a supported, differently rated reported base.
+ * All other earnings years retain their baseline inputs, explicitly. Never
+ * infer payment dates or create reviewed-income confirmations from PDF labels. */
+export function prepareDetailedPlan(years:readonly BaselineYear[]):DetailedYearPlan[]|undefined {
+  const plan:DetailedYearPlan[]=years.flatMap((entry):DetailedYearPlan[]=>{
+    if(!('row' in entry))return [];
+    const fallback:DetailedYearPlan={year:entry.year,status:'simplified',reason:'Nincs további alkalmazott részletes szabály; az egyszerűsített éves adatokat megtartjuk.'};
+    if(entry.status!=='reported-base-baseline'||entry.year<2013||entry.year>2019)return [fallback];
+    const base=entry.trace.sources.filter(s=>s.category==='contractor'&&s.standardRate===17).reduce((sum,s)=>sum+s.base,0);
+    if(!base)return [fallback];
+    return [{year:entry.year,status:'estimated',row:{...entry.row,assumedMandateBase:base},
+      reason:'Feltételezés: a közölt megbízási járulékalapra az adott év általános 17%-os kulcsa alkalmazható (18,5% helyett); nincs eltérő fizetési időpont vagy különleges szabály.'}];
+  });
+  return plan.some(p=>p.status==='estimated')?plan:undefined;
+}
+
+/** A failed refinement must not remove a valid simplified result. */
+export function estimatePdfComparison(review:RegistryReview):PdfEstimate {
+  return estimatePdf(review,true);
 }
