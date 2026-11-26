@@ -16,7 +16,7 @@ export interface AnnualEarnings {
   /** Additional taxable regular gross from ONE reviewed nonemployee regime.
    * Employee regular/bonus exclude this gross. All dates, main occupations,
    * nonoverlapping eligible divisor days and combined ceilings must be checked
-   * independently; not available through the PDF/form adapter yet. */
+   * independently; the form requires explicit confirmation. */
   ordinaryInsuredIncome?: ReviewedOrdinaryIncome;
   /** Explicit assertion: historical cap already applied to all components. */
   capAlreadyApplied?: boolean;

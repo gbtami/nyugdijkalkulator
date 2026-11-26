@@ -48,8 +48,7 @@ regular taxable base. Payment date fields are not used to infer divisor
 days. No arbitrary rate override is exposed. Rounding of individual
 components remains provisional. The trace's `contributionRate` remains the
 employee rate; `ordinaryInsuredContribution` reports the separate regime.
-The ordinary pension pipeline accepts this component but the browser form
-and PDF prefill intentionally cannot yet generate it.
+The ordinary pension pipeline and browser form now accept this component after explicit review. PDF prefill can stage a raw contribution-base draft, never a confirmed component. See below.
 
 No independent authority calculation for these business-income regimes was
 located. Tests verify synthetic contribution amounts, transitions, combined
@@ -65,7 +64,7 @@ benefit evidence takes precedence, including vállalkozói járadék (a benefit,
 not entrepreneurial earnings). Warnings identify a recognised but
 unsupported deduction regime rather than an unknown label. A positive
 contribution base in these categories does not itself require an additional
-salary cell. No new automatic proposals; salary-only partial proposals
+salary cell. No new automatic annual proposals; salary-only partial proposals
 continue to follow existing simplified-mode safeguards. All fields remain
 local and no source labels beyond the coarse categories are retained.
 
@@ -75,9 +74,7 @@ local and no source labels beyond the coarse categories are retained.
    insurance dates, caps, and 1995–96 notional tax for the new regimes against
    authoritative calculations. The statutory 1995–96 personal contribution
    evidence is narrower than complete netting verification.
-2. Add category-specific reviewed input to the form and prefill snapshots,
-   including an explicit base and divisor confirmation. Do not encode a
-   reduced net amount as employee gross or treat a known label as enough.
+2. Reviewed form input and PDF base-draft workflow implemented (see below); independent validation and complete annual aggregation remain open.
 3. Resolve JENYI and mandate regimes from actual relationship evidence;
    do not infer the employee levy from the paid pension contribution.
 4. Audit remaining years separately. MÁK annex 2 gives standard entrepreneur
@@ -88,3 +85,50 @@ local and no source labels beyond the coarse categories are retained.
    the standard 18.5% Tbj regime has separate exceptions, including KATA.
    No extrapolation or executable rates for these periods in this patch.
 5. Keep conditional-benefit optimisation as a separate calculation concern.
+
+## Reviewed form and PDF draft workflow (D; unchanged calculation rules)
+
+The existing 1995 and 1996 windows are the only newly exposed nonemployee
+inputs. The annual employee regular/bonus fields exclude the nonemployee
+component. The annual divisor is the independently established combined
+(nonoverlapping) eligible days; a separate cap-day field is required. The
+payment interval is entered explicitly and is not treated as an insurance
+or divisor interval. The checkbox confirms the existing documented regime,
+including main occupation, eligible capped taxable base, combined caps,
+standard personal contributions, and absence of competing occupation,
+conditional benefits or special contribution rules. Editing any annual or
+nonemployee input in the browser clears this confirmation. The pure adapter
+rejects unconfirmed or unsupported inputs, and the pension trace identifies
+the nonemployee gross and deductions. This is a synthetic preview, not an
+independently validated estimate.
+
+`ordinary-draft.ts` may copy one positive, otherwise unmixed source base
+for a recognised 1995 sole proprietor or 1996 JEL record within the existing
+research window. It rejects structural and coverage failures, conditional
+benefit years, competing overlapping categories, duplicate eligible records,
+ambiguous financial columns and out-of-window intervals. The source dates
+are only a screening constraint, not proof of payment dates. The draft
+copies only the raw base, with no payment dates, cap days, divisor days or
+confirmation. It never overwrites nonemployee input, marks a year reviewed,
+or changes the existing complete/partial proposal counts. It is possible
+that an eligible gross is different from the copied base. Other records
+in the year (including JENYI) must be resolved independently; the existing
+manual and simplified review rules remain controlling. A user must not
+confirm a draft if the facts do not establish the documented regime.
+
+Additional official guidance retrieved 2026-11-26: [MÁK, Útmutató a kereseti
+adatok rögzítéséhez](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/utmutato-a-kereseti-adatok-rogzitesehez),
+pp. 1–2. Page 1 identifies tax returns as an alternative source of
+entrepreneur earnings, and confirms the 1995–96 daily ceiling of 2,500 HUF.
+Page 2 directs users of the simplified official form not to enter sick pay
+or listed benefits, and gives special KATA monthly bases. This supports
+our explicit simplified-mode distinction, not arbitrary exclusions from
+statutory calculations or applying employee deductions to every business
+base. KATA and casual work are additional distinct regimes for future
+research. No new deduction rates, legal eligibility assertions, or evidence
+upgrades in this change.
+
+Local synthetic tests: `ordinary-income-form.test.mjs` checks sole-only and
+mixed-year calculation, missing/invalid inputs, draft isolation, refusal to
+overwrite or resolve unconfirmed data, unsupported source shapes, and review
+snapshot invalidation. Independent authority results remain missing.

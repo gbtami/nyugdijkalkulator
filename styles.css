@@ -608,3 +608,9 @@ button.help-button:hover { background: #dcece2; }
   .pdf-source-fields { grid-template-columns: 1fr; }
   .pdf-source-fields dd { margin-bottom: .35rem; }
 }
+
+.ordinary-extra td { background: var(--surface, #f5f7f5); text-align: left; }
+.ordinary-extra summary { cursor: pointer; font-weight: 600; }
+.ordinary-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .7rem; margin-block: .8rem; }
+.ordinary-fields label { display: grid; gap: .25rem; }
+.ordinary-extra .check { align-items: flex-start; white-space: normal; }

@@ -1,3 +1,4 @@
+import {ordinaryBaseDraft,planOrdinaryDraft} from './ordinary-draft.js';
 import { installSourceDialog } from './source-dialog.js';
 import { readPdfReview } from './browser-reader.js';
 import type { RegistryReview, ReviewCode } from './annual-review.js';
@@ -45,6 +46,7 @@ interface ReviewForm {
   writeRows(rows: readonly RowFields[]): void;
   invalidate(): void;
   focusYear(year:number): void;
+  focusOrdinary(year:number): void;
   resetAll(): void;
 }
 const stateLabels:Record<YearStatus,string>={
@@ -172,6 +174,18 @@ export function installPdfReview(form:ReviewForm) {
       const checked=button('Megadott adat ellenőrizve',()=>manual(y.year,'manual'));
       const empty=button('Nincs kereset',()=>manual(y.year,'no-earnings'));
       for(const b of [inspect,edit,checked,empty]) b.setAttribute('aria-label',`${y.year}: ${b.textContent}`);
+      const draft=ordinaryBaseDraft(review,y.year);
+      if(draft){
+        const stage=button('Vállalkozói alap előtöltése (ellenőrizendő)',()=>{
+          if(!session)return;
+          const fields=form.readFields(),row=fields.rows.find(r=>r.year===y.year)!;
+          if(!window.confirm('Csak a kiolvasott járulékalapot másoljuk át. A jogosult alapot, fizetési időszakot, jogcímet, plafont és osztónapokat külön ellenőrizze; ez nem az év jóváhagyása. Folytatja?'))return;
+          try {form.writeRows([planOrdinaryDraft(session.review,fields.start,row)]);form.focusOrdinary(y.year);status.textContent='A vállalkozói alap előtöltve; a többi mező és az év ellenőrzése még szükséges.';}
+          catch {status.textContent='Az előtöltés nem lehetséges. A már kitöltött vállalkozói mezőket nem írjuk felül.';}
+          refresh();
+        });
+        cell.append(el('small',`Ellenőrizendő vállalkozói forrásalap: ${number.format(draft.gross)} Ft (${draft.page}/${draft.serial}).`));actions.append(stage);
+      }
       actions.append(inspect,edit,checked,empty);cell.append(actions);controls.set(y.year,{state,select,manual:checked,empty});
       tr.append(cell);body.append(tr);
     }

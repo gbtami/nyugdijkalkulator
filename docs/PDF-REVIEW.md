@@ -106,3 +106,26 @@ remain unverified; no new legal calculation is enabled by this category hint.
 ### Ordinary insured nonemployee categories
 
 Recognise JENYI, JEL, company members and mandates separately from salary and conditional benefits. Recognition does not automatically establish the deduction regime or enable transfer. A contribution-base-only row for these recognised categories is not a missing salary field; the base requires review. See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md).
+
+
+### Reviewed nonemployee draft (1995–96 only)
+
+An eligible single source shape may display **Vállalkozói alap előtöltése
+(ellenőrizendő)**. This separate action stages the source base in the
+experimental expandable form row. It does not transfer an annual proposal,
+set a divisor or approve the year. Verify the taxable capped base, enter
+payment dates and combined cap days, enter the combined annual divisor and
+any independently verified employee earnings, then confirm the regime.
+Manual annual review remains required. If the year is still incomplete,
+use the existing explicit simplified workflow, not a claim of full review.
+Editing the additional fields invalidates the review snapshot. Clear/reset
+also clears these fields. See ORDINARY-INSURED-INCOME.md for scope.
+
+Browser smoke test with invented inputs: load the normal sample, open the
+1995 extra row, enter gross 160000, payment 1995-05-01 through 1995-08-31,
+cap days 123 and annual divisor 123 (leave annual salary blank). Confirm the
+regime and calculation; the annual breakdown must show separate gross and
+16,000 HUF deduction. Change the base and confirm that both checkboxes and
+result clear. Reset and verify no values remain. On a suitable fictional
+registry, the draft action must fill the base only; all other fields and
+review status must remain unconfirmed. No browser verification claimed.

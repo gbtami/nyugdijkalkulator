@@ -1,17 +1,18 @@
-import type {FormFields, RowFields} from '../form-data.js';
+import {ordinaryFieldsPresent, type FormFields, type RowFields} from '../form-data.js';
 import {acceptedRows, type AnnualReview, type RegistryReview} from './annual-review.js';
 
 export type Resolution = 'imported' | 'manual' | 'no-earnings' | 'partial' | 'simplified-manual' | 'omitted';
 export type YearStatus = Resolution | 'pending' | 'changed' | 'unsupported';
 
 export function hasEnteredValues(row: RowFields): boolean {
-  return [row.regular,row.bonus,row.exempt,row.days].some(v=>v.trim()!=='') ||
+  return ordinaryFieldsPresent(row.ordinaryIncome) || [row.regular,row.bonus,row.exempt,row.days].some(v=>v.trim()!=='') ||
     (row.earlyPeriods??[]).some(p=>[p.regular,p.bonus,p.days].some(v=>v.trim()!==''));
 }
 
 function snapshot(row: RowFields): string {
   return JSON.stringify([row.year,row.regular,row.bonus,row.exempt,row.days,row.capConfirmed,
-    row.earlyPeriods?.map(p=>[p.period,p.regular,p.bonus,p.days])??null]);
+    row.earlyPeriods?.map(p=>[p.period,p.regular,p.bonus,p.days])??null,
+    ordinaryFieldsPresent(row.ordinaryIncome)?[row.ordinaryIncome!.gross,row.ordinaryIncome!.paymentFrom,row.ordinaryIncome!.paymentTo,row.ordinaryIncome!.capDays,row.ordinaryIncome!.confirmed]:null]);
 }
 
 function unsupported(year: AnnualReview): boolean {
@@ -75,6 +76,7 @@ export class PrefillSession {
     this.checkStart(fields);
     if(unsupported(this.year(year))) throw Error('Unsupported review year');
     const row=this.row(fields,year);
+    if(ordinaryFieldsPresent(row.ordinaryIncome)&&!row.ordinaryIncome?.confirmed) throw Error('Unconfirmed ordinary income');
     if(hasEnteredValues(row)!==(kind==='manual')) throw Error('Manual resolution does not match fields');
     this.resolutions.set(year,{kind,snapshot:snapshot(row)});
   }
@@ -84,6 +86,7 @@ export class PrefillSession {
     this.checkStart(fields);
     const entry=this.year(year),row=this.row(fields,year);
     if(!this.simplified||this.blocked(entry)||!entry.issues.length||(!entry.sources.length&&!entry.insuranceSources.length)) throw Error('Cannot simplify year');
+    if(ordinaryFieldsPresent(row.ordinaryIncome)&&!row.ordinaryIncome?.confirmed) throw Error('Unconfirmed ordinary income');
     if(hasEnteredValues(row)!==(kind==='simplified-manual')) throw Error('Manual resolution does not match fields');
     this.resolutions.set(year,{kind,snapshot:snapshot(row)});
   }

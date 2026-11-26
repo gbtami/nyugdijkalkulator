@@ -2,7 +2,7 @@ import {favourableDemo} from './favourable.js';
 import {installPdfReview} from './pdf/review-ui.js';
 import {helpButton, installHelp} from './help.js';
 import type {HelpKey} from './help-content.js';
-import {availableDays, calculateForm, demoFields, earlyFieldId, earlyPeriodDefinitions, emptyRows, FormError, parseInteger, type FormFields, type RowFields} from './form-data.js';
+import {availableDays, calculateForm, demoFields, earlyFieldId, earlyPeriodDefinitions, emptyRows, ordinaryKind, FormError, parseInteger, type FormFields, type RowFields} from './form-data.js';
 
 function byId<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -46,6 +46,26 @@ function appendRow(year: number, title: string, suffix: string, maxDays?: number
   }
   rows.append(tr);
 }
+function appendOrdinaryFields(year:number) {
+  const tr=make('tr'),cell=make('td');cell.colSpan=5;tr.className='ordinary-extra';
+  const details=make('details');details.id=`insured-panel-${year}`;
+  details.append(make('summary',year===1995?'Egyéni vállalkozói alap (kísérleti)':'Főfoglalkozású társas vállalkozói alap (kísérleti)'),make('p','Csak külön ellenőrzött, adóköteles, plafonozott alap. A fenti kereset mezőbe ezt az összeget ne írja be. A fenti osztónapok az összes figyelembe vehető, nem átfedő kereseti napot tartalmazzák.'));
+  const group=make('div');group.className='ordinary-fields';
+  for(const [key,title,type] of [['gross','Vállalkozói alap (Ft)','text'],['paymentFrom','Fizetési időszak kezdete','date'],['paymentTo','Fizetési időszak vége','date'],['capDays','Együttes plafon napjai','text']] as const){
+    const label=make('label',title),field=make('input');field.type=type;field.id=`insured-${key}-${year}`;label.htmlFor=field.id;
+    if(type==='text')field.inputMode='numeric';else {field.min=year===1995?'1995-04-01':'1996-01-01';field.max=`${year}-12-31`;}
+    label.append(field);group.append(label);
+  }
+  const confirm=make('label','Független forrásból ellenőriztem a főfoglalkozást, a fizetési dátumokat, a 4% egészségbiztosítási és 6% nyugdíjjárulék azonos alapját, a munkavállalói járulék hiányát, a plafont és az osztónapokat. Nincs átfedő foglalkozás, ellátás vagy különleges járulékszabály.');confirm.className='check';
+  const checkbox=make('input');checkbox.type='checkbox';checkbox.id=`insured-confirmed-${year}`;confirm.prepend(checkbox);details.append(group,confirm);cell.append(details);tr.append(cell);rows.append(tr);
+}
+function writeOrdinary(row:RowFields) {
+  if(!ordinaryKind(row.year))return;
+  const o=row.ordinaryIncome;
+  for(const key of ['gross','paymentFrom','paymentTo','capDays'] as const)input(`insured-${key}-${row.year}`).value=o?.[key]??'';
+  input(`insured-confirmed-${row.year}`).checked=o?.confirmed??false;
+  byId<HTMLDetailsElement>(`insured-panel-${row.year}`).open=!!o;
+}
 function buildRows() {
   for (const {year} of emptyRows()) {
     if (earlyYear(year)) {
@@ -60,7 +80,7 @@ function buildRows() {
       cell.append(label, helpButton('ceiling'), select, hint); tr.append(cell); rows.append(tr);
       for (const p of earlyPeriodDefinitions(year)) appendRow(year, `${year}. ${p.label}`, `${year}-${p.period}`, p.maxDays, `${year}-periods`, p.ceiling === null ? 'Nincs felső határ' : p.period === 'march-december' ? '2 500 Ft/nap' : '75 000 Ft/hó');
       appendRow(year, `${year}. éves`, String(year), undefined, `${year}-verified`);
-    } else appendRow(year, String(year), String(year));
+    } else {appendRow(year, String(year), String(year));if(ordinaryKind(year))appendOrdinaryFields(year);}
   }
 }
 function readRows(): RowFields[] {
@@ -68,7 +88,8 @@ function readRows(): RowFields[] {
     if (earlyYear(r.year) && mode(r.year).value === 'periods') return {...r, earlyPeriods: earlyPeriodDefinitions(r.year).map(p => ({period: p.period,
       regular: input(earlyFieldId(r.year, p.period, 'regular')).value, bonus: input(earlyFieldId(r.year, p.period, 'bonus')).value, days: input(earlyFieldId(r.year, p.period, 'days')).value}))};
     return {year: r.year, regular: input(`regular-${r.year}`).value, bonus: input(`bonus-${r.year}`).value,
-      exempt: r.year <= 1990 ? input(`exempt-${r.year}`).value : '', days: input(`days-${r.year}`).value, capConfirmed: earlyYear(r.year)};
+      exempt: r.year <= 1990 ? input(`exempt-${r.year}`).value : '', days: input(`days-${r.year}`).value, capConfirmed: earlyYear(r.year),
+      ...(ordinaryKind(r.year)?{ordinaryIncome:{gross:input(`insured-gross-${r.year}`).value,paymentFrom:input(`insured-paymentFrom-${r.year}`).value,paymentTo:input(`insured-paymentTo-${r.year}`).value,capDays:input(`insured-capDays-${r.year}`).value,confirmed:input(`insured-confirmed-${r.year}`).checked}}:{})};
   });
 }
 function readFields(): FormFields {
@@ -118,6 +139,7 @@ function writeFields(fields: FormFields) {
   input('reduced').checked = fields.reduced; input('amount-years').value = fields.amountYears; input('amount-days').value = fields.amountDays;
   input('confirmed').checked = fields.confirmed;
   for (const r of fields.rows) {
+    writeOrdinary(r);
     for (const key of keys) if (key !== 'exempt' || r.year <= 1990) input(`${key}-${r.year}`).value = r[key];
     if (earlyYear(r.year)) {
       mode(r.year).value = r.capConfirmed ? 'verified' : 'periods';
@@ -133,6 +155,7 @@ function writeFields(fields: FormFields) {
 function showResult(calc: ReturnType<typeof calculateForm>, fields: FormFields) {
   byId('pension').textContent = money(calc.final);
   byId('result-context').textContent = `${fields.start.replaceAll('-', '. ')}. · ${Number(fields.years) >= 20 ? 'Teljes nyugdíj' : 'Résznyugdíj'} (a megadott szolgálati idő alapján)`;
+  if(calc.annual.some(r=>r.ordinaryInsuredContribution))byId('result-context').append(make('br'),make('span','Kísérleti vállalkozói nettósítás (1995–1996): független hatósági számpéldával még nem igazolt.'));
   const incomplete=pdfReview.incompleteYears(fields);
   if(incomplete.length)byId('result-context').append(make('br'),make('span',`EGYSZERŰSÍTETT, HIÁNYOS TESZTSZÁMÍTÁS – nem nyugdíjbecslés. Nem teljesen figyelembe vett évek: ${incomplete.join(', ')}. A tényleges összeg magasabb vagy alacsonyabb is lehet.`));
   const items: [string, string][] = [
@@ -150,7 +173,7 @@ function showResult(calc: ReturnType<typeof calculateForm>, fields: FormFields) 
   }
   const annual = byId('annual');
   for (const r of calc.annual) {
-    const tr = make('tr'); const th = make('th', String(r.year)); th.scope = 'row'; tr.append(th);
+    const tr = make('tr'); const th = make('th', String(r.year)); th.scope = 'row'; if(r.ordinaryInsuredContribution)th.append(make('small',`Vállalkozói alap: ${money(r.ordinaryInsuredContribution.gross)}, levonás: ${money(r.ordinaryInsuredContribution.contributions)}`)); tr.append(th);
     const values = [r.days, r.eligibleGross, r.regularAfterContributions + r.bonusAfterContributions + r.exemptAfterContributions, r.tax, r.net];
     for (const v of values) tr.append(make('td', number.format(v)));
     tr.append(make('td', decimal.format(r.factorThousandths / 1000)), make('td', number.format(r.valorised))); annual.append(tr);
@@ -164,11 +187,13 @@ const pdfReview = installPdfReview({
   readFields,
   writeRows(proposed) {
     for (const r of proposed) {
+      writeOrdinary(r);
       for (const key of keys) if (key !== 'exempt' || r.year <= 1990) input(`${key}-${r.year}`).value = r[key];
     }
     invalidateCalculation(); syncFields();
   },
   invalidate: invalidateCalculation,
+  focusOrdinary(year) {byId<HTMLDetailsElement>(`insured-panel-${year}`).open=true;input(`insured-gross-${year}`).focus();},
   focusYear(year) {
     const target = earlyYear(year) ? mode(year) : input(`regular-${year}`);
     target.focus();
@@ -179,6 +204,10 @@ function invalidateCalculation() {
   clearResult(); clearError(); status.textContent = ''; input('confirmed').checked = false;
 }
 form.addEventListener('input', event => {
+  if(event.target instanceof HTMLInputElement){
+    const m=event.target.id.match(/^(?:insured-(?!confirmed)[A-Za-z]+|regular|bonus|days)-(199[56])$/);
+    if(m)input(`insured-confirmed-${m[1]}`).checked=false;
+  }
   if (event.target instanceof HTMLSelectElement && /^mode-199[23]$/.test(event.target.id)) {
     const select = event.target;
     const year = select.id.slice(5);
@@ -204,12 +233,12 @@ form.addEventListener('submit', event => {
     error.textContent = e instanceof FormError ? e.message : 'A megadott adatokkal a számítás nem végezhető el. Ellenőrizze a kereseteket, a történeti felsőhatárokat és az előnézet korlátait.';
     error.hidden = false;
     const target = e instanceof FormError ? document.getElementById(e.field) : null;
-    if (target) { target.setAttribute('aria-invalid', 'true'); target.setAttribute('aria-errormessage', 'error'); target.focus(); }
+    if (target) { const panel=target.closest('details');if(panel)panel.open=true; target.setAttribute('aria-invalid', 'true'); target.setAttribute('aria-errormessage', 'error'); target.focus(); }
     else { error.tabIndex = -1; error.focus(); }
   }
 });
 byId('demo').addEventListener('click', () => {
-  if ([...rows.querySelectorAll('input')].some(field => field.value.trim()) || input('years').value || input('amount-years').value || input('days').value || input('amount-days').value) {
+  if ([...rows.querySelectorAll('input')].some(field => field.type==='checkbox'?field.checked:field.value.trim()) || input('years').value || input('amount-years').value || input('days').value || input('amount-days').value) {
     if (!window.confirm('A mintaadatok felülírják a jelenlegi adatokat. Folytatja?')) return;
   }
   pdfReview.reset(); writeFields(demoFields()); status.textContent = 'A kitalált mintaadatok betöltve. Erősítse meg a feltételeket, majd indítsa el a számítást.';
