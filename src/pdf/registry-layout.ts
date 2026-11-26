@@ -3,7 +3,7 @@ import { tableSeparators, verticalBands, columnGrid, type HorizontalRule, type V
 export interface TextRun { text: string; x: number; y: number; width: number }
 export interface TextPage { page: number; width: number; runs: TextRun[]; horizontalRules?: HorizontalRule[]; verticalRules?: VerticalRule[] }
 export type CategoryHint = 'employee' | 'self-employed' | 'company-member' | 'primary-company-member' | 'mixed-insured' | 'contractor' | 'unpaid' | 'conditional-benefit' | 'other' | 'ambiguous';
-export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint }
+export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: 'gyes' }
 export interface InsuranceRow extends SourceRow { recognisedDays: number }
 export interface EarningsRow extends SourceRow {
   unpaidDays: number | null; regular: number | null; bonus: number | null;
@@ -366,6 +366,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         const joined=`${previous.label} ${roleLabel(leading,unit)}`;
         const combined=categoryHint(joined,previous.uncertain);
         // Positive benefit evidence and prior ambiguity must survive joining.
+        delete previous.row.benefitKind;
         previous.row.category=previous.row.category==='conditional-benefit'?'conditional-benefit':combined;
         result.continuedRows!++;
       } else if(leading.length && previous) {
@@ -378,6 +379,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           previous.row.category='employee';
         } else {
           const combined=categoryHint(joined,true);
+          delete previous.row.benefitKind;
           previous.row.category=previous.row.category==='conditional-benefit'||combined==='conditional-benefit'?'conditional-benefit':'ambiguous';
           uncertain.add(first);roles.get(first)!.push(...leading);
           if(combined==='conditional-benefit') {
@@ -402,7 +404,13 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           const a=day(start.text), b=end.length===1?day(end[0]!.text):undefined;
           if(serial===null||serial<1||!a||!b||a>b||cell(1).length!==1) throw Error('invalid-row');
           const label=(start===first&&forwardLabel?`${forwardLabel} `:'')+roleLabel(roles.get(start)!,unit);
-          const row={page:page.page,serial,start:a,end:b,category:possibleBenefit.has(start)?'conditional-benefit' as const:categoryHint(label,uncertain.has(start))};
+          const row:SourceRow={page:page.page,serial,start:a,end:b,category:possibleBenefit.has(start)?'conditional-benefit' as const:categoryHint(label,uncertain.has(start))};
+          // A narrow lexical hint, not a legal classification. Only a closed,
+          // ruled, unambiguous row is eligible; continuation evidence revokes it.
+          if(row.category==='conditional-benefit'&&bounds.has(start)&&!uncertain.has(start)&&!possibleBenefit.has(start)&&!(openBottom&&start===lastStart)&&!(start===first&&forwardLabel)&&
+            ['gyes','gyermekgondozást segítő ellátás','gyermekgondozási segély'].includes(label)) {
+            row.benefitKind='gyes';
+          }
           const span=Math.round((Date.parse(b)-Date.parse(a))/86400000)+1;
           if(h.kind==='insurance') {
             const recognisedDays=integer(cell(5));

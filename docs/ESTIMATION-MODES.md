@@ -502,6 +502,22 @@ npm run build
 node scripts/test-concurrent-career-pdf.mjs /tmp/synthetic-pension-concurrent-career.pdf
 ```
 
+## Automatic isolated GYES comparison (2026-11-26)
+
+MÁK earnings and divisor entry guides prescribe omission of contributory
+benefits and zero divisor days for a whole GYES year. The automatic baseline
+now explicitly excludes a fully identified isolated 2021–2025 GYES year
+while retaining recognised service. This does not certify zero source
+income. The detailed scenario compares the same common ordinary history
+(including supported mandate refinements) with and without the benefit,
+using benefit-specific assumed netting. It reports both alternatives and
+selects the higher final amount; identical simplified/detailed values can
+be meaningful when exclusion wins. Multiple isolated GYES years leave the
+simplified result intact but withhold detailed comparison. Ambiguous,
+mixed, partial, missing-base and other benefit records remain unsupported;
+no user reconstruction or independently reviewed flags are inferred.
+See [FAVOURABLE](FAVOURABLE.md) and FAV-03 for sources, evidence and tests.
+
 ## Next milestones
 
 1. Extend the narrow automatic baseline to more PDF record types and verify
@@ -517,7 +533,8 @@ node scripts/test-concurrent-career-pdf.mjs /tmp/synthetic-pension-concurrent-ca
    the availability and semantics of NYENYI/NAV-derived fields before adding
    historical rate rules. Defer 36-hour exemptions unless their relevance to
    pension netting and necessary inputs (or a defensible fallback) are established.
-4. Integrate supported favourable calculation and a side-by-side result with
-   annual explanations, including independent unavailable-result handling.
+4. Extend the initial isolated GYES comparison to other established benefit
+   categories and mixed/partial years only where both alternatives can be
+   defensibly prepared; retain independent unavailable-result handling.
 5. Complete independent legal, oracle, browser, privacy and release checks.
    The existing synthetic-only gate remains unchanged.

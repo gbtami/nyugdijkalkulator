@@ -13,6 +13,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+parser.add_argument('--gyes-career', action='store_true', help='Complete fictional career with isolated 2024 GYES')
 parser.add_argument('--historical-bases', action='store_true', help='Fictional 2013–2019 nonemployee reported pension bases')
 parser.add_argument('--reported-bases', action='store_true', help='Fictional 2021–2025 nonemployee reported pension bases')
 parser.add_argument('--daily-ceilings', action='store_true', help='Fictional 1994–2013 daily ceiling transition probes')
@@ -23,6 +24,8 @@ parser.add_argument('--career', action='store_true', help='Complete fictional or
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
+if args.gyes_career and (args.concurrent_career or args.historical_bases or args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
+    parser.error('--gyes-career is a separate fixture')
 if args.concurrent_career and (args.historical_bases or args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
     parser.error('--concurrent-career is a separate fixture')
 if args.historical_bases and (args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
@@ -88,7 +91,7 @@ def table(kind, top, rows, variant=False, open_last=False, headerless=False):
                     for i, line in enumerate(value):
                         write(line,x,top+header_h+n*row_h+12+i*10,6.5)
                 else:
-                    write(value,x,top+header_h+n*row_h+18,7 if args.career or args.concurrent or args.early_ceilings or args.daily_ceilings or args.reported_bases or args.historical_bases or args.concurrent_career else 8)
+                    write(value,x,top+header_h+n*row_h+18,7 if args.career or args.concurrent or args.early_ceilings or args.daily_ceilings or args.reported_bases or args.historical_bases or args.concurrent_career or args.gyes_career else 8)
 
 
 if args.concurrent:
@@ -148,7 +151,7 @@ if args.early_ceilings or args.daily_ceilings:
     c.save()
     raise SystemExit(0)
 
-if args.career or args.reported_bases or args.historical_bases or args.concurrent_career:
+if args.career or args.reported_bases or args.historical_bases or args.concurrent_career or args.gyes_career:
     # All amounts and periods independently invented, no input document.
     title(1)
     write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
@@ -171,6 +174,9 @@ if args.career or args.reported_bases or args.historical_bases or args.concurren
                 if args.historical_bases and year in (2013, 2019):
                     role = 'Kft. tag' if year == 2013 else ('Megbízási', 'jogviszony')
                     base = 4800000 if year == 2013 else 6000000
+                if args.gyes_career and year == 2024:
+                    role = 'GYES'
+                    base = 342000
                 if args.split and year == 2015:
                     role = 'Munkaviszonyban'
                 if kind == 'insurance':

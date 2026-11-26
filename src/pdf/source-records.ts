@@ -13,8 +13,8 @@ export function snapshotSourceRecords(layout:LayoutResult, years:readonly Annual
   const insuranceKeys=new Set(years.flatMap(y=>y.insuranceSources.map(key)));
   const earningsKeys=new Set(years.flatMap(y=>y.sources.map(key)));
   return {
-    insurance:layout.insurance.filter(r=>insuranceKeys.has(key(r))).map(({page,serial,start,end,category,recognisedDays})=>({page,serial,start,end,category,recognisedDays})),
-    earnings:layout.earnings.filter(r=>earningsKeys.has(key(r))).map(({page,serial,start,end,category,unpaidDays,regular,bonus,profitShare,exemptRegular,exemptBonus,contributionBase,paidPensionContribution})=>({page,serial,start,end,category,unpaidDays,regular,bonus,profitShare,exemptRegular,exemptBonus,contributionBase,paidPensionContribution})),
+    insurance:layout.insurance.filter(r=>insuranceKeys.has(key(r))).map(({page,serial,start,end,category,benefitKind,recognisedDays})=>({page,serial,start,end,category,...(benefitKind?{benefitKind}:{}),recognisedDays})),
+    earnings:layout.earnings.filter(r=>earningsKeys.has(key(r))).map(({page,serial,start,end,category,benefitKind,unpaidDays,regular,bonus,profitShare,exemptRegular,exemptBonus,contributionBase,paidPensionContribution})=>({page,serial,start,end,category,...(benefitKind?{benefitKind}:{}),unpaidDays,regular,bonus,profitShare,exemptRegular,exemptBonus,contributionBase,paidPensionContribution})),
   };
 }
 

@@ -21,9 +21,20 @@ export interface IsolatedBenefitInput {
  * Szja 3 point 21(b,d); Tny 22(6), Vhr 14(6), 15(3–5).
  * No inference from a PDF, no mixed-income years or historical extrapolation. */
 export function netIsolatedBenefit(input: IsolatedBenefitInput) {
+  if(input.isolatedConfirmed!==true)throw new RangeError('Unsupported or unconfirmed isolated benefit year');
+  return netBenefit(input);
+}
+
+/** Explicitly hypothetical full-year modern GYES; no reviewed input is fabricated. */
+export function netAssumedGyes(input:Pick<IsolatedBenefitInput,'year'|'gross'|'days'>) {
+  if(input.year<2021||input.year>2025||input.days!==yearDays(input.year))throw new RangeError('Unsupported assumed GYES year');
+  return netBenefit({...input,kind:'gyes'});
+}
+
+function netBenefit(input:Omit<IsolatedBenefitInput,'isolatedConfirmed'>) {
   const {kind,year,gross,days}=input;
   const Y=yearDays(year);
-  if(input.isolatedConfirmed!==true||year<2013||!Number.isSafeInteger(gross)||gross<=0||gross>1e12||!Number.isSafeInteger(days)||days<1||days>Y) throw new RangeError('Unsupported or unconfirmed isolated benefit year');
+  if(year<2013||!Number.isSafeInteger(gross)||gross<=0||gross>1e12||!Number.isSafeInteger(days)||days<1||days>Y) throw new RangeError('Unsupported or unconfirmed isolated benefit year');
   let taxExempt: boolean;
   switch(kind) {
     case 'gyes': case 'gyet': taxExempt=true; break;

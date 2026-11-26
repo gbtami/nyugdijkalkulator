@@ -335,3 +335,17 @@ for(const [label,category] of [
  const p=basic();for(const pg of p)pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?word(label,pg.page===1?345:390,140,42):w);
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.insurance[0].category,category);assert.equal(r.earnings[0].category,category);
 });
+
+test('GYES hint requires an exact complete label and an unambiguous ruled row',()=>{
+ for(const [label,expected] of [['GYES','gyes'],['gyermekgondozást segítő ellátás','gyes'],['gyermekgondozási segély','gyes'],['GYED',undefined],['GYES egyéb jogviszony',undefined]]) {
+  const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...erow(1,140).filter(w=>w.text!=='Munkaviszony'),word(label,390,140,50)]),[118,160]);
+  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[0].category,'conditional-benefit');assert.equal(r.earnings[0].benefitKind,expected);
+ }
+ const p=basic();p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszony'?word('GYES',390,140):w);
+ assert.equal(extractRegistryLayout(p).earnings[0].benefitKind,undefined);
+});
+test('GYES hint is revoked when a following page adds ambiguous continuation text',()=>{
+ const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...erow(1,140).filter(w=>w.text!=='Munkaviszony'),word('GYES',390,140)]),[118,160]);
+ p.push(page(3,[...head('earnings',100),word('egyéb jogviszony',390,130),...erow(2,160)]));
+ const r=extractRegistryLayout(p);assert.equal(r.earnings[0].category,'conditional-benefit');assert.equal(r.earnings[0].benefitKind,undefined);
+});

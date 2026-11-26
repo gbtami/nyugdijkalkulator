@@ -50,6 +50,7 @@ const baselineAssumptions:Record<BaselineAssumption,string>={
   'standard-ordinary-netting':'A támogatott normál munkabéreknél az általános éves járulék- és képzettadó-szabályokat alkalmazzuk. Az üres opcionális jutalom- és adómentes mezőket nem közölt összegként kezeljük, nulla további összeggel.',
   'standard-reported-base':'2021-től az egyértelmű, járulékalapot közlő társas vállalkozói és biztosított megbízási éveknél a közölt alapot használjuk, az általános 18,5%-os járulékkal és képzett adóval. Feltételezzük, hogy nincs különleges adózási vagy járulékszabály, illetve szünetelés. A jogviszony megnevezése önmagában ezt nem igazolja.',
   'historical-reported-base':'2013–2019: a közölt járulékalapot az egyszerűsített éves módszer 18,5%-os levonásával vesszük figyelembe. A biztosított megbízási jogviszony általános történeti kulcsa 17% is lehet; a részletes tesztszámítás ezt feltételezésként alkalmazhatja. Feltételezzük, hogy a közölt alap beszámítható és nincs különleges adózási, járulék- vagy szünetelési szabály.',
+  'isolated-gyes':'2021–2025: a teljes éves, más kereset nélküli, egyértelműen jelölt GYES közölt járulékalapját és napjait az egyszerűsített módban nem vesszük figyelembe (MÁK útmutatók). Az elismert szolgálati idő megmarad. A részletes összehasonlítás feltételezi, hogy a közölt alap a teljes évi ellátás bruttó összege, a folyósítás és az adóév megegyezik, és az általános 10%-os nyugdíjjárulék alkalmazható.',
   'concurrent-ordinary':'2013–2019 és 2021–2026: az egyértelmű párhuzamos jogviszonyok rendszeres keresetét és közölt járulékalapját összeadjuk, az általános járulékkulcs feltételezésével. Egy nap csak egyszer számít szolgálati időnek; osztónapként csak az összes fennálló jogviszonyban keresettel ellátott napokat vesszük figyelembe. A közölt alap beszámíthatósága és a különleges szabályok hiánya feltételezés.',
   'daily-aggregate-ceilings':'1994–2012: a plafon feletti, kizárólag rendszeres munkabérnél a keresettel ellátott naptári napok és a napi határ szorzatát alkalmazzuk. Ez egyszerűsített éves összesítés, nem a tényleges járulékalap igazolása.',
   'early-aggregate-ceilings':'1992–1993: az egyszerűsített számítás a teljes, keresettel ellátott hónapok és az alkalmazható napi határ alapján összesített járulékplafonnal számol. A történeti havi kifizetések pontos eloszlását nem rekonstruáljuk.',
@@ -89,7 +90,19 @@ function renderBaseline(review:RegistryReview):HTMLElement {
         list.append(el('li',`${decision.year}: ${decision.reason}${trace?` Közölt alap: ${number.format(trace.gross)} Ft; levonás: ${number.format(trace.contributions)} Ft.`:''}`));
       }
       refinements.append(list);section.append(refinements);
-    } else detailedPanel.append(el('p',detailed.status==='unavailable'?'A részletes tesztszámítás nem áll rendelkezésre; az egyszerűsített eredmény érvényben marad.':'Ehhez a PDF-hez még nincs alkalmazható részletes finomítás.'));
+    } else if(detailed.status==='favourable-calculated') {
+      const c=detailed.comparison,chosen=c.preferred==='included'?c.included:c.excluded;
+      const amount=el('p',`${number.format(chosen.final)} Ft`);amount.className='amount';
+      detailedPanel.append(el('p','Havi tesztösszeg (feltételezéssel)'),amount,el('p',`Eltérés az egyszerűsített tesztszámítástól: ${detailed.difference>0?'+':''}${number.format(detailed.difference)} Ft/hó.`),el('p',`Osztónap: ${number.format(chosen.days)}.`));
+      const details=el('details');details.open=true;details.append(el('summary','Kedvezőbb számítás – GYES'),
+        el('p',`${c.netting.year}: közölt járulékalap ${number.format(c.netting.gross)} Ft; feltételezett nyugdíjjárulék ${number.format(c.netting.pensionContribution)} Ft; képzett adó ${number.format(c.netting.tax)} Ft.`),
+        el('p',`Ellátással együtt: ${number.format(c.included.final)} Ft/hó (${number.format(c.included.days)} osztónap); ellátás nélkül: ${number.format(c.excluded.final)} Ft/hó (${number.format(c.excluded.days)} osztónap).`),
+        el('p',c.preferred==='included'?'Az ellátás beszámítása kedvezőbb.':c.preferred==='excluded'?'Az ellátás kihagyása kedvezőbb.':'A két változat azonos havi összeget ad; a kihagyott változatot jelenítjük meg.'));
+      details.append(el('p',`${detailed.years.filter(y=>y.status==='simplified').length} egyéb kereseti évben az egyszerűsített adatokat és szabályokat tartjuk meg.`));
+      for(const decision of detailed.years.filter(y=>y.status==='estimated'))details.append(el('p',`${decision.year}: ${decision.reason} Mindkét változatban alkalmazva.`));
+      section.append(details);
+    } else if(detailed.status==='favourable-unavailable') detailedPanel.append(el('p',`${detailed.reason} Az egyszerűsített eredmény érvényben marad.`));
+    else detailedPanel.append(el('p',detailed.status==='unavailable'?'A részletes tesztszámítás nem áll rendelkezésre; az egyszerűsített eredmény érvényben marad.':'Ehhez a PDF-hez még nincs alkalmazható részletes finomítás.'));
   } else {
     section.append(el('p','Az automatikus tesztszámítás nem áll rendelkezésre. Nem szükséges hiányzó történeti adatokat megadni.'));
     const list=el('ul');for(const code of estimate.blockers)list.append(el('li',baselineBlockers[code]));section.append(list);
@@ -106,7 +119,9 @@ function renderBaseline(review:RegistryReview):HTMLElement {
   const years=el('ul');
   for(const year of estimate.years) {
     let text:string;
-    if(year.status==='concurrent-baseline') {
+    if(year.status==='gyes-baseline') {
+      text=`GYES: közölt járulékalap ${number.format(year.trace.gross)} Ft, ${year.trace.days} elismert nap; az egyszerűsített átlagban 0 Ft és 0 osztónap. A szolgálati időt nem csökkentjük.`;
+    } else if(year.status==='concurrent-baseline') {
       const t=year.trace;
       text=`Párhuzamos jogviszonyok: közölt munkabér ${number.format(t.reportedRegular)} Ft, járulékalap ${number.format(t.reportedBase)} Ft; ${t.insuredDays} egyedi biztosítási nap, ebből ${t.concurrentDays} átfedő, ${t.excludedDays} kizárt nap; ${year.row.days} osztónap. Egyszerűsített levonás: ${t.rate}%.`;
     } else if(year.status==='reported-base-baseline') {

@@ -1,3 +1,5 @@
+import {compareAssumedGyes} from '../favourable.js';
+import {gyesBaseline,type GyesBaselineTrace} from './benefit-baseline.js';
 import {calculateEstimates, type DetailedYearPlan} from '../estimates.js';
 import {availableDays, FIRST_YEAR, AWARD_YEAR, validStart} from '../form-data.js';
 import type {PensionInput, PensionRow} from '../pension.js';
@@ -13,11 +15,12 @@ export type BaselineYear = {year:number} & (
   | {status:'reported-base-baseline'; row:PensionRow; trace:ReportedBaseTrace}
   | {status:'daily-ceiling-baseline'; row:PensionRow; trace:DailyBaselineTrace}
   | {status:'early-ceiling-baseline'; row:PensionRow; trace:EarlyBaselineTrace}
+  | {status:'gyes-baseline'; trace:GyesBaselineTrace}
   | {status:'no-records'|'outside-document'}
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'concurrent-ordinary';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'concurrent-ordinary'|'isolated-gyes';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -52,11 +55,14 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
     const daily=dailyBaseline(review,entry);
     const concurrent=concurrentBaseline(review,entry);
     const base=reportedBaseBaseline(review,entry);
+    const gyes=gyesBaseline(review,entry);
     if(concurrent) {
       years.push({year,status:'concurrent-baseline',...concurrent});
     } else if(reconciled&&review.concurrentService!.overlapYears.includes(year)) {
       // Do not fall back to a wage-only candidate in a concurrent year.
       years.push({year,status:'unavailable',issues:[...issues]});
+    } else if(gyes) {
+      years.push({year,status:'gyes-baseline',trace:gyes});
     } else if(base) {
       years.push({year,status:'reported-base-baseline',...base});
     } else if(daily) {
@@ -72,6 +78,7 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
       years.push({year,status:'unavailable',issues:[...issues]});
     }
   }
+  if(years.some(y=>y.status==='gyes-baseline')) assumptions.push('isolated-gyes');
   if(years.some(y=>y.status==='concurrent-baseline')) assumptions.push('concurrent-ordinary');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=2021)) assumptions.push('standard-reported-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year<2020)) assumptions.push('historical-reported-base');
@@ -98,14 +105,39 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
 
 /** Calculate only when the complete scenario is prepared; keep engine failures
  * distinct from unclassified source records. No partial estimate on failure. */
+type OrdinaryComparison=ReturnType<typeof calculateEstimates>;
+type PdfComparisonResult=Omit<OrdinaryComparison,'detailed'>&{detailed:OrdinaryComparison['detailed']|
+  {status:'favourable-calculated'; comparison:ReturnType<typeof compareAssumedGyes>; difference:number; years:readonly DetailedYearPlan[]}|
+  {status:'favourable-unavailable'; reason:string}};
 type PdfEstimate =
-  | (PreparationTrace & {status:'calculated'; result:ReturnType<typeof calculateEstimates>})
+  | (PreparationTrace & {status:'calculated'; result:PdfComparisonResult})
   | (PreparationTrace & {status:'unavailable'; blockers:readonly BaselineBlocker[]});
 function estimatePdf(review:RegistryReview,compare:boolean):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review);
   if(preparation.status==='unavailable')return preparation;
   const {years,assumptions,input}=preparation;
-  const plan=compare?prepareDetailedPlan(years):undefined;
+  const benefits=years.flatMap(y=>y.status==='gyes-baseline'?[y.trace]:[]);
+  const plan=compare?prepareDetailedPlan(years,benefits.length>0):undefined;
+  if(compare&&benefits.length) {
+    try {
+      const {simplified}=calculateEstimates(input);
+      if(benefits.length!==1)return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'favourable-unavailable',reason:'Több ellátási év együttes kedvezőbb számítása még nem támogatott.'}}};
+      try {
+        // Reuse ordinary detailed refinements in BOTH alternatives. The baseline
+        // is independently preserved even if the benefit comparison fails.
+        const common={...input,earnings:input.earnings.map(row=>plan?.find(p=>p.year===row.year)?.row??row)};
+        const comparison=compareAssumedGyes(common,benefits[0]!);
+        const preferred=comparison.preferred==='included'?comparison.included:comparison.excluded;
+        return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'favourable-calculated',comparison,difference:preferred.final-simplified.final,years:plan??[]}}};
+      } catch(error) {
+        if(!(error instanceof RangeError))throw error;
+        return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'favourable-unavailable',reason:'A két ellátási változat nem számítható ki érvényesen.'}}};
+      }
+    } catch(error) {
+      if(!(error instanceof RangeError))throw error;
+      return {status:'unavailable',years,assumptions,blockers:['engine-rejected']};
+    }
+  }
   try {
     return {status:'calculated',years,assumptions,result:calculateEstimates(input,plan)};
   } catch(error) {
@@ -131,7 +163,7 @@ export function estimateSimplifiedPdf(review:RegistryReview):PdfEstimate {
 /** Refine only years with a supported, differently rated reported base.
  * All other earnings years retain their baseline inputs, explicitly. Never
  * infer payment dates or create reviewed-income confirmations from PDF labels. */
-export function prepareDetailedPlan(years:readonly BaselineYear[]):DetailedYearPlan[]|undefined {
+export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbacks=false):DetailedYearPlan[]|undefined {
   const plan:DetailedYearPlan[]=years.flatMap((entry):DetailedYearPlan[]=>{
     if(!('row' in entry))return [];
     const fallback:DetailedYearPlan={year:entry.year,status:'simplified',reason:'Nincs további alkalmazott részletes szabály; az egyszerűsített éves adatokat megtartjuk.'};
@@ -142,7 +174,7 @@ export function prepareDetailedPlan(years:readonly BaselineYear[]):DetailedYearP
     return [{year:entry.year,status:'estimated',row:{...entry.row,assumedMandateBase:base},
       reason:'Feltételezés: a közölt megbízási járulékalapra az adott év általános 17%-os kulcsa alkalmazható (18,5% helyett); nincs eltérő fizetési időpont vagy különleges szabály.'}];
   });
-  return plan.some(p=>p.status==='estimated')?plan:undefined;
+  return includeFallbacks||plan.some(p=>p.status==='estimated')?plan:undefined;
 }
 
 /** A failed refinement must not remove a valid simplified result. */

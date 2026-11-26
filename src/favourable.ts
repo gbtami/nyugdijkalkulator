@@ -2,7 +2,7 @@ import {calculatePension, pensionAmount, type PensionInput} from './pension.js';
 import {factorThousandths} from './valorisation-2026.js';
 import {roundProduct} from './rounding.js';
 import {yearDays} from './historical.js';
-import {netIsolatedBenefit, type IsolatedBenefitInput} from './benefit-netting.js';
+import {netIsolatedBenefit, netAssumedGyes, type IsolatedBenefitInput} from './benefit-netting.js';
 
 /** Whole-year net pension earnings AFTER statutory contributions and notional tax,
  * BEFORE valorisation. These are not take-home pay or PDF gross/base cells. */
@@ -31,11 +31,23 @@ function validNet(row: ReviewedNetYear, maxDays: number) {
  * Only sufficient common earnings coverage is supported in this prototype; no
  * supplementation or alternative-specific service time. No arbitrary subsets. */
 export function compareFavourable(common: CommonInput, group: ReviewedBenefitGroup) {
-  if(group.alternativesConfirmed!==true||!group.years.length||group.years.length>39) throw new RangeError('Complete reviewed benefit alternatives required');
+  if(group.alternativesConfirmed!==true)throw new RangeError('Complete reviewed benefit alternatives required');
+  return compareAlternatives(common,group.years);
+}
+
+/** One hypothetical isolated full-year GYES alternative. The PDF preparation
+ * layer checks the source evidence; this API does not claim independent review. */
+export function compareAssumedGyes(common:CommonInput,input:Parameters<typeof netAssumedGyes>[0]) {
+  const netting=netAssumedGyes(input);
+  return {...compareAlternatives(common,[{year:netting.year,included:{net:netting.net,days:netting.days},excluded:null}]),netting};
+}
+
+function compareAlternatives(common:CommonInput,alternatives:readonly BenefitYear[]) {
+  if(!alternatives.length||alternatives.length>39)throw new RangeError('Complete benefit alternatives required');
   if('pre1988' in common||'pre1988Exhausted' in common) throw new RangeError('Supplementation not supported in favourable comparison');
   const commonYears=new Set(common.earnings.map(r=>r.year));
   const years=new Set<number>();
-  for(const row of group.years) {
+  for(const row of alternatives) {
     const maxDays=Math.min(yearDays(row.year), (Date.parse(common.start)-Date.UTC(row.year,0,1))/DAY);
     if(years.has(row.year)||commonYears.has(row.year)||!Number.isFinite(maxDays)) throw new RangeError('Duplicate or overlapping annual alternatives');
     years.add(row.year);
@@ -47,7 +59,7 @@ export function compareFavourable(common: CommonInput, group: ReviewedBenefitGro
   const base=calculatePension(common);
   if(base.actualDays<base.requiredDays||base.pre1988.length||base.days!==base.actualDays) throw new RangeError('Supplementation not supported in favourable comparison');
   function alternative(key:'included'|'excluded') {
-    const annual=group.years.flatMap(row=>{
+    const annual=alternatives.flatMap(row=>{
       const value=row[key]; if(value===null)return [];
       const factor=factorThousandths(row.year);
       return [{year:row.year,...value,factorThousandths:factor,valorised:roundProduct(value.net,factor,1000)}];

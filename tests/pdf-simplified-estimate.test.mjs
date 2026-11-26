@@ -391,3 +391,70 @@ test('a nonconcurrent reported-base year is not blocked by independently reconci
   l.insurance.find(r=>r.start===w.start).category='company-member';
   const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(year(e,2021).status,'reported-base-baseline');assert.equal(year(e,2019).status,'concurrent-baseline');
 });
+
+// A complete isolated GYES year is expressly excluded by the MÁK baseline
+// guide; the detailed method tests exactly two whole-career alternatives.
+function gyesCareer(y=2024) {
+  const layout=career();
+  const e=layout.earnings.find(r=>r.start.startsWith(`${y}-`));
+  const i=layout.insurance.find(r=>r.start===e.start);
+  Object.assign(e,{category:'conditional-benefit',benefitKind:'gyes',regular:null,contributionBase:342000});
+  Object.assign(i,{category:'conditional-benefit',benefitKind:'gyes'});
+  return layout;
+}
+test('isolated 2024 GYES is a documented exclusion from baseline, not a missing or zero-income source record',()=>{
+  const r=get(gyesCareer()),copy=structuredClone(r),p=prepareSimplifiedPdf(r);
+  assert.equal(p.status,'prepared');assert.deepEqual(year(p,2024),{year:2024,status:'gyes-baseline',trace:{year:2024,gross:342000,days:366}});
+  assert.ok(p.assumptions.includes('isolated-gyes'));assert.equal(p.input.earnings.length,19);assert.equal(p.input.serviceDays,7305);
+  assert.equal(year(r,2024).candidate,null);assert.ok(year(r,2024).issues.includes('conditional-benefit'));
+  const baseline=estimateSimplifiedPdf(r),comparison=estimatePdfComparison(r);
+  assert.equal(baseline.status,'calculated');assert.equal(baseline.result.detailed.status,'not-prepared');assert.deepEqual(comparison.result.simplified,baseline.result.simplified);
+  assert.equal(baseline.result.simplified.days,6939);assert.equal(baseline.result.simplified.final,281700);
+  const d=comparison.result.detailed;assert.equal(d.status,'favourable-calculated');assert.equal(d.years.length,19);assert.ok(d.years.every(y=>y.status==='simplified'));
+  const c=d.comparison;assert.equal(c.netting.net,307800);assert.equal(c.netting.pensionContribution,34200);assert.equal(c.netting.tax,0);
+  assert.equal(c.included.final,270280);assert.equal(c.included.days,7305);assert.equal(c.excluded.final,281700);assert.equal(c.excluded.days,6939);
+  assert.equal(c.preferred,'excluded');assert.equal(c.included.serviceYears,c.excluded.serviceYears);assert.equal(d.difference,0);assert.deepEqual(r,copy);
+});
+test('the higher inclusion alternative is selected when the fictional common earnings are sufficiently low',()=>{
+  const l=gyesCareer();for(const e of l.earnings)if(e.category==='employee')e.regular=10000;
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');const d=e.result.detailed;
+  assert.equal(d.status,'favourable-calculated');assert.equal(d.comparison.preferred,'included');assert.ok(d.difference>0);
+  assert.equal(d.difference,d.comparison.included.final-e.result.simplified.final);
+});
+for(const y of [2021,2025])test(`isolated full-year GYES supported boundary ${y}`,()=>{
+  const e=estimatePdfComparison(get(gyesCareer(y)));assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'favourable-calculated');assert.equal(e.result.detailed.comparison.netting.days,365);
+});
+for(const y of [2020,2019])test(`GYES outside new automatic scope ${y} is not silently omitted`,()=>withheld(get(gyesCareer(y)),'unresolved-years'));
+for(const [name,mutate] of [
+  ['coarse benefit hint only',l=>delete l.earnings[18].benefitKind],
+  ['missing insurance hint',l=>delete l.insurance[18].benefitKind],
+  ['no reported base',l=>l.earnings[18].contributionBase=null],
+  ['zero base',l=>l.earnings[18].contributionBase=0],
+  ['salary as well as base',l=>l.earnings[18].regular=10000],
+  ['bonus as well as base',l=>l.earnings[18].bonus=1],
+  ['absence in benefit row',l=>l.earnings[18].unpaidDays=1],
+  ['partial benefit dates',l=>{l.earnings[18].end=l.insurance[18].end='2024-12-30';l.insurance[18].recognisedDays--;l.serviceStatements[0].days--;}],
+  ['partial recognition',l=>{l.insurance[18].recognisedDays--;l.serviceStatements[0].days--;}],
+  ['another benefit earnings record',l=>l.earnings.push({...l.earnings[18],serial:99})],
+  ['another ordinary earnings record',l=>l.earnings.push(wage(2024,{serial:99}))],
+  ['insurance evidence of concurrent employment',l=>l.insurance.push(insurance(wage(2024,{serial:99})))],
+])test(`GYES preparation refuses ${name}`,()=>{const l=gyesCareer();mutate(l);withheld(get(l),'unresolved-years');});
+test('multiple isolated full-year GYES rows keep the simplified calculation, not arbitrary subset optimisation',()=>{
+  const l=gyesCareer();const other=gyesCareer(2023);l.earnings[17]=other.earnings[17];l.insurance[17]=other.insurance[17];
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'favourable-unavailable');
+  assert.equal(e.result.simplified.days,6574);assert.equal(e.years.filter(y=>y.status==='gyes-baseline').length,2);
+});
+test('excluded branch must have sufficient earnings coverage without invented supplementation',()=>{
+  const l=gyesCareer();l.earnings=l.earnings.filter(w=>w.start>='2017-01-01');l.insurance=l.insurance.filter(w=>w.start>='2017-01-01');
+  const old={page:1,serial:99,start:'1970-01-01',end:'1987-12-31',category:'employee',recognisedDays:days('1970-01-01','1987-12-31')};
+  l.insurance.push(old);const service=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  l.serviceStatements=[{start:old.start,end:'2025-12-31',years:Math.floor(service/365),days:service%365}];
+  withheld(get(l),'insufficient-coverage');
+});
+test('mandate refinement is included in both detailed GYES alternatives',()=>{
+  const l=gyesCareer();Object.assign(l.earnings[13],{category:'contractor',regular:null,contributionBase:6000000});l.insurance[13].category='contractor';
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');const d=e.result.detailed;
+  assert.equal(d.status,'favourable-calculated');assert.equal(d.years.find(y=>y.year===2019).row.assumedMandateBase,6000000);
+  assert.equal(d.comparison.commonAnnual.find(y=>y.year===2019).assumedMandateContribution.contributions,1020000);
+  assert.equal(d.comparison.preferred,'excluded');assert.equal(d.difference,d.comparison.excluded.final-e.result.simplified.final);assert.ok(d.difference>0);
+});
