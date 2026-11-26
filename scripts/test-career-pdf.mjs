@@ -6,6 +6,7 @@ import {positionRegistryPage} from '../dist/pdf/text-layer.js';
 import {extractRegistryLayout} from '../dist/pdf/registry-layout.js';
 import {reviewRegistry} from '../dist/pdf/annual-review.js';
 import {sourceRecordsForYear} from '../dist/pdf/source-records.js';
+import {estimateSimplifiedPdf} from '../dist/pdf/simplified-estimate.js';
 import {PrefillSession} from '../dist/pdf/prefill.js';
 import {availableDays,calculateForm,demoFields,emptyRows} from '../dist/form-data.js';
 
@@ -35,6 +36,9 @@ try {
   const start='2026-12-01';
   const review=reviewRegistry(layout,start);
   check(review.recognisedDays===7305&&!review.serviceIssues.length,'Service statement');
+  const automatic=estimateSimplifiedPdf(review);
+  check(automatic.status==='calculated'&&automatic.result.simplified.final===274490&&automatic.result.detailed.status==='not-prepared','Automatic simplified pension');
+  check(automatic.years.filter(y=>y.status==='outside-document').length===19,'Explicit uncovered years');
   const session=new PrefillSession(review);
   const years=review.years.filter(y=>y.candidate).map(y=>y.year);
   check(years.length===20&&years.every((y,i)=>y===2006+i),'Proposal years');
@@ -54,7 +58,7 @@ try {
   session.resolveBlankYears(fields,blanks);
   check(!session.pending(fields).length,'Review guard');
   check(calculateForm({...fields,confirmed:true}).final===274490,'Final pension');
-  console.log('Synthetic career PDF: 40 source rows with column grids, 20 proposals, 19 explicitly confirmed blank years; final pension 274490 HUF. PASS');
+  console.log('Synthetic career PDF: 40 source rows with column grids, 20 proposals, 19 explicitly confirmed blank years; automatic and manually reviewed pension 274490 HUF. PASS');
 } catch {
   console.error('Synthetic career fixture check failed. Use only the generated --career fixture; no input records printed.');
   process.exitCode=1;

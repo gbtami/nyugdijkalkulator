@@ -133,3 +133,18 @@ review status must remain unconfirmed. No browser verification claimed.
 ## Concurrent ordinary insured divisor draft
 
 See [DIVISOR-DAYS](DIVISOR-DAYS.md) for the rule, narrow source association, independent confirmation and synthetic Firefox smoke test. A day-only draft is not a complete or partial wage proposal, a contribution ceiling, or an authority service-time determination.
+
+## Automatic simplified PDF test (phase 46)
+
+See [ESTIMATION-MODES](ESTIMATION-MODES.md#phase-46-automatic-record-only-simplified-baseline)
+for the separate preparation contract, assumptions and blocking rules. The
+manual review controls above are unchanged development tools. To test in Firefox,
+set the commencement date to 2026-12-01 and import the generated `--career` PDF
+without entering service time or transferring rows. The automatic PDF panel
+should show 274,490 Ft, 20 years 5 days and 7,305 divisor days; the annual trace
+should distinguish 19 outside-document years. Expand the assumptions and annual
+trace. Modify the manual form and verify that the PDF-only amount remains
+unchanged. Clear the PDF and verify that its amount, trace and source data are
+removed. Repeat with the generated `--concurrent` fixture: no automatic amount,
+explicit blockers, existing 360-day unconfirmed draft still available. This is
+a synthetic-only smoke-test procedure, not a completed browser check.

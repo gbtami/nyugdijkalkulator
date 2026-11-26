@@ -4,7 +4,7 @@ Independent, privacy-first Hungarian old-age pension calculator. **Interactive d
 
 ## Goal
 
-Two estimates from the data available to the applicant: a simplified MÁK-method baseline and a detailed PDF-informed calculation, both using one statutory engine. Either may differ from the pension authority's official determination. No requirement to reconstruct missing historical payroll data; document defensible assumptions and fallbacks or explain when an estimate is unavailable. See [ESTIMATION-MODES](docs/ESTIMATION-MODES.md). The comparison API is experimental; automatic PDF preparation and the two-result UI are not yet implemented.
+Two estimates from the data available to the applicant: a simplified MÁK-method baseline and a detailed PDF-informed calculation, both using one statutory engine. Either may differ from the pension authority's official determination. No requirement to reconstruct missing historical payroll data; document defensible assumptions and fallbacks or explain when an estimate is unavailable. See [ESTIMATION-MODES](docs/ESTIMATION-MODES.md). The comparison API and a narrow automatic record-only simplified PDF test are implemented; detailed preparation and the two-result UI are not yet implemented.
 
 ## Development
 

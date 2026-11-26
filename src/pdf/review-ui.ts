@@ -2,6 +2,7 @@ import {divisorDraft,planDivisorDraft} from './divisor-draft.js';
 import {ordinaryBaseDraft,planOrdinaryDraft,jenyiSalaryDraft,planJenyiSalaryDraft} from './ordinary-draft.js';
 import { installSourceDialog } from './source-dialog.js';
 import { readPdfReview } from './browser-reader.js';
+import {estimateSimplifiedPdf, type BaselineAssumption, type BaselineBlocker} from './simplified-estimate.js';
 import type { RegistryReview, ReviewCode } from './annual-review.js';
 import { FormError, validStart, type FormFields, type RowFields } from '../form-data.js';
 import { hasEnteredValues, PrefillSession, type YearStatus } from './prefill.js';
@@ -41,6 +42,48 @@ function el<K extends keyof HTMLElementTagNameMap>(tag:K,text=''):HTMLElementTag
   const node=document.createElement(tag);node.textContent=text;return node;
 }
 const number=new Intl.NumberFormat('hu-HU');
+
+const baselineAssumptions:Record<BaselineAssumption,string>={
+  'reported-history-only':'Csak a határozatban szereplő időszak adataival számolunk. Feltételezés: a dokumentum előtti és utáni, nem közölt időszakokban nincs további figyelembe veendő kereset vagy szolgálati idő. Nincs jövőbeli kereseti előrejelzés.',
+  'blank-years-no-reported-earnings':'A dokumentum időszakába eső, forrássor nélküli évekre nem számolunk további keresetet. Ez feltételezés, nem igazolt nulla kereset.',
+  'amount-service-equals-entitlement':'Feltételezés: az összeghez figyelembe vehető szolgálati idő megegyezik a jogosultsági szolgálati idővel; nincs arányos csökkentés.',
+  'standard-ordinary-netting':'A támogatott normál munkabéreknél az általános éves járulék- és képzettadó-szabályokat alkalmazzuk. Az üres opcionális jutalom- és adómentes mezőket nem közölt összegként kezeljük, nulla további összeggel.',
+  'ordinary-domestic-no-delay':'Feltételezés: szokásos belföldi öregségi nyugdíj, a jogosultság fennáll, nincs későbbi nyugdíjba vonulás miatti növelés vagy egyéb különleges szabály.',
+};
+const baselineBlockers:Record<BaselineBlocker,string>={
+  'invalid-review':'A számítás időszaka vagy az éves adatsorok nem érvényesek.',
+  'service-unavailable':'A szolgálati idő vagy a dokumentum szerkezete nem felel meg a jelenlegi automatikus számítás feltételeinek.',
+  'unresolved-years':'A PDF egyes évei nem készíthetők elő a jelenleg támogatott szabályokkal. Ezeket nem hagyjuk ki a számításból.',
+  'insufficient-coverage':'Nincs elegendő kereseti nap; a szükséges keresetpótlás nem készíthető elő automatikusan.',
+  'engine-rejected':'Az előkészített adatokkal a jelenlegi számítási motor nem tud érvényes eredményt adni.',
+};
+function renderBaseline(review:RegistryReview):HTMLElement {
+  const section=el('section');section.className='notice';
+  const estimate=estimateSimplifiedPdf(review);
+  section.append(el('h3','Egyszerűsített számítás – automatikus PDF-teszt'),el('p','Kizárólag kitalált tesztadatokhoz. Nem hivatalos nyugdíjösszeg és nem használható nyugdíjbecslésként. A számítás csak a PDF és a megadott kezdőnap adatait használja; a kézi tesztűrlap mezőit nem.'));
+  if(estimate.status==='calculated') {
+    const result=estimate.result.simplified;
+    section.append(el('p',`Havi tesztösszeg: ${number.format(result.final)} Ft`),el('p',`Kezdőnap: ${review.start}; osztónap: ${number.format(result.days)}; szolgálati idő a számításhoz: ${review.coverage!.years} év ${review.coverage!.days} nap.`));
+  } else {
+    section.append(el('p','Az automatikus tesztszámítás nem áll rendelkezésre. Nem szükséges hiányzó történeti adatokat megadni.'));
+    const list=el('ul');for(const code of estimate.blockers)list.append(el('li',baselineBlockers[code]));section.append(list);
+  }
+  section.append(el('h4','Feltételezések és a számítás hatóköre'));
+  const list=el('ul');for(const assumption of estimate.assumptions)list.append(el('li',baselineAssumptions[assumption]));section.append(list);
+  if(review.coverage)section.append(el('p',`A PDF időszaka: ${review.coverage.start} – ${review.coverage.end}.`));
+  for(const code of review.serviceIssues)section.append(el('p',messages[code]));
+  const details=el('details');details.append(el('summary','Az automatikus éves előkészítés részletei'));
+  const years=el('ul');
+  for(const year of estimate.years) {
+    let text:string;
+    if('row' in year)text=`${number.format(year.row.regular)} Ft kereset, ${number.format(year.row.bonus)} Ft jutalom, ${number.format(year.row.exempt)} Ft adómentes, ${year.row.days} osztónap${year.status==='reported-partial-year'?' (a PDF által lefedett évrész)':''}.`;
+    else if(year.status==='unavailable')text=year.issues.map(code=>messages[code]).join(' ')||'Nem támogatott éves adat.';
+    else text=year.status==='outside-document'?'A dokumentum időszakán kívül; nincs beszámított további kereset.':'Nincs forrássor; nincs beszámított további kereset.';
+    years.append(el('li',`${year.year}: ${text}`));
+  }
+  details.append(years);section.append(details,el('p','A részletes PDF-alapú számítás még fejlesztés alatt áll. A lenti kézi ellenőrzési felület külön fejlesztői eszköz.'));
+  return section;
+}
 
 interface ReviewForm {
   readFields(): FormFields;
@@ -120,7 +163,7 @@ export function installPdfReview(form:ReviewForm) {
   }
   function render(review:RegistryReview) {
     const count=review.years.filter(y=>y.candidate!==null).length,partialCount=review.years.filter(y=>y.partialCandidate).length;
-    output.replaceChildren(el('h3','Éves adatok ellenőrzése'),el('p',`Kiolvasott forrássorok a számítás időszakából: ${review.sourceRecords.insurance.length} jogviszony, ${review.sourceRecords.earnings.length} jövedelmi vagy bér nélküli sor.`),el('p',`${count} teljes és ${partialCount} részleges javaslat készült; ${review.years.length-count-partialCount} évhez nincs átvehető javaslat. A részleges és hiányzó adatok külön ellenőrzést igényelnek. Jelölje ki a forrással összevetett javaslatokat. Már kitöltött sorokat nem írunk felül.`));
+    output.replaceChildren(renderBaseline(review),el('h3','Éves adatok ellenőrzése – kézi fejlesztői teszt'),el('p',`Kiolvasott forrássorok a számítás időszakából: ${review.sourceRecords.insurance.length} jogviszony, ${review.sourceRecords.earnings.length} jövedelmi vagy bér nélküli sor.`),el('p',`${count} teljes és ${partialCount} részleges javaslat készült; ${review.years.length-count-partialCount} évhez nincs átvehető javaslat. A részleges és hiányzó adatok külön ellenőrzést igényelnek. Jelölje ki a forrással összevetett javaslatokat. Már kitöltött sorokat nem írunk felül.`));
     if(review.coverage) output.append(el('p',`A határozatban talált időszak: ${review.coverage.start} – ${review.coverage.end}; jogosultsági szolgálati idő: ${review.coverage.years} év ${review.coverage.days} nap. A nyugdíj kezdőnapjáig és az összeghez elismert időt kézzel adja meg; ezt nem másoljuk át.`));
     for(const code of review.serviceIssues) output.append(el('p',messages[code]));
     if(review.layoutIssues.length) {
@@ -226,7 +269,7 @@ export function installPdfReview(form:ReviewForm) {
       const review=await readPdfReview(selected,start.value,controller.signal);
       if(current!==controller)return;
       session=new PrefillSession(review);start.disabled=true;file.disabled=true;
-      render(review);status.textContent='A szerkezeti ellenőrzés elkészült. Az eredmény nem nyugdíjszámítás.';
+      render(review);status.textContent='A szerkezeti ellenőrzés elkészült. Az automatikus PDF-tesztszámítás és az éves ellenőrzés alább látható.';
     } catch {
       if(current===controller) {reset();status.textContent='A PDF nem olvasható biztonságosan vagy nem támogatott. Próbálja meg egy másik kitalált tesztdokumentummal.';}
     } finally {if(current===controller) current=undefined;}

@@ -17,7 +17,7 @@
       <h1>Öregségi nyugdíjkalkulátor</h1>
       <p class="lead">A magyar öregségi nyugdíj összegének számítási lépései, áttekinthetően.</p>
       <div class="notice"><strong>Csak tesztelésre!</strong> A jogszabályi ellenőrzés még nem zárult le. Kizárólag kitalált adatokat adjon meg. Az eredmény nem használható nyugdíjbecslésként vagy a jogosultság megállapítására.</div>
-      <details class="scope"><summary>Tervezett számítási módszerek</summary><p>Az egyszerűsített becslés a Magyar Államkincstár (MÁK) online kalkulátorának módszertanát követi, a részletes becslés pedig a nyugdíjbiztosítási PDF további használható adatait is figyelembe veszi. Mindkét becslés eltérhet a hivatalosan megállapított nyugdíjtól.</p><p>A hiányzó történeti bér- és járulékadatok pótlását nem várjuk el a felhasználótól. A tervezett részletes mód jelzi majd a feltételezéseket és az egyszerűsített számításra való visszatérést. A két eredmény automatikus előállítása még fejlesztés alatt áll; az alábbi felület továbbra is egyetlen tesztszámítást végez.</p></details>
+      <details class="scope"><summary>Tervezett számítási módszerek</summary><p>Az egyszerűsített becslés a Magyar Államkincstár (MÁK) online kalkulátorának módszertanát követi, a részletes becslés pedig a nyugdíjbiztosítási PDF további használható adatait is figyelembe veszi. Mindkét becslés eltérhet a hivatalosan megállapított nyugdíjtól.</p><p>A hiányzó történeti bér- és járulékadatok pótlását nem várjuk el a felhasználótól. A tervezett részletes mód jelzi majd a feltételezéseket és az egyszerűsített számításra való visszatérést. Az egyszerűsített automatikus PDF-tesztszámítás a támogatott esetekben elérhető. A részletes becslés és a két eredmény összehasonlítása még fejlesztés alatt áll. A kézi tesztűrlap külön eszköz.</p></details>
     </div>
     <noscript><p class="notice">A helyi számításhoz JavaScript szükséges. Adatok küldésére nincs lehetőség.</p></noscript>
     <form id="calculator" autocomplete="off" novalidate>
@@ -50,7 +50,7 @@
     </form>
     <section class="card" aria-labelledby="pdf-title">
       <h2 id="pdf-title">PDF ellenőrzése – kísérleti előnézet</h2>
-      <p>Csak kitalált teszt-PDF-et használjon. Az előnézet a határozat táblázataiból éves javaslatokat készít. Az ellenőrzött javaslatok átvehetők a kalkulátor üres soraiba; minden további évet külön ellenőrizni kell. A fájl feldolgozása helyben történik.</p>
+      <p>Csak kitalált teszt-PDF-et használjon. Az előnézet a határozat táblázataiból automatikus egyszerűsített tesztszámítást készít, ha az adatok a támogatott körbe tartoznak. A külön kézi fejlesztői teszthez az ellenőrzött éves javaslatok átvehetők a kalkulátor üres soraiba. A fájl feldolgozása helyben történik.</p>
       <div class="toolbar"><label for="pdf-file">Teszt-PDF (legfeljebb 20 MB)</label><input type="file" id="pdf-file" accept="application/pdf,.pdf" disabled><button id="pdf-clear" type="button" class="secondary" disabled>PDF-adatok törlése</button></div>
       <p id="pdf-status" role="status" aria-live="polite"></p>
       <div id="pdf-review" tabindex="-1" hidden></div>

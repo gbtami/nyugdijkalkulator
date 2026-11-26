@@ -86,23 +86,89 @@ merely applied to the final denominator. The signed difference is calculated
 from the two final rounded amounts. Inputs are not mutated. All statuses are
 preparation metadata, separate from legal evidence levels V/D/U.
 
-Current limitations: one decision per annual earnings row, no addition/removal
+Phase 45 comparison limitations: one decision per annual earnings row, no addition/removal
 of baseline years, no component-level status or automatic favourable-benefit
 branch construction. A valid simplified baseline is required by this initial
 API; independent detailed-only availability and branch-specific service or
-supplementation inputs remain future work. No PDF-to-two-input preparation is
-implemented. In particular, do not automatically collapse reviewed nonemployee
+supplementation inputs remain future work. No PDF-to-two-input preparation was implemented in phase 45; see the phase 46 baseline below. In particular, do not automatically collapse reviewed nonemployee
 income into employee wages just to obtain a baseline, or label a previously
 refined divisor as a MÁK baseline without evidence. The existing manual and
 PDF development form still executes its single reviewed calculation unchanged;
 its incomplete debug mode has been relabelled to avoid confusion. The UI
-explains the planned two estimates rather than showing two unearned numbers.
+explained the planned two estimates rather than showing two unearned numbers.
+
+## Phase 46: automatic record-only simplified baseline
+
+`src/pdf/simplified-estimate.ts` adds pure `prepareSimplifiedPdf(review)` and
+`estimateSimplifiedPdf(review)` entry points. The supported-layout review is the
+only data source; neither function reads, writes or requires the editable test
+form or per-year confirmations. Preparation returns annual provenance and
+assumption codes even when no result can be calculated. A prepared input goes
+through `calculateEstimates()` without a detailed plan; the detailed result is
+`not-prepared`, not a duplicated baseline. Existing manual review remains
+unchanged and separate from the new synthetic-only automatic preview.
+
+This is a **conditional, reported-history-only scenario**, not a claim that the
+PDF contains all relevant history or that it reproduces the official award.
+Its default assumptions, visible before any use of the test amount, are:
+
+- No further earnings or service outside the statement's covered dates,
+  including the gap between the document end and commencement. No extrapolation
+  of future earnings or service. A statement may cover only a selected period;
+  this scenario can then understate or otherwise distort the award.
+- A year with neither insurance nor earnings records and no other unresolved
+  flags contributes no additional earnings in the scenario; it is not a
+  certified zero. Distinguish `outside-document` from `no-records` within the
+  document. A year containing any unresolved record is not an empty year.
+- Use the extracted entitlement-service statement also as amount-service time
+  (no proportional reduction); the supported parser does not yet extract a
+  separate amount-service statement. The scenario assumes ordinary domestic
+  old-age entitlement, no delayed-retirement increase or special regime.
+- Apply existing ordinary annual netting, including blank optional bonus and
+  tax-exempt cells interpreted as no reported additional amounts, not missing
+  required regular wages. Retain the existing statutory differences from the
+  MÁK online calculator.
+
+The full ordinary annual candidates are reused unchanged (`reported`). A
+boundary year with **only** a partial-document-year issue may additionally
+use `documentCandidate` (`reported-partial-year`): the complete aggregate of
+all supported records inside the statement, not a partial wage subset. All
+other review issues still block that year. In particular, `partialCandidate`
+from the incomplete debugging path is never used. No new contribution or tax
+rules, historical classifications, ceiling assumptions or benefit exclusions
+are introduced. Actual paid pension contributions do not replace notional
+netting. The technical engine flag `historyConfirmed: true` applies only to
+this fully specified hypothetical scenario, not to factual completeness of
+an applicant's history.
+
+Structural issues, a missing/conflicting statement, overlapping insurance,
+service-total mismatch, statement end on/after the award, fewer than 15 service
+years, or any unresolved earnings year withhold the amount. The half-coverage
+requirement is checked without assuming pre-1988 earnings exhausted or
+inventing supplementation dates. Engine rejection also withholds the result.
+1992–93, above-cap years, nonemployee bases, concurrent earnings, ambiguous
+classification and conditional benefits remain blocked where the existing
+review flags them. No historical questionnaire is introduced. This is narrow
+engineering support based on existing ORD-01/02/05/06 and FAV-01/02 evidence;
+no new legal evidence level or public release approval is claimed.
+
+The PDF panel automatically shows the synthetic test amount (or blockers),
+coverage, assumptions and annual preparation trace above the separate manual
+debug controls. Changing the manual form does not change that PDF-only result;
+changing commencement requires a new import as before. Reset removes the
+result with the review. No new storage or network access. Four generated
+career layout variants verify automatic and existing manual 274,490 HUF
+checkpoints; the concurrent fixture still produces an unconfirmed divisor
+draft but no automatic amount. These are local synthetic tests, not new
+independent MÁK observations. Browser verification and broader source coverage
+remain release gates.
 
 ## Next milestones
 
-1. Define baseline preparation from supported PDF source fields, including
-   how annual days and gross components are obtained; record any baseline
-   assumptions and unresolved coverage independently of detailed decisions.
+1. Extend the narrow automatic baseline to more PDF record types and verify
+   field meanings, especially historical ceilings and eligibility; distinguish
+   unavailable estimates from the record-only assumptions. Extract amount-specific
+   service statements where supported and validate actual document coverage.
 2. Derive detailed replacements and component-level provenance automatically
    where evidence allows; start with supported ordinary records and concurrent
    day calculations. Preserve explicit unresolved classifications, and avoid

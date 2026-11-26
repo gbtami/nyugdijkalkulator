@@ -25,6 +25,8 @@ export interface AnnualReview {
   year:number;
   /** A proposal only; null means do not prefill this year. */
   candidate:AnnualCandidate|null;
+  /** Complete aggregate of the reported part of a boundary year, not a full calendar year. */
+  documentCandidate?:AnnualCandidate;
   /** Only for explicitly acknowledged incomplete calculations. */
   partialCandidate?:AnnualCandidate;
   partialSources?:{page:number;serial:number}[];
@@ -191,7 +193,8 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     if(ceiling!==null&&year>1993&&regular+bonus+exempt>ceiling*days) issues.add('mixed-ceiling');
     if(wages.length&&(!days||days>availableDays(year,start)||!(regular||bonus||exempt)||[regular,bonus,exempt].some(n=>!Number.isSafeInteger(n)||n<0||n>1e12))) issues.add('invalid-aggregate');
     if(!wages.length&&!issues.size) issues.add('no-earnings-record');
-    years.push({year,candidate:issues.size?null:{regular,bonus,exempt,days},...(issues.size?partialOrdinary(year,range,records,insurance,issues):undefined),issues:[...issues],sources:records.map(({page,serial})=>({page,serial})),conditionalSources,insuranceSources:insurance.map(({page,serial})=>({page,serial}))});
+    const aggregate={regular,bonus,exempt,days};
+    years.push({year,candidate:issues.size?null:aggregate,...(wages.length&&issues.size===1&&issues.has('partial-document-year')?{documentCandidate:aggregate}:{}),...(issues.size?partialOrdinary(year,range,records,insurance,issues):undefined),issues:[...issues],sources:records.map(({page,serial})=>({page,serial})),conditionalSources,insuranceSources:insurance.map(({page,serial})=>({page,serial}))});
   }
   return {start,coverage,serviceIssues,layoutIssues:layout.issues.map(i=>({...i})),recognisedDays,insuranceDaySum,years,sourceRecords:snapshotSourceRecords(layout,years),requiresReview:true};
 }
