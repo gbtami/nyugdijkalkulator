@@ -52,7 +52,7 @@ interface ReviewForm {
 }
 const stateLabels:Record<YearStatus,string>={
   pending:'Ellenőrzésre vár', changed:'Módosítva – újra ellenőrizendő', unsupported:'Nem támogatott eset',
-  imported:'Átvéve és ellenőrizve', manual:'Kézzel ellenőrizve', 'no-earnings':'Kereset nélküli évként ellenőrizve', partial:'Részleges javaslat átvéve', 'simplified-manual':'Részleges kézi adat elfogadva', omitted:'Kihagyva az egyszerűsített számításból',
+  imported:'Átvéve és ellenőrizve', manual:'Kézzel ellenőrizve', 'no-earnings':'Kereset nélküli évként ellenőrizve', partial:'Részleges javaslat átvéve', 'simplified-manual':'Részleges kézi adat elfogadva', omitted:'Kihagyva a hiányos tesztszámításból',
 };
 function button(text:string,action:()=>void) {
   const b=el('button',text);b.type='button';b.className='secondary';b.addEventListener('click',action);return b;
@@ -88,7 +88,7 @@ export function installPdfReview(form:ReviewForm) {
       if(c.select){c.select.disabled=filled||state==='unsupported'||(!entry.candidate&&!session.simplified);if(c.select.disabled)c.select.checked=false;}
     }
     const pending=session.pending(fields).length;
-    summary!.textContent=pending?`${pending} év ellenőrzése még szükséges. A számítás addig nem indítható.`:(session.simplified?'Minden évhez rögzített döntés tartozik. Az egyszerűsített számítás hiányos lehet. ':'Minden év ellenőrzött. ')+'Ellenőrizze a teljes szolgálati időt és erősítse meg a számítás feltételeit.';
+    summary!.textContent=pending?`${pending} év ellenőrzése még szükséges. A számítás addig nem indítható.`:(session.simplified?'Minden évhez rögzített döntés tartozik. A hiányos tesztszámítás nem nyugdíjbecslés. ':'Minden év ellenőrzött. ')+'Ellenőrizze a teljes szolgálati időt és erősítse meg a számítás feltételeit.';
     batch!.disabled=!session.blankReviewYears(fields).length;
     transfer!.disabled=![...controls.values()].some(c=>c.select?.checked&&!c.select.disabled);
   }
@@ -131,9 +131,9 @@ export function installPdfReview(form:ReviewForm) {
       details.append(list);output.append(details);
     }
     if(review.years.some(y=>y.conditionalSources.length)) output.append(el('p','Kedvezőbb számítás: az ellátások és az alattuk szerzett keresetek jogi ellenőrzést igényelnek. A teljes jogszabály szerinti kedvezőbb számítás még nem támogatott.'));
-    const enable=button('Egyszerűsített (hiányos) számítás engedélyezése',()=>{
+    const enable=button('Hiányos tesztszámítás engedélyezése',()=>{
       if(!session||!window.confirm('A részleges számítás nem nyugdíjbecslés. A nem támogatott tételek kihagyása felfelé vagy lefelé torzíthatja az eredményt. Az éves hiányokat egyenként kell elfogadni. A mód a PDF törléséig aktív. Folytatja?'))return;
-      session.enableSimplified();enable.disabled=true;enable.textContent='Egyszerűsített mód aktív';form.invalidate();refresh();
+      session.enableSimplified();enable.disabled=true;enable.textContent='Hiányos tesztmód aktív';form.invalidate();refresh();
     });
     output.append(enable,el('p','Alapértelmezésben csak teljes javaslat vehető át. A részleges javaslatok külön engedélyezéssel vehetők át. A szerkezeti hibák és a nem azonosítható dokumentumidőszak továbbra is kizárják a számítást.'));
     output.append(el('p','A hiányzó vagy eltérő adatokat a fenti kereseti táblázatban adja meg. Utána itt jelölje az évet ellenőrzöttnek. Kereset nélküli év csak külön megerősítéssel fogadható el. A kezdőnap módosításához törölje az adatokat, majd importálja újra a PDF-et.'));

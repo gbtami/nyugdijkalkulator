@@ -1,5 +1,9 @@
 # Algorithm specification — draft
 
+## Estimation preparation
+
+See [ESTIMATION-MODES](ESTIMATION-MODES.md) for the simplified baseline and PDF-informed detailed preparation contract. The shared engine below receives independently prepared, validated inputs; explicit defensible fallbacks belong in preparation, not in statutory calculation functions. The existing development form and fail-closed rules are retained.
+
 ## Input contract
 
 Amounts in integer HUF; dates ISO local calendar dates (no timezone arithmetic). Pension start date is exclusive upper bound for earning periods (example 2026-03-16 has 74 days in 2026). Keep missing fields distinct from zero. Input rows: period start/end, gross eligible taxable regular earnings, taxable bonus-like earnings, tax-exempt contribution base (official form 1988–90), divisor days. 1992 has two input periods, ultimately annual tax computation requires consolidation. Retain authoritative contribution-base days separately if cap rules require them. Recognised amount service days/years, coverage service duration, full/partial status and delay days are independent inputs; never infer from sum of divisor days. For PDF import retain page/row reference, confidence and review status, not identifiers.

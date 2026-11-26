@@ -46,7 +46,10 @@
 - [x] Extend reviewed standard entrepreneur and insured mandate common-base deductions to 1997–2004. Evidence D; concurrent relationships, special bases and independent calculation validation remain open.
 - [x] Add multiple independently reviewed nonemployee components, then a post-1996 concurrent divisor-day helper and conservative PDF day-only draft. See DIVISOR-DAYS.md; D, independent example and browser checks outstanding.
 - [x] Research 36-hour payroll exemption chronology, including the 2006 gap, separate levy and base rules; see CONCURRENT-CONTRIBUTIONS.md.
-- [ ] Resolve pension-specific treatment of concurrent contribution exemptions with authoritative interpretation or independent worked example before enabling the rates.
+- [x] Adopt the two-estimate product scope and missing-data policy, introduce the shared-engine comparison API and distinguish incomplete debug calculations from the intended simplified method. See [ESTIMATION-MODES](ESTIMATION-MODES.md).
+- [ ] Prepare the simplified baseline and detailed refinements independently from PDF data, retain assumption/coverage provenance and integrate side-by-side results. No mandatory reconstruction of missing payroll history.
+- [ ] Verify reported historical pension bases and shared ceiling days/allocations where available and relevant to estimates; investigate NYENYI field semantics as needed.
+- [ ] Deferred: resolve pension-specific treatment of concurrent contribution exemptions and establish PDF input availability or defensible fallback before enabling the rates; full historical payroll reconstruction is out of scope.
 - [ ] Audit remaining ordinary insured regimes, resolve remaining JENYI/mandate classifications and complete year aggregation, verify the new browser controls, and obtain independent validation; do not map nonemployee bases to employee salary automatically.
 - [ ] Production build, offline/network tests, security review, privacy notice, independent pension-law review, release.
 
