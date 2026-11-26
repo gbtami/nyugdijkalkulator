@@ -27,7 +27,7 @@ Coarse conditional-benefit hints are now considered in both insurance and earnin
 
 The [2026 NyugdíjGuru explanation](https://www.nyugdijguru.hu/nyugdij/oregsegi-nyugdij/mindent-a-nyugdijszamitasrol-2026-ban) describes a double calculation, supporting the existing reviewed inclusion/exclusion model. It is professional commentary, not official validation of grouping or netting. See FAV-01/FAV-02 in [LEGAL-EVIDENCE.md](LEGAL-EVIDENCE.md). No change to the algorithm or release restrictions follows from this secondary evidence.
 
-## Automatic isolated GYES scenario (2026-11-26)
+## Automatic isolated GYES scenario (phase 54, 2026-11-26; extended below)
 
 For the 2026 award preview only, a narrowly supported 2021–2025 calendar-year
 GYES record can now be prepared automatically. The 2026-09-27 Tny §22(2)(b,h)
@@ -47,11 +47,11 @@ recognised service row for the full calendar year, both with the exact GYES
 hint, no other amounts except a positive reported contribution base (and
 possibly reported paid pension contribution), no absence or overlap, and
 no unresolved structural/coverage issue. The simplified preparation omits
-both amount and divisor days with status `gyes-baseline`, not a missing or
+both amount and divisor days with status `benefit-baseline` (originally `gyes-baseline`), not a missing or
 zero source record. Service remains the authority's recognised total. Common
 ordinary earnings alone must meet the existing half-coverage threshold.
 
-`compareAssumedGyes` and `netAssumedGyes` share the existing comparison and
+`compareAssumedBenefit` and `netAssumedBenefit` (originally GYES-specific) share the existing comparison and
 netting internals without creating an `alternativesConfirmed` or
 `isolatedConfirmed` flag. The included scenario assumes that the reported
 base is the full gross benefit, payment and calendar year coincide, there
@@ -86,4 +86,71 @@ unsupported inputs and multiple benefits preserving only the baseline.
 uv run --with reportlab python scripts/make-synthetic-pdf.py --gyes-career /tmp/synthetic-pension-gyes-career.pdf
 npm run build
 node scripts/test-gyes-career-pdf.mjs /tmp/synthetic-pension-gyes-career.pdf
+```
+
+## Phase 55: isolated GYET, GYED and ordinary jobseeker allowance (2026-11-26)
+
+Rechecked Tny §22(2)(a,b,h) for the 2026 award and the MÁK earnings guide p. 2
+and divisor guide p. 1 linked above (both page images inspected). They expressly
+include GYET, GYED and unemployment benefits in the simplified omission rule;
+the divisor guide excludes unemployment days and days outside insured work.
+The [National Employment Service guidance](https://nfsz.munka.hu/cikk/3952/Allaskeresesi_jaradek)
+and [Flt §27(3)](https://net.jogtar.hu/jogszabaly?docid=99100004.TV) identify
+90 days as the maximum ordinary jobseeker award. This is a conservative limit
+for one identified record, not an annual cap on all possible awards. New Tbj
+§25(2), §37(1–2), Szja Annex 1 point 1.7 and Szja §3 point 21(b,d) and Vhr
+§§14–16 support the existing BEN-02 netting scenarios; no new rates are added.
+The underlying dated source audit and independent examples remain outstanding.
+
+| Exact supported category | Automatic calendar/payment-year assumption | Record duration | Pension deduction | Notional PIT |
+|---|---|---|---:|---:|
+| GYES | 2021–2025 | Full year | 10% | Exempt |
+| GYET / gyermeknevelési támogatás | 2021–2025 | Full year | 10% | Exempt |
+| GYED / gyermekgondozási díj | 2021–2024 | Full year | 10% | 15% after pension deduction |
+| Álláskeresési járadék | 2021–2025 | 1–90 days | 10% | 15% after pension deduction |
+
+All rows retain the phase 54 guards, including exact matching dates and category
+hints in both tables, one source pair only, complete document-year coverage,
+full recognition for the stated interval, positive reported base and no other
+income, benefit or absence record in that calendar year. For jobseeker allowance
+the remainder of the year has no reported work or earnings; no additional service
+is invented. Exclusion removes the benefit and its eligible days from the average,
+not its recognised service. Generic unemployment labels, pre-retirement assistance,
+ambiguous continuations, partial childcare years, multiple records in a year and
+GYED from 2025 remain blocked in the automatic path. The latter is a deliberate
+scope restriction even though baseline omission may be separately supportable;
+the notional PIT treatment of the new GYED allowance remains unresolved. More
+than one isolated benefit year retains the simplified result but withholds detailed
+comparison because legal grouping has not been established. Both branches retain
+ordinary detailed refinements and require sufficient common earnings coverage.
+The same hypothetical gross/payment-year/no-special-exemption assumptions apply;
+actual paid contributions do not determine the notional deductions.
+
+The shared `benefit-baseline` trace contains the category, year, gross and days.
+`netAssumedBenefit` and `compareAssumedBenefit` replace the GYES-specific assumed
+helpers; independently reviewed APIs remain unchanged. The UI displays the actual
+benefit label, netting and both alternatives without requesting missing historical
+information. The synthetic-only gate remains unchanged.
+
+Synthetic integration (2026-12-01 commencement, replace the 2024 wage row):
+
+| Fixture | Reported base | Service days | Excluded/included divisor days | Simplified/excluded HUF | Included HUF |
+|---|---:|---:|---:|---:|---:|
+| GYET | 342,000 | 7,305 | 6,939 / 7,305 | 281,700 | 270,280 |
+| GYED | 2,400,000 | 7,305 | 6,939 / 7,305 | 281,700 | 273,225 |
+| Jobseeker allowance | 600,000 | 7,029 | 6,939 / 7,029 | 271,070 | 269,000 |
+
+These are local synthetic engine outputs cross-checked with separately assembled
+reviewed inputs, not independent authority observations. The jobseeker fixture has
+90 recognised days in 2024 and no other recognised period in that year, hence
+partial-pension service duration (19 years 94 days) unlike the full-year fixtures.
+
+```sh
+for kind in gyet gyed jobseeker; do
+  uv run --with reportlab python scripts/make-synthetic-pdf.py --isolated-benefit "$kind" "/tmp/synthetic-pension-$kind-career.pdf"
+done
+npm run build
+node scripts/test-isolated-benefit-pdf.mjs /tmp/synthetic-pension-gyet-career.pdf gyet
+node scripts/test-isolated-benefit-pdf.mjs /tmp/synthetic-pension-gyed-career.pdf gyed
+node scripts/test-isolated-benefit-pdf.mjs /tmp/synthetic-pension-jobseeker-career.pdf jobseekerAllowance
 ```

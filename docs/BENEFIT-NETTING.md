@@ -4,7 +4,7 @@ This is the narrow next step for Tny 22(2) comparisons, not an interpretation of
 
 ## Implemented scope
 
-`netIsolatedBenefit` accepts one independently confirmed category and its entire annual gross pension contribution base and eligible days. There must be no other income or benefit, no special contribution exemption, no unresolved cap or payment-year issue. The result is pre-valorisation and includes a trace. `isolatedBenefitYear` builds an included/excluded annual pair for `compareFavourable`; this still requires independent legal grouping confirmation. The original reviewed API remains unchanged; a subsequent assumed isolated GYES path for 2021–2025 shares its internals (see FAVOURABLE.md).
+`netIsolatedBenefit` accepts one independently confirmed category and its entire annual gross pension contribution base and eligible days. There must be no other income or benefit, no special contribution exemption, no unresolved cap or payment-year issue. The result is pre-valorisation and includes a trace. `isolatedBenefitYear` builds an included/excluded annual pair for `compareFavourable`; this still requires independent legal grouping confirmation. The original reviewed API remains unchanged; a subsequent assumed isolated modern benefit path shares its internals (see FAVOURABLE.md for the narrower automatic boundaries).
 
 | Category | Supported payment years | Pension contribution | Notional tax |
 |---|---|---:|---|

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {netIsolatedBenefit} from '../dist/benefit-netting.js';
+import {netAssumedBenefit,netIsolatedBenefit} from '../dist/benefit-netting.js';
 import {isolatedBenefitYear, isolatedGyesYear, compareFavourable} from '../dist/favourable.js';
 import {netEarnings} from '../dist/net-earnings.js';
 import {yearDays} from '../dist/historical.js';
@@ -41,4 +41,10 @@ test('benefit alternative flows through full comparison without changing service
   assert.equal(result.included.annual[0].net,90720);
   assert.equal(result.included.serviceYears,result.excluded.serviceYears);
   assert.equal(result.preferred,'excluded');
+});
+
+test('automatic assumed benefits enforce their narrower period and category bounds without manual confirmations',()=>{
+  const valid={kind:'jobseekerAllowance',year:2024,gross:600000,days:90};
+  assert.equal(netAssumedBenefit(valid).net,459000);
+  for(const overrides of [{days:91},{days:0},{days:1.5},{year:2020},{year:2026},{kind:'gyed'},{kind:'preRetirementAllowance'},{kind:'gyet',days:365},{kind:'gyed',year:2025,days:365}])assert.throws(()=>netAssumedBenefit({...valid,...overrides}),RangeError);
 });

@@ -336,8 +336,8 @@ for(const [label,category] of [
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.insurance[0].category,category);assert.equal(r.earnings[0].category,category);
 });
 
-test('GYES hint requires an exact complete label and an unambiguous ruled row',()=>{
- for(const [label,expected] of [['GYES','gyes'],['gyermekgondozást segítő ellátás','gyes'],['gyermekgondozási segély','gyes'],['GYED',undefined],['GYES egyéb jogviszony',undefined]]) {
+test('Specific benefit hints require an exact complete label and an unambiguous ruled row',()=>{
+ for(const [label,expected] of [['GYES','gyes'],['gyermekgondozást segítő ellátás','gyes'],['gyermekgondozási segély','gyes'],['GYED','gyed'],['gyermekgondozási díj','gyed'],['GYET','gyet'],['gyermeknevelési támogatás','gyet'],['álláskeresési járadék','jobseekerAllowance'],['nyugdíj előtti álláskeresési segély',undefined],['GYES egyéb jogviszony',undefined]]) {
   const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...erow(1,140).filter(w=>w.text!=='Munkaviszony'),word(label,390,140,50)]),[118,160]);
   const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[0].category,'conditional-benefit');assert.equal(r.earnings[0].benefitKind,expected);
  }

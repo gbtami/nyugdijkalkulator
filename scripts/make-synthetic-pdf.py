@@ -13,6 +13,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+parser.add_argument('--isolated-benefit', choices=['gyet', 'gyed', 'jobseeker'], help='Fictional career with one isolated modern benefit')
 parser.add_argument('--gyes-career', action='store_true', help='Complete fictional career with isolated 2024 GYES')
 parser.add_argument('--historical-bases', action='store_true', help='Fictional 2013–2019 nonemployee reported pension bases')
 parser.add_argument('--reported-bases', action='store_true', help='Fictional 2021–2025 nonemployee reported pension bases')
@@ -24,8 +25,10 @@ parser.add_argument('--career', action='store_true', help='Complete fictional or
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
-if args.gyes_career and (args.concurrent_career or args.historical_bases or args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
-    parser.error('--gyes-career is a separate fixture')
+if (args.gyes_career or args.isolated_benefit) and (args.concurrent_career or args.historical_bases or args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
+    parser.error('Isolated-benefit careers are separate fixtures')
+if args.gyes_career and args.isolated_benefit:
+    parser.error('Choose only one isolated benefit fixture')
 if args.concurrent_career and (args.historical_bases or args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
     parser.error('--concurrent-career is a separate fixture')
 if args.historical_bases and (args.reported_bases or args.daily_ceilings or args.early_ceilings or args.career or args.concurrent or args.split or args.headerless):
@@ -91,7 +94,7 @@ def table(kind, top, rows, variant=False, open_last=False, headerless=False):
                     for i, line in enumerate(value):
                         write(line,x,top+header_h+n*row_h+12+i*10,6.5)
                 else:
-                    write(value,x,top+header_h+n*row_h+18,7 if args.career or args.concurrent or args.early_ceilings or args.daily_ceilings or args.reported_bases or args.historical_bases or args.concurrent_career or args.gyes_career else 8)
+                    write(value,x,top+header_h+n*row_h+18,7 if args.career or args.concurrent or args.early_ceilings or args.daily_ceilings or args.reported_bases or args.historical_bases or args.concurrent_career or args.gyes_career or args.isolated_benefit else 8)
 
 
 if args.concurrent:
@@ -151,12 +154,13 @@ if args.early_ceilings or args.daily_ceilings:
     c.save()
     raise SystemExit(0)
 
-if args.career or args.reported_bases or args.historical_bases or args.concurrent_career or args.gyes_career:
+if args.career or args.reported_bases or args.historical_bases or args.concurrent_career or args.gyes_career or args.isolated_benefit:
     # All amounts and periods independently invented, no input document.
     title(1)
     write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
     write('A 2006.01.01. és 2025.12.31. dátum közötti időszakra vonatkozóan Ön összesen',421,180,9)
-    write('20 év 5 nap nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel',421,195,9)
+    service_days = 7305 - (276 if args.isolated_benefit == 'jobseeker' else 0)
+    write(f'{service_days // 365} év {service_days % 365} nap nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel',421,195,9)
     c.showPage()
     page = 2
     for kind in ('insurance', 'earnings'):
@@ -174,13 +178,19 @@ if args.career or args.reported_bases or args.historical_bases or args.concurren
                 if args.historical_bases and year in (2013, 2019):
                     role = 'Kft. tag' if year == 2013 else ('Megbízási', 'jogviszony')
                     base = 4800000 if year == 2013 else 6000000
+                recognised = 365 + calendar.isleap(year)
+                if args.isolated_benefit and year == 2024:
+                    role, base = {'gyet': ('GYET', 342000), 'gyed': ('GYED', 2400000), 'jobseeker': (('Álláskeresési', 'járadék'), 600000)}[args.isolated_benefit]
+                    if args.isolated_benefit == 'jobseeker':
+                        common[2] = '2024.03.30.'
+                        recognised = 90
                 if args.gyes_career and year == 2024:
                     role = 'GYES'
                     base = 342000
                 if args.split and year == 2015:
                     role = 'Munkaviszonyban'
                 if kind == 'insurance':
-                    rows.append(common + ['Minta Z',role,365+calendar.isleap(year),'N',None,'N',None,0])
+                    rows.append(common + ['Minta Z',role,recognised,'N',None,'N',None,0])
                 else:
                     rows.append(common + [None,'Minta Z',role,3600000 if base is None else None,0,0,0,0,base or 0,None])
             if args.concurrent_career and group == 1:

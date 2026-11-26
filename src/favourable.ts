@@ -2,7 +2,7 @@ import {calculatePension, pensionAmount, type PensionInput} from './pension.js';
 import {factorThousandths} from './valorisation-2026.js';
 import {roundProduct} from './rounding.js';
 import {yearDays} from './historical.js';
-import {netIsolatedBenefit, netAssumedGyes, type IsolatedBenefitInput} from './benefit-netting.js';
+import {netIsolatedBenefit, netAssumedBenefit, type IsolatedBenefitInput} from './benefit-netting.js';
 
 /** Whole-year net pension earnings AFTER statutory contributions and notional tax,
  * BEFORE valorisation. These are not take-home pay or PDF gross/base cells. */
@@ -35,10 +35,10 @@ export function compareFavourable(common: CommonInput, group: ReviewedBenefitGro
   return compareAlternatives(common,group.years);
 }
 
-/** One hypothetical isolated full-year GYES alternative. The PDF preparation
+/** One hypothetical isolated benefit alternative. The PDF preparation
  * layer checks the source evidence; this API does not claim independent review. */
-export function compareAssumedGyes(common:CommonInput,input:Parameters<typeof netAssumedGyes>[0]) {
-  const netting=netAssumedGyes(input);
+export function compareAssumedBenefit(common:CommonInput,input:Parameters<typeof netAssumedBenefit>[0]) {
+  const netting=netAssumedBenefit(input);
   return {...compareAlternatives(common,[{year:netting.year,included:{net:netting.net,days:netting.days},excluded:null}]),netting};
 }
 

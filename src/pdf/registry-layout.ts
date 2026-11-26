@@ -1,9 +1,19 @@
+import type {IsolatedBenefitKind} from '../benefit-netting.js';
 import { tableSeparators, verticalBands, columnGrid, type HorizontalRule, type VerticalRule } from './table-borders.js';
 // Experimental geometry adapter. Not a legal earnings classifier or an importer into the form.
 export interface TextRun { text: string; x: number; y: number; width: number }
 export interface TextPage { page: number; width: number; runs: TextRun[]; horizontalRules?: HorizontalRule[]; verticalRules?: VerticalRule[] }
 export type CategoryHint = 'employee' | 'self-employed' | 'company-member' | 'primary-company-member' | 'mixed-insured' | 'contractor' | 'unpaid' | 'conditional-benefit' | 'other' | 'ambiguous';
-export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: 'gyes' }
+function benefitHint(label:string):IsolatedBenefitKind|undefined {
+  switch(label) {
+    case 'gyes':case 'gyermekgondozást segítő ellátás':case 'gyermekgondozási segély':return 'gyes';
+    case 'gyet':case 'gyermeknevelési támogatás':return 'gyet';
+    case 'gyed':case 'gyermekgondozási díj':return 'gyed';
+    case 'álláskeresési járadék':return 'jobseekerAllowance';
+  }
+}
+export const benefitLabels:Record<IsolatedBenefitKind,string>={gyes:'GYES',gyet:'GYET',gyed:'GYED',jobseekerAllowance:'Álláskeresési járadék'};
+export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind }
 export interface InsuranceRow extends SourceRow { recognisedDays: number }
 export interface EarningsRow extends SourceRow {
   unpaidDays: number | null; regular: number | null; bonus: number | null;
@@ -96,7 +106,7 @@ function roleLabel(words: Token[], unit:number): string {
 function categoryHint(label:string, ambiguous=false): CategoryHint {
   // Positive benefit evidence must survive ambiguous layout: never let a
   // wrapped benefit become a manually bypassable unknown ordinary year.
-  if (/gyes|gyed|gyet|gyermekgondoz|munkanélküli|álláskeres|vállalkozói járadék|ápolási díj|gyod|gyermekek otthongondozási díja|rehabilitációs (?:ellátás|járadék)|keresetpótló juttatás|prémiumévek/u.test(label)) return 'conditional-benefit';
+  if (/gyes|gyed|gyet|gyermeknevelési támogatás|gyermekgondoz|munkanélküli|álláskeres|vállalkozói járadék|ápolási díj|gyod|gyermekek otthongondozási díja|rehabilitációs (?:ellátás|járadék)|keresetpótló juttatás|prémiumévek/u.test(label)) return 'conditional-benefit';
   if (ambiguous || !label) return 'ambiguous';
   if (['munkaviszony','munkaviszonyban álló dolgozó',
     'munkaviszony jellegű jogviszony: munkaviszony, országgyűlési képviselő, közalkalmazotti, közszolgálati, bírósági (ügyészségi) szolgálati jogviszony, igazságügyi alkalmazotti szolgálati viszony'].includes(label)) return 'employee';
@@ -407,9 +417,9 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           const row:SourceRow={page:page.page,serial,start:a,end:b,category:possibleBenefit.has(start)?'conditional-benefit' as const:categoryHint(label,uncertain.has(start))};
           // A narrow lexical hint, not a legal classification. Only a closed,
           // ruled, unambiguous row is eligible; continuation evidence revokes it.
-          if(row.category==='conditional-benefit'&&bounds.has(start)&&!uncertain.has(start)&&!possibleBenefit.has(start)&&!(openBottom&&start===lastStart)&&!(start===first&&forwardLabel)&&
-            ['gyes','gyermekgondozást segítő ellátás','gyermekgondozási segély'].includes(label)) {
-            row.benefitKind='gyes';
+          if(row.category==='conditional-benefit'&&bounds.has(start)&&!uncertain.has(start)&&!possibleBenefit.has(start)&&!(openBottom&&start===lastStart)&&!(start===first&&forwardLabel)) {
+            const hint=benefitHint(label);
+            if(hint)row.benefitKind=hint;
           }
           const span=Math.round((Date.parse(b)-Date.parse(a))/86400000)+1;
           if(h.kind==='insurance') {

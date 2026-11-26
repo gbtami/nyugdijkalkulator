@@ -24,7 +24,7 @@ try {
   const start='2026-12-01',review=reviewRegistry(layout,start);
   assert.equal(review.recognisedDays,7305);
   const estimate=estimatePdfComparison(review);assert.equal(estimate.status,'calculated');
-  assert.deepEqual(estimate.years.find(y=>y.year===2024),{year:2024,status:'gyes-baseline',trace:{year:2024,gross:342000,days:366}});
+  assert.deepEqual(estimate.years.find(y=>y.year===2024),{year:2024,status:'benefit-baseline',trace:{kind:'gyes',year:2024,gross:342000,days:366}});
   const earnings=Array.from({length:20},(_,i)=>2006+i).filter(y=>y!==2024).map(year=>({year,regular:3600000,bonus:0,exempt:0,days:year%4===0?366:365}));
   const input={start,earnings,historyConfirmed:true,serviceDays:7305,amountServiceDays:7305,pensionType:'full',delayDays:0};
   const expected=calculatePension(input);assert.deepEqual(estimate.result.simplified,expected);assert.equal(expected.days,6939);assert.equal(expected.final,281700);

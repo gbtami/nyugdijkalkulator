@@ -1,3 +1,4 @@
+import {benefitLabels} from './registry-layout.js';
 import type { RegistryReview } from './annual-review.js';
 import type { CategoryHint, SourceRow, EarningsRow, InsuranceRow } from './registry-layout.js';
 import { sourceNumber, sourceRecordsForYear } from './source-records.js';
@@ -19,7 +20,7 @@ function record(row:SourceRow,expanded:boolean) {
   const detail=el('details');detail.className='pdf-source-record';detail.open=expanded;
   detail.append(el('summary',`${row.page}. oldal / ${row.serial}. sorszám · ${date(row.start)} – ${date(row.end)}`));
   const list=el('dl');list.className='pdf-source-fields';
-  field(list,'Felismert jogcím (nem jogi minősítés)',row.benefitKind==='gyes'?'GYES – feltételesen beszámítható ellátás':categories[row.category??'ambiguous']);
+  field(list,'Felismert jogcím (nem jogi minősítés)',row.benefitKind?`${benefitLabels[row.benefitKind]} – feltételesen beszámítható ellátás`:categories[row.category??'ambiguous']);
   detail.append(list);return {detail,list};
 }
 function insuranceRecord(row:InsuranceRow,expanded:boolean) {

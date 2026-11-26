@@ -518,6 +518,19 @@ mixed, partial, missing-base and other benefit records remain unsupported;
 no user reconstruction or independently reviewed flags are inferred.
 See [FAVOURABLE](FAVOURABLE.md) and FAV-03 for sources, evidence and tests.
 
+## Phase 55: additional isolated modern benefits
+
+The GYES-only automatic preparation is now a shared isolated-benefit path.
+It accepts full-year GYET (2021–25), full-year GYED (2021–24), and one isolated
+ordinary jobseeker allowance record (1–90 days, 2021–25). The latter uses only
+its recognised period, not a fictional whole year. See [FAVOURABLE](FAVOURABLE.md)
+and FAV-04 for source evidence, guards and synthetic comparisons. The baseline
+excludes both benefit amount and divisor days and retains recognised service;
+the detailed estimate compares inclusion and exclusion using the category's
+existing benefit-specific netting. Multiple isolated benefit years still have
+no automatic detailed grouping. Mixed years, partial childcare years, generic
+labels and 2025+ GYED remain unsupported. No new rates or user questions.
+
 ## Next milestones
 
 1. Extend the narrow automatic baseline to more PDF record types and verify
@@ -533,8 +546,8 @@ See [FAVOURABLE](FAVOURABLE.md) and FAV-03 for sources, evidence and tests.
    the availability and semantics of NYENYI/NAV-derived fields before adding
    historical rate rules. Defer 36-hour exemptions unless their relevance to
    pension netting and necessary inputs (or a defensible fallback) are established.
-4. Extend the initial isolated GYES comparison to other established benefit
-   categories and mixed/partial years only where both alternatives can be
+4. Extend the isolated benefit comparisons to mixed/partial years and other
+   established categories only where both alternatives can be
    defensibly prepared; retain independent unavailable-result handling.
 5. Complete independent legal, oracle, browser, privacy and release checks.
    The existing synthetic-only gate remains unchanged.

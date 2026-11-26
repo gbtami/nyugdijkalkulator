@@ -25,10 +25,13 @@ export function netIsolatedBenefit(input: IsolatedBenefitInput) {
   return netBenefit(input);
 }
 
-/** Explicitly hypothetical full-year modern GYES; no reviewed input is fabricated. */
-export function netAssumedGyes(input:Pick<IsolatedBenefitInput,'year'|'gross'|'days'>) {
-  if(input.year<2021||input.year>2025||input.days!==yearDays(input.year))throw new RangeError('Unsupported assumed GYES year');
-  return netBenefit({...input,kind:'gyes'});
+/** Hypothetical isolated modern benefit, not independently reviewed. A single
+ * ordinary jobseeker award is limited to 90 days; childcare cases are full-year. */
+export function netAssumedBenefit(input:Omit<IsolatedBenefitInput,'isolatedConfirmed'>) {
+  const {kind,year,days}=input;
+  if(year<2021||year>2025||!Number.isInteger(year)||
+    (kind==='jobseekerAllowance'?days>90:days!==yearDays(year)))throw new RangeError('Unsupported assumed benefit year');
+  return netBenefit(input);
 }
 
 function netBenefit(input:Omit<IsolatedBenefitInput,'isolatedConfirmed'>) {
