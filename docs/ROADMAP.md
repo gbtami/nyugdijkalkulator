@@ -76,8 +76,9 @@
 - [x] Support positive amount-specific service below 15 completed years, retaining independent entitlement and minimum-pension checks (Tny annex 2, SRV-02; synthetic tests only).
 - [x] Extend matched ordinary proportional service to 1997–2013 under the 2026 award rule; cross-check all 17 ordinary minimum wages with KSH. See PROPORTIONAL-SERVICE, phase 71.
 - [x] Support January–August 2020 matched ordinary wages for proportional service; statutory pandemic relief protection and minimum wage checked. See SRV-01 / PROPORTIONAL-SERVICE phase 72.
-- [ ] Audit the September 2020 onward contribution floor (Tbj §27(2), Tny §22(1)(h)) and wage/base ambiguity, including already supported post-2020 proportional assumptions.
-- [ ] Complete primary-law minimum-wage effective-date audit (KSH series cross-checks alone are not legal verification); reconcile 1995 date discrepancy.
+- [x] Research the September 2020 employee contribution floor and implement the single complete month assumption for earnings and proportional service; explicitly flag unresolved employee years (SRV-03).
+- [ ] Resolve multi-month/partial-month employee floor allocations, exemptions, authentic PDF base semantics, §39 interpretation and independent final amount validation.
+- [ ] Complete primary-law minimum-wage effective-date audit before 2020 (KSH series cross-checks alone are not legal verification); reconcile 1995 date discrepancy. Phase 73 checked ordinary 2020–26 statutory values, not every historical exception.
 - [ ] Extend proportional service to multiple records, other absences and special categories; verify authentic amount-service statement formats.
 - [ ] Investigate pre-March 1992 sole-proprietor contribution classes, partial-month settlements, post-2012 special tax regime labels, proportional service and actual pension-base field semantics before broadening sole-proprietor scenarios.
 - [ ] Audit early JEL partial-month settlements, excluded days, detailed historical deduction and authentic field semantics; no inference of competing primary occupations.

@@ -1139,3 +1139,76 @@ for(const [a,b] of [['2020-01-01','2020-09-01'],['2020-09-01','2020-12-31'],['20
   const p=prepareSimplifiedPdf(get(career(wages)));assert.equal(p.status,'prepared');
   assert.equal(p.input.serviceDays,p.input.amountServiceDays);assert.equal(year(p,2020).proportionalService,undefined);
 });
+
+// Statutory monthly minimum, not a 30% annual floor. The complete single
+// month is the only supported source allocation in this phase.
+function floorCareer(a,b,regular) {
+  const wages=career().earnings;
+  Object.assign(wages.find(e=>e.start.startsWith(a.slice(0,4))),{start:a,end:b,regular});
+  return career(wages);
+}
+for(const [a,b,floor] of [
+  ['2020-09-01','2020-09-30',48300],['2020-10-01','2020-10-31',48300],
+  ['2021-01-01','2021-01-31',48300],['2021-02-01','2021-02-28',50220],
+  ['2022-01-01','2022-01-31',60000],['2023-11-01','2023-11-30',69600],
+  ['2023-12-01','2023-12-31',80040],['2024-02-01','2024-02-29',80040],
+  ['2025-01-01','2025-01-31',87240],
+])test(`complete monthly floor ${a}: statutory threshold and original record`,()=>{
+  const y=Number(a.slice(0,4));
+  for(const wage of [floor-1,floor,floor+1]) {
+    const r=get(floorCareer(a,b,wage)),copy=structuredClone(r),p=prepareSimplifiedPdf(r);
+    assert.equal(p.status,'prepared');const entry=year(p,y),t=entry.contributionFloor;
+    assert.equal(t.reportedWage,wage);assert.equal(t.floor,floor);assert.equal(t.pensionBase,Math.max(wage,floor));
+    assert.equal(entry.row.regular,t.pensionBase);assert.equal(entry.row.days,days(a,b));
+    assert.equal(entry.proportionalService.amountDays,Math.ceil(days(a,b)*t.pensionBase/(floor/0.3)));
+    assert.equal(p.input.amountServiceDays,p.input.serviceDays-days(a,b)+entry.proportionalService.amountDays);
+    assert.ok(p.assumptions.includes('assumed-contribution-floor'));assert.equal(entry.contributionFloorUnresolved,undefined);
+    assert.deepEqual(r,copy);
+  }
+});
+test('August 2020 is not topped up, while September uses the assumed floor in both earnings and service',()=>{
+  const a=prepareSimplifiedPdf(get(floorCareer('2020-08-01','2020-08-31',16100)));
+  assert.equal(year(a,2020).contributionFloor,undefined);assert.equal(year(a,2020).row.regular,16100);assert.equal(year(a,2020).proportionalService.amountDays,4);
+  const r=get(floorCareer('2020-09-01','2020-09-30',16100)),p=prepareSimplifiedPdf(r),e=estimatePdfComparison(r);
+  assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,6969);assert.equal(p.input.amountServiceDays,6948);
+  assert.equal(year(p,2020).row.regular,48300);assert.equal(year(p,2020).proportionalService.amountDays,9);
+  assert.equal(e.status,'calculated');assert.deepEqual(e.result.simplified,calculateEstimates(p.input).simplified);
+  assert.equal(e.result.simplified.days,6969);
+  const independent={start,historyConfirmed:true,pensionType:'partial',delayDays:0,serviceDays:6969,amountServiceDays:6948,
+    earnings:Array.from({length:20},(_,i)=>({year:2006+i,regular:i===14?48300:3600000,bonus:0,exempt:0,days:i===14?30:(2006+i)%4===0?366:365}))};
+  assert.deepEqual(e.result.simplified,calculateEstimates(independent).simplified);
+  assert.equal(e.result.simplified.final,267025);
+});
+for(const [a,b] of [['2020-09-02','2020-09-30'],['2020-09-01','2020-10-31'],['2024-01-01','2024-12-31']])test(`unknown monthly allocation or partial month ${a}–${b} retains explicit fallback`,()=>{
+  const y=Number(a.slice(0,4)),p=prepareSimplifiedPdf(get(floorCareer(a,b,10000)));
+  assert.equal(p.status,'prepared');assert.equal(year(p,y).contributionFloor,undefined);assert.equal(year(p,y).row.regular,10000);
+  assert.equal(year(p,y).contributionFloorUnresolved,true);assert.ok(p.assumptions.includes('unresolved-contribution-floor'));
+});
+test('monthly floor is not inferred for a bonus or sickness period',()=>{
+  for(const kind of ['bonus','sickness']) {
+    const l=floorCareer('2024-02-01','2024-02-29',20000),e=l.earnings.find(e=>e.start==='2024-02-01');
+    if(kind==='bonus')e.bonus=1000;
+    else l.earnings.push(wage(2024,{serial:99,category:'unpaid',sicknessBenefit:true,start:'2024-02-01',end:'2024-02-02',regular:null,unpaidDays:2}));
+    const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,2024).contributionFloor,undefined);assert.equal(year(p,2024).row.regular,20000);
+  }
+});
+test('2026 floor uses the 426/2025 decree, without assuming future earnings',()=>{
+  const l=career(),w=wage(2026,{end:'2026-01-31',regular:30000});l.earnings.push(w);l.insurance.push(insurance(w));
+  l.serviceStatements[0].end=w.end;l.serviceStatements[0].days+=31;
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,2026).contributionFloor.floor,96840);assert.equal(year(p,2026).row.regular,96840);
+});
+test('detailed mandate comparison shares the prepared contribution floor and reduced service',()=>{
+  const l=baseCareer(2019,'contractor');
+  const w=l.earnings.find(e=>e.start==='2020-01-01'),i=l.insurance.find(e=>e.start==='2020-01-01');
+  Object.assign(w,{start:'2020-09-01',end:'2020-09-30',regular:16100});
+  Object.assign(i,{start:w.start,end:w.end,recognisedDays:30});
+  l.serviceStatements[0].years=19;l.serviceStatements[0].days=34;
+  const r=get(l),p=prepareSimplifiedPdf(r),e=estimatePdfComparison(r);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'calculated');
+  assert.equal(p.input.amountServiceDays,6948);
+  assert.equal(e.result.detailed.years.find(y=>y.year===2020).status,'simplified');
+  for(const result of [e.result.simplified,e.result.detailed.calculation]) {
+    assert.equal(result.annual.find(a=>a.year===2020).eligibleGross,48300);
+    assert.equal(result.serviceYears,19);assert.equal(result.days,6969);
+  }
+});

@@ -62,23 +62,55 @@ export function wholeMonthService(start:string,end:string,gross:number):Proporti
   return proportionalPeriodService(start,end,gross);
 }
 
+/** Single-month scenario only: Tbj 27(2)–(3), 104(7), Tny 22(1)(h).
+ * Assume ordinary non-exempt employment, regular earnings are the complete
+ * monthly pre-floor base, and the reported period corresponds to that month.
+ * Do not distribute annual earnings between months. */
+export interface ContributionFloorTrace {
+  month:string;
+  reportedWage:number;
+  floor:number;
+  pensionBase:number;
+  service:ProportionalServiceTrace;
+}
+export function assumedContributionFloor(review:RegistryReview,row:PensionRow):ContributionFloorTrace|undefined {
+  const match=matchedEmployee(review,row);
+  if(!match)return;
+  const {i,e,absences}=match;
+  if(e.start<'2020-09-01'||absences.length||e.start.slice(0,7)!==e.end.slice(0,7))return;
+  const original=wholeMonthService(e.start,e.end,row.regular);
+  if(!original||original.insuredDays!==i.recognisedDays||original.insuredDays!==row.days)return;
+  const floor=minimumWage(e.start)*3/10;
+  const pensionBase=Math.max(row.regular,floor);
+  const service=wholeMonthService(e.start,e.end,pensionBase)!;
+  return {month:e.start.slice(0,7),reportedWage:row.regular,floor,pensionBase,service};
+}
+
 /** PDF assumption: a low regular wage is the pension base and the relationship
  * is subject to Tny 39 (not exempt full-time/training employment). Only exact,
  * unambiguous sickness labels in fully recognised insurance may be added back.
  * Generic unpaid days or other record shapes retain the earlier fallback. */
-export function assumedProportionalService(review:RegistryReview,row:PensionRow):ProportionalServiceTrace|undefined {
+function matchedEmployee(review:RegistryReview,row:PensionRow) {
   const {insurance,earnings}=sourceRecordsForYear(review,row.year);
   const wages=earnings.filter(e=>e.category==='employee'),absences=earnings.filter(e=>e.category==='unpaid');
   if(insurance.length!==1||wages.length!==1||wages.length+absences.length!==earnings.length)return;
   const i=insurance[0]!,e=wages[0]!;
-  // From September 2020 the statutory contribution floor may exceed wages
-  // (Tbj 27(2), 104(7); Tny 22(1)(h)). No monthly base allocation available.
-  if(row.year===2020&&e.end>='2020-09-01')return;
   if(i.category!=='employee'||i.start!==e.start||i.end!==e.end||
     e.start.slice(0,4)!==String(row.year)||e.end>=review.start||e.regular!==row.regular||row.bonus!==0||row.exempt!==0||
     [e.bonus,e.profitShare,e.exemptRegular,e.exemptBonus,e.contributionBase,e.unpaidDays].some(v=>v!==null&&v!==0))return;
   if(absences.some(a=>a.sicknessBenefit!==true||a.unpaidDays!==(Date.parse(a.end)-Date.parse(a.start))/DAY+1||
     [a.regular,a.bonus,a.profitShare,a.exemptRegular,a.exemptBonus,a.contributionBase,a.paidPensionContribution].some(v=>v!==null&&v!==0)))return;
+  return {i,e,absences};
+}
+
+export function assumedProportionalService(review:RegistryReview,row:PensionRow):ProportionalServiceTrace|undefined {
+  const match=matchedEmployee(review,row);
+  if(!match)return;
+  const {i,e,absences}=match;
+  // Late 2020 remains on the earlier fallback unless the monthly floor
+  // scenario is separately prepared. Multi-month later years retain the
+  // explicitly disclosed wage-as-base assumption, not a computed floor.
+  if(row.year===2020&&e.end>='2020-09-01')return;
   const trace=proportionalPeriodService(e.start,e.end,row.regular,absences);
   if(!trace||trace.insuredDays!==i.recognisedDays||(trace.paidPeriod?.days??trace.insuredDays)!==row.days||trace.amountDays===trace.insuredDays)return;
   return trace;

@@ -1,4 +1,5 @@
-import {assumedProportionalService,type ProportionalServiceTrace} from './proportional-service.js';
+import {assumedContributionFloor,assumedProportionalService,type ContributionFloorTrace,type ProportionalServiceTrace} from './proportional-service.js';
+import {sourceRecordsForYear} from './source-records.js';
 import {jenyiBaseline,type JenyiBaselineTrace} from './jenyi-baseline.js';
 import {compareAssumedBenefit} from '../favourable.js';
 import {benefitBaseline,type BenefitBaselineTrace} from './benefit-baseline.js';
@@ -11,7 +12,7 @@ import {reportedBaseBaseline,type ReportedBaseTrace} from './reported-base-basel
 import {earlyBaseline,type EarlyBaselineTrace} from './early-baseline.js';
 import type {RegistryReview, ReviewCode} from './annual-review.js';
 
-export type BaselineYear = {year:number; proportionalService?:ProportionalServiceTrace} & (
+export type BaselineYear = {year:number; proportionalService?:ProportionalServiceTrace; contributionFloor?:ContributionFloorTrace; contributionFloorUnresolved?:true} & (
   | {status:'reported'|'reported-partial-year'; row:PensionRow}
   | {status:'concurrent-baseline'; row:PensionRow; trace:ConcurrentBaselineTrace}
   | {status:'jenyi-baseline'; row:PensionRow; trace:JenyiBaselineTrace}
@@ -24,7 +25,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -103,18 +104,28 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
   if(years.some(y=>y.status==='unavailable')) blockers.push('unresolved-years');
   if(blockers.length)return unavailable();
   const serviceDays=review.recognisedDays!;
-  const earnings=years.flatMap(y=>'row' in y?[y.row]:[]);
-  // Both methods require amount-specific service time. Keep the entitlement
-  // count and earnings/divisor inputs unchanged, including benefit alternatives.
+  // Both methods share the assumed pension base and amount-specific service.
+  // Entitlement and divisor days remain unchanged.
   let reduction=0;
   for(const entry of years) {
-    if(entry.status!=='reported'&&entry.status!=='reported-partial-year')continue;
-    const trace=assumedProportionalService(review,entry.row);
-    if(trace) {entry.proportionalService=trace;reduction+=trace.insuredDays-trace.amountDays;}
+    const ordinary=entry.status==='reported'||entry.status==='reported-partial-year';
+    const floor=ordinary?assumedContributionFloor(review,entry.row):undefined;
+    if(floor&&ordinary) {
+      entry.contributionFloor=floor;
+      entry.row={...entry.row,regular:floor.pensionBase};
+    } else if('row' in entry&&entry.year>=2020&&sourceRecordsForYear(review,entry.year).earnings.some(e=>e.category==='employee'&&e.end>='2020-09-01')) {
+      entry.contributionFloorUnresolved=true;
+    }
+    if(!ordinary)continue;
+    const trace=floor?.service??assumedProportionalService(review,entry.row);
+    if(trace&&trace.amountDays<trace.insuredDays) {entry.proportionalService=trace;reduction+=trace.insuredDays-trace.amountDays;}
   }
   if(reduction) {
     assumptions.splice(assumptions.indexOf('amount-service-equals-entitlement'),1,'assumed-proportional-service');
   }
+  if(years.some(y=>y.contributionFloor))assumptions.push('assumed-contribution-floor');
+  if(years.some(y=>y.contributionFloorUnresolved))assumptions.push('unresolved-contribution-floor');
+  const earnings=years.flatMap(y=>'row' in y?[y.row]:[]);
   const amountServiceDays=serviceDays-reduction;
   if(amountServiceDays<1) {blockers.push('engine-rejected');return unavailable();}
   const requiredDays=Math.ceil(Math.min((Date.parse(review.start)-Date.UTC(FIRST_YEAR,0,1))/86400000,serviceDays)/2);

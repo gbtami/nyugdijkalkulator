@@ -13,6 +13,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+parser.add_argument('--contribution-floor', action='store_true', help='Fictional 2020 September low-wage full month')
 parser.add_argument('--2020-service', dest='service_2020', action='store_true', help='Fictional 2020 January–August half-minimum-wage period')
 parser.add_argument('--historical-proportional-service', action='store_true', help='Fictional 1997, 2006 and 2013 half-minimum-wage periods')
 parser.add_argument('--short-amount-service', action='store_true', help='Fictional 20-year career with 11 half-minimum-wage years')
@@ -41,6 +42,10 @@ parser.add_argument('--career', action='store_true', help='Complete fictional or
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
+if args.contribution_floor and any(v for k, v in vars(args).items() if k not in ('output', 'font', 'contribution_floor')):
+    parser.error('--contribution-floor is a separate fixture')
+if args.contribution_floor:
+    args.career = True
 if args.service_2020 and any(v for k, v in vars(args).items() if k not in ('output', 'font', 'service_2020')):
     parser.error('--2020-service is a separate fixture')
 if args.service_2020:
@@ -251,7 +256,7 @@ if args.jenyi_career or args.primary_jel or args.career or args.reported_bases o
     title(1)
     write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
     write(f'A {1995 if args.jenyi_career else 1996 if args.primary_jel else 2006}.01.01. és 2025.12.31. dátum közötti időszakra vonatkozóan Ön összesen',421,180,9)
-    service_days = 7305 + (365 if args.jenyi_career else 366 if args.primary_jel else 0) - (122 if args.service_2020 else 0) - (276 if args.isolated_benefit == 'jobseeker' else 0)
+    service_days = 7305 + (365 if args.jenyi_career else 366 if args.primary_jel else 0) - (336 if args.contribution_floor else 0) - (122 if args.service_2020 else 0) - (276 if args.isolated_benefit == 'jobseeker' else 0)
     write(f'{service_days // 365} év {service_days % 365} nap nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel',421,195,9)
     c.showPage()
     page = 2
@@ -291,6 +296,9 @@ if args.jenyi_career or args.primary_jel or args.career or args.reported_bases o
                     role = ('Egyéni', 'vállalkozó')
                     base = 2400000 if year == 2008 else 7942200
                 recognised = 365 + calendar.isleap(year)
+                if args.contribution_floor and year == 2020:
+                    common[1:3] = ['2020.09.01.', '2020.09.30.']
+                    recognised = 30
                 if args.service_2020 and year == 2020:
                     common[2] = '2020.08.31.'
                     recognised = 244
@@ -313,7 +321,7 @@ if args.jenyi_career or args.primary_jel or args.career or args.reported_bases o
                 if kind == 'insurance':
                     rows.append(common + ['Minta Z',role,recognised,'N',None,'N',None,0])
                 else:
-                    rows.append(common + [None,'Minta Z',role,(644000 if args.service_2020 and year == 2020 else 800000 if args.sickness_service and year == 2014 else 1250000 if args.proportional_service and year == 2017 else short_amount_wages.get(year, 3600000) if args.short_amount_service else 3600000) if base is None else None,0,0,0,0,base or 0,None])
+                    rows.append(common + [None,'Minta Z',role,(16100 if args.contribution_floor and year == 2020 else 644000 if args.service_2020 and year == 2020 else 800000 if args.sickness_service and year == 2014 else 1250000 if args.proportional_service and year == 2017 else short_amount_wages.get(year, 3600000) if args.short_amount_service else 3600000) if base is None else None,0,0,0,0,base or 0,None])
                     if args.sickness_service and year == 2014:
                         rows.append([common[0]+1,'2014.08.05.','2014.09.30.',57,None,'Táppénz',None,None,None,None,None,None,None])
             if args.transition_bases and group == 1:
