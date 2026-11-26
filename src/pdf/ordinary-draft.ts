@@ -1,5 +1,5 @@
 import {ordinaryRegimesForYear} from '../ordinary-insured-contributions.js';
-import {ordinaryFieldsPresent, type RowFields} from '../form-data.js';
+import {rowHasOrdinaryIncome, type RowFields} from '../form-data.js';
 import type {RegistryReview} from './annual-review.js';
 import {sourceRecordsForYear} from './source-records.js';
 
@@ -30,7 +30,7 @@ export function ordinaryBaseDraft(review:RegistryReview,year:number) {
 }
 export function planOrdinaryDraft(review:RegistryReview,start:string,row:RowFields):RowFields {
   const draft=ordinaryBaseDraft(review,row.year);
-  if(start!==review.start||!draft||ordinaryFieldsPresent(row.ordinaryIncome))throw Error('Cannot stage ordinary income draft');
+  if(start!==review.start||!draft||rowHasOrdinaryIncome(row))throw Error('Cannot stage ordinary income draft');
   return {...row,ordinaryIncome:{...(draft.kind?{kind:draft.kind}:{}),gross:String(draft.gross),paymentFrom:'',paymentTo:'',capDays:'',confirmed:false}};
 }
 
@@ -57,5 +57,6 @@ export function planJenyiSalaryDraft(review:RegistryReview,start:string,row:RowF
   // Keep already entered dates/days and business base, but invalidate the
   // combined-base confirmation when another income component is introduced.
   return {...row,regular:String(draft.regular),bonus:draft.bonus===null?'':String(draft.bonus),capConfirmed:false,
-    ...(row.ordinaryIncome?{ordinaryIncome:{...row.ordinaryIncome,confirmed:false}}:{})};
+    ...(row.ordinaryIncome?{ordinaryIncome:{...row.ordinaryIncome,confirmed:false}}:{}),
+    ...(row.additionalOrdinaryIncome?{additionalOrdinaryIncome:{...row.additionalOrdinaryIncome,confirmed:false}}:{})};
 }

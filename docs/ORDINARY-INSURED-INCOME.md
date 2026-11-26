@@ -435,3 +435,56 @@ cap checks, form and PDF draft integration across all eight years, and
 refusal of overlaps and benefits. Local synthetic tests do not validate
 legal parity; no independent worked calculation identified. Evidence D,
 release gates unchanged, browser smoke test outstanding.
+
+## Multiple reviewed ordinary income components (D, 2026-11-26)
+
+This is an aggregation architecture change, not a new legal deduction rule.
+The existing standard regimes, exact payment windows, sources and evidence
+levels above remain unchanged for the 2026 development preview. It supersedes
+the earlier limit of one additional income component per calendar year.
+
+`AnnualEarnings.ordinaryInsuredIncomes` accepts separately confirmed
+contribution components (one aggregate per distinct regime), alongside the
+existing employee regular/bonus fields. The singular API remains compatible;
+passing both representations is rejected. The plural path additionally
+requires `ordinaryAggregationConfirmed: true`, meaning that the caller has
+independently verified the complete annual income allocation, single annual
+eligible divisor-day count and combined ceiling, without duplicate earnings.
+Historical capped years require explicit shared `capDays`. The engine checks
+all payment windows and award-date boundaries, the sum against the existing
+conservative combined ceiling, and each component's individual confirmation.
+It applies the existing per-regime rounding before combining the reduced
+regular earnings and performing one notional annual PIT calculation. The
+annual trace exposes `ordinaryInsuredContributions` for all components; the
+legacy singular trace is retained only for exactly one component. Repeated
+regimes are rejected to avoid introducing arbitrary component rounding by
+splitting one aggregate. No new rounding rule is asserted.
+
+The Hungarian form offers a second optional slot only where two distinct
+regimes are documented for the year (1997–2004 and 2010–2019). The first slot
+holds the shared cap days; the second does not. Both confirmations must cover
+the whole year's combined allocation and days, and editing either income,
+regular earnings, bonus, days, shared cap or award date invalidates them.
+The source-review snapshots cover both slots. Existing PDF draft staging
+still handles one unambiguous base-only source and refuses to overwrite
+either slot; no new automatic PDF eligibility or transfer is enabled.
+
+**Still unsupported:** actual concurrent-occupation rules, including the
+36-hour employment exceptions described in the earlier legal research;
+separate component-specific cap allocation above the shared limit; automatic
+Vhr §16(3) divisor-day resolution; differing contribution bases; special
+benefits; minimum-wage supplementation in a mixed nonemployee year. Payment
+periods are not insurance periods, and this change does not infer insurance
+coverage or absence of concurrent employment from payment dates. Users must
+independently establish that each standard regime applies, without the
+excluded concurrent-occupation cases. The engine deliberately has no per-
+component divisor-day field to sum. The combined annual day count is still
+an independently reviewed input, not an automatically computed union.
+
+Synthetic tests exercise distinct rates, single annual tax, historical
+combined cap, duplicate and missing confirmations, malformed inputs, form
+conversion, pension totals, and PDF review snapshot/draft guards. Existing
+independent ordinary employee comparisons are unchanged; no new authority
+calculation for mixed nonemployee income is available. Evidence remains D;
+full historical amendment audit, legal validation and release gates remain
+outstanding. Browser controls require live smoke testing.

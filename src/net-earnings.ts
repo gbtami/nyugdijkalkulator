@@ -18,12 +18,32 @@ export interface AnnualEarnings {
    * nonoverlapping eligible divisor days and combined ceilings must be checked
    * independently; the form requires explicit confirmation. */
   ordinaryInsuredIncome?: ReviewedOrdinaryIncome;
+  /** One independently reviewed aggregate per distinct contribution regime.
+   * Cannot be combined with the legacy singular field. */
+  ordinaryInsuredIncomes?: readonly ReviewedOrdinaryIncome[];
+  /** Annual union of eligible divisor days, distinct income and shared ceiling
+   * verified across ALL components; concurrent-occupation exceptions excluded. */
+  ordinaryAggregationConfirmed?: true;
   /** Explicit assertion: historical cap already applied to all components. */
   capAlreadyApplied?: boolean;
   /** Distinct cap days, when verified; defaults to earning days for ordinary employees. */
   capDays?: number;
   /** Explicit synthetic minimum-wage gross, separate from actual earnings. */
   minimumWageSupplement?: { days: number; gross: number };
+}
+export function reviewedOrdinaryComponents(input: AnnualEarnings): readonly ReviewedOrdinaryIncome[] {
+  const multiple=input.ordinaryInsuredIncomes;
+  if(multiple===undefined) {
+    if(input.ordinaryAggregationConfirmed!==undefined) throw new RangeError('Unexpected annual aggregation confirmation');
+    return input.ordinaryInsuredIncome===undefined?[]:[input.ordinaryInsuredIncome];
+  }
+  if(input.ordinaryInsuredIncome!==undefined||!Array.isArray(multiple)||multiple.length<2||multiple.length>5||input.ordinaryAggregationConfirmed!==true)
+    throw new RangeError('Explicit reviewed annual aggregation required');
+  // Do not allow repeated regimes: arbitrary fragmentation can change rounding.
+  if([...multiple].some(c=>!c||typeof c!=='object')) throw new RangeError('Invalid ordinary income component');
+  if(new Set(multiple.map(component=>component.kind)).size!==multiple.length) throw new RangeError('Duplicate ordinary contribution regime');
+  if(input.year<=2012&&input.capDays===undefined) throw new RangeError('Verified combined ceiling days required');
+  return multiple;
 }
 function money(n: number) { if (!Number.isSafeInteger(n) || n<0 || n>1e12) throw new RangeError('Invalid HUF amount'); }
 export function progressiveTax(year: number, base: number): number {
@@ -54,9 +74,11 @@ export function netEarnings(input: AnnualEarnings) {
   const days=actualDays+(synthetic?.days??0);
   let {regular}=input;
   const Y=yearDays(year);
-  const insured=input.ordinaryInsuredIncome===undefined?undefined:ordinaryInsuredContribution(input.ordinaryInsuredIncome);
-  if(insured&&(insured.year!==year||input.capAlreadyApplied!==true||synthetic)) throw new RangeError('Reviewed ordinary insured income requires matching year and verified combined cap');
-  const insuredGross=insured?.gross??0;
+  const components=reviewedOrdinaryComponents(input);
+  const insured=components.map(component=>ordinaryInsuredContribution(component));
+  if(insured.length&&(insured.some(c=>c.year!==year)||input.capAlreadyApplied!==true||synthetic)) throw new RangeError('Reviewed ordinary insured income requires matching year and verified combined cap');
+  const insuredGross=insured.reduce((sum,c)=>sum+c.gross,0);
+  money(insuredGross);
   [regular,bonus,exempt,synthetic?.gross??0].forEach(money);
   if(!Number.isInteger(actualDays)||actualDays<0||(!actualDays&&(regular||bonus||exempt||insuredGross))) throw new RangeError("Invalid actual days");
   if(synthetic && (year<2013||!Number.isInteger(synthetic.days)||synthetic.days<1||!synthetic.gross)) throw new RangeError("Unsupported minimum-wage supplement");
@@ -75,7 +97,7 @@ export function netEarnings(input: AnnualEarnings) {
   const rate=employeeRate(year);
   const reduced=(gross:number)=>roundProduct(gross,1000-Math.round(rate*10),1000);
   const supplementAfterContributions=reduced(synthetic?.gross??0);
-  const R=reduced(regular)+supplementAfterContributions+(insured?.afterContributions??0), B=reduced(bonus), E=reduced(exempt);
+  const R=reduced(regular)+supplementAfterContributions+insured.reduce((sum,c)=>sum+c.afterContributions,0), B=reduced(bonus), E=reduced(exempt);
   const combined=year>=2010&&year<=2012;
   const annualised=combined?roundProduct(R+B,Y,days):roundProduct(R,Y,days)+B;
   const supplement=year===2010||year===2011?roundProduct(annualised,27,100):year===2012?roundProduct(Math.max(0,annualised-2424000),27,100):0;
@@ -89,5 +111,5 @@ export function netEarnings(input: AnnualEarnings) {
   const net=R+B+E-tax;
   if(net<0) throw new RangeError('Unsupported negative net earnings');
   const factor=factorThousandths(year);
-  return {year,days,actualDays,minimumWageGross:synthetic?.gross??0,minimumWageDays:synthetic?.days??0,supplementAfterContributions,ceiling,eligibleGross:regular+bonus+exempt+insuredGross+(synthetic?.gross??0),contributionRate:rate,ordinaryInsuredContribution:insured,regularAfterContributions:R,bonusAfterContributions:B,exemptAfterContributions:E,annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax,net,factorThousandths:factor,valorised:roundProduct(net,factor,1000)};
+  return {year,days,actualDays,minimumWageGross:synthetic?.gross??0,minimumWageDays:synthetic?.days??0,supplementAfterContributions,ceiling,eligibleGross:regular+bonus+exempt+insuredGross+(synthetic?.gross??0),contributionRate:rate,ordinaryInsuredContribution:insured.length===1?insured[0]:undefined,ordinaryInsuredContributions:insured,regularAfterContributions:R,bonusAfterContributions:B,exemptAfterContributions:E,annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax,net,factorThousandths:factor,valorised:roundProduct(net,factor,1000)};
 }

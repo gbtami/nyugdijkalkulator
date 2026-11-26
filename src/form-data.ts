@@ -28,8 +28,13 @@ export interface RowFields {
   days: string;
   capConfirmed: boolean;
   ordinaryIncome?: OrdinaryIncomeFields;
+  /** A distinct second regime; shared ceiling days belong to the first slot. */
+  additionalOrdinaryIncome?: OrdinaryIncomeFields;
   /** Alternative to independently checked annual amounts; never combine the two modes. */
   earlyPeriods?: readonly EarlyPeriodFields[];
+}
+export function rowHasOrdinaryIncome(row:RowFields):boolean {
+  return ordinaryFieldsPresent(row.ordinaryIncome)||ordinaryFieldsPresent(row.additionalOrdinaryIncome);
 }
 export interface EarlyPeriodFields {
   period: EarlyCeilingPeriod['period'];
@@ -99,7 +104,7 @@ export function toPensionInput(fields: FormFields): PensionInput {
     if (!Number.isInteger(r.year) || r.year < FIRST_YEAR || r.year > AWARD_YEAR || seen.has(r.year)) throw new FormError('Érvénytelen vagy ismétlődő év.', 'earnings');
     seen.add(r.year);
     if (r.earlyPeriods !== undefined) {
-      if (r.year !== 1992 && r.year !== 1993 || r.capConfirmed || ordinaryFieldsPresent(r.ordinaryIncome) || [r.regular, r.bonus, r.exempt, r.days].some(v => v.trim())) {
+      if (r.year !== 1992 && r.year !== 1993 || r.capConfirmed || rowHasOrdinaryIncome(r) || [r.regular, r.bonus, r.exempt, r.days].some(v => v.trim())) {
         throw new FormError('A részletes és az ellenőrzött éves adatok nem keverhetők.', `mode-${r.year}`);
       }
       const definitions = earlyPeriodDefinitions(r.year);
@@ -129,24 +134,31 @@ export function toPensionInput(fields: FormFields): PensionInput {
     const bonus = parseInteger(r.bonus, `${label}, jutalom`, `bonus-${r.year}`, 0, 1e12, true);
     const exempt = parseInteger(r.exempt, `${label}, adómentes kereset`, `exempt-${r.year}`, 0, r.year <= 1990 ? 1e12 : 0, true);
     const days = parseInteger(r.days, `${label}, osztónapok`, `days-${r.year}`, 0, availableDays(r.year, fields.start), true);
-    let ordinaryInsuredIncome: ReviewedOrdinaryIncome | undefined;
+    const components: ReviewedOrdinaryIncome[]=[];
     let capDays: number | undefined;
-    if (ordinaryFieldsPresent(r.ordinaryIncome)) {
-      const o=r.ordinaryIncome!,kind=ordinaryRegimeForYear(r.year,o.kind||undefined)?.kind,field=`insured-gross-${r.year}`;
-      if(!kind) throw new FormError(`${label}: válassza ki a támogatott járulékszabályt.`, `insured-kind-${r.year}`);
-      if(!o.confirmed) throw new FormError(`${label}: a jövedelem jogcímét, járulékalapot, fizetési időszakot és napokat külön ellenőrizze.`, `insured-confirmed-${r.year}`);
-      ordinaryInsuredIncome={kind,gross:parseInteger(o.gross,`${label}, jövedelemalap`,field,1,1e12),paymentFrom:o.paymentFrom,paymentTo:o.paymentTo,regimeConfirmed:true};
-      if(o.paymentTo>=fields.start) throw new FormError(`${label}: a fizetési időszak vége legyen a nyugdíj kezdőnapja előtt.`, `insured-paymentTo-${r.year}`);
-      if(r.year<=2012) capDays=parseInteger(o.capDays,`${label}, plafonhoz tartozó napok`,`insured-capDays-${r.year}`,1,availableDays(r.year,fields.start));
-      else if(o.capDays.trim()) throw new FormError(`${label}: nincs járulékplafon.`, `insured-capDays-${r.year}`);
-      try {ordinaryInsuredContribution(ordinaryInsuredIncome);} catch {throw new FormError(`${label}: a fizetési időszak nem támogatott.`, `insured-paymentFrom-${r.year}`);}
+    const slots=[r.ordinaryIncome,r.additionalOrdinaryIncome];
+    if(ordinaryFieldsPresent(slots[1])&&!ordinaryFieldsPresent(slots[0])) throw new FormError(`${label}: először az első jövedelmet töltse ki.`, `insured-gross-${r.year}`);
+    for(const [index,o] of slots.entries()) {
+      if(!o||!ordinaryFieldsPresent(o))continue;
+      const suffix=index===0?String(r.year):`extra-${r.year}`;
+      const kind=ordinaryRegimeForYear(r.year,o.kind||undefined)?.kind,field=`insured-gross-${suffix}`;
+      if(!kind) throw new FormError(`${label}: válassza ki a támogatott járulékszabályt.`, `insured-kind-${suffix}`);
+      if(!o.confirmed) throw new FormError(`${label}: a jövedelem jogcímét, járulékalapot, fizetési időszakot és napokat külön ellenőrizze.`, `insured-confirmed-${suffix}`);
+      const component:ReviewedOrdinaryIncome={kind,gross:parseInteger(o.gross,`${label}, jövedelemalap`,field,1,1e12),paymentFrom:o.paymentFrom,paymentTo:o.paymentTo,regimeConfirmed:true};
+      if(o.paymentTo>=fields.start) throw new FormError(`${label}: a fizetési időszak vége legyen a nyugdíj kezdőnapja előtt.`, `insured-paymentTo-${suffix}`);
+      if(index===0&&r.year<=2012) capDays=parseInteger(o.capDays,`${label}, plafonhoz tartozó napok`,`insured-capDays-${suffix}`,1,availableDays(r.year,fields.start));
+      else if(o.capDays.trim()) throw new FormError(`${label}: csak az első jövedelemhez adható meg az együttes plafon napjainak száma.`, `insured-capDays-${r.year}`);
+      if(components.some(c=>c.kind===kind)) throw new FormError(`${label}: azonos járulékszabályhoz egy ellenőrzött összeg szükséges.`, `insured-kind-${suffix}`);
+      try {ordinaryInsuredContribution(component);} catch {throw new FormError(`${label}: a fizetési időszak nem támogatott.`, `insured-paymentFrom-${suffix}`);}
+      components.push(component);
     }
-    if (!regular && !bonus && !exempt && !days && !ordinaryInsuredIncome) continue;
-    if (!days || !(regular || bonus || exempt || ordinaryInsuredIncome)) throw new FormError(`${label}: kereset és osztónap egyaránt szükséges.`, !days ? `days-${r.year}` : `regular-${r.year}`);
+    if (!regular && !bonus && !exempt && !days && !components.length) continue;
+    if (!days || !(regular || bonus || exempt || components.length)) throw new FormError(`${label}: kereset és osztónap egyaránt szükséges.`, !days ? `days-${r.year}` : `regular-${r.year}`);
     if (r.year >= 1992 && r.year <= 1993 && !r.capConfirmed) throw new FormError(`${label}: a járulékfizetési felsőhatár szerint már ellenőrzött éves kereset szükséges.`, `mode-${r.year}`);
     const row:PensionRow={year: r.year, regular, bonus, exempt, days, ...(r.year >= 1992 && r.year <= 1993 ? {capAlreadyApplied: true} : {}),
-      ...(ordinaryInsuredIncome?{ordinaryInsuredIncome,capDays,capAlreadyApplied:true}:{})};
-    if(ordinaryInsuredIncome) {
+      ...(components.length?{capDays,capAlreadyApplied:true}:{}),
+      ...(components.length===1?{ordinaryInsuredIncome:components[0]!}:components.length>1?{ordinaryInsuredIncomes:components,ordinaryAggregationConfirmed:true as const}:{})};
+    if(components.length) {
       try {netEarnings(row);} catch {throw new FormError(`${label}: az együttes kereset vagy a járulékalap adatai nem megfelelőek.`, r.year<=2012?`insured-capDays-${r.year}`:`insured-gross-${r.year}`);}
     }
     earnings.push(row);
