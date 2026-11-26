@@ -102,13 +102,81 @@ test('a historical half-coverage shortfall is not filled with invented minimum-w
   layout.serviceStatements=[{start:old.start,end:'2025-12-31',years:Math.floor(total/365),days:total%365}];
   withheld(get(layout),'insufficient-coverage');
 });
-test('early ceiling years and mixed capped earnings are still withheld',()=>{
+test('1993 below-cap annual earnings are prepared but later mixed capped earnings are still withheld',()=>{
   const layout=career();const w=wage(1993,{regular:100000});layout.earnings.push(w);layout.insurance.push(insurance(w));
   layout.serviceStatements[0].start=w.start;layout.serviceStatements[0].years++;
-  const e=withheld(get(layout),'unresolved-years');assert.ok(year(e,1993).issues.includes('early-ceiling'));
+  const e=prepareSimplifiedPdf(get(layout));assert.equal(e.status,'prepared');assert.equal(year(e,1993).status,'early-ceiling-baseline');assert.equal(year(e,1993).row.regular,100000);assert.ok(e.assumptions.includes('early-aggregate-ceilings'));
   const capped=career();capped.earnings[0].regular=10000000;assert.ok(year(withheld(get(capped),'unresolved-years'),2006).issues.includes('mixed-ceiling'));
 });
 test('malformed year sequence and invalid engine input never yield an amount',()=>{
   const r=normal();r.years.pop();withheld(r,'invalid-review');
   const other=normal();year(other,2016).candidate.regular=-1;withheld(other,'engine-rejected');
+});
+
+function withEarly(...records) {
+  const layout=career();
+  // One insurance interval per nonoverlapping record; independent fictional data.
+  for(const [i,w] of records.entries()) {
+    w.serial=100+i;layout.earnings.push(w);layout.insurance.push(insurance(w));
+  }
+  const total=layout.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  layout.serviceStatements=[{start:records.map(r=>r.start).sort()[0],end:'2025-12-31',years:Math.floor(total/365),days:total%365}];
+  return get(layout);
+}
+const earlyWage=(year,regular,extra={})=>wage(year,{regular,...extra});
+function earlyPrepared(review,y) {
+  const p=prepareSimplifiedPdf(review);assert.equal(p.status,'prepared');
+  const entry=year(p,y);assert.equal(entry.status,'early-ceiling-baseline');assert.equal(entry.row.capAlreadyApplied,true);
+  // Manual review remains conservative; the scenario is not verified payroll.
+  assert.equal(year(review,y).candidate,null);assert.ok(year(review,y).issues.includes('early-ceiling'));
+  return entry;
+}
+test('1992 split at March 1: uncapped 60 days and full ten-month aggregate ceiling',()=>{
+  const r=withEarly(earlyWage(1992,100000,{end:'1992-02-29',bonus:5000}),earlyWage(1992,800000,{start:'1992-03-01'}));
+  const e=earlyPrepared(r,1992);
+  assert.deepEqual(e.row,{year:1992,regular:850000,bonus:5000,exempt:0,days:366,capAlreadyApplied:true});
+  assert.deepEqual(e.trace,{reportedRegular:900000,reportedBonus:5000,ceiling:750000,cappedPeriodMonths:10,dailyPeriodDays:0,unsplit1992:false});
+  assert.equal(estimateSimplifiedPdf(r).status,'calculated');
+});
+test('1992 January–February only is uncapped, including partial months',()=>{
+  const e=earlyPrepared(withEarly(earlyWage(1992,900000,{start:'1992-02-15',end:'1992-02-29'})),1992);
+  assert.equal(e.row.regular,900000);assert.equal(e.row.days,15);assert.equal(e.trace.ceiling,null);
+});
+test('1992 crossing record needs no artificial split if maximum possible capped income fits',()=>{
+  const e=earlyPrepared(withEarly(earlyWage(1992,700000,{bonus:50000})),1992);
+  assert.equal(e.row.regular,700000);assert.equal(e.row.bonus,50000);assert.equal(e.trace.unsplit1992,true);
+  withheld(withEarly(earlyWage(1992,700001,{bonus:50000})),'unresolved-years');
+});
+test('1992 crossing record bound includes other records in the capped period',()=>{
+  const r=withEarly(earlyWage(1992,75000,{end:'1992-03-31'}),earlyWage(1992,675001,{start:'1992-04-01'}));
+  withheld(r,'unresolved-years');
+});
+test('1992 full capped months use monthly rather than daily reference',()=>{
+  const e=earlyPrepared(withEarly(earlyWage(1992,180000,{start:'1992-03-01',end:'1992-04-30'})),1992);
+  assert.equal(e.trace.ceiling,150000);assert.equal(e.row.regular,150000);assert.equal(e.row.days,61);
+});
+test('1993 full year combines two monthly limits and 306 daily limits',()=>{
+  const e=earlyPrepared(withEarly(earlyWage(1993,950000)),1993);
+  assert.equal(e.trace.ceiling,915000);assert.equal(e.trace.cappedPeriodMonths,2);assert.equal(e.trace.dailyPeriodDays,306);
+  assert.equal(e.row.regular,915000);assert.equal(e.row.days,365);
+});
+test('1993 January–February full months use 150000, not 59 times 2500',()=>{
+  const e=earlyPrepared(withEarly(earlyWage(1993,200000,{end:'1993-02-28'})),1993);
+  assert.equal(e.trace.ceiling,150000);assert.equal(e.row.regular,150000);assert.equal(e.row.days,59);
+});
+test('1993 March onward accepts partial daily-ceiling periods',()=>{
+  const e=earlyPrepared(withEarly(earlyWage(1993,100000,{start:'1993-03-15',end:'1993-03-31'})),1993);
+  assert.equal(e.trace.ceiling,42500);assert.equal(e.row.regular,42500);assert.equal(e.row.days,17);
+});
+test('partial capped months and mixed above-cap totals remain unresolved',()=>{
+  for(const w of [earlyWage(1992,10000,{start:'1992-03-02',end:'1992-03-31'}),earlyWage(1993,10000,{end:'1993-02-27'}),earlyWage(1993,900000,{bonus:15001}),earlyWage(1992,750000,{start:'1992-03-01',bonus:1})])withheld(withEarly(w),'unresolved-years');
+});
+test('early baseline does not bypass other unresolved classification or absence flags',()=>{
+  for(const extra of [{category:'contractor'},{contributionBase:10000},{unpaidDays:1},{profitShare:1},{exemptRegular:1},{regular:null}])withheld(withEarly(earlyWage(1993,100000,extra)),'unresolved-years');
+  const r=withEarly(earlyWage(1993,100000),earlyWage(1993,100000));withheld(r,'unresolved-years');
+});
+test('actual pension contributions are not used to invent eligible income or netting',()=>{
+  const a=withEarly(earlyWage(1993,950000,{paidPensionContribution:1234}));
+  const b=withEarly(earlyWage(1993,950000,{paidPensionContribution:9876}));
+  assert.deepEqual(estimateSimplifiedPdf(a),estimateSimplifiedPdf(b));
 });

@@ -48,6 +48,7 @@ const baselineAssumptions:Record<BaselineAssumption,string>={
   'blank-years-no-reported-earnings':'A dokumentum időszakába eső, forrássor nélküli évekre nem számolunk további keresetet. Ez feltételezés, nem igazolt nulla kereset.',
   'amount-service-equals-entitlement':'Feltételezés: az összeghez figyelembe vehető szolgálati idő megegyezik a jogosultsági szolgálati idővel; nincs arányos csökkentés.',
   'standard-ordinary-netting':'A támogatott normál munkabéreknél az általános éves járulék- és képzettadó-szabályokat alkalmazzuk. Az üres opcionális jutalom- és adómentes mezőket nem közölt összegként kezeljük, nulla további összeggel.',
+  'early-aggregate-ceilings':'1992–1993: az egyszerűsített számítás a teljes, keresettel ellátott hónapok és az alkalmazható napi határ alapján összesített járulékplafonnal számol. A történeti havi kifizetések pontos eloszlását nem rekonstruáljuk.',
   'ordinary-domestic-no-delay':'Feltételezés: szokásos belföldi öregségi nyugdíj, a jogosultság fennáll, nincs későbbi nyugdíjba vonulás miatti növelés vagy egyéb különleges szabály.',
 };
 const baselineBlockers:Record<BaselineBlocker,string>={
@@ -76,7 +77,10 @@ function renderBaseline(review:RegistryReview):HTMLElement {
   const years=el('ul');
   for(const year of estimate.years) {
     let text:string;
-    if('row' in year)text=`${number.format(year.row.regular)} Ft kereset, ${number.format(year.row.bonus)} Ft jutalom, ${number.format(year.row.exempt)} Ft adómentes, ${year.row.days} osztónap${year.status==='reported-partial-year'?' (a PDF által lefedett évrész)':''}.`;
+    if(year.status==='early-ceiling-baseline') {
+      const t=year.trace;
+      text=`Egyszerűsített plafonszámítás: közölt kereset ${number.format(t.reportedRegular)} Ft, jutalom ${number.format(t.reportedBonus)} Ft; a korlátozott időszak határa ${t.ceiling===null?'nincs':number.format(t.ceiling)+' Ft'} (${t.cappedPeriodMonths} teljes hónap, ${t.dailyPeriodDays} napi határú nap). Beszámított kereset ${number.format(year.row.regular)} Ft, jutalom ${number.format(year.row.bonus)} Ft, ${year.row.days} osztónap.${t.unsplit1992?' A március 1-jén átnyúló adat a teljes összeggel sem lépi túl a korlátozott időszak határát; felosztást nem feltételezünk.':''}`;
+    } else if('row' in year)text=`${number.format(year.row.regular)} Ft kereset, ${number.format(year.row.bonus)} Ft jutalom, ${number.format(year.row.exempt)} Ft adómentes, ${year.row.days} osztónap${year.status==='reported-partial-year'?' (a PDF által lefedett évrész)':''}.`;
     else if(year.status==='unavailable')text=year.issues.map(code=>messages[code]).join(' ')||'Nem támogatott éves adat.';
     else text=year.status==='outside-document'?'A dokumentum időszakán kívül; nincs beszámított további kereset.':'Nincs forrássor; nincs beszámított további kereset.';
     years.append(el('li',`${year.year}: ${text}`));

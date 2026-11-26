@@ -1,15 +1,17 @@
 import {calculateEstimates} from '../estimates.js';
 import {availableDays, FIRST_YEAR, AWARD_YEAR, validStart} from '../form-data.js';
 import type {PensionInput, PensionRow} from '../pension.js';
+import {earlyBaseline,type EarlyBaselineTrace} from './early-baseline.js';
 import type {RegistryReview, ReviewCode} from './annual-review.js';
 
 export type BaselineYear = {year:number} & (
   | {status:'reported'|'reported-partial-year'; row:PensionRow}
+  | {status:'early-ceiling-baseline'; row:PensionRow; trace:EarlyBaselineTrace}
   | {status:'no-records'|'outside-document'}
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -39,7 +41,10 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
     const {year,issues}=entry;
     const candidate=issues.length===0?entry.candidate:
       issues.length===1&&issues[0]==='partial-document-year'?entry.documentCandidate:undefined;
-    if(candidate&&entry.sources.length&&entry.insuranceSources.length) {
+    const early=earlyBaseline(review,entry);
+    if(early) {
+      years.push({year,status:'early-ceiling-baseline',...early});
+    } else if(candidate&&entry.sources.length&&entry.insuranceSources.length) {
       years.push({year,status:issues.length?'reported-partial-year':'reported',row:{year,...candidate}});
     } else if(!entry.sources.length&&!entry.insuranceSources.length&&!entry.conditionalSources.length&&issues.includes('no-earnings-record')&&
       issues.every(i=>i==='no-earnings-record'||i==='outside-document'||i==='partial-document-year')) {
@@ -48,6 +53,7 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
       years.push({year,status:'unavailable',issues:[...issues]});
     }
   }
+  if(years.some(y=>y.status==='early-ceiling-baseline')) assumptions.push('early-aggregate-ceilings');
   if(years.some(y=>y.status==='no-records')) assumptions.push('blank-years-no-reported-earnings');
   if(years.some(y=>y.status==='unavailable')) blockers.push('unresolved-years');
   if(blockers.length)return unavailable();

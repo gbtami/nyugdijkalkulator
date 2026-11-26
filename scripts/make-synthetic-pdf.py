@@ -13,11 +13,14 @@ from reportlab.pdfbase.ttfonts import TTFont
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('--font', default='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+parser.add_argument('--early-ceilings', action='store_true', help='Add fictional 1992–93 records to the ordinary career fixture')
 parser.add_argument('--concurrent', action='store_true', help='Fictional 2019 mixed insured relationships and divisor draft')
 parser.add_argument('--career', action='store_true', help='Complete fictional ordinary 2006–2025 career')
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
+if args.early_ceilings and (args.career or args.concurrent or args.split or args.headerless):
+    parser.error('--early-ceilings is a separate fixture')
 if (args.split or args.headerless) and not args.career:
     parser.error('--split and --headerless require --career')
 if args.concurrent and args.career:
@@ -73,7 +76,7 @@ def table(kind, top, rows, variant=False, open_last=False, headerless=False):
                     for i, line in enumerate(value):
                         write(line,x,top+header_h+n*row_h+12+i*10,6.5)
                 else:
-                    write(value,x,top+header_h+n*row_h+18,7 if args.career or args.concurrent else 8)
+                    write(value,x,top+header_h+n*row_h+18,7 if args.career or args.concurrent or args.early_ceilings else 8)
 
 
 if args.concurrent:
@@ -93,6 +96,35 @@ if args.concurrent:
                           [2,'2019.02.01.','2019.02.05.',5,None,'Táppénz',None,None,None,None,None,None,None],
                           [3,'2019.04.01.','2019.09.30.',None,'Minta B','Egyéni vállalkozó',None,0,0,0,0,300000,None]])
     c.showPage()
+    c.save()
+    raise SystemExit(0)
+
+if args.early_ceilings:
+    # Deliberately above-cap gross probes. Not actual historical payroll.
+    title(1)
+    write('HATÁROZAT – kizárólag kitalált adatokkal',421,100,16)
+    write('A 1992.01.01. és 2025.12.31. dátum közötti időszakra vonatkozóan Ön összesen',421,180,9)
+    write('22 év 6 nap nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel',421,195,9)
+    c.showPage()
+    early = [('1992.01.01.','1992.02.29.',60,100000),
+             ('1992.03.01.','1992.12.31.',306,800000),
+             ('1993.01.01.','1993.12.31.',365,950000)]
+    records = early + [(f'{y}.01.01.',f'{y}.12.31.',365+calendar.isleap(y),3600000) for y in range(2006,2026)]
+    page = 2
+    for kind in ('insurance','earnings'):
+        for offset in range(0,len(records),10):
+            title(page)
+            write('Biztosítási jogviszonyok/korkedvezményes időszakok' if kind == 'insurance' else 'Jövedelmi adatok/munkabérrel ellátatlan időszakok',421,70,12)
+            rows = []
+            for serial,(start,end,days,gross) in enumerate(records[offset:offset+10],offset+1):
+                common = [serial,start,end]
+                if kind == 'insurance':
+                    rows.append(common+['Minta Z','Munkaviszony',days,'N',None,'N',None,0])
+                else:
+                    rows.append(common+[None,'Minta Z','Munkaviszony',gross,0,0,0,0,0,None])
+            table(kind,100,rows)
+            c.showPage()
+            page += 1
     c.save()
     raise SystemExit(0)
 

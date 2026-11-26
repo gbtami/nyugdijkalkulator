@@ -146,9 +146,10 @@ service-total mismatch, statement end on/after the award, fewer than 15 service
 years, or any unresolved earnings year withhold the amount. The half-coverage
 requirement is checked without assuming pre-1988 earnings exhausted or
 inventing supplementation dates. Engine rejection also withholds the result.
-1992–93, above-cap years, nonemployee bases, concurrent earnings, ambiguous
-classification and conditional benefits remain blocked where the existing
-review flags them. No historical questionnaire is introduced. This is narrow
+At this phase, 1992–93, above-cap years, nonemployee bases, concurrent
+earnings, ambiguous classification and conditional benefits remained blocked
+where the existing review flagged them. Phase 47 below extends only the
+1992–93 simplified path. No historical questionnaire is introduced. This is narrow
 engineering support based on existing ORD-01/02/05/06 and FAV-01/02 evidence;
 no new legal evidence level or public release approval is claimed.
 
@@ -162,6 +163,76 @@ checkpoints; the concurrent fixture still produces an unconfirmed divisor
 draft but no automatic amount. These are local synthetic tests, not new
 independent MÁK observations. Browser verification and broader source coverage
 remain release gates.
+
+## Phase 47: early aggregate ceiling baseline
+
+MÁK's [earnings entry guide, p. 1](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=%2Fnyugdij%2Fjogszabalyi-hivatkozasok%2Futmutato-a-kereseti-adatok-rogzitesehez)
+explicitly separates January–February 1992 from March–December 1992 and
+publishes aggregate ceilings of 750,000 HUF for the latter period and 915,000
+HUF for calendar 1993. The [ceiling annex, p. 1](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=%2Fnyugdij%2Fjogszabalyi-hivatkozasok%2F1.--sz.-melleklet---jarulekfizetesi-felsohatar)
+identifies the January–February 1993 monthly / March onward daily transition.
+The historical legal basis is [Act IX of 1992](https://njt.jog.gov.hu/jogszabaly/1992-9-00-00),
+§21 (T. §103/B(3)–(5)), §49(3) (750,000 HUF for March–December), and
+[Act VIII of 1993](https://njt.jog.gov.hu/jogszabaly/1993-8-00-00), the
+amendment of T. §103/B and its March 1 commencement. The legislation uses
+aggregate limits as well as monthly/daily references; it is not evidence that
+each month's excess was necessarily lost in final annual payroll settlement.
+No full historical amendment or payment-date audit is claimed here. MÁK's
+[current pension methodology](https://www.allamkincstar.gov.hu/nyugdij/sajat-jogu-ellatasok/az-oregsegi-nyugdij-osszegenek-szamitasa)
+confirms that only earnings within the applicable contribution ceiling enter
+the pension calculation.
+
+`src/pdf/early-baseline.ts` implements a **simplified aggregate scenario** for
+2026 awards, not verified monthly payroll allocation or a new rate table.
+Only complete, nonoverlapping ordinary employee earnings accepted by all
+other annual review checks can enter this path; `early-ceiling` and the
+optional boundary-year coverage issue are the only allowed flags. No unpaid
+rows or positive alternative bases, profit sharing or exempt earnings.
+
+| Period | Aggregate scenario |
+|---|---|
+| 1992 January–February | Uncapped; partial months allowed |
+| 1992 March–December | 75,000 HUF per fully paid calendar month, at most 750,000 HUF |
+| 1993 January–February | 75,000 HUF per fully paid calendar month |
+| 1993 March–December | 2,500 HUF per supported paid day |
+
+For 1993 sum the monthly and daily capacity once before capping annual
+regular earnings (full year 915,000). For 1992 preserve explicitly separate
+uncapped earnings; cap only the March–December aggregate. An unsplit row
+crossing March 1 may pass unchanged only if *all* potentially capped earnings
+(including other capped rows) fit the capped capacity. Otherwise do not guess
+the split. Partial capped months and above-cap mixed regular/bonus allocation
+remain blocked. Below-cap bonuses remain separate. Do not infer historical
+payment dates, individual monthly earnings, or bases from actual pension
+contributions. The supported paid periods supply the scenario's ceiling days;
+this is not a general equivalence between ceiling and divisor days.
+
+`early-ceiling-baseline` annual trace reports original regular/bonus sums,
+ceiling, full months, daily-limit days, whether an unsplit 1992 row passed,
+and the eligible amounts. The assumption is displayed in Hungarian. The
+annual engine receives the scenario-normalised row with `capAlreadyApplied`
+so it is not capped again; this technical flag does not certify the PDF or
+turn the assumption into a verified historical base. The manual monthly
+normaliser, prefill restrictions and detailed preparation remain unchanged.
+The existing live split-1992 match concerns below-cap, already eligible
+inputs only. New above-cap behaviour has local synthetic evidence, not a
+live MÁK differential result. Test separately before broader release.
+
+The fictional `--early-ceilings` integration PDF includes 1992 (100,000 HUF
+uncapped and 800,000 HUF potentially capped), 1993 (950,000 HUF regular), and
+the existing 20 ordinary career years. Expected eligible totals: 850,000 and
+915,000 HUF, 8,036 divisor days and 327,105 HUF monthly test amount. This
+fixture is independently invented, deliberately probing the cap, not a
+real person's records. Generate and verify:
+
+```sh
+uv run --with reportlab python scripts/make-synthetic-pdf.py --early-ceilings /tmp/synthetic-pension-early-ceilings.pdf
+npm run build
+node scripts/test-early-ceilings-pdf.mjs /tmp/synthetic-pension-early-ceilings.pdf
+```
+
+The synthetic-only release gate remains in force. Browser and independent
+above-cap checks remain outstanding.
 
 ## Next milestones
 
