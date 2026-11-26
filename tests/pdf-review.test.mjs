@@ -161,3 +161,30 @@ test('nonemployee insured income overlapping conditional benefit is also flagged
  const r=layout([a],[insured({category:'self-employed'}),insured({serial:2,category:'conditional-benefit',start:'2022-03-01',end:'2022-03-05',recognisedDays:5})]);
  blocked(r,'conditional-overlap');
 });
+
+// Independent fictional contractual records, not an actual person's data.
+test('ordinary employment does not establish insurance for separate contractual earnings',()=>{
+ for(const category of ['contractor','other-work']) {
+  for(const paidPensionContribution of [null,0,3200]) {
+   const r=layout([wage(),wage({serial:2,category,start:'2022-04-01',end:'2022-04-30',regular:null,bonus:null,contributionBase:32000,paidPensionContribution})]);
+   blocked(r,'contractual-coverage-unconfirmed');
+   const review=reviewRegistry(r,start);assert.equal(review.sourceRecords.earnings.length,2);
+   assert.throws(()=>acceptedRows(review,[2022]));
+  }
+ }
+});
+test('partially recognised or wrong category coverage is not full contractual coverage',()=>{
+ const w=wage({category:'contractor',regular:null,contributionBase:840000,bonus:0});
+ for(const i of [insured({category:'contractor',recognisedDays:364}),insured({category:'other-work'}),insured({category:'contractor',end:'2022-12-30',recognisedDays:364})]) {
+  blocked(layout([w],[i]),'contractual-coverage-unconfirmed');
+ }
+});
+test('matching contractual coverage is a date/category hint only, not a verified regime',()=>{
+ for(const category of ['contractor','other-work']) {
+  const w=wage({category,regular:null,bonus:0,contributionBase:840000});
+  const r=layout([w],[insured({category})]);const y=get(r);
+  assert.ok(!y.issues.includes('contractual-coverage-unconfirmed'));
+  assert.equal(y.candidate,null);
+  assert.ok(y.issues.includes(category==='contractor'?'insured-income-regime':'unrecognised-category'));
+ }
+});

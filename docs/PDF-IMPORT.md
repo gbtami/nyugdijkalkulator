@@ -131,3 +131,10 @@ All annual matching, ceiling, absence, overlap and special-income checks still
 apply. The parser does not preserve the raw role string or establish the actual
 historical contribution regime. Private compatibility checks are separate from
 public fixtures; no authentic records or numerical checkpoints are included here.
+
+### Contractual work labels (phase 79)
+
+The exact broad work-relationship label is retained as `other-work`, not an
+ordinary mandate or an EKHO classification. Contractual rows lacking full
+same-category insurance-date coverage receive a specific review warning;
+no automatic exclusion follows. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).

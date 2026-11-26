@@ -18,7 +18,7 @@ const ordinary=(category:CategoryHint|undefined)=>category==='employee'||otherOr
 
 export type ReviewCode = 'layout-issues'|'coverage-unconfirmed'|'outside-document'|'partial-document-year'|'no-earnings-record'|
   'unrecognised-category'|'self-employed'|'insured-income-regime'|'conditional-benefit'|'conditional-overlap'|'contribution-base'|'profit-share'|'exempt-bonus'|'exempt-after-1990'|
-  'missing-regular'|'missing-earnings'|'unpaid-ambiguous'|'unpaid-unmatched'|'overlapping-earnings'|'insurance-coverage'|
+  'missing-regular'|'missing-earnings'|'unpaid-ambiguous'|'unpaid-unmatched'|'overlapping-earnings'|'insurance-coverage'|'contractual-coverage-unconfirmed'|
   'cross-year-record'|'after-start'|'early-ceiling'|'mixed-ceiling'|'invalid-aggregate'|'unconfirmed-service'|'service-mismatch'|'overlapping-insurance'|'service-after-start';
 export interface AnnualCandidate { regular:number; bonus:number; exempt:number; days:number }
 export interface AnnualReview {
@@ -69,11 +69,11 @@ function ambiguousEmployeeInsurance(insurance:readonly InsuranceRow[],range:{sta
   for(const r of rows){if(r.start<=last)return true;if(r.end>last)last=r.end;}
   return false;
 }
-function coveredByInsurance(wages:readonly EarningsRow[], insurance:readonly InsuranceRow[], range:{start:string;end:string}):boolean {
-  // Only fully recognised, ordinary insurance intervals may establish the
+function coveredByInsurance(wages:readonly EarningsRow[], insurance:readonly InsuranceRow[], range:{start:string;end:string},category:CategoryHint='employee'):boolean {
+  // Only fully recognised, matching-category insurance intervals may establish the
   // tentative coverage of an ordinary wage record. Not a legal service-time calculation.
   const days=new Set<number>();
-  for(const r of insurance) if(r.category==='employee'&&r.recognisedDays===span(r)) addDays(days,{start:r.start>range.start?r.start:range.start,end:r.end<range.end?r.end:range.end});
+  for(const r of insurance) if(r.category===category&&r.recognisedDays===span(r)) addDays(days,{start:r.start>range.start?r.start:range.start,end:r.end<range.end?r.end:range.end});
   return wages.every(r=>{for(let d=day(r.start);d<=day(r.end);d++) if(!days.has(d)) return false;return true;});
 }
 
@@ -194,6 +194,13 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     for(const r of sortedWages) {if(r.start<=latestWageEnd) {issues.add('overlapping-earnings');break;} if(r.end>latestWageEnd) latestWageEnd=r.end;}
     if(ambiguousEmployeeInsurance(insurance,range)) issues.add('overlapping-insurance');
     if(wages.length&&!coveredByInsurance(wages,insurance,range)) issues.add('insurance-coverage');
+    // Date/category evidence is necessary, not sufficient to establish identity
+    // or insurance eligibility. Neither ordinary wages nor a paid-contribution
+    // field can establish insurance for a distinct contractual relationship.
+    for(const category of ['contractor','other-work'] as const) {
+      const contractual=records.filter(r=>r.category===category);
+      if(contractual.length&&!coveredByInsurance(contractual,insurance,range,category)) issues.add('contractual-coverage-unconfirmed');
+    }
     const earningDays=new Set<number>(),unpaidDays=new Set<number>();
     for(const r of wages) addDays(earningDays,r);
     for(const r of absences) {

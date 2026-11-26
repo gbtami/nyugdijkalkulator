@@ -1253,3 +1253,18 @@ test('concurrent service warning survives independently supported proportional r
   assert.ok(p.assumptions.includes('assumed-proportional-service'));
   assert.ok(!prepareSimplifiedPdf(normal()).assumptions.includes('unresolved-concurrent-proportional-service'));
 });
+
+test('unmatched contractual earnings never vanish from an automatic estimate',()=>{
+ for(const category of ['contractor','other-work']) {
+  const l=career();l.earnings.push(wage(2016,{serial:50,category,start:'2016-05-01',end:'2016-05-31',regular:null,contributionBase:24000,paidPensionContribution:0}));
+  const result=withheld(get(l),'unresolved-years');
+  assert.ok(year(result,2016).issues.includes('contractual-coverage-unconfirmed'));
+ }
+});
+
+test('even fully matched broad work relationships cannot use the ordinary mandate regime',()=>{
+ const l=career();Object.assign(l.earnings[10],{category:'other-work',regular:null,contributionBase:2400000});
+ l.insurance[10].category='other-work';
+ const r=get(l);assert.ok(!year(r,2016).issues.includes('contractual-coverage-unconfirmed'));
+ assert.ok(year(withheld(r,'unresolved-years'),2016).issues.includes('unrecognised-category'));
+});

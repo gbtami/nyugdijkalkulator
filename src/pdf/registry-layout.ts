@@ -3,7 +3,7 @@ import { tableSeparators, verticalBands, columnGrid, type HorizontalRule, type V
 // Experimental geometry adapter. Not a legal earnings classifier or an importer into the form.
 export interface TextRun { text: string; x: number; y: number; width: number }
 export interface TextPage { page: number; width: number; runs: TextRun[]; horizontalRules?: HorizontalRule[]; verticalRules?: VerticalRule[] }
-export type CategoryHint = 'employee' | 'self-employed' | 'company-member' | 'primary-company-member' | 'mixed-insured' | 'contractor' | 'unpaid' | 'conditional-benefit' | 'other' | 'ambiguous';
+export type CategoryHint = 'employee' | 'self-employed' | 'company-member' | 'primary-company-member' | 'mixed-insured' | 'contractor' | 'other-work' | 'unpaid' | 'conditional-benefit' | 'other' | 'ambiguous';
 function benefitHint(label:string):IsolatedBenefitKind|undefined {
   switch(label) {
     case 'gyes':case 'gyermekgondozást segítő ellátás':case 'gyermekgondozási segély':return 'gyes';
@@ -115,6 +115,8 @@ function categoryHint(label:string, ambiguous=false): CategoryHint {
   if (['társas vállalkozó','kft tag','kft. tag','kft.-tag'].includes(label)) return 'company-member';
   if (label==='munkaviszony és egyéb biztosítási jogviszony (jenyi)') return 'mixed-insured';
   if (label==='megbízási jogviszony') return 'contractor';
+  // Broad legal relationship label, not evidence of an ordinary mandate or EKHO.
+  if (label==='munkavégzésre irányuló egyéb jogviszony') return 'other-work';
   if (['táppénz','baleseti táppénz','fizetés nélküli szabadság'].includes(label)) return 'unpaid';
   return 'other';
 }

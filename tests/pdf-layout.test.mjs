@@ -425,8 +425,15 @@ test('wrapped public employment labels retain ordinary classification',()=>{
 test('broader work relationships, special regimes and qualified public labels are not ordinary aliases',()=>{
  for(const label of ['Munkavégzésre irányuló egyéb jogviszony','Közalkalmazotti jogviszony EKHO','EKHO','Közalkalmazotti jogviszony megszűnt']) {
   const p=basic();p[1]=page(2,[...head('earnings',100),...erow(1,180).filter(w=>w.text!=='Munkaviszony'),word(label,390,180,60)]);
-  const r=extractRegistryLayout(p);assert.equal(r.earnings[0]?.category,'other',JSON.stringify({label,issues:r.issues}));
+  const r=extractRegistryLayout(p);assert.equal(r.earnings[0]?.category,label==='Munkavégzésre irányuló egyéb jogviszony'?'other-work':'other',JSON.stringify({label,issues:r.issues}));
  }
  const p=basic();p[1]=page(2,[...head('earnings',100),...erow(1,180).filter(w=>w.text!=='Munkaviszony'),word('Megbízási jogviszony',390,180,60)]);
  assert.equal(extractRegistryLayout(p).earnings[0].category,'contractor');
+});
+
+test('broad contractual label is preserved in both tables, not a mandate alias',()=>{
+ const p=basic();
+ for(const pg of p) pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?word('Munkavégzésre irányuló egyéb jogviszony',w.x+w.width/2,w.y,60):w);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);
+ assert.equal(r.insurance[0].category,'other-work');assert.equal(r.earnings[0].category,'other-work');
 });

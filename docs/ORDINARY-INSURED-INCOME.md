@@ -693,3 +693,7 @@ netting, ceilings, service days and the PDF field semantics (original EKHO base
 versus already transformed pension base). No inference of EKHO from generic
 contractual labels and no automatic EKHO treatment in this phase. Evidence D for
 classification; special-regime preparation unresolved. Synthetic-only gate unchanged.
+
+### Phase 79 — contractual eligibility
+
+See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md) (ORD-24). Broad contractual labels now have a separate unsupported category; date/category coverage warnings do not establish eligibility, payer identity or an exclusion. The existing supported ordinary mandate scenarios and rate tables are unchanged.

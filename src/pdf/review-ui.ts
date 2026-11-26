@@ -28,6 +28,7 @@ const messages:Record<ReviewCode,string>={
   'unpaid-ambiguous':'A bér nélküli időszak adatai nem egyértelműek.',
   'unpaid-unmatched':'A bér nélküli időszak nem rendelhető egyetlen kereseti sorhoz.',
   'overlapping-earnings':'Átfedő kereseti időszakok, kézi egyeztetés szükséges.',
+  'contractual-coverage-unconfirmed':'A megbízási vagy egyéb munkavégzési jövedelemhez nem azonosítható teljes, azonos kategóriájú elismert biztosítási időszak. Ez önmagában nem igazolja a jövedelem kizárását; az automatikus beszámítás sem igazolható.',
   'insurance-coverage':'A kereseti napok biztosítási fedezete nem igazolható.',
   'cross-year-record':'Évhatáron átnyúló sor, nem osztható fel automatikusan.',
   'after-start':'A kereseti sor a nyugdíj kezdőnapján vagy utána is tart.',
