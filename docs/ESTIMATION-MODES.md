@@ -831,3 +831,9 @@ Phase 88: `passive-sickness` and `mixed-passive-sickness` retain already recogni
 Phase 90: the existing `partial-insurance-baseline` uses the paid-period minimum wage and, under the disclosed Tny §39 applicability assumption, reduces only remunerated recognised days. Both modes use the same authority entitlement, adjusted amount-service, unchanged wages and divisor. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
 
 Phase 92: `reported-base-baseline` can now carry a shared proportional service trace for one exact matched, fully recognised ordinary mandate in 2013–2019. Both estimates retain the same base and divisor; the detailed 17% assumption affects only netting. Other prepared mandate years explicitly retain the unresolved no-reduction fallback. See SRV-13 and [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md).
+
+Phase 93 identifies already supported nonoverlapping ordinary company-only reported-base years (2013–2019) as outside Tny §39(1), conditional on ordinary insured classification (`ordinary-company-service`). No numerical change; special regimes, contribution obligations and other years retain prior assumptions/guards. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md), SRV-14.
+
+Phase 94: for already prepared 1997–2012 sole-proprietor-only years, disclose the conditional statutory exclusion from Tny §39(1). No numerical change. Generic sole proprietorship from 2013 remains unresolved because KATA cannot be distinguished; block partial/incomplete-mode omission as well as automatic preparation. Explicitly reviewed synthetic manual drafts remain unchanged. See SRV-15 and ORDINARY-INSURED-INCOME.
+
+Phase 95: explicit KATA evidence blocks automatic and incomplete review; published monthly base reference is diagnostic only. No ordinary netting or inferred paid months. See [KATA](KATA.md).

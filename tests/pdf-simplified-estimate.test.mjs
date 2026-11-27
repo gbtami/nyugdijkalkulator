@@ -1706,3 +1706,53 @@ for(const [label,change] of [
 ])test(`mandate proportional service cannot bypass existing ${label} guard`,()=>{
   const l=baseCareer(2019,'contractor',{contributionBase:894000});change(l);const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'unavailable');assert.equal(year(p,2019)?.proportionalService,undefined);
 });
+
+// Phase 93: company entrepreneur is a distinct insurance category, not a mandate.
+for(const category of ['company-member','primary-company-member'])for(const [y,base] of [[2013,588000],[2016,666000],[2019,894000],[2019,2000000]])test(`ordinary company service trace ${category} ${y} ${base}`,()=>{
+  const r=get(baseCareer(y,category,{contributionBase:base})),before=structuredClone(r),p=prepareSimplifiedPdf(r),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(e.ordinaryCompanyService,true);assert.ok(p.assumptions.includes('ordinary-company-service'));
+  assert.equal(e.proportionalService,undefined);assert.equal(e.row.regular,base);assert.equal(p.input.amountServiceDays,7305);assert.equal(p.input.serviceDays,7305);
+  const c=estimatePdfComparison(r);assert.equal(c.status,'calculated');assert.equal(c.result.simplified.serviceYears,20);assert.equal(c.result.simplified.percent,53);assert.deepEqual(r,before);
+});
+for(const y of [2012,2020,2021,2025])test(`company service trace outside audited preparation window ${y}`,()=>{
+  const p=prepareSimplifiedPdf(get(baseCareer(y,'company-member',{contributionBase:900000})));assert.equal(p.status,'prepared');assert.equal(year(p,y).ordinaryCompanyService,undefined);assert.ok(!p.assumptions.includes('ordinary-company-service'));assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+});
+test('partial-month company service retains all recognised days',()=>{
+  const p=prepareSimplifiedPdf(get(baseCareer(2019,'company-member',{start:'2019-02-11',end:'2019-02-20',contributionBase:25000}))),e=year(p,2019);
+  assert.equal(p.status,'prepared');assert.equal(e.ordinaryCompanyService,true);assert.equal(e.row.days,10);assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+});
+test('company service trace coexists with mandate proportional reduction',()=>{
+  const l=baseCareer(2019,'company-member',{contributionBase:894000}),w=l.earnings.find(w=>w.start==='2017-01-01');Object.assign(w,{category:'contractor',regular:null,contributionBase:765000});l.insurance.find(i=>i.start===w.start).category='contractor';
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,2019).ordinaryCompanyService,true);assert.equal(year(p,2017).proportionalService.amountDays,183);assert.equal(p.input.amountServiceDays,7123);assert.ok(p.assumptions.includes('assumed-mandate-service'));
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'calculated');for(const c of [e.result.simplified,e.result.detailed.calculation]){assert.equal(c.days,7305);assert.equal(c.serviceYears,19);}
+});
+for(const [label,change] of [
+  ['EKHO',l=>l.earnings[13].ekhoEvidence=true],['unpaid days',l=>l.earnings[13].unpaidDays=10],['wrong category',l=>l.insurance[13].category='employee'],['unrecognised days',l=>l.insurance[13].recognisedDays--],['overlapping company',l=>l.earnings.push({...l.earnings[13],serial:50})],['special category',l=>{l.earnings[13].category='other';l.insurance[13].category='other';}],
+])test(`company service trace cannot bypass ${label} guard`,()=>{
+  const l=baseCareer(2019,'company-member',{contributionBase:894000});change(l);const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'unavailable');assert.equal(year(p,2019)?.ordinaryCompanyService,undefined);
+});
+
+// Phase 94: ordinary pre-KATA sole proprietorship is not a mandate.
+for(const y of [1997,1998,2006,2008,2012])test(`pre-KATA sole proprietor service trace ${y}`,()=>{
+  const r=cappedBaseReview(y,{category:'self-employed',contributionBase:600000}),before=structuredClone(r),p=prepareSimplifiedPdf(r),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(e.ordinarySoleProprietorService,true);assert.ok(p.assumptions.includes('ordinary-sole-proprietor-service'));
+  assert.equal(e.proportionalService,undefined);assert.equal(e.row.regular,600000);assert.equal(p.input.amountServiceDays,p.input.serviceDays);assert.deepEqual(r,before);
+  assert.equal(estimatePdfComparison(r).status,'calculated');
+});
+test('1996 sole proprietor retains historical scenario without new service trace',()=>{
+  const p=prepareSimplifiedPdf(cappedBaseReview(1996,{category:'self-employed',contributionBase:600000}));assert.equal(p.status,'prepared');assert.equal(year(p,1996).ordinarySoleProprietorService,undefined);assert.ok(!p.assumptions.includes('ordinary-sole-proprietor-service'));
+});
+for(const y of [2013,2019,2020,2022,2025])test(`generic sole proprietor ${y} has explicit regime blocker`,()=>{
+  const r=get(baseCareer(y,'self-employed',{contributionBase:4800000}));assert.ok(year(r,y).issues.includes('sole-proprietor-regime-unresolved'));assert.equal(year(r,y).partialCandidate,undefined);const p=prepareSimplifiedPdf(r);assert.equal(p.status,'unavailable');assert.equal(year(p,y).ordinarySoleProprietorService,undefined);
+});
+test('sole proprietor no-reduction trace does not cancel separate mandate reduction',()=>{
+  const l=baseCareer(2019,'contractor',{contributionBase:894000}),w=l.earnings.find(w=>w.start==='2012-01-01');Object.assign(w,{category:'self-employed',regular:null,contributionBase:600000});l.insurance.find(i=>i.start===w.start).category='self-employed';
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,2012).ordinarySoleProprietorService,true);assert.equal(p.input.amountServiceDays,7123);assert.equal(p.input.serviceDays,7305);
+});
+
+for(const table of ['insurance','earnings'])for(const y of [2012,2013,2019,2022,2025])test(`explicit KATA in ${table}, ${y}, blocks both calculations`,()=>{
+ const l=career();l[table].find(r=>r.start.startsWith(String(y))).kataEvidence=true;
+ const r=get(l),entry=year(r,y);assert.ok(entry.issues.includes('kata-unresolved'));assert.equal(entry.candidate,null);assert.equal(entry.partialCandidate,undefined);
+ assert.equal(r.sourceRecords[table].find(r=>r.start.startsWith(String(y))).kataEvidence,true);
+ withheld(r,'unresolved-years');assert.equal(estimatePdfComparison(r).status,'unavailable');
+});

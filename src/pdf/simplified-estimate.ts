@@ -15,7 +15,7 @@ import {reportedBaseBaseline,type ReportedBaseTrace} from './reported-base-basel
 import {earlyBaseline,type EarlyBaselineTrace} from './early-baseline.js';
 import type {RegistryReview, ReviewCode} from './annual-review.js';
 
-export type BaselineYear = {year:number; proportionalService?:ProportionalServiceTrace; contributionFloor?:ContributionFloorTrace; contributionFloorUnresolved?:true; mandateServiceUnresolved?:true} & (
+export type BaselineYear = {year:number; proportionalService?:ProportionalServiceTrace; contributionFloor?:ContributionFloorTrace; contributionFloorUnresolved?:true; mandateServiceUnresolved?:true; ordinaryCompanyService?:true; ordinarySoleProprietorService?:true} & (
   | {status:'reported'|'reported-partial-year'; row:PensionRow; profitShareGross?:number}
   | {status:'partial-insurance-baseline'; row:PensionRow; trace:PartialInsuranceTrace}
   | {status:'concurrent-baseline'; row:PensionRow; trace:ConcurrentBaselineTrace}
@@ -32,7 +32,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -62,7 +62,7 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
   for(const entry of review.years) {
     const {year,issues}=entry;
     // Never pass unresolved same-family earnings, EKHO or profit-share evidence to a preparer.
-    if(issues.includes('overlapping-earnings')||issues.includes('ekho-unresolved')||issues.includes('paid-sick-leave-unresolved')||issues.includes('profit-share')) {
+    if(issues.includes('overlapping-earnings')||issues.includes('ekho-unresolved')||issues.includes('kata-unresolved')||issues.includes('sole-proprietor-regime-unresolved')||issues.includes('paid-sick-leave-unresolved')||issues.includes('profit-share')) {
       years.push({year,status:'unavailable',issues:[...issues]});continue;
     }
     if(issues.includes('passive-sickness-review')) {
@@ -156,6 +156,21 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
       if(trace)reduction+=trace.insuredDays-trace.amountDays;
       continue;
     }
+    // Tny 39(1) does not enumerate ordinary insured company entrepreneurs.
+    // This trace is conditional on the existing ordinary-regime classification;
+    // never infer KATA status, cure a contribution debt or resolve overlaps.
+    if(entry.year>=2013&&entry.year<=2019&&entry.status==='reported-base-baseline'&&
+      entry.trace.sources.length>0&&entry.trace.sources.every(s=>s.category==='company-member'||s.category==='primary-company-member')) {
+      entry.ordinaryCompanyService=true;
+      continue;
+    }
+    // Pre-KATA ordinary sole proprietors are also outside Tny 39(1).
+    // Keep the existing reported-base and regime assumptions; no new earnings path.
+    if(entry.year>=1997&&entry.year<=2012&&entry.status==='reported-base-baseline'&&
+      entry.trace.sources.length>0&&entry.trace.sources.every(s=>s.category==='self-employed')) {
+      entry.ordinarySoleProprietorService=true;
+      continue;
+    }
     if(entry.status==='reported-base-baseline'&&entry.trace.sources.some(s=>s.category==='contractor')) {
       const trace=assumedMandateService(review,entry.row);
       if(trace) {
@@ -172,6 +187,8 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
     assumptions.splice(assumptions.indexOf('amount-service-equals-entitlement'),1,'assumed-proportional-service');
   }
   if(years.some(y=>y.status==='reported-base-baseline'&&y.proportionalService))assumptions.push('assumed-mandate-service');
+  if(years.some(y=>y.ordinaryCompanyService))assumptions.push('ordinary-company-service');
+  if(years.some(y=>y.ordinarySoleProprietorService))assumptions.push('ordinary-sole-proprietor-service');
   if(years.some(y=>y.mandateServiceUnresolved))assumptions.push('unresolved-mandate-service');
   if(years.some(y=>y.contributionFloor))assumptions.push('assumed-contribution-floor');
   if(years.some(y=>y.contributionFloorUnresolved))assumptions.push('unresolved-contribution-floor');

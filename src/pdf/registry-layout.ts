@@ -13,7 +13,7 @@ function benefitHint(label:string):IsolatedBenefitKind|undefined {
   }
 }
 export const benefitLabels:Record<IsolatedBenefitKind,string>={gyes:'GYES',gyet:'GYET',gyed:'GYED',jobseekerAllowance:'Álláskeresési járadék'};
-export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true; accidentSicknessBenefit?: true; childCareSicknessBenefit?: true; passiveSicknessBenefit?: true; unpaidLeave?: true; ekhoEvidence?: true; paidSickLeaveEvidence?: true }
+export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true; accidentSicknessBenefit?: true; childCareSicknessBenefit?: true; passiveSicknessBenefit?: true; unpaidLeave?: true; ekhoEvidence?: true; kataEvidence?: true; paidSickLeaveEvidence?: true }
 export interface InsuranceRow extends SourceRow { recognisedDays: number }
 export interface EarningsRow extends SourceRow {
   unpaidDays: number | null; regular: number | null; bonus: number | null;
@@ -104,6 +104,7 @@ function roleLabel(words: Token[], unit:number): string {
   return folded(lines.map(line=>line.sort((a,b)=>a.x-b.x).map(w=>w.text).join(' ')).join(' ')).replace(/\s+/gu,' ').trim();
 }
 const hasEkho=(label:string)=>/(?:^|[^\p{L}\p{N}])(?:ekho|egyszerűsített közteherviselési hozzájárulás)(?=$|[^\p{L}\p{N}])/u.test(label);
+const hasKata=(label:string)=>/(?:^|[^\p{L}\p{N}])(?:kata|katás|kisadózó(?:i|ként|nak|k)?)(?=$|[^\p{L}\p{N}])/u.test(label);
 const hasPaidSickLeave=(label:string)=>/(?:^|[^\p{L}\p{N}])betegszabadság(?=$|[^\p{L}\p{N}])/u.test(label);
 const hasPassiveSickness=(label:string)=>/passzív táppénz/u.test(label);
 function categoryHint(label:string, ambiguous=false): CategoryHint {
@@ -112,6 +113,7 @@ function categoryHint(label:string, ambiguous=false): CategoryHint {
   if (/gyes|gyed|gyet|gyermeknevelési támogatás|gyermekgondoz|munkanélküli|álláskeres|vállalkozói járadék|ápolási díj|gyod|gyermekek otthongondozási díja|rehabilitációs (?:ellátás|járadék)|keresetpótló juttatás|prémiumévek/u.test(label)) return 'conditional-benefit';
   // Explicit special-regime evidence is a blocking hint, not proof of the tax rate
   // or meaning of a reported amount. Preserve it even for uncertain row ownership.
+  if (hasKata(label)) return 'other';
   if (hasEkho(label)) return 'ekho';
   if (hasPassiveSickness(label)) return 'passive-sickness';
   if (ambiguous || !label) return 'ambiguous';
@@ -321,6 +323,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       const uncertain=new Set<Token>();
       const possibleBenefit=new Set<Token>();
       const possibleEkho=new Set<Token>();
+      const possibleKata=new Set<Token>();
       const possiblePassive=new Set<Token>();
       const possiblePaidSickLeave=new Set<Token>();
       const previous=i===0?tails.get(h.kind):undefined;
@@ -345,7 +348,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           pendingPrefix={page:page.page,width:page.width,kind:h.kind,serial,edges:trailingGrid,label:roleLabel(trailingRoles,unit)};
         } catch {issue(page.page,'unowned-continuation');}
       } else if(trailing.length) issue(page.page,'unowned-continuation');
-      for(const w of body.filter(w=>col(w)===roleCol || (gridAt(w.y)&&bucket(w,h.columns,unit)===roleCol&&(categoryHint(folded(w.text))==='conditional-benefit'||hasEkho(folded(w.text))||hasPaidSickLeave(folded(w.text)))))) {
+      for(const w of body.filter(w=>col(w)===roleCol || (gridAt(w.y)&&bucket(w,h.columns,unit)===roleCol&&(categoryHint(folded(w.text))==='conditional-benefit'||hasEkho(folded(w.text))||hasKata(folded(w.text))||hasPaidSickLeave(folded(w.text)))))) {
         if(!starts.length) break;
         if(pendingPrefix&&trailing.includes(w))continue;
         // Baselines nearly on a border are not reliable ownership evidence.
@@ -372,9 +375,10 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         if(!near.length) {
           // Long wrapped text can carry a benefit signal outside the usual
           // row window. Do not silently discard such a signal.
-          if(categoryHint(folded(w.text))==='conditional-benefit'||hasEkho(folded(w.text))||hasPaidSickLeave(folded(w.text))||hasPassiveSickness(folded(w.text))) {
+          if(categoryHint(folded(w.text))==='conditional-benefit'||hasEkho(folded(w.text))||hasKata(folded(w.text))||hasPaidSickLeave(folded(w.text))||hasPassiveSickness(folded(w.text))) {
             const nearest=starts.reduce((a,b)=>Math.abs(a.y-w.y)<=Math.abs(b.y-w.y)?a:b);
             if(hasEkho(folded(w.text)))possibleEkho.add(nearest);
+            if(hasKata(folded(w.text)))possibleKata.add(nearest);
             if(hasPassiveSickness(folded(w.text)))possiblePassive.add(nearest);
             if(hasPaidSickLeave(folded(w.text)))possiblePaidSickLeave.add(nearest);
             if(categoryHint(folded(w.text))==='conditional-benefit')possibleBenefit.add(nearest);
@@ -435,6 +439,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         const joined=`${previous.label} ${roleLabel(leading,unit)}`;
         const combined=categoryHint(joined,previous.uncertain);
         if(hasEkho(joined))previous.row.ekhoEvidence=true;
+        if(hasKata(joined))previous.row.kataEvidence=true;
         if(hasPaidSickLeave(joined))previous.row.paidSickLeaveEvidence=true;
         // Positive benefit evidence and prior ambiguity must survive joining.
         delete previous.row.benefitKind;
@@ -456,6 +461,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         } else {
           const combined=categoryHint(joined,true);
           if(hasEkho(joined)) {previous.row.ekhoEvidence=true;possibleEkho.add(first);}
+          if(hasKata(joined)||previous.row.kataEvidence) {previous.row.kataEvidence=true;possibleKata.add(first);}
           if(hasPassiveSickness(joined)||previous.row.category==='passive-sickness')possiblePassive.add(first);
           if(hasPaidSickLeave(joined)) {previous.row.paidSickLeaveEvidence=true;possiblePaidSickLeave.add(first); }
           delete previous.row.benefitKind;
@@ -493,7 +499,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           const label=(start===first&&forwardLabel?`${forwardLabel} `:'')+roleLabel(roles.get(start)!,unit);
           const ekho=possibleEkho.has(start)||hasEkho(label);
           const hint=categoryHint(label,uncertain.has(start));
-          const row:SourceRow={page:page.page,serial,start:a,end:b,category:possibleBenefit.has(start)||hint==='conditional-benefit'?'conditional-benefit':ekho?'ekho':possiblePassive.has(start)?'passive-sickness':hint,...(ekho?{ekhoEvidence:true as const}:{}),...(possiblePaidSickLeave.has(start)||hasPaidSickLeave(label)?{paidSickLeaveEvidence:true as const}:{})};
+          const row:SourceRow={page:page.page,serial,start:a,end:b,category:possibleBenefit.has(start)||hint==='conditional-benefit'?'conditional-benefit':ekho?'ekho':possiblePassive.has(start)?'passive-sickness':hint,...(ekho?{ekhoEvidence:true as const}:{}),...(possibleKata.has(start)||hasKata(label)?{kataEvidence:true as const}:{}),...(possiblePaidSickLeave.has(start)||hasPaidSickLeave(label)?{paidSickLeaveEvidence:true as const}:{})};
           // A narrow lexical hint, not a legal classification. Only a closed,
           // ruled, unambiguous row is eligible; continuation evidence revokes it.
           if(bounds.has(start)&&!uncertain.has(start)&&!possibleBenefit.has(start)&&!possiblePassive.has(start)&&!(openBottom&&start===lastStart)&&!(start===first&&forwardLabel)) {

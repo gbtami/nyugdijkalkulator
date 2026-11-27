@@ -159,3 +159,16 @@ test('separate paid sick leave cannot be omitted or manually overridden in eithe
  assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveManually(f,2006,'no-earnings'));
  s.enableSimplified();assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveSimplified(f,2006,'omitted'));
 });
+
+test('post-2012 sole-proprietor regime cannot be omitted or partially transferred in incomplete mode',()=>{
+ const l=fixture(),w=l.earnings.find(w=>w.start==='2013-01-01');Object.assign(w,{category:'self-employed',regular:null,contributionBase:3600000});l.insurance.find(i=>i.start===w.start).category='self-employed';
+ const s=new PrefillSession(reviewRegistry(l,start)),f=fields();s.enableSimplified();assert.equal(s.status(f,2013),'unsupported');assert.throws(()=>s.resolveSimplified(f,2013,'omitted'));assert.throws(()=>s.resolveSimplified(edit(f,2013,{regular:'3600000',days:'365'}),2013,'simplified-manual'));assert.throws(()=>s.planTransfer(f,[2013]));
+});
+
+for(const table of ['insurance','earnings'])test(`explicit KATA in ${table} cannot be reclassified or omitted`,()=>{
+ const l=fixture();l[table][0].kataEvidence=true;const s=new PrefillSession(reviewRegistry(l,start)),f=fields();
+ assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveManually(f,2006,'no-earnings'));
+ assert.throws(()=>s.resolveManually(edit(f,2006,{regular:'100',days:'1'}),2006,'manual'));
+ s.enableSimplified();assert.throws(()=>s.resolveSimplified(f,2006,'omitted'));
+ assert.throws(()=>s.resolveSimplified(edit(f,2006,{regular:'100',days:'1'}),2006,'simplified-manual'));
+});

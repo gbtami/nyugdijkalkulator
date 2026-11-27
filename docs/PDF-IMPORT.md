@@ -162,3 +162,5 @@ Phase 87: preserve exact `Baleseti táppénz` separately from ordinary `Táppén
 Phase 88: exact ruled `Passzív táppénz` is distinct in both tables; uncertain labels retain a blocking review hint. A fully recognised separate service row may establish zero earnings and divisor days within the narrow historical scenario; see [PASSIVE-SICKNESS](PASSIVE-SICKNESS.md).
 
 Phase 89: preserve exact ruled `Gyermekápolási táppénz` separately in earnings; only 2013–2019 matched ordinary employee scenarios use the sickness preparation. Abbreviated, ambiguous and out-of-window labels are not automatically treated as absences. See [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md).
+
+Phase 95: retain explicit `kataEvidence` from either table, including ambiguous continuation. `kata-unresolved` blocks all estimates and incomplete review; no inference from generic entrepreneur categories or amounts. See [KATA](KATA.md).

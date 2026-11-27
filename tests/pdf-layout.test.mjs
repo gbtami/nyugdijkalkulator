@@ -550,3 +550,17 @@ test('ambiguous cross-page continuation revokes exact GYÁP evidence',()=>{
  p.push(page(3,[...head('earnings',100),word('egyéb jogviszony',390,130),...erow(2,160)]));
  const a=extractRegistryLayout(p).earnings[0];assert.equal(a.childCareSicknessBenefit,undefined);assert.notEqual(a.category,'unpaid');
 });
+
+// Phase 95: lexical evidence is independent of the legal relationship.
+for(const label of ['KATA','Egyéni vállalkozó (KATA)','Főállású kisadózó','Kisadózói jogviszony','Katás'])test(`KATA evidence in both tables: ${label}`,()=>{
+ const p=basic();for(const pg of p)pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?word(label,w.x+w.width/2,w.y,60):w);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.insurance[0].kataEvidence,true);assert.equal(r.earnings[0].kataEvidence,true);
+});
+test('KATA and benefit evidence coexist',()=>{
+ const p=basic();p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszony'?word('GYED KATA',390,140):w);
+ const r=extractRegistryLayout(p);assert.equal(r.earnings[0].category,'conditional-benefit');assert.equal(r.earnings[0].kataEvidence,true);
+});
+test('ambiguous KATA continuation preserves both potential owners',()=>{
+ const p=basic();p.push(page(3,[...head('earnings',100),word('KATA',390,130,60),...erow(2,160)]));
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.ok(r.earnings.every(r=>r.kataEvidence));
+});

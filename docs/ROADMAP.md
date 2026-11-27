@@ -134,3 +134,11 @@ Annual maintenance: add new year pack only after official coefficients published
 - [ ] Investigate proportional service for explicitly reported contribution bases and special regimes without assuming all low-pay relationships are ordinary employees.
 - [x] Support guarded proportional amount-service preparation from a single matched ordinary mandate's reported contribution base in 2013–2019 (SRV-13); disclose unresolved mandate fallback elsewhere.
 - [ ] Verify authentic mandate base semantics and independently calculated service/amount; investigate historical capped and post-2019 mandate periods, split/combined records and special regimes. Investigate entrepreneur and company-member applicability separately (do not extrapolate mandate rules).
+
+- [x] Document the exclusion of ordinary insured company entrepreneurs from Tny §39(1); trace the conditional no-reduction reason for already prepared company-only years in 2013–2019 (SRV-14).
+- [ ] Verify authentic company labels and regime distinctions (including KATA), historical applicability outside the trace window and independent amounts; investigate sole-proprietor preparation separately.
+- [x] Document ordinary sole-proprietor no-reduction treatment for already prepared 1997–2012 years (SRV-15); explicitly block unresolved generic post-2012 regimes in automatic and incomplete preparation.
+- [ ] Investigate explicit KATA labels, statutory benefits-base semantics and historical netting/service treatment; establish reliable ordinary-regime classification before extending generic sole-proprietor earnings coverage.
+
+- [x] Record KATA monthly benefit-base references, compare published proportional-service checkpoints and guard explicit KATA hints (SRV-16, [KATA](KATA.md)); no automatic calculation.
+- [ ] Resolve 2016/2021 day discrepancies, KATA-specific pension netting, authentic PDF labels/base and paid-month semantics, historical exemptions and 2022 transition before automatic preparation.
