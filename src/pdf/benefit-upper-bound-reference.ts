@@ -136,6 +136,7 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
   // have been accounted for. Do not borrow childcare headroom or treat a
   // partially reported year as fully bounded.
   let earlyUnemploymentTaxThreshold:null|{years:number[];missingDays:number;dailyGrossThreshold:number|null}=null;
+  let earlyUnemploymentTax1992Threshold:null|{years:number[];missingDays:number;dailyGrossThreshold:number|null}=null;
   let earlyUnemploymentRemainingThreshold:null|{years:number[];missingDays:number;dailyGrossThreshold:number|null}=null;
   if(inputs.every(row=>families.has(row.year))&&unemployment.length&&unemployment.every(row=>row.year>=1990&&row.year<=1992&&financialCoverage.some(c=>c.year===row.year))) {
     const u=benefitUpperBounds(base,unemployment).unresolved;
@@ -148,7 +149,18 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
         earlyUnemploymentTaxThreshold={...earlyUnemploymentRemainingThreshold,
           dailyGrossThreshold:inverseRemainingDailyGrossThreshold(rows,u.maxCombinedIncludedValorised,taxYear.days)};
       }
+      const tax1992=rows.find(c=>c.year===1992);
+      const entry1992=years.find(y=>y.year===1992);
+      // Only the explicit ordinary allowance label; no generic legacy aid
+      // or training-category inference. The 1991 sensitivity is still optional.
+      if(earlyUnemploymentRemainingThreshold&&tax1992&&tax1992.knownGross<=1e12&&
+        entry1992?.status==='benefit-baseline'&&entry1992.trace.kind==='unemploymentAllowance'&&
+        (entry1992.trace.kinds??[entry1992.trace.kind]).every(k=>k==='unemploymentAllowance')) {
+        earlyUnemploymentTax1992Threshold={...earlyUnemploymentRemainingThreshold,
+          dailyGrossThreshold:inverseRemainingDailyGrossThreshold(rows,u.maxCombinedIncludedValorised,
+            earlyUnemploymentTaxThreshold?taxYear!.days:undefined,tax1992.days)};
+      }
     }
   }
-  return {...grossOnly,contributionOnly,familyScenarios,earlyUnemploymentDailyThreshold,financialCoverage,earlyUnemploymentRemainingThreshold,earlyUnemploymentTaxThreshold};
+  return {...grossOnly,contributionOnly,familyScenarios,earlyUnemploymentDailyThreshold,financialCoverage,earlyUnemploymentRemainingThreshold,earlyUnemploymentTaxThreshold,earlyUnemploymentTax1992Threshold};
 }

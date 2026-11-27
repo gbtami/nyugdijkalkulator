@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculatePension} from '../dist/pension.js';
-import {benefitUpperBounds,inverseValorisedThreshold,inverseDailyGrossThreshold,inverseRemainingDailyGrossThreshold,taxable1991NetUpper,taxable1997NetUpper,inverse1997TaxableGrossThreshold} from '../dist/benefit-upper-bound.js';
+import {benefitUpperBounds,inverseValorisedThreshold,inverseDailyGrossThreshold,inverseRemainingDailyGrossThreshold,taxable1991NetUpper,taxable1992NetUpper,taxable1997NetUpper,inverse1997TaxableGrossThreshold} from '../dist/benefit-upper-bound.js';
 import {benefitUpperBoundReference} from '../dist/pdf/benefit-upper-bound-reference.js';
 import {compareFavourable} from '../dist/favourable.js';
 import {roundProduct} from '../dist/rounding.js';
@@ -334,4 +334,52 @@ test('1991 tax sensitivity stays conditional and within the early unemployment p
  assert.deepEqual(t,benefitUpperBoundReference(rows,base).earlyUnemploymentTaxThreshold);
  rows[1].trace.kinds=['unemploymentAllowance','gyed'];
  assert.equal(benefitUpperBoundReference(rows,base).earlyUnemploymentTaxThreshold,null);
+});
+
+
+test('1992 tax bound uses verified bands and leap-year annualisation with no annual credit',()=>{
+ for(const [gross,net] of [[100000,100000],[200000,175000],[500000,370000],[600000,430000]])assert.equal(taxable1992NetUpper(gross,366),net);
+ assert.equal(taxable1992NetUpper(100000,183),87500);
+ assert.equal(taxable1992NetUpper(25000,91),25000-34);
+ for(const days of [0,367,1.5,NaN])assert.throws(()=>taxable1992NetUpper(100000,days),RangeError);
+ for(const gross of [-1,1.5,NaN,1e12+1])assert.throws(()=>taxable1992NetUpper(gross,366),RangeError);
+});
+test('1992 rounded net bound is monotone around all tax band boundaries for every day count',()=>{
+ for(let days=1;days<=366;days++)for(const band of [100000,200000,500000]) {
+  const middle=Math.floor(band*days/366);
+  for(let gross=middle-3;gross<=middle+3;gross++) {
+   const a=taxable1992NetUpper(gross,days),b=taxable1992NetUpper(gross+1,days);
+   assert.ok(b>=a&&b<=a+1);
+  }
+ }
+ assert.ok(taxable1992NetUpper(1e12,1)>=5e11);
+});
+test('combined conditional 1991–1992 threshold respects exact adjacent rounded values',()=>{
+ const rows=[{year:1990,missingDays:80,knownGross:0},{year:1991,missingDays:60,knownGross:75000},{year:1992,missingDays:90,knownGross:0}];
+ const value=d=>rows.reduce((s,r)=>{
+  const g=r.knownGross+d*r.missingDays;
+  return s+roundProduct(r.year===1991?taxable1991NetUpper(g,364):r.year===1992?taxable1992NetUpper(g,90):g,factorThousandths(r.year),1000);
+ },0);
+ for(const budget of [value(0),value(1),value(500)-1,value(500),value(1000)]){
+  const d=inverseRemainingDailyGrossThreshold(rows,budget,364,90);
+  assert.ok(value(d)<=budget);assert.ok(value(d+1)>budget);
+  const old=inverseRemainingDailyGrossThreshold(rows,budget,364);
+  if(old!==null)assert.ok(d>=old);
+ }
+ assert.equal(inverseRemainingDailyGrossThreshold(rows,value(0)-1,364,90),null);
+ assert.throws(()=>inverseRemainingDailyGrossThreshold(rows,1000,364,89),RangeError);
+ assert.throws(()=>inverseRemainingDailyGrossThreshold(rows.slice(0,2),1000,364,90),RangeError);
+});
+test('1992 tax sensitivity requires an isolated explicit allowance trace and does not change existing diagnostics',()=>{
+ const rows=[benefitRow(1990,'historicalUnemploymentBenefit',null,70),benefitRow(1991,'unemploymentAllowance',null,364),benefitRow(1992,'unemploymentAllowance',null,91)];
+ for(const row of rows)row.trace.financialCoverage={recordDays:0,baseDays:0,contributionDays:0,recordedContribution:null};
+ Object.assign(rows[1].trace,{gross:75000,financialCoverage:{recordDays:300,baseDays:300,contributionDays:300,recordedContribution:7500}});
+ const result=benefitUpperBoundReference(rows,base),t=result.earlyUnemploymentTax1992Threshold;
+ assert.ok(t);assert.ok(t.dailyGrossThreshold>=result.earlyUnemploymentTaxThreshold.dailyGrossThreshold);
+ assert.equal(result.all,null);assert.equal(result.annual[2].grossUpper,null);
+ assert.deepEqual(t,benefitUpperBoundReference([...rows,benefitRow(2024,'gyes',5000,10)],base).earlyUnemploymentTax1992Threshold);
+ rows[2].trace.kind='historicalUnemploymentBenefit';rows[2].trace.kinds=['historicalUnemploymentBenefit'];
+ const unsupported=benefitUpperBoundReference(rows,base);
+ assert.equal(unsupported.earlyUnemploymentTax1992Threshold,null);
+ assert.deepEqual(unsupported.earlyUnemploymentTaxThreshold,result.earlyUnemploymentTaxThreshold);
 });

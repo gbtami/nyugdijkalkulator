@@ -17,7 +17,11 @@ Local research exports received 2026-11-27. All file paths below are relative to
 | NJT-11 | `1989-XLV-1991-12-31.pdf` | [1989 XLV, .3](https://njt.jog.gov.hu/jogszabaly/1989-45-00-00.3) | 1991-08-16–1991-12-31, screenshot confirmed | 33 | Same provisions and pages; BEN-04 |
 | NJT-12 | `1995-CXVII-1997-12-31.pdf` | [1995 CXVII, .13](https://njt.jog.gov.hu/jogszabaly/1995-117-00-00.13) | 1997-11-03–1997-12-31, screenshot confirmed | 82 | §3 point 21, p. 3; §26, p. 10; §§30,33–34, p. 12; Annex 1 point 1, pp. 38–39; BEN-04 |
 
-**Total:** twelve PDFs, 872 pages. Checksums are maintained in [SHA256SUMS](SHA256SUMS).
+| NJT-13 | `1989-XLV-1991-08-01.pdf` | [1989 XLV, .2](https://njt.jog.gov.hu/jogszabaly/1989-45-00-00.2) | 1991-07-26–1991-08-15, screenshot confirmed | 33 | §§37,39/A,67 point 37, pp. 13–14,21; BEN-04 |
+| NJT-14 | `1991-XC-1992-01-01.pdf` | [1991 XC, .0](https://njt.jog.gov.hu/jogszabaly/1991-90-00-00.0) | Original published text, effective 1992-01-01; screenshot of Közlönyállapot, not a consolidated interval | 35 | §29(1)–(2)(a), p. 11; §37(1), pp. 14–15; BEN-04 |
+| NJT-15 | `1991-XC-1992-12-31.pdf` | [1991 XC, .5](https://njt.jog.gov.hu/jogszabaly/1991-90-00-00.5) | 1992-08-27–1992-12-31, screenshot confirmed | 36 | §29(1)–(2)(a), p. 11; §37(1), p. 15; BEN-04 |
+
+**Total:** fifteen PDFs, 976 pages. Checksums are maintained in [SHA256SUMS](SHA256SUMS).
 
 ## Local validity screenshots
 
@@ -32,10 +36,14 @@ Local research exports received 2026-11-27. All file paths below are relative to
 | NJT-11 | `1989-XLV-1991-12-31-idoallapot.png` | 1991.08.16–1991.12.31 |
 | NJT-12 | `1995-CXVII-1997-12-31-idoallapot.png` | 1997.11.03–1997.12.31 |
 
+| NJT-13 | `1989-XLV-1991-08-01-idoallapot.png` | 1991.07.26–1991.08.15 |
+| NJT-14 | `1991-XC-1992-01-01-idoallapot.png` | Közlönyállapot 1992.01.01 |
+| NJT-15 | `1991-XC-1992-12-31-idoallapot.png` | 1992.08.27–1992.12.31 |
+
 ## Interpretation limits
 
 The early unemployment texts support the 5% special allowance rate and 10% training rate, but not a universal payment-date window or the meaning of recorded legacy contribution fields. The April 1996 text supplies a 2,500 HUF sickness-benefit base limit and the 65/75% GYED formula, not yet proof that every preserved GYED award is limited to 1,875 HUF/day. The historical PIT text distinguishes taxable social insurance income from GYES/GYET special tax reductions; a complete pension-specific netting model is not established by that fact alone. See [HISTORICAL-BENEFITS](../HISTORICAL-BENEFITS.md), [PRIMARY-SOURCE-AUDIT](../PRIMARY-SOURCE-AUDIT.md) and [LEGAL-EVIDENCE](../LEGAL-EVIDENCE.md). No source status is promoted to V by this catalogue.
 
 NJT-08/09 support excluding ordinary employer-paid social-insurance benefits from the general contribution base; they do not prove the meaning of a GYED-labelled legacy financial row or all preserved-award payment regimes. See phase 148 in HISTORICAL-BENEFITS. The two older provisional intervals (NJT-06/07) remain unconfirmed.
 
-NJT-10/11 confirm the 1991 tax table and old-category monthly credit, not an explicit Flt allowance credit. NJT-12 corroborates the 1997 ordinary taxable GYED interpretation. See phase 149 in HISTORICAL-BENEFITS. The 1991 intervening snapshot and NJT-06/07 effective intervals remain outstanding.
+NJT-10/11 confirm the 1991 tax table and old-category monthly credit, not an explicit Flt allowance credit. NJT-12 corroborates the 1997 ordinary taxable GYED interpretation. See phase 149 in HISTORICAL-BENEFITS. NJT-13 closes the 1991 intervening snapshot gap; NJT-06/07 effective intervals remain outstanding. NJT-14/15 confirm the 1992 endpoints for §29 and §37; intervening amendment versions have not all been inspected.

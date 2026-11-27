@@ -55,3 +55,7 @@ NJT-08/09 (January and December 1997, 198 additional pages) and their validity s
 ## Phase 149 — historical income tax snapshots
 
 NJT-10/11/12 add 148 pages and three validity captures to the local catalogue. The two requested 1991 dates and the 1997 year-end date are confirmed. The 1991-07-26–08-15 snapshot is not yet available locally; obtain 1989 XLV on 1991-08-01, and the 1991 XC income tax act on 1992-01-01 and 1992-12-31 if distinct. NJT-06/07 validity screenshots remain outstanding. See HISTORICAL-BENEFITS phase 149 for the exact provisions and remaining classification issues. No private PDF bytes or screenshots tracked in Git.
+
+## Phase 150 — missing 1991 and 1992 PIT snapshots
+
+NJT-13/14/15 add 104 pages and three captures to the local catalogue. The remaining 1991 tax snapshot is now available; the 1992 original and year-end texts agree on §§29(1)–(2)(a),37(1). The January capture is the original Közlönyállapot, not a displayed consolidated effective interval; §60(1) supplies commencement. See HISTORICAL-BENEFITS phase 150 for details, conditional leap-year threshold, remaining amendment-chain checks and next requested unemployment award statutes. NJT-06/07 validity screenshots are still missing. No private source bytes tracked.

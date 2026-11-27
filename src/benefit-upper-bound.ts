@@ -54,10 +54,11 @@ export function inverseDailyGrossThreshold(rows:readonly {year:number;additional
 /** Common ceiling for only the unreported part of isolated annual amounts.
  * Valorise the entire annual sum once; never round the known and missing
  * pieces separately. Null means even zero additional gross exceeds budget. */
-export function inverseRemainingDailyGrossThreshold(rows:readonly {year:number;missingDays:number;knownGross:number}[],budget:number,conditionalTaxable1991Days?:number):number|null {
-  // Optional research sensitivity: only 1991 is assumed wholly taxable.
-  // Other years still contribute their full gross; no contribution deductions.
+export function inverseRemainingDailyGrossThreshold(rows:readonly {year:number;missingDays:number;knownGross:number}[],budget:number,conditionalTaxable1991Days?:number,conditionalTaxable1992Days?:number):number|null {
+  // Optional independent research sensitivities; other years use gross.
+  // Neither assumes contribution deductions.
   if(conditionalTaxable1991Days!==undefined&&(!Number.isSafeInteger(conditionalTaxable1991Days)||conditionalTaxable1991Days<1||conditionalTaxable1991Days>365||!rows.some(r=>r.year===1991&&r.missingDays<=conditionalTaxable1991Days)))throw new RangeError('Invalid conditional 1991 tax days');
+  if(conditionalTaxable1992Days!==undefined&&(!Number.isSafeInteger(conditionalTaxable1992Days)||conditionalTaxable1992Days<1||conditionalTaxable1992Days>366||!rows.some(r=>r.year===1992&&r.missingDays<=conditionalTaxable1992Days)))throw new RangeError('Invalid conditional 1992 tax days');
   if(!rows.length||!Number.isSafeInteger(budget)||budget<0)throw new RangeError('Invalid remaining budget');
   const seen=new Set<number>();
   let hi=Number.MAX_SAFE_INTEGER;
@@ -67,13 +68,15 @@ export function inverseRemainingDailyGrossThreshold(rows:readonly {year:number;m
     const netLimit=inverseValorisedThreshold(year,budget);
     // PIT never exceeds half the gross (plus rounding). Use a generous
     // search ceiling for the taxable year instead of the gross-only limit.
-    const grossLimit=year===1991&&conditionalTaxable1991Days!==undefined?Math.min(1e12,2*netLimit+2):netLimit;
-    if(year===1991&&conditionalTaxable1991Days!==undefined&&knownGross>1e12)throw new RangeError('Unsafe conditional gross');
+    const taxed=(year===1991&&conditionalTaxable1991Days!==undefined)||(year===1992&&conditionalTaxable1992Days!==undefined);
+    const grossLimit=taxed?Math.min(1e12,2*netLimit+2):netLimit;
+    if(taxed&&knownGross>1e12)throw new RangeError('Unsafe conditional gross');
     hi=Math.min(hi,Math.floor(Math.max(0,grossLimit-knownGross)/missingDays));
   }
   const fits=(daily:number)=>rows.reduce((sum,{year,missingDays,knownGross})=>{
     const gross=BigInt(knownGross)+BigInt(daily)*BigInt(missingDays);
-    const net=year===1991&&conditionalTaxable1991Days!==undefined?BigInt(taxable1991NetUpper(Number(gross),conditionalTaxable1991Days)):gross;
+    const net=year===1991&&conditionalTaxable1991Days!==undefined?BigInt(taxable1991NetUpper(Number(gross),conditionalTaxable1991Days)):
+      year===1992&&conditionalTaxable1992Days!==undefined?BigInt(taxable1992NetUpper(Number(gross),conditionalTaxable1992Days)):gross;
     const n=net*BigInt(factorThousandths(year));
     return sum+(2n*n+1000n)/2000n;
   },0n)<=BigInt(budget);
@@ -96,6 +99,21 @@ export function inverseRemainingDailyGrossThreshold(rows:readonly {year:number;m
 export function taxable1991NetUpper(gross:number,days:number):number {
   if(!Number.isSafeInteger(days)||days<1||days>365)throw new RangeError('Invalid 1991 tax days');
   return gross-roundProduct(Math.max(0,progressiveTax(1991,gross)-3000),days,365);
+}
+
+/** Conditional upper bound for isolated, wholly taxable 1992 regular income.
+ * No contributions or personal credits; Vhr 15 uses leap-year annualisation.
+ * Cap the annualised tax input at the engine limit only for extreme synthetic
+ * inputs: this can only weaken the deduction. For any D=1..366, increasing
+ * gross by 1 increases rounded annualised income by at most ceil(366/D).
+ * Rounded tax increases by at most ceil(0.4*ceil(366/D)), which is <= 366/D;
+ * prorated rounded tax therefore increases by at most 1. Net is monotone.
+ * This also bounds net computed on a smaller contribution-reduced gross. */
+export function taxable1992NetUpper(gross:number,days:number):number {
+  if(!Number.isSafeInteger(days)||days<1||days>366)throw new RangeError('Invalid 1992 tax days');
+  if(!Number.isSafeInteger(gross)||gross<0||gross>1e12)throw new RangeError('Unsafe conditional gross');
+  const annualised=Math.min(1e12,roundProduct(gross,366,days));
+  return gross-roundProduct(progressiveTax(1992,annualised),days,366);
 }
 
 /** Conditional upper bound for a wholly taxable, isolated full-year 1997
