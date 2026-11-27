@@ -1356,3 +1356,16 @@ for(const category of ['employee','contractor','self-employed','company-member']
  const e=withheld(r,'unresolved-years');assert.ok(year(e,2016).issues.includes('identical-looking-earnings'));
  const comparison=estimatePdfComparison(r);assert.equal(comparison.status,'unavailable');assert.deepEqual(r,copy);
 });
+
+test('historical profit sharing uses nonregular netting, including in a boundary year',()=>{
+ const l=historicBonusCareer(1990,{start:'1990-07-01',regular:60000,bonus:10000,profitShare:5000,exemptBonus:0});
+ const r=get(l),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');assert.ok(p.assumptions.includes('historical-profit-share'));assert.equal(year(p,1990).profitShareGross,5000);
+ assert.deepEqual(year(p,1990).row,{year:1990,regular:60000,bonus:15000,exempt:0,days:184});
+ const e=estimateSimplifiedPdf(r);assert.equal(e.status,'calculated');const n=e.result.simplified.annual.find(x=>x.year===1990);
+ assert.equal(n.regularAfterContributions,54000);assert.equal(n.bonusAfterContributions,13500);assert.equal(n.annualised,Math.round(54000*365/184)+13500);
+ const reference=estimateSimplifiedPdf(get(historicBonusCareer(1990,{start:'1990-07-01',regular:60000,bonus:15000,profitShare:null,exemptBonus:0})));
+ assert.deepEqual(e.result,reference.result);
+});
+test('historical standalone profit sharing cannot be silently included or dropped',()=>{
+ const e=withheld(get(historicBonusCareer(1988,{regular:0,profitShare:5000,exemptBonus:0})),'unresolved-years');assert.ok(year(e,1988).issues.includes('profit-share'));
+});

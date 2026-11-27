@@ -477,3 +477,9 @@ test('historical tax-exempt regular earnings and bonuses remain separate source 
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);
  const e=r.earnings[0];assert.equal(e.regular,93000);assert.equal(e.bonus,15000);assert.equal(e.exemptRegular,2000);assert.equal(e.exemptBonus,5000);assert.equal(e.profitShare,null);assert.equal(e.paidPensionContribution,11500);
 });
+
+test('historical profit-share cell is separate from taxable and exempt bonuses',()=>{
+ const p=[page(1,[...head('insurance',100),...row(ins,140,[1,'1988.01.01.','1988.12.31.','Minta','Munkaviszony',366])]),
+  page(2,[...head('earnings',100),...row(earn,140,[1,'1988.01.01.','1988.12.31.',null,'Minta','Munkaviszony',93000,15000,7000,2000,5000,null,12200])])];
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);const e=r.earnings[0];assert.equal(e.profitShare,7000);assert.equal(e.bonus,15000);assert.equal(e.exemptBonus,5000);
+});

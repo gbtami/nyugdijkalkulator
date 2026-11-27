@@ -27,7 +27,9 @@ category, absence, overlap and aggregate checks still apply.
 
 Standalone awards with no positive regular wage in the same record, positive
 exempt bonuses after 1990, other regimes, ambiguous records and taxable or
-unclassified profit-share cells remain unresolved. An `exempt-bonus` warning
+unclassified profit-share cells remain unresolved in phase 82. Phase 84 adds a
+separate limited pre-ceiling mapping for taxable nonregular profit sharing; see
+[PROFIT-SHARING](PROFIT-SHARING.md). An `exempt-bonus` warning
 also blocks partial ordinary proposals for that year rather than silently
 omitting the unresolved bonus. Later-year exempt regular earnings retain the
 existing guard. This narrow mapping assumes the PDF reports distinct gross

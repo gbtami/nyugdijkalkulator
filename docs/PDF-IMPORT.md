@@ -150,3 +150,5 @@ See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md) for the narrow 2013–2019 ordinar
 Phase 82 maps the two distinct contribution-liable exempt fields to a single annual exempt gross component for eligible 1988–90 ordinary employee rows. The original source fields, actual paid contributions and day counts are not changed; see [EXEMPT-BONUSES](EXEMPT-BONUSES.md).
 
 Phase 83 detects overlapping earnings within recognition families and identical-looking projected rows; both source records remain inspectable. No deduplication or partial/manual fallback is inferred from dates, amounts or serial numbers. See [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).
+
+Phase 84 combines the separate contribution-liable profit-share field with the taxable bonus input for supported ordinary 1988–1991 wage rows, under an explicitly disclosed source-column assumption. Raw cells remain separate; unresolved cases block preparation. See [PROFIT-SHARING](PROFIT-SHARING.md).

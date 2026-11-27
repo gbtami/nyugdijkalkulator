@@ -19,6 +19,13 @@ const supportedExemptBonus=(year:number,r:EarningsRow)=>year>=1988&&year<=1990&&
   r.exemptBonus!==null&&Number.isSafeInteger(r.exemptBonus)&&r.exemptBonus>0;
 const unresolvedExemptBonus=(year:number,r:EarningsRow)=>r.exemptBonus!==null&&r.exemptBonus!==0&&!supportedExemptBonus(year,r);
 const exemptGross=(year:number,r:EarningsRow)=>(r.exemptRegular??0)+(supportedExemptBonus(year,r)?r.exemptBonus!:0);
+// MÁK groups taxable year-end profit sharing with nonregular earnings.
+// Restrict this source-column assumption to ordinary wages before the ceiling.
+const supportedProfitShare=(year:number,r:EarningsRow)=>year>=1988&&year<=1991&&yearOf(r.start)===year&&yearOf(r.end)===year&&r.category==='employee'&&
+  r.regular!==null&&Number.isSafeInteger(r.regular)&&r.regular>0&&
+  r.profitShare!==null&&Number.isSafeInteger(r.profitShare)&&r.profitShare>0;
+const unresolvedProfitShare=(year:number,r:EarningsRow)=>r.profitShare!==null&&r.profitShare!==0&&!supportedProfitShare(year,r);
+const bonusGross=(year:number,r:EarningsRow)=>(r.bonus??0)+(supportedProfitShare(year,r)?r.profitShare!:0);
 // These are recognition hints for potentially ordinary insured income, not
 // evidence that employee deductions or even an insured regime apply.
 const otherOrdinary=(category:CategoryHint|undefined)=>category==='self-employed'||category==='company-member'||category==='primary-company-member'||category==='mixed-insured'||category==='contractor';
@@ -109,12 +116,12 @@ function coveredByInsurance(wages:readonly EarningsRow[], insurance:readonly Ins
  * invent divisor days, or use actual contributions as gross earnings. The
  * result is NOT a legally complete annual income or favourable calculation. */
 function partialOrdinary(year:number,range:{start:string;end:string},records:EarningsRow[],insurance:InsuranceRow[],issues:Set<ReviewCode>) {
-  if ([1992,1993].includes(year)||issues.has('overlapping-earnings')||issues.has('ekho-unresolved')||issues.has('exempt-bonus')||issues.has('partially-recognised-insurance')||issues.has('layout-issues')||issues.has('coverage-unconfirmed')) return;
+  if ([1992,1993].includes(year)||issues.has('overlapping-earnings')||issues.has('ekho-unresolved')||issues.has('exempt-bonus')||issues.has('profit-share')||issues.has('partially-recognised-insurance')||issues.has('layout-issues')||issues.has('coverage-unconfirmed')) return;
   const benefits=[...insurance,...records].filter(r=>r.category==='conditional-benefit');
   const employees=records.filter(r=>r.category==='employee');
   const unpaid=records.filter(r=>r.category==='unpaid');
   const wages=employees.filter(r=>r.start>=range.start&&r.end<=range.end&&r.regular!==null&&hasMoney(r)&&
-    !positive(r.contributionBase)&&!positive(r.profitShare)&&!unresolvedExemptBonus(year,r)&&!(year>1990&&positive(r.exemptRegular))&&!positive(r.unpaidDays)&&
+    !positive(r.contributionBase)&&!unresolvedProfitShare(year,r)&&!unresolvedExemptBonus(year,r)&&!(year>1990&&positive(r.exemptRegular))&&!positive(r.unpaidDays)&&
     !benefits.some(b=>overlaps(r,b))&&!employees.some(w=>w!==r&&overlaps(w,r))&&
     ![...records,...insurance].some(w=>(w.category==='ambiguous'||!w.category)&&overlaps(w,r))&&
     // Before 1997 only the primary occupation counts; don't choose between overlapping occupations.
@@ -127,7 +134,7 @@ function partialOrdinary(year:number,range:{start:string;end:string},records:Ear
   for(const r of wages)addDays(days,r);
   for(const a of absences)addDays(excludedDays,a);
   for(const d of excludedDays)days.delete(d);
-  const candidate={regular:wages.reduce((n,r)=>n+r.regular!,0),bonus:wages.reduce((n,r)=>n+(r.bonus??0),0),exempt:wages.reduce((n,r)=>n+exemptGross(year,r),0),days:days.size};
+  const candidate={regular:wages.reduce((n,r)=>n+r.regular!,0),bonus:wages.reduce((n,r)=>n+bonusGross(year,r),0),exempt:wages.reduce((n,r)=>n+exemptGross(year,r),0),days:days.size};
   const cap=dailyCeiling(year);
   if(!candidate.days||!(candidate.regular||candidate.bonus||candidate.exempt)||[candidate.regular,candidate.bonus,candidate.exempt].some(n=>!Number.isSafeInteger(n)||n<0||n>1e12)||
     (cap!==null&&candidate.regular+candidate.bonus+candidate.exempt>cap*candidate.days))return;
@@ -200,6 +207,7 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     const conditionalSources=[...benefitInsurance.map(({page,serial})=>({page,serial,table:'insurance' as const})),...benefitEarnings.map(({page,serial})=>({page,serial,table:'earnings' as const}))];
     const wages:EarningsRow[]=[], absences:EarningsRow[]=[];
     for(const r of records) {
+      if(unresolvedProfitShare(year,r)) issues.add('profit-share');
       if(yearOf(r.start)!==year||yearOf(r.end)!==year) {issues.add('cross-year-record');continue;}
       if(r.end>=start) {issues.add('after-start');continue;}
       if(r.category==='conditional-benefit') issues.add('conditional-benefit');
@@ -209,7 +217,6 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
         continue;
       } else if(!ordinary(r.category)) issues.add('unrecognised-category');
       if(positive(r.contributionBase)) issues.add('contribution-base');
-      if(positive(r.profitShare)) issues.add('profit-share');
       if(unresolvedExemptBonus(year,r)) issues.add('exempt-bonus');
       if(year>1990&&positive(r.exemptRegular)) issues.add('exempt-after-1990');
       if(r.regular===null&&!(otherOrdinary(r.category)&&positive(r.contributionBase))) issues.add('missing-regular');
@@ -245,7 +252,7 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
       for(let d=a;d<=b;d++) if(!earningDays.has(d)&&!unpaidDays.has(d)) {issues.add('missing-earnings');break;}
     }
     if((year===1992||year===1993)&&records.length) issues.add('early-ceiling');
-    const regular=wages.reduce((n,r)=>n+(r.regular??0),0),bonus=wages.reduce((n,r)=>n+(r.bonus??0),0),exempt=wages.reduce((n,r)=>n+exemptGross(year,r),0),days=earningDays.size;
+    const regular=wages.reduce((n,r)=>n+(r.regular??0),0),bonus=wages.reduce((n,r)=>n+bonusGross(year,r),0),exempt=wages.reduce((n,r)=>n+exemptGross(year,r),0),days=earningDays.size;
     const ceiling=dailyCeiling(year);
     // Even regular-only over-cap rows need a separate review of cap days.
     if(ceiling!==null&&year>1993&&regular+bonus+exempt>ceiling*days) issues.add('mixed-ceiling');

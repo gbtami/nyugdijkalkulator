@@ -230,7 +230,7 @@ test('1991 transition blocks exempt bonuses even when another ordinary wage coul
 for(const regular of [null,0])test(`standalone historic exempt bonus without positive wages (${regular}) is not evidence of paid days`,()=>{
  const l=historicExempt(1988,{regular,bonus:null,exemptRegular:null});blocked(l,'exempt-bonus',1988);assert.equal(get(l,1988).partialCandidate,undefined);
 });
-for(const [field,value,issue] of [['profitShare',2000,'profit-share'],['contributionBase',2000,'contribution-base'],['ekhoEvidence',true,'ekho-unresolved'],['category','contractor','exempt-bonus']])test(`historical exempt bonus does not bypass ${issue}`,()=>{
+for(const [field,value,issue] of [['contributionBase',2000,'contribution-base'],['ekhoEvidence',true,'ekho-unresolved'],['category','contractor','exempt-bonus']])test(`historical exempt bonus does not bypass ${issue}`,()=>{
  blocked(historicExempt(1988,{[field]:value}),issue,1988);
 });
 test('overlapping historical wage rows with exempt bonuses remain unresolved',()=>{
@@ -275,4 +275,38 @@ test('overlap in one part of a year prevents partial transfer of otherwise clean
  const a=wage({end:'2022-06-30'}),b=wage({serial:2,start:'2022-07-01',category:'contractor'}),c={...b,serial:3};
  const r=reviewRegistry(layout([a,b,c],[insured()]),start),y=r.years.find(y=>y.year===2022);
  assert.ok(y.issues.includes('overlapping-earnings'));assert.equal(y.partialCandidate,undefined);assert.throws(()=>acceptedRows(r,[2022],true));
+});
+
+// Phase 84: a taxable nonregular payment, not a second set of paid days.
+for(const y of [1988,1989,1990,1991])test(`pre-ceiling ordinary profit share ${y} combines with bonus`,()=>{
+ const l=historicExempt(y,{profitShare:7000,...(y===1991?{exemptRegular:null,exemptBonus:null}:{})}),copy=structuredClone(l);
+ const r=reviewRegistry(l,start),a=r.years.find(x=>x.year===y);
+ assert.deepEqual(a.issues,[]);assert.deepEqual(a.candidate,{regular:93000,bonus:22000,exempt:y===1991?0:7000,days:y===1988?366:365});
+ assert.equal(r.sourceRecords.earnings[0].bonus,15000);assert.equal(r.sourceRecords.earnings[0].profitShare,7000);
+ assert.equal(acceptedRows(r,[y])[0].bonus,'22000');assert.deepEqual(l,copy);
+});
+for(const [name,overrides] of [['zero regular',{regular:0}],['missing regular',{regular:null}],['fractional',{profitShare:0.5}],['negative',{profitShare:-1}],['nonemployee',{category:'contractor'}]])test(`profit share refuses ${name}`,()=>{
+ const l=historicExempt(1989,{profitShare:7000,...overrides});blocked(l,'profit-share',1989);assert.equal(get(l,1989).partialCandidate,undefined);
+});
+for(const y of [1992,1993,1994,2013,2025])test(`profit share ${y} remains outside the audited mapping`,()=>{
+ const l=historicExempt(y,{profitShare:7000,exemptRegular:null,exemptBonus:null});blocked(l,'profit-share',y);assert.equal(get(l,y).partialCandidate,undefined);
+});
+test('unresolved profit-share record prevents otherwise usable partial wage proposal',()=>{
+ const l=historicExempt(1989,{end:'1989-06-30',profitShare:7000,regular:0,exemptRegular:null,exemptBonus:null});
+ l.earnings.push({...l.earnings[0],serial:2,start:'1989-07-01',end:'1989-12-31',regular:90000,profitShare:null});
+ l.insurance[0].end='1989-12-31';l.insurance[0].recognisedDays=365;l.serviceStatements=[{start:'1989-01-01',end:'1989-12-31',years:1,days:0}];
+ const r=reviewRegistry(l,start),a=r.years.find(x=>x.year===1989);assert.ok(a.issues.includes('profit-share'));assert.equal(a.partialCandidate,undefined);assert.throws(()=>acceptedRows(r,[1989],true));
+});
+test('supported profit sharing does not bypass overlapping earnings',()=>{
+ const l=historicExempt(1988,{profitShare:7000});l.earnings.push({...l.earnings[0],serial:2});blocked(l,'overlapping-earnings',1988);
+});
+
+test('cross-year profit share has no automatic allocation in either year',()=>{
+ const l=historicExempt(1989,{end:'1990-01-31',profitShare:7000});
+ for(const y of [1989,1990]){blocked(l,'profit-share',y);assert.equal(get(l,y).partialCandidate,undefined);}
+});
+test('sequential historical profit-sharing rows aggregate once with distinct exempt payments',()=>{
+ const l=historicExempt(1988,{profitShare:7000});l.earnings[0].end='1988-06-30';
+ l.earnings.push({...l.earnings[0],serial:2,start:'1988-07-01',end:'1988-12-31',regular:30000,bonus:1000,profitShare:3000,exemptRegular:null,exemptBonus:1000});
+ assert.deepEqual(get(l,1988).candidate,{regular:123000,bonus:26000,exempt:8000,days:366});
 });

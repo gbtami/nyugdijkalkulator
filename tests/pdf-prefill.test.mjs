@@ -147,3 +147,9 @@ for(const category of ['employee','contractor','company-member'])test(`unresolve
  s.enableSimplified();assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveSimplified(f,2006,'omitted'));assert.throws(()=>s.resolveSimplified(filled,2006,'simplified-manual'));assert.throws(()=>s.planTransfer(f,[2006]));
  assert.equal(s.planTransfer(f,[2007]).length,1);
 });
+
+test('unresolved profit sharing cannot be manually reclassified or omitted in incomplete mode',()=>{
+ const l=fixture();l.earnings[0].profitShare=1000;const s=new PrefillSession(reviewRegistry(l,start)),f=fields();
+ assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveManually(f,2006,'no-earnings'));
+ s.enableSimplified();assert.throws(()=>s.resolveSimplified(f,2006,'omitted'));assert.throws(()=>s.planTransfer(f,[2006]));
+});

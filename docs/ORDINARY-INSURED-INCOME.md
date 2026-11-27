@@ -701,3 +701,7 @@ See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md) (ORD-24). Broad contra
 ### Phase 80 — EKHO boundary
 
 See [EKHO](EKHO.md) (ORD-25) for verified statutory gross percentages and archived payroll return evidence. The special-regime hint blocks ordinary and simplified preparation. No numerical EKHO transformation or netting is implemented.
+
+### Phase 84 — pre-ceiling profit sharing
+
+See [PROFIT-SHARING](PROFIT-SHARING.md) (ORD-28). The ordinary 1988–1991 wage path combines explicitly contribution-liable profit sharing with taxable bonuses under a documented source-column assumption. No historical rate, service rule or engine formula changes.

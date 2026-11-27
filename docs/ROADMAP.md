@@ -109,3 +109,6 @@ Annual maintenance: add new year pack only after official coefficients published
 - [ ] Verify authentic populated exempt-bonus columns, standalone awards and other historical classifications.
 - [x] Diagnose same-family overlapping earnings and identical-looking source rows across insured category hints; prohibit partial/manual omission and preserve raw sources (ORD-27).
 - [ ] Verify authentic overlapping earnings and relationship/correction provenance before enabling aggregation or deduplication; see OVERLAPPING-EARNINGS.md.
+
+- [x] Support a disclosed pre-ceiling ordinary profit-sharing mapping (1988–1991), retaining the original source cells and treating the amount as nonregular taxable earnings without adding days (ORD-28, [PROFIT-SHARING](PROFIT-SHARING.md)).
+- [ ] Verify authentic populated profit-sharing fields, payment-year provenance, standalone awards and capped-year treatment before extending the mapping.
