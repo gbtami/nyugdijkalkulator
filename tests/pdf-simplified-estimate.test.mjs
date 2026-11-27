@@ -2370,3 +2370,49 @@ test('new historical refinement participates in conditional comparison without c
  assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);
  const fill=privateMakFill(r,conditionalSelection);assert.equal(fill.final,b.result.simplified.final);assert.equal(fill.days,b.result.simplified.days);
 });
+
+// Phase 129: explicitly assumed payment window, not a reconstruction of payroll.
+for(const [y,category,kind,from,to,window,rate] of [
+ [2009,'self-employed','standard-entrepreneur','2009-01-01','2009-06-30','2009-H1',19.5],
+ [2009,'company-member','standard-entrepreneur','2009-01-01','2009-06-30','2009-H1',19.5],
+ [2010,'contractor','standard-insured-mandate','2010-01-11','2010-12-31','2010-after-jan10',15.5],
+])test(`partial historical ${category} ${window} uses ${rate}% on complete matched source`,()=>{
+ const gross=600000,r=cappedBaseReview(y,{category,start:from,end:to,contributionBase:gross,paidPensionContribution:123}),copy=structuredClone(r);
+ const b=estimateSimplifiedPdf(r),e=estimatePdfComparison(r),d=e.result.detailed;
+ assert.equal(d.status,'calculated');assert.deepEqual(e.result.simplified,b.result.simplified);
+ const old=b.result.simplified.annual.find(a=>a.year===y),a=d.calculation.annual.find(a=>a.year===y);
+ assert.equal(old.contributionRate,17);assert.equal(a.assumedHistoricalContribution.rate,rate);
+ assert.equal(a.regularAfterContributions,gross*(100-rate)/100);assert.equal(a.eligibleGross,old.eligibleGross);assert.equal(a.days,old.days);assert.equal(a.ceiling,old.ceiling);
+ const row=year(d,y).row;assert.equal(row.assumedHistoricalRegime,kind);assert.equal(row.assumedHistoricalPartialWindow,window);assert.equal(row.ordinaryInsuredIncome,undefined);
+ const reviewed=netEarnings({year:y,regular:0,bonus:0,exempt:0,days:a.days,capAlreadyApplied:true,ordinaryInsuredIncome:{kind,paymentFrom:from,paymentTo:to,gross,regimeConfirmed:true}});
+ for(const field of ['regularAfterContributions','tax','net','valorised'])assert.equal(a[field],reviewed[field]);
+ assert.equal(Math.sign(d.difference),Math.sign(17-rate));assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);assert.deepEqual(r,copy);
+ const p=prepareSimplifiedPdf(r);assert.throws(()=>calculateEstimates({...p.input,earnings:p.input.earnings.map(x=>x.year===y?row:x)}),/Simplified baseline/);
+});
+for(const [y,category,from,to] of [
+ [2009,'company-member','2009-01-01','2009-07-01'],
+ [2009,'company-member','2009-07-01','2009-12-31'],
+ [2009,'contractor','2009-01-01','2009-06-30'],
+ [2010,'contractor','2010-01-10','2010-12-31'],
+ [2010,'contractor','2010-01-01','2010-01-10'],
+ [2010,'self-employed','2010-01-11','2010-12-31'],
+])test(`partial historical fallback ${category} ${from}–${to}`,()=>{
+ const r=cappedBaseReview(y,{category,start:from,end:to,contributionBase:100000}),p=prepareSimplifiedPdf(r);
+ assert.equal(year(p,y).status,'reported-base-baseline');assert.equal(year({years:prepareDetailedPlan(p.years,true)},y).status,'simplified');
+});
+test('partial historical window supports separated rows only when every source lies within the same supported window',()=>{
+ const r=cappedBaseReview(2009,{category:'company-member',end:'2009-06-30',contributionBase:600000}),entry=year(prepareSimplifiedPdf(r),2009),s=entry.trace.sources[0];
+ const split={...entry,trace:{...entry.trace,sources:[{...s,end:'2009-03-31',base:300000},{...s,start:'2009-04-01',base:300000}]}};
+ assert.equal(prepareDetailedPlan([split],true)[0].row.assumedHistoricalPartialWindow,'2009-H1');
+ for(const change of [{end:'2009-07-01'},{category:'contractor'},{base:299999}]){
+  const mixed={...split,trace:{...split.trace,sources:[split.trace.sources[0],{...split.trace.sources[1],...change}]}};
+  assert.equal(prepareDetailedPlan([mixed],true)[0].status,'simplified');
+ }
+});
+test('partial historical engine requires explicit compatible window and feasible divisor days',()=>{
+ const row={year:2009,regular:600000,bonus:0,exempt:0,days:181,capAlreadyApplied:true,assumedHistoricalRegime:'standard-entrepreneur',assumedHistoricalPartialWindow:'2009-H1'};
+ assert.equal(netEarnings(row).regularAfterContributions,483000);
+ for(const extra of [{days:182},{assumedHistoricalPartialWindow:undefined},{assumedHistoricalPartialWindow:'2010-after-jan10'},{assumedHistoricalPartialWindow:'bogus'},{assumedHistoricalRegime:undefined},{year:2008},{bonus:1},{capAlreadyApplied:undefined}])assert.throws(()=>netEarnings({...row,...extra}),RangeError);
+ const mandate={...row,year:2010,days:355,assumedHistoricalRegime:'standard-insured-mandate',assumedHistoricalPartialWindow:'2010-after-jan10'};
+ assert.equal(netEarnings(mandate).regularAfterContributions,507000);assert.throws(()=>netEarnings({...mandate,days:356}),RangeError);
+});

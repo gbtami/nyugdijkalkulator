@@ -139,3 +139,11 @@ No new legal rate or historical window; see that document's phase 128 table
 and exact exclusions, implementation, synthetic tests and unresolved audit.
 No independently verified payment dates, common bases, exemptions or pension
 amount; no evidence or release-gate promotion.
+
+Phase 129 **ORD-38 (D)**: isolated partial historical standard-regime
+reported-base assumption, 2009 H1 entrepreneur and 2010-01-11–2010-12-31
+mandate, 2026 award preview. Reuses ORD-05/14/37; see
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) phase 129 for exact
+inclusive windows, 2009 XXXV §33, 2009 LXXVII §§113,116,223 and old Tbj
+§§19,25/A, restrictions and regression checks. No new legal rate, verified
+payment date, independent pension outcome or release-gate promotion.

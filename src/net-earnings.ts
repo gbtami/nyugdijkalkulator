@@ -25,9 +25,12 @@ export interface AnnualEarnings {
    * preparation layer checks source periods; not a reviewed payment date. */
   assumedEarlyEntrepreneurBase?: number;
   /** Entire regular gross is an isolated reported nonemployee base in a
-   * documented full-calendar-year standard regime, 1997–2012. Assumed common
+   * documented standard regime, 1997–2012. Assumed common
    * contribution base, payment year and no special rules; not reviewed income. */
   assumedHistoricalRegime?: 'standard-entrepreneur'|'standard-insured-mandate';
+  /** Explicit part-year source-period assumption, not verified payment dates.
+   * Required for the two documented partial historical windows. */
+  assumedHistoricalPartialWindow?: '2009-H1'|'2010-after-jan10';
   /** Additional taxable regular gross from ONE reviewed nonemployee regime.
    * Employee regular/bonus exclude this gross. All dates, main occupations,
    * nonoverlapping eligible divisor days and combined ceilings must be checked
@@ -145,9 +148,15 @@ export function netEarnings(input: AnnualEarnings) {
   }
   let assumedHistoricalContribution: (NonNullable<typeof assumedMandateContribution> & {kind:NonNullable<AnnualEarnings['assumedHistoricalRegime']>})|undefined;
   const historicalKind=input.assumedHistoricalRegime;
+  const partialWindow=input.assumedHistoricalPartialWindow;
+  if(partialWindow!==undefined&&historicalKind===undefined)throw new RangeError('Unexpected assumed historical partial window');
   if(historicalKind!==undefined) {
     const regime=(historicalKind==='standard-entrepreneur'||historicalKind==='standard-insured-mandate')?ordinaryRegimeForYear(year,historicalKind):undefined;
-    if(year<1997||year>2012||!regime||regime.from!==`${year}-01-01`||regime.to!==`${year}-12-31`||
+    const fullYear=regime?.from===`${year}-01-01`&&regime.to===`${year}-12-31`;
+    const partialValid=partialWindow==='2009-H1'&&year===2009&&historicalKind==='standard-entrepreneur'&&regime?.from==='2009-01-01'&&regime.to==='2009-06-30'||
+      partialWindow==='2010-after-jan10'&&year===2010&&historicalKind==='standard-insured-mandate'&&regime?.from==='2010-01-11'&&regime.to==='2010-12-31';
+    const windowValid=partialWindow===undefined?fullYear:partialValid&&regime!==undefined&&actualDays<=(Date.parse(regime.to)-Date.parse(regime.from))/86400000+1;
+    if(year<1997||year>2012||!regime||!windowValid||
       regime.rateTenths===Math.round(rate*10)||daily===null||input.capAlreadyApplied!==true||input.capDays!==undefined||
       !regular||bonus||exempt||insured.length||synthetic||mandateBase!==undefined||entrepreneurBase!==undefined)
       throw new RangeError('Unsupported assumed historical reported base');

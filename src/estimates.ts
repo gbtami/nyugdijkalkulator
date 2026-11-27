@@ -20,7 +20,7 @@ export function calculateEstimates(baseline: PensionInput, plan?: readonly Detai
   simplified: Calculation; detailed: DetailedEstimate;
 } {
   for (const row of baseline.earnings) {
-    if (row.assumedHistoricalRegime !== undefined || row.assumedEarlyEntrepreneurBase !== undefined || row.assumedMandateBase !== undefined || row.assumedMandatePeriod !== undefined || row.ordinaryInsuredIncome !== undefined || row.ordinaryInsuredIncomes !== undefined ||
+    if (row.assumedHistoricalRegime !== undefined || row.assumedHistoricalPartialWindow !== undefined || row.assumedEarlyEntrepreneurBase !== undefined || row.assumedMandateBase !== undefined || row.assumedMandatePeriod !== undefined || row.ordinaryInsuredIncome !== undefined || row.ordinaryInsuredIncomes !== undefined ||
         row.ordinaryAggregationConfirmed !== undefined || (row.capDays !== undefined && row.capDays !== row.days)) {
       throw new RangeError('Simplified baseline requires ordinary annual inputs');
     }

@@ -768,3 +768,46 @@ reviewed engine for the same hypothetical inputs, boundary/cap, unsupported
 regime, unchanged baseline and service regressions only. Evidence D; actual
 historical exemptions/payment and cap settlement, full amendment audit and
 independent detailed validation remain outstanding. No public release change.
+
+## Phase 129 — isolated partial historical windows (ORD-38)
+
+Reuse the existing ORD-05 standard payment windows, not a new historical
+rate. For 2026 commencement comparisons, extend ORD-37 to these two cases:
+
+| Assumed payment window (inclusive) | Standard regime | Personal deduction |
+|---|---|---:|
+| 2009-01-01–2009-06-30 | Standard entrepreneur | 19.5% |
+| 2010-01-11–2010-12-31 | Standard insured mandate | 15.5% |
+
+Rechecked [2009 XXXV §33](https://mkogy.jogtar.hu/jogszabaly?docid=a0900035.TV)
+(Flt §46/B: 2.5% up to twice minimum wage and 4% above that from July 2009),
+[2009 LXXVII §§113,116,223](https://njt.jog.gov.hu/jogszabaly/2009-77-00-00.0)
+and [old Tbj effective 2010-03-01, §§19,25/A](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.42).
+Section 223(2) expressly retains the old rule for income acquired through
+January 10 for the amendment in §113; §223(1) governs the mandate exemption.
+Existing source chain and exclusions in ORD-05 remain applicable. H2 2009
+requires a separate threshold/base allocation; the first ten days of 2010
+are conservatively excluded. The 2010 entrepreneur standard rate equals the
+baseline and needs no refinement. No new reviewed regime or rate is enabled.
+
+Only an already eligible ORD-37 reported-base year with every matched source
+interval entirely inside one of these windows qualifies. All the ordinary
+single-category, complete coverage, common-base, no-exception and unchanged
+aggregate ceiling conditions continue to apply. Dates are source periods,
+not proof of payment dates. The detailed scenario assumes all of that gross
+was paid under the stated regime (no old-law or delayed payments). No split
+of a crossing amount, no reconstruction by duration, no selection of only
+favourable rows. The simplified source rate hints remain unchanged (null for
+partial windows). The engine requires an explicit `assumedHistoricalPartialWindow`
+marker matching the year/category/window and checks divisor days do not exceed
+the window length; the preparation checks each source interval. A full-year
+marker alone cannot invoke a partial window. The simplified engine rejects
+both markers. Existing tax, valorisation and service rules are retained.
+
+Tests: both boundary dates, multiple same-window rows, crossing and
+unsupported categories, invalid marker and day counts, unchanged baseline and
+comparison against equivalent independently parameterised synthetic reviewed
+income. No independent authority result, full historical amendment audit,
+actual payment timing or contribution-base equivalence verified. D only;
+no public release gate changes. Mixed/sequential category allocation remains
+separate work.

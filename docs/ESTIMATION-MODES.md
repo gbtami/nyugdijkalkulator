@@ -948,3 +948,18 @@ are unchanged. The ordinary detailed result can rise or fall. Concurrent,
 mixed, equal-rate, unsupported and transitional cases retain the prior path.
 Conditional benefit exclusions, legal grouping, missing-wage confirmations,
 coverage rules and the synthetic-only public gate remain unchanged. See ORD-37.
+
+## Phase 129 — existing partial-year standard contribution windows
+
+ORD-38 extends ORD-37 for fully matched isolated 2009 H1 entrepreneur and
+2010 January 11–December 31 mandate source intervals only. See
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) for historical sources,
+exact windows and assumptions. All source rows must lie inside one supported
+window; the engine requires a separate partial-window marker and a feasible
+number of divisor days. This is a conditional payment-window assumption,
+not a verified payment date. A crossing row or a mixture of supported and
+unsupported rows retains the entire annual baseline. No rate extrapolation,
+pro rata allocation, change to reported gross, cap, service, divisor,
+simplified inputs or MÁK export. The 2009 H2 levy threshold and 2010 old-law
+payments remain unresolved; mixed/sequential category netting is not added.
+No change to conditional benefit exclusions or release gates.
