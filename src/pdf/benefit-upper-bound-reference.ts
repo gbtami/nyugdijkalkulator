@@ -135,6 +135,7 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
   // Use only unresolved unemployment years' budget after any complete years
   // have been accounted for. Do not borrow childcare headroom or treat a
   // partially reported year as fully bounded.
+  let earlyUnemploymentTaxThreshold:null|{years:number[];missingDays:number;dailyGrossThreshold:number|null}=null;
   let earlyUnemploymentRemainingThreshold:null|{years:number[];missingDays:number;dailyGrossThreshold:number|null}=null;
   if(inputs.every(row=>families.has(row.year))&&unemployment.length&&unemployment.every(row=>row.year>=1990&&row.year<=1992&&financialCoverage.some(c=>c.year===row.year))) {
     const u=benefitUpperBounds(base,unemployment).unresolved;
@@ -142,7 +143,12 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
       const rows=financialCoverage.filter(c=>u.years.includes(c.year));
       if(rows.every(c=>c.missingDays>0)&&rows.some(c=>c.knownGross>0))earlyUnemploymentRemainingThreshold={years:u.years,
         missingDays:rows.reduce((n,c)=>n+c.missingDays,0),dailyGrossThreshold:inverseRemainingDailyGrossThreshold(rows,u.maxCombinedIncludedValorised)};
+      const taxYear=rows.find(c=>c.year===1991);
+      if(earlyUnemploymentRemainingThreshold&&taxYear&&taxYear.knownGross>0&&taxYear.knownGross<=1e12&&taxYear.baseDays>0) {
+        earlyUnemploymentTaxThreshold={...earlyUnemploymentRemainingThreshold,
+          dailyGrossThreshold:inverseRemainingDailyGrossThreshold(rows,u.maxCombinedIncludedValorised,taxYear.days)};
+      }
     }
   }
-  return {...grossOnly,contributionOnly,familyScenarios,earlyUnemploymentDailyThreshold,financialCoverage,earlyUnemploymentRemainingThreshold};
+  return {...grossOnly,contributionOnly,familyScenarios,earlyUnemploymentDailyThreshold,financialCoverage,earlyUnemploymentRemainingThreshold,earlyUnemploymentTaxThreshold};
 }

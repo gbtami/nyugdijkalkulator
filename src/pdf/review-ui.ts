@@ -252,6 +252,8 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
             }
             const u=bound.earlyUnemploymentRemainingThreshold;
             if(u)coverage.append(el('p',`Munkanélküliségi csoport (${u.years.join(', ')}), ${u.missingDays} hiányzó vagy nulla alapú nap: ${u.dailyGrossThreshold===null?'a közölt alapok mellett már nulla további bruttó sem elegendő a teszthez':`közös fennmaradó bruttó küszöb ${number.format(u.dailyGrossThreshold)} Ft/nap, ha a közölt alapok teljesek a lefedett időszakokra és az összes többi bruttó ezen a határon belül marad`}. Nem becsült összeg, nem jogszabályi plafon.`));
+            const tax=bound.earlyUnemploymentTaxThreshold;
+            if(tax)coverage.append(el('p',`Feltételes 1991. évi adóteszt (${tax.years.join(', ')}): ${tax.dailyGrossThreshold===null?'a közölt alapok mellett már nulla további bruttó sem elegendő':`közös fennmaradó bruttó küszöb ${number.format(tax.dailyGrossThreshold)} Ft/hiányzó nap`}. Csak ha az 1991. évi teljes ellátás adóköteles, a közölt alapok teljesek a lefedett időszakokra, a folyósítási év és napok megfelelnek a feltételezésnek, és minden további bruttó a küszöbön belül marad, a feltételezett csoport beszámítása nem növelheti az átlagot. Járulékot nem vonunk le; csak 1991-re számítunk óvatos képzett adót (3000 Ft éves kedvezménnyel). Nem jogszabályi plafon, nem becslés.`));
             research.append(coverage);
           }
           if(bound.earlyUnemploymentDailyThreshold) {

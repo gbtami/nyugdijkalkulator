@@ -54,17 +54,27 @@ export function inverseDailyGrossThreshold(rows:readonly {year:number;additional
 /** Common ceiling for only the unreported part of isolated annual amounts.
  * Valorise the entire annual sum once; never round the known and missing
  * pieces separately. Null means even zero additional gross exceeds budget. */
-export function inverseRemainingDailyGrossThreshold(rows:readonly {year:number;missingDays:number;knownGross:number}[],budget:number):number|null {
+export function inverseRemainingDailyGrossThreshold(rows:readonly {year:number;missingDays:number;knownGross:number}[],budget:number,conditionalTaxable1991Days?:number):number|null {
+  // Optional research sensitivity: only 1991 is assumed wholly taxable.
+  // Other years still contribute their full gross; no contribution deductions.
+  if(conditionalTaxable1991Days!==undefined&&(!Number.isSafeInteger(conditionalTaxable1991Days)||conditionalTaxable1991Days<1||conditionalTaxable1991Days>365||!rows.some(r=>r.year===1991&&r.missingDays<=conditionalTaxable1991Days)))throw new RangeError('Invalid conditional 1991 tax days');
   if(!rows.length||!Number.isSafeInteger(budget)||budget<0)throw new RangeError('Invalid remaining budget');
   const seen=new Set<number>();
   let hi=Number.MAX_SAFE_INTEGER;
   for(const {year,missingDays,knownGross} of rows) {
     if(seen.has(year)||!Number.isSafeInteger(missingDays)||missingDays<1||missingDays>yearDays(year)||!Number.isSafeInteger(knownGross)||knownGross<0)throw new RangeError('Invalid remaining gross input');
     seen.add(year);
-    hi=Math.min(hi,Math.floor(Math.max(0,inverseValorisedThreshold(year,budget)-knownGross)/missingDays));
+    const netLimit=inverseValorisedThreshold(year,budget);
+    // PIT never exceeds half the gross (plus rounding). Use a generous
+    // search ceiling for the taxable year instead of the gross-only limit.
+    const grossLimit=year===1991&&conditionalTaxable1991Days!==undefined?Math.min(1e12,2*netLimit+2):netLimit;
+    if(year===1991&&conditionalTaxable1991Days!==undefined&&knownGross>1e12)throw new RangeError('Unsafe conditional gross');
+    hi=Math.min(hi,Math.floor(Math.max(0,grossLimit-knownGross)/missingDays));
   }
   const fits=(daily:number)=>rows.reduce((sum,{year,missingDays,knownGross})=>{
-    const n=(BigInt(knownGross)+BigInt(daily)*BigInt(missingDays))*BigInt(factorThousandths(year));
+    const gross=BigInt(knownGross)+BigInt(daily)*BigInt(missingDays);
+    const net=year===1991&&conditionalTaxable1991Days!==undefined?BigInt(taxable1991NetUpper(Number(gross),conditionalTaxable1991Days)):gross;
+    const n=net*BigInt(factorThousandths(year));
     return sum+(2n*n+1000n)/2000n;
   },0n)<=BigInt(budget);
   if(!fits(0))return null;
@@ -75,6 +85,17 @@ export function inverseRemainingDailyGrossThreshold(rows:readonly {year:number;m
     else hi=mid-1;
   }
   return lo;
+}
+
+/** Conditional conservative net upper bound, isolated wholly taxable 1991
+ * regular benefit income. Ignore contributions; compute tax on unannualised
+ * gross (no greater than the annualised base), allow the full 3,000 HUF
+ * annual credit, and prorate tax to the assumed eligible days. This is a
+ * deliberately weaker deduction than full notional netting. It is monotone
+ * under the existing rounding convention and is not an actual payment estimate. */
+export function taxable1991NetUpper(gross:number,days:number):number {
+  if(!Number.isSafeInteger(days)||days<1||days>365)throw new RangeError('Invalid 1991 tax days');
+  return gross-roundProduct(Math.max(0,progressiveTax(1991,gross)-3000),days,365);
 }
 
 /** Conditional upper bound for a wholly taxable, isolated full-year 1997

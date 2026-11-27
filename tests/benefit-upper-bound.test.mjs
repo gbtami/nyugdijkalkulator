@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculatePension} from '../dist/pension.js';
-import {benefitUpperBounds,inverseValorisedThreshold,inverseDailyGrossThreshold,inverseRemainingDailyGrossThreshold,taxable1997NetUpper,inverse1997TaxableGrossThreshold} from '../dist/benefit-upper-bound.js';
+import {benefitUpperBounds,inverseValorisedThreshold,inverseDailyGrossThreshold,inverseRemainingDailyGrossThreshold,taxable1991NetUpper,taxable1997NetUpper,inverse1997TaxableGrossThreshold} from '../dist/benefit-upper-bound.js';
 import {benefitUpperBoundReference} from '../dist/pdf/benefit-upper-bound-reference.js';
 import {compareFavourable} from '../dist/favourable.js';
 import {roundProduct} from '../dist/rounding.js';
@@ -297,4 +297,41 @@ test('partial taxable GYED threshold retains missing evidence and exhausted budg
  row.trace.financialCoverage.baseDays=200;
  row.trace.kinds=['gyed','gyes'];
  assert.equal(read().taxable1997Remaining,undefined);
+});
+
+
+test('1991 conservative tax bound uses one annual credit and prorates the tax',()=>{
+ assert.equal(taxable1991NetUpper(55000,365),55000);
+ assert.equal(taxable1991NetUpper(80000,365),80000);
+ assert.equal(taxable1991NetUpper(90000,365),88800);
+ assert.equal(taxable1991NetUpper(120000,365),113400);
+ assert.equal(taxable1991NetUpper(120000,100),120000-roundProduct(6600,100,365));
+ for(const days of [0,366,1.5,NaN])assert.throws(()=>taxable1991NetUpper(90000,days),RangeError);
+ for(const gross of [-1,1.5,NaN,1e12+1])assert.throws(()=>taxable1991NetUpper(gross,365),RangeError);
+});
+test('conditional common threshold uses tax only in 1991 and respects the rounded family budget',()=>{
+ const rows=[{year:1990,missingDays:80,knownGross:0},{year:1991,missingDays:60,knownGross:75000},{year:1992,missingDays:90,knownGross:0}];
+ const value=d=>rows.reduce((s,r)=>s+roundProduct(r.year===1991?taxable1991NetUpper(r.knownGross+d*r.missingDays,364):r.knownGross+d*r.missingDays,factorThousandths(r.year),1000),0);
+ for(const budget of [value(0),value(1),value(500)-1,value(500),value(1000)]){
+  const d=inverseRemainingDailyGrossThreshold(rows,budget,364);
+  assert.ok(value(d)<=budget);assert.ok(value(d+1)>budget);
+  const gross=inverseRemainingDailyGrossThreshold(rows,budget);
+  if(gross!==null)assert.ok(d>=gross);
+ }
+ assert.equal(inverseRemainingDailyGrossThreshold(rows,value(0)-1,364),null);
+ assert.throws(()=>inverseRemainingDailyGrossThreshold(rows,1000,59),RangeError);
+ assert.throws(()=>inverseRemainingDailyGrossThreshold([rows[0]],1000,365),RangeError);
+});
+test('1991 tax sensitivity stays conditional and within the early unemployment partition',()=>{
+ const rows=[benefitRow(1990,'historicalUnemploymentBenefit',null,70),benefitRow(1991,'unemploymentAllowance',null,364),benefitRow(1992,'unemploymentAllowance',null,60)];
+ for(const row of rows)row.trace.financialCoverage={recordDays:0,baseDays:0,contributionDays:0,recordedContribution:null};
+ Object.assign(rows[1].trace,{gross:75000,financialCoverage:{recordDays:300,baseDays:300,contributionDays:300,recordedContribution:7500}});
+ const result=benefitUpperBoundReference(rows,base),t=result.earlyUnemploymentTaxThreshold;
+ assert.ok(t);assert.ok(t.dailyGrossThreshold>=result.earlyUnemploymentRemainingThreshold.dailyGrossThreshold);
+ assert.equal(result.all,null);assert.equal(result.annual[1].grossUpper,null);
+ assert.deepEqual(t,benefitUpperBoundReference([...rows,benefitRow(2024,'gyes',5000,10)],base).earlyUnemploymentTaxThreshold);
+ rows[1].trace.recordedContribution=0;
+ assert.deepEqual(t,benefitUpperBoundReference(rows,base).earlyUnemploymentTaxThreshold);
+ rows[1].trace.kinds=['unemploymentAllowance','gyed'];
+ assert.equal(benefitUpperBoundReference(rows,base).earlyUnemploymentTaxThreshold,null);
 });

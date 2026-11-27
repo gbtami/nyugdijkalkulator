@@ -51,3 +51,7 @@ This partially satisfies the first two archive requests above: the R. §302 hist
 ## Phase 148 — further date-confirmed snapshots
 
 NJT-08/09 (January and December 1997, 198 additional pages) and their validity screenshots are now catalogued and checksummed. See HISTORICAL-BENEFITS phase 148 for contribution-base findings and the restricted early unemployment helper. This satisfies the 1997 social-insurance snapshot request, not the legacy reporting, complete amendment chain or authority examples. NJT-06/07 effective-interval screenshots still needed.
+
+## Phase 149 — historical income tax snapshots
+
+NJT-10/11/12 add 148 pages and three validity captures to the local catalogue. The two requested 1991 dates and the 1997 year-end date are confirmed. The 1991-07-26–08-15 snapshot is not yet available locally; obtain 1989 XLV on 1991-08-01, and the 1991 XC income tax act on 1992-01-01 and 1992-12-31 if distinct. NJT-06/07 validity screenshots remain outstanding. See HISTORICAL-BENEFITS phase 149 for the exact provisions and remaining classification issues. No private PDF bytes or screenshots tracked in Git.
