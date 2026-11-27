@@ -2201,3 +2201,29 @@ for(const [label,extra] of [
 test('1998 assumed mandate cannot enter the simplified calculation',()=>{
  const p=prepareSimplifiedPdf(get(mixed1998History()),[1998]);assert.throws(()=>calculateEstimates({...p.input,earnings:p.input.earnings.map(row=>row.year===1998?{...row,assumedMandateBase:80000,assumedMandatePeriod:'1998-standard'}:row)}),/Simplified baseline/);
 });
+
+// Phase 115: annual GYES research alternatives are never used to choose a pension.
+test('conditional 1998 GYES research uses detailed mandate netting without altering either result',()=>{
+ const r=get(mixed1998History()),e=estimatePdfComparison(r,[1998]),b=estimateSimplifiedPdf(r,[1998]),d=e.result.detailed;
+ assert.equal(d.status,'conditional-calculated');assert.deepEqual(e.result.simplified,b.result.simplified);
+ assert.equal(d.historicalGyesReferences.length,1);const ref=d.historicalGyesReferences[0];
+ assert.equal(ref.excluded.net,d.calculation.annual.find(a=>a.year===1998).net);assert.equal(ref.included.net,390268);assert.equal(ref.included.days,365);
+ assert.equal(d.calculation.days,b.result.simplified.days);assert.deepEqual(d.deferredBenefitYears,[1998]);assert.equal(privateMakFill(r,[1998]).final,b.result.simplified.final);
+});
+test('clipped 1998 wage ceiling withholds GYES research alternative',()=>{
+ const l=mixed1998History();l.earnings.at(-2).contributionBase=500000;const d=estimatePdfComparison(get(l),[1998]).result.detailed;
+ assert.equal(d.status,'conditional-calculated');assert.deepEqual(d.historicalGyesReferences,[]);
+});
+test('complete isolated GYES and mixed GYES generate references, missing or different benefits do not',()=>{
+ const l=conditionalComparisonHistory(),h=historicalGyesCareer(2000),g=oldBenefit(1999,'gyes',{contributionBase:240000});
+ l.earnings.push(g,...h.earnings.slice(0,2));l.insurance.push(insurance(g),...h.insurance.slice(0,2));
+ for(const records of [l.insurance,l.earnings])records.forEach((row,i)=>row.serial=i+1);
+ const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
+ const r=get(l),before=structuredClone(r),d=estimatePdfComparison(r,conditionalSelection).result.detailed;
+ assert.equal(d.status,'conditional-calculated');assert.deepEqual(d.historicalGyesReferences.map(a=>a.year),[1998,1999,2000]);
+ assert.equal(d.historicalGyesReferences[1].excluded,null);assert.equal(d.historicalGyesReferences[1].included.net,203136);
+ assert.equal(d.historicalGyesReferences[2].excluded.days,275);assert.equal(d.historicalGyesReferences[2].included.days,366);
+ assert.deepEqual(d.deferredBenefitYears,[1998,1999,2000]);assert.deepEqual(r,before);
+ const payment=l.earnings.find(w=>w.start==='1999-01-01');payment.contributionBase=null;
+ assert.deepEqual(estimatePdfComparison(get(l),conditionalSelection).result.detailed.historicalGyesReferences.map(a=>a.year),[1998,2000]);
+});

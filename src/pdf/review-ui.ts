@@ -173,6 +173,13 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
       if(detailed.status==='conditional-calculated') {
         detailedPanel.append(el('p','Csak a már támogatott kereseti finomításokkal végzett részleges teszt. A kiválasztott feltételezések, a szolgálati idő és az ellátások kizárása változatlan; ez nem teljes részletes nyugdíjszámítás.'));
         if(detailed.deferredBenefitYears.length) refinements.append(el('p',`Kedvezőbb ellátásszámítás még nem készült: ${detailed.deferredBenefitYears.join(', ')}. Az ellátások összege és napjai továbbra sem szerepelnek az átlagban.`));
+        if(detailed.historicalGyesReferences.length) {
+          const research=el('details');research.append(el('summary','Történeti GYES – éves kutatási változatok (nem beszámítva)'),
+            el('p','Csak különálló, teljes közölt alapú 1998–2000. évi GYES-időszakok. Feltételezett folyósítási év, történeti nyugdíjjárulék és az általános képzett adójóváírás; a külön GYES-adócsökkentést nem alkalmazzuk. A jogi csoportosítás, a jóváírás és a plafonelszámolás még nem igazolt. Ezek az éves változatok nem módosítják egyik havi tesztösszeget sem.'));
+          const alternatives=el('ul');
+          for(const ref of detailed.historicalGyesReferences)alternatives.append(el('li',`${ref.year}: GYES-alap ${number.format(ref.benefit.gross)} Ft; ${ref.benefit.pensionContributionRate}% nyugdíjjárulék; ellátás nélkül ${ref.excluded?`${number.format(ref.excluded.net)} Ft nettó / ${ref.excluded.days} osztónap`:'nincs beszámított kereset vagy osztónap'}; ellátással ${number.format(ref.included.net)} Ft nettó / ${ref.included.days} osztónap (képzett adó: ${number.format(ref.included.tax)} Ft).`));
+          research.append(alternatives);refinements.append(research);
+        }
         if(!detailed.years.some(y=>y.status==='estimated'||y.status==='pdf-data')) refinements.append(el('p','Nincs alkalmazható részletes kereseti finomítás; a két összeg ezért azonos.'));
       }
       const list=el('ul');

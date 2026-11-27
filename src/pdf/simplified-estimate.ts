@@ -1,3 +1,4 @@
+import {historicalGyesReferences} from './historical-gyes-reference.js';
 import {ordinaryRegimeForYear} from '../ordinary-insured-contributions.js';
 import {mixed1998Scenario,type Mixed1998Trace} from './mixed-1998.js';
 import {sequential1996Scenario,type Sequential1996Trace} from './sequential-1996.js';
@@ -256,7 +257,7 @@ type PdfComparisonResult=Omit<OrdinaryComparison,'detailed'>&{detailed:OrdinaryC
   {status:'favourable-calculated'; comparison:ReturnType<typeof compareAssumedBenefit>; difference:number; years:readonly DetailedYearPlan[]}|
   {status:'favourable-unavailable'; reason:string}|
   (Omit<Extract<OrdinaryComparison['detailed'],{status:'calculated'}>,'status'>&
-    {status:'conditional-calculated'; deferredBenefitYears:readonly number[]})};
+    {status:'conditional-calculated'; deferredBenefitYears:readonly number[]; historicalGyesReferences:ReturnType<typeof historicalGyesReferences>})};
 type PdfEstimate =
   | (PreparationTrace & {status:'calculated'; result:PdfComparisonResult})
   | (PreparationTrace & {status:'unavailable'; blockers:readonly BaselineBlocker[]});
@@ -317,7 +318,7 @@ export function calculatePreparedOrdinaryPdf(preparation:Extract<BaselinePrepara
       // including GYES embedded in the mixed 1998 scenario. No favourable choice.
       const deferredBenefitYears=years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='mixed-1998-scenario').map(y=>y.year);
       return {status:'calculated',years,assumptions,result:{simplified:result.simplified,
-        detailed:{...result.detailed,status:'conditional-calculated',deferredBenefitYears}}};
+        detailed:{...result.detailed,status:'conditional-calculated',deferredBenefitYears,historicalGyesReferences:historicalGyesReferences(years,result.detailed.years)}}};
     }
     return {status:'calculated',years,assumptions,result};
   } catch(error) {

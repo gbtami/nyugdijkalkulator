@@ -62,7 +62,8 @@ export function progressiveTax(year: number, base: number): number {
   const bands=taxBrackets(year);
   return roundRatio(bands.reduce((tax,[lower,rate],i)=>tax+BigInt(Math.max(0,Math.min(base,bands[i+1]?.[0]??base)-lower))*BigInt(rate),0n),100n);
 }
-function annualCredit(year: number, base: number): number {
+/** Existing MÁK-method annual credit convention, also used by research references. */
+export function annualCredit(year: number, base: number): number {
   if(year===1991) return 3000;
   if(year===1993) return 2400;
   if(year===1995) return roundProduct(base,25,1000);
