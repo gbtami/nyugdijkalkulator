@@ -1,3 +1,4 @@
+import {ordinaryRegimeForYear} from '../ordinary-insured-contributions.js';
 import {mixed1998Scenario,type Mixed1998Trace} from './mixed-1998.js';
 import {sequential1996Scenario,type Sequential1996Trace} from './sequential-1996.js';
 import {passiveSickness,type PassiveSicknessTrace} from './passive-sickness.js';
@@ -346,7 +347,19 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
   const plan:DetailedYearPlan[]=years.flatMap((entry):DetailedYearPlan[]=>{
     if(!('row' in entry))return [];
     const fallback:DetailedYearPlan={year:entry.year,status:'simplified',reason:'Nincs további alkalmazott részletes szabály; az egyszerűsített éves adatokat megtartjuk.'};
-    if(entry.status==='sequential-1996-scenario')return [{...fallback,reason:'A feltételes JENYI/JEL kereseti alapot és osztónapokat változatlanul megtartjuk; a történeti jogviszony szerinti levonás nem igazolt.'}];
+    if(entry.status==='sequential-1996-scenario')return [{year:entry.year,status:'estimated',row:{...entry.row,assumedEarlyEntrepreneurBase:entry.trace.reportedBase},
+      reason:'Feltételezés: az 1996. évi külön közölt JEL alapra 10% levonás (6% nyugdíj- és 4% egészségbiztosítási járulék), a JENYI keresetre és jutalomra változatlanul 11,5%. A főfoglalkozás és a kifizetés éve feltételezett; a feltételes alap, plafon, osztónap és szolgálati idő nem változik.'}];
+    if(entry.status==='reported-base-baseline'&&(entry.year===1995||entry.year===1996)) {
+      const kind=entry.year===1995?'primary-sole-proprietor':'primary-company-member';
+      const category=entry.year===1995?'self-employed':'primary-company-member';
+      const regime=ordinaryRegimeForYear(entry.year,kind);
+      const sources=entry.trace.sources;
+      if(regime&&sources.length===1&&sources.every(s=>s.category===category&&s.start>=regime.from&&s.end<=regime.to)&&
+        entry.row.capAlreadyApplied===true&&sources[0]!.base===entry.row.regular) {
+        return [{year:entry.year,status:'estimated',row:{...entry.row,assumedEarlyEntrepreneurBase:entry.row.regular},
+          reason:'Feltételezés: a közölt vállalkozói alapra a szokásos 10%-os levonást (6% nyugdíj- és 4% egészségbiztosítási járulék) alkalmazzuk 11,5% helyett. A főfoglalkozás, azonos járulékalap és a közölt időszak szerinti kifizetés feltételezett; a tényleges kifizetési időpont és az eltérő szabályok nem igazoltak.'+(entry.year===1995?' Az 1995. évi képzett adókedvezmény egyszerűsített szabálya változatlan.':'')}];
+      }
+    }
     if(entry.status==='mixed-1998-scenario')return [{...fallback,reason:'A feltételes munkabér/megbízás alapot, együttes plafont és osztónapokat megtartjuk; a történeti megbízási levonás és a GYES kedvezőbb beszámítása nem igazolt.'}];
     if(entry.status==='mixed-benefit-baseline'&&(entry.trace.exclusionOnly||deferBenefits))return [{...fallback,reason:'Az ellátás nélküli munkabért megtartjuk; a kedvezőbb ellátásszámítás ebben a változatban még nem készült el.'}];
     if(entry.status==='mixed-benefit-baseline')return [{...fallback,reason:'A munkabér az ellátás nélküli éves változat alapja; a két teljes éves nettó összeget külön hasonlítjuk össze.'}];

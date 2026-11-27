@@ -18,6 +18,10 @@ export interface AnnualEarnings {
   assumedMandateBase?: number;
   /** Required for 2020 only: the subset belongs to the old-law half-year scenario. */
   assumedMandatePeriod?: '2020-H1';
+  /** Subset of regular gross in the explicitly assumed 1995 sole-proprietor
+   * (April–December) or 1996 primary company-member PDF scenario. The
+   * preparation layer checks source periods; not a reviewed payment date. */
+  assumedEarlyEntrepreneurBase?: number;
   /** Additional taxable regular gross from ONE reviewed nonemployee regime.
    * Employee regular/bonus exclude this gross. All dates, main occupations,
    * nonoverlapping eligible divisor days and combined ceilings must be checked
@@ -114,8 +118,19 @@ export function netEarnings(input: AnnualEarnings) {
     const afterContributions=roundProduct(mandateBase,1000-rateTenths,1000);
     assumedMandateContribution={gross:mandateBase,rate:rateTenths/10,afterContributions,contributions:mandateBase-afterContributions};
   }
+  const entrepreneurBase=input.assumedEarlyEntrepreneurBase;
+  let assumedEarlyEntrepreneurContribution: typeof assumedMandateContribution;
+  if(entrepreneurBase!==undefined) {
+    const kind=year===1995?'primary-sole-proprietor':year===1996?'primary-company-member':undefined;
+    const regime=kind?ordinaryRegimeForYear(year,kind):undefined;
+    if(!regime||input.capAlreadyApplied!==true||input.capDays!==undefined||daily===null||
+      !Number.isSafeInteger(entrepreneurBase)||entrepreneurBase<=0||entrepreneurBase>regular||exempt||insured.length||synthetic||mandateBase!==undefined||
+      (year===1995&&(entrepreneurBase!==regular||bonus)))throw new RangeError('Unsupported assumed early entrepreneur scenario');
+    const afterContributions=roundProduct(entrepreneurBase,1000-regime.rateTenths,1000);
+    assumedEarlyEntrepreneurContribution={gross:entrepreneurBase,rate:regime.rateTenths/10,afterContributions,contributions:entrepreneurBase-afterContributions};
+  }
   const supplementAfterContributions=reduced(synthetic?.gross??0);
-  const R=reduced(regular-(mandateBase??0))+(assumedMandateContribution?.afterContributions??0)+supplementAfterContributions+insured.reduce((sum,c)=>sum+c.afterContributions,0), B=reduced(bonus), E=reduced(exempt);
+  const R=reduced(regular-(mandateBase??0)-(entrepreneurBase??0))+(assumedMandateContribution?.afterContributions??0)+(assumedEarlyEntrepreneurContribution?.afterContributions??0)+supplementAfterContributions+insured.reduce((sum,c)=>sum+c.afterContributions,0), B=reduced(bonus), E=reduced(exempt);
   const combined=year>=2010&&year<=2012;
   const annualised=combined?roundProduct(R+B,Y,days):roundProduct(R,Y,days)+B;
   const supplement=year===2010||year===2011?roundProduct(annualised,27,100):year===2012?roundProduct(Math.max(0,annualised-2424000),27,100):0;
@@ -129,5 +144,5 @@ export function netEarnings(input: AnnualEarnings) {
   const net=R+B+E-tax;
   if(net<0) throw new RangeError('Unsupported negative net earnings');
   const factor=factorThousandths(year);
-  return {year,days,actualDays,minimumWageGross:synthetic?.gross??0,minimumWageDays:synthetic?.days??0,supplementAfterContributions,ceiling,eligibleGross:regular+bonus+exempt+insuredGross+(synthetic?.gross??0),contributionRate:rate,...(assumedMandateContribution?{assumedMandateContribution}:{}),ordinaryInsuredContribution:insured.length===1?insured[0]:undefined,ordinaryInsuredContributions:insured,regularAfterContributions:R,bonusAfterContributions:B,exemptAfterContributions:E,annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax,net,factorThousandths:factor,valorised:roundProduct(net,factor,1000)};
+  return {year,days,actualDays,minimumWageGross:synthetic?.gross??0,minimumWageDays:synthetic?.days??0,supplementAfterContributions,ceiling,eligibleGross:regular+bonus+exempt+insuredGross+(synthetic?.gross??0),contributionRate:rate,...(assumedMandateContribution?{assumedMandateContribution}:{}),...(assumedEarlyEntrepreneurContribution?{assumedEarlyEntrepreneurContribution}:{}),ordinaryInsuredContribution:insured.length===1?insured[0]:undefined,ordinaryInsuredContributions:insured,regularAfterContributions:R,bonusAfterContributions:B,exemptAfterContributions:E,annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax,net,factorThousandths:factor,valorised:roundProduct(net,factor,1000)};
 }

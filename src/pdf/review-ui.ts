@@ -177,7 +177,8 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
       }
       const list=el('ul');
       for(const decision of detailed.years.filter(y=>detailed.status==='conditional-calculated'||y.status!=='simplified')) {
-        const trace=detailed.calculation.annual.find(a=>a.year===decision.year)?.assumedMandateContribution;
+        const annual=detailed.calculation.annual.find(a=>a.year===decision.year);
+        const trace=annual?.assumedMandateContribution??annual?.assumedEarlyEntrepreneurContribution;
         list.append(el('li',`${decision.year}: ${decision.reason}${trace?` Közölt alap: ${number.format(trace.gross)} Ft; levonás: ${number.format(trace.contributions)} Ft.`:''}`));
       }
       refinements.append(list);section.append(refinements);
