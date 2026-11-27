@@ -22,6 +22,10 @@ Applicable promulgated law and its effective amended text are the final authorit
 
 These levels describe evidence, not implementation status. Local regression tests verify software behaviour, not the correctness of the legal interpretation. An isolated contribution rule can have stronger evidence than complete annual benefit netting. A user-reported official result tied to synthetic inputs is useful reference evidence but is not an independently inspected form submission. Preserve that distinction.
 
+## Phase 111 comparison checkpoint
+
+A user-reported exact final-amount match for an authentic-document conditional simplified calculation is recorded separately in [ORACLE-TESTING](ORACLE-TESTING.md), without personal data. It is additional evidence for simplified output agreement, not a reproducible fixture or a verification of any particular historical rule. The original inputs and intermediate official results were not independently inspected. ORD-01 retains its tested-scenario scope; ORD-33/34, missing-earnings and historical benefit assumptions retain their existing evidence levels. No rule is promoted, no new statutory evidence ID is necessary, and no release gate changes.
+
 ## Initial evidence register
 
 The following entries summarise existing research and tests, without upgrading unreviewed historical coverage. The exact supported ranges and conditions in the linked documents and code remain controlling.

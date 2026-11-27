@@ -858,3 +858,17 @@ recognised service, exclude GYES, use wage divisor once and conditionally cap
 combined regular gross using wage days. Not verified eligibility or settlement;
 only the simplified development test with per-year confirmation is available.
 See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md), ORD-34.
+
+
+## Phase 111 — authentic conditional milestone and detailed development sequence
+
+The first user-reported exact MÁK match using the phase-110 private helper is recorded without personal inputs or amounts in [ORACLE-TESTING](ORACLE-TESTING.md). It checks the final simplified result for the prepared inputs, not the statutory validity of the preparation. The conditional scenarios still require explicit acceptance and remain separate from automatic preparation. No detailed result has been validated for that history.
+
+Prioritise the following next steps:
+
+1. Establish a conditional ordinary-detailed development path. Currently the conditional UI uses `estimateSimplifiedPdf`, whereas `estimatePdfComparison` does not accept scenario confirmations. Reuse the same prepared input, accepted scenarios, service durations and baseline rows for a comparison; do not make a second independent preparation with different assumptions. Preserve the baseline result even when a detailed refinement is unavailable. Label any ordinary-only refined amount as conditional and incomplete with respect to historical benefits and unresolved income rules; never present it as the completed detailed estimate. Test combined confirmations, rejected/unused confirmations, baseline equality, and independent detailed failure.
+2. Inventory the actual supported ordinary-income refinements and outstanding historical entrepreneur, JENYI/JEL and mandate rules. Apply only independently documented rates and bases; keep a per-year trace of retained baseline components and why. Do not infer the original taxable pay, payment dates or historical contribution settlement from paid pension contributions alone.
+3. Research historical GYES/GYED and unemployment included netting, including the distinction between historical tax reduction and exemption; establish the legally required grouping of benefit and concurrent earnings/day alternatives. See [HISTORICAL-BENEFITS](HISTORICAL-BENEFITS.md) and [FAVOURABLE](FAVOURABLE.md). Missing benefit amounts remain unknown; a known-earnings-only branch cannot establish that the omitted branch is less favourable.
+4. Verify the missing ordinary wages, sequential historical mixed income and concurrent historical mandate/cap assumptions before promoting a conditional path to automatic preparation. Validate each new detailed rule with independently invented cases and seek independent official worked examples; the MÁK form does not represent every detailed rule.
+
+The project remains a synthetic-only public development preview. No engine, UI or release-gate change in phase 111.
