@@ -14,13 +14,13 @@ export interface AnnualEarnings {
   bonus: number;
   exempt: number;
   /** Subset of regular gross treated as standard insured mandate income in
-   * the explicit non-clipped 1998 mixed, 1997–2004 / 2011–12 concurrent wage/mandate
+   * the explicit non-clipped 1998 mixed, 1997–2009 / 2011–12 concurrent wage/mandate
    * or 2013–19 / separated 2020 H1 PDF scenario;
    * NOT an independently reviewed regime. */
   assumedMandateBase?: number;
   /** Explicit marker for the 1998 standard (no 36-hour exemption) or
    * separated 2020 H1 scenario, or standard historical concurrent scenarios. */
-  assumedMandatePeriod?: '1998-standard'|'2020-H1'|'2011-2012-concurrent-standard'|'1997-2004-concurrent-standard';
+  assumedMandatePeriod?: '1998-standard'|'2020-H1'|'2011-2012-concurrent-standard'|'1997-2004-concurrent-standard'|'2005-2009-concurrent-standard';
   /** Subset of regular gross in the explicitly assumed 1995 sole-proprietor
    * (April–December) or 1996 primary company-member PDF scenario. The
    * preparation layer checks source periods; not a reviewed payment date. */
@@ -125,7 +125,8 @@ export function netEarnings(input: AnnualEarnings) {
   const earlyMandate=year===1998&&input.assumedMandatePeriod==='1998-standard';
   const halfYearMandate=year===2020&&input.assumedMandatePeriod==='2020-H1';
   const historicalConcurrentMandate=((year===2011||year===2012)&&input.assumedMandatePeriod==='2011-2012-concurrent-standard')||
-    (year>=1997&&year<=2004&&input.assumedMandatePeriod==='1997-2004-concurrent-standard');
+    (year>=1997&&year<=2004&&input.assumedMandatePeriod==='1997-2004-concurrent-standard')||
+    (year>=2005&&year<=2009&&input.assumedMandatePeriod==='2005-2009-concurrent-standard');
   if(input.assumedMandatePeriod!==undefined&&((!earlyMandate&&!halfYearMandate&&!historicalConcurrentMandate)||mandateBase===undefined))throw new RangeError('Unexpected assumed mandate period');
   if(mandateBase!==undefined) {
     const regime=ordinaryRegimeForYear(year,'standard-insured-mandate');

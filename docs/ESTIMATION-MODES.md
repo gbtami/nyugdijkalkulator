@@ -1031,3 +1031,15 @@ entrepreneur rate changes do not split the mandate deduction. The existing
 sequential mixed-rate scenario. See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md)
 phase 134 for sources and limitations. Simplified calculation, MÁK export,
 service, coverage, benefit exclusions and public release gates unchanged.
+
+## Phase 135 — concurrent historical wages and mandates, 2005–2009
+
+ORD-44 extends ORD-41/42 to the five existing ORD-43 full-year mandate
+windows, with the same distinct, complete non-clipped bases and unique-day
+requirements. The explicit assumption marker is restricted to 2005–2009.
+The 2006 Tny §22(7) override is applied once per category; payroll exemption
+changes are disclosed, not inferred or time-prorated. The July 2009
+entrepreneur transition is irrelevant to standard mandate rates. No change
+to the 2010 fallback, other mixed categories, simplified inputs/export,
+service, coverage, benefit exclusions or public release gates. See
+[CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md) phase 135.

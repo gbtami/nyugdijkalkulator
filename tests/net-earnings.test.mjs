@@ -81,3 +81,9 @@ test('1997–2004 concurrent mandate marker is restricted to a proper unchanged 
   assert.equal(netEarnings(row).regularAfterContributions,696000);
   for(const invalid of [{year:1996},{year:2005,days:365},{year:2011,days:365},{year:2013,days:365},{assumedMandatePeriod:undefined},{assumedMandatePeriod:'2011-2012-concurrent-standard'},{assumedMandateBase:undefined},{assumedMandateBase:0},{assumedMandateBase:800000},{capAlreadyApplied:undefined},{capDays:366},{regular:99999999},{bonus:1},{assumedHistoricalRegime:'standard-insured-mandate'},{assumedSequentialHistoricalMandateBase:100}])assert.throws(()=>netEarnings({...row,...invalid}),RangeError);
 });
+
+test('2005–2009 concurrent mandate marker requires a proper unchanged historical subset',()=>{
+  const row={year:2006,regular:800000,bonus:0,exempt:0,days:365,capAlreadyApplied:true,assumedMandateBase:400000,assumedMandatePeriod:'2005-2009-concurrent-standard'};
+  assert.equal(netEarnings(row).regularAfterContributions,690800);
+  for(const invalid of [{year:2004,days:366},{year:2010},{year:2011},{year:2013},{assumedMandatePeriod:undefined},{assumedMandatePeriod:'1997-2004-concurrent-standard'},{assumedMandateBase:undefined},{assumedMandateBase:0},{assumedMandateBase:800000},{capAlreadyApplied:undefined},{capDays:365},{regular:99999999},{bonus:1},{assumedHistoricalRegime:'standard-insured-mandate'},{assumedSequentialHistoricalMandateBase:100}])assert.throws(()=>netEarnings({...row,...invalid}),RangeError);
+});

@@ -203,3 +203,14 @@ manual category where ambiguous. Concurrent and sequential distinct-rate
 cases not broadened. Independent category-specific legal/award validation,
 payment dates, exemptions, common bases and rounding unresolved. Simplified
 input/export and release gates unchanged.
+
+Phase 135 **ORD-44 (D)**: conditional concurrent wage/mandate standard rates,
+2005-01-01–2009-12-31 (each full calendar payment year), 2026 award preview.
+Inherits ORD-07/41/42/43; Tny §22(6)–(7), Vhr §15, historical rate sources
+in [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) phase 134 and
+2005 CXIX §202 / 2006 LXI §§137,148,251 in
+[CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md) phase 135. No new
+rates or inferred exemptions. Standard 2006 pension-specific override and
+historical exemption changes disclosed; unknown hours, payment dates, common
+bases, cap settlement, rounding and independent validation unresolved.
+Unchanged simplified input/export, benefit exclusions and public gates.

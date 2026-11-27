@@ -232,3 +232,48 @@ valorisation agreement with the existing standard-component engine (not an
 independent oracle), unchanged simplified/export/service, exact cap and
 one-forint excess, incomplete and inconsistent traces, company-member
 mixture, and invalid engine markers. Evidence D; no public release approval.
+
+## Phase 135 — standard concurrent wage and mandate, 2005–2009 (ORD-44)
+
+2026 award development only. Extend ORD-41/42 using the existing ORD-43
+standard full-calendar-year mandate payment windows (each January 1 through
+December 31 inclusive). No new rate, entitlement or independently verified
+regime. Historical component sources and Flt exclusions are documented in
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) phase 134.
+
+| Payment year | Standard wage | Standard insured mandate |
+|---|---:|---:|
+| 2005 | 13.5% | 12.5% |
+| 2006 | 14.2% | 13.1% |
+| 2007–2009 | 17% | 15.5% |
+
+Rechecked 2026-11-27: [2005 CXIX §202](https://njt.jog.gov.hu/jogszabaly/2005-119-00-00)
+repeals Tbj §32 for 2006; [2006 LXI §§137,148,251](https://njt.jog.gov.hu/jogszabaly/2006-61-00-00.0)
+reintroduces a qualifying 36-hour exemption for the cash-benefit health
+component from September 1. In 2005 the exemption concerned the full
+personal health component; in January–August 2006 the former exemption
+was absent; in September 2006–2009 the cash component exemption applies
+in principle. The UI discloses these distinctions without calculating a
+payroll exemption or inferring weekly hours. In 2006 the standard pension
+calculation uses the annual statutory 4.6% health deduction in Tny §22(7),
+not a time-weighted actual payroll deduction. Its interaction with historical
+exemptions remains unresolved. The 1.1% employee levy stays on wages only
+under ORD-43's conditional category-specific interpretation. The July 2009
+entrepreneur levy change does not split the standard mandate rate.
+
+Use a new `2005-2009-concurrent-standard` marker with the ORD-41 checks:
+complete separately reported wage and mandate bases, unchanged common
+ceiling, unique paid days, no unpaid periods or clipping. Aggregate each
+category before rounding, then calculate one annual notional PIT and
+valorisation. No change to simplified inputs/export, service, coverage,
+benefit exclusions or release gates. Company-member mixtures and the
+2010 transition remain on the existing fallback. Actual payment dates,
+common eligible bases, cap settlement, exemptions, amount-specific service,
+intermediate rounding and independent legal/numerical validation remain open.
+
+Synthetic tests: five full-year cases, exact ceiling and one-forint excess,
+invalid markers, incomplete and inconsistent trace, company-member mixture,
+2010 fallback, source intervals on either side of and spanning the 2006
+and 2009 payroll transitions. Compare annual arithmetic and reviewed-component
+netting, unchanged simplified calculation/export and service. Internal engine
+agreement is not independent validation. Evidence D; no public release approval.
