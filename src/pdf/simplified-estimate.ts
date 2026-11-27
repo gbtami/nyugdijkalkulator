@@ -253,7 +253,9 @@ export function prepareSimplifiedPdf(review:RegistryReview,confirmedScenarioYear
 type OrdinaryComparison=ReturnType<typeof calculateEstimates>;
 type PdfComparisonResult=Omit<OrdinaryComparison,'detailed'>&{detailed:OrdinaryComparison['detailed']|
   {status:'favourable-calculated'; comparison:ReturnType<typeof compareAssumedBenefit>; difference:number; years:readonly DetailedYearPlan[]}|
-  {status:'favourable-unavailable'; reason:string}};
+  {status:'favourable-unavailable'; reason:string}|
+  (Omit<Extract<OrdinaryComparison['detailed'],{status:'calculated'}>,'status'>&
+    {status:'conditional-calculated'; deferredBenefitYears:readonly number[]})};
 type PdfEstimate =
   | (PreparationTrace & {status:'calculated'; result:PdfComparisonResult})
   | (PreparationTrace & {status:'unavailable'; blockers:readonly BaselineBlocker[]});
@@ -269,13 +271,17 @@ export function baselineAuditRows(estimate:PdfEstimate) {
       eligibleGross:net.eligibleGross,net:net.net,valorised:net.valorised}];
   });
 }
+function hasConfirmedScenario(years:readonly BaselineYear[]):boolean {
+  return years.some(y=>y.status==='missing-earnings-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario');
+}
 function estimatePdf(review:RegistryReview,compare:boolean,confirmedScenarioYears:readonly number[]=[]):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review,confirmedScenarioYears);
   if(preparation.status==='unavailable')return preparation;
   const {years,assumptions,input}=preparation;
   const benefits=years.flatMap(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'?[y.trace]:[]);
-  const plan=compare?prepareDetailedPlan(years,benefits.length>0):undefined;
-  if(compare&&benefits.length) {
+  const conditional=hasConfirmedScenario(years);
+  const plan=compare?prepareDetailedPlan(years,benefits.length>0||conditional,conditional):undefined;
+  if(compare&&benefits.length&&!conditional) {
     try {
       const {simplified}=calculateEstimates(input);
       if(benefits.some(b=>b.exclusionOnly))return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'favourable-unavailable',reason:'A történeti ellátások beszámításával járó képzett adó és járulék számítása még nem igazolt; csak az ellátás nélküli egyszerűsített változat érhető el.'}}};
@@ -296,8 +302,23 @@ function estimatePdf(review:RegistryReview,compare:boolean,confirmedScenarioYear
       return {status:'unavailable',years,assumptions,blockers:['engine-rejected']};
     }
   }
+  return calculatePreparedOrdinaryPdf(preparation,plan);
+}
+
+/** Evaluate a prepared ordinary-only comparison. A rejected refinement never
+ * hides a valid baseline. The caller must resolve all preparation blockers first. */
+export function calculatePreparedOrdinaryPdf(preparation:Extract<BaselinePreparation,{status:'prepared'}>,plan?:readonly DetailedYearPlan[]):PdfEstimate {
+  const {years,assumptions,input}=preparation;
   try {
-    return {status:'calculated',years,assumptions,result:calculateEstimates(input,plan)};
+    const result=calculateEstimates(input,plan);
+    if(hasConfirmedScenario(years)&&result.detailed.status==='calculated') {
+      // Conditional ordinary comparison keeps all baseline benefit exclusions,
+      // including GYES embedded in the mixed 1998 scenario. No favourable choice.
+      const deferredBenefitYears=years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='mixed-1998-scenario').map(y=>y.year);
+      return {status:'calculated',years,assumptions,result:{simplified:result.simplified,
+        detailed:{...result.detailed,status:'conditional-calculated',deferredBenefitYears}}};
+    }
+    return {status:'calculated',years,assumptions,result};
   } catch(error) {
     if(!(error instanceof RangeError))throw error;
     if(plan) {
@@ -305,7 +326,7 @@ function estimatePdf(review:RegistryReview,compare:boolean,confirmedScenarioYear
       // suppress it or quietly publish an identical detailed result.
       try {
         const {simplified}=calculateEstimates(input);
-        const decisions:DetailedYearPlan[]=plan.map(p=>p.status==='estimated'?{year:p.year,status:'unavailable',reason:'A részletes tesztszámítás nem ad érvényes eredményt.'}:p);
+        const decisions:DetailedYearPlan[]=plan.map(p=>p.status==='estimated'||p.status==='pdf-data'?{year:p.year,status:'unavailable',reason:'A részletes tesztszámítás nem ad érvényes eredményt.'}:p);
         return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'unavailable',years:decisions}}};
       } catch(baselineError) {
         if(!(baselineError instanceof RangeError))throw baselineError;
@@ -321,10 +342,13 @@ export function estimateSimplifiedPdf(review:RegistryReview,confirmedScenarioYea
 /** Refine only years with a supported, differently rated reported base.
  * All other earnings years retain their baseline inputs, explicitly. Never
  * infer payment dates or create reviewed-income confirmations from PDF labels. */
-export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbacks=false):DetailedYearPlan[]|undefined {
+export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbacks=false,deferBenefits=false):DetailedYearPlan[]|undefined {
   const plan:DetailedYearPlan[]=years.flatMap((entry):DetailedYearPlan[]=>{
     if(!('row' in entry))return [];
     const fallback:DetailedYearPlan={year:entry.year,status:'simplified',reason:'Nincs további alkalmazott részletes szabály; az egyszerűsített éves adatokat megtartjuk.'};
+    if(entry.status==='sequential-1996-scenario')return [{...fallback,reason:'A feltételes JENYI/JEL kereseti alapot és osztónapokat változatlanul megtartjuk; a történeti jogviszony szerinti levonás nem igazolt.'}];
+    if(entry.status==='mixed-1998-scenario')return [{...fallback,reason:'A feltételes munkabér/megbízás alapot, együttes plafont és osztónapokat megtartjuk; a történeti megbízási levonás és a GYES kedvezőbb beszámítása nem igazolt.'}];
+    if(entry.status==='mixed-benefit-baseline'&&(entry.trace.exclusionOnly||deferBenefits))return [{...fallback,reason:'Az ellátás nélküli munkabért megtartjuk; a kedvezőbb ellátásszámítás ebben a változatban még nem készült el.'}];
     if(entry.status==='mixed-benefit-baseline')return [{...fallback,reason:'A munkabér az ellátás nélküli éves változat alapja; a két teljes éves nettó összeget külön hasonlítjuk össze.'}];
     if(entry.year===2020&&entry.status==='reported-base-baseline') {
       // A crossing row may hide an arbitrary allocation; retain the entire
@@ -347,6 +371,6 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
 }
 
 /** A failed refinement must not remove a valid simplified result. */
-export function estimatePdfComparison(review:RegistryReview):PdfEstimate {
-  return estimatePdf(review,true);
+export function estimatePdfComparison(review:RegistryReview,confirmedScenarioYears:readonly number[]=[]):PdfEstimate {
+  return estimatePdf(review,true,confirmedScenarioYears);
 }

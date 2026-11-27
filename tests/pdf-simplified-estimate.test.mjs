@@ -4,7 +4,7 @@ import {privateMakFill} from '../scripts/pdf-mak-fill.mjs';
 import vm from 'node:vm';
 import {blockedYearProbe} from '../dist/pdf/probe-details.js';
 import {reviewRegistry} from '../dist/pdf/annual-review.js';
-import {baselineAuditRows,prepareSimplifiedPdf,estimateSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
+import {baselineAuditRows,prepareSimplifiedPdf,estimateSimplifiedPdf,estimatePdfComparison,prepareDetailedPlan,calculatePreparedOrdinaryPdf} from '../dist/pdf/simplified-estimate.js';
 import {wholeMonthService,proportionalPeriodService} from '../dist/pdf/proportional-service.js';
 import {calculateEstimates} from '../dist/estimates.js';
 
@@ -2069,4 +2069,58 @@ test('private MÁK expression supports normal prepared careers and rejects unrel
 test('private MÁK expression refuses to invent the two 1992 form periods',()=>{
  const r=get(earlyJenyi1992());assert.equal(prepareSimplifiedPdf(r).status,'prepared');
  assert.throws(()=>privateMakFill(r),/Annual input not representable/);
+});
+
+// Phase 112: independently invented conditional histories. No private inputs.
+function conditionalComparisonHistory(refine=false) {
+ const l=sequentialHistory(),mix=mixed1998History();
+ l.earnings.push(...mix.earnings.slice(-4));l.insurance.push(mix.insurance.at(-1),insurance(wage(1994,{serial:99})));
+ if(refine) {
+   const w=l.earnings.find(w=>w.start==='2019-01-01');Object.assign(w,{category:'contractor',regular:null,contributionBase:894000});l.insurance.find(i=>i.start===w.start).category='contractor';
+ }
+ const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{start:'1994-01-01',years:Math.floor(total/365),days:total%365});return l;
+}
+const conditionalSelection=[1994,1996,1998];
+test('conditional comparison with no refinements explicitly retains the whole simplified result',()=>{
+ const r=get(conditionalComparisonHistory()),before=structuredClone(r),p=prepareSimplifiedPdf(r,conditionalSelection),e=estimatePdfComparison(r,conditionalSelection),b=estimateSimplifiedPdf(r,conditionalSelection);
+ assert.equal(e.status,'calculated');assert.deepEqual(e.result.simplified,b.result.simplified);assert.deepEqual(e.years,b.years);assert.deepEqual(e.assumptions,b.assumptions);
+ const d=e.result.detailed;assert.equal(d.status,'conditional-calculated');assert.deepEqual(d.calculation,b.result.simplified);assert.equal(d.difference,0);assert.deepEqual(d.deferredBenefitYears,[1998]);
+ assert.equal(d.years.length,p.input.earnings.length);assert.ok(d.years.every(y=>y.status==='simplified'));assert.ok(!d.years.some(y=>y.year===1994));assert.match(year(d,1996).reason,/JENYI\/JEL/);assert.match(year(d,1998).reason,/GYES/);assert.deepEqual(r,before);
+});
+test('conditional comparison applies supported mandate netting and keeps common service and earnings days',()=>{
+ const r=get(conditionalComparisonHistory(true)),before=structuredClone(r),p=prepareSimplifiedPdf(r,conditionalSelection),e=estimatePdfComparison(r,conditionalSelection),b=estimateSimplifiedPdf(r,conditionalSelection),d=e.result.detailed;
+ assert.equal(d.status,'conditional-calculated');assert.deepEqual(e.result.simplified,b.result.simplified);assert.deepEqual(baselineAuditRows(e),baselineAuditRows(b));
+ assert.deepEqual(e.years,b.years);assert.deepEqual(e.assumptions,b.assumptions);assert.equal(p.input.serviceDays-p.input.amountServiceDays,182);
+ assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);assert.equal(d.calculation.percent,b.result.simplified.percent);
+ assert.equal(year(d,2019).row.assumedMandateBase,894000);assert.equal(d.years.filter(y=>y.status==='estimated').length,1);assert.equal(d.calculation.annual.find(a=>a.year===2019).assumedMandateContribution.rate,17);
+ assert.equal(d.difference,d.calculation.final-b.result.simplified.final);assert.ok(d.difference>0);
+ const fill=privateMakFill(r,conditionalSelection);assert.equal(fill.final,e.result.simplified.final);assert.equal(fill.days,e.result.simplified.days);assert.deepEqual(r,before);
+});
+test('conditional comparison defers all favourable years including missing historical bases and the mixed 1998 row',()=>{
+ const l=conditionalComparisonHistory(true),u=unemploymentHistory(),h=historicalGyesCareer(2000),modern=gyesCareer();
+ l.earnings.push(...u.earnings.filter(w=>w.start<'2006'),...h.earnings.slice(0,2));l.insurance.push(...u.insurance.filter(w=>w.start<'2006'),...h.insurance.slice(0,2));
+ Object.assign(l.earnings.find(w=>w.start==='2024-01-01'),modern.earnings.find(w=>w.start==='2024-01-01'));Object.assign(l.insurance.find(w=>w.start==='2024-01-01'),modern.insurance.find(w=>w.start==='2024-01-01'));
+ for(const records of [l.insurance,l.earnings])records.forEach((row,i)=>row.serial=i+1);
+ const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{start:'1990-09-01',years:Math.floor(total/365),days:total%365});
+ const r=get(l),p=prepareSimplifiedPdf(r,conditionalSelection),e=estimatePdfComparison(r,conditionalSelection),b=estimateSimplifiedPdf(r,conditionalSelection);
+ assert.equal(p.status,'prepared',JSON.stringify({blockers:p.blockers,issues:r.serviceIssues,years:p.years.filter(y=>y.status==='unavailable')}));const d=e.result.detailed;assert.equal(d.status,'conditional-calculated');assert.deepEqual(d.deferredBenefitYears,[1990,1991,1992,1998,2000,2024]);assert.equal(year(p,1990).trace.reportedBaseIncomplete,true);
+ assert.deepEqual(e.result.simplified,b.result.simplified);assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);assert.equal(d.years.length,p.input.earnings.length);assert.ok(!d.years.some(y=>[1990,1991,1992,2024].includes(y.year)));assert.equal(year(d,2019).status,'estimated');assert.equal(year(d,2000).status,'simplified');
+});
+test('conditional comparison does not bypass unconfirmed or unrelated unresolved years',()=>{
+ const r=get(conditionalComparisonHistory(true));for(const selected of [[],[1994,1996],[1994,1998],[1996,1998],[1989]])assert.deepEqual(estimatePdfComparison(r,selected),estimateSimplifiedPdf(r,selected));
+ const l=conditionalComparisonHistory(true);l.earnings[0].regular=null;const invalid=get(l);assert.equal(estimatePdfComparison(invalid,conditionalSelection).status,'unavailable');
+});
+test('unused confirmation alone never changes a normal detailed result or marks it conditional',()=>{
+ const r=get(baseCareer(2019,'contractor'));assert.deepEqual(estimatePdfComparison(r,[1996]),estimatePdfComparison(r));
+ const g=get(gyesCareer());assert.deepEqual(estimatePdfComparison(g,[1996]),estimatePdfComparison(g));
+});
+test('conditional baseline engine failure withholds both results',()=>{
+ const r=get(conditionalComparisonHistory(true));year(r,2016).candidate.regular=-1;
+ const e=estimatePdfComparison(r,conditionalSelection);assert.equal(e.status,'unavailable');assert.deepEqual(e.blockers,['engine-rejected']);assert.ok(!('result' in e));
+});
+
+test('failed conditional detailed refinement retains the exact baseline and reports no detailed amount',()=>{
+ const r=get(conditionalComparisonHistory(true)),p=prepareSimplifiedPdf(r,conditionalSelection),before=structuredClone(p),b=estimateSimplifiedPdf(r,conditionalSelection);
+ const plan=prepareDetailedPlan(p.years,true,true).map(y=>y.year===2019?{...y,row:{...y.row,assumedMandateBase:y.row.regular+1}}:y);
+ const e=calculatePreparedOrdinaryPdf(p,plan);assert.equal(e.status,'calculated');assert.deepEqual(e.result.simplified,b.result.simplified);assert.equal(e.result.detailed.status,'unavailable');assert.equal(year(e.result.detailed,2019).status,'unavailable');assert.ok(!('calculation' in e.result.detailed));assert.deepEqual(p,before);
 });
