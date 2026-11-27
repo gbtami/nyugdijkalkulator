@@ -2265,3 +2265,18 @@ test('clipped mixed 1998 has no assumed complete bound',()=>{
  const b=estimatePdfComparison(get(l),[1998]).result.detailed.benefitUpperBound;
  assert.equal(b.annual[0].grossUpper,null);assert.equal(b.all,null);assert.equal(b.contributionOnly,null);
 });
+
+test('historical benefit financial coverage distinguishes absent rows, missing bases and reported contributions',()=>{
+ const l=unemploymentHistory();
+ l.earnings[0].start='1991-02-01';l.earnings[0].paidPensionContribution=1800;
+ l.earnings[1].contributionBase=null;l.earnings[1].paidPensionContribution=null;
+ const r=get(l),p=prepareSimplifiedPdf(r);
+ assert.equal(p.status,'prepared');const t=year(p,1991).trace;
+ assert.equal(t.reportedBaseIncomplete,true);assert.equal(t.gross,20000);
+ assert.deepEqual(t.financialCoverage,{recordDays:334,baseDays:89,contributionDays:89,recordedContribution:1800});
+ assert.deepEqual(year(p,1990).trace.financialCoverage,{recordDays:0,baseDays:0,contributionDays:0,recordedContribution:null});
+ const zero=structuredClone(l);zero.earnings[1].contributionBase=0;zero.earnings[1].paidPensionContribution=0;
+ const z=year(prepareSimplifiedPdf(get(zero)),1991).trace;
+ assert.equal(z.reportedBaseIncomplete,true);assert.equal(z.financialCoverage.baseDays,89);assert.equal(z.financialCoverage.contributionDays,334);
+ assert.equal(z.financialCoverage.recordedContribution,1800);
+});

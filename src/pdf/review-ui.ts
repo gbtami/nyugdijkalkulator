@@ -214,6 +214,20 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
             }
             groups.append(items);research.append(groups);
           }
+          if(bound.financialCoverage.length) {
+            const coverage=el('details');coverage.append(el('summary','Ellátások – közölt és hiányzó pénzügyi adatok'),
+              el('p','Az egyeztetett történeti ellátási időszakok nyilvántartási adatai. A közölt járulékalap nem feltétlenül a teljes bruttó ellátás; a közölt járulékot nem vonjuk le automatikusan. A napok a sorok időszakát jelzik, nem igazolt folyósítási napokat. Üres vagy nulla alap nem bizonyít nulla ellátást.'));
+            const items=el('ul');
+            for(const c of bound.financialCoverage) {
+              const item=el('li',`${c.year}: ${c.days} elismert nap; pénzügyi sorral lefedett ${c.recordDays}, pozitív alappal lefedett ${c.baseDays}, hiányzó vagy nulla alapú ${c.missingDays} nap. Közölt alap: ${c.baseDays?number.format(c.knownGross)+' Ft':'nincs pozitív adat'}. Közölt nyugdíjcélú járulék: ${c.recordedContribution===null?'nincs adat':number.format(c.recordedContribution)+' Ft ('+c.contributionDays+' nap)'}.`);
+              if(c.missingDays&&c.baseDays) item.append(el('p',c.remainingGrossThreshold===null?'A közölt alap már meghaladja az éves bruttó küszöböt; nem eldönthető.':`Ha a közölt alap a lefedett időszak teljes bruttó összege, a fennmaradó éves bruttó legfeljebb ${number.format(c.remainingGrossThreshold)} Ft lehet (${number.format(c.remainingDailyGrossThreshold!)} Ft/hiányzó nap közös határ esetén) ahhoz, hogy az éves változat levonás nélkül se növelhesse az átlagot.`));
+              items.append(item);
+            }
+            coverage.append(items);
+            const u=bound.earlyUnemploymentRemainingThreshold;
+            if(u)coverage.append(el('p',`Munkanélküliségi csoport (${u.years.join(', ')}), ${u.missingDays} hiányzó vagy nulla alapú nap: ${u.dailyGrossThreshold===null?'a közölt alapok mellett már nulla további bruttó sem elegendő a teszthez':`közös fennmaradó bruttó küszöb ${number.format(u.dailyGrossThreshold)} Ft/nap, ha a közölt alapok teljesek a lefedett időszakokra és az összes többi bruttó ezen a határon belül marad`}. Nem becsült összeg, nem jogszabályi plafon.`));
+            research.append(coverage);
+          }
           if(bound.earlyUnemploymentDailyThreshold) {
             const u=bound.earlyUnemploymentDailyThreshold;
             const daily=el('details');daily.append(el('summary','Történeti munkanélküli ellátások – közös napi küszöb'),

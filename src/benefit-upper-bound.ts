@@ -51,6 +51,32 @@ export function inverseDailyGrossThreshold(rows:readonly {year:number;additional
   return lo;
 }
 
+/** Common ceiling for only the unreported part of isolated annual amounts.
+ * Valorise the entire annual sum once; never round the known and missing
+ * pieces separately. Null means even zero additional gross exceeds budget. */
+export function inverseRemainingDailyGrossThreshold(rows:readonly {year:number;missingDays:number;knownGross:number}[],budget:number):number|null {
+  if(!rows.length||!Number.isSafeInteger(budget)||budget<0)throw new RangeError('Invalid remaining budget');
+  const seen=new Set<number>();
+  let hi=Number.MAX_SAFE_INTEGER;
+  for(const {year,missingDays,knownGross} of rows) {
+    if(seen.has(year)||!Number.isSafeInteger(missingDays)||missingDays<1||missingDays>yearDays(year)||!Number.isSafeInteger(knownGross)||knownGross<0)throw new RangeError('Invalid remaining gross input');
+    seen.add(year);
+    hi=Math.min(hi,Math.floor(Math.max(0,inverseValorisedThreshold(year,budget)-knownGross)/missingDays));
+  }
+  const fits=(daily:number)=>rows.reduce((sum,{year,missingDays,knownGross})=>{
+    const n=(BigInt(knownGross)+BigInt(daily)*BigInt(missingDays))*BigInt(factorThousandths(year));
+    return sum+(2n*n+1000n)/2000n;
+  },0n)<=BigInt(budget);
+  if(!fits(0))return null;
+  let lo=0;
+  while(lo<hi) {
+    const mid=lo+Math.ceil((hi-lo)/2);
+    if(fits(mid))lo=mid;
+    else hi=mid-1;
+  }
+  return lo;
+}
+
 /** Conditional upper bound for a wholly taxable, isolated full-year 1997
  * amount: zero contributions, maximum permitted notional credit. The caller
  * must establish the tax classification and a complete gross ceiling; this

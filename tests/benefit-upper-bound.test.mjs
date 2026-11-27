@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculatePension} from '../dist/pension.js';
-import {benefitUpperBounds,inverseValorisedThreshold,inverseDailyGrossThreshold,taxable1997NetUpper,inverse1997TaxableGrossThreshold} from '../dist/benefit-upper-bound.js';
+import {benefitUpperBounds,inverseValorisedThreshold,inverseDailyGrossThreshold,inverseRemainingDailyGrossThreshold,taxable1997NetUpper,inverse1997TaxableGrossThreshold} from '../dist/benefit-upper-bound.js';
 import {benefitUpperBoundReference} from '../dist/pdf/benefit-upper-bound-reference.js';
 import {compareFavourable} from '../dist/favourable.js';
 import {roundProduct} from '../dist/rounding.js';
@@ -202,4 +202,28 @@ test('early unemployment common threshold withheld for mixed, known, non-early o
  }
  const withAnnual={...base,annual:[...base.annual,{year:1990,days:10,eligibleGross:10000,valorised:100000}]};
  assert.equal(benefitUpperBoundReference([row,other],withAnnual).earlyUnemploymentDailyThreshold,null);
+});
+
+test('partial historical bases retain the unknown annual upper bound and consume family headroom',()=>{
+ const rows=[benefitRow(1990,'historicalUnemploymentBenefit',null,70),benefitRow(1991,'unemploymentAllowance',null,200),benefitRow(1992,'unemploymentAllowance',null,60)];
+ for(const row of rows)row.trace.financialCoverage={recordDays:0,baseDays:0,contributionDays:0,recordedContribution:null};
+ Object.assign(rows[1].trace,{gross:31000,financialCoverage:{recordDays:150,baseDays:140,contributionDays:140,recordedContribution:3100}});
+ const r=benefitUpperBoundReference(rows,base),c=r.financialCoverage[1],u=r.earlyUnemploymentRemainingThreshold;
+ assert.equal(r.all,null);assert.equal(r.annual[1].grossUpper,null);assert.equal(c.missingDays,60);
+ assert.equal(c.remainingGrossThreshold,r.annual[1].grossThreshold-31000);
+ assert.equal(c.remainingDailyGrossThreshold,Math.floor(c.remainingGrossThreshold/60));
+ assert.equal(c.recordedContribution,3100);assert.equal(u.missingDays,190);
+ const d=u.dailyGrossThreshold;
+ const at=x=>benefitUpperBounds(base,r.financialCoverage.map(c=>({year:c.year,additionalDays:c.days,grossUpper:c.knownGross+x*c.missingDays}))).all.status;
+ assert.equal(at(d),'cannot-improve');assert.equal(at(d+1),'inconclusive');
+ assert.deepEqual(benefitUpperBoundReference([...rows,benefitRow(2024,'gyes',5000,10)],base).earlyUnemploymentRemainingThreshold,u);
+});
+test('remaining ceiling uses one rounding per year and returns null if known gross exhausts budget',()=>{
+ const rows=[{year:1990,missingDays:2,knownGross:1},{year:1991,missingDays:3,knownGross:2}];
+ const value=d=>rows.reduce((s,r)=>s+roundProduct(r.knownGross+d*r.missingDays,factorThousandths(r.year),1000),0);
+ for(const budget of [value(0),value(1),value(123)-1,value(123)]) {
+  const d=inverseRemainingDailyGrossThreshold(rows,budget);assert.ok(value(d)<=budget);assert.ok(value(d+1)>budget);
+ }
+ assert.equal(inverseRemainingDailyGrossThreshold(rows,value(0)-1),null);
+ assert.throws(()=>inverseRemainingDailyGrossThreshold([{...rows[0],missingDays:0}],1000),RangeError);
 });

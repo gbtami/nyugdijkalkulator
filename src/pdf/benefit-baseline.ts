@@ -14,6 +14,13 @@ export interface BenefitBaselineTrace {
   /** Historical exclusion may rely on service records, not complete benefit amounts. */
   reportedBaseIncomplete?:true;
   kinds?:readonly IsolatedBenefitKind[];
+  /** Observed financial coverage, not proof of actual payment dates or deductions. */
+  financialCoverage?:{
+    recordDays:number;
+    baseDays:number;
+    contributionDays:number;
+    recordedContribution:number|null;
+  };
   /** Present only for a complete, nonoverlapping ordinary wage part. */
   wage?:PensionRow;
 }
@@ -98,7 +105,7 @@ export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):
       insured.set(d,kind);
     }
   }
-  let gross=0,baseMissing=false;
+  let gross=0,baseMissing=false,baseDays=0,contributionDays=0,recordedContribution=0;
   for(const e of earnings) {
     const kind=e.benefitKind,a=Date.parse(e.start),b=Date.parse(e.end);
     if(e.category!=='conditional-benefit'||!kind||!supported(kind)||!Number.isFinite(a)||!Number.isFinite(b)||a<from||b>=until||b<a||
@@ -111,6 +118,11 @@ export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):
     kinds.add(kind);
     if(!e.contributionBase)baseMissing=true;
     gross+=e.contributionBase??0;
+    const n=(b-a)/DAY+1;
+    if(e.contributionBase)baseDays+=n;
+    if(e.paidPensionContribution!==null&&Number.isSafeInteger(e.paidPensionContribution)&&e.paidPensionContribution>=0&&e.paidPensionContribution<=1e12) {
+      contributionDays+=n;recordedContribution+=e.paidPensionContribution;
+    }
     for(let d=a;d<=b;d+=DAY) {
       const owner=insured.get(d);
       if(!owner||(owner!=='employee'&&!compatible(owner,kind))||paid.has(d))return;
@@ -125,5 +137,6 @@ export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):
   }
   const kind=[...kinds][0];
   if(!kind||!insured.size||gross>1e12)return;
-  return {kind,year,gross,days:insured.size,exclusionOnly:true,kinds:[...kinds],...(baseMissing?{reportedBaseIncomplete:true}:{})};
+  return {kind,year,gross,days:insured.size,exclusionOnly:true,kinds:[...kinds],financialCoverage:{recordDays:paid.size,baseDays,contributionDays,
+    recordedContribution:contributionDays&&Number.isSafeInteger(recordedContribution)?recordedContribution:null},...(baseMissing?{reportedBaseIncomplete:true}:{})};
 }

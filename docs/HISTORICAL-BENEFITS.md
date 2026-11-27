@@ -327,3 +327,30 @@ requirement for applicants to reconstruct historical payroll. Use the existing
 local source inspection to inspect preceding earnings, not as evidence of
 an assessed average. Original award/payment records or an authoritative
 amount confirmation would be stronger evidence. No automatic new legal rule.
+
+## Phase 124 — Partial financial coverage
+
+Recognised service intervals can cross years and cover a larger interval
+than the earnings records. Do not equate absence of a financial row with
+zero benefit. Preserve the union of matched financial-row days, days with
+a positive reported contribution base, and days with a numeric reported
+pension contribution (including explicit zero). These are row coverage,
+not confirmed payment days. Sum recorded contributions as observations
+only; do not infer a statutory employee rate or subtract them in notional
+netting (Tny §22(6), Vhr §15). The meaning of historical reported bases,
+contribution components, caps, payment year and possible arrears remains
+to be verified. No new legal rule or evidence promotion.
+
+For an isolated historical benefit year with no excluded annual earnings,
+subtract the known base from the annual gross break-even threshold only
+as a conditional research calculation. A negative remainder is
+inconclusive, not proof that inclusion improves the average. For the
+isolated early unemployment family, use the unresolved annual valorised
+budget after complete years; solve the common remaining daily ceiling
+with each year's known base plus missing-base days times the ceiling,
+valorising each annual total once. No childcare headroom is borrowed.
+This assumes known bases are complete gross for their row intervals and
+all additional gross fits the stated bound. No missing amounts estimated,
+no arbitrary grouping, no change to the pension paths. Synthetic tests
+cover partial coverage, missing versus explicit zero, family isolation,
+and the exact adjacent integer threshold.

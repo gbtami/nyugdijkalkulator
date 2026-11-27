@@ -1,4 +1,4 @@
-import {benefitUpperBounds,inverseValorisedThreshold,inverseDailyGrossThreshold,inverse1997TaxableGrossThreshold,type BenefitUpperBoundYear} from '../benefit-upper-bound.js';
+import {benefitUpperBounds,inverseValorisedThreshold,inverseDailyGrossThreshold,inverseRemainingDailyGrossThreshold,inverse1997TaxableGrossThreshold,type BenefitUpperBoundYear} from '../benefit-upper-bound.js';
 import type {calculatePension} from '../pension.js';
 import type {historicalGyesReferences} from './historical-gyes-reference.js';
 import type {IsolatedBenefitKind} from '../benefit-netting.js';
@@ -104,5 +104,28 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
     if(u&&u.maxCombinedIncludedValorised!==null)earlyUnemploymentDailyThreshold={years:u.years,
       dailyGrossThreshold:inverseDailyGrossThreshold(unemployment,u.maxCombinedIncludedValorised)};
   }
-  return {...grossOnly,contributionOnly,familyScenarios,earlyUnemploymentDailyThreshold};
+  // Only matched historical traces provide coverage evidence. A reported
+  // base is an observed amount, not necessarily the complete gross payment.
+  const financialCoverage=grossOnly.annual.flatMap(row=>{
+    const entry=years.find(y=>y.year===row.year);
+    if(entry?.status!=='benefit-baseline'||!entry.trace.financialCoverage||entry.trace.wage||base.annual.some(a=>a.year===row.year))return [];
+    const t=entry.trace,c=t.financialCoverage!;
+    const missingDays=t.days-c.baseDays;
+    const remainingGrossThreshold=row.grossThreshold>=t.gross?row.grossThreshold-t.gross:null;
+    return [{year:row.year,days:t.days,...c,knownGross:t.gross,missingDays,
+      remainingGrossThreshold,remainingDailyGrossThreshold:missingDays>0&&remainingGrossThreshold!==null?Math.floor(remainingGrossThreshold/missingDays):null}];
+  });
+  // Use only unresolved unemployment years' budget after any complete years
+  // have been accounted for. Do not borrow childcare headroom or treat a
+  // partially reported year as fully bounded.
+  let earlyUnemploymentRemainingThreshold:null|{years:number[];missingDays:number;dailyGrossThreshold:number|null}=null;
+  if(inputs.every(row=>families.has(row.year))&&unemployment.length&&unemployment.every(row=>row.year>=1990&&row.year<=1992&&financialCoverage.some(c=>c.year===row.year))) {
+    const u=benefitUpperBounds(base,unemployment).unresolved;
+    if(u&&u.maxCombinedIncludedValorised!==null) {
+      const rows=financialCoverage.filter(c=>u.years.includes(c.year));
+      if(rows.every(c=>c.missingDays>0)&&rows.some(c=>c.knownGross>0))earlyUnemploymentRemainingThreshold={years:u.years,
+        missingDays:rows.reduce((n,c)=>n+c.missingDays,0),dailyGrossThreshold:inverseRemainingDailyGrossThreshold(rows,u.maxCombinedIncludedValorised)};
+    }
+  }
+  return {...grossOnly,contributionOnly,familyScenarios,earlyUnemploymentDailyThreshold,financialCoverage,earlyUnemploymentRemainingThreshold};
 }
