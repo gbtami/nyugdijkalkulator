@@ -45,14 +45,14 @@ test('combined cap, matching year and confirmation are required',()=>{
 });
 
 const reviewed=(kind,from,to,gross=100000)=>({kind,paymentFrom:from,paymentTo:to,gross,regimeConfirmed:true});
-for(const [year,rate,net,last] of [[2005,16.5,83500,'12-31'],[2007,19.5,80500,'12-31'],[2008,19.5,80500,'12-31'],[2009,19.5,80500,'06-30']]) {
+for(const [year,rate,net,last] of [[2005,16.5,83500,'12-31'],[2006,17.1,82900,'12-31'],[2007,19.5,80500,'12-31'],[2008,19.5,80500,'12-31'],[2009,19.5,80500,'06-30']]) {
  test(`standard entrepreneur ${year}: MÁK annex 2, exact deduction`,()=>{
   const r=ordinaryInsuredContribution(reviewed('standard-entrepreneur',`${year}-01-01`,`${year}-${last}`));
   assert.equal(r.rate,rate);assert.equal(r.afterContributions,net);assert.equal(r.contributions,100000-net);
  });
 }
 test('entrepreneur regime rejects unverified years and 2009 threshold transition',()=>{
- for(const [from,to] of [['1996-01-01','1996-12-31'],['2006-01-01','2006-08-31'],['2006-09-01','2006-12-31'],['2009-06-01','2009-07-01'],['2009-07-01','2009-12-31'],['2010-01-01','2010-01-10']])
+ for(const [from,to] of [['1996-01-01','1996-12-31'],['2009-06-01','2009-07-01'],['2009-07-01','2009-12-31'],['2010-01-01','2010-01-10']])
   assert.throws(()=>ordinaryInsuredContribution(reviewed('standard-entrepreneur',from,to)),/Unsupported/);
 });
 for(const year of [2020,2021,2022,2023,2024,2025,2026]) {
@@ -151,4 +151,10 @@ for(const [year,rate] of [[2005,12.5],[2006,13.1],[2007,15.5],[2008,15.5],[2009,
 });
 for(const [year,from,to,rate] of [[2006,'01-01','08-31',13.1],[2006,'09-01','12-31',13.1],[2006,'08-31','09-01',13.1],[2009,'01-01','06-30',15.5],[2009,'07-01','12-31',15.5],[2009,'06-30','07-01',15.5]])test(`mandate pension rate ${year}-${from} to ${to} does not change at payroll/entrepreneur transition`,()=>{
  assert.equal(ordinaryInsuredContribution(reviewed('standard-insured-mandate',`${year}-${from}`,`${year}-${to}`)).rate,rate);
+});
+
+// The pension-specific health override is independent of the September payroll transition.
+for(const [from,to] of [['01-01','08-31'],['09-01','12-31'],['08-31','09-01']])test(`2006 entrepreneur ${from}–${to} uses the pension-specific rate`,()=>{
+ const r=ordinaryInsuredContribution(reviewed('standard-entrepreneur',`2006-${from}`,`2006-${to}`));
+ assert.equal(r.rate,17.1);assert.equal(r.afterContributions,82900);assert.equal(r.contributions,17100);
 });

@@ -22,7 +22,7 @@ export interface RegimeWindow {
   rateTenths: number;
 }
 // Documented standard cases only. See ORDINARY-INSURED-INCOME.md for sources,
-// exclusions and why 2006 and the second half of 2009 entrepreneurs remain unsupported.
+// exclusions and why the second half of 2009 entrepreneurs remains unsupported.
 const windows: readonly RegimeWindow[] = [
   {kind:'primary-sole-proprietor',from:'1995-04-01',to:'1995-12-31',rateTenths:100},
   {kind:'primary-company-member',from:'1996-01-01',to:'1996-12-31',rateTenths:100},
@@ -31,6 +31,8 @@ const windows: readonly RegimeWindow[] = [
   ...[100,100,110,110,110,110,115,125].flatMap((rateTenths,i):RegimeWindow[]=>
     (['standard-entrepreneur','standard-insured-mandate'] as const).map(kind=>({kind,from:`${1997+i}-01-01`,to:`${1997+i}-12-31`,rateTenths}))),
   {kind:'standard-entrepreneur',from:'2005-01-01',to:'2005-12-31',rateTenths:165},
+  // Tny 22(7): pension-specific 4.6% health + 8.5% pension + 4% Flt levy.
+  {kind:'standard-entrepreneur',from:'2006-01-01',to:'2006-12-31',rateTenths:171},
   {kind:'standard-entrepreneur',from:'2007-01-01',to:'2007-12-31',rateTenths:195},
   {kind:'standard-entrepreneur',from:'2008-01-01',to:'2008-12-31',rateTenths:195},
   {kind:'standard-entrepreneur',from:'2009-01-01',to:'2009-06-30',rateTenths:195},

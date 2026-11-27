@@ -1043,3 +1043,15 @@ entrepreneur transition is irrelevant to standard mandate rates. No change
 to the 2010 fallback, other mixed categories, simplified inputs/export,
 service, coverage, benefit exclusions or public release gates. See
 [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md) phase 135.
+
+
+## Phase 136 — isolated historical entrepreneurs in 2006
+
+ORD-45 extends the shared standard entrepreneur window to the entire 2006
+payment year: 17.1% (8.5% pension + 4.6% Tny §22(7) health + 4%
+entrepreneur levy). The existing isolated reported-base path applies it
+conditionally to complete, non-clipped common bases without assuming a
+monthly allocation. No sequential or concurrent entrepreneur extension.
+Simplified input/export, service, coverage, benefit exclusions and public
+release gates remain unchanged. See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md)
+phase 136 for primary sources and exclusions.

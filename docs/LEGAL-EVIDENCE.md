@@ -214,3 +214,15 @@ rates or inferred exemptions. Standard 2006 pension-specific override and
 historical exemption changes disclosed; unknown hours, payment dates, common
 bases, cap settlement, rounding and independent validation unresolved.
 Unchanged simplified input/export, benefit exclusions and public gates.
+
+
+Phase 136 **ORD-45 (D)**: standard isolated entrepreneur, 2006-01-01 through
+2006-12-31, 2026 award preview. Tny §22(6)–(7), Flt §46/B(1) as amended
+by 2005 XXVI §47, 2005 CV §15 and 2005 CXIX payment/base amendments,
+2006 LXI §137, MÁK annex 2. See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md)
+phase 136 for sources, corroboration and exclusions. 17.1% pension-specific
+standard common-base deduction; not the historical payroll rate. Existing
+reviewed and conditional isolated paths reuse the full-year window. No
+exemption inference, mixed entrepreneur extension or 2009 H2 allocation.
+Independent legal/award validation, common bases, actual payment dates and
+rounding unresolved. Simplified inputs/export and public gates unchanged.

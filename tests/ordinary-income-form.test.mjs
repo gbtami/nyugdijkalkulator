@@ -75,7 +75,7 @@ function datedLayout(year,category,from=`${year}-01-01`,to=`${year}-12-31`){
  return l;
 }
 test('new PDF base drafts retain uncertainty and never copy dates or confirmation',()=>{
- for(const [year,category] of [[2005,'self-employed'],[2007,'primary-company-member'],[2024,'contractor']]){
+ for(const [year,category] of [[2005,'self-employed'],[2006,'self-employed'],[2007,'primary-company-member'],[2024,'contractor']]){
   const review=reviewRegistry(datedLayout(year,category),start);
   const draft=planOrdinaryDraft(review,start,row(year,{}));
   assert.deepEqual(draft.ordinaryIncome,{...(year<2020?{kind:'standard-entrepreneur'}:{}),gross:'160000',paymentFrom:'',paymentTo:'',capDays:'',confirmed:false});
@@ -83,7 +83,7 @@ test('new PDF base drafts retain uncertainty and never copy dates or confirmatio
  }
 });
 test('new draft rules reject ambiguous categories and unsupported windows',()=>{
- for(const [year,category,from,to] of [[2006,'self-employed'],[2009,'self-employed','2009-01-01','2009-12-31'],[2020,'self-employed','2020-01-01','2020-12-31'],[2024,'mixed-insured'],[2024,'company-member']]){
+ for(const [year,category,from,to] of [[2009,'self-employed','2009-01-01','2009-12-31'],[2020,'self-employed','2020-01-01','2020-12-31'],[2024,'mixed-insured'],[2024,'company-member']]){
   assert.equal(ordinaryBaseDraft(reviewRegistry(datedLayout(year,category,from,to),start),year),undefined);
  }
 });
@@ -203,6 +203,6 @@ test('2005–09 mandate drafts preserve explicit category and never confirm paym
  for(const year of [2005,2006,2007,2008,2009]){
   const review=reviewRegistry(datedLayout(year,'contractor'),start);
   const draft=planOrdinaryDraft(review,start,row(year,{}));
-  assert.deepEqual(draft.ordinaryIncome,{...(year===2006?{}:{kind:'standard-insured-mandate'}),gross:'160000',paymentFrom:'',paymentTo:'',capDays:'',confirmed:false});
+  assert.deepEqual(draft.ordinaryIncome,{kind:'standard-insured-mandate',gross:'160000',paymentFrom:'',paymentTo:'',capDays:'',confirmed:false});
  }
 });

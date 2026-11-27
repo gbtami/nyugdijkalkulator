@@ -310,7 +310,7 @@ test('partial capped year preserves reported base and checks only matched days',
   withheld(cappedBaseReview(1999,{...options,contributionBase:934721}),'unresolved-years');
 });
 test('old category rate hints do not invent full-year regimes for partial or unaudited windows',()=>{
-  for(const [y,category,rate] of [[1997,'contractor',10],[2004,'company-member',12.5],[2006,'contractor',13.1],[2009,'company-member',null],[2010,'contractor',null],[2011,'contractor',16],[2012,'company-member',18.5]]) {
+  for(const [y,category,rate] of [[1997,'contractor',10],[2004,'company-member',12.5],[2006,'contractor',13.1],[2006,'company-member',17.1],[2009,'company-member',null],[2010,'contractor',null],[2011,'contractor',16],[2012,'company-member',18.5]]) {
     const e=year(prepareSimplifiedPdf(cappedBaseReview(y,{category})),y);
     assert.equal(e.trace.sources[0].standardRate,rate);
   }
@@ -912,7 +912,7 @@ for(let y=1997;y<=2012;y++)test(`sole proprietor ${y} accepts exact ceiling, rej
   assert.equal(e.trace.sources[0].category,'self-employed');assert.equal(e.trace.ceiling.amount,cap);
   assert.ok(p.assumptions.includes('historical-sole-proprietor-base'));
   assert.equal(year(r,y).candidate,null);
-  assert.equal(estimatePdfComparison(r).result.detailed.status,(y<=2005||y===2007||y===2008)?'calculated':'not-prepared');
+  assert.equal(estimatePdfComparison(r).result.detailed.status,(y<=2008)?'calculated':'not-prepared');
   assert.deepEqual(estimateSimplifiedPdf(r).result,estimateSimplifiedPdf(capReview(y,{regular:cap})).result);
   withheld(cappedBaseReview(y,{...options,contributionBase:cap+1}),'unresolved-years');
 });
@@ -2326,6 +2326,8 @@ for(const [y,category,kind,rate,ordinary] of [
  [1999,'company-member','standard-entrepreneur',11,12.5],
  [2004,'contractor','standard-insured-mandate',12.5,13.5],
  [2005,'self-employed','standard-entrepreneur',16.5,13.5],
+ [2006,'self-employed','standard-entrepreneur',17.1,14.2],
+ [2006,'company-member','standard-entrepreneur',17.1,14.2],
  [2007,'company-member','standard-entrepreneur',19.5,17],
  [2008,'self-employed','standard-entrepreneur',19.5,17],
  [2005,'contractor','standard-insured-mandate',12.5,13.5],
@@ -2349,6 +2351,7 @@ for(const [y,category,kind,rate,ordinary] of [
  const reviewed=netEarnings({year:y,regular:0,bonus:0,exempt:0,days:a.days,capAlreadyApplied:true,ordinaryInsuredIncome:{kind,paymentFrom:`${y}-01-01`,paymentTo:`${y}-12-31`,gross,regimeConfirmed:true}});
  for(const field of ['regularAfterContributions','tax','net','valorised'])assert.equal(a[field],reviewed[field]);
  assert.equal(Math.sign(d.difference),Math.sign(ordinary-rate));assert.deepEqual(r,copy);
+ if(y===2006){const fill=privateMakFill(r);assert.equal(fill.final,b.result.simplified.final);assert.equal(fill.days,b.result.simplified.days);assert.match(year(d,y).reason,/4,6%/);}
  const p=prepareSimplifiedPdf(r);assert.throws(()=>calculateEstimates({...p.input,earnings:p.input.earnings.map(row=>row.year===y?{...row,assumedHistoricalRegime:kind}:row)}),/Simplified baseline/);
 });
 test('isolated historical partial year and split matched source rows can refine without payment-date inference',()=>{
@@ -2361,7 +2364,7 @@ test('isolated historical partial year and split matched source rows can refine 
 });
 for(const [label,extra] of [
  ['early year',{year:1996}],['modern year',{year:2013}],['unknown kind',{assumedHistoricalRegime:'bogus'}],
- ['unsupported 2006',{year:2006}],['transition 2009',{year:2009}],['transition 2010',{year:2010}],['equal-rate entrepreneur',{year:2012}],
+ ['transition 2009',{year:2009}],['transition 2010',{year:2010}],['equal-rate entrepreneur',{year:2012}],
  ['unverified cap',{capAlreadyApplied:undefined}],['separate cap days',{capDays:365}],['above ceiling',{regular:999999999}],['bonus',{bonus:1}],['exempt',{exempt:1}],['zero',{regular:0}],
  ['other assumption',{assumedMandateBase:100}],['reviewed component',{ordinaryInsuredIncome:{kind:'standard-entrepreneur',paymentFrom:'1999-01-01',paymentTo:'1999-01-01',gross:100,regimeConfirmed:true}}],
 ])test(`isolated historical assumption rejects ${label}`,()=>{
@@ -2657,4 +2660,16 @@ test('concurrent 2006 and 2009 source periods on both sides of payroll transitio
     assert.equal(entry.status,'concurrent-baseline');assert.equal(d.status,'estimated');assert.equal(entry.trace.concurrentDays,i.recognisedDays);
     assert.equal(netEarnings(d.row).assumedMandateContribution.rate,rate);assert.equal(d.row.days,entry.row.days);
   }
+});
+
+// Phase 136: the annual pension override covers either side of the historical payroll change.
+for(const [from,to] of [['01-01','08-31'],['09-01','12-31'],['08-31','09-01']])test(`isolated entrepreneur 2006-${from}–${to} uses 17.1%`,()=>{
+ const r=cappedBaseReview(2006,{category:'self-employed',start:`2006-${from}`,end:`2006-${to}`,contributionBase:10000});
+ const p=prepareSimplifiedPdf(r),entry=year(p,2006),d=prepareDetailedPlan([entry],true)[0];
+ assert.equal(entry.status,'reported-base-baseline');assert.equal(d.status,'estimated');
+ assert.equal(d.row.assumedHistoricalRegime,'standard-entrepreneur');assert.equal(d.row.assumedHistoricalPartialWindow,undefined);
+ assert.match(d.reason,/4,6%/);
+ const a=netEarnings(d.row);assert.equal(a.assumedHistoricalContribution.rate,17.1);assert.equal(a.regularAfterContributions,8290);
+ assert.equal(d.row.days,entry.row.days);assert.equal(d.row.regular,entry.row.regular);
+ const b=estimateSimplifiedPdf(r),e=estimatePdfComparison(r);assert.deepEqual(e.result.simplified,b.result.simplified);
 });

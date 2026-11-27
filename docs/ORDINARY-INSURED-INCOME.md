@@ -165,8 +165,9 @@ Sources (retrieved 2026-11-26; full historical amendment audit remains open):
   changes the personal healthcare rate from 2006-09-01 and specifies 7% from
   2007-01-01. The annex lists 17.1% as the 2006 entrepreneur annual total;
   it is not a proven rate for arbitrary partial payment periods. 2006 is
-  deliberately blocked pending verification of the pension annualisation
-  convention for mixed payment periods.
+  deliberately blocked at this phase pending verification of the pension annualisation
+  convention for mixed payment periods (resolved for the standard common-base
+  case in phase 136 below).
 - [2007 CXXVI §224](https://mkogy.jogtar.hu/jogszabaly?docid=a0700126.TV&pagenum=4)
   gives 9.5% standard pension and 6% personal healthcare rates, corroborating
   the components in the 2008 and first-half 2009 annex rows.
@@ -976,3 +977,53 @@ explicit regime selection and unconfirmed drafts. Full historical amendment
 audit, special exemptions, actual payment dates, common bases, intermediate
 rounding and independent legal/numerical validation remain open. No public
 release gate change.
+
+
+## Phase 136 — standard isolated entrepreneur in 2006 (ORD-45, D)
+
+For the 2026 award development model, extend the standard entrepreneur
+common-base window to payments from 2006-01-01 through 2006-12-31,
+inclusive. The pension-specific total is 17.1% (8.5% pension + 4.6% health
++ 4% entrepreneur levy); this is not the historical payroll total.
+
+- [Tny §22(6)–(7)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.99)
+  prescribes the historical contribution deduction and specifically overrides
+  the 2006 health rate to 4.6%. This is a year-specific rule, not an
+  estimate based on eight months at 4% and four months at 6%. The same
+  override was used for mandate income in ORD-43.
+- [2005 XXVI §47](https://mkogy.jogtar.hu/jogszabaly?docid=a0500026.TV)
+  establishes Flt §46/B(1)'s 4% entrepreneur levy on the health-insurance
+  base, retroactive to 2005-01-01. [2005 CV §15](https://njt.jog.gov.hu/jogszabaly/2005-105-00-00)
+  and [2005 CXIX](https://mkogy.jogtar.hu/jogszabaly?docid=a0500119.TV&pagenum=3)
+  amend payment/base provisions for 2006, not the 4% rate.
+  [2006 LXI §137](https://njt.jog.gov.hu/jogszabaly/2006-61-00-00.0)
+  changes the payroll health rate from September 1. The contemporary
+  [October 2006 explanation](https://www.onadozo.hu/hirek/vallalkozoi-jarulek--5)
+  confirms that the entrepreneur levy continued at 4% after that date.
+- [MÁK annex 2, 2026 edition](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/2.-sz.-melleklet---levonando-jarulekok-szazalekos-kulcsai),
+  page 1 (text and rendered table checked 2026-11-27), explicitly lists
+  8.5% pension, 4.6% health, 4% entrepreneur levy and the 17.1% total.
+  This is corroboration of the legislation, not independent final-amount
+  validation.
+
+Only the existing standard regime is supported: eligible taxable base
+common to the personal contributions, no exemptions or other occupations,
+no EVA or other differing/minimum bases, no unresolved cap settlement.
+The levy has exceptions for pensioners, qualifying concurrent 36-hour
+employment, full-time students and multiple business relationships.
+Neither the source label nor actual paid contribution proves the regime.
+The existing isolated PDF path retains its explicit assumptions about
+payment year, common bases, full coverage and non-clipped ceiling. The
+UI now explains the 2006 health override for entrepreneurs as well as
+mandates. No allocation across the September payroll transition is needed
+under these assumptions. The manual reviewed path and unconfirmed draft
+share the same rate window; the latter now explicitly identifies either
+2006 category. No sequential or concurrent entrepreneur case is broadened.
+
+Synthetic tests cover both entrepreneur categories, full/partial years
+including the August/September boundary, exact cap and excess, annual
+notional taxation and valorisation, unchanged simplified calculation and
+representable MÁK export, and unconfirmed draft selection. The remaining
+2009 H2 and early 2010 transitions are unchanged. Independent legal and
+award validation, exact historical exemptions/base equivalence, actual
+payment dates and intermediate rounding remain open. No release gate change.
