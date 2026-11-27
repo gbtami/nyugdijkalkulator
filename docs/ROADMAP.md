@@ -170,3 +170,6 @@ Annual maintenance: add new year pack only after official coefficients published
 - [x] Support the exact broad historical unemployment service label in the existing 1990–1992 exclusion-only scenario, including specifically identified allowance earnings contained in the broad interval (FAV-08). Preserve subtype uncertainty and verify authentic preparation outcomes; included netting remains unresolved.
 - [x] Add an explicit local 1996 sequential JENYI/JEL conditional scenario with disjoint insurance, per-row aggregate ceiling checks and transparent uncovered service days (ORD-33). Default automatic preparation remains blocked.
 - [ ] Establish historical eligibility/primary status and the cause of uncovered company-member days; investigate concurrent mandate and GYES earnings and historical ceiling treatment separately before complete automatic calculation.
+
+- [x] Add an explicit, narrow 1998 mixed wage/mandate/GYES development scenario with combined cap trace (ORD-34); can combine with earlier selected scenarios, default automatic guards unchanged.
+- [ ] Verify actual mandate insurance, cap settlement, GYES interaction and independent pension calculation before enabling automatic preparation; resolve missing earnings and sequential JENYI/JEL assumptions. Maintain synthetic-only release gate.

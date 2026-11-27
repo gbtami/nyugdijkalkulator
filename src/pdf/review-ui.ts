@@ -1,3 +1,4 @@
+import {mixed1998Scenario} from './mixed-1998.js';
 import {sequential1996Scenario} from './sequential-1996.js';
 import {benefitLabels} from './registry-layout.js';
 import {divisorDraft,planDivisorDraft} from './divisor-draft.js';
@@ -56,6 +57,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag:K,text=''):HTMLElementTag
 const number=new Intl.NumberFormat('hu-HU');
 
 const baselineAssumptions:Record<BaselineAssumption,string>={
+  'confirmed-mixed-1998-scenario':'1998: feltételes teszt. A közölt megbízási alapot külön biztosítási sor hiányában is beszámítható rendszeres keresetnek feltételezzük. A GYES összegét és napjait kihagyjuk az átlagból, a munkabér napjait egyszer számoljuk. A két keresetre együtt a munkabéres napok szerinti napi plafont és az egyszerűsített levonást alkalmazzuk. A tényleges járulékalap, plafonelszámolás és arányos szolgálati idő nem igazolt.',
   'confirmed-sequential-1996-scenario':'1996: feltételes teszt. A külön JENYI és JEL kereseti sorokat főfoglalkozású, beszámítható keresetnek és járulékalapnak feltételezzük, az egyszerűsített éves levonással. Csak a közölt kereseti időszakok napjai osztónapok. A nem lefedett elismert szolgálati napokra nincs feltételezett nulla kereset; az összeg és az osztónapok hatósági kezelése nem igazolt.',
   'confirmed-missing-earnings-scenario':'Külön megerősített, hiányzó történeti kereseti adat: csak az ismert keresetekkel és azok osztónapjaival végzett feltételes teszt. Az elismert szolgálati idő megmarad. A hiányzó kereset nem nulla és nem jogszerűen kizárt jövedelem; az eredmény magasabb vagy alacsonyabb lehet. A hatósági kezelés nem igazolt.',
   'reported-history-only':'Csak a határozatban szereplő időszak adataival számolunk. Feltételezés: a dokumentum előtti és utáni, nem közölt időszakokban nincs további figyelembe veendő kereset vagy szolgálati idő. Nincs jövőbeli kereseti előrejelzés.',
@@ -114,6 +116,12 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
     if(sequential) {
       section.append(button('1996: JENYI / JEL – feltételes teszt',()=>{
         if(window.confirm('Feltételes teszt: a két külön közölt keresetet beszámítható főfoglalkozású jövedelemnek, a közölt kereseti időszakokat osztónapoknak tekintjük. A járulékalappal nem lefedett elismert napok keresete ismeretlen, arra nem számolunk összeget vagy osztónapot. Ez nem igazolt hiánytalan kereset és nem hivatalos számítás. Folytatja a tesztet?'))
+          section.replaceWith(renderBaseline(review,[...confirmedScenarioYears,entry.year].sort((a,b)=>a-b)));
+      }));
+    }
+    if(source&&mixed1998Scenario(review,source)) {
+      section.append(button('1998: munkabér / megbízás / GYES – feltételes teszt',()=>{
+        if(window.confirm('Feltételes teszt: a közölt megbízási alapot beszámíthatónak feltételezzük, a GYES-t és napjait kihagyjuk, a munkabér és a megbízás összegére együtt alkalmazzuk a munkabéres napok szerinti plafont. A szolgálati idő változatlan. A tényleges biztosítás és plafonelszámolás nem igazolt. Folytatja a tesztet?'))
           section.replaceWith(renderBaseline(review,[...confirmedScenarioYears,entry.year].sort((a,b)=>a-b)));
       }));
     }
@@ -180,6 +188,9 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
     let text:string;
     if(year.status==='missing-earnings-scenario') {
       text=`Külön megerősített hiányzó kereseti adat: ${year.recognisedDays} elismert nap megmarad. A feltételes teszt nem használ erre az évre kereseti összeget vagy osztónapot; a tényleges kereset ismeretlen.`;
+    } else if(year.status==='mixed-1998-scenario') {
+      const t=year.trace;
+      text=`Feltételes munkabér / megbízás: ${number.format(t.salary)} + ${number.format(t.mandateBase)} Ft közölt kereset; közös plafon ${number.format(t.combinedLimit)} Ft, feltételezetten kizárt ${number.format(t.excludedByCeiling)} Ft; ${number.format(year.row.regular)} Ft beszámított kereset, ${year.row.days} osztónap (ebből ${t.mandateDays} megbízási nap). GYES: ${number.format(t.benefitBase)} Ft és ${t.benefitDays} nap kizárva az átlagból; ${t.recognisedDays} elismert nap megmarad. Nem igazolt plafonelszámolás.`;
     } else if(year.status==='sequential-1996-scenario') {
       const t=year.trace;
       text=`Feltételes JENYI / JEL: ${number.format(t.salary)} Ft kereset, ${number.format(t.bonus)} Ft jutalom, ${number.format(t.reportedBase)} Ft járulékalap; ${t.salaryDays} + ${t.baseDays} = ${year.row.days} osztónap; ${t.recognisedDays} elismert nap megmarad, ebből ${t.uncoveredDays} naphoz nincs közölt kereset. Nem igazolt nulla kereset.`;

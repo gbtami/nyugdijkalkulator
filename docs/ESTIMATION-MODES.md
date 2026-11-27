@@ -851,3 +851,10 @@ Phase 105 adds an opt-in incomplete historical known-earnings-only **development
 Phase 106 recognises the broad historical unemployment-benefit service designation separately from the specific allowance. For the existing 1990–1992 exclusion-only window, exact broad service evidence is compatible with contained explicitly identified unemployment-allowance payments or absent benefit payment records. No ordinary wages are discarded and no actual benefit subtype, amount or included netting is inferred. See [FAVOURABLE](FAVOURABLE.md), FAV-08.
 
 Phase 107 adds a separately confirmed 1996 sequential JENYI/JEL development scenario. Both reported amounts enter the annual taxable input; only their recorded disjoint earning spans enter the divisor, while all recognised service remains. The uncovered company days are unknown, not verified zero or legally excluded earnings. See [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md), ORD-33. No default automatic fallback, new rate, or detailed comparison; half-coverage and remaining blockers still apply.
+
+Phase 108: explicit `mixed-1998-scenario` for a narrowly matched full-year
+employee with disjoint GYES/wages partition and contained mandate. Retain all
+recognised service, exclude GYES, use wage divisor once and conditionally cap
+combined regular gross using wage days. Not verified eligibility or settlement;
+only the simplified development test with per-year confirmation is available.
+See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md), ORD-34.

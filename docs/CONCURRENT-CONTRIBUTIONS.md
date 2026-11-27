@@ -78,3 +78,47 @@ pension answer absent additional evidence.
 No independent pension calculation located; no new numerical regression
 expectations or user-facing regime choices. Baseline 465 tests and build
 passed; documentation-only patch. Release gates unchanged.
+
+## Phase 108 — conditional 1998 wage, mandate and GYES scenario
+
+Research 2026-11-27, 1998 income only, 2026 award development only (ORD-34).
+[Original Tbj, 1997 LXXX](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0)
+§§5(1)(g), 24(2)–(4), 26(1), 31(1)–(3) and 32 distinguish insured mandate
+eligibility, annual contribution ceiling, non-earning periods, shared ceilings,
+refunds and possible health-contribution exemption. The original §31 explicitly
+uses a combined calendar-year ceiling (with proportional insurance duration
+where applicable), not a hard cap on an individual day's payment. The original
+§24(3) excludes non-earning periods including GYES. [1997 CXLVI §47](https://njt.jog.gov.hu/jogszabaly/1997-146-00-00)
+sets 1998 daily 4,290 HUF / full-year 1,565,850 HUF. Confirmed in [MÁK ceiling annex](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/1.--sz.-melleklet---jarulekfizetesi-felsohatar)
+and [earnings guide](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/utmutato-a-kereseti-adatok-rogzitesehez), p. 1, page images inspected.
+Original legislation and 1997 CLIII §§57,60 inspected; not a complete 1998
+amendment/exception audit. Tny §22(1)(b),(2),(6),(10), §39 and §43 govern the
+2026 award treatment, conditional-benefit exclusion and separate service.
+See FAV-06/07, ORD-07/14/15. Neither an annual reported base nor a positive paid
+pension contribution proves insurance or final cap settlement; later refund,
+private pension membership, payment date, contribution allocation, working
+hours and detailed netting remain unresolved. The simplified MÁK method is not
+proof of the actual payroll cap, especially for GYES and concurrent income.
+
+`mixed1998Scenario` is an explicit opt-in synthetic development scenario, not
+an automatic preparation rule. Require exactly one fully recognised full-year
+employee insurance row and four unambiguous in-year earnings rows: two exact
+GYES categories on opposite sides of one ordinary wage interval, which together
+partition the year without gaps/overlap, and one mandate wholly inside the wage
+interval. Require positive reported wage, mandate and benefit bases in their
+respective columns, positive reported pension contributions, no extra amounts,
+absences, competing relationship, layout or service issues. Assume the mandate
+base is eligible regular earnings despite the missing separate service record;
+assume both paid bases are regular taxable income, all wage days are cap days,
+GYES is excluded from earnings and cap/divisor days and no proportional service
+reduction applies in this year. Apply min(wage + mandate, 4290 × wage days) once
+at the preparation layer, explicitly tracing any hypothetical reduction; no
+allocation to sources, no per-mandate-day clip, no benefit days added to the
+ceiling and no double cap in the engine. This is a hypothetical simplified
+aggregate cap, not verified historical eligible gross; actual cap treatment
+could differ. All 365 recognised days remain, no extra mandate days. The source
+records remain unchanged. No detailed estimate, no automatic bypass, no public
+release-gate change. The probe exposes availability and combined-within-limit
+booleans, not amounts. Synthetic tests include cap boundaries, conflicts and
+all three independent scenario selections. Authentic/official amount validation
+and favourable included GYES netting are outstanding.
