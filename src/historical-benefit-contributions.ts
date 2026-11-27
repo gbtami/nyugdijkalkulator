@@ -1,7 +1,7 @@
 import {yearDays} from './historical.js';
 import {roundProduct} from './rounding.js';
 
-export type HistoricalBenefitKind = 'gyes' | 'gyet' | 'gyed' | 'unemploymentAllowance';
+export type HistoricalBenefitKind = 'gyes' | 'gyet' | 'gyed' | 'unemploymentAllowance' | 'oldUnemploymentAid' | 'transitionalUnemploymentAllowance';
 export interface HistoricalBenefitContributionInput {
   kind: HistoricalBenefitKind;
   /** Actual payment dates, not the dates of insurance or benefit entitlement. */
@@ -10,7 +10,9 @@ export interface HistoricalBenefitContributionInput {
   /** Independently verified contribution-eligible gross, with any cap resolved. */
   gross: number;
   /** Ordinary statutory regime, no exemption, private-fund membership or
-   * unresolved ceiling. For 1996–97 GYES, the amended Cst 13/E regime applies. */
+   * unresolved ceiling. For 1996–97 GYES, the amended Cst 13/E regime applies.
+   * For the 1990 categories, confirm the specific 114/1988 or 7/1990 MT
+   * regime; a generic unemployment registry label does not suffice. */
   regimeConfirmed: true;
 }
 function paymentYear(date: string) {
@@ -25,6 +27,10 @@ export function historicalBenefitContribution(input: HistoricalBenefitContributi
   const year=paymentYear(paymentFrom);
   if(paymentYear(paymentTo)!==year||paymentTo<paymentFrom||input.regimeConfirmed!==true||!Number.isSafeInteger(gross)||gross<=0||gross>1e12) throw new RangeError('Unsupported or unconfirmed historical benefit payment');
   let rate:number|undefined;
+  // 89/1990 MT §§302,487 and 7/1990 MT §§6,8. Keep the two
+  // pre-Flt categories distinct; do not extend to an unverified 1991 claim.
+  if(kind==='oldUnemploymentAid'&&year===1990&&paymentFrom>='1990-05-01') rate=5;
+  if(kind==='transitionalUnemploymentAllowance'&&year===1990) rate=5;
   if(kind==='unemploymentAllowance'&&year===1992&&paymentFrom>='1992-03-01') rate=6;
   if(kind==='gyes'&&((year===1996&&paymentFrom>='1996-04-15')||year===1997)) rate=6;
   if(year>=1998&&year<=2000&&(kind==='gyes'||kind==='gyet'||kind==='unemploymentAllowance'||(kind==='gyed'&&year===2000))) rate=year===1998?7:8;

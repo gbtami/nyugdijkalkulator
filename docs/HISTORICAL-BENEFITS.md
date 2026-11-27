@@ -226,3 +226,63 @@ with conditional net upper bounds of 540,044 and 674,259 HUF. Failure of
 an upper-bound test proves neither favourable inclusion nor an actual
 benefit amount. Arrears, exceptional payments, award histories and
 legal grouping remain unresolved. No statutory cap is added to code.
+
+## Phase 122 — Early unemployment award and payment regimes
+
+Primary-law checkpoints consulted 2026-11-27. Distinguish award dates,
+continued entitlement, entitlement days, and actual payment year. Neither
+an insurance-period label nor a missing gross field identifies a regime.
+
+| Regime / commencement | Ordinary amount ceiling | Exceptions / transition |
+|---|---|---|
+| 114/1988 MT as amended by [6/1990 (I. 18.) MT §§1(3–4),2](https://njt.jog.gov.hu/jogszabaly/1990-6-20-65), effective 1990-01-18 | 3 × minimum wage, before deductions | Rehabilitation earnings supplement may exceed ordinary ceiling; earlier original rule not directly retrieved from NJT |
+| [7/1990 (I. 29.) MT §§4,6,8](https://njt.jog.gov.hu/jogszabaly/1990-7-20-65), effective 1990-01-01 | 2 × minimum wage for the separate transitional allowance; 75% of the earlier aid paid from day 181 | Up to 365 calendar days, distinct eligibility; 5% pension contribution, taxable |
+| [1991 IV original §§26–27,58(1–2)](https://njt.jog.gov.hu/jogszabaly/1991-4-00-00.0), effective 1991-03-01 | 3 × current minimum wage; daily earnings basis monthly / 30; 70% / 50% stages | Rehabilitation exception; existing awards at commencement continue under law applicable at determination; up to 360 + 360 days under original §27 |
+| [1991 LXXXIX §§11–12,28](https://njt.jog.gov.hu/jogszabaly/1991-89-00-00), promulgated/effective 1991-12-29 | 2 × minimum wage at determination; daily earnings basis monthly / 30 | Rehabilitation exception retained; applies to benefits determined after commencement, not all payments from 1992; maximum duration changed to 360 + 180 days |
+| [1992 XV §§1–2](https://njt.jog.gov.hu/jogszabaly/1992-15-00-00), effective 1992-03-26 | Does not amend §26 | Amends §27(5) severance-related delay, with its own 1992-01-10 reference |
+
+Do not infer a 1992 twice-minimum-wage ceiling merely from the year. A
+continued original Flt award may retain the prior regime. Even knowing the
+ordinary applicable multiplier would not rule out the rehabilitation
+exception, arrears, other included wages or other statutory benefit types.
+See MINIMUM-WAGE-EVIDENCE phase 75 for the underlying dated wage values
+and gaps; [10/1991 MüM §§1–2](https://njt.jog.gov.hu/jogszabaly/1991-10-20-39)
+confirms the general 8,000 HUF from 1992-01-01 with lower sector exceptions.
+The old aid's exact daily/monthly payment conversion, including rounding,
+remains open. No automatic statutory ceiling or estimated amount is added.
+
+### Contribution-stage extension (BEN-01, research only)
+
+- [89/1990 (V. 1.) MT §§302(1–3),487(1)](https://njt.jog.gov.hu/jogszabaly/1990-89-20-65)
+  directly establishes 5% pension contribution on old unemployment aid
+  from 1990-05-01. Extend `historicalBenefitContribution` with the distinct
+  `oldUnemploymentAid` category for confirmed payments 1990-05-01 through
+  1990-12-31 only. The 43% payer contribution in §302(2) is not a deduction
+  from the recipient. Earlier original 114/1988 text was available only
+  via a [secondary reproduction](https://www.kodb.hu/jsz/1988_114_mt_rendelet_7458352)
+  (also indicating 5%); retain the earlier date boundary pending primary text.
+- 7/1990 MT §§6(1),8(1) directly establishes 5% and taxability for the
+  separate `transitionalUnemploymentAllowance`. Support confirmed payments
+  1990-01-01 through 1990-12-31 only. No claim is made that the end of 1990
+  was the legal end of either regime; it is a conservative prototype boundary.
+- [51/1991 (III. 31.) Korm. §9, secondary reproduction](https://www.kodb.hu/jsz/1991_51_korm_rendelet_5112898)
+  indicates a new R. §302(4), 5% for Flt unemployment allowance and entrant
+  unemployment aid. The NJT original was unavailable; audit effective date
+  and amendments before adding a 1991/early-1992 rule. Existing confirmed
+  1992-03-01 onward 6% path remains unchanged (1992 IX §§22,49).
+- [1990 CII (inserted §39/A, Annex point 37, §32)](https://mkogy.jogtar.hu/jogszabaly?docid=99000102.TV)
+  (check §39/A as inserted) gives the 1991 employee credit of 250 HUF/month
+  to specified old unemployment benefits too, and defines them by the
+  pre-Flt decrees. The new Flt categories and effective amendments still
+  require an audit. [1991 XC §29(1–2)](https://mkogy.jogtar.hu/jogszabaly?docid=99100090.TV)
+  explicitly includes statutory unemployment allowance in income for the
+  1992 tax regime. Actual tax credit eligibility is not itself proof of the
+  pension-specific annualisation method or credit.
+
+No new PDF classification or favourable-comparison path. Only known gross,
+confirmed category and regime, actual payment dates within the supported
+interval, and the existing provisional contribution rounding are accepted.
+The broad historical unemployment label is still rejected for included
+netting. Tests cover start boundaries, unsupported years and labels,
+cross-year intervals and confirmation. Independent calculation validation
+and the effective amendment chain remain open; no evidence promotion.

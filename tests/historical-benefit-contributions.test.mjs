@@ -32,3 +32,24 @@ test('historical contribution support does not imply netting support',()=>{
 test('unknown regimes, invalid dates, mixed years and unverified amounts fail closed',()=>{
   for(const value of [input('gyes',1999,{regimeConfirmed:false}),input('gyes',1999,{paymentFrom:'1999-02-29'}),input('gyes',1999,{paymentFrom:'1999-12-31',paymentTo:'1999-12-30'}),input('gyes',1999,{paymentTo:'2000-01-01'}),input('gyes',2001),input('unemploymentAllowance',1991),input('gyet',1997),input('jobseekerAllowance',1999),input('gyes',1999,{gross:0}),input('gyes',1999,{gross:1.5}),input('gyes',1999,{gross:NaN})]) assert.throws(()=>historicalBenefitContribution(value),RangeError);
 });
+
+// Phase 122: only explicitly confirmed pre-Flt categories; no registry inference.
+test('1990 transitional unemployment allowance has its own 5% rule',()=>{
+  const r=historicalBenefitContribution(input('transitionalUnemploymentAllowance',1990));
+  assert.equal(r.pensionContribution,6170);assert.equal(r.afterContributions,117230);
+  for(const year of [1989,1991,1992])assert.throws(()=>historicalBenefitContribution(input('transitionalUnemploymentAllowance',year)),RangeError);
+});
+test('old unemployment aid contribution supported from May 1, 1990 only',()=>{
+  const r=historicalBenefitContribution(input('oldUnemploymentAid',1990,{paymentFrom:'1990-05-01'}));
+  assert.equal(r.pensionContributionRate,5);assert.equal(r.afterContributions,117230);
+  assert.throws(()=>historicalBenefitContribution(input('oldUnemploymentAid',1990,{paymentFrom:'1990-04-30'})),RangeError);
+  for(const year of [1989,1991,1992])assert.throws(()=>historicalBenefitContribution(input('oldUnemploymentAid',year)),RangeError);
+});
+test('early unemployment contribution cases require exact category and confirmation',()=>{
+  for(const kind of ['oldUnemploymentAid','transitionalUnemploymentAllowance']) {
+    assert.throws(()=>historicalBenefitContribution(input(kind,1990,{paymentFrom:'1990-05-01',regimeConfirmed:false})),RangeError);
+    assert.throws(()=>historicalBenefitContribution(input(kind,1990,{paymentFrom:'1990-05-01',paymentTo:'1991-01-01'})),RangeError);
+    assert.throws(()=>netIsolatedBenefit({kind,year:1990,gross:123400,days:100,isolatedConfirmed:true}),RangeError);
+  }
+  for(const kind of ['historicalUnemploymentBenefit','unemploymentAllowance'])assert.throws(()=>historicalBenefitContribution(input(kind,1990,{paymentFrom:'1990-05-01'})),RangeError);
+});
