@@ -142,3 +142,42 @@ export function assumedMandateService(review:RegistryReview,row:PensionRow):Prop
   if(row.regular*100<Math.round(t.minimumWageTotal*30))return;
   return t;
 }
+
+export interface SequentialServiceTrace {
+  insuredDays:number;
+  amountDays:number;
+  periods:readonly ({category:'employee'|'contractor';start:string;end:string;service:ProportionalServiceTrace})[];
+}
+
+/** Phase 139: one complete, distinct relationship of each kind. Calculate
+ * separately, not from pooled earnings (a high wage must not offset a low
+ * mandate base). The caller has already accepted the disjoint capped baseline.
+ * Ordinary minimum and applicability assumptions are shared with SRV-01/13. */
+export function assumedSequentialWageMandateService(review:RegistryReview,row:PensionRow):SequentialServiceTrace|undefined {
+  if(row.year<1999||row.year>2012||row.year===2010||row.bonus!==0||row.exempt!==0)return;
+  const {insurance,earnings}=sourceRecordsForYear(review,row.year);
+  if(insurance.length!==2||earnings.length!==2)return;
+  const periods:SequentialServiceTrace['periods'][number][]=[];
+  for(const category of ['employee','contractor'] as const) {
+    const ins=insurance.filter(r=>r.category===category),earn=earnings.filter(r=>r.category===category);
+    if(ins.length!==1||earn.length!==1)return;
+    const i=ins[0]!,e=earn[0]!;
+    if(i.start!==e.start||i.end!==e.end||e.start.slice(0,4)!==String(row.year)||e.end>=review.start||
+      [i,e].some(r=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||
+        r.paidSickLeaveEvidence||r.passiveSicknessBenefit||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.unpaidLeave)||
+      [e.bonus,e.profitShare,e.exemptRegular,e.exemptBonus,e.unpaidDays,category==='employee'?e.contributionBase:e.regular].some(v=>v!==null&&v!==0))return;
+    const gross=category==='employee'?e.regular:e.contributionBase;
+    if(gross===null)return;
+    const service=proportionalPeriodService(e.start,e.end,gross);
+    if(!service||service.insuredDays!==i.recognisedDays)return;
+    // Same conservative aggregate plausibility guard as SRV-13, not an
+    // adjudication of historical monthly mandate insurance eligibility.
+    if(category==='contractor'&&gross*100<Math.round(service.minimumWageTotal*30))return;
+    periods.push({category,start:e.start,end:e.end,service});
+  }
+  periods.sort((a,b)=>a.start.localeCompare(b.start));
+  if(periods[0]!.end>=periods[1]!.start)return;
+  const insuredDays=periods.reduce((n,p)=>n+p.service.insuredDays,0);
+  if(insuredDays!==row.days||periods.reduce((n,p)=>n+p.service.gross,0)!==row.regular)return;
+  return {insuredDays,amountDays:periods.reduce((n,p)=>n+p.service.amountDays,0),periods};
+}

@@ -2702,7 +2702,13 @@ for(const [y,wageRate,mandateRate] of [
  assert.equal(entry.row.regular,600000);assert.equal(entry.row.days,days(`${y}-01-01`,`${y}-12-31`));
  assert.equal(entry.trace.concurrentDays,0);assert.equal(entry.trace.mandateBase,360000);
  assert.ok(p.assumptions.includes('sequential-wage-mandate'));assert.ok(!p.assumptions.includes('concurrent-ordinary'));
- assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+ const monthly={1999:22500,2000:25500,2001:40000,2002:50000,2003:50000,2004:53000,2005:57000,2006:62500,2007:65500,2008:69000,2009:71500,2011:78000,2012:93000}[y];
+ const wageDays=days(`${y}-01-01`,`${y}-06-30`),mandateDays=184;
+ const amount=monthly?Math.min(wageDays,Math.ceil(wageDays*240000/(6*monthly)))+Math.min(mandateDays,Math.ceil(mandateDays*360000/(6*monthly))):entry.row.days;
+ assert.equal(p.input.amountServiceDays,p.input.serviceDays-entry.row.days+amount);
+ assert.equal(entry.sequentialService?.amountDays,monthly?amount:undefined);
+ assert.equal(p.assumptions.includes('assumed-sequential-service'),!!monthly);
+ assert.equal(p.assumptions.includes('unresolved-sequential-service'),!monthly);
  const b=estimateSimplifiedPdf(r),e=estimatePdfComparison(r),d=e.result.detailed;
  assert.equal(e.status,'calculated');assert.equal(d.status,'calculated');assert.deepEqual(e.result.simplified,b.result.simplified);
  const decision=year(d,y),row=decision.row;
@@ -2724,6 +2730,7 @@ test('sequential wage and mandate allow uncovered gaps outside insurance and pre
  l.earnings.push(extra);l.insurance.push(insurance(extra));
  l.earnings.reverse();const p=prepareSimplifiedPdf(get(l)),entry=year(p,y),d=prepareDetailedPlan([entry],true)[0];
  assert.equal(entry.status,'sequential-wage-mandate-baseline');assert.equal(entry.row.days,335);assert.equal(d.status,'estimated');
+ assert.equal(entry.sequentialService,undefined);assert.ok(p.assumptions.includes('unresolved-sequential-service'));assert.equal(p.input.amountServiceDays,p.input.serviceDays);
  assert.match(d.reason,/4,6%/);assert.equal(netEarnings(d.row).regularAfterContributions,Math.round(240003*0.858)+Math.round(360003*0.869));
 });
 test('sequential wage and mandate exact aggregate ceiling, excess and incomplete records',()=>{
@@ -2737,4 +2744,35 @@ test('sequential wage and mandate exact aggregate ceiling, excess and incomplete
  const transition=sequentialHistoricalLayout(2010,{category:'employee',regular:240000,contributionBase:null});withheld(get(transition),'unresolved-years');
  const entry=year(p,y);for(const change of [{concurrentDays:1},{excludedDays:1},{insuredDays:364},{reportedBase:entry.trace.reportedBase+1},{ceiling:{...entry.trace.ceiling,amount:cap-1}}])assert.equal(prepareDetailedPlan([{...entry,trace:{...entry.trace,...change}}],true)[0].status,'simplified');
  assert.throws(()=>netEarnings({...entry.row,year:2010,assumedMandateBase:100,assumedMandatePeriod:'1997-2012-sequential-standard'}),/Unexpected assumed mandate period/);
+});
+
+// Phase 139: the amount-service multiplier changes, never the earnings divisor.
+test('separate wage and mandate service: above-minimum wage cannot offset below-minimum mandate',()=>{
+ const y=2006,l=sequentialHistoricalLayout(y,{category:'employee',regular:450000,contributionBase:null},{contributionBase:120000});
+ const r=get(l),p=prepareSimplifiedPdf(r),entry=year(p,y),t=entry.sequentialService;
+ assert.equal(entry.status,'sequential-wage-mandate-baseline');
+ assert.deepEqual(t.periods.map(p=>[p.category,p.service.gross,p.service.minimumWageTotal,p.service.insuredDays,p.service.amountDays]),[
+  ['employee',450000,375000,181,181],['contractor',120000,375000,184,59]]);
+ assert.equal(t.amountDays,240);assert.equal(t.insuredDays,365);assert.equal(entry.row.days,365);assert.equal(entry.row.regular,570000);
+ assert.equal(p.input.amountServiceDays,p.input.serviceDays-125);assert.ok(p.assumptions.includes('assumed-proportional-service'));
+ const e=estimatePdfComparison(r),b=e.result.simplified,d=e.result.detailed.calculation;
+ assert.equal(b.serviceYears,19);assert.equal(d.serviceYears,19);assert.equal(b.days,p.input.earnings.reduce((n,r)=>n+r.days,0));assert.equal(d.days,b.days);
+ const full=calculateEstimates({...p.input,amountServiceDays:p.input.serviceDays});
+ assert.equal(full.simplified.serviceYears,20);assert.equal(full.simplified.monthly,b.monthly);assert.ok(full.simplified.final>b.final);
+ const fill=privateMakFill(r);assert.equal(fill.years,19);assert.equal(fill.final,b.final);assert.equal(fill.days,b.days);
+ l.insurance.reverse();l.earnings.reverse();assert.deepEqual(year(prepareSimplifiedPdf(get(l)),y).sequentialService,t);
+});
+test('separate sequential service with leap February, partial month and a gap',()=>{
+ const y=2012,l=sequentialHistoricalLayout(y,{category:'employee',start:'2012-01-16',end:'2012-02-29',regular:71300,contributionBase:null},{start:'2012-04-01',end:'2012-06-30',contributionBase:139500});
+ const p=prepareSimplifiedPdf(get(l)),entry=year(p,y),t=entry.sequentialService;
+ assert.equal(entry.status,'sequential-wage-mandate-baseline');assert.equal(entry.row.days,136);
+ assert.deepEqual(t.periods.map(p=>[p.service.minimumWageTotal,p.service.insuredDays,p.service.amountDays]),[[142600,45,23],[279000,91,46]]);
+ assert.equal(t.amountDays,69);assert.equal(p.input.amountServiceDays,p.input.serviceDays-67);
+});
+test('implausibly low reported mandate base retains explicit service fallback, not invented eligibility',()=>{
+ const p=prepareSimplifiedPdf(get(sequentialHistoricalLayout(2006,{category:'employee',regular:240000,contributionBase:null},{contributionBase:112499}))),entry=year(p,2006);
+ assert.equal(entry.status,'sequential-wage-mandate-baseline');assert.equal(entry.sequentialService,undefined);assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+ assert.ok(p.assumptions.includes('unresolved-sequential-service'));assert.ok(!p.assumptions.includes('assumed-sequential-service'));
+ const q=prepareSimplifiedPdf(get(sequentialHistoricalLayout(2006,{category:'employee',regular:240000,contributionBase:null},{contributionBase:112500})));
+ assert.equal(year(q,2006).sequentialService.periods[1].service.amountDays,56);
 });

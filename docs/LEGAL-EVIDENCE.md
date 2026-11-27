@@ -250,3 +250,5 @@ annual PIT and unchanged recognised-day fallback for amount service. Actual
 payment dates, exemptions, common bases, cap settlement, rounding, mixed
 proportional service and independent legal/award validation unresolved.
 Existing prepared cases and release gates unchanged.
+
+Phase 139 **SRV-20 (D)**: conditional separate proportional-service calculations for one exactly matched disjoint wage and insured mandate period, 1999–2009 and 2011–2012 income, 2026 awards. Tny §39(1) (2026-09-27), Vhr §56(1)–(2) (2026-07-01), SRV-01/13, ORD-47 and MW-01; see [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md) phase 139. Separate rounding and general minimum/base/applicability assumptions; old Tbj §5(1)(g) plausibility guard does not adjudicate monthly eligibility. Synthetic regression only. Entitlement, divisor and earnings unchanged; both estimates/export share the reduced amount-service multiplier. 1997/98, multi-record, low mandate and concurrent service fallback; authentic fields, exceptions and independent grouping/amount validation unresolved.

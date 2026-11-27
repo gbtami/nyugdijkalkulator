@@ -1078,3 +1078,14 @@ year as an explicit fallback for unresolved mixed proportional service.
 No new rates, payment-date inference, 2010 transition, benefit rule or
 release approval. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md)
 phase 138. Existing prepared estimates and export semantics are unchanged.
+
+## Phase 139 — sequential wage/mandate amount-service refinement
+
+SRV-20 supersedes the phase 138 service fallback only for one exactly matched
+ordinary relationship of each kind in 1999–2009 and 2011–2012. Both modes
+use the sum of separately calculated amount-days; eligibility/coverage service,
+earnings and divisor remain unchanged. The MÁK export uses the resulting
+completed amount-years. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md)
+phase 139 for assumptions and unresolved grouping/rounding validation. Other
+sequential shapes and all concurrent cases retain their explicit service
+fallbacks. No change to release gates.
