@@ -78,7 +78,12 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
           (entry.trace.kinds??[entry.trace.kind]).every(k=>k==='gyed')&&
           !entry.trace.wage&&!base.annual.some(a=>a.year===year)?
           inverse1997TaxableGrossThreshold(grossThreshold):null;
-        return {year,grossThreshold,...(taxable1997GrossThreshold===null?{}:{taxable1997GrossThreshold})};
+        if(taxable1997GrossThreshold===null)return {year,grossThreshold};
+        // Sufficient daily ceilings only if the entire gross consists of
+        // 365 daily payments. Round a hypothetical 75% benefit UP to HUF.
+        const taxable1997DailyGrossThreshold=Math.floor(taxable1997GrossThreshold/365);
+        const taxable1997DailyBaseThreshold=Math.floor(taxable1997DailyGrossThreshold*4/3);
+        return {year,grossThreshold,taxable1997GrossThreshold,taxable1997DailyGrossThreshold,taxable1997DailyBaseThreshold};
       }
       return {family:f,years:rows.map(r=>r.year),gross,contribution,
         grossSingleMissing:singleMissingGross(gross),contributionSingleMissing:contribution?singleMissingGross(contribution):null};

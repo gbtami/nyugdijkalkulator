@@ -148,8 +148,25 @@ test('conditional tax threshold is offered only for isolated full-year missing 1
  const at=n=>roundProduct(taxable1997NetUpper(n),factorThousandths(1997),1000);
  assert.ok(at(t.taxable1997GrossThreshold)<=g.gross.unresolved.maxCombinedIncludedValorised);
  assert.ok(at(t.taxable1997GrossThreshold+1)>g.gross.unresolved.maxCombinedIncludedValorised);
+ const d=t.taxable1997DailyGrossThreshold,b=t.taxable1997DailyBaseThreshold;
+ assert.ok(d*365<=t.taxable1997GrossThreshold);
+ assert.ok((d+1)*365>t.taxable1997GrossThreshold);
+ assert.ok(Math.ceil(b*3/4)<=d);
+ assert.ok(Math.ceil((b+1)*3/4)>d);
  for(const row of [benefitRow(1997,'gyed',null,364),benefitRow(1997,'gyes',null,365),benefitRow(1997,'gyed',null,365,['gyed','gyes'])]) {
   const single=benefitUpperBoundReference([row,...rows.slice(1)],base).familyScenarios[1].grossSingleMissing;
   assert.equal(single.taxable1997GrossThreshold,undefined);
+  assert.equal(single.taxable1997DailyGrossThreshold,undefined);
+  assert.equal(single.taxable1997DailyBaseThreshold,undefined);
  }
+});
+
+test('hypothetical historical daily earnings ceilings straddle a synthetic net budget',()=>{
+ const annualNetBudget=600000;
+ const grossThreshold=inverse1997TaxableGrossThreshold(annualNetBudget);
+ const dailyThreshold=Math.floor(grossThreshold/365);
+ assert.ok(Math.ceil(2500*0.75)<=dailyThreshold);
+ assert.ok(Math.ceil(3300*0.75)>dailyThreshold);
+ assert.ok(taxable1997NetUpper(2500*0.75*365)<=annualNetBudget);
+ assert.ok(taxable1997NetUpper(3300*0.75*365)>annualNetBudget);
 });

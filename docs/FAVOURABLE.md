@@ -504,3 +504,16 @@ missing gross, to change any unresolved flag, to choose a legal group or
 to alter either pension test amount. Non-1997, partial years, mixed types
 and mixed income are not eligible for this extra diagnostic. Synthetic
 boundary and guard tests only; no independent oracle or release approval.
+
+## Phase 121 — Conditional daily GYED thresholds
+
+For the same restricted phase 120 diagnostic, convert the sufficient
+annual taxable gross threshold `G` to `d = floor(G / 365)`, and to
+`b = floor(4*d / 3)` under a hypothetical 75% daily rate rounded upward
+to whole HUF. Thus 365 daily gross payments not exceeding `d`, or
+365 payments each no greater than `ceil(0.75*b)`, fit the annual bound.
+The conversion requires no other or arrears payments. It is not a
+verified statutory maximum or a new estimate. Both the tax classification
+and preserved daily ceiling remain conditional (HISTORICAL-BENEFITS
+phase 121). All grouping, baseline and contribution assumptions remain;
+no change to pension results or missing amounts. Synthetic boundary tests.

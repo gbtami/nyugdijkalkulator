@@ -189,3 +189,40 @@ The ceiling itself is NOT yet established for all preserved GYED awards,
 and a complete payment-year amount need not equal entitlement days times
 an ordinary daily maximum. No inferred payment, cap or taxable status is
 passed to the pension engine. See FAVOURABLE phase 120 for the inverse test.
+
+## Phase 121 — Preserved GYED amendment chain and daily thresholds
+
+Further source checks (2026-11-27):
+
+- [1993 VIII §9](https://mkogy.jogtar.hu/jogszabaly?docid=99300008.TV)
+  replaces T. §25: distinguish the sickness-benefit branch, the separate
+  180-day earnings branch and its fallback capped at twice the minimum
+  wage divided by 30. [39/1993 Korm. §§11–14](https://njt.jog.gov.hu/jogszabaly/1993-39-20-22)
+  supplies the associated daily-base mechanics. A ceiling on general
+  contributory earnings does not by itself prove a daily GYED maximum
+  across every award history. In particular check the 180-day branch.
+- [43/1995 AB](https://njt.jog.gov.hu/jogszabaly/1995-43-30-75)
+  annulled 1995 XLVIII §83 before entry into force. Do not use that
+  proposed amendment to T. §25. 1996 XXII §36(4)(b) preserves the rules
+  in force on 1996-04-14; reconstruct that effective version.
+- [1996 LXXXVII §§12,27](https://mkogy.jogtar.hu/jogszabaly?docid=99600087.TV)
+  raises the general daily contribution ceiling to 3,300 HUF in 1997.
+  [Csabai Mérleg, January 1997, printed p. 6](https://behir.hu/web/content/merleg/1997/3/csabai-merleg-1997-3.pdf)
+  (page image inspected) describes the 2,500 to 3,300 change and its
+  effect on sickness/maternity calculations, but does not prove a new
+  GYED ceiling. Neither amount is a verified universal GYED cap.
+- The original 1995 CXVII §3 point 21 treats taxable social insurance
+  benefits as wage; §34 names GYES/GYET, not GYED. Original Annex 1
+  social exemptions do not name GYED. [1996 LXXXIII §2, §64 and Annex 1](https://mkogy.jogtar.hu/jogszabaly?docid=99600083.TV)
+  changes the social-insurance-benefit definition (point 15) and social
+  exemption point 1.3, not the wage definition or an explicit GYED
+  exemption. This strengthens the fully taxable hypothesis, but does
+  not complete the effective 1997 amendment and pension-notional-tax
+  audit. Keep the existing conditional status.
+
+Sensitivity only: at 75% for 365 days, hypothetical daily bases of
+2,500 and 3,300 HUF would yield 684,375 and 903,375 HUF gross respectively,
+with conditional net upper bounds of 540,044 and 674,259 HUF. Failure of
+an upper-bound test proves neither favourable inclusion nor an actual
+benefit amount. Arrears, exceptional payments, award histories and
+legal grouping remain unresolved. No statutory cap is added to code.
