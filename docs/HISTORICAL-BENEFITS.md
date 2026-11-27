@@ -354,3 +354,42 @@ all additional gross fits the stated bound. No missing amounts estimated,
 no arbitrary grouping, no change to the pension paths. Synthetic tests
 cover partial coverage, missing versus explicit zero, family isolation,
 and the exact adjacent integer threshold.
+
+## Phase 125 — Recorded contributions and partial family thresholds
+
+Research checkpoints (2026-11-27, 2026 award preview):
+
+- [Tny §22(6)(a), (7), text effective 2026-09-27](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+  prescribes contribution amounts calculated using the statutory rates at
+  payment, including special pension-calculation rates in §22(7). A recorded
+  payment is evidence, not an automatic substitute for this calculation.
+- [Vhr §§14(6),15(1),16(1), text effective 2026-07-01](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22)
+  applies the netting rules to conditional benefits and links divisor days
+  to included earnings. Tny §22(2) refers to the amount of the benefit,
+  not necessarily a reported capped contribution base. Tny §96(2)(f),(h)
+  distinguishes earnings/contribution data from award/payment data in the
+  register. Neither provision establishes the exact legacy export-column
+  mapping for every benefit regime.
+- [MÁK extract guidance](https://www.allamkincstar.gov.hu/nyugdij/nyugdijbiztositasi-nyilvantartas/kivonat-a-nyugdijbiztositasi-nyilvantartas-adatairol)
+  identifies contribution-related earnings and service data and describes
+  the data reconciliation process for incomplete extracts. It does not
+  certify that every historical contribution-base cell is uncapped gross
+  benefit, or that a paid pension-purpose contribution is the employee's
+  entire statutory deduction. Original reporting instructions and effective
+  benefit-specific regimes remain unresolved. No new historical rate.
+
+Extend the existing single-unresolved-year family diagnostic to show the
+remaining gross budget after subtracting the matched, positive reported
+base for an isolated partially documented year. This also applies to the
+conditional contribution-stage family comparison, without using recorded
+contributions as deductions. The daily threshold divides the remaining
+budget by the number of uncovered/zero-base days, not proven payment days.
+Assume complete gross for covered periods and all other gross within the
+remaining budget; do not infer missing amounts or confirm any statutory
+ceiling. Negative remaining budget is inconclusive; zero is distinct from
+unknown. Mixed years, excluded annual earnings and absent partial coverage
+are not eligible. The included alternative remains unbounded and neither
+pension path changes. Synthetic regression tests verify the exact adjacent
+integer boundary, family isolation, observed-contribution independence,
+and exhausted/absent coverage. No independent validation or evidence
+promotion. Earlier 2026 award-date effective texts still need audit.

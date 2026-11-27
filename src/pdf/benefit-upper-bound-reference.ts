@@ -73,17 +73,26 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
         // explicitly hypothetical tax threshold. Never infer taxable status
         // or a benefit ceiling from its registry label.
         const entry=years.find(y=>y.year===year);
+        // Only isolated, partially documented years have an attributable
+        // known base. No deductions from recorded contributions, no inferred
+        // payment days, and no use of headroom from another family.
+        const coverage=entry?.status==='benefit-baseline'&&!entry.trace.wage&&!base.annual.some(a=>a.year===year)?entry.trace.financialCoverage:undefined;
+        const knownGross=entry?.status==='benefit-baseline'?entry.trace.gross:0;
+        const missingDays=coverage?u.additionalDays-coverage.baseDays:0;
+        const remaining=coverage&&coverage.baseDays>0&&missingDays>0&&knownGross>0?
+          {knownGross,missingDays,grossThreshold:grossThreshold>=knownGross?grossThreshold-knownGross:null,
+            dailyGrossThreshold:grossThreshold>=knownGross?Math.floor((grossThreshold-knownGross)/missingDays):null}:null;
         const taxable1997GrossThreshold=year===1997&&u.additionalDays===365&&
           entry?.status==='benefit-baseline'&&entry.trace.kind==='gyed'&&
           (entry.trace.kinds??[entry.trace.kind]).every(k=>k==='gyed')&&
           !entry.trace.wage&&!base.annual.some(a=>a.year===year)?
           inverse1997TaxableGrossThreshold(grossThreshold):null;
-        if(taxable1997GrossThreshold===null)return {year,grossThreshold};
+        if(taxable1997GrossThreshold===null)return {year,grossThreshold,remaining};
         // Sufficient daily ceilings only if the entire gross consists of
         // 365 daily payments. Round a hypothetical 75% benefit UP to HUF.
         const taxable1997DailyGrossThreshold=Math.floor(taxable1997GrossThreshold/365);
         const taxable1997DailyBaseThreshold=Math.floor(taxable1997DailyGrossThreshold*4/3);
-        return {year,grossThreshold,taxable1997GrossThreshold,taxable1997DailyGrossThreshold,taxable1997DailyBaseThreshold};
+        return {year,grossThreshold,remaining,taxable1997GrossThreshold,taxable1997DailyGrossThreshold,taxable1997DailyBaseThreshold};
       }
       return {family:f,years:rows.map(r=>r.year),gross,contribution,
         grossSingleMissing:singleMissingGross(gross),contributionSingleMissing:contribution?singleMissingGross(contribution):null};

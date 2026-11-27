@@ -227,3 +227,41 @@ test('remaining ceiling uses one rounding per year and returns null if known gro
  assert.equal(inverseRemainingDailyGrossThreshold(rows,value(0)-1),null);
  assert.throws(()=>inverseRemainingDailyGrossThreshold([{...rows[0],missingDays:0}],1000),RangeError);
 });
+
+test('partial single missing childcare year consumes only its own family budget',()=>{
+ const row=benefitRow(1997,'gyed',null,365);
+ Object.assign(row.trace,{gross:41000,financialCoverage:{recordDays:210,baseDays:200,contributionDays:200,recordedContribution:2460}});
+ const known=benefitRow(2024,'gyes',5000,10),other=benefitRow(2025,'jobseekerAllowance',null,10);
+ const r=benefitUpperBoundReference([row,known,other],base),g=r.familyScenarios[1],t=g.grossSingleMissing;
+ assert.equal(r.all,null);assert.equal(g.gross.all,null);
+ assert.deepEqual(t.remaining,{knownGross:41000,missingDays:165,grossThreshold:t.grossThreshold-41000,dailyGrossThreshold:Math.floor((t.grossThreshold-41000)/165)});
+ const at=x=>benefitUpperBounds(base,[{year:1997,grossUpper:41000+x,additionalDays:365},{year:2024,grossUpper:5000,additionalDays:10}]).all.status;
+ assert.equal(at(t.remaining.grossThreshold),'cannot-improve');assert.equal(at(t.remaining.grossThreshold+1),'inconclusive');
+ assert.equal(at(t.remaining.dailyGrossThreshold*165),'cannot-improve');assert.equal(at((t.remaining.dailyGrossThreshold+1)*165),'inconclusive');
+ assert.equal(r.annual[0].grossUpper,null);
+ // Recorded contributions are not deducted, and the other family is irrelevant.
+ row.trace.financialCoverage.recordedContribution=4100;
+ assert.deepEqual(benefitUpperBoundReference([row,known,benefitRow(2025,'jobseekerAllowance',2000,10)],base).familyScenarios[1].grossSingleMissing.remaining,t.remaining);
+});
+test('partial family threshold distinguishes exhausted budget and absent coverage',()=>{
+ const row=benefitRow(1997,'gyed',null,365),known=benefitRow(2024,'gyes',5000,10),other=benefitRow(2025,'jobseekerAllowance',null,10);
+ const read=()=>benefitUpperBoundReference([row,known,other],base).familyScenarios[1].grossSingleMissing;
+ assert.equal(read().remaining,null);
+ Object.assign(row.trace,{gross:read().grossThreshold+1,financialCoverage:{recordDays:200,baseDays:200,contributionDays:0,recordedContribution:null}});
+ assert.equal(read().remaining.grossThreshold,null);assert.equal(read().remaining.dailyGrossThreshold,null);
+ row.trace.gross=read().grossThreshold;
+ assert.equal(read().remaining.grossThreshold,0);assert.equal(read().remaining.dailyGrossThreshold,0);
+ row.trace.financialCoverage.baseDays=365;
+ assert.equal(read().remaining,null);
+});
+test('partial family threshold also follows the reconciled contribution-only bound',()=>{
+ const row=benefitRow(1997,'gyed',null,365),known=benefitRow(1999,'gyes',180000,365),other=benefitRow(2025,'jobseekerAllowance',null,10);
+ Object.assign(row.trace,{gross:51000,financialCoverage:{recordDays:210,baseDays:200,contributionDays:200,recordedContribution:3060}});
+ const ref={year:1999,included:{eligibleGross:180000,days:365,afterContributions:165600}};
+ const g=benefitUpperBoundReference([row,known,other],base,[ref]).familyScenarios[1];
+ const t=g.contributionSingleMissing;
+ assert.ok(t.remaining.grossThreshold>g.grossSingleMissing.remaining.grossThreshold);
+ assert.equal(t.remaining.grossThreshold,t.grossThreshold-51000);
+ const at=x=>benefitUpperBounds(base,[{year:1997,grossUpper:51000+x,additionalDays:365},{year:1999,grossUpper:180000,afterContributionsUpper:165600,additionalDays:365}]).all.status;
+ assert.equal(at(t.remaining.grossThreshold),'cannot-improve');assert.equal(at(t.remaining.grossThreshold+1),'inconclusive');
+});
