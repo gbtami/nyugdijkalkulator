@@ -1,3 +1,4 @@
+import {netEarnings} from '../net-earnings.js';
 import {proportionalPeriodService} from './proportional-service.js';
 
 // Research reference only. Never infer a tax regime, tier or paid month from
@@ -32,4 +33,15 @@ export function kataFullYearReference(year:number,tier:'standard'|'higher') {
     gross+=base;
   }
   return proportionalPeriodService(`${year}-01-01`,`${year}-12-31`,gross);
+}
+
+/** Research-only MÁK-method netting for a complete, explicitly supplied
+ * synthetic KATA year. The guide enters the statutory benefit base as regular
+ * gross. This does not resolve detailed KATA contribution treatment or PDF
+ * field semantics. Never call from automatic preparation. */
+export function kataFullYearBaselineNetting(year:number,tier:'standard'|'higher') {
+  const service=kataFullYearReference(year,tier);
+  if(!service)return;
+  const earnings=netEarnings({year,regular:service.gross,bonus:0,exempt:0,days:service.insuredDays});
+  return {service,earnings};
 }

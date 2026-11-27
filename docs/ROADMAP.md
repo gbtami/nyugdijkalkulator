@@ -141,4 +141,5 @@ Annual maintenance: add new year pack only after official coefficients published
 - [ ] Investigate explicit KATA labels, statutory benefits-base semantics and historical netting/service treatment; establish reliable ordinary-regime classification before extending generic sole-proprietor earnings coverage.
 
 - [x] Record KATA monthly benefit-base references, compare published proportional-service checkpoints and guard explicit KATA hints (SRV-16, [KATA](KATA.md)); no automatic calculation.
-- [ ] Resolve 2016/2021 day discrepancies, KATA-specific pension netting, authentic PDF labels/base and paid-month semantics, historical exemptions and 2022 transition before automatic preparation.
+- [x] Document MÁK simplified regular-gross KATA mapping and sequential baseline netting; add research-only full-year helper and pending oracle cases (ORD-29).
+- [ ] Resolve 2016/2021 day discrepancies, detailed KATA deduction treatment, authentic PDF labels/base and paid-month semantics, historical exemptions and 2022 transition before automatic preparation. Obtain independent netting observations; do not infer actual service from the oracle form.

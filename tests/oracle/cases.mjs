@@ -40,6 +40,12 @@ export const cases = [
   scenario('ceiling-2012','Gross at the final capped year ceiling',20,withRow(historical,row(2012,21700*366))),
   scenario('uncapped-2013','Above the old ceiling after its abolition',20,[...historical.filter(r=>r.year!==2013),row(2013,12000000)]),
   scenario('split-1992','Both 1992 periods, below the cap',25,[...historical,row(1992,420000,{bonus:20000,capAlreadyApplied:true})],{split1992:[{days:60,regular:70000,bonus:0,exempt:0},{days:306,regular:350000,bonus:20000,exempt:0}]}),
+  // KATA benefit-base amounts entered as ordinary regular gross, as instructed
+  // by MÁK's earnings guide. Hold service fixed to isolate baseline netting;
+  // these probes do not adjudicate actual KATA service or detailed deductions.
+  scenario('kata-baseline-2015','KATA 2015 standard base; isolate simplified netting',25,withRow(historical,row(2015,975600))),
+  scenario('kata-baseline-2019-higher','KATA 2019 higher-tier base with midyear change; isolate simplified netting',25,withRow(historical,row(2019,1934400))),
+  scenario('kata-baseline-2025','New KATA 2025 base; isolate simplified netting',25,withRow(historical,row(2025,1296000))),
   // Fixed 2025 gross selected offline to expose the documented +8 HUF total
   // discrepancy in the final 5-HUF rounding; not an official observation.
   scenario('rounding-2001','Amplifies the known 2001 intermediate discrepancy to a 5 HUF final difference',25,[...historical.filter(r=>r.year!==2025),row(2025,2402551),row(2001,1995494,{bonus:180000})]),

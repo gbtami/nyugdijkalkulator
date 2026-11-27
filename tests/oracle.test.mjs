@@ -288,7 +288,18 @@ for(const [years,amount] of [
   });
 }
 
-test('completed 2026 differential suite retains all live observations and only documented differences',()=>{
-  assert.deepEqual(Object.keys(ledger.observations).sort(),cases.filter(c=>!c.localOnly).map(c=>c.id).sort());
+test('completed 2026 differential cohort retains all observations; only new KATA probes may be pending',()=>{
+  const pendingAllowed=new Set(['kata-baseline-2015','kata-baseline-2019-higher','kata-baseline-2025']);
+  const missing=cases.filter(c=>!c.localOnly&&!ledger.observations[c.id]).map(c=>c.id);
+  assert.ok(missing.every(id=>pendingAllowed.has(id)),missing.join(', '));
+  for(const id of Object.keys(ledger.observations))assert.ok(cases.some(c=>!c.localOnly&&c.id===id),id);
   assert.deepEqual(Object.entries(ledger.observations).filter(([id,o])=>run(id).final!==o.amount).map(([id])=>id).sort(),['below-minimum','minimum-full']);
+});
+
+test('KATA baseline oracle probes use statutory gross and unreduced divisor with fixed service',()=>{
+ for(const [id,year,gross] of [['kata-baseline-2015',2015,975600],['kata-baseline-2019-higher',2019,1934400],['kata-baseline-2025',2025,1296000]]) {
+  const c=byId(id),r=formRows(c).find(row=>row.period===`${year}-01-01`);
+  assert.deepEqual(r,{period:`${year}-01-01`,days:365,regular:gross,bonus:0,exempt:0});
+  assert.equal(serviceYears(c),25);assert.equal(c.input.serviceDays,c.input.amountServiceDays);
+ }
 });
