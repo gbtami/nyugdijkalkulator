@@ -512,3 +512,22 @@ test('unruled accident sickness is not trusted full-value evidence',()=>{
  const p=basic();p[1]=page(2,[...head('earnings',100),...row(earn,140,[1,'2016.01.05.','2016.01.06.',2,null,'Baleseti táppénz',null,null,null,null,null,null,null])]);
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[0].category,'unpaid');assert.equal(r.earnings[0].accidentSicknessBenefit,undefined);
 });
+
+test('exact passive sickness evidence is distinct in both ruled tables',()=>{
+ const p=basic();
+ p[0]=ruled(page(1,[...head('insurance',100),...row(ins,140,[1,'2010.06.01.','2010.06.30.','Minta',null,30]),word('Passzív táppénz',345,140,50)]),[118,160],ins);
+ p[1]=ruled(page(2,[...head('earnings',100),...row(earn,140,[1,'2010.06.01.','2010.06.30.',30,null,null,null,null,null,null,null,null,null]),word('Passzív táppénz',390,140,50)]),[118,160]);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);
+ for(const a of [...r.insurance,...r.earnings]){assert.equal(a.category,'passive-sickness');assert.equal(a.passiveSicknessBenefit,true);assert.equal(a.sicknessBenefit,undefined);}
+});
+test('unruled or qualified passive labels remain unresolved evidence',()=>{
+ for(const label of ['Passzív táppénz','Passzív táppénz egyéb','Baleseti passzív táppénz']){
+  const p=basic();p[1]=page(2,[...head('earnings',100),...row(earn,140,[1,'2010.06.01.','2010.06.30.',30,null,null,null,null,null,null,null,null,null]),word(label,390,140,50)]);
+  const r=extractRegistryLayout(p);assert.equal(r.earnings[0].category,'passive-sickness');assert.equal(r.earnings[0].passiveSicknessBenefit,undefined);
+ }
+});
+test('ambiguous cross-page passive sickness revokes exact evidence and preserves review hint',()=>{
+ const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...row(earn,140,[1,'2010.06.01.','2010.06.30.',30,null,null,null,null,null,null,null,null,null]),word('Passzív táppénz',390,140,50)]),[118,160]);
+ p.push(page(3,[...head('earnings',100),word('egyéb jogviszony',390,130),...erow(2,160)]));
+ const r=extractRegistryLayout(p);assert.equal(r.earnings[0].category,'passive-sickness');assert.equal(r.earnings[0].passiveSicknessBenefit,undefined);assert.equal(r.earnings[1].category,'passive-sickness');
+});

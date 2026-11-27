@@ -825,3 +825,5 @@ Phase 83 withholds both estimates for unresolved same-family overlapping earning
 ## Phase 86 — recognised service without earnings
 
 A complete ordinary sickness year in 2013–2019 can now be prepared as `full-year-sickness` with a separate trace, no earnings row and no divisor days, retaining the authority's recognised service in both methods and in the half-coverage test. Exact dated and counted absence rows must exhaust the year without overlaps or gaps; no nonzero monetary fields or other relationships. A matching explicit zero wage row is optional. This is a narrow record-only assumption, not a general missing-income fallback. See [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md), SRV-07. No engine or release change.
+
+Phase 88: `passive-sickness` and `mixed-passive-sickness` retain already recognised passive service, with zero earnings/divisor for the benefit and optional separate ordinary wage row. Only the exact disjoint, below-ceiling, no-proportional-reduction wage scenario is supported; see [PASSIVE-SICKNESS](PASSIVE-SICKNESS.md).

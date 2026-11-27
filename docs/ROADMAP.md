@@ -120,3 +120,6 @@ Annual maintenance: add new year pack only after official coefficients published
 
 - [x] Support exact accident sickness labels in the existing matched ordinary proportional-service, mixed absence and full-year sickness scenarios, 2013–2019 (SRV-08). Preserve subtype and other guards. Authentic validation pending.
 - [ ] Investigate passive sickness outside employment and child-care sickness; do not infer service or earnings from label alone.
+
+- [x] Support separately recognised passive sickness with no contributory earnings and optionally one disjoint ordinary wage pair, 1999–2011-06-30 (SRV-09, [PASSIVE-SICKNESS](PASSIVE-SICKNESS.md)); no service double counting.
+- [ ] Verify authentic passive sickness records, historical transition, other dates and capped/low-wage combinations; investigate child-care sickness.

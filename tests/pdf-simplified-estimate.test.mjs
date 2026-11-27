@@ -1508,3 +1508,71 @@ for(const y of [2012,2021])test(`accident proportional service outside phase 87 
 test('accident sickness and ordinary sickness overlap cannot reconcile partial insurance',()=>{
  const l=accident(mixedAbsenceCareer());l.earnings.push({...l.earnings.at(-1),serial:52,accidentSicknessBenefit:undefined,sicknessBenefit:true});withheld(get(l),'unresolved-years');
 });
+
+function passiveCareer({y=2010,mixed=true,explicit=true}={}) {
+ const l=career(),w=l.earnings.find(e=>e.start.startsWith(`${y}-`));
+ const wages=l.earnings.filter(e=>e!==w);
+ const insured=l.insurance.filter(e=>e.serial!==w.serial);
+ const p=wage(y,{serial:99,category:'passive-sickness',passiveSicknessBenefit:true,start:`${y}-06-01`,end:`${y}-06-30`,regular:null,unpaidDays:30});
+ if(mixed) {
+  const salary={...w,end:`${y}-05-31`,regular:1500000};
+  wages.push(salary);insured.push(insurance(salary));
+ }
+ if(explicit)wages.push(p);
+ insured.push(insurance(p,{category:'passive-sickness',passiveSicknessBenefit:true}));
+ return career(wages,{insurance:insured});
+}
+for(const y of [2006,2008,2010,2011])for(const mixed of [true,false])for(const explicit of [true,false])test(`passive sickness ${y}, mixed ${mixed}, earnings row ${explicit}`,()=>{
+ const l=passiveCareer({y,mixed,explicit}),r=get(l),p=prepareSimplifiedPdf(r);
+ assert.equal(p.status,'prepared');const a=p.years.find(e=>e.year===y);
+ assert.equal(a.status,mixed?'mixed-passive-sickness':'passive-sickness');
+ assert.equal(a.trace.passiveDays,30);assert.equal(a.trace.explicitBenefitRow,explicit);
+ assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+ const row=p.input.earnings.find(e=>e.year===y);
+ if(mixed)assert.deepEqual(row,{year:y,regular:1500000,bonus:0,exempt:0,days:days(`${y}-01-01`,`${y}-05-31`)});
+ else assert.equal(row,undefined);
+ assert.ok(p.assumptions.includes('passive-sickness'));assert.equal(year(r,y).partialCandidate,undefined);
+ assert.equal(estimatePdfComparison(r).status,'calculated');
+});
+for(const [label,mutate] of [
+ ['untrusted insurance',l=>delete l.insurance.at(-1).passiveSicknessBenefit],
+ ['untrusted earnings',l=>delete l.earnings.at(-1).passiveSicknessBenefit],
+ ['positive benefit money',l=>l.earnings.at(-1).regular=1],
+ ['positive benefit contribution',l=>l.earnings.at(-1).paidPensionContribution=1],
+ ['incorrect absence count',l=>l.earnings.at(-1).unpaidDays=29],
+ ['unmatched benefit dates',l=>l.earnings.at(-1).start='2010-06-02'],
+ ['partial service',l=>l.insurance.at(-1).recognisedDays--],
+ ['duplicate benefit',l=>l.earnings.push({...l.earnings.at(-1),serial:100})],
+ ['overlapping wages',l=>{l.earnings.at(-2).end='2010-06-01';l.insurance.at(-2).end='2010-06-01';l.insurance.at(-2).recognisedDays++;}],
+ ['unmatched salary',l=>l.earnings.splice(-2,1)],
+ ['low wages',l=>l.earnings.at(-2).regular=1000],
+ ['over cap',l=>l.earnings.at(-2).regular=100000000],
+ ['bonus',l=>l.earnings.at(-2).bonus=1],
+ ['other benefit',l=>l.earnings.at(-1).benefitKind='gyed'],
+ ['EKHO evidence',l=>l.earnings.at(-1).ekhoEvidence=true],
+ ['service statement mismatch',l=>l.serviceStatements[0].days++],
+])test(`passive sickness blocks ${label}`,()=>{
+ const l=passiveCareer();mutate(l);const r=get(l);assert.equal(year(r,2010).partialCandidate,undefined);withheld(r,label==='service statement mismatch'?'service-unavailable':'unresolved-years');
+});
+test('passive sickness outside the pre-abolition window stays unresolved, not discarded',()=>{
+ const l=passiveCareer({y:2011});l.earnings.at(-1).end='2011-07-01';l.insurance.at(-1).end='2011-07-01';l.earnings.at(-1).unpaidDays++;l.insurance.at(-1).recognisedDays++;
+ const r=get(career(l.earnings,{insurance:l.insurance}));withheld(r,'unresolved-years');
+ withheld(get(passiveCareer({y:2012})),'unresolved-years');
+});
+
+test('passive-only lower implementation boundary is explicit',()=>{
+ for(const y of [1998,1999]) {
+  const l=career(),p=wage(y,{serial:99,category:'passive-sickness',passiveSicknessBenefit:true,start:`${y}-06-01`,end:`${y}-06-30`,regular:null,unpaidDays:30});
+  l.insurance.push(insurance(p,{category:'passive-sickness',passiveSicknessBenefit:true}));
+  const s=career(l.earnings,{insurance:l.insurance});s.serviceStatements[0].start=`${y}-01-01`;
+  const r=get(s);
+  if(y===1998)withheld(r,'unresolved-years');
+  else {const prepared=prepareSimplifiedPdf(r);assert.equal(prepared.status,'prepared');assert.equal(prepared.input.serviceDays,7335);assert.equal(prepared.input.amountServiceDays,7335);assert.equal(prepared.input.earnings.length,20);}
+ }
+});
+test('passive sickness changes recognised service but does not change wage input',()=>{
+ const l=passiveCareer({explicit:false}),p=prepareSimplifiedPdf(get(l));
+ const without=prepareSimplifiedPdf(get(career(l.earnings,{insurance:l.insurance.slice(0,-1)})));
+ assert.equal(p.status,'prepared');assert.equal(without.status,'prepared');
+ assert.deepEqual(p.input.earnings,without.input.earnings);assert.equal(p.input.serviceDays-without.input.serviceDays,30);assert.equal(p.input.amountServiceDays-without.input.amountServiceDays,30);
+});

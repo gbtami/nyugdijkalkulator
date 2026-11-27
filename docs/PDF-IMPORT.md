@@ -158,3 +158,5 @@ Phase 85: preserve separate `Betegszabadság` evidence as a blocking hint, never
 Phase 86: exact ordinary `Táppénz` absence rows can establish a service-only full calendar year in the restricted 2013–2019 automatic preparation. Require full recognised insurance, reconciled statement, exact complete nonoverlapping absence coverage and no reported contributory amounts or other income records (optional matching explicit zero wage). The original cells and manual review issues remain available; the automatic annual trace explicitly distinguishes this case from missing earnings. See SICKNESS-ABSENCES.md. No parser layout expansion or public release approval.
 
 Phase 87: preserve exact `Baleseti táppénz` separately from ordinary `Táppénz`; reuse the guarded sickness preparations within the 2013–2019 window. See [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md).
+
+Phase 88: exact ruled `Passzív táppénz` is distinct in both tables; uncertain labels retain a blocking review hint. A fully recognised separate service row may establish zero earnings and divisor days within the narrow historical scenario; see [PASSIVE-SICKNESS](PASSIVE-SICKNESS.md).

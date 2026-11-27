@@ -14,6 +14,7 @@ const messages:Record<ReviewCode,string>={
   'outside-document':'A dokumentum nem fedi le ezt az évet.',
   'partial-document-year':'A dokumentum az évnek csak egy részét fedi le.',
   'no-earnings-record':'Nincs kereseti sor; ez nem igazolja a nulla keresetet.',
+  'passive-sickness-review':'Passzív táppénz: külön elismert szolgálati idő lehet. Csak egyértelmű, egyeztetett történeti adatokkal készíthető elő.',
   'paid-sick-leave-unresolved':'Betegszabadság külön megjelölése: nem igazolt, hogy az összeget a munkabér már tartalmazza-e. Nem kezeljük táppénzként, és nem vonjuk le automatikusan a napokat.',
   'ekho-unresolved':'EKHO megjelölés: nem igazolt, hogy a közölt összeg az eredeti EKHO-alap vagy a nyugdíjhoz már átszámított alap. A levonások és a beszámítás nem állapíthatók meg automatikusan.',
   'unrecognised-category':'A jogcím vagy a többsoros megnevezés kézi ellenőrzést igényel.',
@@ -52,6 +53,7 @@ const number=new Intl.NumberFormat('hu-HU');
 const baselineAssumptions:Record<BaselineAssumption,string>={
   'reported-history-only':'Csak a határozatban szereplő időszak adataival számolunk. Feltételezés: a dokumentum előtti és utáni, nem közölt időszakokban nincs további figyelembe veendő kereset vagy szolgálati idő. Nincs jövőbeli kereseti előrejelzés.',
   'blank-years-no-reported-earnings':'A dokumentum időszakába eső, forrássor nélküli évekre nem számolunk további keresetet. Ez feltételezés, nem igazolt nulla kereset.',
+  'passive-sickness':'1999–2011. június: külön elismert passzív táppénz, átfedés és közölt járulékköteles összeg nélkül. A közölt szolgálati napokat megtartjuk; e napokra nincs kereset vagy osztónap. A külön munkabért változatlanul vesszük figyelembe.',
   'full-year-sickness':'2013–2019: teljes naptári évre igazolt munkaviszony és egyértelmű, hiánytalan táppénzes (vagy baleseti táppénzes) időszak, közölt járulékköteles összeg nélkül. Feltételezés: nincs további kereset. Az elismert szolgálati idő megmarad, a kereseti összeg és az osztónap nulla.',
   'reconciled-unpaid-leave':'2013–2019: a külön megjelölt fizetés nélküli szabadság napjai pontosan egyeznek az elismert szolgálati idő hiányával. A közölt munkabért változatlanul, beszámítható alapként kezeljük; az osztónapokból a fizetés nélküli szabadság és a külön igazolt táppénz (vagy baleseti táppénz) napjait vonjuk ki; a táppénz az elismert szolgálati időben megmarad. A határozat szolgálati idejét nem csökkentjük újra. Csak a teljes időszak minimálbérét is elérő keresetet fogadjuk el.',
   'amount-service-equals-entitlement':'Feltételezés: az összeghez figyelembe vehető szolgálati idő megegyezik a jogosultsági szolgálati idővel; nem találtunk alkalmazható arányosítást (ez nem zárja ki annak szükségességét). A 2020. szeptemberétől érvényes járulékfizetési alsó határ hatása nem állapítható meg minden esetben a közölt munkabérből.',
@@ -161,6 +163,8 @@ function renderBaseline(review:RegistryReview):HTMLElement {
     } else if(year.status==='early-ceiling-baseline') {
       const t=year.trace;
       text=`Egyszerűsített plafonszámítás: közölt kereset ${number.format(t.reportedRegular)} Ft, jutalom ${number.format(t.reportedBonus)} Ft; a korlátozott időszak határa ${t.ceiling===null?'nincs':number.format(t.ceiling)+' Ft'} (${t.cappedPeriodMonths} teljes hónap, ${t.dailyPeriodDays} napi határú nap). Beszámított kereset ${number.format(year.row.regular)} Ft, jutalom ${number.format(year.row.bonus)} Ft, ${year.row.days} osztónap.${t.unsplit1992?' A március 1-jén átnyúló adat a teljes összeggel sem lépi túl a korlátozott időszak határát; felosztást nem feltételezünk.':''}`;
+    } else if(year.status==='passive-sickness'||year.status==='mixed-passive-sickness') {
+      text=`Passzív táppénz: ${year.trace.passiveDays} elismert szolgálati nap, 0 Ft beszámított kereset és 0 osztónap az ellátásra. ${year.status==='mixed-passive-sickness'?`${number.format(year.row.regular)} Ft külön munkabér, ${year.row.days} osztónap.`:'Nincs külön munkabérsor.'}`;
     } else if(year.status==='full-year-sickness') {
       text=`Teljes éves táppénz / baleseti táppénz: ${year.trace.sicknessDays} táppénzes nap (${year.trace.absenceRows} forrássor), ${year.trace.recognisedDays} elismert szolgálati nap; 0 Ft beszámított kereset, 0 osztónap. ${year.trace.explicitZeroWage?'Közölt nulla munkabér.':'Nincs külön munkabérsor; a teljes táppénzes (vagy baleseti táppénzes) időszak alapján nem számolunk további keresetet.'}`;
     } else if(year.status==='partial-insurance-baseline') {

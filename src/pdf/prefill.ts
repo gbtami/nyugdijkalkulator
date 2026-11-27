@@ -18,7 +18,7 @@ function snapshot(row: RowFields): string {
 function unsupported(year: AnnualReview): boolean {
   // A favourable-benefit year cannot be made ordinary by ticking a box.
   // Structural extraction failure also prevents a trustworthy review workflow.
-  return year.issues.some(i=>i==='overlapping-earnings'||i==='ekho-unresolved'||i==='paid-sick-leave-unresolved'||i==='profit-share'||i==='partially-recognised-insurance'||i==='conditional-benefit'||i==='conditional-overlap'||i==='layout-issues'||i==='coverage-unconfirmed');
+  return year.issues.some(i=>i==='overlapping-earnings'||i==='ekho-unresolved'||i==='paid-sick-leave-unresolved'||i==='passive-sickness-review'||i==='profit-share'||i==='partially-recognised-insurance'||i==='conditional-benefit'||i==='conditional-overlap'||i==='layout-issues'||i==='coverage-unconfirmed');
 }
 
 /** In-memory, single-document review state. No persistence, network or legal inference. */
@@ -29,7 +29,7 @@ export class PrefillSession {
   get simplified(){return this.simplifiedMode;}
   enableSimplified(){this.simplifiedMode=true;}
   private blocked(entry:AnnualReview):boolean {
-    return this.simplified?entry.issues.some(i=>i==='overlapping-earnings'||i==='ekho-unresolved'||i==='paid-sick-leave-unresolved'||i==='profit-share'||i==='partially-recognised-insurance'||i==='layout-issues'||i==='coverage-unconfirmed'):unsupported(entry);
+    return this.simplified?entry.issues.some(i=>i==='overlapping-earnings'||i==='ekho-unresolved'||i==='paid-sick-leave-unresolved'||i==='passive-sickness-review'||i==='profit-share'||i==='partially-recognised-insurance'||i==='layout-issues'||i==='coverage-unconfirmed'):unsupported(entry);
   }
   incompleteYears(fields:FormFields):number[]{
     return this.review.years.filter(y=>['partial','simplified-manual','omitted'].includes(this.status(fields,y.year))).map(y=>y.year);

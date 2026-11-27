@@ -3,7 +3,7 @@ import { tableSeparators, verticalBands, columnGrid, type HorizontalRule, type V
 // Experimental geometry adapter. Not a legal earnings classifier or an importer into the form.
 export interface TextRun { text: string; x: number; y: number; width: number }
 export interface TextPage { page: number; width: number; runs: TextRun[]; horizontalRules?: HorizontalRule[]; verticalRules?: VerticalRule[] }
-export type CategoryHint = 'employee' | 'self-employed' | 'company-member' | 'primary-company-member' | 'mixed-insured' | 'contractor' | 'other-work' | 'ekho' | 'unpaid' | 'conditional-benefit' | 'other' | 'ambiguous';
+export type CategoryHint = 'employee' | 'self-employed' | 'company-member' | 'primary-company-member' | 'mixed-insured' | 'contractor' | 'other-work' | 'ekho' | 'unpaid' | 'passive-sickness' | 'conditional-benefit' | 'other' | 'ambiguous';
 function benefitHint(label:string):IsolatedBenefitKind|undefined {
   switch(label) {
     case 'gyes':case 'gyermekgondozást segítő ellátás':case 'gyermekgondozási segély':return 'gyes';
@@ -13,7 +13,7 @@ function benefitHint(label:string):IsolatedBenefitKind|undefined {
   }
 }
 export const benefitLabels:Record<IsolatedBenefitKind,string>={gyes:'GYES',gyet:'GYET',gyed:'GYED',jobseekerAllowance:'Álláskeresési járadék'};
-export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true; accidentSicknessBenefit?: true; unpaidLeave?: true; ekhoEvidence?: true; paidSickLeaveEvidence?: true }
+export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true; accidentSicknessBenefit?: true; passiveSicknessBenefit?: true; unpaidLeave?: true; ekhoEvidence?: true; paidSickLeaveEvidence?: true }
 export interface InsuranceRow extends SourceRow { recognisedDays: number }
 export interface EarningsRow extends SourceRow {
   unpaidDays: number | null; regular: number | null; bonus: number | null;
@@ -105,6 +105,7 @@ function roleLabel(words: Token[], unit:number): string {
 }
 const hasEkho=(label:string)=>/(?:^|[^\p{L}\p{N}])(?:ekho|egyszerűsített közteherviselési hozzájárulás)(?=$|[^\p{L}\p{N}])/u.test(label);
 const hasPaidSickLeave=(label:string)=>/(?:^|[^\p{L}\p{N}])betegszabadság(?=$|[^\p{L}\p{N}])/u.test(label);
+const hasPassiveSickness=(label:string)=>/passzív táppénz/u.test(label);
 function categoryHint(label:string, ambiguous=false): CategoryHint {
   // Positive benefit evidence must survive ambiguous layout: never let a
   // wrapped benefit become a manually bypassable unknown ordinary year.
@@ -112,6 +113,7 @@ function categoryHint(label:string, ambiguous=false): CategoryHint {
   // Explicit special-regime evidence is a blocking hint, not proof of the tax rate
   // or meaning of a reported amount. Preserve it even for uncertain row ownership.
   if (hasEkho(label)) return 'ekho';
+  if (hasPassiveSickness(label)) return 'passive-sickness';
   if (ambiguous || !label) return 'ambiguous';
   if (['munkaviszony','munkaviszonyban álló dolgozó','közalkalmazott','közalkalmazotti jogviszony',
     'munkaviszony jellegű jogviszony: munkaviszony, országgyűlési képviselő, közalkalmazotti, közszolgálati, bírósági (ügyészségi) szolgálati jogviszony, igazságügyi alkalmazotti szolgálati viszony'].includes(label)) return 'employee';
@@ -317,6 +319,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       const uncertain=new Set<Token>();
       const possibleBenefit=new Set<Token>();
       const possibleEkho=new Set<Token>();
+      const possiblePassive=new Set<Token>();
       const possiblePaidSickLeave=new Set<Token>();
       const previous=i===0?tails.get(h.kind):undefined;
       // Only the last table on the preceding physical page may continue.
@@ -367,9 +370,10 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         if(!near.length) {
           // Long wrapped text can carry a benefit signal outside the usual
           // row window. Do not silently discard such a signal.
-          if(categoryHint(folded(w.text))==='conditional-benefit'||hasEkho(folded(w.text))||hasPaidSickLeave(folded(w.text))) {
+          if(categoryHint(folded(w.text))==='conditional-benefit'||hasEkho(folded(w.text))||hasPaidSickLeave(folded(w.text))||hasPassiveSickness(folded(w.text))) {
             const nearest=starts.reduce((a,b)=>Math.abs(a.y-w.y)<=Math.abs(b.y-w.y)?a:b);
             if(hasEkho(folded(w.text)))possibleEkho.add(nearest);
+            if(hasPassiveSickness(folded(w.text)))possiblePassive.add(nearest);
             if(hasPaidSickLeave(folded(w.text)))possiblePaidSickLeave.add(nearest);
             if(categoryHint(folded(w.text))==='conditional-benefit')possibleBenefit.add(nearest);
             uncertain.add(nearest);
@@ -434,8 +438,9 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         delete previous.row.benefitKind;
         delete previous.row.sicknessBenefit;
         delete previous.row.accidentSicknessBenefit;
+        delete previous.row.passiveSicknessBenefit;
         delete previous.row.unpaidLeave;
-        previous.row.category=previous.row.category==='conditional-benefit'?'conditional-benefit':previous.row.category==='ekho'&&combined!=='conditional-benefit'?'ekho':combined;
+        previous.row.category=previous.row.category==='conditional-benefit'?'conditional-benefit':previous.row.category==='ekho'&&combined!=='conditional-benefit'?'ekho':previous.row.category==='passive-sickness'?'passive-sickness':combined;
         result.continuedRows!++;
       } else if(leading.length && previous) {
         const prefix=roleLabel(leading,unit), first=starts[0]!;
@@ -448,13 +453,15 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         } else {
           const combined=categoryHint(joined,true);
           if(hasEkho(joined)) {previous.row.ekhoEvidence=true;possibleEkho.add(first);}
+          if(hasPassiveSickness(joined)||previous.row.category==='passive-sickness')possiblePassive.add(first);
           if(hasPaidSickLeave(joined)) {previous.row.paidSickLeaveEvidence=true;possiblePaidSickLeave.add(first); }
           delete previous.row.benefitKind;
           delete previous.row.sicknessBenefit;
           delete previous.row.accidentSicknessBenefit;
+          delete previous.row.passiveSicknessBenefit;
           delete previous.row.unpaidLeave;
           previous.row.category=previous.row.category==='conditional-benefit'||combined==='conditional-benefit'?'conditional-benefit':
-            previous.row.category==='ekho'||combined==='ekho'?'ekho':'ambiguous';
+            previous.row.category==='ekho'||combined==='ekho'?'ekho':previous.row.category==='passive-sickness'||combined==='passive-sickness'?'passive-sickness':'ambiguous';
           uncertain.add(first);roles.get(first)!.push(...leading);
           if(combined==='conditional-benefit') {
             // Propagate a possible benefit even if its words straddle the page.
@@ -482,13 +489,15 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           const label=(start===first&&forwardLabel?`${forwardLabel} `:'')+roleLabel(roles.get(start)!,unit);
           const ekho=possibleEkho.has(start)||hasEkho(label);
           const hint=categoryHint(label,uncertain.has(start));
-          const row:SourceRow={page:page.page,serial,start:a,end:b,category:possibleBenefit.has(start)||hint==='conditional-benefit'?'conditional-benefit':ekho?'ekho':hint,...(ekho?{ekhoEvidence:true as const}:{}),...(possiblePaidSickLeave.has(start)||hasPaidSickLeave(label)?{paidSickLeaveEvidence:true as const}:{})};
+          const row:SourceRow={page:page.page,serial,start:a,end:b,category:possibleBenefit.has(start)||hint==='conditional-benefit'?'conditional-benefit':ekho?'ekho':possiblePassive.has(start)?'passive-sickness':hint,...(ekho?{ekhoEvidence:true as const}:{}),...(possiblePaidSickLeave.has(start)||hasPaidSickLeave(label)?{paidSickLeaveEvidence:true as const}:{})};
           // A narrow lexical hint, not a legal classification. Only a closed,
           // ruled, unambiguous row is eligible; continuation evidence revokes it.
-          if(bounds.has(start)&&!uncertain.has(start)&&!possibleBenefit.has(start)&&!(openBottom&&start===lastStart)&&!(start===first&&forwardLabel)) {
+          if(bounds.has(start)&&!uncertain.has(start)&&!possibleBenefit.has(start)&&!possiblePassive.has(start)&&!(openBottom&&start===lastStart)&&!(start===first&&forwardLabel)) {
             if(row.category==='conditional-benefit') {
               const hint=benefitHint(label);
               if(hint)row.benefitKind=hint;
+            } else if(row.category==='passive-sickness'&&label==='passzív táppénz') {
+              row.passiveSicknessBenefit=true;
             } else if(h.kind==='earnings'&&row.category==='unpaid') {
               if(label==='táppénz')row.sicknessBenefit=true;
               if(label==='baleseti táppénz')row.accidentSicknessBenefit=true;
