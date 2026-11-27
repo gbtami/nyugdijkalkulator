@@ -1874,3 +1874,40 @@ test('partial sole proprietor with a full 31-day month retains tighter monthly c
   assert.equal(prepareSimplifiedPdf(cappedBaseReview(1995,opts)).status,'prepared');
   withheld(cappedBaseReview(1995,{...opts,contributionBase:100001}),'unresolved-years');
 });
+
+// Phase 105: wholly absent historical wages, confirmed scenario only.
+function missingWageHistory() {
+  const i=insurance(wage(1994,{serial:101,start:'1994-04-15',end:'1995-02-10'}));
+  return benefitOnlyHistory([i],[]);
+}
+test('missing historical wages stay blocked by default and require per-year confirmation',()=>{
+  const r=get(missingWageHistory()),before=structuredClone(r);
+  withheld(r,'unresolved-years');
+  const one=prepareSimplifiedPdf(r,[1994]);assert.equal(one.status,'unavailable');
+  assert.equal(year(one,1994).status,'missing-earnings-scenario');assert.equal(year(one,1995).status,'unavailable');
+  const p=prepareSimplifiedPdf(r,[1994,1995]);assert.equal(p.status,'prepared');
+  assert.equal(year(p,1994).recognisedDays,261);assert.equal(year(p,1995).recognisedDays,41);
+  assert.equal(p.input.serviceDays,7607);assert.equal(p.input.amountServiceDays,7607);
+  assert.deepEqual(p.input.earnings,prepareSimplifiedPdf(normal()).input.earnings);
+  assert.ok(p.assumptions.includes('confirmed-missing-earnings-scenario'));
+  const e=estimateSimplifiedPdf(r,[1994,1995]);assert.equal(e.status,'calculated');assert.equal(e.result.simplified.days,7305);
+  assert.equal(e.result.detailed.status,'not-prepared');assert.deepEqual(r,before);withheld(r,'unresolved-years');
+});
+for(const [label,modify] of [
+ ['unknown benefit',l=>l.insurance[0].category='conditional-benefit'],
+ ['partial recognition',l=>{l.insurance[0].recognisedDays--;l.serviceStatements[0].days--;}],
+ ['reported earnings',l=>l.earnings.push(wage(1994,{serial:101,start:'1994-05-01',end:'1994-05-31',regular:10000}))],
+ ['special regime',l=>l.insurance[0].ekhoEvidence=true],
+ ['other unresolved year',l=>l.earnings.at(-1).regular=null],
+ ['structural issue',l=>l.issues.push({page:1,code:'invalid-row'})],
+])test(`confirmed missing wages cannot bypass ${label}`,()=>{
+ const l=missingWageHistory();modify(l);const e=estimateSimplifiedPdf(get(l),[1994,1995,2025]);assert.equal(e.status,'unavailable');assert.ok(!('result' in e));
+});
+test('missing wages scenario cannot bypass half coverage',()=>{
+ const missing=Array.from({length:9},(_,i)=>insurance(wage(1988+i,{serial:101+i})));
+ const actual=Array.from({length:6},(_,i)=>wage(2010+i));
+ const l=career(actual,{insurance:[...missing,...actual.map(w=>insurance(w))]});
+ l.serviceStatements[0].start='1988-01-01';l.serviceStatements[0].end='2015-12-31';
+ const p=prepareSimplifiedPdf(get(l),missing.map(i=>Number(i.start.slice(0,4))));
+ assert.equal(p.status,'unavailable');assert.ok(p.blockers.includes('insufficient-coverage'));
+});

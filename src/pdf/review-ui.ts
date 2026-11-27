@@ -3,7 +3,7 @@ import {divisorDraft,planDivisorDraft} from './divisor-draft.js';
 import {ordinaryBaseDraft,planOrdinaryDraft,jenyiSalaryDraft,planJenyiSalaryDraft} from './ordinary-draft.js';
 import { installSourceDialog } from './source-dialog.js';
 import { readPdfReview } from './browser-reader.js';
-import {estimatePdfComparison, type BaselineAssumption, type BaselineBlocker} from './simplified-estimate.js';
+import {estimatePdfComparison, estimateSimplifiedPdf, missingEarningsScenarioDays, type BaselineAssumption, type BaselineBlocker} from './simplified-estimate.js';
 import type { RegistryReview, ReviewCode } from './annual-review.js';
 import { FormError, validStart, type FormFields, type RowFields } from '../form-data.js';
 import { hasEnteredValues, PrefillSession, type YearStatus } from './prefill.js';
@@ -55,6 +55,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag:K,text=''):HTMLElementTag
 const number=new Intl.NumberFormat('hu-HU');
 
 const baselineAssumptions:Record<BaselineAssumption,string>={
+  'confirmed-missing-earnings-scenario':'Külön megerősített, hiányzó történeti kereseti adat: csak az ismert keresetekkel és azok osztónapjaival végzett feltételes teszt. Az elismert szolgálati idő megmarad. A hiányzó kereset nem nulla és nem jogszerűen kizárt jövedelem; az eredmény magasabb vagy alacsonyabb lehet. A hatósági kezelés nem igazolt.',
   'reported-history-only':'Csak a határozatban szereplő időszak adataival számolunk. Feltételezés: a dokumentum előtti és utáni, nem közölt időszakokban nincs további figyelembe veendő kereset vagy szolgálati idő. Nincs jövőbeli kereseti előrejelzés.',
   'blank-years-no-reported-earnings':'A dokumentum időszakába eső, forrássor nélküli évekre nem számolunk további keresetet. Ez feltételezés, nem igazolt nulla kereset.',
   'passive-sickness':'1999–2011. június: külön elismert passzív táppénz, átfedés és közölt járulékköteles összeg nélkül. A közölt szolgálati napokat megtartjuk; e napokra nincs kereset vagy osztónap. A külön munkabért változatlanul vesszük figyelembe.',
@@ -95,17 +96,28 @@ const baselineBlockers:Record<BaselineBlocker,string>={
   'insufficient-coverage':'Nincs elegendő kereseti nap; a szükséges keresetpótlás nem készíthető elő automatikusan.',
   'engine-rejected':'Az előkészített adatokkal a jelenlegi számítási motor nem tud érvényes eredményt adni.',
 };
-function renderBaseline(review:RegistryReview):HTMLElement {
+function renderBaseline(review:RegistryReview,confirmedMissingEarningsYears:readonly number[]=[]):HTMLElement {
   const section=el('section');section.className='pdf-baseline result';
-  const estimate=estimatePdfComparison(review);
+  const scenario=confirmedMissingEarningsYears.length>0;
+  const estimate=scenario?estimateSimplifiedPdf(review,confirmedMissingEarningsYears):estimatePdfComparison(review);
   const eyebrow=el('p','TESZTEREDMÉNY · NEM NYUGDÍJBECSLÉS');eyebrow.className='eyebrow';
   section.append(eyebrow,el('h3','Automatikus PDF-tesztszámítás'),el('p','Kizárólag kitalált tesztadatokhoz. Nem hivatalos nyugdíjösszeg és nem használható nyugdíjbecslésként. A számítás csak a PDF és a megadott kezdőnap adatait használja; a kézi tesztűrlap mezőit nem.'));
+  if(scenario) {
+    section.append(el('p',`Feltételes, hiányzó kereseti adatokkal végzett teszt: ${confirmedMissingEarningsYears.join(', ')}. Nem teljes nyugdíjszámítás.`),button('Vissza az automatikus tesztszámításhoz',()=>section.replaceWith(renderBaseline(review))));
+  }
+  for(const entry of estimate.years) {
+    if(entry.status!=='unavailable'||!missingEarningsScenarioDays(review,entry.year))continue;
+    section.append(button(`${entry.year}: igazolhatatlan kereset – feltételes teszt`,()=>{
+      if(window.confirm(`${entry.year}: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet.`))
+        section.replaceWith(renderBaseline(review,[...confirmedMissingEarningsYears,entry.year].sort((a,b)=>a-b)));
+    }));
+  }
   if(estimate.status==='calculated') {
     const result=estimate.result.simplified;
     const amount=el('p',`${number.format(result.final)} Ft`);amount.className='amount';
     const comparison=el('div');comparison.className='pdf-estimate-comparison';
     const simplifiedPanel=el('div'),detailedPanel=el('div');
-    simplifiedPanel.append(el('h4','Egyszerűsített számítás'),el('p','Havi tesztösszeg'),amount);
+    simplifiedPanel.append(el('h4',scenario?'Feltételes számítás ismert keresetekkel':'Egyszerűsített számítás'),el('p','Havi tesztösszeg'),amount);
     detailedPanel.append(el('h4','Részletes számítás'));
     comparison.append(simplifiedPanel,detailedPanel);section.append(comparison);
     const reduction=estimate.years.reduce((sum,y)=>sum+(y.proportionalService?y.proportionalService.insuredDays-y.proportionalService.amountDays:0),0);
@@ -154,7 +166,9 @@ function renderBaseline(review:RegistryReview):HTMLElement {
   const years=el('ul');
   for(const year of estimate.years) {
     let text:string;
-    if(year.status==='mixed-benefit-baseline') {
+    if(year.status==='missing-earnings-scenario') {
+      text=`Külön megerősített hiányzó kereseti adat: ${year.recognisedDays} elismert nap megmarad. A feltételes teszt nem használ erre az évre kereseti összeget vagy osztónapot; a tényleges kereset ismeretlen.`;
+    } else if(year.status==='mixed-benefit-baseline') {
       text=`${number.format(year.row.regular)} Ft munkabér, ${year.row.days} osztónap; ${benefitLabels[year.trace.kind]} ${number.format(year.trace.gross)} Ft közölt járulékalap és ${year.trace.days} nap ${year.trace.exclusionOnly?'nem szerepel az egyszerűsített átlagban; a történeti részletes összehasonlítás még nem érhető el.':'csak a részletes összehasonlításban.'} A szolgálati időt nem csökkentjük.`;
     } else if(year.status==='benefit-baseline') {
       text=`${(year.trace.kinds??[year.trace.kind]).map(k=>benefitLabels[k]).join(" / ")}: ${year.trace.reportedBaseIncomplete&&year.trace.gross===0?"nincs közölt pozitív járulékalap (a teljes összeg nem ismert)":`közölt járulékalap ${number.format(year.trace.gross)} Ft${year.trace.reportedBaseIncomplete?" (hiányos közlés, nem igazolt teljes összeg)":""}`}, ${year.trace.days} elismert nap; az egyszerűsített átlagban 0 Ft és 0 osztónap. A szolgálati időt nem csökkentjük.`;
