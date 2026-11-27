@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {blockedYearProbe} from '../dist/pdf/probe-details.js';
 import {reviewRegistry} from '../dist/pdf/annual-review.js';
-import {prepareSimplifiedPdf,estimateSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
+import {baselineAuditRows,prepareSimplifiedPdf,estimateSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
 import {wholeMonthService,proportionalPeriodService} from '../dist/pdf/proportional-service.js';
 import {calculateEstimates} from '../dist/estimates.js';
 
@@ -2029,4 +2029,17 @@ test('1998 probe discloses only availability and combined cap comparison',()=>{
  assert.equal(probe().mixed1998ScenarioAvailable,true);assert.equal(probe().mixed1998CombinedWithinLimit,true);
  l.earnings.at(-2).contributionBase=500000;assert.equal(probe().mixed1998CombinedWithinLimit,false);
  l.earnings.at(-1).start='1998-10-02';assert.equal(probe().mixed1998ScenarioAvailable,false);assert.equal(probe().mixed1998CombinedWithinLimit,undefined);
+});
+
+// Phase 109: read-only audit of the exact simplified inputs, never a new scenario.
+test('local audit withholds inputs for an unavailable result',()=>{
+ assert.equal(baselineAuditRows(estimatePdfComparison(get(mixed1998History()))),undefined);
+});
+test('local audit follows confirmed rows and sums to the calculated divisor and valorised earnings',()=>{
+ const l=sequentialHistory(),mix=mixed1998History();l.earnings.push(...mix.earnings.slice(-4));l.insurance.push(mix.insurance.at(-1),insurance(wage(1994,{serial:99})));
+ const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{start:'1994-01-01',years:Math.floor(total/365),days:total%365});
+ const r=get(l),selected=[1994,1996,1998],p=prepareSimplifiedPdf(r,selected),e=estimateSimplifiedPdf(r,selected),before=structuredClone(e),rows=baselineAuditRows(e);
+ assert.deepEqual(rows.map(({year,regular,bonus,exempt,days})=>({year,regular,bonus,exempt,days})),p.input.earnings.map(({year,regular,bonus,exempt,days})=>({year,regular,bonus,exempt,days})));
+ assert.ok(!rows.some(row=>row.year===1994));assert.equal(rows.find(row=>row.year===1998).regular,380000);assert.equal(rows.find(row=>row.year===1996).bonus,10000);
+ assert.equal(rows.reduce((n,row)=>n+row.days,0),e.result.simplified.days);assert.equal(rows.reduce((n,row)=>n+row.valorised,0),e.result.simplified.total);assert.deepEqual(e,before);
 });

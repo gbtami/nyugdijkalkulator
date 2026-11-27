@@ -173,3 +173,4 @@ Annual maintenance: add new year pack only after official coefficients published
 
 - [x] Add an explicit, narrow 1998 mixed wage/mandate/GYES development scenario with combined cap trace (ORD-34); can combine with earlier selected scenarios, default automatic guards unchanged.
 - [ ] Verify actual mandate insurance, cap settlement, GYES interaction and independent pension calculation before enabling automatic preparation; resolve missing earnings and sequential JENYI/JEL assumptions. Maintain synthetic-only release gate.
+- [x] Add local read-only annual input and intermediate-result audit for successful simplified PDF test scenarios (phase 109); no real-data oracle integration or release approval.

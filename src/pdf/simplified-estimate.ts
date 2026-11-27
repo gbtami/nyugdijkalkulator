@@ -257,6 +257,18 @@ type PdfComparisonResult=Omit<OrdinaryComparison,'detailed'>&{detailed:OrdinaryC
 type PdfEstimate =
   | (PreparationTrace & {status:'calculated'; result:PdfComparisonResult})
   | (PreparationTrace & {status:'unavailable'; blockers:readonly BaselineBlocker[]});
+/** Local read-only audit of the actual simplified input rows and annual results.
+ * Do not turn missing/excluded years into zero earnings or split 1992 by inference. */
+export function baselineAuditRows(estimate:PdfEstimate) {
+  if(estimate.status!=='calculated')return;
+  const annual=estimate.result.simplified.annual;
+  return estimate.years.flatMap(entry=>{
+    if(!('row' in entry))return [];
+    const r=entry.row,net=annual.find(a=>a.year===r.year)!;
+    return [{year:r.year,regular:r.regular,bonus:r.bonus,exempt:r.exempt,days:r.days,
+      eligibleGross:net.eligibleGross,net:net.net,valorised:net.valorised}];
+  });
+}
 function estimatePdf(review:RegistryReview,compare:boolean,confirmedScenarioYears:readonly number[]=[]):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review,confirmedScenarioYears);
   if(preparation.status==='unavailable')return preparation;

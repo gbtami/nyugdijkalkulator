@@ -5,7 +5,7 @@ import {divisorDraft,planDivisorDraft} from './divisor-draft.js';
 import {ordinaryBaseDraft,planOrdinaryDraft,jenyiSalaryDraft,planJenyiSalaryDraft} from './ordinary-draft.js';
 import { installSourceDialog } from './source-dialog.js';
 import { readPdfReview } from './browser-reader.js';
-import {estimatePdfComparison, estimateSimplifiedPdf, missingEarningsScenarioDays, type BaselineAssumption, type BaselineBlocker} from './simplified-estimate.js';
+import {baselineAuditRows, estimatePdfComparison, estimateSimplifiedPdf, missingEarningsScenarioDays, type BaselineAssumption, type BaselineBlocker} from './simplified-estimate.js';
 import type { RegistryReview, ReviewCode } from './annual-review.js';
 import { FormError, validStart, type FormFields, type RowFields } from '../form-data.js';
 import { hasEnteredValues, PrefillSession, type YearStatus } from './prefill.js';
@@ -143,6 +143,26 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
     const amountDays=review.recognisedDays!-reduction;
     section.append(el('p',`Kezdőnap: ${review.start}; osztónap: ${number.format(result.days)}; az összeghez becsült szolgálati idő: ${Math.floor(amountDays/365)} év ${amountDays%365} nap.`));
     section.append(el('p',`Jogosultsághoz elismert szolgálati idő: ${review.coverage!.years} év ${review.coverage!.days} nap. Feltételezett arányos csökkentés: ${number.format(reduction)} nap.`));
+    const audit=el('details');audit.append(el('summary','Az egyszerűsített számítás pontos bemenete és éves eredményei'));
+    const end=new Date(Date.parse(review.start)-86400000).toISOString().slice(0,10);
+    audit.append(el('p',`Kereseti időszak vége: ${end}; az összeghez figyelembe vett teljes szolgálati évek: ${result.serviceYears}; szorzó: ${number.format(result.percent)}%.`),
+      el('p',`Összes valorizált kereset: ${number.format(result.total)} Ft; osztónap: ${number.format(result.days)}; havi átlag: ${number.format(result.monthly)} Ft; degresszált átlag: ${number.format(result.degressed)} Ft.`),
+      el('p','Csak a számításban ténylegesen szereplő kereseti sorok. A hiányzó vagy kizárt évek nem igazolt nulla keresetű évek. Az adatok helyben maradnak; ne ossza meg a személyes kereseti adatokat.'));
+    const rows=baselineAuditRows(estimate)!;
+    if(rows.some(r=>r.year===1992))audit.append(el('p','1992: az itt látható éves összeg nem osztható fel automatikusan a hivatalos kalkulátor január–februári és március–decemberi sorára.'));
+    const scroll=el('div');scroll.className='table-scroll';
+    const table=el('table');const head=el('thead'),headers=el('tr');
+    for(const label of ['Év','Rendszeres (Ft)','Jutalom (Ft)','Adómentes (Ft)','Osztónap','Beszámított bruttó (Ft)','Nettó (Ft)','Valorizált (Ft)']) {
+      const th=el('th',label);th.scope='col';headers.append(th);
+    }
+    head.append(headers);table.append(head);
+    const body=el('tbody');
+    for(const r of rows) {
+      const tr=el('tr'),year=el('th',String(r.year));year.scope='row';tr.append(year);
+      for(const value of [r.regular,r.bonus,r.exempt,r.days,r.eligibleGross,r.net,r.valorised])tr.append(el('td',number.format(value)));
+      body.append(tr);
+    }
+    table.append(body);scroll.append(table);audit.append(scroll);section.append(audit);
     const detailed=estimate.result.detailed;
     if(detailed.status==='calculated') {
       const detailedAmount=el('p',`${number.format(detailed.calculation.final)} Ft`);detailedAmount.className='amount';
