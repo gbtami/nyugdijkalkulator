@@ -14,10 +14,12 @@ export interface AnnualEarnings {
   bonus: number;
   exempt: number;
   /** Subset of regular gross treated as standard insured mandate income in
-   * the explicit 2013–19 or separated 2020 H1 PDF scenario; NOT an independently reviewed regime. */
+   * the explicit non-clipped 1998 mixed or 2013–19 / separated 2020 H1 PDF scenario;
+   * NOT an independently reviewed regime. */
   assumedMandateBase?: number;
-  /** Required for 2020 only: the subset belongs to the old-law half-year scenario. */
-  assumedMandatePeriod?: '2020-H1';
+  /** Explicit marker for the 1998 standard (no 36-hour exemption) or
+   * separated 2020 H1 scenario. */
+  assumedMandatePeriod?: '1998-standard'|'2020-H1';
   /** Subset of regular gross in the explicitly assumed 1995 sole-proprietor
    * (April–December) or 1996 primary company-member PDF scenario. The
    * preparation layer checks source periods; not a reviewed payment date. */
@@ -107,13 +109,20 @@ export function netEarnings(input: AnnualEarnings) {
   const reduced=(gross:number)=>roundProduct(gross,1000-Math.round(rate*10),1000);
   const mandateBase=input.assumedMandateBase;
   let assumedMandateContribution: {gross:number;rate:number;afterContributions:number;contributions:number}|undefined;
-  if(input.assumedMandatePeriod!==undefined&&(year!==2020||input.assumedMandatePeriod!=='2020-H1'||mandateBase===undefined))throw new RangeError('Unexpected assumed mandate period');
+  const earlyMandate=year===1998&&input.assumedMandatePeriod==='1998-standard';
+  const halfYearMandate=year===2020&&input.assumedMandatePeriod==='2020-H1';
+  if(input.assumedMandatePeriod!==undefined&&((!earlyMandate&&!halfYearMandate)||mandateBase===undefined))throw new RangeError('Unexpected assumed mandate period');
   if(mandateBase!==undefined) {
     const regime=ordinaryRegimeForYear(year,'standard-insured-mandate');
-    const rateTenths=year===2020&&input.assumedMandatePeriod==='2020-H1'?assumed2020H1MandateRateTenths:
-      year>=2013&&year<=2019&&regime?.from===`${year}-01-01`&&regime.to===`${year}-12-31`?regime.rateTenths:undefined;
-    if(rateTenths===undefined||
-      daily!==null||!Number.isSafeInteger(mandateBase)||mandateBase<=0||mandateBase>regular||bonus||exempt||insured.length||synthetic||input.capDays!==undefined||input.capAlreadyApplied!==undefined)
+    const rateTenths=halfYearMandate?assumed2020H1MandateRateTenths:
+      (earlyMandate||(year>=2013&&year<=2019))&&regime?.from===`${year}-01-01`&&regime.to===`${year}-12-31`?regime.rateTenths:undefined;
+    // In 1998 the preparation layer must establish an unchanged, distinct
+    // mandate subset of the already capped combined regular gross. A cap
+    // that clipped either component must not be allocated here.
+    const capValid=earlyMandate?daily!==null&&input.capAlreadyApplied===true&&mandateBase<regular:
+      daily===null&&input.capAlreadyApplied===undefined;
+    if(rateTenths===undefined||!capValid||
+      !Number.isSafeInteger(mandateBase)||mandateBase<=0||mandateBase>regular||bonus||exempt||insured.length||synthetic||input.capDays!==undefined)
       throw new RangeError('Unsupported assumed mandate scenario');
     const afterContributions=roundProduct(mandateBase,1000-rateTenths,1000);
     assumedMandateContribution={gross:mandateBase,rate:rateTenths/10,afterContributions,contributions:mandateBase-afterContributions};

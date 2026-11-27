@@ -360,7 +360,14 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
           reason:'Feltételezés: a közölt vállalkozói alapra a szokásos 10%-os levonást (6% nyugdíj- és 4% egészségbiztosítási járulék) alkalmazzuk 11,5% helyett. A főfoglalkozás, azonos járulékalap és a közölt időszak szerinti kifizetés feltételezett; a tényleges kifizetési időpont és az eltérő szabályok nem igazoltak.'+(entry.year===1995?' Az 1995. évi képzett adókedvezmény egyszerűsített szabálya változatlan.':'')}];
       }
     }
-    if(entry.status==='mixed-1998-scenario')return [{...fallback,reason:'A feltételes munkabér/megbízás alapot, együttes plafont és osztónapokat megtartjuk; a történeti megbízási levonás és a GYES kedvezőbb beszámítása nem igazolt.'}];
+    if(entry.status==='mixed-1998-scenario') {
+      const {salary,mandateBase,excludedByCeiling}=entry.trace;
+      if(entry.year===1998&&excludedByCeiling===0&&salary>0&&mandateBase>0&&salary+mandateBase===entry.row.regular&&entry.row.capAlreadyApplied===true) {
+        return [{year:1998,status:'estimated',row:{...entry.row,assumedMandateBase:mandateBase,assumedMandatePeriod:'1998-standard'},
+          reason:'Feltételezés: az 1998. évi külön közölt megbízási alapra 10% levonás (7% nyugdíj- és 3% egészségbiztosítási járulék), a munkabérre változatlanul 11,5%. A megbízás biztosítását, az azonos járulékalapot, az 1998. évi kifizetést és a heti 36 órás mentesség hiányát feltételezzük. A munkaidő nem ismert; mentesség esetén a megbízási levonás 7% lehetne. A plafon nem csökkentette a két alap összegét. A GYES kedvezőbb beszámítása továbbra sem igazolt.'}];
+      }
+      return [{...fallback,reason:'A feltételes munkabér/megbízás alapot, együttes plafont és osztónapokat megtartjuk; a plafonnal csökkentett alap megosztása és a GYES kedvezőbb beszámítása nem igazolt.'}];
+    }
     if(entry.status==='mixed-benefit-baseline'&&(entry.trace.exclusionOnly||deferBenefits))return [{...fallback,reason:'Az ellátás nélküli munkabért megtartjuk; a kedvezőbb ellátásszámítás ebben a változatban még nem készült el.'}];
     if(entry.status==='mixed-benefit-baseline')return [{...fallback,reason:'A munkabér az ellátás nélküli éves változat alapja; a két teljes éves nettó összeget külön hasonlítjuk össze.'}];
     if(entry.year===2020&&entry.status==='reported-base-baseline') {

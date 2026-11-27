@@ -182,4 +182,6 @@ Annual maintenance: add new year pack only after official coefficients published
 - [ ] Obtain the first complete detailed conditional calculation and independent evidence for its refinements. Resolve remaining conditional assumptions before fully automatic preparation; all existing public release gates remain in force.
 
 - [x] Apply an assumed 10% personal deduction to already prepared isolated 1995 April–December sole-proprietor / 1996 JEL bases and the selected sequential 1996 JEL portion (ORD-35). Preserve simplified output and all service, cap and benefit assumptions. Independent historical detailed validation pending.
-- [ ] Investigate historical mandate netting (including mixed 1998), earlier entrepreneur windows and the category-specific 1995 notional credit before broadening detailed treatment.
+- [x] Apply an assumed standard 10% deduction to the separately identifiable mandate portion of the confirmed non-clipped mixed 1998 scenario (ORD-36). Disclose unknown working hours and the 36-hour health-contribution exemption; no allocation after clipping. Keep the simplified baseline and GYES exclusion.
+- [ ] Verify the historical mandate exemption, cap settlement, other historical mandate periods, earlier entrepreneur windows and category-specific notional credits before broadening detailed treatment.
+- [ ] Research historical GYES/GYED favourable netting and legally required grouping (including benefit-only periods and mixed 1998); do not infer missing benefit amounts or silently select an arbitrary favourable subset.

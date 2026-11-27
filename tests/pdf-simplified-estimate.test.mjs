@@ -2086,14 +2086,14 @@ test('conditional comparison with a JEL refinement retains the whole simplified 
  const r=get(conditionalComparisonHistory()),before=structuredClone(r),p=prepareSimplifiedPdf(r,conditionalSelection),e=estimatePdfComparison(r,conditionalSelection),b=estimateSimplifiedPdf(r,conditionalSelection);
  assert.equal(e.status,'calculated');assert.deepEqual(e.result.simplified,b.result.simplified);assert.deepEqual(e.years,b.years);assert.deepEqual(e.assumptions,b.assumptions);
  const d=e.result.detailed;assert.equal(d.status,'conditional-calculated');assert.ok(d.difference>0);assert.deepEqual(d.deferredBenefitYears,[1998]);
- assert.equal(d.years.length,p.input.earnings.length);assert.deepEqual(d.years.filter(y=>y.status==='estimated').map(y=>y.year),[1996]);assert.ok(!d.years.some(y=>y.year===1994));assert.match(year(d,1996).reason,/JEL/);assert.match(year(d,1998).reason,/GYES/);assert.deepEqual(r,before);
+ assert.equal(d.years.length,p.input.earnings.length);assert.deepEqual(d.years.filter(y=>y.status==='estimated').map(y=>y.year),[1996,1998]);assert.ok(!d.years.some(y=>y.year===1994));assert.match(year(d,1996).reason,/JEL/);assert.match(year(d,1998).reason,/GYES/);assert.deepEqual(r,before);
 });
 test('conditional comparison applies supported mandate netting and keeps common service and earnings days',()=>{
  const r=get(conditionalComparisonHistory(true)),before=structuredClone(r),p=prepareSimplifiedPdf(r,conditionalSelection),e=estimatePdfComparison(r,conditionalSelection),b=estimateSimplifiedPdf(r,conditionalSelection),d=e.result.detailed;
  assert.equal(d.status,'conditional-calculated');assert.deepEqual(e.result.simplified,b.result.simplified);assert.deepEqual(baselineAuditRows(e),baselineAuditRows(b));
  assert.deepEqual(e.years,b.years);assert.deepEqual(e.assumptions,b.assumptions);assert.equal(p.input.serviceDays-p.input.amountServiceDays,182);
  assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);assert.equal(d.calculation.percent,b.result.simplified.percent);
- assert.equal(year(d,2019).row.assumedMandateBase,894000);assert.equal(d.years.filter(y=>y.status==='estimated').length,2);assert.equal(d.calculation.annual.find(a=>a.year===2019).assumedMandateContribution.rate,17);
+ assert.equal(year(d,2019).row.assumedMandateBase,894000);assert.equal(d.years.filter(y=>y.status==='estimated').length,3);assert.equal(d.calculation.annual.find(a=>a.year===2019).assumedMandateContribution.rate,17);
  assert.equal(d.difference,d.calculation.final-b.result.simplified.final);assert.ok(d.difference>0);
  const fill=privateMakFill(r,conditionalSelection);assert.equal(fill.final,e.result.simplified.final);assert.equal(fill.days,e.result.simplified.days);assert.deepEqual(r,before);
 });
@@ -2164,7 +2164,40 @@ test('1995 sole proprietor and sequential 1996 JEL coexist with the three condit
  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
  const r=get(l),copy=structuredClone(r),p=prepareSimplifiedPdf(r,conditionalSelection),e=estimatePdfComparison(r,conditionalSelection),b=estimateSimplifiedPdf(r,conditionalSelection),d=e.result.detailed;
  assert.equal(p.status,'prepared');assert.equal(d.status,'conditional-calculated');assert.deepEqual(e.result.simplified,b.result.simplified);
- assert.deepEqual(d.years.filter(y=>y.status==='estimated').map(y=>y.year),[1995,1996]);assert.deepEqual(d.deferredBenefitYears,[1998]);
+ assert.deepEqual(d.years.filter(y=>y.status==='estimated').map(y=>y.year),[1995,1996,1998]);assert.deepEqual(d.deferredBenefitYears,[1998]);
  assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);assert.ok(d.difference>0);
  const fill=privateMakFill(r,conditionalSelection);assert.equal(fill.final,b.result.simplified.final);assert.equal(fill.days,b.result.simplified.days);assert.deepEqual(r,copy);
+});
+
+// Phase 114: standard 1998 mandate deduction; no inference of working hours.
+test('1998 detailed mandate refinement leaves wages and the simplified export unchanged',()=>{
+ const r=get(mixed1998History()),before=structuredClone(r),p=prepareSimplifiedPdf(r,[1998]),b=estimateSimplifiedPdf(r,[1998]),e=estimatePdfComparison(r,[1998]),d=e.result.detailed;
+ assert.equal(d.status,'conditional-calculated');assert.deepEqual(e.result.simplified,b.result.simplified);assert.deepEqual(e.years,b.years);assert.deepEqual(e.assumptions,b.assumptions);
+ const a=d.calculation.annual.find(a=>a.year===1998),old=b.result.simplified.annual.find(a=>a.year===1998);
+ assert.deepEqual(a.assumedMandateContribution,{gross:80000,rate:10,afterContributions:72000,contributions:8000});
+ assert.equal(old.regularAfterContributions,336300);assert.equal(a.regularAfterContributions,337500);assert.equal(old.net,265689);assert.equal(a.net,266442);assert.equal(a.eligibleGross,380000);assert.equal(a.days,153);
+ assert.equal(a.ceiling,old.ceiling);assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);assert.deepEqual(d.deferredBenefitYears,[1998]);
+ assert.match(year(d,1998).reason,/36 órás/);assert.match(year(d,1998).reason,/munkaidő nem ismert/);assert.match(year(d,1998).reason,/7% lehetne/);
+ assert.equal(year(d,1998).row.assumedMandatePeriod,'1998-standard');assert.equal(year(d,1998).row.ordinaryInsuredIncome,undefined);
+ const fill=privateMakFill(r,[1998]);assert.equal(fill.final,b.result.simplified.final);assert.deepEqual(JSON.parse(privateFillRows(fill))[0],p.input.earnings.map(({year,regular,bonus,exempt,days})=>({period:`${year}-01-01`,regular,bonus,exempt,days})));assert.deepEqual(r,before);
+});
+for(const [base,enabled] of [[356370,true],[356371,false],[500000,false]])test(`1998 detailed cap allocation boundary ${base}`,()=>{
+ const l=mixed1998History();l.earnings.at(-2).contributionBase=base;const r=get(l),b=estimateSimplifiedPdf(r,[1998]),e=estimatePdfComparison(r,[1998]),d=e.result.detailed;
+ assert.equal(d.status,'conditional-calculated');assert.deepEqual(e.result.simplified,b.result.simplified);assert.equal(year(d,1998).status,enabled?'estimated':'simplified');
+ const a=d.calculation.annual.find(a=>a.year===1998);assert.equal(a.eligibleGross,656370);assert.equal(a.assumedMandateContribution?.gross,enabled?base:undefined);assert.equal(a.days,153);assert.deepEqual(d.deferredBenefitYears,[1998]);
+ if(!enabled){assert.deepEqual(d.calculation,b.result.simplified);assert.match(year(d,1998).reason,/megosztása/);}
+});
+test('1998 assumed standard engine matches existing reviewed rate arithmetic, not reviewed eligibility',()=>{
+ const row={year:1998,regular:380000,bonus:0,exempt:0,days:153,capAlreadyApplied:true};
+ const a=netEarnings({...row,assumedMandateBase:80000,assumedMandatePeriod:'1998-standard'});
+ const b=netEarnings({...row,regular:300000,ordinaryInsuredIncome:{kind:'standard-insured-mandate',paymentFrom:'1998-07-01',paymentTo:'1998-07-05',gross:80000,regimeConfirmed:true}});
+ for(const field of ['eligibleGross','regularAfterContributions','annualised','credit','tax','net','valorised','days'])assert.equal(a[field],b[field]);
+});
+for(const [label,extra] of [
+ ['wrong year',{year:1997}],['next year',{year:1999}],['no marker',{assumedMandatePeriod:undefined}],['wrong marker',{assumedMandatePeriod:'2020-H1'}],['no base',{assumedMandateBase:undefined}],['zero base',{assumedMandateBase:0}],['fraction',{assumedMandateBase:1.5}],['no wages',{assumedMandateBase:380000}],['too much',{assumedMandateBase:380001}],['unresolved cap',{capAlreadyApplied:undefined}],['false cap',{capAlreadyApplied:false}],['separate cap days',{capDays:153}],['above ceiling',{regular:656371}],['bonus',{bonus:1}],['exempt',{exempt:1}],['other assumption',{assumedEarlyEntrepreneurBase:100}],['reviewed component',{ordinaryInsuredIncome:{kind:'standard-insured-mandate',paymentFrom:'1998-07-01',paymentTo:'1998-07-05',gross:100,regimeConfirmed:true}}],
+])test(`1998 standard assumed engine rejects ${label}`,()=>{
+ assert.throws(()=>netEarnings({year:1998,regular:380000,bonus:0,exempt:0,days:153,capAlreadyApplied:true,assumedMandateBase:80000,assumedMandatePeriod:'1998-standard',...extra}),RangeError);
+});
+test('1998 assumed mandate cannot enter the simplified calculation',()=>{
+ const p=prepareSimplifiedPdf(get(mixed1998History()),[1998]);assert.throws(()=>calculateEstimates({...p.input,earnings:p.input.earnings.map(row=>row.year===1998?{...row,assumedMandateBase:80000,assumedMandatePeriod:'1998-standard'}:row)}),/Simplified baseline/);
 });
