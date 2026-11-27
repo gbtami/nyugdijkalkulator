@@ -2790,7 +2790,7 @@ for(const [y,minimum] of [[1999,22500],[2000,25500],[2001,40000],[2002,50000],[2
  else {assert.equal(c.result.detailed.status,'calculated');assert.equal(c.result.detailed.calculation.serviceYears,c.result.simplified.serviceYears);assert.equal(c.result.detailed.calculation.days,full.days);}
  assert.equal(privateMakFill(r).years,c.result.simplified.serviceYears);assert.deepEqual(r,copy);
 });
-for(const y of [1997,1998])test(`isolated mandate ${y} retains early unresolved service`,()=>{
+for(const y of [1998])test(`isolated mandate ${y} retains early unresolved service`,()=>{
  const p=prepareSimplifiedPdf(cappedBaseReview(y,{contributionBase:120000}));assert.equal(p.status,'prepared');assert.equal(year(p,y).proportionalService,undefined);assert.equal(year(p,y).mandateServiceUnresolved,true);assert.equal(p.input.amountServiceDays,p.input.serviceDays);
 });
 for(const [base,amount] of [[225000,110],[224999,null],[750000,365],[800000,365]])test(`historical mandate 2006 annual boundary ${base}`,()=>{
@@ -2842,4 +2842,27 @@ test('2026 mandate service remains unresolved pending separate regime classifica
  const l=career(),w=wage(2026,{category:'contractor',regular:null,contributionBase:484200,end:'2026-03-31'});
  l.earnings.push(w);l.insurance.push(insurance(w,{category:w.category}));l.serviceStatements[0].end=w.end;l.serviceStatements[0].days+=90;
  const p=prepareSimplifiedPdf(get(l,'2026-04-01')),e=year(p,2026);assert.equal(p.status,'prepared');assert.equal(e.proportionalService,undefined);assert.equal(e.mandateServiceUnresolved,true);assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+});
+
+// Phase 142: already recognised ordinary mandates under the pre-Tbj 1997 regime.
+test('1997 ordinary mandate: both modes reduce amount service without changing earnings',()=>{
+ const r=cappedBaseReview(1997,{contributionBase:120000}),copy=structuredClone(r),p=prepareSimplifiedPdf(r),e=year(p,1997);
+ assert.equal(p.status,'prepared');assert.equal(e.status,'reported-base-baseline');assert.equal(e.row.regular,120000);assert.equal(e.row.days,365);
+ assert.deepEqual(e.proportionalService,{gross:120000,minimumWageTotal:204000,months:12,insuredDays:365,amountDays:215});
+ assert.equal(p.input.amountServiceDays,p.input.serviceDays-150);
+ assert.ok(p.assumptions.includes('assumed-mandate-service'));assert.ok(!p.assumptions.includes('unresolved-mandate-service'));
+ const c=estimatePdfComparison(r),full=calculateEstimates({...p.input,amountServiceDays:p.input.serviceDays}).simplified;
+ assert.equal(c.status,'calculated');assert.deepEqual(c.result.simplified.annual,full.annual);assert.equal(c.result.simplified.days,full.days);
+ assert.equal(c.result.detailed.status,'calculated');assert.equal(c.result.detailed.calculation.serviceYears,c.result.simplified.serviceYears);
+ assert.equal(privateMakFill(r).years,c.result.simplified.serviceYears);assert.deepEqual(r,copy);
+});
+test('1997 ordinary mandate: partial June uses general daily minimum',()=>{
+ const p=prepareSimplifiedPdf(cappedBaseReview(1997,{start:'1997-06-11',end:'1997-06-25',contributionBase:6000})),e=year(p,1997);
+ assert.equal(p.status,'prepared');assert.equal(e.row.days,15);assert.equal(e.proportionalService.minimumWageTotal,8500);assert.equal(e.proportionalService.amountDays,11);
+ assert.equal(p.input.amountServiceDays,p.input.serviceDays-4);
+});
+for(const [base,amount] of [[61199,null],[61200,110],[204000,365],[205000,365]])test(`1997 mandate general-reference plausibility and recognition ${base}`,()=>{
+ const p=prepareSimplifiedPdf(cappedBaseReview(1997,{contributionBase:base})),e=year(p,1997);
+ assert.equal(p.status,'prepared');assert.equal(e.proportionalService?.amountDays??null,amount);
+ assert.equal(!!e.mandateServiceUnresolved,amount===null);assert.equal(p.input.amountServiceDays,p.input.serviceDays-365+(amount??365));
 });

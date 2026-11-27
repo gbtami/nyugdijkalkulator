@@ -121,15 +121,16 @@ export function assumedProportionalService(review:RegistryReview,row:PensionRow)
   return trace;
 }
 
-/** Phases 92/140/141: a single, exactly matched, fully recognised ordinary mandate.
+/** Phases 92/140/141/142: a single, exactly matched, fully recognised ordinary mandate.
  * Caller must already have prepared the complete reported-base year. Do not
  * infer insurance eligibility or apportion a base across different periods. */
 export function assumedMandateService(review:RegistryReview,row:PensionRow):ProportionalServiceTrace|undefined {
   // Amount-service reference is independent of the 2010 netting transition.
-  // 1997 classification and 1998 original minimum-wage evidence remain open.
+  // 1997: old T. 10(3)(b), 54(6), 1996 LXXXVII 27(3); see SRV-23.
+  // 1998 original minimum-wage evidence remains open.
   // Ordinary mandates are outside the employee contribution floor. Keep
   // 2026 separate: the new long-term mandate category is not yet resolved.
-  if(row.year<1999||row.year>2025)return;
+  if(row.year<1997||row.year===1998||row.year>2025)return;
   const {insurance,earnings}=sourceRecordsForYear(review,row.year);
   if(insurance.length!==1||earnings.length!==1)return;
   const i=insurance[0]!,w=earnings[0]!;
@@ -141,7 +142,8 @@ export function assumedMandateService(review:RegistryReview,row:PensionRow):Prop
     [w.regular,w.bonus,w.profitShare,w.exemptRegular,w.exemptBonus,w.unpaidDays].some(v=>v!==null&&v!==0))return;
   const t=proportionalPeriodService(w.start,w.end,row.regular);
   if(!t||t.insuredDays!==i.recognisedDays||t.insuredDays!==row.days)return;
-  // Necessary plausibility check, not a monthly insurance eligibility test.
+  // Conservative plausibility check, not a monthly insurance eligibility test.
+  // In 1997 in particular this is not a claimed statutory 30% threshold.
   // A lower aggregate may indicate special rules or missing evidence.
   if(row.regular*100<Math.round(t.minimumWageTotal*30))return;
   return t;
