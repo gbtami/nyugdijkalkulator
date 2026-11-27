@@ -1684,7 +1684,7 @@ for(const [base,amount] of [[536400,110],[894000,183],[1788000,365],[2000000,365
 for(const [y,base,amount] of [[2013,588000,183],[2016,666000,183]])test(`single mandate supported year ${y}`,()=>{
   const p=prepareSimplifiedPdf(get(baseCareer(y,'contractor',{contributionBase:base}))),e=year(p,y);assert.equal(p.status,'prepared');assert.equal(e.proportionalService.amountDays,amount);assert.equal(p.input.amountServiceDays,7305-e.row.days+amount);
 });
-for(const y of [2012,2020,2021,2025])test(`mandate proportional fallback outside window ${y}`,()=>{
+for(const y of [2020,2021,2025])test(`mandate proportional fallback outside window ${y}`,()=>{
   const p=prepareSimplifiedPdf(get(baseCareer(y,'contractor',{contributionBase:900000}))),e=year(p,y);assert.equal(p.status,'prepared');assert.equal(e.proportionalService,undefined);assert.equal(e.mandateServiceUnresolved,true);assert.ok(p.assumptions.includes('unresolved-mandate-service'));assert.equal(p.input.amountServiceDays,p.input.serviceDays);
 });
 test('below aggregate mandate plausibility threshold preserves explicit fallback, not an eligibility decision',()=>{
@@ -2775,4 +2775,37 @@ test('implausibly low reported mandate base retains explicit service fallback, n
  assert.ok(p.assumptions.includes('unresolved-sequential-service'));assert.ok(!p.assumptions.includes('assumed-sequential-service'));
  const q=prepareSimplifiedPdf(get(sequentialHistoricalLayout(2006,{category:'employee',regular:240000,contributionBase:null},{contributionBase:112500})));
  assert.equal(year(q,2006).sequentialService.periods[1].service.amountDays,56);
+});
+
+// Phase 140: isolated historical mandate service, independent of netting windows.
+for(const [y,minimum] of [[1999,22500],[2000,25500],[2001,40000],[2002,50000],[2003,50000],[2004,53000],[2005,57000],[2006,62500],[2007,65500],[2008,69000],[2009,71500],[2010,73500],[2011,78000],[2012,93000]])test(`isolated historical mandate ${y}: half minimum`,()=>{
+ const base=minimum*6,r=cappedBaseReview(y,{contributionBase:base}),copy=structuredClone(r),p=prepareSimplifiedPdf(r),e=year(p,y);
+ const recognised=days(`${y}-01-01`,`${y}-12-31`);
+ assert.equal(p.status,'prepared');assert.equal(e.status,'reported-base-baseline');assert.equal(e.row.regular,base);assert.equal(e.row.days,recognised);
+ assert.deepEqual(e.proportionalService,{gross:base,minimumWageTotal:minimum*12,months:12,insuredDays:recognised,amountDays:183});
+ assert.equal(p.input.amountServiceDays,p.input.serviceDays-recognised+183);
+ assert.ok(p.assumptions.includes('assumed-mandate-service'));assert.ok(!p.assumptions.includes('unresolved-mandate-service'));
+ const c=estimatePdfComparison(r);assert.equal(c.status,'calculated');
+ const full=calculateEstimates({...p.input,amountServiceDays:p.input.serviceDays}).simplified;
+ assert.deepEqual(c.result.simplified.annual,full.annual);assert.equal(c.result.simplified.days,full.days);
+ assert.equal(c.result.simplified.serviceYears,Math.floor(p.input.amountServiceDays/365));assert.equal(c.result.simplified.serviceYears,full.serviceYears-1);
+ if(y===2010)assert.equal(c.result.detailed.status,'not-prepared');
+ else {assert.equal(c.result.detailed.status,'calculated');assert.equal(c.result.detailed.calculation.serviceYears,c.result.simplified.serviceYears);assert.equal(c.result.detailed.calculation.days,full.days);}
+ assert.equal(privateMakFill(r).years,c.result.simplified.serviceYears);assert.deepEqual(r,copy);
+});
+for(const y of [1997,1998])test(`isolated mandate ${y} retains early unresolved service`,()=>{
+ const p=prepareSimplifiedPdf(cappedBaseReview(y,{contributionBase:120000}));assert.equal(p.status,'prepared');assert.equal(year(p,y).proportionalService,undefined);assert.equal(year(p,y).mandateServiceUnresolved,true);assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+});
+for(const [base,amount] of [[225000,110],[224999,null],[750000,365],[800000,365]])test(`historical mandate 2006 annual boundary ${base}`,()=>{
+ const p=prepareSimplifiedPdf(cappedBaseReview(2006,{contributionBase:base})),e=year(p,2006);assert.equal(p.status,'prepared');
+ assert.equal(e.proportionalService?.amountDays??null,amount);assert.equal(!!e.mandateServiceUnresolved,amount===null);assert.equal(p.input.amountServiceDays,p.input.serviceDays-365+(amount??365));
+});
+test('isolated 2012 mandate partial leap February: exact daily reference',()=>{
+ const p=prepareSimplifiedPdf(cappedBaseReview(2012,{start:'2012-02-20',end:'2012-02-29',contributionBase:15500})),e=year(p,2012);
+ assert.equal(p.status,'prepared');assert.equal(e.row.days,10);assert.equal(e.proportionalService.minimumWageTotal,31000);assert.equal(e.proportionalService.amountDays,5);assert.equal(p.input.amountServiceDays,p.input.serviceDays-5);
+});
+test('isolated 2010 mandate after January transition retains independent service and detailed deductions',()=>{
+ const r=cappedBaseReview(2010,{start:'2010-02-01',end:'2010-12-31',contributionBase:404250}),p=prepareSimplifiedPdf(r),e=year(p,2010),c=estimatePdfComparison(r);
+ assert.equal(p.status,'prepared');assert.equal(e.proportionalService.minimumWageTotal,808500);assert.equal(e.proportionalService.amountDays,167);
+ assert.equal(c.result.detailed.status,'calculated');assert.equal(year(c.result.detailed,2010).row.assumedHistoricalPartialWindow,'2010-after-jan10');assert.equal(c.result.detailed.calculation.serviceYears,c.result.simplified.serviceYears);
 });

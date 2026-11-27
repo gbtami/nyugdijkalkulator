@@ -121,20 +121,22 @@ export function assumedProportionalService(review:RegistryReview,row:PensionRow)
   return trace;
 }
 
-/** Phase 92: a single, exactly matched, fully recognised ordinary mandate.
+/** Phases 92/140: a single, exactly matched, fully recognised ordinary mandate.
  * Caller must already have prepared the complete reported-base year. Do not
  * infer insurance eligibility or apportion a base across different periods. */
 export function assumedMandateService(review:RegistryReview,row:PensionRow):ProportionalServiceTrace|undefined {
-  if(row.year<2013||row.year>2019)return;
+  // Amount-service reference is independent of the 2010 netting transition.
+  // 1997 classification and 1998 original minimum-wage evidence remain open.
+  if(row.year<1999||row.year>2019)return;
   const {insurance,earnings}=sourceRecordsForYear(review,row.year);
   if(insurance.length!==1||earnings.length!==1)return;
   const i=insurance[0]!,w=earnings[0]!;
   if(i.category!=='contractor'||w.category!=='contractor'||i.start!==w.start||i.end!==w.end||
+    w.start.slice(0,4)!==String(row.year)||w.end>=review.start||
     w.contributionBase!==row.regular||row.bonus!==0||row.exempt!==0||
-    i.ekhoEvidence||w.ekhoEvidence||i.paidSickLeaveEvidence||w.paidSickLeaveEvidence||
-    i.benefitKind||w.benefitKind||i.passiveSicknessBenefit||w.passiveSicknessBenefit||
-    w.sicknessBenefit||w.accidentSicknessBenefit||w.childCareSicknessBenefit||w.unpaidLeave||
-    w.unpaidDays!==null&&w.unpaidDays!==0)return;
+    [i,w].some(r=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||
+      r.paidSickLeaveEvidence||r.passiveSicknessBenefit||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.unpaidLeave)||
+    [w.regular,w.bonus,w.profitShare,w.exemptRegular,w.exemptBonus,w.unpaidDays].some(v=>v!==null&&v!==0))return;
   const t=proportionalPeriodService(w.start,w.end,row.regular);
   if(!t||t.insuredDays!==i.recognisedDays||t.insuredDays!==row.days)return;
   // Necessary plausibility check, not a monthly insurance eligibility test.

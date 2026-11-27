@@ -1089,3 +1089,13 @@ completed amount-years. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md)
 phase 139 for assumptions and unresolved grouping/rounding validation. Other
 sequential shapes and all concurrent cases retain their explicit service
 fallbacks. No change to release gates.
+
+## Phase 140 — isolated historical mandate amount-service refinement
+
+SRV-21 extends the phase 92 isolated mandate service scenario to 1999–2012,
+including already prepared 2010 income independently of the netting transition.
+Both modes use the revised amount-days when prepared, and MÁK export uses
+completed amount-years. No changed earnings, divisor, entitlement, coverage,
+netting, or benefit selection. Other source shapes, 1997/98 and 2020 onward
+retain their explicit service fallbacks. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md)
+phase 140. Independent validation and public release gates unchanged.
