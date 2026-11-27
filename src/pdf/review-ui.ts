@@ -214,6 +214,13 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
             }
             groups.append(items);research.append(groups);
           }
+          if(bound.earlyUnemploymentDailyThreshold) {
+            const u=bound.earlyUnemploymentDailyThreshold;
+            const daily=el('details');daily.append(el('summary','Történeti munkanélküli ellátások – közös napi küszöb'),
+              el('p',`${u.years.join(', ')}: ha az egyes évek teljes beszámítható bruttó összege nem haladja meg az adott év többlet-osztónapjainak és a közös ${number.format(u.dailyGrossThreshold)} Ft/nap határnak a szorzatát, a feltételezett munkanélküliségi csoport levonások nélkül sem növelheti az átlagot.`),
+              el('p',`A napi határ harmincszorosa ${number.format(u.dailyGrossThreshold*30)} Ft. Ez nem igazolt havi ellátás, jogszabályi plafon vagy munkajogi átlagkereset. A folyósítási napok és év, az esetleges utólagos kifizetések és a jogi csoportosítás ellenőrzendők. A korábbi nyugdíjnyilvántartási keresetből nem állapítjuk meg az ellátás összegét.`));
+            research.append(daily);
+          }
           research.append(el('p','Az éves és együttes teszt nem dönti el a jogszabály szerinti csoportosítást, és nem módosítja a havi nyugdíj-tesztösszegeket.'));
           refinements.append(research);
         }

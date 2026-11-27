@@ -26,6 +26,31 @@ export function inverseValorisedThreshold(year:number,target:number|bigint):numb
   return result;
 }
 
+/** Largest common whole-HUF daily gross ceiling fitting a combined
+ * valorised budget, with zero deductions. This is purely hypothetical:
+ * each year's entire included gross must be <= days * ceiling. */
+export function inverseDailyGrossThreshold(rows:readonly {year:number;additionalDays:number}[],budget:number):number {
+  if(!rows.length||!Number.isSafeInteger(budget)||budget<0)throw new RangeError('Invalid daily threshold budget');
+  const seen=new Set<number>();
+  let hi=Number.MAX_SAFE_INTEGER;
+  for(const {year,additionalDays} of rows) {
+    if(seen.has(year)||!Number.isSafeInteger(additionalDays)||additionalDays<1||additionalDays>yearDays(year))throw new RangeError('Invalid daily threshold days');
+    seen.add(year);
+    hi=Math.min(hi,Math.floor(inverseValorisedThreshold(year,budget)/additionalDays));
+  }
+  const fits=(daily:number)=>rows.reduce((sum,{year,additionalDays})=>{
+    const n=BigInt(daily)*BigInt(additionalDays)*BigInt(factorThousandths(year));
+    return sum+(2n*n+1000n)/2000n;
+  },0n)<=BigInt(budget);
+  let lo=0;
+  while(lo<hi) {
+    const mid=lo+Math.ceil((hi-lo)/2);
+    if(fits(mid))lo=mid;
+    else hi=mid-1;
+  }
+  return lo;
+}
+
 /** Conditional upper bound for a wholly taxable, isolated full-year 1997
  * amount: zero contributions, maximum permitted notional credit. The caller
  * must establish the tax classification and a complete gross ceiling; this

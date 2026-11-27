@@ -1,4 +1,4 @@
-import {benefitUpperBounds,inverseValorisedThreshold,inverse1997TaxableGrossThreshold,type BenefitUpperBoundYear} from '../benefit-upper-bound.js';
+import {benefitUpperBounds,inverseValorisedThreshold,inverseDailyGrossThreshold,inverse1997TaxableGrossThreshold,type BenefitUpperBoundYear} from '../benefit-upper-bound.js';
 import type {calculatePension} from '../pension.js';
 import type {historicalGyesReferences} from './historical-gyes-reference.js';
 import type {IsolatedBenefitKind} from '../benefit-netting.js';
@@ -88,5 +88,21 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
       return {family:f,years:rows.map(r=>r.year),gross,contribution,
         grossSingleMissing:singleMissingGross(gross),contributionSingleMissing:contribution?singleMissingGross(contribution):null};
     }):[];
-  return {...grossOnly,contributionOnly,familyScenarios};
+  // A common daily gross ceiling is a sufficient hypothetical condition,
+  // not a legal award reconstruction. Restrict it to entirely missing,
+  // isolated early unemployment years with no excluded annual income.
+  const unemployment=inputs.filter(row=>families.get(row.year)==='unemployment');
+  const isolated=inputs.every(row=>families.has(row.year))&&unemployment.length>0&&unemployment.every(row=>{
+    const entry=years.find(y=>y.year===row.year);
+    return row.year>=1990&&row.year<=1992&&row.grossUpper===null&&
+      entry?.status==='benefit-baseline'&&!entry.trace.wage&&!entry.trace.gross&&
+      !base.annual.some(a=>a.year===row.year);
+  });
+  let earlyUnemploymentDailyThreshold:null|{years:number[];dailyGrossThreshold:number}=null;
+  if(isolated) {
+    const u=benefitUpperBounds(base,unemployment).unresolved;
+    if(u&&u.maxCombinedIncludedValorised!==null)earlyUnemploymentDailyThreshold={years:u.years,
+      dailyGrossThreshold:inverseDailyGrossThreshold(unemployment,u.maxCombinedIncludedValorised)};
+  }
+  return {...grossOnly,contributionOnly,familyScenarios,earlyUnemploymentDailyThreshold};
 }

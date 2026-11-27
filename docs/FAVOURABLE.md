@@ -517,3 +517,22 @@ verified statutory maximum or a new estimate. Both the tax classification
 and preserved daily ceiling remain conditional (HISTORICAL-BENEFITS
 phase 121). All grouping, baseline and contribution assumptions remain;
 no change to pension results or missing amounts. Synthetic boundary tests.
+
+## Phase 123 — Common daily unemployment gross threshold
+
+For unambiguously partitionable early unemployment traces (1990–1992),
+all isolated with entirely missing reported gross, no wage part and no
+excluded annual earnings row, solve the family-specific gross-only budget
+for the largest common integer daily amount `d` satisfying
+`sum(round(d * additionalDays[y] * factor[y])) <= budget`.
+Use exact integer valorisation rounding per year, not a single combined
+factor. A 30-day equivalent is a mathematical illustration only; it is not
+a legally calculated monthly benefit. This requires that each entire
+included annual gross be no larger than `d * additionalDays[y]`, including
+any other or late payments. The additional days are not verified payment
+days. Do not infer the applicable award, preceding earnings, rate, floor,
+ceiling or payment year. No borrowing of childcare headroom. The diagnostic
+also works for an isolated early unemployment-only family. Missing values,
+legal grouping and both pension outputs remain unchanged. See
+HISTORICAL-BENEFITS phase 123 for why preceding annual registry earnings
+alone cannot establish a legal ceiling. Synthetic tests only.

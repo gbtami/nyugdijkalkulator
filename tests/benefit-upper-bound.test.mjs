@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculatePension} from '../dist/pension.js';
-import {benefitUpperBounds,inverseValorisedThreshold,taxable1997NetUpper,inverse1997TaxableGrossThreshold} from '../dist/benefit-upper-bound.js';
+import {benefitUpperBounds,inverseValorisedThreshold,inverseDailyGrossThreshold,taxable1997NetUpper,inverse1997TaxableGrossThreshold} from '../dist/benefit-upper-bound.js';
 import {benefitUpperBoundReference} from '../dist/pdf/benefit-upper-bound-reference.js';
 import {compareFavourable} from '../dist/favourable.js';
 import {roundProduct} from '../dist/rounding.js';
@@ -169,4 +169,37 @@ test('hypothetical historical daily earnings ceilings straddle a synthetic net b
  assert.ok(Math.ceil(3300*0.75)>dailyThreshold);
  assert.ok(taxable1997NetUpper(2500*0.75*365)<=annualNetBudget);
  assert.ok(taxable1997NetUpper(3300*0.75*365)>annualNetBudget);
+});
+
+// Phase 123: one sufficient daily ceiling, not an inferred award or grouping.
+test('common daily ceiling respects separate annual valorisation rounding',()=>{
+ const rows=[{year:1990,additionalDays:83},{year:1991,additionalDays:201},{year:1992,additionalDays:53}];
+ const value=d=>rows.reduce((s,r)=>s+roundProduct(d*r.additionalDays,factorThousandths(r.year),1000),0);
+ for(const budget of [0,1,1000,value(251),value(251)-1,7000000]) {
+  const d=inverseDailyGrossThreshold(rows,budget);
+  assert.ok(value(d)<=budget);assert.ok(value(d+1)>budget);
+ }
+ for(const invalid of [[],[rows[0],rows[0]],[{year:1991,additionalDays:366}],[{year:1990,additionalDays:0}],[{year:1990,additionalDays:1.5}]])assert.throws(()=>inverseDailyGrossThreshold(invalid,1000),RangeError);
+ for(const invalid of [-1,1.5,NaN])assert.throws(()=>inverseDailyGrossThreshold(rows,invalid),RangeError);
+});
+test('early unemployment daily threshold uses only the isolated unemployment family budget',()=>{
+ const rows=[benefitRow(1990,'historicalUnemploymentBenefit',null,70),benefitRow(1991,'unemploymentAllowance',null,200),benefitRow(1992,'historicalUnemploymentBenefit',null,60)];
+ const withChild=benefitUpperBoundReference([...rows,benefitRow(2024,'gyes',5000,10)],base);
+ const alone=benefitUpperBoundReference(rows,base);
+ const threshold=withChild.earlyUnemploymentDailyThreshold;
+ assert.deepEqual(threshold,alone.earlyUnemploymentDailyThreshold);
+ assert.deepEqual(threshold.years,[1990,1991,1992]);
+ const d=threshold.dailyGrossThreshold;
+ const at=x=>benefitUpperBounds(base,rows.map(r=>({year:r.year,additionalDays:r.trace.days,grossUpper:x*r.trace.days}))).all.status;
+ assert.equal(at(d),'cannot-improve');assert.equal(at(d+1),'inconclusive');
+ assert.equal(withChild.all,null);assert.ok(withChild.annual.slice(0,3).every(r=>r.grossUpper===null));
+});
+test('early unemployment common threshold withheld for mixed, known, non-early or ambiguous rows',()=>{
+ const row=benefitRow(1990,'historicalUnemploymentBenefit',null,70);
+ const other=benefitRow(1991,'unemploymentAllowance',null,100);
+ for(const alternative of [benefitRow(1991,'unemploymentAllowance',20000,100),benefitRow(1993,'unemploymentAllowance',null,100),benefitRow(1991,'historicalUnemploymentBenefit',null,100,['historicalUnemploymentBenefit','gyed']),{...other,status:'mixed-benefit-baseline',trace:{...other.trace,wage:{regular:10000}}},{...other,trace:{...other.trace,gross:10000}}]) {
+  assert.equal(benefitUpperBoundReference([row,alternative],base).earlyUnemploymentDailyThreshold,null);
+ }
+ const withAnnual={...base,annual:[...base.annual,{year:1990,days:10,eligibleGross:10000,valorised:100000}]};
+ assert.equal(benefitUpperBoundReference([row,other],withAnnual).earlyUnemploymentDailyThreshold,null);
 });

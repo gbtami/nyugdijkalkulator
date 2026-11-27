@@ -286,3 +286,44 @@ The broad historical unemployment label is still rejected for included
 netting. Tests cover start boundaries, unsupported years and labels,
 cross-year intervals and confirmation. Independent calculation validation
 and the effective amendment chain remain open; no evidence promotion.
+
+## Phase 123 — Preceding earnings and the unemployment assessment basis
+
+Research checkpoints (2026-11-27):
+
+- [114/1988 MT §§3(1–2),8(2), secondary reproduction](https://www.kodb.hu/jsz/1988_114_mt_rendelet_7458352)
+  identifies average earnings, termination circumstances, a monthly / 30
+  daily basis and a separate employer certificate. The original primary
+  text and the full effective labour-law average calculation remain open.
+  [6/1990 MT §§1(3–4),2](https://njt.jog.gov.hu/jogszabaly/1990-6-20-65)
+  confirms the floor, ordinary ceiling and rehabilitation exception from
+  1990-01-18. Neither confirms the original percentage table on its own.
+- [1991 IV original §26(1–5)](https://njt.jog.gov.hu/jogszabaly/1991-4-00-00.0)
+  from 1991-03-01 uses labour-law average earnings, monthly / 30, 70%/50%
+  stages, a minimum-wage floor (or the lower average earnings), adjustment
+  of below-minimum benefits and the rehabilitation exception. Existing
+  awards at commencement are preserved by §58(2).
+- [1991 LXXXIX §§11,28](https://njt.jog.gov.hu/jogszabaly/1991-89-00-00)
+  from 1991-12-29 for newly determined benefits changes Flt §26: preceding
+  four completed calendar quarters before becoming unemployed, multiple
+  employers, personal base wage at payment-date value, and an occupational
+  national-average fallback if the earnings cannot be determined. The
+  minimum is set at determination, with proportional adjustment of
+  below-minimum benefits on minimum-wage increase, and the rehabilitation
+  exception persists. The 70%/50% formula alone is not a universal bound.
+- [4/1997 MüM §§1,3 and Annex 3.5](https://njt.jog.gov.hu/jogszabaly/1997-4-20-39)
+  is later evidence of a separate employer average-earnings certificate;
+  it explicitly repeals 11/1991 (XII. 29.) MüM. The original 1991 certificate
+  could not be retrieved; do not apply the 1997 form retrospectively.
+
+The current `EarningsRow` retains period totals and contribution fields,
+not the labour-law average, monthly contractual base, actual working-time
+reference denominator, or award history. Even complete annual pension
+registry totals cannot establish those facts or exclude the occupational
+fallback, minimum benefit, rehabilitation supplement, arrears or a different
+regime. Do not divide annual totals by twelve or recognised calendar days
+and assume a 70% legal upper bound. No private records in fixtures and no
+requirement for applicants to reconstruct historical payroll. Use the existing
+local source inspection to inspect preceding earnings, not as evidence of
+an assessed average. Original award/payment records or an authoritative
+amount confirmation would be stronger evidence. No automatic new legal rule.
