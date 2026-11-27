@@ -979,3 +979,18 @@ supported and concurrent cases retain their existing handling; no mixed
 sole-proprietor baseline is introduced. No simplified preparation/export,
 service, divisor, coverage or favourable-benefit change. Evidence D only;
 independent legal/numeric validation and release gates remain outstanding.
+
+## Phase 131 — different-rate sequential historical relationships
+
+ORD-40 extends ORD-39's disjoint matching pattern to 2011 and 2012 only.
+A separate assumption marker records the mandate subset of unchanged annual
+reported gross; the remainder is company-member gross. Apply the existing
+standard rates (17.5%/16% in 2011, 18.5%/17% in 2012), aggregating and rounding
+once per regime before the existing shared annual PIT and valorisation.
+Display both contribution traces. No independently reviewed income flags,
+new payment dates, change to cap, gross, divisor, service, coverage, benefit
+exclusions, simplified input or MÁK export. No concurrent, mixed sole-proprietor
+or other unsupported transition case is enabled. See
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) phase 131 for source
+chain, rounding, assumption scope and tests. Evidence D; independent
+validation and all release restrictions remain outstanding.

@@ -2445,7 +2445,7 @@ test('sequential partial year with a real gap and reverse source order uses the 
  assert.equal(entry.status,'reported-base-baseline');assert.equal(row.days,211);assert.equal(row.assumedHistoricalRegime,'standard-sequential-nonemployee');
  const a=netEarnings(row);assert.equal(a.regularAfterContributions,445007); // one annual half-up, not per source
 });
-for(const y of [2005,2006,2007,2008,2009,2010,2011,2012])test(`sequential ${y} retains fallback for unequal or unsupported rates`,()=>{
+for(const y of [2005,2006,2007,2008,2009,2010])test(`sequential ${y} retains fallback for unequal or unsupported rates`,()=>{
  const p=prepareSimplifiedPdf(get(sequentialHistoricalLayout(y)));assert.equal(year(p,y).status,'reported-base-baseline');
  assert.equal(year({years:prepareDetailedPlan(p.years,true)},y).status,'simplified');
 });
@@ -2470,4 +2470,53 @@ test('engine rejects sequential marker for unsupported year, partial window or i
  assert.equal(netEarnings(row).regularAfterContributions,534000);
  for(const y of [1996,2005,2006,2007,2008,2009,2010,2011,2012,2013])assert.throws(()=>netEarnings({...row,year:y}),RangeError);
  for(const extra of [{assumedHistoricalPartialWindow:'2009-H1'},{bonus:1},{exempt:1},{capAlreadyApplied:undefined},{capDays:365},{regular:0},{regular:999999999},{assumedMandateBase:100}])assert.throws(()=>netEarnings({...row,...extra}),RangeError);
+});
+
+// Phase 131: different-rate sequential company-member and mandate assumptions.
+for(const [y,companyRate,mandateRate,companyNet,mandateNet] of [[2011,17.5,16,198000,302400],[2012,18.5,17,195600,298800]])test(`sequential ${y} uses separate standard deductions and one annual tax`,()=>{
+ const r=get(sequentialHistoricalLayout(y)),copy=structuredClone(r),p=prepareSimplifiedPdf(r),b=estimateSimplifiedPdf(r),e=estimatePdfComparison(r),d=e.result.detailed;
+ const entry=year(p,y);assert.equal(entry.status,'reported-base-baseline');assert.deepEqual(entry.trace.sources.map(s=>s.standardRate),[companyRate,mandateRate]);
+ assert.equal(d.status,'calculated');const row=year(d,y).row;
+ assert.equal(row.assumedSequentialHistoricalMandateBase,360000);assert.equal(row.regular,600000);assert.equal(row.ordinaryInsuredIncomes,undefined);
+ const a=d.calculation.annual.find(a=>a.year===y),old=b.result.simplified.annual.find(a=>a.year===y);
+ assert.deepEqual(a.assumedSequentialHistoricalContributions,[{kind:'standard-entrepreneur',gross:240000,rate:companyRate,afterContributions:companyNet,contributions:240000-companyNet},{kind:'standard-insured-mandate',gross:360000,rate:mandateRate,afterContributions:mandateNet,contributions:360000-mandateNet}]);
+ assert.equal(a.regularAfterContributions,companyNet+mandateNet);assert.equal(a.regularAfterContributions-old.regularAfterContributions,5400);
+ const reference=netEarnings({...entry.row,regular:0,capDays:entry.row.days,ordinaryAggregationConfirmed:true,ordinaryInsuredIncomes:[
+   {kind:'standard-entrepreneur',gross:240000,paymentFrom:`${y}-01-01`,paymentTo:`${y}-06-30`,regimeConfirmed:true},
+   {kind:'standard-insured-mandate',gross:360000,paymentFrom:`${y}-07-01`,paymentTo:`${y}-12-31`,regimeConfirmed:true}]});
+ for(const field of ['regularAfterContributions','annualised','supplement','taxBase','tax','net','valorised'])assert.equal(a[field],reference[field]);
+ for(const field of ['eligibleGross','days','ceiling'])assert.equal(a[field],old[field]);
+ assert.deepEqual(e.result.simplified,b.result.simplified);assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);assert.deepEqual(r,copy);
+ const fill=privateMakFill(r);assert.equal(fill.final,b.result.simplified.final);assert.equal(fill.days,b.result.simplified.days);
+ assert.throws(()=>calculateEstimates({...p.input,earnings:p.input.earnings.map(x=>x.year===y?row:x)}),/Simplified baseline/);
+});
+test('different-rate partial periods aggregate repeated company rows once, even in reverse order',()=>{
+ const l=sequentialHistoricalLayout(2011,{category:'contractor',start:'2011-02-01',end:'2011-04-30',contributionBase:360003},{category:'primary-company-member',start:'2011-08-01',end:'2011-09-30',contributionBase:120001});
+ const extra=wage(2011,{serial:82,category:'company-member',start:'2011-11-01',end:'2011-12-31',regular:null,contributionBase:120002});
+ l.earnings.push(extra);l.insurance.push(insurance(extra,{category:extra.category}));
+ const service=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{years:Math.floor(service/365),days:service%365});
+ l.earnings.reverse();const p=prepareSimplifiedPdf(get(l)),entry=year(p,2011),row=year({years:prepareDetailedPlan(p.years,true)},2011).row;
+ assert.equal(entry.status,'reported-base-baseline');assert.equal(row.days,211);assert.equal(row.assumedSequentialHistoricalMandateBase,360003);
+ const a=netEarnings(row);assert.equal(a.assumedSequentialHistoricalContributions[0].afterContributions,198002);assert.equal(a.assumedSequentialHistoricalContributions[1].afterContributions,302403);assert.equal(a.regularAfterContributions,500405);
+});
+test('2012 different-rate case re-evaluates the annual tax-base supplement above its threshold',()=>{
+ const p=prepareSimplifiedPdf(get(sequentialHistoricalLayout(2012,{contributionBase:2000000},{contributionBase:2000000}))),entry=year(p,2012),row=year({years:prepareDetailedPlan(p.years,true)},2012).row;
+ assert.equal(entry.status,'reported-base-baseline');const a=netEarnings(row);assert.equal(a.regularAfterContributions,3290000);assert.equal(a.supplement,233820);assert.equal(a.taxBase,3523820);assert.equal(a.tax,563811);
+});
+for(const y of [2011,2012])test(`different-rate ${y} guard refuses invalid allocation evidence`,()=>{
+ const entry=year(prepareSimplifiedPdf(get(sequentialHistoricalLayout(y))),y),[first,second]=entry.trace.sources;
+ for(const change of [{start:`${y}-06-30`},{start:`${y}-07-02`},{base:359999},{standardRate:null},{standardRate:first.standardRate},{category:'self-employed'},{start:`${y}-02-30`},{end:`${y+1}-01-01`},{base:0}]){
+  const modified={...entry,trace:{...entry.trace,sources:[first,{...second,...change}]}};
+  assert.equal(prepareDetailedPlan([modified],true)[0].status,'simplified');
+ }
+ for(const change of [{capAlreadyApplied:undefined},{bonus:1},{exempt:1},{regular:599999},{capDays:entry.row.days}])assert.equal(prepareDetailedPlan([{...entry,row:{...entry.row,...change}}],true)[0].status,'simplified');
+ for(const layout of [sequentialHistoricalLayout(y,{}, {start:`${y}-06-30`}),sequentialHistoricalLayout(y,{category:'self-employed'})]){
+  const p=prepareSimplifiedPdf(get(layout));assert.notEqual(year(p,y).status,'reported-base-baseline');
+  assert.ok(!prepareDetailedPlan(p.years,true).some(x=>x.row?.assumedSequentialHistoricalMandateBase!==undefined));
+ }
+});
+test('different-rate engine rejects invalid subset, year, cap and incompatible assumptions',()=>{
+ const row={year:2011,regular:600000,bonus:0,exempt:0,days:365,capAlreadyApplied:true,assumedSequentialHistoricalMandateBase:360000};
+ for(const year of [1996,1997,2004,2009,2010,2013,2020])assert.throws(()=>netEarnings({...row,year}),RangeError);
+ for(const extra of [{assumedSequentialHistoricalMandateBase:0},{assumedSequentialHistoricalMandateBase:600000},{assumedSequentialHistoricalMandateBase:600001},{assumedSequentialHistoricalMandateBase:1.5},{assumedSequentialHistoricalMandateBase:null},{days:1},{capAlreadyApplied:undefined},{capDays:365},{regular:999999999},{bonus:1},{exempt:1},{assumedHistoricalRegime:'standard-entrepreneur'},{assumedHistoricalPartialWindow:'2009-H1'},{assumedMandateBase:100},{assumedEarlyEntrepreneurBase:100},{ordinaryInsuredIncome:{kind:'standard-insured-mandate',gross:100,paymentFrom:'2011-01-01',paymentTo:'2011-01-01',regimeConfirmed:true}}])assert.throws(()=>netEarnings({...row,...extra}),RangeError);
 });

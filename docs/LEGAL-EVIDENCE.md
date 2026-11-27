@@ -158,3 +158,13 @@ aggregate capped gross; combined annual rounding is an existing scenario
 convention, not independently verified. Synthetic tests only; payment dates,
 common bases, exemptions, cap settlement, independent pension outcome and
 release gates remain unresolved.
+
+Phase 131 **ORD-40 (D)**: sequential different-rate company-member/insured-mandate
+reported-base assumption, full calendar payment years 2011 and 2012, 2026
+award preview. Inherits ORD-05/14/37/39, Tny §22(6), Vhr §15 and the historical
+Tbj §§5(1)(g), 19, 24, 25/A(a), 27, 29, 31 source chain and transitions in
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md), phase 131. No new
+statutory rate/window. Separate regime totals rounded once then combined
+for annual tax; no allocation of capped/clipped or overlapping records.
+Synthetic arithmetic only; common bases, payment dates, exemptions, cap
+settlement, independent legal/numeric validation and release gates remain open.

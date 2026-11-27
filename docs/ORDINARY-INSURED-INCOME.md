@@ -855,3 +855,57 @@ invalid/overlapping source dates, missing or mismatched amounts/rates, cap
 and mixed-input guards, unchanged baseline/export and unsupported 2005–2012
 combinations. Evidence D; no public release gate change. Different-rate
 sequential components and distinct concurrent bases remain future work.
+
+## Phase 131 — different-rate sequential company-member and mandate (ORD-40, D)
+
+**Scope:** 2026 pension commencement; standard regimes for each full calendar
+payment year 2011-01-01–2011-12-31 and 2012-01-01–2012-12-31 only. Reuses
+ORD-05/14/37/39 and the historical Tbj (1997 LXXX) §§5(1)(g), 19, 24,
+25/A(a), 27, 29 and 31 sources and transition limitations documented in
+“Additional standard entrepreneur windows” and “Reviewed insured mandates”
+above. In particular, §25/A(a) excludes insured mandates from the 1.5%
+labour-market contribution. No new statutory rate or effective window:
+
+| Year | Standard company entrepreneur | Standard insured mandate |
+|---|---:|---:|
+| 2011 | 17.5% | 16% |
+| 2012 | 18.5% | 17% |
+
+Use the existing reported-base baseline only: both categories present,
+complete positive matched disjoint sources with valid dates and standard
+rates, source sum unchanged, exact divisor-day coverage, no bonus or exempt
+income, and unchanged reported gross within the existing aggregate cap.
+Gaps outside insured intervals are permitted. No concurrent or mixed
+sole-proprietor case is enabled; no allocation of clipped or unsplit bases.
+
+`sequentialHistoricalDifferentRateRegimes` reads the existing full-year
+windows. `prepareDetailedPlan` adds the explicit
+`assumedSequentialHistoricalMandateBase` subset to the unchanged annual
+regular gross. `netEarnings` validates that both subsets are positive and
+within the already applied cap, rejects other assumption markers, reviewed
+components, supplements and unsupported years, and applies the two
+standard rates separately. Aggregate by regime, round contribution-reduced
+amounts once per regime, combine for one annual notional PIT calculation
+(including the 2011/2012 tax-base supplement) and valorise once. The existing
+whole-HUF rounding convention is provisional, not verified historical payroll
+rounding. The detailed trace displays each base and deduction separately.
+No independently reviewed payment confirmation is generated, and the
+simplified comparison rejects the new marker.
+
+Example: 2011, 240,000 HUF company base and 360,000 HUF mandate base:
+42,000 + 57,600 HUF assumed deductions, 500,400 HUF contribution-reduced
+earnings rather than the baseline 495,000 HUF; annual tax is then recalculated.
+2012 same bases: 44,400 + 61,200 HUF deductions, 494,400 HUF reduced earnings
+rather than 489,000 HUF. These are synthetic illustrations, not official
+pension amounts.
+
+Standard insurance, same taxable/pension/health bases, absent exemptions,
+old-law payment transitions, minimum contribution bases, cap settlement
+and payment within the year remain assumptions, not facts inferred from
+source dates. Local tests check both years against the existing explicitly
+reviewed synthetic reference, aggregate rounding across multiple rows,
+partial periods and gaps, 2012 tax supplementation, mismatch/overlap and
+engine guards, unchanged simplified calculation and MÁK export. No new
+independent legal or numeric validation; evidence D and release gates
+unchanged. Other historical mixed regimes and concurrent cap allocation
+remain future work.

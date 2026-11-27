@@ -65,6 +65,16 @@ export function sharedHistoricalNonemployeeRateTenths(year:number):number|undefi
     [entrepreneur,mandate].some(w=>w.from!==`${year}-01-01`||w.to!==`${year}-12-31`))return;
   return entrepreneur.rateTenths;
 }
+/** Different-rate full-year pair for the narrowly scoped sequential PDF
+ * assumption. Source matching and common-base assumptions are separate. */
+export function sequentialHistoricalDifferentRateRegimes(year:number) {
+  if(year!==2011&&year!==2012)return;
+  const entrepreneur=ordinaryRegimeForYear(year,'standard-entrepreneur');
+  const mandate=ordinaryRegimeForYear(year,'standard-insured-mandate');
+  if(!entrepreneur||!mandate||entrepreneur.rateTenths===mandate.rateTenths||
+    [entrepreneur,mandate].some(w=>w.from!==`${year}-01-01`||w.to!==`${year}-12-31`))return;
+  return {entrepreneur,mandate};
+}
 function validDate(date:string):boolean {
   return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date;
 }

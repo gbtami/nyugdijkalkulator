@@ -1,6 +1,6 @@
 import {benefitUpperBoundReference} from './benefit-upper-bound-reference.js';
 import {historicalGyesReferences} from './historical-gyes-reference.js';
-import {ordinaryRegimeForYear,sharedHistoricalNonemployeeRateTenths} from '../ordinary-insured-contributions.js';
+import {ordinaryRegimeForYear,sharedHistoricalNonemployeeRateTenths,sequentialHistoricalDifferentRateRegimes} from '../ordinary-insured-contributions.js';
 import {mixed1998Scenario,type Mixed1998Trace} from './mixed-1998.js';
 import {sequential1996Scenario,type Sequential1996Trace} from './sequential-1996.js';
 import {passiveSickness,type PassiveSicknessTrace} from './passive-sickness.js';
@@ -384,14 +384,14 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
     }
     if(entry.status==='reported-base-baseline'&&entry.year>=1997&&entry.year<=2012) {
       const {sources,ceiling,reportedBase,rate}=entry.trace;
-      // A shared full-year rate needs no allocation between regimes. Use
-      // only the existing matched nonoverlapping reported-base scenario;
+      // Use only the existing matched nonoverlapping reported-base scenario;
       // never expand the baseline to a mixed sole proprietor or concurrent job.
       const sharedRate=sharedHistoricalNonemployeeRateTenths(entry.year);
-      if(sharedRate!==undefined&&sharedRate!==Math.round(rate*10)&&
+      const pair=sequentialHistoricalDifferentRateRegimes(entry.year);
+      if((pair||(sharedRate!==undefined&&sharedRate!==Math.round(rate*10)))&&
         sources.some(s=>s.category==='contractor')&&sources.some(s=>s.category==='company-member'||s.category==='primary-company-member')&&
         sources.every(s=>(s.category==='contractor'||s.category==='company-member'||s.category==='primary-company-member')&&
-          s.standardRate===sharedRate/10&&Number.isSafeInteger(s.base)&&s.base>0&&
+          s.standardRate===(pair?(s.category==='contractor'?pair.mandate.rateTenths:pair.entrepreneur.rateTenths):sharedRate!)/10&&Number.isSafeInteger(s.base)&&s.base>0&&
           s.start>=`${entry.year}-01-01`&&s.end<=`${entry.year}-12-31`&&s.start<=s.end)&&
         ceiling&&ceiling.days===entry.row.days&&entry.row.capAlreadyApplied===true&&reportedBase===entry.row.regular&&reportedBase<=ceiling.amount&&
         sources.reduce((sum,s)=>sum+s.base,0)===reportedBase&&!entry.row.bonus&&!entry.row.exempt) {
@@ -399,8 +399,14 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
         const dateValid=(d:string)=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
         if(ordered.every((s,i)=>dateValid(s.start)&&dateValid(s.end)&&(i===0||ordered[i-1]!.end<s.start))&&
           ordered.reduce((sum,s)=>sum+(Date.parse(s.end)-Date.parse(s.start))/86400000+1,0)===entry.row.days) {
+          if(pair) {
+            if(entry.row.capDays!==undefined)return [fallback];
+            const mandateBase=sources.filter(s=>s.category==='contractor').reduce((sum,s)=>sum+s.base,0);
+            return [{year:entry.year,status:'estimated',row:{...entry.row,assumedSequentialHistoricalMandateBase:mandateBase},
+              reason:`Feltételezés: az egymást nem átfedő, teljesen lefedett társas vállalkozói alapra ${String(pair.entrepreneur.rateTenths/10).replace('.',',')}%, a megbízási alapra ${String(pair.mandate.rateTenths/10).replace('.',',')}% szokásos levonást alkalmazunk. Jogcímenként összesítünk és kerekítünk, majd együttesen számítjuk az éves képzett adót. Az azonos járulékalapokat, az adott évi kifizetést, a szokásos biztosítási jogállást és a mentességek hiányát feltételezzük. A tényleges kifizetés, járulékelszámolás és egyéb foglalkozás nem igazolt. A közölt alap, a plafon, az osztónap és a szolgálati idő változatlan.`}];
+          }
           return [{year:entry.year,status:'estimated',row:{...entry.row,assumedHistoricalRegime:'standard-sequential-nonemployee'},
-            reason:`Feltételezés: az egymást nem átfedő, teljesen lefedett társas vállalkozói és megbízási alapokra az adott év azonos szokásos ${String(sharedRate/10).replace('.',',')}%-os levonását alkalmazzuk ${String(rate).replace('.',',')}% helyett. Az alapokat együttesen kerekítjük; az azonos járulékalapokat, az adott évi kifizetést, a szokásos biztosítási jogállást és a mentességek hiányát feltételezzük. A tényleges kifizetés, járulékelszámolás és egyéb foglalkozás nem igazolt. A képzett adó szabálya, a közölt alap, a plafon, az osztónap és a szolgálati idő változatlan.`}];
+            reason:`Feltételezés: az egymást nem átfedő, teljesen lefedett társas vállalkozói és megbízási alapokra az adott év azonos szokásos ${String(sharedRate!/10).replace('.',',')}%-os levonását alkalmazzuk ${String(rate).replace('.',',')}% helyett. Az alapokat együttesen kerekítjük; az azonos járulékalapokat, az adott évi kifizetést, a szokásos biztosítási jogállást és a mentességek hiányát feltételezzük. A tényleges kifizetés, járulékelszámolás és egyéb foglalkozás nem igazolt. A képzett adó szabálya, a közölt alap, a plafon, az osztónap és a szolgálati idő változatlan.`}];
         }
       }
       // Only a single relationship category, no mixed or concurrent annual

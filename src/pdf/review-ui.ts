@@ -270,7 +270,8 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
       for(const decision of detailed.years.filter(y=>detailed.status==='conditional-calculated'||y.status!=='simplified')) {
         const annual=detailed.calculation.annual.find(a=>a.year===decision.year);
         const trace=annual?.assumedMandateContribution??annual?.assumedEarlyEntrepreneurContribution??annual?.assumedHistoricalContribution;
-        list.append(el('li',`${decision.year}: ${decision.reason}${trace?` Közölt alap: ${number.format(trace.gross)} Ft; levonás: ${number.format(trace.contributions)} Ft.`:''}`));
+        const sequential=annual?.assumedSequentialHistoricalContributions?.map(c=>`${c.kind==='standard-entrepreneur'?'Társas vállalkozói':'Megbízási'} alap: ${number.format(c.gross)} Ft; levonás: ${number.format(c.contributions)} Ft.`).join(' ');
+        list.append(el('li',`${decision.year}: ${decision.reason}${sequential?` ${sequential}`:trace?` Közölt alap: ${number.format(trace.gross)} Ft; levonás: ${number.format(trace.contributions)} Ft.`:''}`));
       }
       refinements.append(list);section.append(refinements);
     } else if(detailed.status==='favourable-calculated') {
