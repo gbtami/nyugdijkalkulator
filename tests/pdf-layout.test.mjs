@@ -531,3 +531,22 @@ test('ambiguous cross-page passive sickness revokes exact evidence and preserves
  p.push(page(3,[...head('earnings',100),word('egyéb jogviszony',390,130),...erow(2,160)]));
  const r=extractRegistryLayout(p);assert.equal(r.earnings[0].category,'passive-sickness');assert.equal(r.earnings[0].passiveSicknessBenefit,undefined);assert.equal(r.earnings[1].category,'passive-sickness');
 });
+
+test('GYÁP only trusts the exact ruled full label in the supported income window',()=>{
+ for(const [label,y,grid,expected,category] of [
+  ['Gyermekápolási táppénz',2013,true,true,'unpaid'],['GYERMEKÁPOLÁSI TÁPPÉNZ',2019,true,true,'unpaid'],
+  ['Gyermekápolási táppénz',2012,true,true,'other'],['Gyermekápolási táppénz',2020,true,true,'other'],
+  ['Gyermekápolási táppénz',2016,false,undefined,'other'],['Gyermekápolási táppénz egyéb',2016,true,undefined,'other'],
+  ['GYÁP',2016,true,undefined,'other'],['Táppénz',2016,true,undefined,'unpaid'],['Baleseti táppénz',2016,true,undefined,'unpaid'],
+ ]) {
+  const p=basic(),q=page(2,[...head('earnings',100),...row(earn,140,[1,`${y}.01.05.`,`${y}.01.06.`,2,null,null,null,null,null,null,null,null,null]),word(label,390,140,50)]);
+  p[1]=grid?ruled(q,[118,160]):q;
+  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);const a=r.earnings[0];assert.equal(a.childCareSicknessBenefit,expected,label);assert.equal(a.category,category,label);
+  if(expected){assert.equal(a.sicknessBenefit,undefined);assert.equal(a.accidentSicknessBenefit,undefined);}
+ }
+});
+test('ambiguous cross-page continuation revokes exact GYÁP evidence',()=>{
+ const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...row(earn,140,[1,'2016.01.05.','2016.01.06.',2,null,null,null,null,null,null,null,null,null]),word('Gyermekápolási táppénz',390,140,50)]),[118,160]);
+ p.push(page(3,[...head('earnings',100),word('egyéb jogviszony',390,130),...erow(2,160)]));
+ const a=extractRegistryLayout(p).earnings[0];assert.equal(a.childCareSicknessBenefit,undefined);assert.notEqual(a.category,'unpaid');
+});

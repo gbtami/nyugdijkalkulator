@@ -160,3 +160,5 @@ Phase 86: exact ordinary `Táppénz` absence rows can establish a service-only f
 Phase 87: preserve exact `Baleseti táppénz` separately from ordinary `Táppénz`; reuse the guarded sickness preparations within the 2013–2019 window. See [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md).
 
 Phase 88: exact ruled `Passzív táppénz` is distinct in both tables; uncertain labels retain a blocking review hint. A fully recognised separate service row may establish zero earnings and divisor days within the narrow historical scenario; see [PASSIVE-SICKNESS](PASSIVE-SICKNESS.md).
+
+Phase 89: preserve exact ruled `Gyermekápolási táppénz` separately in earnings; only 2013–2019 matched ordinary employee scenarios use the sickness preparation. Abbreviated, ambiguous and out-of-window labels are not automatically treated as absences. See [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md).

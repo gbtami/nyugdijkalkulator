@@ -119,7 +119,10 @@ Annual maintenance: add new year pack only after official coefficients published
 - [x] Support a fully recognised ordinary full-year sickness period with explicit complete absence evidence, no other contributory earnings and zero divisor (2013–2019, SRV-07). Preserve half-coverage and service; authentic PDF and independent amount validation pending.
 
 - [x] Support exact accident sickness labels in the existing matched ordinary proportional-service, mixed absence and full-year sickness scenarios, 2013–2019 (SRV-08). Preserve subtype and other guards. Authentic validation pending.
-- [ ] Investigate passive sickness outside employment and child-care sickness; do not infer service or earnings from label alone.
+- [x] Investigate passive sickness outside employment and child-care sickness (SRV-09, SRV-10); do not infer service or earnings from label alone.
 
 - [x] Support separately recognised passive sickness with no contributory earnings and optionally one disjoint ordinary wage pair, 1999–2011-06-30 (SRV-09, [PASSIVE-SICKNESS](PASSIVE-SICKNESS.md)); no service double counting.
-- [ ] Verify authentic passive sickness records, historical transition, other dates and capped/low-wage combinations; investigate child-care sickness.
+- [ ] Verify authentic passive sickness records, historical transition, other dates and capped/low-wage combinations.
+
+- [x] Support exact child-care sickness in matched ordinary employment, 2013–2019 (SRV-10); preserve subtype, restrict unknown labels and reject conflicting records.
+- [ ] Verify authentic GYÁP labels and independent pension amounts; investigate low-pay combined unpaid leave and sickness requiring proportional service.

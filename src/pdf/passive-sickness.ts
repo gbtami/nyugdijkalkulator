@@ -9,7 +9,7 @@ const DAY=86400000;
 const span=(r:SourceRow)=>(Date.parse(r.end)-Date.parse(r.start))/DAY+1;
 const allowed:readonly ReviewCode[]=['passive-sickness-review','missing-earnings','no-earnings-record','partial-document-year'];
 const zero=(v:number|null)=>v===null||v===0;
-const special=(r:SourceRow)=>r.benefitKind||r.ekhoEvidence||r.paidSickLeaveEvidence||r.sicknessBenefit||r.accidentSicknessBenefit||r.unpaidLeave;
+const special=(r:SourceRow)=>r.benefitKind||r.ekhoEvidence||r.paidSickLeaveEvidence||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.unpaidLeave;
 const extraMoney=(r:EarningsRow)=>[r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.contributionBase];
 export interface PassiveSicknessTrace {passiveDays:number; wageDays:number; explicitBenefitRow:boolean}
 

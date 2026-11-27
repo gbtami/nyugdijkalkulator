@@ -1,3 +1,4 @@
+import {supportedSickness} from './sickness-evidence.js';
 import type { CategoryHint, EarningsRow, InsuranceRow, LayoutResult, ServiceStatement } from './registry-layout.js';
 import { AWARD_YEAR, FIRST_YEAR, availableDays, validStart, type RowFields } from '../form-data.js';
 import { dailyCeiling } from '../historical.js';
@@ -44,7 +45,7 @@ function earningsOverlapIssues(records:readonly EarningsRow[]):ReviewCode[] {
     const end=latest.get(family)??'';
     if(r.start<=end)overlap=true;
     if(r.end>end)latest.set(family,r.end);
-    const signature=JSON.stringify([r.category,r.start,r.end,r.unpaidDays,...moneyFields(r),r.paidPensionContribution,r.ekhoEvidence??false,r.benefitKind??null,r.sicknessBenefit??false,r.accidentSicknessBenefit??false,r.unpaidLeave??false,r.paidSickLeaveEvidence??false]);
+    const signature=JSON.stringify([r.category,r.start,r.end,r.unpaidDays,...moneyFields(r),r.paidPensionContribution,r.ekhoEvidence??false,r.benefitKind??null,r.sicknessBenefit??false,r.accidentSicknessBenefit??false,r.childCareSicknessBenefit??false,r.unpaidLeave??false,r.paidSickLeaveEvidence??false]);
     if(seen.has(signature))identical=true;
     seen.add(signature);
   }
@@ -116,7 +117,7 @@ function coveredByInsurance(wages:readonly EarningsRow[], insurance:readonly Ins
  * invent divisor days, or use actual contributions as gross earnings. The
  * result is NOT a legally complete annual income or favourable calculation. */
 function partialOrdinary(year:number,range:{start:string;end:string},records:EarningsRow[],insurance:InsuranceRow[],issues:Set<ReviewCode>) {
-  if ([1992,1993].includes(year)||issues.has('overlapping-earnings')||issues.has('ekho-unresolved')||issues.has('paid-sick-leave-unresolved')||issues.has('passive-sickness-review')||issues.has('exempt-bonus')||issues.has('profit-share')||issues.has('partially-recognised-insurance')||issues.has('layout-issues')||issues.has('coverage-unconfirmed')) return;
+  if (records.some(r=>r.childCareSicknessBenefit)||[1992,1993].includes(year)||issues.has('overlapping-earnings')||issues.has('ekho-unresolved')||issues.has('paid-sick-leave-unresolved')||issues.has('passive-sickness-review')||issues.has('exempt-bonus')||issues.has('profit-share')||issues.has('partially-recognised-insurance')||issues.has('layout-issues')||issues.has('coverage-unconfirmed')) return;
   const benefits=[...insurance,...records].filter(r=>r.category==='conditional-benefit');
   const employees=records.filter(r=>r.category==='employee');
   const unpaid=records.filter(r=>r.category==='unpaid');
@@ -209,6 +210,7 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     const conditionalSources=[...benefitInsurance.map(({page,serial})=>({page,serial,table:'insurance' as const})),...benefitEarnings.map(({page,serial})=>({page,serial,table:'earnings' as const}))];
     const wages:EarningsRow[]=[], absences:EarningsRow[]=[];
     for(const r of records) {
+      if(r.childCareSicknessBenefit&&!supportedSickness(r)) issues.add('unrecognised-category');
       if(unresolvedProfitShare(year,r)) issues.add('profit-share');
       if(yearOf(r.start)!==year||yearOf(r.end)!==year) {issues.add('cross-year-record');continue;}
       if(r.end>=start) {issues.add('after-start');continue;}
@@ -238,6 +240,21 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     for(const category of ['contractor','other-work'] as const) {
       const contractual=records.filter(r=>r.category===category);
       if(contractual.length&&!coveredByInsurance(contractual,insurance,range,category)) issues.add('contractual-coverage-unconfirmed');
+    }
+    // For the new GYÁP scenario require a single recognised ordinary
+    // relationship and disjoint, unambiguous absence records. Do not let
+    // the generic divisor union hide contradictory source evidence.
+    if(records.some(r=>r.childCareSicknessBenefit)) {
+      const salary=records.filter(r=>r.category==='employee');
+      const i=insurance[0];
+      if(insurance.length!==1||i?.category!=='employee'||salary.length>1||
+        salary.length+absences.length!==records.length||
+        salary.some(w=>w.start!==i.start||w.end!==i.end)||
+        span(i)-i.recognisedDays!==absences.filter(a=>a.unpaidLeave).reduce((n,a)=>n+span(a),0)||
+        absences.some((a,j)=>a.start<i.start||a.end>i.end||
+          [...moneyFields(a),a.paidPensionContribution].some(v=>v!==null&&v!==0)||
+          !(supportedSickness(a)||(a.unpaidLeave&&!a.sicknessBenefit&&!a.accidentSicknessBenefit&&!a.childCareSicknessBenefit&&!a.passiveSicknessBenefit))||
+          absences.some((b,k)=>k!==j&&overlaps(a,b)))) issues.add('unpaid-ambiguous');
     }
     const earningDays=new Set<number>(),unpaidDays=new Set<number>();
     for(const r of wages) addDays(earningDays,r);

@@ -32,7 +32,7 @@ export function fullYearSickness(review:RegistryReview,entry:AnnualReview):FullY
   if(earnings.some(r=>r.benefitKind||r.ekhoEvidence||r.paidSickLeaveEvidence||r.unpaidLeave||
     [r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.contributionBase,r.paidPensionContribution].some(v=>v!==null&&v!==0)))return;
   const w=wages[0];
-  if(w&&(w.start!==start||w.end!==end||w.regular!==0||w.sicknessBenefit||w.accidentSicknessBenefit||(w.unpaidDays!==null&&w.unpaidDays!==0)))return;
+  if(w&&(w.start!==start||w.end!==end||w.regular!==0||w.sicknessBenefit||w.accidentSicknessBenefit||w.childCareSicknessBenefit||w.passiveSicknessBenefit||(w.unpaidDays!==null&&w.unpaidDays!==0)))return;
   let next=Date.parse(start);
   for(const a of [...absences].sort((a,b)=>a.start.localeCompare(b.start))) {
     const from=Date.parse(a.start),to=Date.parse(a.end);

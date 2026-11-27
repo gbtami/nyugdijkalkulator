@@ -1576,3 +1576,38 @@ test('passive sickness changes recognised service but does not change wage input
  assert.equal(p.status,'prepared');assert.equal(without.status,'prepared');
  assert.deepEqual(p.input.earnings,without.input.earnings);assert.equal(p.input.serviceDays-without.input.serviceDays,30);assert.equal(p.input.amountServiceDays-without.input.amountServiceDays,30);
 });
+
+// Phase 89: child-care sickness is a distinct source hint, not a new tax rule.
+function childSickness(l){const a=l.earnings.at(-1);delete a.sicknessBenefit;a.childCareSicknessBenefit=true;return l;}
+test('GYÁP preserves service and gives ordinary sickness proportional arithmetic',()=>{
+ const r=get(childSickness(sicknessCareer())),p=prepareSimplifiedPdf(r);
+ assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7237);
+ assert.equal(year(p,2014).row.days,308);assert.equal(year(p,2014).proportionalService.amountDays,297);
+ const a=r.sourceRecords.earnings.find(e=>e.serial===99);assert.equal(a.childCareSicknessBenefit,true);assert.equal(a.sicknessBenefit,undefined);
+ assert.deepEqual(estimatePdfComparison(r).result,estimatePdfComparison(get(sicknessCareer())).result);
+});
+for(const y of [2013,2016,2019]) {
+ test(`GYÁP with unpaid leave ${y}`,()=>{
+  const p=prepareSimplifiedPdf(get(childSickness(mixedAbsenceCareer(y))));assert.equal(p.status,'prepared');
+  assert.equal(year(p,y).trace.sicknessDays,20);assert.equal(year(p,y).trace.unpaidLeaveDays,10);assert.equal(p.input.serviceDays,7295);assert.equal(year(p,y).row.days,days(`${y}-01-01`,`${y}-12-31`)-30);
+ });
+ for(const zero of [false,true])test(`complete recognised sickness year with a GYÁP interval ${y}, zero wage ${zero}`,()=>{
+  const l=fullSicknessCareer(y,zero);Object.assign(l.earnings.at(-1),{end:`${y}-01-10`,unpaidDays:10});childSickness(l);
+  l.earnings.push(wage(y,{serial:100,category:'unpaid',sicknessBenefit:true,start:`${y}-01-11`,regular:null,unpaidDays:days(`${y}-01-11`,`${y}-12-31`)}));
+  const r=get(l),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');assert.equal(year(p,y).status,'full-year-sickness');assert.equal(p.input.amountServiceDays,7305);assert.equal(year(p,y).trace.divisorDays,0);assert.equal(estimatePdfComparison(r).status,'calculated');
+ });
+}
+for(const y of [2012,2020,2021])test(`GYÁP outside supported window ${y}`,()=>withheld(get(childSickness(mixedAbsenceCareer(y))),'unresolved-years'));
+for(const [label,mutate] of [
+ ['ordinary sickness conflict',l=>l.earnings.at(-1).sicknessBenefit=true],['accident conflict',l=>l.earnings.at(-1).accidentSicknessBenefit=true],
+ ['unpaid leave conflict',l=>l.earnings.at(-1).unpaidLeave=true],['nonzero money',l=>l.earnings.at(-1).regular=1],['wrong count',l=>l.earnings.at(-1).unpaidDays--],
+ ['overlap',l=>l.earnings.push({...l.earnings.at(-1),serial:100})],['paid sick leave conflict',l=>l.earnings.at(-1).paidSickLeaveEvidence=true],
+])test(`GYÁP ordinary preparation refuses ${label}`,()=>{const l=childSickness(sicknessCareer());mutate(l);const r=get(l);assert.equal(year(r,2014).partialCandidate,undefined);withheld(r,'unresolved-years');});
+test('GYÁP plus unpaid leave refuses contradictory fully recognised service',()=>{
+ const l=childSickness(sicknessCareer());l.earnings.push(wage(2014,{serial:100,category:'unpaid',unpaidLeave:true,start:'2014-01-01',end:'2014-01-10',regular:null,unpaidDays:10}));
+ withheld(get(l),'unresolved-years');
+});
+test('GYÁP full-wage baseline refuses competing insurance',()=>{
+ const l=childSickness(sicknessCareer());l.insurance.push(insurance(wage(2014,{serial:100}),{category:'contractor'}));
+ const r=get(l);assert.ok(year(r,2014).issues.includes('unpaid-ambiguous'));assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
+});

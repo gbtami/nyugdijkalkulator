@@ -13,7 +13,7 @@ function benefitHint(label:string):IsolatedBenefitKind|undefined {
   }
 }
 export const benefitLabels:Record<IsolatedBenefitKind,string>={gyes:'GYES',gyet:'GYET',gyed:'GYED',jobseekerAllowance:'Álláskeresési járadék'};
-export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true; accidentSicknessBenefit?: true; passiveSicknessBenefit?: true; unpaidLeave?: true; ekhoEvidence?: true; paidSickLeaveEvidence?: true }
+export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true; accidentSicknessBenefit?: true; childCareSicknessBenefit?: true; passiveSicknessBenefit?: true; unpaidLeave?: true; ekhoEvidence?: true; paidSickLeaveEvidence?: true }
 export interface InsuranceRow extends SourceRow { recognisedDays: number }
 export interface EarningsRow extends SourceRow {
   unpaidDays: number | null; regular: number | null; bonus: number | null;
@@ -438,6 +438,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         delete previous.row.benefitKind;
         delete previous.row.sicknessBenefit;
         delete previous.row.accidentSicknessBenefit;
+        delete previous.row.childCareSicknessBenefit;
         delete previous.row.passiveSicknessBenefit;
         delete previous.row.unpaidLeave;
         previous.row.category=previous.row.category==='conditional-benefit'?'conditional-benefit':previous.row.category==='ekho'&&combined!=='conditional-benefit'?'ekho':previous.row.category==='passive-sickness'?'passive-sickness':combined;
@@ -458,6 +459,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           delete previous.row.benefitKind;
           delete previous.row.sicknessBenefit;
           delete previous.row.accidentSicknessBenefit;
+          delete previous.row.childCareSicknessBenefit;
           delete previous.row.passiveSicknessBenefit;
           delete previous.row.unpaidLeave;
           previous.row.category=previous.row.category==='conditional-benefit'||combined==='conditional-benefit'?'conditional-benefit':
@@ -498,6 +500,9 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
               if(hint)row.benefitKind=hint;
             } else if(row.category==='passive-sickness'&&label==='passzív táppénz') {
               row.passiveSicknessBenefit=true;
+            } else if(h.kind==='earnings'&&row.category==='other'&&label==='gyermekápolási táppénz') {
+              row.childCareSicknessBenefit=true;
+              if(a>='2013-01-01'&&b<='2019-12-31')row.category='unpaid';
             } else if(h.kind==='earnings'&&row.category==='unpaid') {
               if(label==='táppénz')row.sicknessBenefit=true;
               if(label==='baleseti táppénz')row.accidentSicknessBenefit=true;

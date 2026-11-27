@@ -23,7 +23,7 @@ export function partialInsuranceBaseline(review:RegistryReview,entry:AnnualRevie
     issues.some(i=>i!=='partially-recognised-insurance'&&i!=='insurance-coverage'&&i!=='partial-document-year')||
     review.serviceIssues.length||!review.coverage)return;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
-  const wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'&&(supportedSickness(r)||(r.unpaidLeave&&!r.sicknessBenefit&&!r.accidentSicknessBenefit)));
+  const wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'&&(supportedSickness(r)||(r.unpaidLeave&&!r.sicknessBenefit&&!r.accidentSicknessBenefit&&!r.childCareSicknessBenefit&&!r.passiveSicknessBenefit)));
   if(insurance.length!==1||wages.length!==1||!absences.some(r=>r.unpaidLeave)||wages.length+absences.length!==earnings.length)return;
   const i=insurance[0]!,w=wages[0]!;
   const calendarDays=span(i);
