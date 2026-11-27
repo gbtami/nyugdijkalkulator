@@ -45,7 +45,7 @@ function earningsOverlapIssues(records:readonly EarningsRow[]):ReviewCode[] {
     const end=latest.get(family)??'';
     if(r.start<=end)overlap=true;
     if(r.end>end)latest.set(family,r.end);
-    const signature=JSON.stringify([r.category,r.start,r.end,r.unpaidDays,...moneyFields(r),r.paidPensionContribution,r.ekhoEvidence??false,r.kataEvidence??false,r.agriculturalProducerEvidence??false,r.benefitKind??null,r.sicknessBenefit??false,r.accidentSicknessBenefit??false,r.childCareSicknessBenefit??false,r.unpaidLeave??false,r.paidSickLeaveEvidence??false]);
+    const signature=JSON.stringify([r.category,r.start,r.end,r.unpaidDays,...moneyFields(r),r.paidPensionContribution,r.ekhoEvidence??false,r.kataEvidence??false,r.agriculturalProducerEvidence??false,r.casualEmploymentEvidence??false,r.benefitKind??null,r.sicknessBenefit??false,r.accidentSicknessBenefit??false,r.childCareSicknessBenefit??false,r.unpaidLeave??false,r.paidSickLeaveEvidence??false]);
     if(seen.has(signature))identical=true;
     seen.add(signature);
   }
@@ -53,7 +53,7 @@ function earningsOverlapIssues(records:readonly EarningsRow[]):ReviewCode[] {
 }
 
 export type ReviewCode = 'layout-issues'|'coverage-unconfirmed'|'outside-document'|'partial-document-year'|'no-earnings-record'|
-  'unrecognised-category'|'ekho-unresolved'|'kata-unresolved'|'agricultural-producer-unresolved'|'paid-sick-leave-unresolved'|'passive-sickness-review'|'self-employed'|'sole-proprietor-regime-unresolved'|'insured-income-regime'|'conditional-benefit'|'conditional-overlap'|'contribution-base'|'profit-share'|'exempt-bonus'|'exempt-after-1990'|
+  'unrecognised-category'|'ekho-unresolved'|'kata-unresolved'|'agricultural-producer-unresolved'|'casual-employment-unresolved'|'paid-sick-leave-unresolved'|'passive-sickness-review'|'self-employed'|'sole-proprietor-regime-unresolved'|'insured-income-regime'|'conditional-benefit'|'conditional-overlap'|'contribution-base'|'profit-share'|'exempt-bonus'|'exempt-after-1990'|
   'missing-regular'|'missing-earnings'|'unpaid-ambiguous'|'unpaid-unmatched'|'overlapping-earnings'|'identical-looking-earnings'|'insurance-coverage'|'partially-recognised-insurance'|'contractual-coverage-unconfirmed'|
   'cross-year-record'|'after-start'|'early-ceiling'|'mixed-ceiling'|'invalid-aggregate'|'unconfirmed-service'|'service-mismatch'|'overlapping-insurance'|'service-after-start';
 export interface AnnualCandidate { regular:number; bonus:number; exempt:number; days:number }
@@ -117,7 +117,7 @@ function coveredByInsurance(wages:readonly EarningsRow[], insurance:readonly Ins
  * invent divisor days, or use actual contributions as gross earnings. The
  * result is NOT a legally complete annual income or favourable calculation. */
 function partialOrdinary(year:number,range:{start:string;end:string},records:EarningsRow[],insurance:InsuranceRow[],issues:Set<ReviewCode>) {
-  if (records.some(r=>r.childCareSicknessBenefit)||[1992,1993].includes(year)||issues.has('overlapping-earnings')||issues.has('ekho-unresolved')||issues.has('kata-unresolved')||issues.has('agricultural-producer-unresolved')||issues.has('sole-proprietor-regime-unresolved')||issues.has('paid-sick-leave-unresolved')||issues.has('passive-sickness-review')||issues.has('exempt-bonus')||issues.has('profit-share')||issues.has('partially-recognised-insurance')||issues.has('layout-issues')||issues.has('coverage-unconfirmed')) return;
+  if (records.some(r=>r.childCareSicknessBenefit)||[1992,1993].includes(year)||issues.has('overlapping-earnings')||issues.has('ekho-unresolved')||issues.has('kata-unresolved')||issues.has('agricultural-producer-unresolved')||issues.has('casual-employment-unresolved')||issues.has('sole-proprietor-regime-unresolved')||issues.has('paid-sick-leave-unresolved')||issues.has('passive-sickness-review')||issues.has('exempt-bonus')||issues.has('profit-share')||issues.has('partially-recognised-insurance')||issues.has('layout-issues')||issues.has('coverage-unconfirmed')) return;
   const benefits=[...insurance,...records].filter(r=>r.category==='conditional-benefit');
   const employees=records.filter(r=>r.category==='employee');
   const unpaid=records.filter(r=>r.category==='unpaid');
@@ -199,6 +199,7 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     if([...insurance,...records].some(r=>r.category==='ekho'||r.ekhoEvidence)) issues.add('ekho-unresolved');
     if([...insurance,...records].some(r=>r.kataEvidence)) issues.add('kata-unresolved');
     if([...insurance,...records].some(r=>r.agriculturalProducerEvidence||r.category==='agricultural-producer')) issues.add('agricultural-producer-unresolved');
+    if([...insurance,...records].some(r=>r.casualEmploymentEvidence||r.category==='casual-employment')) issues.add('casual-employment-unresolved');
     if([...insurance,...records].some(r=>r.category==='self-employed')) {
       issues.add('self-employed');
       if(year>=2013)issues.add('sole-proprietor-regime-unresolved');

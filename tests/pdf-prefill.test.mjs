@@ -181,3 +181,12 @@ for(const table of ['insurance','earnings'])test(`agricultural producer evidence
  assert.throws(()=>s.resolveSimplified(edit(f,2006,{regular:'100',days:'1'}),2006,'simplified-manual'));
  assert.throws(()=>s.planTransfer(f,[2006]));
 });
+
+for(const table of ['insurance','earnings'])test(`casual employment evidence in ${table} cannot be reclassified or omitted`,()=>{
+ const l=fixture();l[table][0].casualEmploymentEvidence=true;const s=new PrefillSession(reviewRegistry(l,start)),f=fields();
+ assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveManually(f,2006,'no-earnings'));
+ assert.throws(()=>s.resolveManually(edit(f,2006,{regular:'100',days:'1'}),2006,'manual'));
+ s.enableSimplified();assert.throws(()=>s.resolveSimplified(f,2006,'omitted'));
+ assert.throws(()=>s.resolveSimplified(edit(f,2006,{regular:'100',days:'1'}),2006,'simplified-manual'));
+ assert.throws(()=>s.planTransfer(f,[2006]));
+});

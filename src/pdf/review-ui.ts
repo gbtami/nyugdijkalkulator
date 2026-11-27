@@ -16,6 +16,7 @@ const messages:Record<ReviewCode,string>={
   'no-earnings-record':'Nincs kereseti sor; ez nem igazolja a nulla keresetet.',
   'passive-sickness-review':'Passzív táppénz: külön elismert szolgálati idő lehet. Csak egyértelmű, egyeztetett történeti adatokkal készíthető elő.',
   'paid-sick-leave-unresolved':'Betegszabadság külön megjelölése: nem igazolt, hogy az összeget a munkabér már tartalmazza-e. Nem kezeljük táppénzként, és nem vonjuk le automatikusan a napokat.',
+  'casual-employment-unresolved':'Alkalmi vagy egyszerűsített foglalkoztatás: a közölt összeg (munkadíj vagy ellátási alap), a kereseti napok és a levonások nem igazoltak. Nem számítjuk munkabérként és nem hagyjuk ki automatikusan.',
   'agricultural-producer-unresolved':'Őstermelői jogviszony: a közölt nyugdíjjárulék-alap jelentése, a korabeli levonások és az osztónapok még ellenőrzendők. 2008-tól arányos szolgálati idő is szükséges lehet. Nem számítjuk munkabérként és nem hagyjuk ki automatikusan.',
   'kata-unresolved':'KATA megjelölés: a MÁK kalkulátora az ellátási alapot rendszeres bruttó jövedelemként kezeli. A közölt összeg és időszak ellátási alapként való értelmezése, az arányos szolgálati idő és a részletes levonások azonban még nem igazoltak. Nem számítjuk munkabérként és nem hagyjuk ki automatikusan.',
   'ekho-unresolved':'EKHO megjelölés: nem igazolt, hogy a közölt összeg az eredeti EKHO-alap vagy a nyugdíjhoz már átszámított alap. A levonások és a beszámítás nem állapíthatók meg automatikusan.',

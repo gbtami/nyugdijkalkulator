@@ -166,3 +166,5 @@ Phase 89: preserve exact ruled `Gyermekápolási táppénz` separately in earnin
 Phase 95: retain explicit `kataEvidence` from either table, including ambiguous continuation. `kata-unresolved` blocks all estimates and incomplete review; no inference from generic entrepreneur categories or amounts. See [KATA](KATA.md).
 
 Phase 98: recognise agricultural producer labels separately from ordinary sole proprietors; retain `agriculturalProducerEvidence` even on uncertain continuation rows. The hint does not establish insurance or contribution-base meaning. See [AGRICULTURAL-PRODUCER](AGRICULTURAL-PRODUCER.md).
+
+Phase 100 recognises explicit AM könyv / EFO / casual or seasonal employment evidence in both tables, including uncertain continuations. The `casual-employment-unresolved` annual issue blocks automatic and active manual/incomplete review; amounts and recognised days remain unchanged. The daily reference helpers are not wired into PDF estimates. See [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md), ORD-31.

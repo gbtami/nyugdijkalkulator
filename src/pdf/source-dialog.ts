@@ -5,6 +5,7 @@ import { sourceNumber, sourceRecordsForYear } from './source-records.js';
 
 const categories:Record<CategoryHint,string>={
   'passive-sickness':'Passzív táppénz – önálló szolgálati idő lehet', employee:'Munkaviszony / munkaviszony jellegű jogviszony', unpaid:'Bér nélküli időszak', 'conditional-benefit':'Feltételesen beszámítható ellátás lehet',
+  'casual-employment':'Alkalmi / egyszerűsített foglalkoztatás',
   'agricultural-producer':'Mezőgazdasági őstermelő',
   'self-employed':'Egyéni vállalkozó', 'company-member':'Társas vállalkozó / Kft. tag',
   'primary-company-member':'Társas vállalkozás biztosított (főfoglalkozású) tagja (JEL)',
@@ -23,6 +24,7 @@ function record(row:SourceRow,expanded:boolean) {
   const list=el('dl');list.className='pdf-source-fields';
   field(list,'Felismert jogcím (nem jogi minősítés)',row.childCareSicknessBenefit?'Gyermekápolási táppénz':row.accidentSicknessBenefit?'Baleseti táppénz – bér nélküli időszak':row.sicknessBenefit?'Táppénz – bér nélküli időszak':row.unpaidLeave?'Fizetés nélküli szabadság':row.benefitKind?`${benefitLabels[row.benefitKind]} – feltételesen beszámítható ellátás`:categories[row.category??'ambiguous']);
   if(row.paidSickLeaveEvidence)field(list,'További megjelölés','Betegszabadság – fizetett időszak, nem táppénz');
+  if(row.casualEmploymentEvidence)field(list,'További megjelölés','Alkalmi / egyszerűsített foglalkoztatás – nem igazolt ellátási alap');
   if(row.agriculturalProducerEvidence)field(list,'További megjelölés','Őstermelő – nem igazolt számítási alap');
   if(row.kataEvidence)field(list,'További megjelölés','KATA – nem igazolt ellátási alap');
   if(row.ekhoEvidence&&row.category!=='ekho')field(list,'További megjelölés',categories.ekho);

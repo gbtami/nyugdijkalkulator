@@ -1767,3 +1767,14 @@ test('agricultural contribution base and recognised period are retained but not 
  const l=career(),w=l.earnings.find(r=>r.start==='2019-01-01');Object.assign(w,{category:'agricultural-producer',regular:null,contributionBase:894000});l.insurance.find(r=>r.start===w.start).category='agricultural-producer';
  const r=get(l);assert.equal(r.recognisedDays,7305);assert.equal(r.sourceRecords.earnings.find(r=>r.start===w.start).contributionBase,894000);assert.ok(year(r,2019).issues.includes('agricultural-producer-unresolved'));withheld(r,'unresolved-years');
 });
+
+for(const table of ['insurance','earnings'])for(const y of [2007,2010,2019,2022,2025])test(`casual employment evidence in ${table}, ${y}, blocks both calculations`,()=>{
+ const l=career();l[table].find(r=>r.start.startsWith(String(y))).casualEmploymentEvidence=true;
+ const r=get(l),entry=year(r,y);assert.ok(entry.issues.includes('casual-employment-unresolved'));assert.equal(entry.candidate,null);assert.equal(entry.partialCandidate,undefined);
+ assert.equal(r.sourceRecords[table].find(r=>r.start.startsWith(String(y))).casualEmploymentEvidence,true);
+ withheld(r,'unresolved-years');assert.equal(estimatePdfComparison(r).status,'unavailable');
+});
+test('casual employment category alone blocks preparation and preserves amounts',()=>{
+ const l=career(),w=l.earnings.find(r=>r.start==='2019-01-01');Object.assign(w,{category:'casual-employment',regular:null,contributionBase:27400});l.insurance.find(r=>r.start===w.start).category='casual-employment';
+ const r=get(l);assert.equal(r.recognisedDays,7305);assert.equal(r.sourceRecords.earnings.find(r=>r.start===w.start).contributionBase,27400);assert.ok(year(r,2019).issues.includes('casual-employment-unresolved'));withheld(r,'unresolved-years');
+});

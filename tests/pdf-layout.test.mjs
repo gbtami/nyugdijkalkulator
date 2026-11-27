@@ -578,3 +578,17 @@ test('ambiguous agricultural producer continuation preserves both potential owne
  const p=basic();p.push(page(3,[...head('earnings',100),word('Őstermelő',390,130,60),...erow(2,160)]));
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.ok(r.earnings.every(r=>r.agriculturalProducerEvidence));
 });
+
+// Phase 100: explicit casual employment is not generic employee evidence.
+for(const label of ['Alkalmi munkavállalói könyv','AM-könyv','Egyszerűsített foglalkoztatás','EFO','Alkalmi munka','Mezőgazdasági idénymunka','Turisztikai idénymunka','Filmipari statiszta'])test(`casual employment in both tables: ${label}`,()=>{
+ const p=basic();for(const pg of p)pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?word(label,w.x+w.width/2,w.y,60):w);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);for(const row of [...r.insurance,...r.earnings]){assert.equal(row.category,'casual-employment');assert.equal(row.casualEmploymentEvidence,true);}
+});
+test('casual employment and benefit evidence coexist',()=>{
+ const p=basic();p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszony'?word('GYED EFO',390,140):w);
+ const r=extractRegistryLayout(p);assert.equal(r.earnings[0].category,'conditional-benefit');assert.equal(r.earnings[0].casualEmploymentEvidence,true);
+});
+test('ambiguous casual employment continuation preserves both potential owners',()=>{
+ const p=basic();p.push(page(3,[...head('earnings',100),word('EFO',390,130,60),...erow(2,160)]));
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.ok(r.earnings.every(r=>r.casualEmploymentEvidence));
+});

@@ -153,3 +153,6 @@ Annual maintenance: add new year pack only after official coefficients published
 
 - [x] Establish repeal of the reduced producer 6%-of-revenue pension award rule effective 2025-01-01; add full-year 2013–2019 netting comparison for confirmed eligible bases (ORD-30). No automatic selection or estimate.
 - [ ] Verify authentic producer contribution/earnings fields (including legacy reduced figures), category-specific notional deductions and independent amounts; investigate partial-year and post-2019 treatment separately.
+
+- [x] Document AM/EFO regimes including 2010 transition, add guarded daily benefit-base references (final AM schedule, fixed EFO and 2022–2026 percentage-based EFO), explicit source classification and blocking diagnostics (ORD-31, [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md)).
+- [ ] Audit earlier AM schedules and exceptions, EFO/AM pension-specific deductions, recognised service and divisor days, historical ceilings and authentic base fields; obtain independent pension amounts before automatic preparation.
