@@ -297,7 +297,7 @@ for(let y=1997;y<=2012;y++)test(`capped reported base ${y} accepts exact ceiling
   assert.equal(e.trace.ceiling.days,days(`${y}-01-01`,`${y}-12-31`));
   assert.ok(p.assumptions.includes('capped-reported-base'));assert.ok(!p.assumptions.includes('historical-reported-base'));
   assert.equal(year(r,y).candidate,null);
-  assert.equal(estimatePdfComparison(r).result.detailed.status,'not-prepared');
+  assert.equal(estimatePdfComparison(r).result.detailed.status,(y<=2004||y>=2011)?'calculated':'not-prepared');
   const equivalent=estimateSimplifiedPdf(capReview(y,{regular:cap}));
   assert.deepEqual(estimateSimplifiedPdf(r).result,equivalent.result);
   withheld(cappedBaseReview(y,{contributionBase:cap+1}),'unresolved-years');
@@ -910,7 +910,7 @@ for(let y=1997;y<=2012;y++)test(`sole proprietor ${y} accepts exact ceiling, rej
   assert.equal(e.trace.sources[0].category,'self-employed');assert.equal(e.trace.ceiling.amount,cap);
   assert.ok(p.assumptions.includes('historical-sole-proprietor-base'));
   assert.equal(year(r,y).candidate,null);
-  assert.equal(estimatePdfComparison(r).result.detailed.status,'not-prepared');
+  assert.equal(estimatePdfComparison(r).result.detailed.status,(y<=2005||y===2007||y===2008)?'calculated':'not-prepared');
   assert.deepEqual(estimateSimplifiedPdf(r).result,estimateSimplifiedPdf(capReview(y,{regular:cap})).result);
   withheld(cappedBaseReview(y,{...options,contributionBase:cap+1}),'unresolved-years');
 });
@@ -2315,4 +2315,58 @@ test('historical contribution observations preserve row pairs without inferring 
  assert.deepEqual(year(prepareSimplifiedPdf(get(l)),1991).trace.financialCoverage.contributionObservations,[]);
  l.earnings[0].contributionBase=null;
  assert.deepEqual(year(prepareSimplifiedPdf(get(l)),1991).trace.financialCoverage.contributionObservations,[]);
+});
+
+// Phase 128: reuse documented full-year standard nonemployee rates in isolated
+// reported-base years. Independent arithmetic, not an authority award example.
+for(const [y,category,kind,rate,ordinary] of [
+ [1997,'contractor','standard-insured-mandate',10,11.5],
+ [1999,'company-member','standard-entrepreneur',11,12.5],
+ [2004,'contractor','standard-insured-mandate',12.5,13.5],
+ [2005,'self-employed','standard-entrepreneur',16.5,13.5],
+ [2007,'company-member','standard-entrepreneur',19.5,17],
+ [2008,'self-employed','standard-entrepreneur',19.5,17],
+ [2011,'contractor','standard-insured-mandate',16,17.5],
+ [2012,'contractor','standard-insured-mandate',17,18.5],
+])test(`isolated historical ${category} ${y}: assumed ${rate}% instead of ${ordinary}%`,()=>{
+ const gross=600000,r=cappedBaseReview(y,{category,contributionBase:gross,paidPensionContribution:123}),copy=structuredClone(r);
+ const b=estimateSimplifiedPdf(r),e=estimatePdfComparison(r),d=e.result.detailed;
+ assert.equal(d.status,'calculated');assert.deepEqual(e.result.simplified,b.result.simplified);
+ const old=b.result.simplified.annual.find(a=>a.year===y),a=d.calculation.annual.find(a=>a.year===y);
+ assert.equal(old.contributionRate,ordinary);assert.equal(old.regularAfterContributions,gross*(100-ordinary)/100);
+ assert.deepEqual(a.assumedHistoricalContribution,{kind,gross,rate,afterContributions:gross*(100-rate)/100,contributions:gross*rate/100});
+ assert.equal(a.eligibleGross,old.eligibleGross);assert.equal(a.days,old.days);assert.equal(a.ceiling,old.ceiling);
+ assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);
+ assert.equal(d.calculation.percent,b.result.simplified.percent);
+ assert.equal(year(d,y).row.assumedHistoricalRegime,kind);assert.equal(year(d,y).row.ordinaryInsuredIncome,undefined);
+ const reviewed=netEarnings({year:y,regular:0,bonus:0,exempt:0,days:a.days,capAlreadyApplied:true,ordinaryInsuredIncome:{kind,paymentFrom:`${y}-01-01`,paymentTo:`${y}-12-31`,gross,regimeConfirmed:true}});
+ for(const field of ['regularAfterContributions','tax','net','valorised'])assert.equal(a[field],reviewed[field]);
+ assert.equal(Math.sign(d.difference),Math.sign(ordinary-rate));assert.deepEqual(r,copy);
+ const p=prepareSimplifiedPdf(r);assert.throws(()=>calculateEstimates({...p.input,earnings:p.input.earnings.map(row=>row.year===y?{...row,assumedHistoricalRegime:kind}:row)}),/Simplified baseline/);
+});
+test('isolated historical partial year and split matched source rows can refine without payment-date inference',()=>{
+ const r=cappedBaseReview(1999,{category:'company-member',start:'1999-07-01',contributionBase:600000}),p=prepareSimplifiedPdf(r),entry=year(p,1999);
+ const e=estimatePdfComparison(r);assert.equal(e.result.detailed.status,'calculated');assert.equal(e.result.detailed.calculation.annual.find(a=>a.year===1999).days,184);
+ const s=entry.trace.sources[0];const split={...entry,trace:{...entry.trace,sources:[{...s,end:'1999-09-30',base:300000},{...s,start:'1999-10-01',base:300000}]}};
+ assert.equal(year({years:prepareDetailedPlan([split])},1999).row.assumedHistoricalRegime,'standard-entrepreneur');
+ const mixed={...split,trace:{...split.trace,sources:[split.trace.sources[0],{...split.trace.sources[1],category:'contractor'}]}};
+ assert.equal(prepareDetailedPlan([mixed],true)[0].status,'simplified');
+});
+for(const [label,extra] of [
+ ['early year',{year:1996}],['modern year',{year:2013}],['unknown kind',{assumedHistoricalRegime:'bogus'}],
+ ['unsupported 2006',{year:2006}],['transition 2009',{year:2009}],['transition 2010',{year:2010}],['equal-rate entrepreneur',{year:2012}],
+ ['unverified cap',{capAlreadyApplied:undefined}],['separate cap days',{capDays:365}],['above ceiling',{regular:999999999}],['bonus',{bonus:1}],['exempt',{exempt:1}],['zero',{regular:0}],
+ ['other assumption',{assumedMandateBase:100}],['reviewed component',{ordinaryInsuredIncome:{kind:'standard-entrepreneur',paymentFrom:'1999-01-01',paymentTo:'1999-01-01',gross:100,regimeConfirmed:true}}],
+])test(`isolated historical assumption rejects ${label}`,()=>{
+ assert.throws(()=>netEarnings({year:1999,regular:600000,bonus:0,exempt:0,days:365,capAlreadyApplied:true,assumedHistoricalRegime:'standard-entrepreneur',...extra}),RangeError);
+});
+test('new historical refinement participates in conditional comparison without changing MÁK export or benefit deferral',()=>{
+ const l=conditionalComparisonHistory(),w=l.earnings.find(w=>w.start==='2011-01-01');
+ Object.assign(w,{category:'contractor',regular:null,contributionBase:600000});l.insurance.find(i=>i.start===w.start).category='contractor';
+ const r=get(l),b=estimateSimplifiedPdf(r,conditionalSelection),e=estimatePdfComparison(r,conditionalSelection),d=e.result.detailed;
+ assert.equal(d.status,'conditional-calculated');assert.deepEqual(e.result.simplified,b.result.simplified);assert.deepEqual(d.deferredBenefitYears,[1998]);
+ assert.deepEqual(d.years.filter(y=>y.status==='estimated').map(y=>y.year),[1996,1998,2011]);
+ assert.equal(d.calculation.annual.find(a=>a.year===2011).assumedHistoricalContribution.rate,16);
+ assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);
+ const fill=privateMakFill(r,conditionalSelection);assert.equal(fill.final,b.result.simplified.final);assert.equal(fill.days,b.result.simplified.days);
 });

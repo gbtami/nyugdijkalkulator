@@ -899,3 +899,52 @@ compares assumed full gross (without deductions) and disjoint extra days against
 the excluded average; all-year bounds require complete inputs. No selection or
 change to either amount, baseline export, deferred years, or release gates.
 See [FAVOURABLE](FAVOURABLE.md) phase 116 for the proof and limitations.
+
+## Phase 128 — roadmap reassessment and isolated historical reported bases
+
+After phases 116–127, the benefit work has useful exclusion bounds, partial
+financial coverage and evidence-recovery diagnostics, but it does not select
+benefits or complete the detailed estimate. FAV-02 (legal grouping), actual
+missing earnings and reliable gross/payment-day evidence are separate blockers.
+Do not treat more sensitivity calculations as completion or automatically
+promote a bound based on an unverified payment ceiling.
+
+Review of the actual `prepareDetailedPlan` branches and existing ORD-05/14,
+ORD-35/36 reveals a more tractable gap: the capped ordinary reported-base
+preparer already retains the individual source category and standard-rate
+window but most pre-2013 cases use the simplified employee rate in both modes.
+Phase 128 reuses the already documented standard contribution regimes in a
+strictly isolated reported-base year. It does not introduce a legal rate or
+change the reviewed-regime allowlist.
+
+| Priority | Remaining issue | Next action |
+|---|---|---|
+| 1 — implemented subset | Capped isolated nonemployee income with a documented differing standard rate | Apply the explicit standard assumption, keep the same eligible gross and days, rerun annual tax and the pension engine. |
+| 2 | Part-year regime windows, notably 2009 and 2010; sequential and concurrent historical ordinary income | Audit payment-date transitions and distinct bases/cap allocation before extending. Do not prorate an unsplit source or infer a weekly-hours exemption. |
+| 3 | Missing ordinary wages and incomplete sequential historical records | Obtain authority/evidence clarification; retain the explicit incomplete development scenario and distinguish it from a completed estimate. |
+| 4 | Historical favourable benefits | Pursue actual missing financial evidence and authoritative grouping interpretation; reuse existing bounds only when all premises are established. |
+| 5 | Broader deployment | Independent detailed examples, authentic layout/field validation, unsupported EKHO/KATA/producer/casual regimes, browser/accessibility/privacy and award-year audit; keep release gates. |
+
+The priorities are engineering priorities, not a measured ranking of pension
+impact for any individual. The currently supplied archive contains no private
+registry PDF; no personal history is used in this change.
+
+The new detailed `assumedHistoricalRegime` is available only for an existing
+`reported-base-baseline`, 1997–2012, with a single source category (multiple
+matched, disjoint rows of that category allowed), positive and unchanged
+reported gross, no bonus/exempt income, unchanged aggregate ceiling, matching
+ceiling/divisor days and a documented full-calendar-year standard regime whose
+rate differs from the baseline. The source span need not cover the whole year;
+all recognised days of that year must already be accounted for by the baseline.
+No `regimeConfirmed` is manufactured. The source dates are not payment dates;
+standard regime, common eligible base, payment year and absence of concurrent
+occupation, exemptions or special bases are assumptions. Retain the existing
+notional tax and credit convention and all original service assumptions.
+
+The engine checks the marker, year, full-year regime, distinct rate, cap and
+non-mixing constraints; the preparation layer checks source evidence. The
+simplified comparison rejects the new marker, and its inputs, export and amount
+are unchanged. The ordinary detailed result can rise or fall. Concurrent,
+mixed, equal-rate, unsupported and transitional cases retain the prior path.
+Conditional benefit exclusions, legal grouping, missing-wage confirmations,
+coverage rules and the synthetic-only public gate remain unchanged. See ORD-37.

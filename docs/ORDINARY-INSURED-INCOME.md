@@ -721,3 +721,50 @@ For the 2026 award development comparison, reuse the existing ORD-05 standard pe
 `prepareDetailedPlan` uses a new explicit assumed subset `assumedEarlyEntrepreneurBase` only for an already successfully prepared, isolated one-source 1995 sole-proprietor or 1996 explicit JEL base within these windows, or the explicitly selected ORD-33 sequential 1996 scenario. Source intervals are not verified payment dates: assume payment within the applicable regime, identical personal contribution bases, primary occupation and no exception. The 1996 JENYI salary and bonus retain the original ordinary assumption. Do not infer the rate from the recorded paid pension contribution, reclassify JENYI, or manufacture a reviewed-income confirmation. Earlier years, crossing intervals, multiple source rows and other categories retain the stated baseline fallback.
 
 The shared engine requires an already capped row, a positive integer subset of regular gross, no reviewed components, no mandate assumption, no separate cap days or synthetic supplementation, and for 1995 a pure regular entrepreneur row. Apply the existing exact 10% deduction to that subset, 11.5% to the remaining wage/bonus, aggregate reduced regular earnings, then run unchanged annual notional PIT, valorisation and final amount stages. The provisional 1995 contribution-linked tax credit treatment is unchanged and not independently validated for entrepreneurs. No gross, divisor, cap, service or benefit-exclusion change; no effect on simplified output or private MÁK export. Detailed annual decision and contribution trace remain explicitly assumed. Synthetic tests include independently invented split 1996 (180,000 HUF JEL base, 90,000 salary, 10,000 bonus, 152 earning days): regular after contributions 241,650 HUF, bonus 8,850 HUF, net 171,835 HUF versus baseline 170,324 HUF. The arithmetic matches the existing reviewed-component engine, not an independent authority result. Actual historical payment dates, complete amendment audit, category-specific 1995 credit, independent validation and public release remain open (ORD-35, D).
+
+## Phase 128 — isolated historical reported-base detailed assumption (ORD-37)
+
+Reuse ORD-05 (reviewed standard rate windows), ORD-14 (reported base and
+aggregate ceiling) and the assumption discipline of ORD-35/36, for 2026
+commencement development comparisons. No newly researched statutory rate or
+new effective window. The applicable historical source chain and exclusions
+are recorded in the existing sections above (1997–2004 old Tbj and Flt,
+2005 and 2007–08 entrepreneur deductions, 2011–12 mandate deductions).
+
+| Full-year payment-window assumption | Standard personal deduction | Category |
+|---|---:|---|
+| 1997–98 | 10% | Entrepreneur or insured mandate |
+| 1999–2002 | 11% | Entrepreneur or insured mandate |
+| 2003 | 11.5% | Entrepreneur or insured mandate |
+| 2004 | 12.5% | Entrepreneur or insured mandate |
+| 2005 | 16.5% | Entrepreneur |
+| 2007–08 | 19.5% | Entrepreneur |
+| 2011 | 16% | Insured mandate |
+| 2012 | 17% | Insured mandate |
+
+Each interval is inclusive January 1–December 31 of the stated year(s).
+`ordinaryRegimeForYear` is the single source of the executable rates. 2006,
+2009 and 2010 are deliberately not extended (unsupported or partial windows);
+2005/2007–08 mandates remain unsupported; 2011–12 entrepreneur rates match
+baseline and require no refinement. Pre-1997 and post-2012 paths are unchanged.
+
+`prepareDetailedPlan` accepts only an already prepared isolated regular-only
+reported base with one source category, complete matching financial coverage,
+unchanged aggregate cap and documented full-year standard rate. No actual
+payment date, primary status, concurrent-job exemption, cap settlement,
+contribution base equivalence or special regime is established by the label or
+paid contribution. Assume the standard regime with no exceptions. These are
+explicit conditional development assumptions, not an assertion of the actual
+historical deduction. If the category is mixed, the source amounts do not
+reconcile or the rate window is not supported, retain the previous fallback.
+
+`netEarnings` applies the whole-base assumption with existing half-up HUF
+rounding to the contribution-reduced regular amount, then the existing annual
+notional tax/credit and valorisation. The annual trace identifies the regime,
+gross, rate and amount. No new credit rule, gross, divisor or service rule.
+`calculateEstimates` rejects the marker in the simplified path. Independent
+validation: none yet; synthetic arithmetic and equivalence to the existing
+reviewed engine for the same hypothetical inputs, boundary/cap, unsupported
+regime, unchanged baseline and service regressions only. Evidence D; actual
+historical exemptions/payment and cap settlement, full amendment audit and
+independent detailed validation remain outstanding. No public release change.

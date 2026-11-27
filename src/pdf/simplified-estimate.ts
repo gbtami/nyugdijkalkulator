@@ -382,6 +382,22 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
       return [{year:2020,status:'estimated',row:{...entry.row,assumedMandateBase:base,assumedMandatePeriod:'2020-H1'},
         reason:'Feltételezés: a július 1. előtti külön közölt megbízási alapra a régi Tbj. általános 17%-os kulcsa alkalmazható; a többi alapra 18,5%. A forrássor időszaka nem igazolt kifizetési időpont; eltérő átmeneti és járványügyi szabályt nem alkalmazunk.'}];
     }
+    if(entry.status==='reported-base-baseline'&&entry.year>=1997&&entry.year<=2012) {
+      const {sources,ceiling,reportedBase,rate}=entry.trace;
+      // Only a single relationship category, no mixed or concurrent annual
+      // allocation. The baseline already verified matched financial coverage.
+      const category=sources[0]?.category;
+      const kind=category==='contractor'?'standard-insured-mandate':
+        category==='company-member'||category==='primary-company-member'||category==='self-employed'?'standard-entrepreneur':undefined;
+      const regime=kind?ordinaryRegimeForYear(entry.year,kind):undefined;
+      if(kind&&regime&&regime.from===`${entry.year}-01-01`&&regime.to===`${entry.year}-12-31`&&regime.rateTenths!==Math.round(rate*10)&&
+        sources.length>0&&sources.every(s=>s.category===category&&s.standardRate===regime.rateTenths/10&&s.start>=regime.from&&s.end<=regime.to)&&
+        ceiling&&ceiling.days===entry.row.days&&entry.row.capAlreadyApplied===true&&reportedBase===entry.row.regular&&reportedBase<=ceiling.amount&&
+        sources.reduce((sum,s)=>sum+s.base,0)===reportedBase&&!entry.row.bonus&&!entry.row.exempt) {
+        return [{year:entry.year,status:'estimated',row:{...entry.row,assumedHistoricalRegime:kind},
+          reason:`Feltételezés: az elkülönített, teljesen lefedett közölt ${kind==='standard-insured-mandate'?'megbízási':'vállalkozói'} alapra a szokásos ${String(regime.rateTenths/10).replace('.',',')}%-os levonást alkalmazzuk ${String(rate).replace('.',',')}% helyett. Az azonos járulékalapokat, az adott évi kifizetést, a szokásos biztosítási jogállást és a mentességek hiányát feltételezzük. A tényleges kifizetés, járulékelszámolás és egyéb foglalkozás nem igazolt. A képzett adó szabálya, a közölt alap, a plafon, az osztónap és a szolgálati idő változatlan.`}];
+      }
+    }
     if(entry.year<2013&&(entry.status==='reported-base-baseline'||entry.status==='concurrent-baseline'))return [{...fallback,reason:'A történeti járulékalapra csak az egyszerűsített levonást alkalmazzuk; a jogviszony szerinti járulékalapok és átmeneti szabályok részletes kezelése nem igazolt.'}];
     if(entry.year<2013||entry.year>2019)return [fallback];
     const base=entry.status==='concurrent-baseline'?entry.trace.mandateBase:
