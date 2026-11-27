@@ -2,6 +2,7 @@ import type {RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow,InsuranceRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
 import {prepareSimplifiedPdf} from './simplified-estimate.js';
+import {dailyCeiling} from '../historical.js';
 
 const DAY=86400000;
 const flags=['sicknessBenefit','accidentSicknessBenefit','childCareSicknessBenefit','passiveSicknessBenefit','unpaidLeave','ekhoEvidence','kataEvidence','agriculturalProducerEvidence','casualEmploymentEvidence','paidSickLeaveEvidence'] as const;
@@ -26,6 +27,23 @@ function relation(a:SourceRow,b:SourceRow) {
   return 'overlap';
 }
 
+// Diagnose the current pre-1997 sole-proprietor aggregate guard, not a
+// legal finding or a reconstruction of actual monthly contribution bases.
+function soleProprietorChecks(year:number,insurance:InsuranceRow[],earnings:EarningsRow[]) {
+  if(year<1994||year>1996||insurance.length!==1||earnings.length!==1)return;
+  const [i]=insurance,[e]=earnings;
+  if(!i||!e||i.category!=='self-employed'||e.category!=='self-employed'||relation(e,i)!=='exact'||
+    !i.start.startsWith(`${year}-`)||!i.end.startsWith(`${year}-`)||recognition(i)!=='full'||
+    e.contributionBase===null||!Number.isSafeInteger(e.contributionBase)||e.contributionBase<=0)return;
+  const from=Date.parse(i.start),until=Date.parse(i.end)+DAY;
+  if(!Number.isFinite(from)||!Number.isFinite(until)||until<=from)return;
+  const wholeMonths=new Date(from).getUTCDate()===1&&new Date(until).getUTCDate()===1;
+  const months=(new Date(until).getUTCFullYear()-year)*12+new Date(until).getUTCMonth()-new Date(from).getUTCMonth();
+  const limit=dailyCeiling(year);
+  return {wholeMonths,monthlyAggregateWithinLimit:wholeMonths?e.contributionBase<=75000*months:null,
+    dailyAggregateWithinLimit:limit===null?null:e.contributionBase<=limit*(until-from)/DAY};
+}
+
 /** Opt-in local diagnostic. Never emit raw dates, day counts, financial values,
  * source identifiers or free text. Year/category information is still private. */
 export function blockedYearProbe(review:RegistryReview) {
@@ -34,7 +52,8 @@ export function blockedYearProbe(review:RegistryReview) {
     blockers:preparation.status==='unavailable'?preparation.blockers:[],
     years:preparation.years.filter(y=>y.status==='unavailable').map(y=>{
       const {insurance,earnings}=sourceRecordsForYear(review,y.year);
-      return {year:y.year,issues:y.status==='unavailable'?y.issues:[],
+      const checks=soleProprietorChecks(y.year,insurance,earnings);
+      return {year:y.year,...(checks?{soleProprietorChecks:checks}:{}),issues:y.status==='unavailable'?y.issues:[],
         insurance:insurance.map(i=>({...describe(i,y.year),recognition:recognition(i)})),
         earnings:earnings.map(e=>({...describe(e,y.year),fields:Object.fromEntries(fields.map(f=>[f,presence(e[f])])),
           // Array order corresponds to the insurance array, not PDF serials.

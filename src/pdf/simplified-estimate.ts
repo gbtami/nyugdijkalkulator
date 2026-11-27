@@ -32,7 +32,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -114,7 +114,8 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
   }
   if(years.some(y=>(y.status==='reported'||y.status==='reported-partial-year')&&y.profitShareGross)) assumptions.push('historical-profit-share');
   if(years.some(y=>y.status==='partial-insurance-baseline')) assumptions.push('reconciled-unpaid-leave');
-  if(years.some(y=>y.status==='mixed-benefit-baseline')) assumptions.push('mixed-benefit');
+  if(years.some(y=>y.status==='mixed-benefit-baseline'&&!y.trace.exclusionOnly)) assumptions.push('mixed-benefit');
+  if(years.some(y=>y.status==='mixed-benefit-baseline'&&y.trace.exclusionOnly)) assumptions.push('historical-gyes-exclusion');
   if(years.some(y=>y.status==='benefit-baseline')) assumptions.push('isolated-benefit');
   if(years.some(y=>y.status==='concurrent-baseline')) {
     assumptions.push('concurrent-ordinary','unresolved-concurrent-proportional-service');
@@ -226,6 +227,7 @@ function estimatePdf(review:RegistryReview,compare:boolean):PdfEstimate {
   if(compare&&benefits.length) {
     try {
       const {simplified}=calculateEstimates(input);
+      if(benefits.some(b=>b.exclusionOnly))return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'favourable-unavailable',reason:'A történeti GYES beszámításával járó képzett adó és járulék számítása még nem igazolt; csak az ellátás nélküli egyszerűsített változat érhető el.'}}};
       if(benefits.length!==1)return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'favourable-unavailable',reason:'Több ellátási év esetén a kedvezőbb számításhoz szükséges jogszabályi csoportosítás még nem tisztázott.'}}};
       try {
         // Reuse ordinary detailed refinements in BOTH alternatives. The baseline

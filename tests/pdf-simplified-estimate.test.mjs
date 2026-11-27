@@ -1778,3 +1778,31 @@ test('casual employment category alone blocks preparation and preserves amounts'
  const l=career(),w=l.earnings.find(r=>r.start==='2019-01-01');Object.assign(w,{category:'casual-employment',regular:null,contributionBase:27400});l.insurance.find(r=>r.start===w.start).category='casual-employment';
  const r=get(l);assert.equal(r.recognisedDays,7305);assert.equal(r.sourceRecords.earnings.find(r=>r.start===w.start).contributionBase,27400);assert.ok(year(r,2019).issues.includes('casual-employment-unresolved'));withheld(r,'unresolved-years');
 });
+
+// Historical GYES exclusion only: independently invented, sequential records.
+function historicalGyesCareer(y=2000) {
+  const b=wage(y,{serial:101,end:`${y}-03-31`,category:'conditional-benefit',benefitKind:'gyes',regular:null,contributionBase:60000});
+  const w=wage(y,{serial:102,start:`${y}-04-01`,regular:500000});
+  const l=career([b,w,...career().earnings],{insurance:[insurance(b,{category:'conditional-benefit',benefitKind:'gyes'}),insurance(w),...career().insurance]});
+  l.serviceStatements[0].start=`${y}-01-01`;
+  return l;
+}
+for(const y of [1998,1999,2000])test(`historical GYES ${y}: baseline only, wages and recognised service retained`,()=>{
+  const r=get(historicalGyesCareer(y)),before=structuredClone(r),p=prepareSimplifiedPdf(r),e=estimatePdfComparison(r),a=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(a.status,'mixed-benefit-baseline');assert.equal(a.trace.exclusionOnly,true);
+  assert.deepEqual(a.row,{year:y,regular:500000,bonus:0,exempt:0,days:275,capAlreadyApplied:true});
+  assert.equal(p.input.serviceDays,7305+(y===2000?366:365));assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  assert.ok(p.assumptions.includes('historical-gyes-exclusion'));assert.ok(!p.assumptions.includes('mixed-benefit'));
+  assert.equal(e.status,'calculated');assert.equal(e.result.simplified.days,7580);assert.equal(e.result.detailed.status,'favourable-unavailable');assert.deepEqual(r,before);
+});
+for(const y of [1997,2001])test(`historical GYES boundary ${y} stays unresolved`,()=>withheld(get(historicalGyesCareer(y)),'unresolved-years'));
+for(const [name,mutate] of [
+ ['unknown benefit',l=>delete l.earnings[0].benefitKind],
+ ['other benefit',l=>{l.earnings[0].benefitKind=l.insurance[0].benefitKind='gyed';}],
+ ['missing benefit base',l=>l.earnings[0].contributionBase=null],
+ ['unmatched wage',l=>l.earnings[1].start='2000-04-02'],
+ ['overlapping wage',l=>l.earnings[1].start='2000-03-30'],
+ ['above ceiling',l=>l.earnings[1].regular=2000000],
+ ['unreported wage',l=>l.earnings.splice(1,1)],
+ ['additional bonus',l=>l.earnings[1].bonus=1000],
+])test(`historical GYES refuses ${name}`,()=>{const l=historicalGyesCareer();mutate(l);withheld(get(l),'unresolved-years');});

@@ -841,3 +841,5 @@ Phase 95: explicit KATA evidence blocks automatic and incomplete review; publish
 Phase 96: MÁK earnings-entry guidance supports KATA statutory benefit bases as regular gross for the simplified method. Diagnostic full-year netting reuses existing rates, with the unscaled divisor. No automatic import, detailed deduction validation or new rate. Pending oracle cases hold service fixed; see [KATA](KATA.md), ORD-29.
 
 Phase 98: explicit agricultural producer evidence blocks both estimates and incomplete preparation; a separate research-only confirmed-base proportional reference is not connected to PDF preparation. See [AGRICULTURAL-PRODUCER](AGRICULTURAL-PRODUCER.md).
+
+Phase 102: exact disjoint historical GYES and ordinary wages (1998–2000) may use the MÁK exclusion-only baseline with unchanged below-ceiling wages and wage-only divisor. Retain recognised service and existing disclosed mixed-benefit amount-service assumption. Included historical netting and thus the detailed favourable estimate remain unavailable (FAV-06). Unknown labels and missing ordinary earnings remain blocked. See [FAVOURABLE](FAVOURABLE.md).

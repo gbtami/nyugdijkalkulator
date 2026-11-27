@@ -304,3 +304,9 @@ annual alternative per affected year and evaluate all years together;
 never add two independently annualised taxes for one calendar year.
 Coverage/supplementation must remain valid in both branches. Continue
 other supported PDF preparation work while FAV-02 is unresolved.
+
+## Phase 102 — historical GYES exclusion-only scenario
+
+For the 2026 award preview, rechecked [Tny §22(2)(b,h), (10), §38(1)(c)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103) and MÁK earnings-entry guide p. 2 / divisor guide p. 1 linked above (page images inspected 2026-11-27). These establish conditional inclusion and support the simplified exclusion of GYES money and days without reducing recognised service. This does not establish historical included netting. The existing BEN-01/BEN-04 research remains controlling for that question.
+
+Restrict the new scenario to 1998–2000 calendar years (implementation window only), one exact, fully recognised GYES pair with positive reported base and one or more exact, disjoint ordinary employee salary-only pairs, no other income, no conflicting classifications, and all earlier reconciliation guards. Retain the unchanged wages only if within the existing daily aggregate ceiling (wage days alone); do not infer combined cap allocation. Use existing ordinary netting and the disclosed no-proportional-reduction fallback for mixed benefit years. Keep the entitlement total and amount-service baseline; the wage days alone form the divisor. No isolated historical benefit, missing base, unknown subtype, overlapping records or unverified tax treatment is admitted. Explicit `exclusionOnly` trace and separate `historical-gyes-exclusion` assumption; detailed favourable estimate withheld even if this is the only benefit year. No new rates, parser grammar or engine formulas. Synthetic tests only; authentic field and final amount validation pending. Existing synthetic-only gate unchanged. Evidence FAV-06.

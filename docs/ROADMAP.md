@@ -159,3 +159,5 @@ Annual maintenance: add new year pack only after official coefficients published
 
 - [x] Add opt-in structural blocked-year probe to distinguish raw annual review warnings from actual automatic preparation failures (phase 101).
 - [ ] Prioritise authentic-document blocker categories: historical conditional benefits, recognised insurance without reported earnings, historical sole-proprietor coverage, pre-1997 occupation rules and unmatched contractual records. Use locally inspected records and synthetic regressions; no private data in fixtures. Resume AM/EFO netting research after this investigation.
+- [x] Add narrow historical GYES/wage exclusion-only baseline for 1998–2000 (FAV-06), and diagnose exact pre-1997 sole-proprietor monthly/daily aggregate guards without disclosing amounts.
+- [ ] Verify unknown historical benefit labels, benefit-only/no-earnings coverage, historical included netting and disjoint pre-1997 mixed-income preparation; validate authentic outcomes before broadening.

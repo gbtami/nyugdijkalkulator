@@ -1,6 +1,6 @@
 import type {PensionRow} from '../pension.js';
 import type {IsolatedBenefitKind} from '../benefit-netting.js';
-import {yearDays} from '../historical.js';
+import {dailyCeiling,yearDays} from '../historical.js';
 import type {AnnualReview,RegistryReview,ReviewCode} from './annual-review.js';
 import {sourceRecordsForYear} from './source-records.js';
 
@@ -9,6 +9,8 @@ export interface BenefitBaselineTrace {
   year:number;
   gross:number;
   days:number;
+  /** Historical exclusion-only scenario; no supported included netting. */
+  exclusionOnly?:true;
   /** Present only for a complete, nonoverlapping ordinary wage part. */
   wage?:PensionRow;
 }
@@ -20,7 +22,8 @@ const allowed:readonly ReviewCode[]=['conditional-benefit','contribution-base','
  * ordinary wage pairs. No inferred payment dates or partial recognition. */
 export function benefitBaseline(review:RegistryReview,entry:AnnualReview):BenefitBaselineTrace|undefined {
   const {year,issues}=entry;
-  if(year<2021||year>2025||!issues.includes('conditional-benefit')||issues.some(i=>!allowed.includes(i))||
+  const historical=year>=1998&&year<=2000;
+  if((!historical&&(year<2021||year>2025))||!issues.includes('conditional-benefit')||issues.some(i=>!allowed.includes(i))||
     !review.coverage||review.layoutIssues.length)return;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   if(insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||insurance.length!==earnings.length)return;
@@ -29,6 +32,7 @@ export function benefitBaseline(review:RegistryReview,entry:AnnualReview):Benefi
   const [i]=bi,[e]=be;
   if(!i||!e||!i.benefitKind||i.benefitKind!==e.benefitKind||[i,e].some(r=>r.category!=='conditional-benefit')||i.start!==e.start||i.end!==e.end||!i.start.startsWith(`${year}-`)||!i.end.startsWith(`${year}-`))return;
   const kind=i.benefitKind;
+  if(historical&&(kind!=='gyes'||insurance.length<2))return;
   if(kind==='gyed'&&year>=2025)return;
   const days=(Date.parse(i.end)-Date.parse(i.start))/86400000+1;
   if(!Number.isSafeInteger(days)||days<1||(kind==='jobseekerAllowance'?days>90:insurance.length===1&&days!==yearDays(year)))return;
@@ -52,5 +56,12 @@ export function benefitBaseline(review:RegistryReview,entry:AnnualReview):Benefi
     used.add(match);regular+=w.regular;wageDays+=n;
   }
   if(used.size!==insurance.length||regular>1e12||wageDays+days>yearDays(year))return;
+  // Historical baseline only: retain disjoint wages if below the aggregate
+  // daily ceiling, without allocating a cap between wages and benefit.
+  if(historical) {
+    const cap=dailyCeiling(year);
+    if(cap===null||regular>cap*wageDays)return;
+    return {...trace,exclusionOnly:true,wage:{year,regular,bonus:0,exempt:0,days:wageDays,capAlreadyApplied:true}};
+  }
   return {...trace,wage:{year,regular,bonus:0,exempt:0,days:wageDays}};
 }

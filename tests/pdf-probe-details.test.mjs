@@ -31,3 +31,17 @@ test('relative interval relations retain disjoint and partial overlaps without a
  const y=blockedYearProbe(make(records)).years.find(y=>y.year===1998);
  assert.deepEqual(y.earnings[0].relationToInsurance,['exact','disjoint','contained','contains','overlap']);
 });
+
+test('early sole proprietor diagnostic distinguishes partial months and ceiling failures without values',()=>{
+ const row={...e,start:'1995-02-02',end:'1995-02-28',category:'self-employed',benefitKind:undefined,contributionBase:30001};
+ const insurance={...row,recognisedDays:27};
+ function checks(w,i) {
+   const r=reviewRegistry({insurance:[i],earnings:[w],issues:[],requiresReview:true,serviceStatements:[{start:'1995-01-01',end:'1995-12-31',years:0,days:i.recognisedDays}]},'2026-12-01');
+   const details=blockedYearProbe(r).years.find(y=>y.year===1995);return details.soleProprietorChecks;
+ }
+ assert.deepEqual(checks(row,insurance),{wholeMonths:false,monthlyAggregateWithinLimit:null,dailyAggregateWithinLimit:true});
+ const w={...row,start:'1995-02-01',contributionBase:72001};
+ assert.deepEqual(checks(w,{...insurance,start:w.start,recognisedDays:28}),{wholeMonths:true,monthlyAggregateWithinLimit:true,dailyAggregateWithinLimit:false});
+ w.contributionBase=80001;
+ assert.deepEqual(checks(w,{...insurance,start:w.start,recognisedDays:28}),{wholeMonths:true,monthlyAggregateWithinLimit:false,dailyAggregateWithinLimit:false});
+});
