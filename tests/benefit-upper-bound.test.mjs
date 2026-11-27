@@ -265,3 +265,36 @@ test('partial family threshold also follows the reconciled contribution-only bou
  const at=x=>benefitUpperBounds(base,[{year:1997,grossUpper:51000+x,additionalDays:365},{year:1999,grossUpper:180000,afterContributionsUpper:165600,additionalDays:365}]).all.status;
  assert.equal(at(t.remaining.grossThreshold),'cannot-improve');assert.equal(at(t.remaining.grossThreshold+1),'inconclusive');
 });
+
+test('partial taxable GYED threshold uses the whole annual gross and one credit',()=>{
+ const row=benefitRow(1997,'gyed',null,365),known=benefitRow(1999,'gyes',180000,365),other=benefitRow(2025,'jobseekerAllowance',null,10);
+ Object.assign(row.trace,{gross:51000,financialCoverage:{recordDays:210,baseDays:200,contributionDays:200,recordedContribution:3060}});
+ const ref={year:1999,included:{eligibleGross:180000,days:365,afterContributions:165600}};
+ const g=benefitUpperBoundReference([row,known,other],base,[ref]).familyScenarios[1];
+ for(const [b,t] of [[g.gross,g.grossSingleMissing],[g.contribution,g.contributionSingleMissing]]) {
+  const r=t.taxable1997Remaining;
+  assert.deepEqual(r,{knownGross:51000,missingDays:165,grossThreshold:t.taxable1997GrossThreshold-51000,dailyGrossThreshold:Math.floor((t.taxable1997GrossThreshold-51000)/165)});
+  assert.ok(r.grossThreshold>=t.remaining.grossThreshold);
+  const at=x=>roundProduct(taxable1997NetUpper(r.knownGross+x),factorThousandths(1997),1000);
+  assert.ok(at(r.grossThreshold)<=b.unresolved.maxCombinedIncludedValorised);
+  assert.ok(at(r.grossThreshold+1)>b.unresolved.maxCombinedIncludedValorised);
+ }
+ assert.equal(g.gross.all,null);
+ assert.equal(g.contribution.all,null);
+});
+test('partial taxable GYED threshold retains missing evidence and exhausted budget',()=>{
+ const row=benefitRow(1997,'gyed',null,365),known=benefitRow(2024,'gyes',5000,10),other=benefitRow(2025,'jobseekerAllowance',null,10);
+ const read=()=>benefitUpperBoundReference([row,known,other],base).familyScenarios[1].grossSingleMissing;
+ assert.equal(read().taxable1997Remaining,null);
+ Object.assign(row.trace,{gross:read().taxable1997GrossThreshold+1,financialCoverage:{recordDays:200,baseDays:200,contributionDays:0,recordedContribution:null}});
+ assert.equal(read().taxable1997Remaining.grossThreshold,null);
+ assert.equal(read().taxable1997Remaining.dailyGrossThreshold,null);
+ row.trace.gross=read().taxable1997GrossThreshold;
+ assert.equal(read().taxable1997Remaining.grossThreshold,0);
+ assert.equal(read().taxable1997Remaining.dailyGrossThreshold,0);
+ row.trace.financialCoverage.baseDays=365;
+ assert.equal(read().taxable1997Remaining,null);
+ row.trace.financialCoverage.baseDays=200;
+ row.trace.kinds=['gyed','gyes'];
+ assert.equal(read().taxable1997Remaining,undefined);
+});

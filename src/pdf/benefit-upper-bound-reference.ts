@@ -92,7 +92,15 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
         // 365 daily payments. Round a hypothetical 75% benefit UP to HUF.
         const taxable1997DailyGrossThreshold=Math.floor(taxable1997GrossThreshold/365);
         const taxable1997DailyBaseThreshold=Math.floor(taxable1997DailyGrossThreshold*4/3);
-        return {year,grossThreshold,remaining,taxable1997GrossThreshold,taxable1997DailyGrossThreshold,taxable1997DailyBaseThreshold};
+        // The inverse tax bound is for the entire year, not just the missing
+        // payments. Only then subtract the documented gross; applying annual
+        // tax/credit to the two parts independently would double count credit.
+        const taxable1997Remaining=remaining?{
+          knownGross,missingDays,
+          grossThreshold:taxable1997GrossThreshold>=knownGross?taxable1997GrossThreshold-knownGross:null,
+          dailyGrossThreshold:taxable1997GrossThreshold>=knownGross?Math.floor((taxable1997GrossThreshold-knownGross)/missingDays):null
+        }:null;
+        return {year,grossThreshold,remaining,taxable1997GrossThreshold,taxable1997DailyGrossThreshold,taxable1997DailyBaseThreshold,taxable1997Remaining};
       }
       return {family:f,years:rows.map(r=>r.year),gross,contribution,
         grossSingleMissing:singleMissingGross(gross),contributionSingleMissing:contribution?singleMissingGross(contribution):null};
