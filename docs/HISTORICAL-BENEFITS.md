@@ -453,3 +453,11 @@ or use it as a deduction. Existing matched-row requirements and pension
 results remain unchanged. Synthetic regression checks include distinct rates,
 zero and missing data, and simplified-result independence. No personal data
 in fixtures or documentation, and no independent legal validation claimed.
+
+## Phase 145 — recovered 1991 primary provision
+
+The original [51/1991 Korm.](https://njt.jog.gov.hu/jogszabaly/1991-51-20-22) (1991-04-01 text) is now directly inspected, via [195/1997 Korm. §28(1)](https://njt.jog.gov.hu/jogszabaly/1997-195-20-22.0). It confirms the earlier secondary-source description of §§9,19(1),(3), including 5% on ordinary allowance and entrants’ aid, 10% on training-related earnings replacement, and first application to contributions due April 1 (not an inferred payment-date boundary). §6 separately recognises service from March 1; §16 extends record-keeping under old R. §438(1)–(3). §5 excludes most Flt benefits from earnings under the then-current award law despite contributions; do not apply that exclusion or the §4 historical minimum-pension rule to a 2026 award.
+
+[118/1991 Korm.](https://njt.jog.gov.hu/jogszabaly/1991-118-20-22) concerns enforcement, and [12/1992 Korm.](https://njt.jog.gov.hu/jogszabaly/1992-12-20-22) concerns sickness rules; neither inspected amendment changes R. §302. This is not a complete consolidation as of December 31, 1991. The 1991 XCIII bridge and 1992 IX change remain documented above. BEN-03 remains unresolved for automatic netting: March, due-date/payment mapping, effective chain, and the reported 10% ratio under an ordinary allowance label still need evidence.
+
+GYED: [61/1996 Korm. §4](https://njt.jog.gov.hu/jogszabaly/1996-61-20-22) repeals old R. §§63,65–67 from May 1, 1996, after the April 14 preserved-rule reference date. It does not establish the ceiling applicable to a preserved 1997 award. See [PRIMARY-SOURCE-AUDIT](PRIMARY-SOURCE-AUDIT.md) for the version audit and remaining evidence. No new executable rates or pension selection.

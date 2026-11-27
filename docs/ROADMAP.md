@@ -213,3 +213,6 @@ Annual maintenance: add new year pack only after official coefficients published
 
 - [x] Phase 143 (SRV-24): verify original 1998 minimum-wage decree in NJT and extend exactly matched isolated 1998 mandate service; sector applicability and mixed/2026 fallbacks unchanged.
 - [x] Phase 142 (SRV-23): audit original pre-Tbj ordinary mandate classification and proportional service, extend exactly matched isolated 1997 mandate service. Original 1998 wage decree still unresolved (MW-01); retain 1998, mixed and 2026 fallbacks. Synthetic tests only; release gates unchanged.
+
+- [x] Phase 145: recover and audit selected original legislative sources via NJT direct links and repeal chains; update MW-01 and BEN-03 and record unresolved effective versions and archive requests in [PRIMARY-SOURCE-AUDIT](PRIMARY-SOURCE-AUDIT.md). Documentation only; no legal or numerical release-gate change.
+- [ ] Next: review the narrow sequential wage/mandate proportional-service scenario for 1997–1998 against SRV-20/23/24 and the recovered general minimum-wage evidence; keep pre-Tbj eligibility, sector exceptions and independent grouping validation explicit.
