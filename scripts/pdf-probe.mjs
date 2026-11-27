@@ -4,13 +4,15 @@ import { extractRegistryLayout } from '../dist/pdf/registry-layout.js';
 import { ordinaryBaseDraft, jenyiSalaryDraft } from '../dist/pdf/ordinary-draft.js';
 import { divisorDraft } from '../dist/pdf/divisor-draft.js';
 import { reviewRegistry } from '../dist/pdf/annual-review.js';
+import { blockedYearProbe } from '../dist/pdf/probe-details.js';
 import { positionRegistryPage } from '../dist/pdf/text-layer.js';
 
 let loadingTask;
 let timeout;
 try {
-  if (process.argv.length !== 3) throw Error('usage');
-  const path=process.argv[2];
+  const detailed=process.argv.length===4&&process.argv[2]==='--blocked-years';
+  if (process.argv.length !== 3&&!detailed) throw Error('usage');
+  const path=process.argv[detailed?3:2];
   const info=await stat(path);
   if(!info.isFile() || info.size>20*1024*1024) throw Error('size');
   const pdfjs=await import('pdfjs-dist/legacy/build/pdf.mjs');
@@ -35,7 +37,7 @@ try {
   for(const year of review.years) for(const issue of year.issues) reviewIssueCounts[issue]=(reviewIssueCounts[issue]??0)+1;
   // Only structural aggregates. No years, dates, service lengths or financial values.
   const annualReview={serviceStatementFound:review.coverage!==null,serviceIssues:review.serviceIssues,candidateYears:review.years.filter(y=>y.candidate).length,divisorDraftYears:review.years.filter(y=>divisorDraft(review,y.year)).length,ordinaryBaseDraftYears:review.years.filter(y=>ordinaryBaseDraft(review,y.year)).length,jenyiSalaryDraftYears:review.years.filter(y=>jenyiSalaryDraft(review,y.year)).length,partialCandidateYears:review.years.filter(y=>y.partialCandidate).length,reviewYears:review.years.filter(y=>!y.candidate).length,issueCounts:reviewIssueCounts};
-  console.log(JSON.stringify({annualReview,pdfjsVersion:pdfjs.version,pages:pdf.numPages,insuranceRows:result.insurance.length,earningsRows:result.earnings.length,borderedRows:result.borderedRows,columnRuledRows:result.columnRuledRows,continuedRows:result.continuedRows,headerlessPages:result.headerlessPages,issues:result.issues,requiresReview:true},null,2));
+  console.log(JSON.stringify({annualReview,...(detailed?{blockedYears:blockedYearProbe(review)}:{}),pdfjsVersion:pdfjs.version,pages:pdf.numPages,insuranceRows:result.insurance.length,earningsRows:result.earnings.length,borderedRows:result.borderedRows,columnRuledRows:result.columnRuledRows,continuedRows:result.continuedRows,headerlessPages:result.headerlessPages,issues:result.issues,requiresReview:true},null,2));
   if(result.issues.length) process.exitCode=1;
 } catch (e) {
   if(e?.code==='ERR_MODULE_NOT_FOUND') console.error('PDF.js is not installed; see docs/PDF-IMPORT.md.');

@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {reviewRegistry} from '../dist/pdf/annual-review.js';
+import {blockedYearProbe} from '../dist/pdf/probe-details.js';
+
+const interval={page:987,serial:654,start:'1998-02-13',end:'1998-09-24',category:'conditional-benefit',benefitKind:'gyes'};
+const i={...interval,recognisedDays:224};
+const e={...interval,regular:null,bonus:0,profitShare:null,exemptRegular:null,exemptBonus:null,contributionBase:1234567,paidPensionContribution:123456,unpaidDays:null};
+const make=(insurance=[i],earnings=[e])=>reviewRegistry({insurance,earnings,issues:[],requiresReview:true,serviceStatements:[{start:'1998-01-01',end:'1998-12-31',years:0,days:224}]},'2026-12-01');
+
+test('blocked-year details project only field states and relative intervals without personal source values',()=>{
+ const review=make([{...i,privateText:'FICTIONAL NAME'}],[{...e,privateText:'FICTIONAL EMPLOYER'}]);
+ const before=structuredClone(review),result=blockedYearProbe(review),year=result.years.find(y=>y.year===1998);
+ assert.equal(result.preparationStatus,'unavailable');
+ assert.ok(result.blockers.includes('unresolved-years'));
+ assert.deepEqual(year.insurance,[{category:'conditional-benefit',benefitKind:'gyes',span:'within-year',flags:[],recognition:'full'}]);
+ assert.deepEqual(year.earnings,[{category:'conditional-benefit',benefitKind:'gyes',span:'within-year',flags:[],fields:{regular:'empty',bonus:'zero',profitShare:'empty',exemptRegular:'empty',exemptBonus:'empty',contributionBase:'positive',paidPensionContribution:'positive',unpaidDays:'empty'},relationToInsurance:['exact']}]);
+ const json=JSON.stringify(result);
+ for(const forbidden of ['FICTIONAL','1998-02-13','1998-09-24','1234567','123456','"page"','"serial"','224'])assert.ok(!json.includes(forbidden),forbidden);
+ assert.deepEqual(review,before);
+});
+test('missing earnings and absent benefit subtype remain visible',()=>{
+ const r=blockedYearProbe(make([{...i,benefitKind:undefined,recognisedDays:50}],[]));
+ const y=r.years.find(y=>y.year===1998);
+ assert.deepEqual(y.earnings,[]);assert.equal(y.insurance[0].benefitKind,null);assert.equal(y.insurance[0].recognition,'partial');
+ assert.ok(y.issues.includes('no-earnings-record'));
+ assert.ok(!r.years.some(y=>y.year===1999));
+});
+test('relative interval relations retain disjoint and partial overlaps without actual dates',()=>{
+ const records=[i,{...i,serial:2,start:'1998-10-01',end:'1998-10-31',recognisedDays:31},{...i,serial:3,start:'1998-02-01',end:'1998-12-31',recognisedDays:334},{...i,serial:4,start:'1998-03-01',end:'1998-03-31',recognisedDays:31},{...i,serial:5,start:'1998-09-01',end:'1998-10-01',recognisedDays:31}];
+ const y=blockedYearProbe(make(records)).years.find(y=>y.year===1998);
+ assert.deepEqual(y.earnings[0].relationToInsurance,['exact','disjoint','contained','contains','overlap']);
+});

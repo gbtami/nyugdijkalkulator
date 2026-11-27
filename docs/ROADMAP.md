@@ -156,3 +156,6 @@ Annual maintenance: add new year pack only after official coefficients published
 
 - [x] Document AM/EFO regimes including 2010 transition, add guarded daily benefit-base references (final AM schedule, fixed EFO and 2022–2026 percentage-based EFO), explicit source classification and blocking diagnostics (ORD-31, [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md)).
 - [ ] Audit earlier AM schedules and exceptions, EFO/AM pension-specific deductions, recognised service and divisor days, historical ceilings and authentic base fields; obtain independent pension amounts before automatic preparation.
+
+- [x] Add opt-in structural blocked-year probe to distinguish raw annual review warnings from actual automatic preparation failures (phase 101).
+- [ ] Prioritise authentic-document blocker categories: historical conditional benefits, recognised insurance without reported earnings, historical sole-proprietor coverage, pre-1997 occupation rules and unmatched contractual records. Use locally inspected records and synthetic regressions; no private data in fixtures. Resume AM/EFO netting research after this investigation.
