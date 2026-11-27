@@ -116,3 +116,5 @@ For annual data packs also record the source edition, table/row and file checksu
 ## Release review
 
 Review all documented and unresolved rules that can affect a supported result; restrict unsupported inputs rather than relaxing the gates. An independent pension-law review, complete privacy/security verification and browser checks remain mandatory under ROADMAP. Neither a V label nor successful automated tests alone authorises a public release.
+
+Phase 104 research entry **SRV-19 (D)**: missing service and unregistered earnings evidence, 2026 award scope. Tny §§22(4),(5),(10),38(1)(d),41,43(1)–(3),96/B; MÁK reconciliation and service guidance. See [MISSING-EARNINGS](MISSING-EARNINGS.md). No new automatic missing-wage fallback or service additions; complete effective-date audit and independent missing-earnings outcome remain open.

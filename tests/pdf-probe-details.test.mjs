@@ -45,3 +45,30 @@ test('early sole proprietor diagnostic distinguishes partial months and ceiling 
  w.contributionBase=80001;
  assert.deepEqual(checks(w,{...insurance,start:w.start,recognisedDays:28}),{wholeMonths:true,monthlyAggregateWithinLimit:false,dailyAggregateWithinLimit:false});
 });
+
+test('blocked-year diagnostics report calendar coverage and pairwise relations, not eligibility or amounts',()=>{
+ const insurance=[{...i,start:'1996-01-01',end:'1996-06-30',recognisedDays:182,category:'mixed-insured',benefitKind:undefined},{...i,serial:8,start:'1996-07-01',end:'1996-12-31',recognisedDays:184,category:'company-member',benefitKind:undefined}];
+ const wages=[{...e,start:insurance[0].start,end:insurance[0].end,category:'mixed-insured',benefitKind:undefined,regular:180000,contributionBase:0},{...e,serial:9,start:'1996-08-01',end:'1996-12-31',category:'primary-company-member',benefitKind:undefined,contributionBase:150000}];
+ const review=reviewRegistry({insurance,earnings:wages,issues:[],requiresReview:true,serviceStatements:[{start:'1996-01-01',end:'1996-12-31',years:1,days:1}]},'2026-12-01');
+ const y=blockedYearProbe(review).years.find(y=>y.year===1996);
+ assert.deepEqual(y.insuranceCalendarCoverage,['full','partial']);
+ assert.deepEqual(y.earningsIntervalRelations,[['exact','disjoint'],['disjoint','exact']]);
+ assert.deepEqual(y.earningsDailyAggregateWithinLimit,[true,true]);
+ const json=JSON.stringify(y);for(const forbidden of ['1996-08-01','180000','150000'])assert.ok(!json.includes(forbidden));
+});
+test('prepared rows half-coverage check is independent of unresolved years and does not change calculation',()=>{
+ const insurance=[],earnings=[];
+ for(let year=2001;year<=2020;year++){
+   const start=`${year}-01-01`,end=`${year}-12-31`,span=(Date.parse(end)-Date.parse(start))/86400000+1;
+   insurance.push({page:1,serial:year,start,end,category:'employee',recognisedDays:span});
+   if(year!==2001)earnings.push({...e,page:2,serial:year,start,end,category:'employee',benefitKind:undefined,regular:1200000,contributionBase:0});
+ }
+ const total=insurance.reduce((n,r)=>n+r.recognisedDays,0),layout={insurance,earnings,issues:[],requiresReview:true,serviceStatements:[{start:'2001-01-01',end:'2020-12-31',years:Math.floor(total/365),days:total%365}]};
+ const result=blockedYearProbe(reviewRegistry(layout,'2026-12-01'));
+ assert.equal(result.preparedRowsMeetHalfCoverage,true);assert.equal(result.preparationStatus,'unavailable');
+ assert.ok(result.years.some(y=>y.year===2001&&y.insuranceCalendarCoverage[0]==='none'));
+ const short=blockedYearProbe(reviewRegistry({...layout,earnings:earnings.slice(-3)},'2026-12-01'));
+ assert.equal(short.preparedRowsMeetHalfCoverage,false);
+ const invalid=blockedYearProbe(reviewRegistry({...layout,issues:[{page:1,code:'invalid-row'}]},'2026-12-01'));
+ assert.equal(invalid.preparedRowsMeetHalfCoverage,null);
+});

@@ -183,6 +183,7 @@ function renderBaseline(review:RegistryReview):HTMLElement {
     } else if('row' in year)text=`${number.format(year.row.regular)} Ft kereset, ${number.format(year.row.bonus)} Ft jutalom, ${number.format(year.row.exempt)} Ft adómentes, ${year.row.days} osztónap${year.status==='reported-partial-year'?' (a PDF által lefedett évrész)':''}.`;
     else if(year.status==='unavailable') {
       text=year.issues.map(code=>messages[code]).join(' ')||'Nem támogatott éves adat.';
+      if(year.issues.includes('no-earnings-record')&&year.issues.includes('missing-earnings')&&!year.issues.includes('conditional-benefit'))text+=' Az elismert szolgálati idő önmagában nem igazolja a kereset összegét. A hiányzó kereseti adat nem nulla kereset; okirati igazolás és adategyeztetés lehetséges (Tny. 43. § (3)). A minimálbérrel történő pótlás nem automatikus, a Tny. 22. § (4)–(5) szerinti feltételektől függ.';
       if(year.year<1997&&(review.concurrentService?.overlapYears.includes(year.year)||year.issues.includes('overlapping-earnings')||year.issues.includes('overlapping-insurance')||year.issues.includes('insured-income-regime')))text+=' 1997 előtt a főfoglalkozás és a mellékfoglalkozás beszámíthatósága külön szabálytól függ; a szükséges munkaidő, jogviszonybesorolás vagy történeti szabály nem minden esetben állapítható meg. Nem választunk a keresetek közül találgatással.';
     }
     else text=year.status==='outside-document'?'A dokumentum időszakán kívül; nincs beszámított további kereset.':'Nincs forrássor; nincs beszámított további kereset.';

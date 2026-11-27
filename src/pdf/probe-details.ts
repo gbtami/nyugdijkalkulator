@@ -3,6 +3,8 @@ import type {SourceRow,EarningsRow,InsuranceRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
 import {prepareSimplifiedPdf} from './simplified-estimate.js';
 import {dailyCeiling} from '../historical.js';
+import {FIRST_YEAR} from '../form-data.js';
+import {reconciledConcurrentService} from './concurrent-baseline.js';
 
 const DAY=86400000;
 const flags=['sicknessBenefit','accidentSicknessBenefit','childCareSicknessBenefit','passiveSicknessBenefit','unpaidLeave','ekhoEvidence','kataEvidence','agriculturalProducerEvidence','casualEmploymentEvidence','paidSickLeaveEvidence'] as const;
@@ -44,16 +46,50 @@ function soleProprietorChecks(year:number,insurance:InsuranceRow[],earnings:Earn
     dailyAggregateWithinLimit:limit===null?null:e.contributionBase<=limit*(until-from)/DAY};
 }
 
+// Calendar coverage only, not a finding of insured earnings or payable days.
+function intervalCoverage(row:InsuranceRow,earnings:EarningsRow[],year:number) {
+  const from=Math.max(Date.parse(row.start),Date.UTC(year,0,1));
+  const until=Math.min(Date.parse(row.end)+DAY,Date.UTC(year+1,0,1));
+  if(!Number.isFinite(from)||!Number.isFinite(until)||until<=from)return 'unknown';
+  let covered=0;
+  for(let d=from;d<until;d+=DAY)if(earnings.some(e=>Date.parse(e.start)<=d&&d<=Date.parse(e.end)))covered++;
+  return covered===0?'none':covered===(until-from)/DAY?'full':'partial';
+}
+
+function dailyAggregateCheck(e:EarningsRow,year:number) {
+  const limit=dailyCeiling(year);
+  if(limit===null||!e.start.startsWith(`${year}-`)||!e.end.startsWith(`${year}-`))return null;
+  const values=[e.regular,e.bonus,e.profitShare,e.exemptRegular,e.exemptBonus,e.contributionBase];
+  if(values.some(v=>v!==null&&(!Number.isSafeInteger(v)||v<0)))return null;
+  const sum=values.reduce<number>((n,v)=>n+(v??0),0),days=(Date.parse(e.end)-Date.parse(e.start))/DAY+1;
+  if(!Number.isSafeInteger(sum)||sum<=0||!Number.isSafeInteger(days)||days<=0)return null;
+  // Purely descriptive check; mixed columns may not be additive and this is
+  // not proof of actual historical cap allocation or eligibility.
+  return sum<=limit*days;
+}
+
 /** Opt-in local diagnostic. Never emit raw dates, day counts, financial values,
  * source identifiers or free text. Year/category information is still private. */
 export function blockedYearProbe(review:RegistryReview) {
   const preparation=prepareSimplifiedPdf(review);
+  const days=preparation.years.reduce((n,y)=>n+('row' in y?y.row.days:0),0);
+  const period=(Date.parse(review.start)-Date.UTC(FIRST_YEAR,0,1))/DAY;
+  const service=review.recognisedDays;
+  const coverageKnown=review.coverage!==null&&!review.layoutIssues.length&&
+    (!review.serviceIssues.length||reconciledConcurrentService(review))&&service!==null&&
+    Number.isSafeInteger(service)&&service>0&&Number.isSafeInteger(period)&&period>0&&
+    !(preparation.status==='unavailable'&&preparation.blockers.includes('invalid-review'));
   return {preparationStatus:preparation.status,
+    // Do not expose counts or assert a complete pension history. This answers
+    // only whether the already prepared rows suffice for the coverage threshold.
+    preparedRowsMeetHalfCoverage:coverageKnown?days>=Math.ceil(Math.min(period,service!)/2):null,
     blockers:preparation.status==='unavailable'?preparation.blockers:[],
     years:preparation.years.filter(y=>y.status==='unavailable').map(y=>{
       const {insurance,earnings}=sourceRecordsForYear(review,y.year);
       const checks=soleProprietorChecks(y.year,insurance,earnings);
-      return {year:y.year,...(checks?{soleProprietorChecks:checks}:{}),issues:y.status==='unavailable'?y.issues:[],
+      return {year:y.year,insuranceCalendarCoverage:insurance.map(i=>intervalCoverage(i,earnings,y.year)),
+        earningsIntervalRelations:earnings.map(e=>earnings.map(other=>relation(e,other))),
+        earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),issues:y.status==='unavailable'?y.issues:[],
         insurance:insurance.map(i=>({...describe(i,y.year),recognition:recognition(i)})),
         earnings:earnings.map(e=>({...describe(e,y.year),fields:Object.fromEntries(fields.map(f=>[f,presence(e[f])])),
           // Array order corresponds to the insurance array, not PDF serials.
