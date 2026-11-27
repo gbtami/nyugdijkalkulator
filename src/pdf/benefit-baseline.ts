@@ -36,7 +36,7 @@ export function benefitBaseline(review:RegistryReview,entry:AnnualReview):Benefi
   if(!i||!e||!i.benefitKind||i.benefitKind!==e.benefitKind||[i,e].some(r=>r.category!=='conditional-benefit')||i.start!==e.start||i.end!==e.end||!i.start.startsWith(`${year}-`)||!i.end.startsWith(`${year}-`))return;
   const kind=i.benefitKind;
   if(historical&&(kind!=='gyes'||insurance.length<2))return;
-  if(kind==='unemploymentAllowance'||kind==='gyed'&&year>=2025)return;
+  if(kind==='unemploymentAllowance'||kind==='historicalUnemploymentBenefit'||kind==='gyed'&&year>=2025)return;
   const days=(Date.parse(i.end)-Date.parse(i.start))/86400000+1;
   if(!Number.isSafeInteger(days)||days<1||(kind==='jobseekerAllowance'?days>90:insurance.length===1&&days!==yearDays(year)))return;
   if(i.recognisedDays!==days||e.end>=review.start||e.contributionBase===null||!Number.isSafeInteger(e.contributionBase)||e.contributionBase<=0||e.contributionBase>1e12||
@@ -76,6 +76,11 @@ const DAY=86400000;
 export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):BenefitBaselineTrace|undefined {
   const {year,issues}=entry;
   const supported=(kind:IsolatedBenefitKind|undefined)=>year>=1990&&year<=1992?kind==='unemploymentAllowance':year>=1997&&year<=2000&&(kind==='gyes'||kind==='gyed');
+  // A broad unemployment service label supports exclusion only, not a
+  // finding that the actual benefit was the specific statutory allowance.
+  const supportedInsurance=(kind:IsolatedBenefitKind|undefined)=>supported(kind)||(year>=1990&&year<=1992&&kind==='historicalUnemploymentBenefit');
+  const compatible=(owner:IsolatedBenefitKind|undefined,kind:IsolatedBenefitKind)=>owner===kind||
+    (year>=1990&&year<=1992&&owner==='historicalUnemploymentBenefit'&&kind==='unemploymentAllowance');
   if(!issues.includes('conditional-benefit')||issues.some(i=>!allowed.includes(i)&&i!=='no-earnings-record'&&i!=='early-ceiling'&&i!=='partial-document-year')||
     !review.coverage||review.layoutIssues.length||review.serviceIssues.length)return;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
@@ -85,7 +90,7 @@ export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):
   for(const i of insurance) {
     const a=Date.parse(i.start),b=Date.parse(i.end);
     if(!Number.isFinite(a)||!Number.isFinite(b)||b<a||i.recognisedDays!==(b-a)/DAY+1)return;
-    const kind=i.category==='conditional-benefit'&&supported(i.benefitKind)?i.benefitKind:i.category==='employee'&&!i.benefitKind?'employee':undefined;
+    const kind=i.category==='conditional-benefit'&&supportedInsurance(i.benefitKind)?i.benefitKind:i.category==='employee'&&!i.benefitKind?'employee':undefined;
     if(!kind)return;
     if(kind!=='employee')kinds.add(kind);
     for(let d=Math.max(a,from);d<=Math.min(b,until-DAY);d+=DAY) {
@@ -101,14 +106,14 @@ export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):
       (e.contributionBase!==null&&(!Number.isSafeInteger(e.contributionBase)||e.contributionBase<0||e.contributionBase>1e12)))return;
     // One containing insurance row is required: do not infer ownership of
     // a payment crossing different insurance records.
-    const owners=insurance.filter(i=>i.start<=e.start&&i.end>=e.end&&(i.category==='employee'||i.benefitKind===kind));
+    const owners=insurance.filter(i=>i.start<=e.start&&i.end>=e.end&&(i.category==='employee'||compatible(i.benefitKind,kind)));
     if(owners.length!==1)return;
     kinds.add(kind);
     if(!e.contributionBase)baseMissing=true;
     gross+=e.contributionBase??0;
     for(let d=a;d<=b;d+=DAY) {
       const owner=insured.get(d);
-      if(!owner||(owner!=='employee'&&owner!==kind)||paid.has(d))return;
+      if(!owner||(owner!=='employee'&&!compatible(owner,kind))||paid.has(d))return;
       paid.add(d);
     }
   }

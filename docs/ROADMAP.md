@@ -167,3 +167,4 @@ Annual maintenance: add new year pack only after official coefficients published
 - [ ] Reconcile missing service with official evidence separately.
 - [x] Add an explicit local known-earnings-only development scenario for confirmed wholly missing pre-1997 ordinary employment earnings, with unchanged automatic guards and half-coverage requirement (phase 105, [MISSING-EARNINGS](MISSING-EARNINGS.md)).
 - [ ] Verify authority treatment of unprovable actual wages before any public use or automatic fallback; exact remaining unknown benefit labels and partially covered historical income remain unresolved.
+- [x] Support the exact broad historical unemployment service label in the existing 1990–1992 exclusion-only scenario, including specifically identified allowance earnings contained in the broad interval (FAV-08). Preserve subtype uncertainty and verify authentic preparation outcomes; included netting remains unresolved.

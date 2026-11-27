@@ -48,3 +48,8 @@ test('automatic assumed benefits enforce their narrower period and category boun
   assert.equal(netAssumedBenefit(valid).net,459000);
   for(const overrides of [{days:91},{days:0},{days:1.5},{year:2020},{year:2026},{kind:'gyed'},{kind:'preRetirementAllowance'},{kind:'gyet',days:365},{kind:'gyed',year:2025,days:365}])assert.throws(()=>netAssumedBenefit({...valid,...overrides}),RangeError);
 });
+
+test('broad historical unemployment source classification never implies an included-netting regime',()=>{
+ assert.throws(()=>netIsolatedBenefit(input('historicalUnemploymentBenefit',2024)),RangeError);
+ assert.throws(()=>netAssumedBenefit(input('historicalUnemploymentBenefit',2024)),RangeError);
+});

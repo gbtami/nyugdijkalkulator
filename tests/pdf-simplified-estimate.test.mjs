@@ -1911,3 +1911,23 @@ test('missing wages scenario cannot bypass half coverage',()=>{
  const p=prepareSimplifiedPdf(get(l),missing.map(i=>Number(i.start.slice(0,4))));
  assert.equal(p.status,'unavailable');assert.ok(p.blockers.includes('insufficient-coverage'));
 });
+
+test('broad unemployment service label supports exclusion without asserting the allowance subtype',()=>{
+ const l=unemploymentHistory();l.insurance[0].benefitKind='historicalUnemploymentBenefit';
+ const r=get(l),before=structuredClone(r),p=prepareSimplifiedPdf(r),e=estimatePdfComparison(r);
+ assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305+122+365+91);assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+ const a=year(p,1990).trace,b=year(p,1991).trace;
+ assert.equal(a.kind,'historicalUnemploymentBenefit');assert.equal(a.days,122);assert.equal(a.reportedBaseIncomplete,true);assert.equal(a.exclusionOnly,true);
+ assert.deepEqual(b.kinds,['historicalUnemploymentBenefit','unemploymentAllowance']);assert.equal(b.gross,40000);assert.equal(b.days,365);assert.equal(b.exclusionOnly,true);
+ assert.equal(e.status,'calculated');assert.equal(e.result.simplified.days,7305);assert.equal(e.result.detailed.status,'favourable-unavailable');assert.deepEqual(r,before);
+});
+for(const [label,mutate] of [
+ ['unknown payment subtype',l=>l.earnings[0].benefitKind='historicalUnemploymentBenefit'],
+ ['conflicting payment subtype',l=>l.earnings[0].benefitKind='gyes'],
+ ['ordinary earnings',l=>l.earnings[0].regular=100],
+ ['unexplained service deficit',l=>{l.insurance[0].recognisedDays--;l.serviceStatements[0].days--;}],
+ ['overlapping payment',l=>l.earnings.push({...l.earnings[0],serial:999})],
+])test(`broad unemployment exclusion rejects ${label}`,()=>{const l=unemploymentHistory();l.insurance[0].benefitKind='historicalUnemploymentBenefit';mutate(l);withheld(get(l),'unresolved-years');});
+for(const y of [1989,1993,2024])test(`broad unemployment service label stays unresolved outside window ${y}`,()=>{
+ const b=oldBenefit(y,'historicalUnemploymentBenefit');withheld(get(benefitOnlyHistory([benefitInsurance(b)],[])),'unresolved-years');
+});

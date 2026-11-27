@@ -592,3 +592,16 @@ test('ambiguous casual employment continuation preserves both potential owners',
  const p=basic();p.push(page(3,[...head('earnings',100),word('EFO',390,130,60),...erow(2,160)]));
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.ok(r.earnings.every(r=>r.casualEmploymentEvidence));
 });
+
+test('broad historical unemployment label stays distinct from a specific allowance in both tables',()=>{
+ const p=basic();
+ p[0]=ruled(page(1,[...head('insurance',100),...irow(1,140).filter(w=>w.text!=='Munkaviszony'),word('Munkanélküli',345,134,48),word('ellátásban részesülő',345,146,60)]),[118,160],ins);
+ p[1]=ruled(page(2,[...head('earnings',100),...erow(1,140).filter(w=>w.text!=='Munkaviszony'),word('Munkanélküli járadékban részesülő',390,140,60)]),[118,160]);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.insurance[0].category,'conditional-benefit');assert.equal(r.insurance[0].benefitKind,'historicalUnemploymentBenefit');assert.equal(r.earnings[0].benefitKind,'unemploymentAllowance');
+});
+test('broad unemployment hint requires exact complete ruled evidence',()=>{
+ for(const [label,closed,expected] of [['Munkanélküli ellátásban részesülő',true,'historicalUnemploymentBenefit'],['Munkanélküli ellátásban részesülő egyéb',true,undefined],['Munkanélküli ellátásban részesülő',false,undefined],['Munkanélküli',true,undefined]]) {
+  const p=basic();const a=page(1,[...head('insurance',100),...irow(1,140).filter(w=>w.text!=='Munkaviszony'),word(label,345,140,60)]);p[0]=closed?ruled(a,[118,160],ins):a;
+  const r=extractRegistryLayout(p);assert.equal(r.insurance[0].category,'conditional-benefit');assert.equal(r.insurance[0].benefitKind,expected);
+ }
+});
