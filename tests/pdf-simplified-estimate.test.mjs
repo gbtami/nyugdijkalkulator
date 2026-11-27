@@ -1931,3 +1931,51 @@ for(const [label,mutate] of [
 for(const y of [1989,1993,2024])test(`broad unemployment service label stays unresolved outside window ${y}`,()=>{
  const b=oldBenefit(y,'historicalUnemploymentBenefit');withheld(get(benefitOnlyHistory([benefitInsurance(b)],[])),'unresolved-years');
 });
+
+// Phase 107: independently invented, sequential 1996 records. The shorter
+// JEL earnings interval must not silently resolve the uncovered insurance.
+function sequentialHistory() {
+ const salary=wage(1996,{serial:71,category:'mixed-insured',start:'1996-02-01',end:'1996-03-31',regular:90000,bonus:10000});
+ const jel=wage(1996,{serial:72,category:'primary-company-member',start:'1996-08-01',end:'1996-10-31',regular:null,contributionBase:180000});
+ const l=career();l.earnings.push(salary,jel);
+ l.insurance.push(insurance(salary,{category:'mixed-insured'}),insurance(jel,{category:'company-member',start:'1996-07-01',end:'1996-11-30',recognisedDays:153}));
+ const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+ l.serviceStatements=[{start:'1996-02-01',end:'2025-12-31',years:Math.floor(total/365),days:total%365}];return l;
+}
+test('1996 sequential scenario requires explicit selection and preserves all reported amounts and recognised service',()=>{
+ const r=get(sequentialHistory()),copy=structuredClone(r);
+ withheld(r,'unresolved-years');
+ const p=prepareSimplifiedPdf(r,[1996]),entry=year(p,1996);
+ assert.equal(p.status,'prepared');assert.equal(entry.status,'sequential-1996-scenario');
+ assert.deepEqual(entry.row,{year:1996,regular:270000,bonus:10000,exempt:0,days:152,capAlreadyApplied:true});
+ assert.deepEqual(entry.trace,{salary:90000,bonus:10000,reportedBase:180000,salaryDays:60,baseDays:92,recognisedDays:213,uncoveredDays:61,dailyLimit:2500});
+ assert.equal(p.input.serviceDays,7518);assert.equal(p.input.amountServiceDays,7518);
+ assert.ok(p.assumptions.includes('confirmed-sequential-1996-scenario'));
+ assert.equal(estimateSimplifiedPdf(r,[1996]).status,'calculated');assert.equal(estimatePdfComparison(r).status,'unavailable');assert.deepEqual(r,copy);
+});
+test('1996 scenario works alongside separately confirmed missing wages',()=>{
+ const l=sequentialHistory();const missing=insurance(wage(1994,{serial:73}));l.insurance.push(missing);
+ const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{start:'1994-01-01',years:Math.floor(total/365),days:total%365});
+ const r=get(l);assert.equal(prepareSimplifiedPdf(r,[1996]).status,'unavailable');
+ const p=prepareSimplifiedPdf(r,[1994,1996]);assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7883);assert.equal(p.input.earnings.reduce((n,w)=>n+w.days,0),7457);
+});
+test('1996 scenario accepts exact JEL interval without adding gap days',()=>{
+ const l=sequentialHistory(),w=l.earnings.at(-1),i=l.insurance.at(-1);Object.assign(i,{start:w.start,end:w.end,recognisedDays:92});
+ const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
+ const p=prepareSimplifiedPdf(get(l),[1996]);assert.equal(p.status,'prepared');assert.equal(year(p,1996).trace.uncoveredDays,0);
+});
+for(const [label,modify] of [
+ ['salary above own ceiling',l=>l.earnings.at(-2).regular=150001],
+ ['base above own ceiling',l=>l.earnings.at(-1).contributionBase=230001],
+ ['additional earnings',l=>l.earnings.push({...l.earnings.at(-1),serial:999})],
+ ['unmatched JENYI dates',l=>l.earnings.at(-2).start='1996-02-02'],
+ ['JEL outside recognised interval',l=>l.earnings.at(-1).end='1996-12-01'],
+ ['mixed money fields',l=>l.earnings.at(-1).regular=100],
+ ['unpaid days',l=>l.earnings.at(-1).unpaidDays=1],
+ ['special regime',l=>l.earnings.at(-1).ekhoEvidence=true],
+ ['overlapping insurance',l=>l.insurance.at(-1).start='1996-03-01'],
+ ['unresolved other year',l=>l.earnings[0].regular=null],
+ ['structural issue',l=>l.issues.push({page:1,code:'invalid-row'})],
+])test(`1996 sequential scenario refuses ${label}`,()=>{
+ const l=sequentialHistory();modify(l);const e=estimateSimplifiedPdf(get(l),[1996]);assert.equal(e.status,'unavailable');assert.ok(!('result' in e));
+});

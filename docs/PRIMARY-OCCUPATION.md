@@ -256,3 +256,48 @@ uv run --with reportlab python scripts/make-synthetic-pdf.py --oldest-jel /tmp/s
 npm run build
 node scripts/test-oldest-jel-pdf.mjs /tmp/synthetic-pension-oldest-jel.pdf
 ```
+
+## Phase 107 — explicit sequential JENYI/JEL development scenario
+
+Scope: 1996 income only, domestic 2026 award prototype. Rechecked 2026-11-27:
+[Tny §22(1)(a), (4)–(6), (10)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+(2026-09-27 checkpoint), [Vhr §16(1)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.100)
+(2026-07-01 checkpoint), and the original [39/1993 Korm. reporting rules and annexes](https://njt.jog.gov.hu/jogszabaly/1993-39-20-22).
+The law distinguishes the primary-occupation earnings selection from earning-day
+and recognised-service counts. JENYI is a reporting form, not proof of employee
+status. Nonoverlapping earnings rows do not prove nonoverlapping insurance,
+and even disjoint insurance does not establish primary status or explain a
+shorter earnings interval. The historical rule and field-semantic audit remains
+incomplete (ORD-16/17, ORD-08). No new rate, ceiling or legal exclusion is claimed.
+
+`sequential1996Scenario` is an explicitly selected local synthetic development
+scenario, **not an automatic preparation rule**. Require two fully recognised,
+disjoint insurance intervals inside 1996; one exact salary-shaped JENYI row
+matched to an employee or mixed-insured interval, and one positive unmixed JEL
+base contained in a company-member/primary-company-member interval. Require no
+structural or service reconciliation issues, other annual issues beyond the
+allowed regime/base/missing-earnings/document-boundary diagnostics, other
+records, overlapping earnings, or special hints. Preserve each reported amount
+and the regular/bonus distinction; each amount must fit its own 2,500 HUF/day
+aggregate limit (existing ORD-08 reference, not a reconstruction of actual
+settlement). No transfer of ceiling headroom, no use of reported contribution
+amount as a notional deduction. Combine the two regular amounts once into the
+annual taxable bucket and retain the bonus. Use the existing general annual
+netting and service rules, conditional on both amounts being eligible primary
+occupation earnings and the recorded earnings spans being their divisor days.
+Retain all recognised service; any uncovered days are explicitly unknown, not
+zero wages or proven excluded days. This is a hypothetical known-earnings-only
+calculation, not a finding of irrecoverable wages or a statutory award result.
+
+The local UI offers separate explicit confirmation; selection can coexist with
+phase 105, but all other blockers and half-coverage checks remain. No detailed
+comparison for the selected scenario. The default probe remains automatic-only;
+its opt-in 1996 details add availability of the conditional scenario and pairwise
+insurance interval relations, without dates, amounts, or actual day counts.
+Synthetic tests cover exact/contained dates, disjoint insurance, per-row caps,
+service preservation, combined confirmations, competing records, unmatched
+intervals, special hints and structural errors. No independent official result,
+no authentic final amount validation and no public release gate change. Verify
+whether the uncovered company days have no earnings or missing records before
+considering an automatic scenario. The 1998 conditional benefit/mandate/ceiling
+case is outside this phase.

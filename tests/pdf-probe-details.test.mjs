@@ -54,6 +54,8 @@ test('blocked-year diagnostics report calendar coverage and pairwise relations, 
  assert.deepEqual(y.insuranceCalendarCoverage,['full','partial']);
  assert.deepEqual(y.earningsIntervalRelations,[['exact','disjoint'],['disjoint','exact']]);
  assert.deepEqual(y.earningsDailyAggregateWithinLimit,[true,true]);
+ assert.deepEqual(y.insuranceIntervalRelations,[['exact','disjoint'],['disjoint','exact']]);
+ assert.equal(y.sequential1996ScenarioAvailable,true);
  const json=JSON.stringify(y);for(const forbidden of ['1996-08-01','180000','150000'])assert.ok(!json.includes(forbidden));
 });
 test('prepared rows half-coverage check is independent of unresolved years and does not change calculation',()=>{

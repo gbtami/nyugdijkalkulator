@@ -1,3 +1,4 @@
+import {sequential1996Scenario,type Sequential1996Trace} from './sequential-1996.js';
 import {passiveSickness,type PassiveSicknessTrace} from './passive-sickness.js';
 import {fullYearSickness,type FullYearSicknessTrace} from './full-year-sickness.js';
 import {partialInsuranceBaseline,type PartialInsuranceTrace} from './partial-insurance-baseline.js';
@@ -29,11 +30,12 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'mixed-passive-sickness'; trace:PassiveSicknessTrace; row:PensionRow}
   | {status:'full-year-sickness'; trace:FullYearSicknessTrace}
   | {status:'missing-earnings-scenario'; recognisedDays:number}
+  | {status:'sequential-1996-scenario'; row:PensionRow; trace:Sequential1996Trace}
   | {status:'no-records'|'outside-document'}
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-sequential-1996-scenario';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -72,7 +74,7 @@ export function missingEarningsScenarioDays(review:RegistryReview,year:number):n
  * or inferred historical payroll exemptions. Missing years are not certified
  * zero: the scenario expressly assumes no additional unreported earnings/service.
  * The existing release and manual-review gates are not changed. */
-export function prepareSimplifiedPdf(review:RegistryReview,confirmedMissingEarningsYears:readonly number[]=[]):BaselinePreparation {
+export function prepareSimplifiedPdf(review:RegistryReview,confirmedScenarioYears:readonly number[]=[]):BaselinePreparation {
   const expected=Array.from({length:AWARD_YEAR-FIRST_YEAR+1},(_,i)=>FIRST_YEAR+i).filter(y=>availableDays(y,review.start)>0);
   const years:BaselineYear[]=[];
   const assumptions:BaselineAssumption[]=['reported-history-only','amount-service-equals-entitlement','ordinary-domestic-no-delay','standard-ordinary-netting'];
@@ -104,8 +106,10 @@ export function prepareSimplifiedPdf(review:RegistryReview,confirmedMissingEarni
     if(sickness) {
       years.push({year,status:'full-year-sickness',trace:sickness});continue;
     }
-    const missing=confirmedMissingEarningsYears.includes(year)?missingEarningsScenarioDays(review,year):undefined;
+    const missing=confirmedScenarioYears.includes(year)?missingEarningsScenarioDays(review,year):undefined;
     if(missing) {years.push({year,status:'missing-earnings-scenario',recognisedDays:missing});continue;}
+    const sequential=confirmedScenarioYears.includes(year)?sequential1996Scenario(review,entry):undefined;
+    if(sequential) {years.push({year,status:'sequential-1996-scenario',...sequential});continue;}
     const candidate=issues.length===0?entry.candidate:
       issues.length===1&&issues[0]==='partial-document-year'?entry.documentCandidate:undefined;
     const early=earlyBaseline(review,entry);
@@ -161,6 +165,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,confirmedMissingEarni
   if(years.some(y=>y.status==='passive-sickness'||y.status==='mixed-passive-sickness')) assumptions.push('passive-sickness');
   if(years.some(y=>y.status==='full-year-sickness')) assumptions.push('full-year-sickness');
   if(years.some(y=>y.status==='missing-earnings-scenario'))assumptions.push('confirmed-missing-earnings-scenario');
+  if(years.some(y=>y.status==='sequential-1996-scenario'))assumptions.push('confirmed-sequential-1996-scenario');
   if(years.some(y=>y.status==='no-records')) assumptions.push('blank-years-no-reported-earnings');
   if(reconciled&&review.concurrentService!.overlapYears.some(y=>!years.some(e=>e.year===y&&e.status==='concurrent-baseline')))blockers.push('service-unavailable');
   if(years.some(y=>y.status==='unavailable')) blockers.push('unresolved-years');
@@ -247,8 +252,8 @@ type PdfComparisonResult=Omit<OrdinaryComparison,'detailed'>&{detailed:OrdinaryC
 type PdfEstimate =
   | (PreparationTrace & {status:'calculated'; result:PdfComparisonResult})
   | (PreparationTrace & {status:'unavailable'; blockers:readonly BaselineBlocker[]});
-function estimatePdf(review:RegistryReview,compare:boolean,confirmedMissingEarningsYears:readonly number[]=[]):PdfEstimate {
-  const preparation=prepareSimplifiedPdf(review,confirmedMissingEarningsYears);
+function estimatePdf(review:RegistryReview,compare:boolean,confirmedScenarioYears:readonly number[]=[]):PdfEstimate {
+  const preparation=prepareSimplifiedPdf(review,confirmedScenarioYears);
   if(preparation.status==='unavailable')return preparation;
   const {years,assumptions,input}=preparation;
   const benefits=years.flatMap(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'?[y.trace]:[]);
@@ -292,8 +297,8 @@ function estimatePdf(review:RegistryReview,compare:boolean,confirmedMissingEarni
     return {status:'unavailable',years,assumptions,blockers:['engine-rejected']};
   }
 }
-export function estimateSimplifiedPdf(review:RegistryReview,confirmedMissingEarningsYears:readonly number[]=[]):PdfEstimate {
-  return estimatePdf(review,false,confirmedMissingEarningsYears);
+export function estimateSimplifiedPdf(review:RegistryReview,confirmedScenarioYears:readonly number[]=[]):PdfEstimate {
+  return estimatePdf(review,false,confirmedScenarioYears);
 }
 
 /** Refine only years with a supported, differently rated reported base.

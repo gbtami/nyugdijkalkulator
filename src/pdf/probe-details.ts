@@ -1,3 +1,4 @@
+import {sequential1996Scenario} from './sequential-1996.js';
 import type {RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow,InsuranceRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
@@ -87,8 +88,11 @@ export function blockedYearProbe(review:RegistryReview) {
     years:preparation.years.filter(y=>y.status==='unavailable').map(y=>{
       const {insurance,earnings}=sourceRecordsForYear(review,y.year);
       const checks=soleProprietorChecks(y.year,insurance,earnings);
+      const entry=review.years.find(e=>e.year===y.year);
+      const sequential=y.year===1996&&entry?!!sequential1996Scenario(review,entry):undefined;
       return {year:y.year,insuranceCalendarCoverage:insurance.map(i=>intervalCoverage(i,earnings,y.year)),
         earningsIntervalRelations:earnings.map(e=>earnings.map(other=>relation(e,other))),
+        ...(sequential!==undefined?{sequential1996ScenarioAvailable:sequential,insuranceIntervalRelations:insurance.map(i=>insurance.map(other=>relation(i,other)))}:{}),
         earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),issues:y.status==='unavailable'?y.issues:[],
         insurance:insurance.map(i=>({...describe(i,y.year),recognition:recognition(i)})),
         earnings:earnings.map(e=>({...describe(e,y.year),fields:Object.fromEntries(fields.map(f=>[f,presence(e[f])])),
