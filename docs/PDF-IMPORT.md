@@ -152,3 +152,5 @@ Phase 82 maps the two distinct contribution-liable exempt fields to a single ann
 Phase 83 detects overlapping earnings within recognition families and identical-looking projected rows; both source records remain inspectable. No deduplication or partial/manual fallback is inferred from dates, amounts or serial numbers. See [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).
 
 Phase 84 combines the separate contribution-liable profit-share field with the taxable bonus input for supported ordinary 1988–1991 wage rows, under an explicitly disclosed source-column assumption. Raw cells remain separate; unresolved cases block preparation. See [PROFIT-SHARING](PROFIT-SHARING.md).
+
+Phase 85: preserve separate `Betegszabadság` evidence as a blocking hint, never as an unpaid absence. The restricted partial insurance preparation now accepts exact disjoint sickness benefit and unpaid leave records with independently reconciled service and divisor counts. See [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md).

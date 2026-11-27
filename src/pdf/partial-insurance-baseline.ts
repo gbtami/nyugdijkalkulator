@@ -9,6 +9,7 @@ export interface PartialInsuranceTrace {
   calendarDays:number;
   recognisedDays:number;
   unpaidLeaveDays:number;
+  sicknessDays:number;
   fullPeriodMinimum:number;
 }
 
@@ -21,26 +22,27 @@ export function partialInsuranceBaseline(review:RegistryReview,entry:AnnualRevie
     issues.some(i=>i!=='partially-recognised-insurance'&&i!=='insurance-coverage'&&i!=='partial-document-year')||
     review.serviceIssues.length||!review.coverage)return;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
-  const wages=earnings.filter(r=>r.category==='employee'),leave=earnings.filter(r=>r.category==='unpaid'&&r.unpaidLeave===true&&!r.sicknessBenefit);
-  if(insurance.length!==1||wages.length!==1||!leave.length||wages.length+leave.length!==earnings.length)return;
+  const wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'&&Boolean(r.unpaidLeave)!==Boolean(r.sicknessBenefit));
+  if(insurance.length!==1||wages.length!==1||!absences.some(r=>r.unpaidLeave)||wages.length+absences.length!==earnings.length)return;
   const i=insurance[0]!,w=wages[0]!;
   const calendarDays=span(i);
   if(i.category!=='employee'||i.start!==w.start||i.end!==w.end||w.start<`${year}-01-01`||w.end>`${year}-12-31`||w.end>=review.start||
     !Number.isSafeInteger(i.recognisedDays)||i.recognisedDays<=0||i.recognisedDays>=calendarDays||
     w.regular===null||!Number.isSafeInteger(w.regular)||w.regular<=0||w.regular>1e12||
     [w.bonus,w.profitShare,w.exemptRegular,w.exemptBonus,w.contributionBase,w.unpaidDays].some(v=>v!==null&&v!==0))return;
-  let unpaidLeaveDays=0,last='';
-  for(const a of [...leave].sort((a,b)=>a.start.localeCompare(b.start))) {
+  let unpaidLeaveDays=0,sicknessDays=0,last='';
+  for(const a of [...absences].sort((a,b)=>a.start.localeCompare(b.start))) {
     if(a.start<w.start||a.end>w.end||a.start<=last||!Number.isSafeInteger(span(a))||span(a)<=0||a.unpaidDays!==span(a)||
       [a.regular,a.bonus,a.profitShare,a.exemptRegular,a.exemptBonus,a.contributionBase,a.paidPensionContribution].some(v=>v!==null&&v!==0))return;
-    unpaidLeaveDays+=span(a);last=a.end;
+    if(a.unpaidLeave)unpaidLeaveDays+=span(a);else sicknessDays+=span(a);
+    last=a.end;
   }
-  if(calendarDays-unpaidLeaveDays!==i.recognisedDays)return;
+  if(calendarDays-unpaidLeaveDays!==i.recognisedDays||calendarDays-unpaidLeaveDays-sicknessDays<=0)return;
   // Sufficient, deliberately conservative threshold: even the minimum for the
   // entire span (before exclusions) is met. Do not invent a proportional
   // reduction or apply the sickness-day add-back to unpaid leave.
   const full=proportionalPeriodService(w.start,w.end,w.regular);
   if(!full||w.regular<full.minimumWageTotal)return;
-  return {row:{year,regular:w.regular,bonus:0,exempt:0,days:calendarDays-unpaidLeaveDays},
-    trace:{calendarDays,recognisedDays:i.recognisedDays,unpaidLeaveDays,fullPeriodMinimum:full.minimumWageTotal}};
+  return {row:{year,regular:w.regular,bonus:0,exempt:0,days:calendarDays-unpaidLeaveDays-sicknessDays},
+    trace:{calendarDays,recognisedDays:i.recognisedDays,unpaidLeaveDays,sicknessDays,fullPeriodMinimum:full.minimumWageTotal}};
 }

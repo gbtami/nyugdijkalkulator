@@ -1369,3 +1369,41 @@ test('historical profit sharing uses nonregular netting, including in a boundary
 test('historical standalone profit sharing cannot be silently included or dropped',()=>{
  const e=withheld(get(historicBonusCareer(1988,{regular:0,profitShare:5000,exemptBonus:0})),'unresolved-years');assert.ok(year(e,1988).issues.includes('profit-share'));
 });
+
+// Phase 85: recognised service and divisor are independently reconciled.
+function mixedAbsenceCareer(y=2016) {
+ const l=partialLeaveCareer(y);
+ l.earnings.push(wage(y,{serial:51,category:'unpaid',sicknessBenefit:true,start:`${y}-03-01`,end:`${y}-03-20`,regular:null,unpaidDays:20}));
+ return l;
+}
+for(const y of [2013,2016,2019])test(`mixed explicit sickness and unpaid leave ${y} retain sickness service`,()=>{
+ const l=mixedAbsenceCareer(y),r=get(l),before=structuredClone(r),p=prepareSimplifiedPdf(r);
+ assert.equal(p.status,'prepared');const entry=year(p,y),n=y===2016?366:365;
+ assert.equal(entry.status,'partial-insurance-baseline');assert.deepEqual(entry.row,{year:y,regular:3600000,bonus:0,exempt:0,days:n-30});
+ assert.equal(entry.trace.recognisedDays,n-10);assert.equal(entry.trace.unpaidLeaveDays,10);assert.equal(entry.trace.sicknessDays,20);
+ assert.equal(p.input.serviceDays,7295);assert.equal(p.input.amountServiceDays,7295);
+ const e=estimatePdfComparison(r);assert.equal(e.status,'calculated');assert.equal(e.result.simplified.days,7275);assert.deepEqual(r,before);
+});
+for(const y of [2012,2020,2021])test(`mixed absences ${y} stay outside the supported partial insurance window`,()=>withheld(get(mixedAbsenceCareer(y)),'unresolved-years'));
+for(const [name,modify] of [
+ ['overlap',l=>Object.assign(l.earnings.at(-1),{start:'2016-02-05',end:'2016-02-24'})],
+ ['duplicate',l=>l.earnings.push({...l.earnings.at(-1),serial:52})],
+ ['unknown',l=>delete l.earnings.at(-1).sicknessBenefit],
+ ['contradictory hints',l=>l.earnings.at(-1).unpaidLeave=true],
+ ['reported benefit money',l=>l.earnings.at(-1).regular=20000],
+ ['wrong day count',l=>l.earnings.at(-1).unpaidDays=19],
+ ['low wage',l=>l.earnings.find(w=>w.start==='2016-01-01').regular=100000],
+ ['service deficit includes sickness',l=>{l.insurance.find(w=>w.start==='2016-01-01').recognisedDays-=20;l.serviceStatements[0].days-=20;if(l.serviceStatements[0].days<0){l.serviceStatements[0].years--;l.serviceStatements[0].days+=365;}}],
+ ['paid sick leave evidence',l=>l.earnings.at(-1).paidSickLeaveEvidence=true],
+])test(`mixed absence preparation refuses ${name}`,()=>withheld(get((()=>{const l=mixedAbsenceCareer();modify(l);return l;})()),'unresolved-years'));
+for(const table of ['insurance','earnings'])test(`separate paid sick leave hint in ${table} blocks automatic and partial preparation`,()=>{
+ const l=career();l[table][10].paidSickLeaveEvidence=true;
+ const r=get(l),entry=year(r,2016);assert.ok(entry.issues.includes('paid-sick-leave-unresolved'));assert.equal(entry.candidate,null);assert.equal(entry.partialCandidate,undefined);
+ assert.equal(r.sourceRecords[table][10].paidSickLeaveEvidence,true);withheld(r,'unresolved-years');
+});
+
+test('MÁK divisor guide example 1: 87 sickness days in 2012 leave 279 divisor days',()=>{
+ const l=career();l.earnings.find(w=>w.start==='2012-01-01').regular=1200000;
+ l.earnings.push(wage(2012,{serial:99,category:'unpaid',sicknessBenefit:true,start:'2012-03-20',end:'2012-06-14',regular:null,unpaidDays:87}));
+ const r=get(l);assert.equal(year(r,2012).candidate.days,279);const p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');assert.equal(year(p,2012).row.days,279);assert.equal(p.input.serviceDays,7305);
+});

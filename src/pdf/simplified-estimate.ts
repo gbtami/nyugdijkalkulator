@@ -57,7 +57,7 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
   for(const entry of review.years) {
     const {year,issues}=entry;
     // Never pass unresolved same-family earnings, EKHO or profit-share evidence to a preparer.
-    if(issues.includes('overlapping-earnings')||issues.includes('ekho-unresolved')||issues.includes('profit-share')) {
+    if(issues.includes('overlapping-earnings')||issues.includes('ekho-unresolved')||issues.includes('paid-sick-leave-unresolved')||issues.includes('profit-share')) {
       years.push({year,status:'unavailable',issues:[...issues]});continue;
     }
     if(issues.includes('partially-recognised-insurance')) {

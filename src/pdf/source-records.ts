@@ -13,8 +13,8 @@ export function snapshotSourceRecords(layout:LayoutResult, years:readonly Annual
   const insuranceKeys=new Set(years.flatMap(y=>y.insuranceSources.map(key)));
   const earningsKeys=new Set(years.flatMap(y=>y.sources.map(key)));
   return {
-    insurance:layout.insurance.filter(r=>insuranceKeys.has(key(r))).map(({page,serial,start,end,category,benefitKind,ekhoEvidence,recognisedDays})=>({page,serial,start,end,category,...(ekhoEvidence?{ekhoEvidence}:{}),...(benefitKind?{benefitKind}:{}),recognisedDays})),
-    earnings:layout.earnings.filter(r=>earningsKeys.has(key(r))).map(({page,serial,start,end,category,benefitKind,sicknessBenefit,unpaidLeave,ekhoEvidence,unpaidDays,regular,bonus,profitShare,exemptRegular,exemptBonus,contributionBase,paidPensionContribution})=>({page,serial,start,end,category,...(ekhoEvidence?{ekhoEvidence}:{}),...(benefitKind?{benefitKind}:{}),...(sicknessBenefit?{sicknessBenefit}:{}),...(unpaidLeave?{unpaidLeave}:{}),unpaidDays,regular,bonus,profitShare,exemptRegular,exemptBonus,contributionBase,paidPensionContribution})),
+    insurance:layout.insurance.filter(r=>insuranceKeys.has(key(r))).map(({page,serial,start,end,category,benefitKind,ekhoEvidence,paidSickLeaveEvidence,recognisedDays})=>({page,serial,start,end,category,...(ekhoEvidence?{ekhoEvidence}:{}),...(paidSickLeaveEvidence?{paidSickLeaveEvidence}:{}),...(benefitKind?{benefitKind}:{}),recognisedDays})),
+    earnings:layout.earnings.filter(r=>earningsKeys.has(key(r))).map(({page,serial,start,end,category,benefitKind,sicknessBenefit,unpaidLeave,ekhoEvidence,paidSickLeaveEvidence,unpaidDays,regular,bonus,profitShare,exemptRegular,exemptBonus,contributionBase,paidPensionContribution})=>({page,serial,start,end,category,...(ekhoEvidence?{ekhoEvidence}:{}),...(paidSickLeaveEvidence?{paidSickLeaveEvidence}:{}),...(benefitKind?{benefitKind}:{}),...(sicknessBenefit?{sicknessBenefit}:{}),...(unpaidLeave?{unpaidLeave}:{}),unpaidDays,regular,bonus,profitShare,exemptRegular,exemptBonus,contributionBase,paidPensionContribution})),
   };
 }
 

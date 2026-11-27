@@ -483,3 +483,15 @@ test('historical profit-share cell is separate from taxable and exempt bonuses',
   page(2,[...head('earnings',100),...row(earn,140,[1,'1988.01.01.','1988.12.31.',null,'Minta','Munkaviszony',93000,15000,7000,2000,5000,null,12200])])];
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);const e=r.earnings[0];assert.equal(e.profitShare,7000);assert.equal(e.bonus,15000);assert.equal(e.exemptBonus,5000);
 });
+
+test('paid sick leave is preserved separately and never classified as sickness benefit or unpaid leave',()=>{
+ for(const label of ['Betegszabadság','Betegszabadság / táppénz']) {
+  const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...row(earn,140,[1,'2004.01.05.','2004.01.06.',2,null,null,null,null,null,null,null,null,null]),word(label,390,140,50)]),[118,160]);
+  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);const e=r.earnings[0];assert.equal(e.paidSickLeaveEvidence,true);assert.notEqual(e.category,'unpaid');assert.equal(e.sicknessBenefit,undefined);assert.equal(e.unpaidLeave,undefined);
+ }
+});
+test('paid sick leave evidence survives an ambiguous continuation',()=>{
+ const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...row(earn,140,[1,'2004.01.05.','2004.01.06.',2,null,null,null,null,null,null,null,null,null]),word('Betegszabadság',390,140,50)]),[118,160]);
+ p.push(page(3,[...head('earnings',100),word('egyéb jogviszony',390,130),...erow(2,160)]));
+ assert.equal(extractRegistryLayout(p).earnings[0].paidSickLeaveEvidence,true);
+});

@@ -112,3 +112,6 @@ Annual maintenance: add new year pack only after official coefficients published
 
 - [x] Support a disclosed pre-ceiling ordinary profit-sharing mapping (1988–1991), retaining the original source cells and treating the amount as nonregular taxable earnings without adding days (ORD-28, [PROFIT-SHARING](PROFIT-SHARING.md)).
 - [ ] Verify authentic populated profit-sharing fields, payment-year provenance, standalone awards and capped-year treatment before extending the mapping.
+
+- [x] Reconcile disjoint explicit sickness benefit and unpaid leave in the narrow 2013–2019 ordinary scenario, and guard separately labelled paid sick leave without reconstructing pay (SRV-06, [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md)).
+- [ ] Verify authentic separate sick-leave reporting, full-year zero-earnings sickness periods, accident/passive/child sickness labels, historical exceptions and low-pay combined absence proportional service before further expansion.

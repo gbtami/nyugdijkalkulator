@@ -8,7 +8,7 @@ import {sourceRecordsForYear} from './source-records.js';
  * Other ordinary rows in the same year still require independent review. */
 export function ordinaryBaseDraft(review:RegistryReview,year:number) {
   const regimes=ordinaryRegimesForYear(year),entry=review.years.find(y=>y.year===year);
-  if(!regimes.length||!entry||entry.issues.some(i=>['overlapping-earnings','ekho-unresolved','partially-recognised-insurance','layout-issues','coverage-unconfirmed','conditional-benefit','conditional-overlap','outside-document','partial-document-year'].includes(i)))return;
+  if(!regimes.length||!entry||entry.issues.some(i=>['overlapping-earnings','ekho-unresolved','paid-sick-leave-unresolved','partially-recognised-insurance','layout-issues','coverage-unconfirmed','conditional-benefit','conditional-overlap','outside-document','partial-document-year'].includes(i)))return;
   const {earnings,insurance}=sourceRecordsForYear(review,year);
   const matches=regimes.flatMap(regime=>{
     const categories=regime.kind==='primary-sole-proprietor'?['self-employed']:
@@ -39,7 +39,7 @@ export function planOrdinaryDraft(review:RegistryReview,start:string,row:RowFiel
  * No dates, divisor days, cap or review confirmation are inferred. */
 export function jenyiSalaryDraft(review:RegistryReview,year:number) {
   const entry=review.years.find(y=>y.year===year);
-  if(year<1994||year>1996||!entry||entry.issues.some(i=>['overlapping-earnings','ekho-unresolved','partially-recognised-insurance','layout-issues','coverage-unconfirmed','conditional-benefit','conditional-overlap','outside-document','partial-document-year'].includes(i)))return;
+  if(year<1994||year>1996||!entry||entry.issues.some(i=>['overlapping-earnings','ekho-unresolved','paid-sick-leave-unresolved','partially-recognised-insurance','layout-issues','coverage-unconfirmed','conditional-benefit','conditional-overlap','outside-document','partial-document-year'].includes(i)))return;
   const {earnings}=sourceRecordsForYear(review,year);
   const matches=earnings.filter(r=>r.category==='mixed-insured');
   if(matches.length!==1||earnings.some(r=>r.category==='employee'))return;

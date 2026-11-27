@@ -21,6 +21,7 @@ function record(row:SourceRow,expanded:boolean) {
   detail.append(el('summary',`${row.page}. oldal / ${row.serial}. sorszám · ${date(row.start)} – ${date(row.end)}`));
   const list=el('dl');list.className='pdf-source-fields';
   field(list,'Felismert jogcím (nem jogi minősítés)',row.sicknessBenefit?'Táppénz – bér nélküli időszak':row.unpaidLeave?'Fizetés nélküli szabadság':row.benefitKind?`${benefitLabels[row.benefitKind]} – feltételesen beszámítható ellátás`:categories[row.category??'ambiguous']);
+  if(row.paidSickLeaveEvidence)field(list,'További megjelölés','Betegszabadság – fizetett időszak, nem táppénz');
   if(row.ekhoEvidence&&row.category!=='ekho')field(list,'További megjelölés',categories.ekho);
   detail.append(list);return {detail,list};
 }

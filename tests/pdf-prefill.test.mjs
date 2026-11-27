@@ -153,3 +153,9 @@ test('unresolved profit sharing cannot be manually reclassified or omitted in in
  assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveManually(f,2006,'no-earnings'));
  s.enableSimplified();assert.throws(()=>s.resolveSimplified(f,2006,'omitted'));assert.throws(()=>s.planTransfer(f,[2006]));
 });
+
+test('separate paid sick leave cannot be omitted or manually overridden in either review mode',()=>{
+ const l=fixture();l.earnings[0].paidSickLeaveEvidence=true;const s=new PrefillSession(reviewRegistry(l,start)),f=fields();
+ assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveManually(f,2006,'no-earnings'));
+ s.enableSimplified();assert.equal(s.status(f,2006),'unsupported');assert.throws(()=>s.resolveSimplified(f,2006,'omitted'));
+});
