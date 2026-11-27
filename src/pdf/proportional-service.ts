@@ -121,13 +121,15 @@ export function assumedProportionalService(review:RegistryReview,row:PensionRow)
   return trace;
 }
 
-/** Phases 92/140: a single, exactly matched, fully recognised ordinary mandate.
+/** Phases 92/140/141: a single, exactly matched, fully recognised ordinary mandate.
  * Caller must already have prepared the complete reported-base year. Do not
  * infer insurance eligibility or apportion a base across different periods. */
 export function assumedMandateService(review:RegistryReview,row:PensionRow):ProportionalServiceTrace|undefined {
   // Amount-service reference is independent of the 2010 netting transition.
   // 1997 classification and 1998 original minimum-wage evidence remain open.
-  if(row.year<1999||row.year>2019)return;
+  // Ordinary mandates are outside the employee contribution floor. Keep
+  // 2026 separate: the new long-term mandate category is not yet resolved.
+  if(row.year<1999||row.year>2025)return;
   const {insurance,earnings}=sourceRecordsForYear(review,row.year);
   if(insurance.length!==1||earnings.length!==1)return;
   const i=insurance[0]!,w=earnings[0]!;

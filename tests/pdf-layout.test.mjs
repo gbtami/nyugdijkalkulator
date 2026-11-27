@@ -605,3 +605,11 @@ test('broad unemployment hint requires exact complete ruled evidence',()=>{
   const r=extractRegistryLayout(p);assert.equal(r.insurance[0].category,'conditional-benefit');assert.equal(r.insurance[0].benefitKind,expected);
  }
 });
+
+// A separately registered long-term mandate must not become an ordinary alias.
+test('2026 long-term mandate label remains unsupported in both tables',()=>{
+ const p=basic();
+ for(const pg of p) pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?word('Tartós megbízási jogviszony',w.x+w.width/2,w.y,60):w);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);
+ assert.equal(r.insurance[0].category,'other');assert.equal(r.earnings[0].category,'other');
+});

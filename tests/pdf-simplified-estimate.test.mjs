@@ -1684,9 +1684,6 @@ for(const [base,amount] of [[536400,110],[894000,183],[1788000,365],[2000000,365
 for(const [y,base,amount] of [[2013,588000,183],[2016,666000,183]])test(`single mandate supported year ${y}`,()=>{
   const p=prepareSimplifiedPdf(get(baseCareer(y,'contractor',{contributionBase:base}))),e=year(p,y);assert.equal(p.status,'prepared');assert.equal(e.proportionalService.amountDays,amount);assert.equal(p.input.amountServiceDays,7305-e.row.days+amount);
 });
-for(const y of [2020,2021,2025])test(`mandate proportional fallback outside window ${y}`,()=>{
-  const p=prepareSimplifiedPdf(get(baseCareer(y,'contractor',{contributionBase:900000}))),e=year(p,y);assert.equal(p.status,'prepared');assert.equal(e.proportionalService,undefined);assert.equal(e.mandateServiceUnresolved,true);assert.ok(p.assumptions.includes('unresolved-mandate-service'));assert.equal(p.input.amountServiceDays,p.input.serviceDays);
-});
 test('below aggregate mandate plausibility threshold preserves explicit fallback, not an eligibility decision',()=>{
   const p=prepareSimplifiedPdf(get(baseCareer(2019,'contractor',{contributionBase:536399}))),e=year(p,2019);assert.equal(p.status,'prepared');assert.equal(e.row.regular,536399);assert.equal(e.proportionalService,undefined);assert.equal(e.mandateServiceUnresolved,true);assert.equal(p.input.serviceDays,p.input.amountServiceDays);
 });
@@ -2808,4 +2805,41 @@ test('isolated 2010 mandate after January transition retains independent service
  const r=cappedBaseReview(2010,{start:'2010-02-01',end:'2010-12-31',contributionBase:404250}),p=prepareSimplifiedPdf(r),e=year(p,2010),c=estimatePdfComparison(r);
  assert.equal(p.status,'prepared');assert.equal(e.proportionalService.minimumWageTotal,808500);assert.equal(e.proportionalService.amountDays,167);
  assert.equal(c.result.detailed.status,'calculated');assert.equal(year(c.result.detailed,2010).row.assumedHistoricalPartialWindow,'2010-after-jan10');assert.equal(c.result.detailed.calculation.serviceYears,c.result.simplified.serviceYears);
+});
+
+// Phase 141: ordinary mandates do not use the employment contribution floor.
+for(const [y,reference] of [[2020,1932000],[2021,2002400],[2022,2400000],[2023,2818800],[2024,3201600],[2025,3489600]])test(`ordinary mandate ${y}: half of period minimum`,()=>{
+ const base=reference/2,r=get(baseCareer(y,'contractor',{contributionBase:base})),before=structuredClone(r),p=prepareSimplifiedPdf(r),e=year(p,y);
+ const recognised=days(`${y}-01-01`,`${y}-12-31`);
+ assert.equal(p.status,'prepared');assert.equal(e.status,'reported-base-baseline');assert.equal(e.row.regular,base);assert.equal(e.row.days,recognised);
+ assert.deepEqual(e.proportionalService,{gross:base,minimumWageTotal:reference,months:12,insuredDays:recognised,amountDays:183});
+ assert.equal(p.input.amountServiceDays,p.input.serviceDays-recognised+183);
+ assert.ok(p.assumptions.includes('assumed-mandate-service'));assert.ok(!p.assumptions.includes('unresolved-mandate-service'));assert.equal(e.contributionFloor,undefined);assert.equal(e.contributionFloorUnresolved,undefined);
+ const c=estimatePdfComparison(r);assert.equal(c.status,'calculated');const full=calculateEstimates({...p.input,amountServiceDays:p.input.serviceDays}).simplified;
+ assert.deepEqual(c.result.simplified.annual,full.annual);assert.equal(c.result.simplified.days,full.days);assert.equal(c.result.simplified.serviceYears,full.serviceYears-1);
+ assert.equal(privateMakFill(r).years,c.result.simplified.serviceYears);assert.deepEqual(r,before);
+});
+for(const [from,to,base,reference,amount] of [
+ ['2020-01-01','2020-06-30',483000,966000,91],
+ ['2020-07-01','2020-08-31',161000,322000,31],
+ ['2020-09-01','2020-12-31',322000,644000,61],
+ ['2020-06-15','2020-07-15',83183,161000*31/30,16],
+ ['2021-01-01','2021-02-28',164200,328400,30],
+ ['2023-11-01','2023-12-31',249400,498800,31],
+])test(`ordinary mandate service across ${from}/${to}`,()=>{
+ const y=Number(from.slice(0,4)),r=get(baseCareer(y,'contractor',{start:from,end:to,contributionBase:base})),p=prepareSimplifiedPdf(r),e=year(p,y);
+ assert.equal(p.status,'prepared');assert.equal(e.row.regular,base);assert.equal(e.row.days,days(from,to));assert.equal(e.proportionalService.minimumWageTotal,reference);assert.equal(e.proportionalService.amountDays,amount);assert.equal(e.contributionFloor,undefined);
+ assert.equal(p.input.amountServiceDays,p.input.serviceDays-e.row.days+amount);
+});
+for(const [base,amount] of [[1046879,null],[1046880,110],[3489600,365],[4000000,365]])test(`2025 mandate service plausibility and full recognition ${base}`,()=>{
+ const p=prepareSimplifiedPdf(get(baseCareer(2025,'contractor',{contributionBase:base}))),e=year(p,2025);
+ assert.equal(p.status,'prepared');assert.equal(e.proportionalService?.amountDays??null,amount);assert.equal(!!e.mandateServiceUnresolved,amount===null);assert.equal(p.input.amountServiceDays,p.input.serviceDays-365+(amount??365));
+});
+test('2020 split mandate retains explicit unresolved service fallback',()=>{
+ const p=prepareSimplifiedPdf(get(transitionCareer())),e=year(p,2020);assert.equal(p.status,'prepared');assert.equal(e.proportionalService,undefined);assert.equal(e.mandateServiceUnresolved,true);
+});
+test('2026 mandate service remains unresolved pending separate regime classification',()=>{
+ const l=career(),w=wage(2026,{category:'contractor',regular:null,contributionBase:484200,end:'2026-03-31'});
+ l.earnings.push(w);l.insurance.push(insurance(w,{category:w.category}));l.serviceStatements[0].end=w.end;l.serviceStatements[0].days+=90;
+ const p=prepareSimplifiedPdf(get(l,'2026-04-01')),e=year(p,2026);assert.equal(p.status,'prepared');assert.equal(e.proportionalService,undefined);assert.equal(e.mandateServiceUnresolved,true);assert.equal(p.input.amountServiceDays,p.input.serviceDays);
 });

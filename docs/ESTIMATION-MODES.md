@@ -1099,3 +1099,7 @@ completed amount-years. No changed earnings, divisor, entitlement, coverage,
 netting, or benefit selection. Other source shapes, 1997/98 and 2020 onward
 retain their explicit service fallbacks. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md)
 phase 140. Independent validation and public release gates unchanged.
+
+## Phase 141 — ordinary mandate amount-service refinement, 2020–2025
+
+SRV-22 extends the exactly matched isolated mandate scenario through 2025, including an unsplit 2020 base independently of netting allocation. Do not apply the employee contribution floor to ordinary mandates. Both modes where prepared and the private MÁK export use revised amount-years; entitlement, earnings, divisor, coverage and benefit selection are unchanged. Split and ambiguous records and all 2026 mandate service cases retain the prior fallback; the new long-term category requires separate legal and source-field verification. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md) phase 141. Public release gates unchanged.
