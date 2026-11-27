@@ -936,7 +936,7 @@ test('1992 sole proprietor March–December uses the distinct 480000 Ft transiti
   assert.equal(e.trace.earlyCeiling.amount,480000);
   withheld(cappedBaseReview(1992,{...options,contributionBase:480001}),'unresolved-years');
 });
-for(const [y,start,end,amount] of [[1991,'1991-01-01','1991-12-31',100000],[1992,'1992-01-01','1992-02-29',20000],[1992,'1992-02-01','1992-12-31',100000],[1995,'1995-02-02','1995-02-28',10000],[1996,'1996-02-01','1996-02-29',75000],[1993,'1993-04-01','1993-04-30',75001]])test(`early sole proprietor rejects ${start}–${end}, ${amount} Ft`,()=>withheld(cappedBaseReview(y,{category:'self-employed',start,end,contributionBase:amount}),'unresolved-years'));
+for(const [y,start,end,amount] of [[1991,'1991-01-01','1991-12-31',100000],[1992,'1992-01-01','1992-02-29',20000],[1992,'1992-02-01','1992-12-31',100000],[1996,'1996-02-01','1996-02-29',75000],[1993,'1993-04-01','1993-04-30',75001]])test(`early sole proprietor rejects ${start}–${end}, ${amount} Ft`,()=>withheld(cappedBaseReview(y,{category:'self-employed',start,end,contributionBase:amount}),'unresolved-years'));
 test('early sole proprietor complete partial-year months retain the reported amount',()=>{
   const r=cappedBaseReview(1995,{category:'self-employed',start:'1995-04-01',end:'1995-06-30',contributionBase:225000}),p=prepareSimplifiedPdf(r),e=year(p,1995);
   assert.equal(p.status,'prepared');assert.equal(e.row.days,91);assert.equal(e.trace.earlyCeiling.amount,225000);
@@ -1806,3 +1806,71 @@ for(const [name,mutate] of [
  ['unreported wage',l=>l.earnings.splice(1,1)],
  ['additional bonus',l=>l.earnings[1].bonus=1000],
 ])test(`historical GYES refuses ${name}`,()=>{const l=historicalGyesCareer();mutate(l);withheld(get(l),'unresolved-years');});
+
+// Historical benefit exclusion-only cases: fictional dates and amounts.
+function benefitOnlyHistory(insuranceRows,earnings) {
+  const l=career([...earnings,...career().earnings],{insurance:[...insuranceRows,...career().insurance]});
+  l.serviceStatements[0].start=insuranceRows.map(i=>i.start).sort()[0];
+  return l;
+}
+function oldBenefit(y,kind,overrides={}) {
+  return wage(y,{serial:101,category:'conditional-benefit',benefitKind:kind,regular:null,contributionBase:20000,...overrides});
+}
+function benefitInsurance(w,overrides={}) {
+  return insurance(w,{category:'conditional-benefit',benefitKind:w.benefitKind,...overrides});
+}
+function unemploymentHistory() {
+  const a=oldBenefit(1990,'unemploymentAllowance',{start:'1990-09-01',end:'1991-04-30'});
+  const b=oldBenefit(1991,'unemploymentAllowance',{serial:102,start:'1991-05-01',end:'1991-12-31'});
+  const c=oldBenefit(1992,'unemploymentAllowance',{serial:103,end:'1992-03-31'});
+  return benefitOnlyHistory([a,b,c].map(w=>benefitInsurance(w)),[{...a,start:'1991-01-01'},b]);
+}
+test('historical unemployment: cross-year recognition, split amounts and absent benefit earnings',()=>{
+  const r=get(unemploymentHistory()),before=structuredClone(r),p=prepareSimplifiedPdf(r),e=estimatePdfComparison(r);
+  assert.equal(p.status,'prepared');assert.equal(p.input.earnings.length,20);assert.equal(p.input.serviceDays,7305+122+365+91);
+  assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  for(const [y,n,g,missing] of [[1990,122,0,true],[1991,365,40000,undefined],[1992,91,0,true]]) {
+    const a=year(p,y);assert.equal(a.status,'benefit-baseline');assert.equal(a.trace.days,n);assert.equal(a.trace.gross,g);assert.equal(a.trace.reportedBaseIncomplete,missing);assert.equal(a.trace.exclusionOnly,true);
+  }
+  assert.ok(p.assumptions.includes('historical-benefit-only-exclusion'));assert.ok(!p.assumptions.includes('isolated-benefit'));
+  assert.equal(e.status,'calculated');assert.equal(e.result.simplified.days,7305);assert.equal(e.result.detailed.status,'favourable-unavailable');assert.deepEqual(r,before);
+});
+test('1997 disjoint GYED service and GYES service with contained benefit earnings',()=>{
+  const a=oldBenefit(1997,'gyed',{end:'1997-02-28'}),b=oldBenefit(1997,'gyes',{serial:102,start:'1997-03-01'});
+  const p=prepareSimplifiedPdf(get(benefitOnlyHistory([a,b].map(w=>benefitInsurance(w)),[{...b,end:'1997-10-31'}])));
+  assert.equal(p.status,'prepared');const t=year(p,1997).trace;assert.deepEqual(t.kinds,['gyed','gyes']);assert.equal(t.days,365);assert.equal(t.reportedBaseIncomplete,true);
+});
+for(const y of [1998,1999,2000])test(`GYES earnings exactly explain full employment without wages in ${y}`,()=>{
+  const b=oldBenefit(y,'gyes');const p=prepareSimplifiedPdf(get(benefitOnlyHistory([insurance(b)],[b])));
+  assert.equal(p.status,'prepared');assert.equal(year(p,y).trace.days,days(b.start,b.end));assert.equal(p.input.earnings.length,20);
+});
+for(const [label,mutate] of [
+ ['unknown subtype',l=>delete l.insurance[0].benefitKind],
+ ['contradictory subtype',l=>l.earnings[0].benefitKind='gyes'],
+ ['other wages',l=>l.earnings.push(wage(1991,{serial:999,regular:10000}))],
+ ['partial service',l=>{l.insurance[0].recognisedDays--;l.serviceStatements[0].days--;}],
+ ['duplicate payment',l=>l.earnings.push({...l.earnings[0],serial:999})],
+ ['non-benefit earnings field',l=>l.earnings[0].regular=100],
+ ['conflicting regime',l=>l.earnings[0].ekhoEvidence=true],
+ ['cross-year payment',l=>l.earnings[0].start='1990-12-31'],
+])test(`historical unemployment guard refuses ${label}`,()=>{const l=unemploymentHistory();mutate(l);withheld(get(l),'unresolved-years');});
+test('employment with incomplete benefit coverage remains blocked',()=>{
+  const b=oldBenefit(1999,'gyes');withheld(get(benefitOnlyHistory([insurance(b)],[{...b,end:'1999-12-30'}])),'unresolved-years');
+});
+test('employment without any earnings is still not presumed benefit-only',()=>{
+  const b=oldBenefit(1999,'gyes');withheld(get(benefitOnlyHistory([insurance(b)],[])),'unresolved-years');
+});
+for(const y of [1989,1993,2024])test(`historical unemployment label outside scope ${y} stays blocked`,()=>{
+  const b=oldBenefit(y,'unemploymentAllowance');withheld(get(benefitOnlyHistory([benefitInsurance(b)],[b])),'unresolved-years');
+});
+for(const y of [1994,1995,1996])test(`partial sole proprietor period ${y}: daily and monthly guard`,()=>{
+  const opts={category:'self-employed',start:`${y}-02-02`,end:`${y}-02-20`,contributionBase:47500};
+  const p=prepareSimplifiedPdf(cappedBaseReview(y,opts));assert.equal(p.status,'prepared');const a=year(p,y);
+  assert.equal(a.row.days,19);assert.equal(a.row.regular,47500);assert.equal(a.trace.earlyCeiling.amount,47500);
+  withheld(cappedBaseReview(y,{...opts,contributionBase:47501}),'unresolved-years');
+});
+test('partial sole proprietor with a full 31-day month retains tighter monthly ceiling',()=>{
+  const opts={category:'self-employed',start:'1995-01-01',end:'1995-02-10',contributionBase:100000};
+  assert.equal(prepareSimplifiedPdf(cappedBaseReview(1995,opts)).status,'prepared');
+  withheld(cappedBaseReview(1995,{...opts,contributionBase:100001}),'unresolved-years');
+});

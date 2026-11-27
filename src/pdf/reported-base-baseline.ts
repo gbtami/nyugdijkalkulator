@@ -101,17 +101,20 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
   let earlyCeiling:ReportedBaseTrace['earlyCeiling'];
   if(sole&&year<1997) {
     // T. 103/D and the 1992 transitional limit are not JEL/employee rules.
-    // Only complete paid months in one interval; do not reconstruct monthly
-    // bases, excluded days or supplementary/primary occupation status.
-    let months=0;
+    // In 1994–96 an exact single partial-period base may fit a conservative
+    // intersection of the monthly and daily limits (73/1995 AB, II.3/III.2).
+    // No allocation of the reported amount across months is inferred.
+    let months=0,partialDays=0;
     for(let m=0;m<12;m++) {
       const a=Date.UTC(year,m,1),b=Date.UTC(year,m+1,1);
       let count=0;for(let d=a;d<b;d+=DAY)if(paid.has(d))count++;
-      if(count&&count!==(b-a)/DAY)return;
-      if(count)months++;
+      if(count&&count!==(b-a)/DAY) {
+        if(year<1994||earnings.length!==1||earnings[0]!.start!==insurance[0]!.start||earnings[0]!.end!==insurance[0]!.end)return;
+        partialDays+=count;
+      } else if(count)months++;
     }
     const monthly=year===1992?48000:75000;
-    const amount=monthly*months;
+    const amount=Math.min(900000,monthly*months+2500*partialDays);
     if(reportedBase>amount)return;
     // Also satisfy the general simplified ceiling (1993 hybrid or later
     // daily limit). This is a conservative intersection, not a payroll cap
@@ -120,7 +123,7 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
       const limit=earlyAggregateCeiling(year,paid);
       if(!limit||limit.ceiling===null||reportedBase>limit.ceiling)return;
     }
-    earlyCeiling={amount,periods:[{label:`${months} teljes hónap × ${year===1992?'48 000':'75 000'} Ft (egyéni vállalkozó)`,amount,reportedBase}]};
+    earlyCeiling={amount,periods:[{label:`${months} teljes hónap × ${year===1992?'48 000':'75 000'} Ft${partialDays?` + ${partialDays} tört havi nap × 2 500 Ft`:''} (egyéni vállalkozó)`,amount,reportedBase}]};
   } else if(year<1992) {
     // Historical company-member ceiling, not the general employee ceiling.
     // Only whole paid months are supported; no reconstruction of partial

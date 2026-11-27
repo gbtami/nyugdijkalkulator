@@ -6,13 +6,14 @@ export interface TextPage { page: number; width: number; runs: TextRun[]; horizo
 export type CategoryHint = 'employee' | 'self-employed' | 'company-member' | 'primary-company-member' | 'mixed-insured' | 'contractor' | 'other-work' | 'agricultural-producer' | 'casual-employment' | 'ekho' | 'unpaid' | 'passive-sickness' | 'conditional-benefit' | 'other' | 'ambiguous';
 function benefitHint(label:string):IsolatedBenefitKind|undefined {
   switch(label) {
-    case 'gyes':case 'gyermekgondozást segítő ellátás':case 'gyermekgondozási segély':return 'gyes';
+    case 'gyes':case 'gyermekgondozást segítő ellátás':case 'gyermekgondozási segély':case 'gyermekgondozási segély (gyes)':return 'gyes';
     case 'gyet':case 'gyermeknevelési támogatás':return 'gyet';
     case 'gyed':case 'gyermekgondozási díj':return 'gyed';
     case 'álláskeresési járadék':return 'jobseekerAllowance';
+    case 'munkanélküli járadék':case 'munkanélküli járadékban részesülő':case 'munkanélküli-járadék':case 'munkanélküli-járadékban részesülő':return 'unemploymentAllowance';
   }
 }
-export const benefitLabels:Record<IsolatedBenefitKind,string>={gyes:'GYES',gyet:'GYET',gyed:'GYED',jobseekerAllowance:'Álláskeresési járadék'};
+export const benefitLabels:Record<IsolatedBenefitKind,string>={gyes:'GYES',gyet:'GYET',gyed:'GYED',jobseekerAllowance:'Álláskeresési járadék',unemploymentAllowance:'Munkanélküli járadék'};
 export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true; accidentSicknessBenefit?: true; childCareSicknessBenefit?: true; passiveSicknessBenefit?: true; unpaidLeave?: true; ekhoEvidence?: true; kataEvidence?: true; agriculturalProducerEvidence?: true; casualEmploymentEvidence?: true; paidSickLeaveEvidence?: true }
 export interface InsuranceRow extends SourceRow { recognisedDays: number }
 export interface EarningsRow extends SourceRow {

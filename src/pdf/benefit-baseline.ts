@@ -11,6 +11,9 @@ export interface BenefitBaselineTrace {
   days:number;
   /** Historical exclusion-only scenario; no supported included netting. */
   exclusionOnly?:true;
+  /** Historical exclusion may rely on service records, not complete benefit amounts. */
+  reportedBaseIncomplete?:true;
+  kinds?:readonly IsolatedBenefitKind[];
   /** Present only for a complete, nonoverlapping ordinary wage part. */
   wage?:PensionRow;
 }
@@ -33,7 +36,7 @@ export function benefitBaseline(review:RegistryReview,entry:AnnualReview):Benefi
   if(!i||!e||!i.benefitKind||i.benefitKind!==e.benefitKind||[i,e].some(r=>r.category!=='conditional-benefit')||i.start!==e.start||i.end!==e.end||!i.start.startsWith(`${year}-`)||!i.end.startsWith(`${year}-`))return;
   const kind=i.benefitKind;
   if(historical&&(kind!=='gyes'||insurance.length<2))return;
-  if(kind==='gyed'&&year>=2025)return;
+  if(kind==='unemploymentAllowance'||kind==='gyed'&&year>=2025)return;
   const days=(Date.parse(i.end)-Date.parse(i.start))/86400000+1;
   if(!Number.isSafeInteger(days)||days<1||(kind==='jobseekerAllowance'?days>90:insurance.length===1&&days!==yearDays(year)))return;
   if(i.recognisedDays!==days||e.end>=review.start||e.contributionBase===null||!Number.isSafeInteger(e.contributionBase)||e.contributionBase<=0||e.contributionBase>1e12||
@@ -64,4 +67,58 @@ export function benefitBaseline(review:RegistryReview,entry:AnnualReview):Benefi
     return {...trace,exclusionOnly:true,wage:{year,regular,bonus:0,exempt:0,days:wageDays,capAlreadyApplied:true}};
   }
   return {...trace,wage:{year,regular,bonus:0,exempt:0,days:wageDays}};
+}
+
+const DAY=86400000;
+/** Exclusion-only historical scenario, with every recognised day explained by
+ * an exact benefit classification. No wages are discarded. A missing benefit
+ * amount is not a zero payment and is never passed to included netting. */
+export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):BenefitBaselineTrace|undefined {
+  const {year,issues}=entry;
+  const supported=(kind:IsolatedBenefitKind|undefined)=>year>=1990&&year<=1992?kind==='unemploymentAllowance':year>=1997&&year<=2000&&(kind==='gyes'||kind==='gyed');
+  if(!issues.includes('conditional-benefit')||issues.some(i=>!allowed.includes(i)&&i!=='no-earnings-record'&&i!=='early-ceiling'&&i!=='partial-document-year')||
+    !review.coverage||review.layoutIssues.length||review.serviceIssues.length)return;
+  const {insurance,earnings}=sourceRecordsForYear(review,year);
+  if(!insurance.length||insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length)return;
+  const from=Date.UTC(year,0,1),until=Math.min(Date.UTC(year+1,0,1),Date.parse(review.start));
+  const insured=new Map<number,IsolatedBenefitKind|'employee'>(),paid=new Set<number>(),kinds=new Set<IsolatedBenefitKind>();
+  for(const i of insurance) {
+    const a=Date.parse(i.start),b=Date.parse(i.end);
+    if(!Number.isFinite(a)||!Number.isFinite(b)||b<a||i.recognisedDays!==(b-a)/DAY+1)return;
+    const kind=i.category==='conditional-benefit'&&supported(i.benefitKind)?i.benefitKind:i.category==='employee'&&!i.benefitKind?'employee':undefined;
+    if(!kind)return;
+    if(kind!=='employee')kinds.add(kind);
+    for(let d=Math.max(a,from);d<=Math.min(b,until-DAY);d+=DAY) {
+      if(insured.has(d))return;
+      insured.set(d,kind);
+    }
+  }
+  let gross=0,baseMissing=false;
+  for(const e of earnings) {
+    const kind=e.benefitKind,a=Date.parse(e.start),b=Date.parse(e.end);
+    if(e.category!=='conditional-benefit'||!kind||!supported(kind)||!Number.isFinite(a)||!Number.isFinite(b)||a<from||b>=until||b<a||
+      [e.regular,e.bonus,e.profitShare,e.exemptRegular,e.exemptBonus,e.unpaidDays].some(v=>v!==null&&v!==0)||
+      (e.contributionBase!==null&&(!Number.isSafeInteger(e.contributionBase)||e.contributionBase<0||e.contributionBase>1e12)))return;
+    // One containing insurance row is required: do not infer ownership of
+    // a payment crossing different insurance records.
+    const owners=insurance.filter(i=>i.start<=e.start&&i.end>=e.end&&(i.category==='employee'||i.benefitKind===kind));
+    if(owners.length!==1)return;
+    kinds.add(kind);
+    if(!e.contributionBase)baseMissing=true;
+    gross+=e.contributionBase??0;
+    for(let d=a;d<=b;d+=DAY) {
+      const owner=insured.get(d);
+      if(!owner||(owner!=='employee'&&owner!==kind)||paid.has(d))return;
+      paid.add(d);
+    }
+  }
+  // Employment with no wages is not automatically a benefit period. Only
+  // exact dated benefit rows exhausting its recognised days can explain it.
+  for(const [d,kind] of insured) {
+    if(kind==='employee'&&!paid.has(d))return;
+    if(!paid.has(d))baseMissing=true;
+  }
+  const kind=[...kinds][0];
+  if(!kind||!insured.size||gross>1e12)return;
+  return {kind,year,gross,days:insured.size,exclusionOnly:true,kinds:[...kinds],...(baseMissing?{reportedBaseIncomplete:true}:{})};
 }

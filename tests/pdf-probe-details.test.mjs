@@ -9,12 +9,12 @@ const e={...interval,regular:null,bonus:0,profitShare:null,exemptRegular:null,ex
 const make=(insurance=[i],earnings=[e])=>reviewRegistry({insurance,earnings,issues:[],requiresReview:true,serviceStatements:[{start:'1998-01-01',end:'1998-12-31',years:0,days:224}]},'2026-12-01');
 
 test('blocked-year details project only field states and relative intervals without personal source values',()=>{
- const review=make([{...i,privateText:'FICTIONAL NAME'}],[{...e,privateText:'FICTIONAL EMPLOYER'}]);
+ const review=make([{...i,privateText:'FICTIONAL NAME'}],[{...e,regular:1,privateText:'FICTIONAL EMPLOYER'}]);
  const before=structuredClone(review),result=blockedYearProbe(review),year=result.years.find(y=>y.year===1998);
  assert.equal(result.preparationStatus,'unavailable');
  assert.ok(result.blockers.includes('unresolved-years'));
  assert.deepEqual(year.insurance,[{category:'conditional-benefit',benefitKind:'gyes',span:'within-year',flags:[],recognition:'full'}]);
- assert.deepEqual(year.earnings,[{category:'conditional-benefit',benefitKind:'gyes',span:'within-year',flags:[],fields:{regular:'empty',bonus:'zero',profitShare:'empty',exemptRegular:'empty',exemptBonus:'empty',contributionBase:'positive',paidPensionContribution:'positive',unpaidDays:'empty'},relationToInsurance:['exact']}]);
+ assert.deepEqual(year.earnings,[{category:'conditional-benefit',benefitKind:'gyes',span:'within-year',flags:[],fields:{regular:'positive',bonus:'zero',profitShare:'empty',exemptRegular:'empty',exemptBonus:'empty',contributionBase:'positive',paidPensionContribution:'positive',unpaidDays:'empty'},relationToInsurance:['exact']}]);
  const json=JSON.stringify(result);
  for(const forbidden of ['FICTIONAL','1998-02-13','1998-09-24','1234567','123456','"page"','"serial"','224'])assert.ok(!json.includes(forbidden),forbidden);
  assert.deepEqual(review,before);
@@ -33,7 +33,7 @@ test('relative interval relations retain disjoint and partial overlaps without a
 });
 
 test('early sole proprietor diagnostic distinguishes partial months and ceiling failures without values',()=>{
- const row={...e,start:'1995-02-02',end:'1995-02-28',category:'self-employed',benefitKind:undefined,contributionBase:30001};
+ const row={...e,start:'1995-02-02',end:'1995-02-28',category:'self-employed',benefitKind:undefined,contributionBase:30001,regular:1};
  const insurance={...row,recognisedDays:27};
  function checks(w,i) {
    const r=reviewRegistry({insurance:[i],earnings:[w],issues:[],requiresReview:true,serviceStatements:[{start:'1995-01-01',end:'1995-12-31',years:0,days:i.recognisedDays}]},'2026-12-01');
