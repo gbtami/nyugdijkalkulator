@@ -994,3 +994,17 @@ or other unsupported transition case is enabled. See
 [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) phase 131 for source
 chain, rounding, assumption scope and tests. Evidence D; independent
 validation and all release restrictions remain outstanding.
+
+## Phase 132 — standard concurrent historical wage and mandate
+
+ORD-41 extends only the existing capped `concurrent-baseline` for 2011/12
+with complete matched paid periods, distinct positive wage and mandate bases,
+no other nonemployee base and no clipping or unpaid days. Use one explicit
+standard mandate subset marker; the wage remainder retains the baseline
+rate. Aggregate each category before rounding and combine before annual
+notional tax. Disclose the unknown 2011 36-hour cash-health exemption and
+2012 old-law payment transition rather than assuming either applies. No
+new eligibility, cap allocation, amount-specific service, coverage or
+benefit rule. The existing simplified input and MÁK export are unchanged.
+See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md) phase 132 for the
+historical source chain and limits. Evidence D only; release gates unchanged.

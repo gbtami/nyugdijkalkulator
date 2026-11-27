@@ -68,3 +68,10 @@ test('2020 old-law mandate subset requires explicit half-year scenario and recom
   const a=netEarnings(row);assert.equal(a.eligibleGross,6000000);assert.equal(a.regularAfterContributions,4921500);assert.equal(a.tax,738225);assert.equal(a.net,4183275);
   for(const invalid of [{assumedMandatePeriod:undefined},{assumedMandatePeriod:'2020-H2'},{year:2019},{year:2021},{assumedMandateBase:undefined},{assumedMandateBase:6000001},{bonus:1},{capAlreadyApplied:true}])assert.throws(()=>netEarnings({...row,...invalid}),RangeError);
 });
+
+test('2011–12 concurrent mandate assumption requires a proper subset and verified unchanged cap',()=>{
+  const row={year:2012,regular:6000000,bonus:0,exempt:0,days:366,capAlreadyApplied:true,assumedMandateBase:2400000,assumedMandatePeriod:'2011-2012-concurrent-standard'};
+  assert.equal(netEarnings(row).regularAfterContributions,4926000);
+  assert.equal(netEarnings({...row,year:2011,days:365}).regularAfterContributions,4986000);
+  for(const invalid of [{year:2010,days:365},{year:2013,days:365},{year:1998,days:365},{assumedMandatePeriod:undefined},{assumedMandateBase:undefined},{assumedMandateBase:0},{assumedMandateBase:6000000},{capAlreadyApplied:undefined},{capDays:366},{regular:7942201},{bonus:1},{assumedHistoricalRegime:'standard-insured-mandate'},{assumedSequentialHistoricalMandateBase:100}])assert.throws(()=>netEarnings({...row,...invalid}),RangeError);
+});

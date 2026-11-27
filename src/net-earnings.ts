@@ -14,12 +14,13 @@ export interface AnnualEarnings {
   bonus: number;
   exempt: number;
   /** Subset of regular gross treated as standard insured mandate income in
-   * the explicit non-clipped 1998 mixed or 2013–19 / separated 2020 H1 PDF scenario;
+   * the explicit non-clipped 1998 mixed, 2011–12 concurrent wage/mandate
+   * or 2013–19 / separated 2020 H1 PDF scenario;
    * NOT an independently reviewed regime. */
   assumedMandateBase?: number;
   /** Explicit marker for the 1998 standard (no 36-hour exemption) or
-   * separated 2020 H1 scenario. */
-  assumedMandatePeriod?: '1998-standard'|'2020-H1';
+   * separated 2020 H1 scenario, or standard 2011–12 concurrent scenario. */
+  assumedMandatePeriod?: '1998-standard'|'2020-H1'|'2011-2012-concurrent-standard';
   /** Subset of regular gross in the explicitly assumed 1995 sole-proprietor
    * (April–December) or 1996 primary company-member PDF scenario. The
    * preparation layer checks source periods; not a reviewed payment date. */
@@ -123,15 +124,16 @@ export function netEarnings(input: AnnualEarnings) {
   let assumedMandateContribution: {gross:number;rate:number;afterContributions:number;contributions:number}|undefined;
   const earlyMandate=year===1998&&input.assumedMandatePeriod==='1998-standard';
   const halfYearMandate=year===2020&&input.assumedMandatePeriod==='2020-H1';
-  if(input.assumedMandatePeriod!==undefined&&((!earlyMandate&&!halfYearMandate)||mandateBase===undefined))throw new RangeError('Unexpected assumed mandate period');
+  const historicalConcurrentMandate=(year===2011||year===2012)&&input.assumedMandatePeriod==='2011-2012-concurrent-standard';
+  if(input.assumedMandatePeriod!==undefined&&((!earlyMandate&&!halfYearMandate&&!historicalConcurrentMandate)||mandateBase===undefined))throw new RangeError('Unexpected assumed mandate period');
   if(mandateBase!==undefined) {
     const regime=ordinaryRegimeForYear(year,'standard-insured-mandate');
     const rateTenths=halfYearMandate?assumed2020H1MandateRateTenths:
-      (earlyMandate||(year>=2013&&year<=2019))&&regime?.from===`${year}-01-01`&&regime.to===`${year}-12-31`?regime.rateTenths:undefined;
-    // In 1998 the preparation layer must establish an unchanged, distinct
+      (earlyMandate||historicalConcurrentMandate||(year>=2013&&year<=2019))&&regime?.from===`${year}-01-01`&&regime.to===`${year}-12-31`?regime.rateTenths:undefined;
+    // In capped historical scenarios the preparation layer must establish an unchanged, distinct
     // mandate subset of the already capped combined regular gross. A cap
     // that clipped either component must not be allocated here.
-    const capValid=earlyMandate?daily!==null&&input.capAlreadyApplied===true&&mandateBase<regular:
+    const capValid=(earlyMandate||historicalConcurrentMandate)?daily!==null&&input.capAlreadyApplied===true&&mandateBase<regular:
       daily===null&&input.capAlreadyApplied===undefined;
     if(rateTenths===undefined||!capValid||
       !Number.isSafeInteger(mandateBase)||mandateBase<=0||mandateBase>regular||bonus||exempt||insured.length||synthetic||input.capDays!==undefined)

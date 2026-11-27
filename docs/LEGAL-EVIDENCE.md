@@ -168,3 +168,14 @@ statutory rate/window. Separate regime totals rounded once then combined
 for annual tax; no allocation of capped/clipped or overlapping records.
 Synthetic arithmetic only; common bases, payment dates, exemptions, cap
 settlement, independent legal/numeric validation and release gates remain open.
+
+Phase 132 **ORD-41 (D)**: standard concurrent wage/mandate assumption, full
+calendar payment years 2011 and 2012, 2026 award preview. Inherits ORD-05/07/14/36/40,
+Tny §22(6), Vhr §15; historical Tbj §§5,18,19,24,25/A,31,65 and 2011 CLVI
+§§216,218(2) point 18, see [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md)
+phase 132. No new rate, exemption, verified eligibility or cap allocation.
+Reuse existing non-clipped matched concurrent bases and unique divisor days;
+2011 no 36-hour exemption assumed, 2012 no old-law January bridge assumed.
+Actual payment, working hours, common bases, cap settlement, pension-specific
+exemption interpretation, intermediate rounding and independent validation
+remain open. Simplified/export and public gates unchanged.

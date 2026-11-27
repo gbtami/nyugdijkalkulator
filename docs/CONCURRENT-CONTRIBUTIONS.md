@@ -132,3 +132,57 @@ For standard non-private-fund insured income on a common eligible base, the 1998
 `prepareDetailedPlan` adds `assumedMandateBase` with `assumedMandatePeriod: '1998-standard'` only when the previously confirmed ORD-34 combined cap has excluded nothing and the separately reported positive wage and mandate amounts sum exactly to the eligible regular amount. At the exact cap this is still possible; one forint of clipping disables the refinement and leaves an explicit baseline fallback (no invented cap allocation). The netting engine accepts this marker only in 1998 with `capAlreadyApplied: true`, positive proper integer subset, eligible total within ceiling, no bonus/exempt income, no distinct cap days, no reviewed components, no entrepreneur assumption or synthetic supplement. Use the existing 10% rate table for the mandate subset, 11.5% for remaining wages; aggregate contribution-reduced income before the existing annual notional PIT, credit, valorisation and final stages. The 7% alternative is research only, not a selectable rule. Do not change simplified inputs/export, eligible gross, cap, divisor, service, GYES exclusion or confirmation requirements. No new reviewed regime or release approval.
 
 Independent fictional regression based on the existing synthetic example: 300,000 HUF wages plus 80,000 HUF mandate over 153 wage days; combined eligible gross 380,000 HUF, hypothetical cap 656,370 HUF. After contributions: 336,300 HUF baseline versus 337,500 HUF detailed. Annual net 265,689 versus 266,442 HUF; valorised 2,902,652 versus 2,910,879 HUF using factor 10.925. Tests compare existing reviewed-component arithmetic (not independent official validation), exact cap and one-forint clipping, invalid marker/year/amount/components, baseline isolation, combined conditional refinements and identical private MÁK export. D evidence; actual exemption, private-fund status, historical payment and insurance eligibility, exact settlement and independent pension calculation remain unresolved.
+
+## Phase 132 — standard concurrent wage and mandate assumption (ORD-41)
+
+2026 award development only; ordinary payment years 2011-01-01–2011-12-31
+and 2012-01-01–2012-12-31. Reuse ORD-05/07/14/36/40 and the existing full-year
+standard insured-mandate windows; no new rate or verified regime. Historical
+[old Tbj effective 2011-03-12](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.49)
+§§5(1)(g),18(5),19(2)(3)(7),24,25/A(a),31(2)–(3) and
+[effective 2012-11-30](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.64)
+§§5(1)(g),19,24,25/A(a),31(2),65(2) rechecked. The labour-market levy exemption
+for insured mandates is distinct from the 36-hour health contribution rule.
+In 2011, standard personal rates are 17.5% wages (10 + 4 + 2 + 1.5)
+and 16% mandate (10 + 4 + 2); the §31(3) payroll exemption would remove
+2 percentage points of cash-benefit health contribution from a qualifying
+secondary mandate. Do not infer working hours or assume the resulting 14%
+rate for pension netting. [2011 CLVI §§216,218(2) point 18](https://mkogy.jogtar.hu/jogszabaly?docid=a1100156.TV&pagenum=3)
+introduces Tbj §65(2) and repeals §31(3). Standard 2012 rates are 18.5% wages
+(10 + 4 + 3 + 1.5) and 17% mandate (10 + 4 + 3); December 2011 income
+acquired by January 10, 2012 and reportable for December retains old payroll
+rules. No inference about this transition from a PDF's insurance dates.
+Tny §22(6) and Vhr §15 govern pension-specific deductions followed by annual
+notional tax. Application of the historical payroll exemption and transition
+to pension-specific deductions, full amendment/exception chain and independent
+worked pension examples remain unresolved.
+
+`prepareDetailedPlan` uses only an already accepted `concurrent-baseline`
+with positive wage and mandate amounts, no other nonemployee base, complete
+matched paid periods, positive overlap, no excluded days and unique insured
+and divisor days equal to the existing shared cap days. Combined reported
+regular gross must be unchanged and at or below the cap. The new
+`assumedMandatePeriod: '2011-2012-concurrent-standard'` requires a positive
+proper mandate subset, an already applied cap, no separate cap days, no
+bonus/exempt/synthetic/reviewed income or conflicting assumption. Deduct the
+existing standard rate on each annual category aggregate and round once per
+category; then combine for the single annual PIT (including the existing
+2011/12 supplement), credit and valorisation. The UI discloses the 2011
+unknown-hours exemption and 2012 payment transition. Actual payment dates,
+common eligible bases, cap settlement, exemptions and amount-specific service
+remain assumptions, not facts established by the registry. No cap allocation,
+new concurrent eligibility, company-member/mandate or additional mixed
+categories, same-family overlap, missing pay or unpaid-period support. No
+change to simplified preparation or export, service, coverage, benefit
+selection or release gates.
+
+Synthetic example: 3,600,000 HUF wages plus 2,400,000 HUF mandate; full-year
+unique days (365 in 2011, 366 in 2012) including 183 overlapping days. Standard
+contribution-reduced earnings 4,986,000 HUF in 2011 and 4,926,000 HUF in 2012,
+36,000 HUF above the baseline in each case, before annual tax. Tests cover
+both years, repeated disjoint financial rows and reversed source order,
+partial-year cap, exact cap and one-forint excess, inconsistent trace,
+unsupported marker and company-member mixture, baseline and MÁK export
+isolation, and internal arithmetic equivalence to reviewed-component netting.
+This comparison is not independent legal/numerical validation; intermediate
+rounding remains provisional. Evidence D; no public release approval.
