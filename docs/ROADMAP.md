@@ -150,3 +150,6 @@ Annual maintenance: add new year pack only after official coefficients published
 
 - [x] Document the distinct 2008 agricultural producer proportional-service boundary, add a confirmed-base diagnostic reference and fail-closed PDF review guard (SRV-18, [AGRICULTURAL-PRODUCER](AGRICULTURAL-PRODUCER.md)).
 - [ ] Verify agricultural producer netting components, actual PDF base/divisor semantics, historical contribution regimes and independent amounts before automatic preparation.
+
+- [x] Establish repeal of the reduced producer 6%-of-revenue pension award rule effective 2025-01-01; add full-year 2013–2019 netting comparison for confirmed eligible bases (ORD-30). No automatic selection or estimate.
+- [ ] Verify authentic producer contribution/earnings fields (including legacy reduced figures), category-specific notional deductions and independent amounts; investigate partial-year and post-2019 treatment separately.
