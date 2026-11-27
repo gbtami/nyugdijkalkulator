@@ -1,0 +1,21 @@
+// Local developer-only private export. Never contacts MÁK, saves observations,
+// or includes identifiers, source rows, PDF paths or original text.
+import { prepareSimplifiedPdf } from '../dist/pdf/simplified-estimate.js';
+import { calculatePension } from '../dist/pension.js';
+import { fillOfficialForm } from './official-form.mjs';
+
+export function privateMakFill(review, confirmedYears=[]) {
+  const p=prepareSimplifiedPdf(review,confirmedYears);
+  if(p.status!=='prepared')throw Error('Preparation unavailable');
+  const accepted=p.years.filter(y=>['missing-earnings-scenario','sequential-1996-scenario','mixed-1998-scenario'].includes(y.status)).map(y=>y.year);
+  if(new Set(confirmedYears).size!==confirmedYears.length||accepted.length!==confirmedYears.length||confirmedYears.some(y=>!accepted.includes(y)))throw Error('Unmatched confirmation');
+  const result=calculatePension(p.input);
+  const endDate=new Date(Date.parse(p.input.start)-86400000).toISOString().slice(0,10);
+  const officialMinimum=Math.ceil((Date.parse(p.input.start)-Date.UTC(1988,0,1))/86400000/2);
+  if(result.days!==result.actualDays||result.days<officialMinimum||result.serviceYears<15||p.input.delayDays!==0)throw Error('Not representable on official form');
+  // MÁK has separate Jan–Feb and Mar–Dec rows. Do not invent a split.
+  if(p.input.earnings.some(r=>r.year===1992||r.year>1990&&r.exempt!==0))throw Error('Annual input not representable on official form');
+  const rows=p.input.earnings.map(({year,regular,bonus,exempt,days})=>({period:`${year}-01-01`,regular,bonus,exempt,days}));
+  const years=Math.min(50,result.serviceYears);
+  return {snippet:`(${fillOfficialForm.toString()})(${JSON.stringify(rows)}, ${JSON.stringify(endDate)}, ${years}, true)`,endDate,years,days:result.days,final:result.final};
+}

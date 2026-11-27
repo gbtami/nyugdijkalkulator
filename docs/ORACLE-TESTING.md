@@ -62,3 +62,15 @@ The completed 27-case cohort above is unchanged. Three additional live-eligible 
 ## Phase 109 — local PDF result audit
 
 The successful simplified PDF test result now exposes a collapsed, read-only annual table of the actual prepared regular/bonus/exempt amounts and divisor, alongside engine-eligible gross, net and valorised earnings. The summary includes the period end, completed amount-service years, multiplier, total and monthly/degressed averages. Works with explicit conditional scenarios too; absent/excluded rows are not invented. A 1992 annual input is not automatically split for the official form. This is a local audit aid, not an external autofill/export; the existing oracle remains synthetic-only. Do not send real earnings to the project, AI tools or the oracle for research. No changes to assumptions, numerical rules, release gates or recorded independent observations.
+
+## Phase 110 — explicitly requested private local console expression
+
+The synthetic oracle and observation ledger remain unchanged in scope. For a private, user-controlled comparison of the already prepared simplified result, run locally:
+
+```sh
+npm run --silent pdf:probe -- --mak-fill --confirm-years=1989,1996,1998 /path/to/private.pdf
+```
+
+List only the conditional scenarios explicitly accepted for that document, or omit `--confirm-years` for an ordinary fully prepared history. The start date is fixed to 2026-12-01, just as in the regular probe. The command reuses `prepareSimplifiedPdf` and `calculatePension`; it refuses incomplete preparations, unaccepted or unused confirmations, insufficient coverage for the official form, and unsupported 1992 annual input (no invented Jan–Feb/Mar–Dec split). It prints the console expression on stdout and local result/date/service/divisor instructions on stderr. The expression contains private financial amounts; do not share, record, commit or redirect it into project files. No raw PDF, identifiers, original text, source dates or ledger entries are included. Default probe modes remain amount-free.
+
+This is an opt-in developer-side export, not production integration. The official page is external; pasting private earnings there may disclose them to that site's operator even before pressing Számol. Only the user decides whether to do that. The helper checks the origin, layout and empty earnings fields, warns before filling, leaves both service years and the date to manual selection, and does not submit or invoke the site's service selector widget. Set the date using the official calendar first, open a fresh form, verify the inputs, and submit manually if desired. A match tests the same prepared inputs, not the underlying PDF assumptions. No actual private data in repository fixtures or independent synthetic observations. No changes to numerical rules or release gates.

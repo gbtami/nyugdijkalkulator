@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {privateMakFill} from '../scripts/pdf-mak-fill.mjs';
+import vm from 'node:vm';
 import {blockedYearProbe} from '../dist/pdf/probe-details.js';
 import {reviewRegistry} from '../dist/pdf/annual-review.js';
 import {baselineAuditRows,prepareSimplifiedPdf,estimateSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
@@ -2042,4 +2044,29 @@ test('local audit follows confirmed rows and sums to the calculated divisor and 
  assert.deepEqual(rows.map(({year,regular,bonus,exempt,days})=>({year,regular,bonus,exempt,days})),p.input.earnings.map(({year,regular,bonus,exempt,days})=>({year,regular,bonus,exempt,days})));
  assert.ok(!rows.some(row=>row.year===1994));assert.equal(rows.find(row=>row.year===1998).regular,380000);assert.equal(rows.find(row=>row.year===1996).bonus,10000);
  assert.equal(rows.reduce((n,row)=>n+row.days,0),e.result.simplified.days);assert.equal(rows.reduce((n,row)=>n+row.valorised,0),e.result.simplified.total);assert.deepEqual(e,before);
+});
+
+// Phase 110: local private console expression must mirror the prepared baseline.
+function privateFillRows(fill) {
+  // Capture literal arguments without running the DOM helper.
+  const args=fill.snippet.slice(fill.snippet.lastIndexOf('})([')+2);
+  return vm.runInNewContext(`((...args)=>JSON.stringify(args))${args}`);
+}
+test('private MÁK expression exports exact prepared inputs, not net or valorised earnings',()=>{
+ const l=sequentialHistory(),mix=mixed1998History();l.earnings.push(...mix.earnings.slice(-4));l.insurance.push(mix.insurance.at(-1),insurance(wage(1994,{serial:99})));
+ const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{start:'1994-01-01',years:Math.floor(total/365),days:total%365});
+ const r=get(l),selected=[1994,1996,1998],before=structuredClone(r),p=prepareSimplifiedPdf(r,selected),e=estimateSimplifiedPdf(r,selected),fill=privateMakFill(r,selected);
+ const [rows,end,years,privateInput]=JSON.parse(privateFillRows(fill));
+ assert.deepEqual(rows,p.input.earnings.map(({year,regular,bonus,exempt,days})=>({period:`${year}-01-01`,regular,bonus,exempt,days})));
+ assert.equal(end,'2026-11-30');assert.equal(years,e.result.simplified.serviceYears);assert.equal(privateInput,true);assert.equal(fill.final,e.result.simplified.final);assert.equal(fill.days,e.result.simplified.days);
+ assert.ok(!rows.some(row=>row.period==='1994-01-01'));assert.deepEqual(r,before);
+ for(const c of [[],[1994,1996],[1994,1996,1998,1998],[1994,1996,1998,2001]])assert.throws(()=>privateMakFill(r,c));
+});
+test('private MÁK expression supports normal prepared careers and rejects unrelated confirmations',()=>{
+ const r=normal(),fill=privateMakFill(r);assert.equal(fill.final,274490);assert.equal(fill.years,20);assert.equal(fill.days,7305);
+ assert.throws(()=>privateMakFill(r,[1996]),/Unmatched confirmation/);
+});
+test('private MÁK expression refuses to invent the two 1992 form periods',()=>{
+ const r=get(earlyJenyi1992());assert.equal(prepareSimplifiedPdf(r).status,'prepared');
+ assert.throws(()=>privateMakFill(r),/Annual input not representable/);
 });

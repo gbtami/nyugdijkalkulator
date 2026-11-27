@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
+import {fillOfficialForm} from '../scripts/official-form.mjs';
 import { cases, formRows, periodEnd, officialMinimumDays, serviceYears } from './oracle/cases.mjs';
 import { calculatePension, pensionAmount } from '../dist/pension.js';
 import { dailyCeiling } from '../dist/historical.js';
@@ -302,4 +303,15 @@ test('KATA baseline oracle probes use statutory gross and unreduced divisor with
   assert.deepEqual(r,{period:`${year}-01-01`,days:365,regular:gross,bonus:0,exempt:0});
   assert.equal(serviceYears(c),25);assert.equal(c.input.serviceDays,c.input.amountServiceDays);
  }
+});
+
+test('private form helper warns, fills only after consent, and leaves service and date manual',()=>{
+ const b=browser('partial-2026'), {menu}=serviceWidget(b), c=byId('partial-2026');
+ const snippet=`(${fillOfficialForm.toString()})(${JSON.stringify(formRows(c))}, "2026-11-30", 25, true)`;
+ const before=b.trs.map(b.values);let prompt;
+ b.ctx.confirm=message=>{prompt=message;return false;};vm.runInNewContext(snippet,b.ctx);
+ assert.match(prompt,/private earnings.*external site/);assert.deepEqual(b.trs.map(b.values),before);
+ b.ctx.confirm=()=>true;vm.runInNewContext(snippet,b.ctx);
+ assert.deepEqual(b.values(b.trs.at(-1)),['1800000','250000','180']);assert.equal(menu.value,'option-15');
+ assert.equal(b.trs.at(-1).cells[0].querySelectorAll()[0].value,'');assert.match(b.messages.at(-1),/Set service years manually to 25/);
 });
