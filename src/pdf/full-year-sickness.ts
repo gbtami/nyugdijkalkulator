@@ -1,3 +1,4 @@
+import {supportedSickness} from './sickness-evidence.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import {sourceRecordsForYear} from './source-records.js';
 
@@ -31,11 +32,11 @@ export function fullYearSickness(review:RegistryReview,entry:AnnualReview):FullY
   if(earnings.some(r=>r.benefitKind||r.ekhoEvidence||r.paidSickLeaveEvidence||r.unpaidLeave||
     [r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.contributionBase,r.paidPensionContribution].some(v=>v!==null&&v!==0)))return;
   const w=wages[0];
-  if(w&&(w.start!==start||w.end!==end||w.regular!==0||w.sicknessBenefit||(w.unpaidDays!==null&&w.unpaidDays!==0)))return;
+  if(w&&(w.start!==start||w.end!==end||w.regular!==0||w.sicknessBenefit||w.accidentSicknessBenefit||(w.unpaidDays!==null&&w.unpaidDays!==0)))return;
   let next=Date.parse(start);
   for(const a of [...absences].sort((a,b)=>a.start.localeCompare(b.start))) {
     const from=Date.parse(a.start),to=Date.parse(a.end);
-    if(a.sicknessBenefit!==true||!Number.isFinite(from)||!Number.isFinite(to)||from!==next||to<from||to>Date.parse(end)||
+    if(!supportedSickness(a)||!Number.isFinite(from)||!Number.isFinite(to)||from!==next||to<from||to>Date.parse(end)||
       new Date(from).toISOString().slice(0,10)!==a.start||new Date(to).toISOString().slice(0,10)!==a.end||a.unpaidDays!==(to-from)/DAY+1)return;
     next=to+DAY;
   }

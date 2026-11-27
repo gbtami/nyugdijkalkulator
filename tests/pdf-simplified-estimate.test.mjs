@@ -1468,3 +1468,43 @@ test('full-year sickness retains half-coverage service requirement',()=>{
   const service=total+earlier.recognisedDays;l.serviceStatements=[{start:earlier.start,end:'2025-12-31',years:Math.floor(service/365),days:service%365}];
   const e=withheld(get(l),'insufficient-coverage');assert.equal(year(e,2016).status,'full-year-sickness');
 });
+
+// Phase 87: accident benefit keeps a separate lexical hint but shares
+// the recognised noncontributory sickness-day preparation in 2013–19.
+function accident(l){const a=l.earnings.at(-1);delete a.sicknessBenefit;a.accidentSicknessBenefit=true;return l;}
+test('accident sickness uses the same proportional-service arithmetic as ordinary sickness',()=>{
+ const r=get(accident(sicknessCareer())),p=prepareSimplifiedPdf(r);
+ assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7237);
+ assert.equal(year(p,2014).row.days,308);assert.equal(year(p,2014).proportionalService.amountDays,297);
+ const a=r.sourceRecords.earnings.find(e=>e.serial===99);assert.equal(a.accidentSicknessBenefit,true);assert.equal(a.sicknessBenefit,undefined);
+ assert.deepEqual(estimatePdfComparison(r).result,estimatePdfComparison(get(sicknessCareer())).result);
+});
+for(const y of [2013,2016,2019]) {
+ test(`accident sickness with unpaid leave ${y}`,()=>{
+  const p=prepareSimplifiedPdf(get(accident(mixedAbsenceCareer(y))));assert.equal(p.status,'prepared');
+  const e=year(p,y);assert.equal(e.trace.sicknessDays,20);assert.equal(e.trace.unpaidLeaveDays,10);assert.equal(e.row.days,days(`${y}-01-01`,`${y}-12-31`)-30);assert.equal(p.input.serviceDays,7295);
+ });
+ for(const zero of [false,true])test(`full accident sickness ${y} zero wage ${zero}`,()=>{
+  const r=get(accident(fullSicknessCareer(y,zero))),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');assert.equal(year(p,y).status,'full-year-sickness');assert.equal(p.input.amountServiceDays,7305);assert.equal(year(p,y).trace.divisorDays,0);assert.equal(estimatePdfComparison(r).status,'calculated');
+ });
+}
+for(const y of [2012,2020,2021]) {
+ test(`full accident sickness outside window ${y}`,()=>withheld(get(accident(fullSicknessCareer(y))),'unresolved-years'));
+ test(`mixed accident sickness outside window ${y}`,()=>withheld(get(accident(mixedAbsenceCareer(y))),'unresolved-years'));
+}
+test('ordinary and accident sickness can cover a full year together',()=>{
+ const l=fullSicknessCareer();Object.assign(l.earnings.at(-1),{end:'2016-06-30',unpaidDays:182});
+ l.earnings.push({...l.earnings.at(-1),serial:100,start:'2016-07-01',end:'2016-12-31',unpaidDays:184});accident(l);
+ const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,2016).trace.absenceRows,2);
+});
+for(const [name,modify] of [
+ ['contradictory ordinary hint',a=>a.sicknessBenefit=true],['unpaid leave hint',a=>a.unpaidLeave=true],['nonzero money',a=>a.regular=1],['wrong count',a=>a.unpaidDays--],['paid sick leave',a=>a.paidSickLeaveEvidence=true],
+])test(`full accident sickness refuses ${name}`,()=>{const l=accident(fullSicknessCareer());modify(l.earnings.at(-1));withheld(get(l),'unresolved-years');});
+for(const y of [2012,2021])test(`accident proportional service outside phase 87 window ${y} keeps explicit fallback`,()=>{
+ const l=career();l.earnings.find(e=>e.start===`${y}-01-01`).regular=800000;
+ l.earnings.push(wage(y,{serial:99,category:'unpaid',accidentSicknessBenefit:true,start:`${y}-08-05`,end:`${y}-09-30`,regular:null,unpaidDays:57}));
+ const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,y).proportionalService,undefined);assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+});
+test('accident sickness and ordinary sickness overlap cannot reconcile partial insurance',()=>{
+ const l=accident(mixedAbsenceCareer());l.earnings.push({...l.earnings.at(-1),serial:52,accidentSicknessBenefit:undefined,sicknessBenefit:true});withheld(get(l),'unresolved-years');
+});

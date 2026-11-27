@@ -1,3 +1,4 @@
+import {supportedSickness} from './sickness-evidence.js';
 import {minimumWage} from '../historical.js';
 import type {PensionRow} from '../pension.js';
 import type {RegistryReview} from './annual-review.js';
@@ -98,7 +99,7 @@ function matchedEmployee(review:RegistryReview,row:PensionRow) {
   if(i.category!=='employee'||i.start!==e.start||i.end!==e.end||
     e.start.slice(0,4)!==String(row.year)||e.end>=review.start||e.regular!==row.regular||row.bonus!==0||row.exempt!==0||
     [e.bonus,e.profitShare,e.exemptRegular,e.exemptBonus,e.contributionBase,e.unpaidDays].some(v=>v!==null&&v!==0))return;
-  if(absences.some(a=>a.sicknessBenefit!==true||a.unpaidDays!==(Date.parse(a.end)-Date.parse(a.start))/DAY+1||
+  if(absences.some(a=>!supportedSickness(a)||a.unpaidDays!==(Date.parse(a.end)-Date.parse(a.start))/DAY+1||
     [a.regular,a.bonus,a.profitShare,a.exemptRegular,a.exemptBonus,a.contributionBase,a.paidPensionContribution].some(v=>v!==null&&v!==0)))return;
   return {i,e,absences};
 }

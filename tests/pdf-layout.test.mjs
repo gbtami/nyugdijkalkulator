@@ -495,3 +495,20 @@ test('paid sick leave evidence survives an ambiguous continuation',()=>{
  p.push(page(3,[...head('earnings',100),word('egyéb jogviszony',390,130),...erow(2,160)]));
  assert.equal(extractRegistryLayout(p).earnings[0].paidSickLeaveEvidence,true);
 });
+
+test('accident sickness has its own exact ruled hint, distinct from ordinary sickness',()=>{
+ for(const [label,expected] of [['Baleseti táppénz',true],['Táppénz',undefined],['Baleseti táppénz egyéb',undefined],['Passzív táppénz',undefined],['Gyermekápolási táppénz',undefined],['Baleseti járadék',undefined]]) {
+  const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...row(earn,140,[1,'2016.01.05.','2016.01.06.',2,null,null,null,null,null,null,null,null,null]),word(label,390,140,50)]),[118,160]);
+  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[0].accidentSicknessBenefit,expected);
+  if(expected)assert.equal(r.earnings[0].sicknessBenefit,undefined);
+ }
+});
+test('accident sickness hint is revoked by ambiguous cross-page continuation',()=>{
+ const p=basic();p[1]=ruled(page(2,[...head('earnings',100),...row(earn,140,[1,'2016.01.05.','2016.01.06.',2,null,null,null,null,null,null,null,null,null]),word('Baleseti táppénz',390,140,50)]),[118,160]);
+ p.push(page(3,[...head('earnings',100),word('egyéb jogviszony',390,130),...erow(2,160)]));
+ assert.equal(extractRegistryLayout(p).earnings[0].accidentSicknessBenefit,undefined);
+});
+test('unruled accident sickness is not trusted full-value evidence',()=>{
+ const p=basic();p[1]=page(2,[...head('earnings',100),...row(earn,140,[1,'2016.01.05.','2016.01.06.',2,null,'Baleseti táppénz',null,null,null,null,null,null,null])]);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.equal(r.earnings[0].category,'unpaid');assert.equal(r.earnings[0].accidentSicknessBenefit,undefined);
+});

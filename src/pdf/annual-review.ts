@@ -44,7 +44,7 @@ function earningsOverlapIssues(records:readonly EarningsRow[]):ReviewCode[] {
     const end=latest.get(family)??'';
     if(r.start<=end)overlap=true;
     if(r.end>end)latest.set(family,r.end);
-    const signature=JSON.stringify([r.category,r.start,r.end,r.unpaidDays,...moneyFields(r),r.paidPensionContribution,r.ekhoEvidence??false,r.benefitKind??null,r.sicknessBenefit??false,r.unpaidLeave??false,r.paidSickLeaveEvidence??false]);
+    const signature=JSON.stringify([r.category,r.start,r.end,r.unpaidDays,...moneyFields(r),r.paidPensionContribution,r.ekhoEvidence??false,r.benefitKind??null,r.sicknessBenefit??false,r.accidentSicknessBenefit??false,r.unpaidLeave??false,r.paidSickLeaveEvidence??false]);
     if(seen.has(signature))identical=true;
     seen.add(signature);
   }
