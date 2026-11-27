@@ -310,3 +310,17 @@ test('sequential historical profit-sharing rows aggregate once with distinct exe
  l.earnings.push({...l.earnings[0],serial:2,start:'1988-07-01',end:'1988-12-31',regular:30000,bonus:1000,profitShare:3000,exemptRegular:null,exemptBonus:1000});
  assert.deepEqual(get(l,1988).candidate,{regular:123000,bonus:26000,exempt:8000,days:366});
 });
+
+// Phase 91: the narrative parser accepts entitlement statements only.
+const serviceNarrative=(kind,years=4,days=12)=>`A 2002.01.01. és 2006.12.31. dátum közötti időszakra vonatkozóan Ön összesen ${years} év ${days} nap ${kind}`;
+const narrativePage=(text,page=1)=>({page,width:842,runs:[{text,x:20,y:80,width:600}]});
+for(const kind of ['nyugdíj összegének megállapításához figyelembe vehető szolgálati idővel','nők kedvezményes nyugdíjára jogosító idővel','arányosan elismert szolgálati idővel'])test(`entitlement parser does not accept ${kind}`,()=>{
+ const result=extractRegistryLayout([narrativePage(serviceNarrative(kind))]);
+ assert.deepEqual(result.serviceStatements,[]);
+ const review=reviewRegistry(layout([wage()],[insured()],{serviceStatements:result.serviceStatements}),start);
+ assert.equal(review.recognisedDays,null);assert.ok(review.serviceIssues.includes('unconfirmed-service'));
+});
+test('separate amount-service statement cannot override entitlement narrative',()=>{
+ const result=extractRegistryLayout([narrativePage(serviceNarrative('nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel')+' '+serviceNarrative('nyugdíj összegének megállapításához figyelembe vehető szolgálati idővel',3,20))]);
+ assert.deepEqual(result.serviceStatements,[{start:'2002-01-01',end:'2006-12-31',years:4,days:12}]);
+});

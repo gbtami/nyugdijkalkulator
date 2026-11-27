@@ -129,7 +129,9 @@ function categoryHint(label:string, ambiguous=false): CategoryHint {
 }
 
 // The decision may repeat a full-history statement as well as earlier/subperiod
-// statements. Extract candidates, not an entitlement or amount-service decision.
+// statements. Extract only explicitly labelled entitlement candidates; the MÁK
+// calculator guide confirms reconciliation decisions do not determine proportional
+// amount-service time (see PROPORTIONAL-SERVICE.md, phase 91).
 function serviceStatements(page: TextPage): ServiceStatement[] {
   const text = page.runs.map(r=>r.text).join(' ').normalize('NFC').replace(/\s+/gu,' ');
   const result: ServiceStatement[] = [];

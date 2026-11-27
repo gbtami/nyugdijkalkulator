@@ -128,4 +128,7 @@ Annual maintenance: add new year pack only after official coefficients published
 - [ ] Verify authentic GYÁP labels and independent pension amounts.
 
 - [x] Support guarded 2013–2019 proportional service with exact unpaid leave and optional sickness (SRV-11); only paid-day reductions reduce already recognised service.
-- [ ] Verify authentic combined low-pay absence records, unknown working-time exceptions, and independent combined service/amount calculations. Investigate authoritative amount-service statement fields before broadening inference.
+- [ ] Verify authentic combined low-pay absence records, unknown working-time exceptions, and independent combined service/amount calculations. The standard reconciliation decision does not determine amount-specific service (phase 91).
+
+- [x] Establish reconciliation statement scope from official calculator guidance and Kúria; distinguish reported entitlement from estimated amount-service in preview (SRV-12).
+- [ ] Investigate proportional service for explicitly reported contribution bases and special regimes without assuming all low-pay relationships are ordinary employees.

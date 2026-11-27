@@ -100,8 +100,8 @@ function renderBaseline(review:RegistryReview):HTMLElement {
     comparison.append(simplifiedPanel,detailedPanel);section.append(comparison);
     const reduction=estimate.years.reduce((sum,y)=>sum+(y.proportionalService?y.proportionalService.insuredDays-y.proportionalService.amountDays:0),0);
     const amountDays=review.recognisedDays!-reduction;
-    section.append(el('p',`Kezdőnap: ${review.start}; osztónap: ${number.format(result.days)}; szolgálati idő a számításhoz: ${Math.floor(amountDays/365)} év ${amountDays%365} nap.`));
-    if(reduction)section.append(el('p',`Jogosultsághoz elismert szolgálati idő: ${review.coverage!.years} év ${review.coverage!.days} nap. Feltételezett arányos csökkentés: ${number.format(reduction)} nap.`));
+    section.append(el('p',`Kezdőnap: ${review.start}; osztónap: ${number.format(result.days)}; az összeghez becsült szolgálati idő: ${Math.floor(amountDays/365)} év ${amountDays%365} nap.`));
+    section.append(el('p',`Jogosultsághoz elismert szolgálati idő: ${review.coverage!.years} év ${review.coverage!.days} nap. Feltételezett arányos csökkentés: ${number.format(reduction)} nap.`));
     const detailed=estimate.result.detailed;
     if(detailed.status==='calculated') {
       const detailedAmount=el('p',`${number.format(detailed.calculation.final)} Ft`);detailedAmount.className='amount';
@@ -136,7 +136,7 @@ function renderBaseline(review:RegistryReview):HTMLElement {
   }
   const assumptions=el('details');assumptions.open=true;assumptions.append(el('summary','Feltételezések és a számítás hatóköre'));
   const list=el('ul');for(const assumption of estimate.assumptions)list.append(el('li',baselineAssumptions[assumption]));assumptions.append(list);section.append(assumptions);
-  if(review.coverage)section.append(el('p',`A PDF időszaka: ${review.coverage.start} – ${review.coverage.end}.`));
+  if(review.coverage)section.append(el('p',`A PDF időszaka: ${review.coverage.start} – ${review.coverage.end}. Az adategyeztetési határozat a jogosultsági szolgálati időt közli; az összeghez szükséges arányos szolgálati időt külön becsüljük.`));
   if(estimate.status==='calculated'&&estimate.assumptions.includes('concurrent-ordinary')) {
     section.append(el('p',`A biztosítási sorok összege (${number.format(review.insuranceDaySum)} nap) átfedéseket tartalmaz. Az egyszer számított ${number.format(review.concurrentService!.uniqueDays)} nap egyezik a közölt szolgálati idővel.`));
   } else for(const code of review.serviceIssues)section.append(el('p',messages[code]));
