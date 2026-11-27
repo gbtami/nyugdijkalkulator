@@ -909,3 +909,70 @@ engine guards, unchanged simplified calculation and MÁK export. No new
 independent legal or numeric validation; evidence D and release gates
 unchanged. Other historical mixed regimes and concurrent cap allocation
 remain future work.
+
+## Phase 134 — standard insured mandate, 2005–2009 (ORD-43, D)
+
+**Scope:** 2026 pension commencement under the existing award-date scope;
+standard insured mandate under historical Tbj §5(1)(g), distinct from
+employment and entrepreneurship, common taxable pension-eligible reported
+base, no special regime, exemption, overlapping occupation or unresolved
+payment transition. Each listed window is January 1–December 31 inclusive
+of the payment year. These are pension-specific deductions, not a payroll
+rate schedule; in particular 2006 uses the statutory annual override.
+
+| Payment year | Pension | Health for pension netting | Employee / entrepreneur levy | Total |
+|---|---:|---:|---:|---:|
+| 2005 | 8.5% | 4% | 0% | 12.5% |
+| 2006 | 8.5% | 4.6% | 0% | 13.1% |
+| 2007 | 8.5% | 7% | 0% | 15.5% |
+| 2008 | 9.5% | 6% | 0% | 15.5% |
+| 2009 | 9.5% | 6% | 0% | 15.5% |
+
+Evidence checked 2026-11-27:
+
+- [Tny §22(6)(a), (7)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+  explicitly overrides the 2006 health and employee rates (4.6% and 1.1%)
+  for pension netting. Apply the 4.6% health deduction to the eligible mandate
+  base; the standard mandate is outside the employment levy, so the 1.1%
+  employee rate is not added. The historical payroll health rate was 4%
+  through August and 6% from September; do not time-prorate those rates for
+  pension netting. This is a category-specific reading, not an independently
+  validated MÁK award example.
+- 2005 continues the standard pension rate from [2002 XLII §193](https://mkogy.jogtar.hu/jogszabaly?docid=A0200042.TV&pagenum=3)
+  and health rate from [2003 XCI §153](https://mkogy.jogtar.hu/jogszabaly?docid=A0300091.TV&pagenum=3).
+  [2006 LXI §§137,139,159](https://mkogy.jogtar.hu/jogszabaly?docid=a0600061.TV&pagenum=2)
+  amends health rates from 2006-09-01 and 2007-01-01 and retains the
+  employment-based Flt §41. [2006 CXXI](https://mkogy.jogtar.hu/jogszabaly?docid=a0600121.TV)
+  amendment to Tbj §19(2) confirms the standard 8.5% pension rate for 2007.
+  [2007 CXXVI §224](https://mkogy.jogtar.hu/jogszabaly?docid=a0700126.TV&pagenum=4)
+  establishes 9.5% pension and 6% health from 2008-01-01.
+- [1995 CXXIV §13](https://mkogy.jogtar.hu/jogszabaly?docid=99500124.TV),
+  Flt §41, confines the employee levy to employment. [2004 CI §250](https://mkogy.jogtar.hu/jogszabaly?docid=a0400101.TV&pagenum=3)
+  introduces Flt §46/B for entrepreneurs; [2005 XXVI §47](https://mkogy.jogtar.hu/jogszabaly?docid=a0500026.TV)
+  amends that rule with retroactive application. Neither levy applies to a
+  standard insured mandate. [2009 XXXV §§25,33,38](https://mkogy.jogtar.hu/jogszabaly?docid=a0900035.TV)
+  changes employer contributions and the entrepreneur levy from July 1,
+  not the standard mandate personal deduction. The existing conservative
+  2010 January 1–10 exclusion remains unchanged (2009 LXXVII §223).
+- [MÁK annex 2](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=%2Fnyugdij%2Fjogszabalyi-hivatkozasok%2Flevonando-jarulekok-szazalekos-kulcsai),
+  page 1, image and extracted table checked. The pension and health columns
+  corroborate the components for all five years; do not use the combined
+  employee or entrepreneur totals for the mandate category.
+
+`ordinaryRegimesForYear`/`ordinaryInsuredContribution` share the new windows
+with the development form, draft and existing isolated historical detailed
+PDF preparation. When the year has multiple available regimes the manual
+form must explicitly choose a kind; drafts retain the existing unconfirmed
+status and do not infer payment dates. The PDF path uses the existing
+`assumedHistoricalRegime` only for complete matched isolated non-clipped
+bases, with the same ceiling, divisor and service-time checks, and adds a
+specific 2006 explanation. One annual notional tax calculation follows the
+contribution stage. No extension of sequential mixed-rate or concurrent
+cases in this patch, no change to the 2006 entrepreneur fallback or July
+2009 entrepreneur transition. The simplified earnings inputs and MÁK export
+remain unchanged. Synthetic tests cover full and partial years, both sides
+and crossing of the 2006 and 2009 transitions, exact ceiling and refusals,
+explicit regime selection and unconfirmed drafts. Full historical amendment
+audit, special exemptions, actual payment dates, common bases, intermediate
+rounding and independent legal/numerical validation remain open. No public
+release gate change.

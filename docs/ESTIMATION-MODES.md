@@ -1019,3 +1019,15 @@ The existing 1998 conditional benefit marker remains separate. No inferred
 the entire personal health component, and the 1997 payment transition.
 No change to simplified input/export, benefit exclusions, service or release
 gates. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md) phase 133.
+
+## Phase 134 — isolated historical mandates, 2005–2009
+
+ORD-43 fills the five-year mandate gap in the existing isolated standard
+reported-base refinement. The 2006 pension-specific health deduction under
+Tny §22(7) is 4.6%, not an average of inferred payroll months. Both separate
+Flt levies are excluded under the standard mandate assumption. July 2009
+entrepreneur rate changes do not split the mandate deduction. The existing
+2010 post-January-10 mandate window is unchanged. No new concurrent or
+sequential mixed-rate scenario. See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md)
+phase 134 for sources and limitations. Simplified calculation, MÁK export,
+service, coverage, benefit exclusions and public release gates unchanged.

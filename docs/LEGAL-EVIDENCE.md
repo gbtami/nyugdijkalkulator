@@ -191,3 +191,15 @@ bases and unique days. 36-hour payroll exemption and 1997 transition disclosed;
 pension application, actual payment, common bases, cap settlement,
 intermediate rounding and independent validation unresolved. Simplified/export
 and public gates unchanged.
+
+Phase 134 **ORD-43 (D)**: standard isolated insured mandate, full calendar
+payment years 2005–2009, 2026 award preview. Tny §22(6)–(7), historical Tbj
+§§5,19,24, Flt §§41,46/B and amendment sources in
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) phase 134. 2006 health
+4.6% is the pension-specific statutory override, not a historical payroll
+rate. No employee or entrepreneur levy under the standard mandate assumption.
+New shared windows, existing non-clipped isolated preparation, explicit
+manual category where ambiguous. Concurrent and sequential distinct-rate
+cases not broadened. Independent category-specific legal/award validation,
+payment dates, exemptions, common bases and rounding unresolved. Simplified
+input/export and release gates unchanged.

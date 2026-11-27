@@ -297,7 +297,7 @@ for(let y=1997;y<=2012;y++)test(`capped reported base ${y} accepts exact ceiling
   assert.equal(e.trace.ceiling.days,days(`${y}-01-01`,`${y}-12-31`));
   assert.ok(p.assumptions.includes('capped-reported-base'));assert.ok(!p.assumptions.includes('historical-reported-base'));
   assert.equal(year(r,y).candidate,null);
-  assert.equal(estimatePdfComparison(r).result.detailed.status,(y<=2004||y>=2011)?'calculated':'not-prepared');
+  assert.equal(estimatePdfComparison(r).result.detailed.status,y!==2010?'calculated':'not-prepared');
   const equivalent=estimateSimplifiedPdf(capReview(y,{regular:cap}));
   assert.deepEqual(estimateSimplifiedPdf(r).result,equivalent.result);
   withheld(cappedBaseReview(y,{contributionBase:cap+1}),'unresolved-years');
@@ -310,7 +310,7 @@ test('partial capped year preserves reported base and checks only matched days',
   withheld(cappedBaseReview(1999,{...options,contributionBase:934721}),'unresolved-years');
 });
 test('old category rate hints do not invent full-year regimes for partial or unaudited windows',()=>{
-  for(const [y,category,rate] of [[1997,'contractor',10],[2004,'company-member',12.5],[2006,'contractor',null],[2009,'company-member',null],[2010,'contractor',null],[2011,'contractor',16],[2012,'company-member',18.5]]) {
+  for(const [y,category,rate] of [[1997,'contractor',10],[2004,'company-member',12.5],[2006,'contractor',13.1],[2009,'company-member',null],[2010,'contractor',null],[2011,'contractor',16],[2012,'company-member',18.5]]) {
     const e=year(prepareSimplifiedPdf(cappedBaseReview(y,{category})),y);
     assert.equal(e.trace.sources[0].standardRate,rate);
   }
@@ -2328,6 +2328,11 @@ for(const [y,category,kind,rate,ordinary] of [
  [2005,'self-employed','standard-entrepreneur',16.5,13.5],
  [2007,'company-member','standard-entrepreneur',19.5,17],
  [2008,'self-employed','standard-entrepreneur',19.5,17],
+ [2005,'contractor','standard-insured-mandate',12.5,13.5],
+ [2006,'contractor','standard-insured-mandate',13.1,14.2],
+ [2007,'contractor','standard-insured-mandate',15.5,17],
+ [2008,'contractor','standard-insured-mandate',15.5,17],
+ [2009,'contractor','standard-insured-mandate',15.5,17],
  [2011,'contractor','standard-insured-mandate',16,17.5],
  [2012,'contractor','standard-insured-mandate',17,18.5],
 ])test(`isolated historical ${category} ${y}: assumed ${rate}% instead of ${ordinary}%`,()=>{
@@ -2335,8 +2340,8 @@ for(const [y,category,kind,rate,ordinary] of [
  const b=estimateSimplifiedPdf(r),e=estimatePdfComparison(r),d=e.result.detailed;
  assert.equal(d.status,'calculated');assert.deepEqual(e.result.simplified,b.result.simplified);
  const old=b.result.simplified.annual.find(a=>a.year===y),a=d.calculation.annual.find(a=>a.year===y);
- assert.equal(old.contributionRate,ordinary);assert.equal(old.regularAfterContributions,gross*(100-ordinary)/100);
- assert.deepEqual(a.assumedHistoricalContribution,{kind,gross,rate,afterContributions:gross*(100-rate)/100,contributions:gross*rate/100});
+ assert.equal(old.contributionRate,ordinary);assert.equal(old.regularAfterContributions,Math.round(gross*(100-ordinary)/100));
+ assert.deepEqual(a.assumedHistoricalContribution,{kind,gross,rate,afterContributions:Math.round(gross*(100-rate)/100),contributions:Math.round(gross*rate/100)});
  assert.equal(a.eligibleGross,old.eligibleGross);assert.equal(a.days,old.days);assert.equal(a.ceiling,old.ceiling);
  assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);
  assert.equal(d.calculation.percent,b.result.simplified.percent);
@@ -2384,7 +2389,7 @@ for(const [y,category,kind,from,to,window,rate] of [
  assert.equal(d.status,'calculated');assert.deepEqual(e.result.simplified,b.result.simplified);
  const old=b.result.simplified.annual.find(a=>a.year===y),a=d.calculation.annual.find(a=>a.year===y);
  assert.equal(old.contributionRate,17);assert.equal(a.assumedHistoricalContribution.rate,rate);
- assert.equal(a.regularAfterContributions,gross*(100-rate)/100);assert.equal(a.eligibleGross,old.eligibleGross);assert.equal(a.days,old.days);assert.equal(a.ceiling,old.ceiling);
+ assert.equal(a.regularAfterContributions,Math.round(gross*(100-rate)/100));assert.equal(a.eligibleGross,old.eligibleGross);assert.equal(a.days,old.days);assert.equal(a.ceiling,old.ceiling);
  const row=year(d,y).row;assert.equal(row.assumedHistoricalRegime,kind);assert.equal(row.assumedHistoricalPartialWindow,window);assert.equal(row.ordinaryInsuredIncome,undefined);
  const reviewed=netEarnings({year:y,regular:0,bonus:0,exempt:0,days:a.days,capAlreadyApplied:true,ordinaryInsuredIncome:{kind,paymentFrom:from,paymentTo:to,gross,regimeConfirmed:true}});
  for(const field of ['regularAfterContributions','tax','net','valorised'])assert.equal(a[field],reviewed[field]);
@@ -2394,7 +2399,6 @@ for(const [y,category,kind,from,to,window,rate] of [
 for(const [y,category,from,to] of [
  [2009,'company-member','2009-01-01','2009-07-01'],
  [2009,'company-member','2009-07-01','2009-12-31'],
- [2009,'contractor','2009-01-01','2009-06-30'],
  [2010,'contractor','2010-01-10','2010-12-31'],
  [2010,'contractor','2010-01-01','2010-01-10'],
  [2010,'self-employed','2010-01-11','2010-12-31'],
@@ -2593,4 +2597,16 @@ test('early historical concurrent refinement refuses other bases, incomplete cov
   const l=cappedConcurrentCareer(2004),w=l.earnings.find(w=>w.start==='2004-01-01');w.category='company-member';w.contributionBase=w.regular;w.regular=null;l.insurance.find(w=>w.start==='2004-01-01').category='company-member';
   const member=year(prepareSimplifiedPdf(get(l)),2004);assert.equal(member.status,'concurrent-baseline');assert.equal(prepareDetailedPlan([member],true)[0].status,'simplified');
   const missing=cappedConcurrentCareer(2004);missing.earnings.pop();withheld(get(missing),'unresolved-years');
+});
+
+// Phase 134: isolated mandate source periods spanning or on either side of
+// the payroll health / entrepreneur levy changes, with unchanged baseline.
+for(const [y,from,to,rate] of [[2006,'01-01','08-31',13.1],[2006,'09-01','12-31',13.1],[2006,'08-31','09-01',13.1],[2009,'01-01','06-30',15.5],[2009,'07-01','12-31',15.5],[2009,'06-30','07-01',15.5]])test(`isolated mandate ${y}-${from}–${to} retains pension rate ${rate}%`,()=>{
+ const gross=10000,r=cappedBaseReview(y,{category:'contractor',start:`${y}-${from}`,end:`${y}-${to}`,contributionBase:gross});
+ const p=prepareSimplifiedPdf(r),entry=year(p,y),d=prepareDetailedPlan([entry],true)[0];
+ assert.equal(entry.status,'reported-base-baseline');assert.equal(d.status,'estimated');
+ assert.equal(d.row.assumedHistoricalRegime,'standard-insured-mandate');assert.equal(d.row.assumedHistoricalPartialWindow,undefined);
+ const a=netEarnings(d.row);assert.equal(a.assumedHistoricalContribution.rate,rate);assert.equal(a.regularAfterContributions,Math.round(gross*(100-rate)/100));
+ assert.equal(d.row.days,entry.row.days);assert.equal(d.row.regular,entry.row.regular);
+ if(y===2006)assert.match(d.reason,/4,6%/);
 });

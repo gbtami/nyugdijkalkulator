@@ -100,7 +100,7 @@ for(const year of Array.from({length:10},(_,i)=>2010+i)) {
  });
 }
 test('mandate regime rejects unsupported, transitional and unconfirmed payments',()=>{
- for(const [from,to] of [['1996-01-01','1996-12-31'],['2009-01-01','2009-12-31'],['2010-01-10','2010-01-11'],['2019-12-31','2020-01-01'],['2020-01-01','2020-06-30'],['2020-07-01','2020-12-31']])assert.throws(()=>ordinaryInsuredContribution(reviewed('standard-insured-mandate',from,to)));
+ for(const [from,to] of [['1996-01-01','1996-12-31'],['2010-01-10','2010-01-11'],['2019-12-31','2020-01-01'],['2020-01-01','2020-06-30'],['2020-07-01','2020-12-31']])assert.throws(()=>ordinaryInsuredContribution(reviewed('standard-insured-mandate',from,to)));
  assert.throws(()=>ordinaryInsuredContribution({...reviewed('standard-insured-mandate','2019-01-01','2019-12-31'),regimeConfirmed:false}));
 });
 test('reviewed mandate and employee netting combine before annual tax',()=>{
@@ -131,7 +131,7 @@ test('earlier ordinary income refuses cross-year payments and unsupported regime
   assert.throws(()=>ordinaryInsuredContribution(reviewed(kind,'2004-12-31','2005-01-01')));
   assert.throws(()=>ordinaryInsuredContribution({...reviewed(kind,'1998-01-01','1998-12-31'),regimeConfirmed:false}));
  }
- assert.throws(()=>ordinaryInsuredContribution(reviewed('standard-insured-mandate','2005-01-01','2005-12-31')));
+ assert.throws(()=>ordinaryInsuredContribution(reviewed('standard-insured-mandate','2005-12-31','2006-01-01')));
 });
 test('1998 mixed ordinary netting uses a single annual tax calculation and verified cap',()=>{
  const component=reviewed('standard-insured-mandate','1998-07-01','1998-12-31',200000);
@@ -142,4 +142,13 @@ test('1998 mixed ordinary netting uses a single annual tax calculation and verif
  assert.throws(()=>netEarnings({...input,capAlreadyApplied:false}));
  assert.throws(()=>netEarnings({...input,capDays:1}));
  // Tax is the existing pension-specific notional-tax model, not actual payroll tax.
+});
+
+// Phase 134: pension-specific standard mandate deductions, not payroll rates.
+for(const [year,rate] of [[2005,12.5],[2006,13.1],[2007,15.5],[2008,15.5],[2009,15.5]])test(`standard mandate ${year}: no employee or entrepreneur levy`,()=>{
+ const result=ordinaryInsuredContribution(reviewed('standard-insured-mandate',`${year}-01-01`,`${year}-12-31`));
+ assert.equal(result.rate,rate);assert.equal(result.afterContributions,100000-rate*1000);
+});
+for(const [year,from,to,rate] of [[2006,'01-01','08-31',13.1],[2006,'09-01','12-31',13.1],[2006,'08-31','09-01',13.1],[2009,'01-01','06-30',15.5],[2009,'07-01','12-31',15.5],[2009,'06-30','07-01',15.5]])test(`mandate pension rate ${year}-${from} to ${to} does not change at payroll/entrepreneur transition`,()=>{
+ assert.equal(ordinaryInsuredContribution(reviewed('standard-insured-mandate',`${year}-${from}`,`${year}-${to}`)).rate,rate);
 });

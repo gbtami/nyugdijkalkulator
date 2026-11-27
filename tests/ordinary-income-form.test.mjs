@@ -57,7 +57,7 @@ test('nonemployee inputs participate in review snapshots and empty-state checks'
 });
 
 test('new historical and modern form regimes use the supported interval and cap policy',()=>{
- const historic=row(2009,{days:'181',ordinaryIncome:{gross:'400000',paymentFrom:'2009-01-01',paymentTo:'2009-06-30',capDays:'181',confirmed:true}});
+ const historic=row(2009,{days:'181',ordinaryIncome:{kind:'standard-entrepreneur',gross:'400000',paymentFrom:'2009-01-01',paymentTo:'2009-06-30',capDays:'181',confirmed:true}});
  assert.equal(netEarnings(toPensionInput(form(historic)).earnings.find(r=>r.year===2009)).ordinaryInsuredContribution.rate,19.5);
  assert.throws(()=>toPensionInput(form({...historic,ordinaryIncome:{...historic.ordinaryIncome,paymentTo:'2009-07-01'}})));
  const modern=row(2026,{days:'120',ordinaryIncome:{gross:'1600000',paymentFrom:'2026-01-01',paymentTo:'2026-04-30',capDays:'',confirmed:true}});
@@ -78,12 +78,12 @@ test('new PDF base drafts retain uncertainty and never copy dates or confirmatio
  for(const [year,category] of [[2005,'self-employed'],[2007,'primary-company-member'],[2024,'contractor']]){
   const review=reviewRegistry(datedLayout(year,category),start);
   const draft=planOrdinaryDraft(review,start,row(year,{}));
-  assert.deepEqual(draft.ordinaryIncome,{gross:'160000',paymentFrom:'',paymentTo:'',capDays:'',confirmed:false});
+  assert.deepEqual(draft.ordinaryIncome,{...(year<2020?{kind:'standard-entrepreneur'}:{}),gross:'160000',paymentFrom:'',paymentTo:'',capDays:'',confirmed:false});
   assert.equal(new PrefillSession(review).status(form(draft),year),'pending');
  }
 });
 test('new draft rules reject ambiguous categories and unsupported windows',()=>{
- for(const [year,category,from,to] of [[2006,'self-employed'],[2009,'self-employed','2009-01-01','2009-12-31'],[2020,'self-employed','2020-01-01','2020-12-31'],[2024,'mixed-insured'],[2024,'company-member'],[2008,'contractor']]){
+ for(const [year,category,from,to] of [[2006,'self-employed'],[2009,'self-employed','2009-01-01','2009-12-31'],[2020,'self-employed','2020-01-01','2020-12-31'],[2024,'mixed-insured'],[2024,'company-member']]){
   assert.equal(ordinaryBaseDraft(reviewRegistry(datedLayout(year,category,from,to),start),year),undefined);
  }
 });
@@ -196,5 +196,13 @@ test('1998 concurrent relationship or benefit evidence continues to block a mand
   const l=datedLayout(1998,'contractor');
   l.insurance.push({...l.insurance[0],serial:2,category});
   assert.equal(ordinaryBaseDraft(reviewRegistry(l,start),1998),undefined);
+ }
+});
+
+test('2005–09 mandate drafts preserve explicit category and never confirm payment dates',()=>{
+ for(const year of [2005,2006,2007,2008,2009]){
+  const review=reviewRegistry(datedLayout(year,'contractor'),start);
+  const draft=planOrdinaryDraft(review,start,row(year,{}));
+  assert.deepEqual(draft.ordinaryIncome,{...(year===2006?{}:{kind:'standard-insured-mandate'}),gross:'160000',paymentFrom:'',paymentTo:'',capDays:'',confirmed:false});
  }
 });

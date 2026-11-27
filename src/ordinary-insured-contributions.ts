@@ -22,7 +22,7 @@ export interface RegimeWindow {
   rateTenths: number;
 }
 // Documented standard cases only. See ORDINARY-INSURED-INCOME.md for sources,
-// exclusions and why 2006 and the second half of 2009 are not supported.
+// exclusions and why 2006 and the second half of 2009 entrepreneurs remain unsupported.
 const windows: readonly RegimeWindow[] = [
   {kind:'primary-sole-proprietor',from:'1995-04-01',to:'1995-12-31',rateTenths:100},
   {kind:'primary-company-member',from:'1996-01-01',to:'1996-12-31',rateTenths:100},
@@ -34,6 +34,10 @@ const windows: readonly RegimeWindow[] = [
   {kind:'standard-entrepreneur',from:'2007-01-01',to:'2007-12-31',rateTenths:195},
   {kind:'standard-entrepreneur',from:'2008-01-01',to:'2008-12-31',rateTenths:195},
   {kind:'standard-entrepreneur',from:'2009-01-01',to:'2009-06-30',rateTenths:195},
+  // Mandates are not subject to either employment or entrepreneur levy.
+  // 2006 uses the pension-specific Tny 22(7) health deduction (4.6%),
+  // not either historical payroll health rate.
+  ...[125,131,155,155,155].map((rateTenths,i):RegimeWindow=>({kind:'standard-insured-mandate',from:`${2005+i}-01-01`,to:`${2005+i}-12-31`,rateTenths})),
   // Standard entrepreneur personal deductions after the separate levy ended.
   // Confirmation excludes old-law payments and differing contribution bases.
   ...Array.from({length:10},(_,i):RegimeWindow=>({kind:'standard-entrepreneur',from:i===0?'2010-01-11':`${2010+i}-01-01`,to:`${2010+i}-12-31`,rateTenths:i===0?170:i===1?175:185})),
