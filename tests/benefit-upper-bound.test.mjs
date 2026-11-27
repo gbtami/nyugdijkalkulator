@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculatePension} from '../dist/pension.js';
-import {benefitUpperBounds,inverseValorisedThreshold} from '../dist/benefit-upper-bound.js';
+import {benefitUpperBounds,inverseValorisedThreshold,taxable1997NetUpper,inverse1997TaxableGrossThreshold} from '../dist/benefit-upper-bound.js';
 import {benefitUpperBoundReference} from '../dist/pdf/benefit-upper-bound-reference.js';
 import {compareFavourable} from '../dist/favourable.js';
+import {roundProduct} from '../dist/rounding.js';
+import {factorThousandths} from '../dist/valorisation-2026.js';
 
 const common={start:'2026-12-01',historyConfirmed:true,serviceDays:7300,amountServiceDays:7300,pensionType:'full',delayDays:0,
  earnings:Array.from({length:11},(_,i)=>({year:2013+i,regular:3600000,bonus:0,exempt:0,days:365}))};
@@ -117,4 +119,37 @@ test('no family partition for a single family or ambiguous cross-family annual r
  assert.deepEqual(benefitUpperBoundReference(rows,base).familyScenarios,[]);
  rows[1]=benefitRow(2025,'gyed',null,10,['gyed','jobseekerAllowance']);
  assert.deepEqual(benefitUpperBoundReference(rows,base).familyScenarios,[]);
+});
+
+test('1997 hypothetical taxable bound uses zero contributions and maximum notional credit',()=>{
+ assert.equal(taxable1997NetUpper(0),0);
+ assert.equal(taxable1997NetUpper(100000),100000);
+ assert.equal(taxable1997NetUpper(700000),550200);
+ assert.equal(taxable1997NetUpper(684375),540044);
+ assert.equal(taxable1997NetUpper(903375),674259);
+ for(const gross of [-1,1.5,NaN,1e12+1])assert.throws(()=>taxable1997NetUpper(gross),RangeError);
+});
+test('inverse 1997 tax threshold is exact and monotone across tax bands',()=>{
+ for(const target of [0,100000,216000,250000,300000,500000,550200,600000,1000000,5000000]) {
+  const gross=inverse1997TaxableGrossThreshold(target);
+  assert.ok(gross>=target);
+  assert.ok(taxable1997NetUpper(gross)<=target);
+  assert.ok(taxable1997NetUpper(gross+1)>target);
+ }
+ for(const target of [-1,1.5,NaN])assert.throws(()=>inverse1997TaxableGrossThreshold(target),RangeError);
+ assert.equal(inverse1997TaxableGrossThreshold(1e12),null);
+});
+test('conditional tax threshold is offered only for isolated full-year missing 1997 GYED',()=>{
+ const rows=[benefitRow(1997,'gyed',null,365),benefitRow(2024,'gyes',5000,10),benefitRow(2025,'jobseekerAllowance',null,10)];
+ const r=benefitUpperBoundReference(rows,base),g=r.familyScenarios[1],t=g.grossSingleMissing;
+ assert.ok(t.taxable1997GrossThreshold>t.grossThreshold);
+ assert.equal(r.all,null);assert.equal(g.gross.all,null);
+ assert.equal(r.annual[0].grossUpper,null);
+ const at=n=>roundProduct(taxable1997NetUpper(n),factorThousandths(1997),1000);
+ assert.ok(at(t.taxable1997GrossThreshold)<=g.gross.unresolved.maxCombinedIncludedValorised);
+ assert.ok(at(t.taxable1997GrossThreshold+1)>g.gross.unresolved.maxCombinedIncludedValorised);
+ for(const row of [benefitRow(1997,'gyed',null,364),benefitRow(1997,'gyes',null,365),benefitRow(1997,'gyed',null,365,['gyed','gyes'])]) {
+  const single=benefitUpperBoundReference([row,...rows.slice(1)],base).familyScenarios[1].grossSingleMissing;
+  assert.equal(single.taxable1997GrossThreshold,undefined);
+ }
 });

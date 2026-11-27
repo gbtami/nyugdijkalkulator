@@ -207,6 +207,7 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
                 item.append(el('p',`${label}: ${b.all?`legfeljebb ${number.format(b.all.monthlyUpper)} Ft havi átlag; ${b.all.status==='cannot-improve'?'nem növelheti az átlagot':'nem eldönthető'}`:'a teljes csoport nem határolható'}.`));
                 if(b.unresolved)item.append(el('p',`Hiányos évek (${b.unresolved.years.join(', ')}, +${b.unresolved.additionalDays} osztónap) teljes éves valorizált nettó küszöbe együtt: ${b.unresolved.maxCombinedIncludedValorised===null?'nincs nemnegatív elegendő határ':`${number.format(b.unresolved.maxCombinedIncludedValorised)} Ft`}.`));
                 if(single)item.append(el('p',`${single.year}: ha a teljes éves beszámítható bruttó legfeljebb ${number.format(single.grossThreshold)} Ft, e csoport beszámítása nem növelheti az átlagot (nem becsült összeg vagy jogszabályi plafon).`));
+                if(single?.taxable1997GrossThreshold!==undefined)item.append(el('p',`Feltételes 1997. évi GYED-adóteszt: ha a teljes éves összeg adóköteles, és a beszámítható bruttó legfeljebb ${number.format(single.taxable1997GrossThreshold)} Ft, e csoport beszámítása járuléklevonás nélkül, a legnagyobb képzett adójóváírással sem növelheti az átlagot. Az adóbesorolás és a tényleges bruttó felső határ még nem igazolt.`));
               }
               items.append(item);
             }

@@ -482,3 +482,25 @@ not for arbitrary subdivisions within a family. No new historical rate,
 legal group, missing amount, service assumption, pension selection or release
 approval. Tests cover cross-family ambiguity, exact threshold boundary,
 multiple missing years and PDF trace integration; independent validation pending.
+
+## Phase 120 — Inverse threshold with conditional 1997 notional PIT
+
+FAV-10 retains its gross and contribution-only bounds, original family
+partitions and unresolved amounts. For exactly one missing family year,
+when it is an isolated 365-day 1997 GYED-only trace without an excluded
+annual earnings row, additionally invert the existing 1997 progressive tax
+table with zero contribution deductions and a deliberately generous full
+43,200 HUF notional credit. First invert valorisation exactly to the
+allowable nominal net, then use a monotone binary search for the largest
+integer gross whose conservative tax-adjusted upper bound does not exceed
+that net threshold. See HISTORICAL-BENEFITS phase 120 for primary legal
+checkpoints and the still unresolved classification and ceiling.
+
+The result is a conditional sufficient threshold, not an actual or maximum
+statutory benefit. It requires the complete amount to be taxable in 1997,
+full-year divisor coverage, no concurrent or other income, and the same
+baseline, grouping and known-year assumptions. It is not used to fill the
+missing gross, to change any unresolved flag, to choose a legal group or
+to alter either pension test amount. Non-1997, partial years, mixed types
+and mixed income are not eligible for this extra diagnostic. Synthetic
+boundary and guard tests only; no independent oracle or release approval.

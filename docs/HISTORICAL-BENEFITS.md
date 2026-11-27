@@ -136,3 +136,56 @@ missing amounts or new executable historical legal rates. For unemployment,
 retain the phase 116 exception and claim-transition blockers; no simple
 minimum-wage multiple is adopted. See FAVOURABLE phase 118 for reuse of the
 already implemented BEN-01/BEN-05 contribution stage without PIT.
+
+## Phase 120 — Preserved GYED and conditional 1997 tax threshold
+
+Sources consulted 2026-11-27:
+
+- [183/1993 (XII. 31.) Korm. §§1,5](https://njt.jog.gov.hu/jogszabaly/1993-183-20-22)
+  replaces R. §67 effective 1994-01-01. It specifies 75% for two years of
+  continuous insurance and 65% otherwise, with exceptions, the minimum and
+  the reference to TGYÁS daily earnings or T. §25(2)–(3). It does not itself
+  give a universal numeric maximum. Its §67(6) also incorporates R. §58.
+- Gábos András, *A magyar jóléti rendszer*, Esély 1996/3,
+  [article, printed p. 68 and notes 48–49](https://epa.oszk.hu/05500/05577/00045/pdf/EPA05577_esely_1996_3.pdf)
+  describes the 2,500 HUF daily earnings-base ceiling as of 1995-03-12.
+  The cited laws are 1992 IX (T. §22/A), 1993 VIII (T. §103/B) and
+  183/1993 Korm. This is contemporary secondary corroboration, not proof
+  of every 1996/97 award. In particular T. §25(3) uses a separate 180-day
+  earnings history; the interaction with the ceiling must be established.
+  The PDF text was accessible but the page-image request failed.
+- [1996 XXII §36(4)(b)](https://mkogy.jogtar.hu/jogszabaly?docid=99600022.TV)
+  preserves the prior GYED establishment/payment rules for children born
+  before 1996-04-15. It is not sufficient by itself to establish the
+  treatment of earlier award dates, resumed claims, arrears, exceptional
+  awards or every historical earnings basis. Do not apply the 1997 general
+  daily contribution ceiling to GYED as if it were the benefit ceiling.
+- [1995 CXVII original §3 point 21 and Annex 1](https://njt.jog.gov.hu/jogszabaly/1995-117-00-00.0)
+  distinguishes taxable social insurance benefits from exempt income; its
+  original §34 names GYES but not GYED in the special tax reduction list.
+  This is evidence for investigation, not a complete 1997 tax classification
+  audit of preserved GYED. Check the effective 1997 exemption provisions
+  and amendments before asserting full taxability.
+- [1996 LXXXIII §§18,20](https://mkogy.jogtar.hu/jogszabaly?docid=99600083.TV)
+  provides the 1997 progressive tax bands (20, 22, 31, 35, 39, 42%) and
+  the wage credit of 20%, at most 3,600 HUF per eligibility month. These
+  confirm the existing tax table. Independently, the 2026 award
+  [Vhr §14(6), §15(2)–(5)(d)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.100)
+  uses the historical tax table and permits the notional 1997 credit of
+  20%, at most 43,200 HUF, with no additional discretionary credits.
+  The notional and actual credits are distinct.
+
+For a hypothetical fully taxable isolated full-year 1997 amount, let `G`
+be a complete gross ceiling. Ignore all contributions and allow the full
+43,200 HUF credit even if the actual credit would be smaller. Then
+`G - max(0, progressiveTax(1997,G) - 43200)` bounds the included annual net
+under the existing whole-HUF rounding and tax assumptions. Monotonicity
+follows because every marginal rate is less than 100%; reducing the amount
+for contributions cannot increase the upper bound. This is not a new
+historical deduction rate or net estimate. For illustration only, a
+hypothetical 2,500 HUF earnings-base ceiling and 75% rate for 365 days
+would give 684,375 HUF gross and a conditional 540,044 HUF net upper bound.
+The ceiling itself is NOT yet established for all preserved GYED awards,
+and a complete payment-year amount need not equal entitlement days times
+an ordinary daily maximum. No inferred payment, cap or taxable status is
+passed to the pension engine. See FAVOURABLE phase 120 for the inverse test.

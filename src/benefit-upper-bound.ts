@@ -1,6 +1,7 @@
 import {yearDays} from './historical.js';
 import {factorThousandths} from './valorisation-2026.js';
 import {roundProduct} from './rounding.js';
+import {progressiveTax} from './net-earnings.js';
 import type {calculatePension} from './pension.js';
 
 type Calculation=ReturnType<typeof calculatePension>;
@@ -23,6 +24,29 @@ export function inverseValorisedThreshold(year:number,target:number|bigint):numb
   const result=Number(((2n*t+1n)*1000n-1n)/(2n*BigInt(factorThousandths(year))));
   if(!Number.isSafeInteger(result))throw new RangeError('Unsafe gross threshold');
   return result;
+}
+
+/** Conditional upper bound for a wholly taxable, isolated full-year 1997
+ * amount: zero contributions, maximum permitted notional credit. The caller
+ * must establish the tax classification and a complete gross ceiling; this
+ * function does neither. The rounded net function is nondecreasing because
+ * every marginal rate is below 100%. See HISTORICAL-BENEFITS phase 120. */
+export function taxable1997NetUpper(gross:number):number {
+  return gross-Math.max(0,progressiveTax(1997,gross)-43200);
+}
+
+/** Invert the conditional net bound exactly under the existing whole-HUF
+ * rounding convention. No inferred payment or statutory gross ceiling. */
+export function inverse1997TaxableGrossThreshold(netTarget:number):number|null {
+  if(!Number.isSafeInteger(netTarget)||netTarget<0)throw new RangeError('Invalid net threshold');
+  let lo=0,hi=1e12;
+  if(taxable1997NetUpper(hi)<=netTarget)return null;
+  while(hi-lo>1) {
+    const mid=lo+Math.floor((hi-lo)/2);
+    if(taxable1997NetUpper(mid)<=netTarget)lo=mid;
+    else hi=mid;
+  }
+  return lo;
 }
 
 /** Research diagnostic, not legal grouping or an included net estimate.

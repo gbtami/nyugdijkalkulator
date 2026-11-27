@@ -1,4 +1,4 @@
-import {benefitUpperBounds,inverseValorisedThreshold,type BenefitUpperBoundYear} from '../benefit-upper-bound.js';
+import {benefitUpperBounds,inverseValorisedThreshold,inverse1997TaxableGrossThreshold,type BenefitUpperBoundYear} from '../benefit-upper-bound.js';
 import type {calculatePension} from '../pension.js';
 import type {historicalGyesReferences} from './historical-gyes-reference.js';
 import type {IsolatedBenefitKind} from '../benefit-netting.js';
@@ -67,8 +67,18 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
       const contribution=contributionOnly&&tightRows.some(row=>row.afterContributionsUpper!==undefined)?benefitUpperBounds(base,tightRows):null;
       function singleMissingGross(b:typeof gross) {
         const u=b.unresolved;
-        return u&&u.years.length===1&&u.maxCombinedIncludedValorised!==null?
-          {year:u.years[0]!,grossThreshold:inverseValorisedThreshold(u.years[0]!,u.maxCombinedIncludedValorised)}:null;
+        if(!u||u.years.length!==1||u.maxCombinedIncludedValorised===null)return null;
+        const year=u.years[0]!,grossThreshold=inverseValorisedThreshold(year,u.maxCombinedIncludedValorised);
+        // Only a missing, isolated full-year GYED trace qualifies for this
+        // explicitly hypothetical tax threshold. Never infer taxable status
+        // or a benefit ceiling from its registry label.
+        const entry=years.find(y=>y.year===year);
+        const taxable1997GrossThreshold=year===1997&&u.additionalDays===365&&
+          entry?.status==='benefit-baseline'&&entry.trace.kind==='gyed'&&
+          (entry.trace.kinds??[entry.trace.kind]).every(k=>k==='gyed')&&
+          !entry.trace.wage&&!base.annual.some(a=>a.year===year)?
+          inverse1997TaxableGrossThreshold(grossThreshold):null;
+        return {year,grossThreshold,...(taxable1997GrossThreshold===null?{}:{taxable1997GrossThreshold})};
       }
       return {family:f,years:rows.map(r=>r.year),gross,contribution,
         grossSingleMissing:singleMissingGross(gross),contributionSingleMissing:contribution?singleMissingGross(contribution):null};
