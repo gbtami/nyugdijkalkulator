@@ -9,9 +9,10 @@ export interface ProportionalServiceTrace {
   gross:number;
   minimumWageTotal:number;
   months:number;
+  /** Recognised days before proportional reduction; excludes unpaid leave. */
   insuredDays:number;
   amountDays:number;
-  /** Present for partial months or explicitly identified sickness benefit. */
+  /** Present for partial months or explicitly identified absences. */
   paidPeriod?:{days:number;partialMonthDays:number;sicknessDays:number;amountDays:number};
 }
 interface Period {start:string;end:string}
@@ -22,10 +23,11 @@ function validInterval(start:string,end:string):boolean {
 }
 
 /** Vhr 56(1)–(2), single-year insurance, with independently identified fully
- * recognised non-contributory sickness days. Full paid months use the monthly
- * minimum; other paid days use 1/30. Keep the denominator in thirtieths of HUF
+ * recognised non-contributory sickness days and non-recognised unpaid leave.
+ * insuredDays excludes unpaid leave, so reductions apply to recognised days.
+ * Full paid months use the monthly minimum; other paid days use 1/30. Keep the denominator in thirtieths of HUF
  * for exact arithmetic, rounding only the resulting day count upward. */
-export function proportionalPeriodService(start:string,end:string,gross:number,sickness:readonly Period[]=[]):ProportionalServiceTrace|undefined {
+export function proportionalPeriodService(start:string,end:string,gross:number,sickness:readonly Period[]=[],unpaidLeave:readonly Period[]=[]):ProportionalServiceTrace|undefined {
   if(!validInterval(start,end)||!Number.isSafeInteger(gross)||gross<=0||gross>1e12)return;
   const year=Number(start.slice(0,4));
   // Tny 39 reaches back to 1997 for the supported 2026 award.
@@ -33,13 +35,14 @@ export function proportionalPeriodService(start:string,end:string,gross:number,s
   // PDF wage-to-base assumptions are guarded separately below.
   if(year<1997||year>2026)return;
   const a=Date.parse(start),b=Date.parse(end),excluded=new Set<number>();
-  for(const period of sickness) {
+  for(const period of [...sickness,...unpaidLeave]) {
     if(!validInterval(period.start,period.end)||period.start<start||period.end>end)return;
     for(let d=Date.parse(period.start);d<=Date.parse(period.end);d+=DAY) {
       if(excluded.has(d))return; // do not infer ownership of duplicate exclusions
       excluded.add(d);
     }
   }
+  const unpaidDays=unpaidLeave.reduce((n,p)=>n+(Date.parse(p.end)-Date.parse(p.start))/DAY+1,0);
   let minimumThirtieths=0,months=0,partialMonthDays=0;
   for(let m=new Date(a).getUTCMonth();m<=new Date(b).getUTCMonth();m++) {
     const first=Date.UTC(year,m,1),next=Date.UTC(year,m+1,1);
@@ -49,12 +52,13 @@ export function proportionalPeriodService(start:string,end:string,gross:number,s
     if(paid===(next-first)/DAY) {minimumThirtieths+=minimum*30;months++;}
     else {minimumThirtieths+=minimum*paid;partialMonthDays+=paid;}
   }
-  const insuredDays=(b-a)/DAY+1,paidDays=insuredDays-excluded.size;
+  const calendarDays=(b-a)/DAY+1,insuredDays=calendarDays-unpaidDays,paidDays=calendarDays-excluded.size;
+  const sicknessDays=excluded.size-unpaidDays;
   if(!paidDays||!minimumThirtieths)return;
   const denominator=BigInt(minimumThirtieths),numerator=BigInt(gross)*30n;
   const amountPaidDays=numerator>=denominator?paidDays:Number((numerator*BigInt(paidDays)+denominator-1n)/denominator);
-  return {gross,minimumWageTotal:minimumThirtieths/30,months,insuredDays,amountDays:amountPaidDays+excluded.size,
-    ...(partialMonthDays||excluded.size?{paidPeriod:{days:paidDays,partialMonthDays,sicknessDays:excluded.size,amountDays:amountPaidDays}}:{})};
+  return {gross,minimumWageTotal:minimumThirtieths/30,months,insuredDays,amountDays:amountPaidDays+sicknessDays,
+    ...(partialMonthDays||excluded.size?{paidPeriod:{days:paidDays,partialMonthDays,sicknessDays,amountDays:amountPaidDays}}:{})};
 }
 
 /** Whole-month convenience API; the partial-period calculation is separate. */

@@ -1307,7 +1307,7 @@ for(const [name,modify] of [
  ['incorrect absence count',l=>l.earnings.at(-1).unpaidDays=9],
  ['duplicate absence',l=>l.earnings.push({...l.earnings.at(-1),serial:51})],
  ['paid absence',l=>l.earnings.at(-1).regular=100],
- ['low wage',l=>l.earnings.find(w=>w.start==='2016-01-01').regular=100000],
+ ['zero wage',l=>l.earnings.find(w=>w.start==='2016-01-01').regular=0],
  ['bonus',l=>l.earnings.find(w=>w.start==='2016-01-01').bonus=100],
  ['EKHO hint',l=>l.earnings.at(-1).ekhoEvidence=true],
  ['other insurance',l=>l.insurance.push({...l.insurance[10],serial:51,recognisedDays:0})],
@@ -1392,7 +1392,7 @@ for(const [name,modify] of [
  ['contradictory hints',l=>l.earnings.at(-1).unpaidLeave=true],
  ['reported benefit money',l=>l.earnings.at(-1).regular=20000],
  ['wrong day count',l=>l.earnings.at(-1).unpaidDays=19],
- ['low wage',l=>l.earnings.find(w=>w.start==='2016-01-01').regular=100000],
+ ['zero wage',l=>l.earnings.find(w=>w.start==='2016-01-01').regular=0],
  ['service deficit includes sickness',l=>{l.insurance.find(w=>w.start==='2016-01-01').recognisedDays-=20;l.serviceStatements[0].days-=20;if(l.serviceStatements[0].days<0){l.serviceStatements[0].years--;l.serviceStatements[0].days+=365;}}],
  ['paid sick leave evidence',l=>l.earnings.at(-1).paidSickLeaveEvidence=true],
 ])test(`mixed absence preparation refuses ${name}`,()=>withheld(get((()=>{const l=mixedAbsenceCareer();modify(l);return l;})()),'unresolved-years'));
@@ -1610,4 +1610,57 @@ test('GYÁP plus unpaid leave refuses contradictory fully recognised service',()
 test('GYÁP full-wage baseline refuses competing insurance',()=>{
  const l=childSickness(sicknessCareer());l.insurance.push(insurance(wage(2014,{serial:100}),{category:'contractor'}));
  const r=get(l);assert.ok(year(r,2014).issues.includes('unpaid-ambiguous'));assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
+});
+
+// Phase 90: only the paid-day shortfall reduces already recognised service.
+const leave2016={start:'2016-02-01',end:'2016-02-10'};
+const sick2016={start:'2016-03-01',end:'2016-03-20'};
+test('combined proportional arithmetic excludes both absences but restores only sickness',()=>{
+ const t=proportionalPeriodService('2016-01-01','2016-12-31',610500,[sick2016],[leave2016]);
+ assert.deepEqual(t,{gross:610500,minimumWageTotal:1221000,months:10,insuredDays:356,amountDays:188,paidPeriod:{days:336,partialMonthDays:30,sicknessDays:20,amountDays:168}});
+});
+for(const [gross,amount] of [[610500,188],[610501,189],[1221000,356],[1221001,356],[1,21]])test(`mixed absences: exact service arithmetic for base ${gross}`,()=>{
+ const l=mixedAbsenceCareer();l.earnings.find(w=>w.start==='2016-01-01').regular=gross;
+ const r=get(l),before=structuredClone(r),p=prepareSimplifiedPdf(r),entry=year(p,2016);
+ assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7295);assert.equal(p.input.amountServiceDays,7295-356+amount);
+ assert.equal(entry.row.days,336);assert.equal(entry.row.regular,gross);assert.equal(entry.trace.paidPeriodMinimum,1221000);
+ assert.equal(entry.proportionalService?.amountDays,amount===356?undefined:amount);
+ assert.equal(p.assumptions.includes('assumed-proportional-service'),amount<356);
+ assert.equal(p.assumptions.includes('amount-service-equals-entitlement'),amount===356);
+ const e=estimatePdfComparison(r);assert.equal(e.status,'calculated');assert.equal(e.result.simplified.days,7275);assert.deepEqual(r,before);
+});
+test('unpaid leave alone gets no full-value add-back',()=>{
+ const l=partialLeaveCareer();l.earnings.find(w=>w.start==='2016-01-01').regular=645650;
+ const p=prepareSimplifiedPdf(get(l)),t=year(p,2016).proportionalService;
+ assert.equal(p.status,'prepared');assert.equal(t.minimumWageTotal,1291300);assert.equal(t.insuredDays,356);assert.equal(t.amountDays,178);assert.equal(t.paidPeriod.sicknessDays,0);assert.equal(p.input.amountServiceDays,7117);
+});
+for(const flag of ['accidentSicknessBenefit','childCareSicknessBenefit'])test(`mixed low pay supports ${flag}`,()=>{
+ const l=mixedAbsenceCareer();delete l.earnings.at(-1).sicknessBenefit;l.earnings.at(-1)[flag]=true;l.earnings.find(w=>w.start==='2016-01-01').regular=610500;
+ const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,2016).proportionalService.amountDays,188);assert.equal(p.input.amountServiceDays,7127);
+});
+for(const y of [2013,2019])test(`mixed low pay supported boundary ${y}`,()=>{
+ const l=mixedAbsenceCareer(y);l.earnings.find(w=>w.start===`${y}-01-01`).regular=500000;
+ const p=prepareSimplifiedPdf(get(l)),t=year(p,y).proportionalService;assert.equal(p.status,'prepared');assert.equal(t.insuredDays,355);assert.equal(t.paidPeriod.days,335);assert.equal(p.input.amountServiceDays,7295-355+t.amountDays);
+});
+for(const y of [2012,2020,2021])test(`mixed low pay unsupported boundary ${y}`,()=>{
+ const l=mixedAbsenceCareer(y);l.earnings.find(w=>w.start===`${y}-01-01`).regular=500000;withheld(get(l),'unresolved-years');
+});
+for(const [label,sick,leave] of [
+ ['overlap',[sick2016],[sick2016]],['duplicate leave',[],[leave2016,leave2016]],
+ ['outside',[],[{start:'2015-12-31',end:'2016-01-01'}]],['invalid date',[],[{start:'2016-02-30',end:'2016-03-01'}]],
+ ['all days',[],[{start:'2016-01-01',end:'2016-12-31'}]],
+])test(`proportional arithmetic refuses ${label}`,()=>assert.equal(proportionalPeriodService('2016-01-01','2016-12-31',610500,sick,leave),undefined));
+test('partial insurance reduction accumulates with another independently proportional year',()=>{
+ const l=mixedAbsenceCareer();l.earnings.find(w=>w.start==='2016-01-01').regular=610500;l.earnings.find(w=>w.start==='2017-01-01').regular=1250000;
+ const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,7295-168-66);assert.equal(p.input.serviceDays,7295);
+});
+test('mixed low pay and detailed mandate refinement use the same service and divisor',()=>{
+ const l=mixedAbsenceCareer();l.earnings.find(w=>w.start==='2016-01-01').regular=610500;
+ const w=l.earnings.find(w=>w.start==='2019-01-01');Object.assign(w,{category:'contractor',regular:null,contributionBase:6000000});l.insurance.find(i=>i.start===w.start).category='contractor';
+ const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'calculated');
+ for(const c of [e.result.simplified,e.result.detailed.calculation]){assert.equal(c.days,7275);assert.equal(c.serviceYears,19);assert.equal(c.percent,51);}
+});
+test('fractional reference and partial month retain exact thirtieths',()=>{
+ const t=proportionalPeriodService('2014-08-01','2014-08-10',10150,[{start:'2014-08-03',end:'2014-08-05'}],[{start:'2014-08-06',end:'2014-08-07'}]);
+ assert.equal(t.minimumWageTotal,101500*5/30);assert.equal(t.insuredDays,8);assert.equal(t.amountDays,6);assert.deepEqual(t.paidPeriod,{days:5,partialMonthDays:5,sicknessDays:3,amountDays:3});
 });

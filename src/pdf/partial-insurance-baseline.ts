@@ -1,7 +1,7 @@
 import {supportedSickness} from './sickness-evidence.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {PensionRow} from '../pension.js';
-import {proportionalPeriodService} from './proportional-service.js';
+import {proportionalPeriodService,type ProportionalServiceTrace} from './proportional-service.js';
 import {sourceRecordsForYear} from './source-records.js';
 
 const DAY=86400000;
@@ -11,13 +11,13 @@ export interface PartialInsuranceTrace {
   recognisedDays:number;
   unpaidLeaveDays:number;
   sicknessDays:number;
-  fullPeriodMinimum:number;
+  paidPeriodMinimum:number;
 }
 
 /** A narrow uncapped, pre-contribution-floor scenario. The authority's
  * recognised total is already reduced; the explicit leave dates establish the
  * divisor independently. Never place unidentified missing service days. */
-export function partialInsuranceBaseline(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:PartialInsuranceTrace}|undefined {
+export function partialInsuranceBaseline(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:PartialInsuranceTrace;proportionalService?:ProportionalServiceTrace}|undefined {
   const {year,issues}=entry;
   if(year<2013||year>2019||!issues.includes('partially-recognised-insurance')||
     issues.some(i=>i!=='partially-recognised-insurance'&&i!=='insurance-coverage'&&i!=='partial-document-year')||
@@ -39,11 +39,15 @@ export function partialInsuranceBaseline(review:RegistryReview,entry:AnnualRevie
     last=a.end;
   }
   if(calendarDays-unpaidLeaveDays!==i.recognisedDays||calendarDays-unpaidLeaveDays-sicknessDays<=0)return;
-  // Sufficient, deliberately conservative threshold: even the minimum for the
-  // entire span (before exclusions) is met. Do not invent a proportional
-  // reduction or apply the sickness-day add-back to unpaid leave.
-  const full=proportionalPeriodService(w.start,w.end,w.regular);
-  if(!full||w.regular<full.minimumWageTotal)return;
-  return {row:{year,regular:w.regular,bonus:0,exempt:0,days:calendarDays-unpaidLeaveDays-sicknessDays},
-    trace:{calendarDays,recognisedDays:i.recognisedDays,unpaidLeaveDays,sicknessDays,fullPeriodMinimum:full.minimumWageTotal}};
+  // Exclude both absence types from the reference; only sickness counts as
+  // recognised service. Under the existing wage-as-base and Tny 39 assumptions,
+  // reduce the already recognised total by the paid-period shortfall only.
+  const service=proportionalPeriodService(w.start,w.end,w.regular,
+    absences.filter(a=>supportedSickness(a)),absences.filter(a=>a.unpaidLeave));
+  const days=calendarDays-unpaidLeaveDays-sicknessDays;
+  if(!service||service.insuredDays!==i.recognisedDays||service.paidPeriod?.days!==days||
+    service.paidPeriod.sicknessDays!==sicknessDays)return;
+  return {row:{year,regular:w.regular,bonus:0,exempt:0,days},
+    trace:{calendarDays,recognisedDays:i.recognisedDays,unpaidLeaveDays,sicknessDays,paidPeriodMinimum:service.minimumWageTotal},
+    ...(service.amountDays<service.insuredDays?{proportionalService:service}:{})};
 }

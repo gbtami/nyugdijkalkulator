@@ -103,7 +103,7 @@ Annual maintenance: add new year pack only after official coefficients published
 - [ ] Verify authentic EKHO PDF field semantics, historical pension-specific netting, mixed/lower-rate earnings and service treatment before automatic preparation.
 - [ ] Investigate additional historical public-sector relationship labels, partially recognised service periods, non-insured additional income and historical absence/earnings combinations using private diagnostics and independently invented regression cases.
 
-- [x] Add explicit partially recognised insurance diagnostics and support a narrow reconciled unpaid-leave scenario for uncapped ordinary earnings in 2013–2019 (SRV-05, [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md)); other causes, low wages and authentic field validation remain unresolved.
+- [x] Add explicit partially recognised insurance diagnostics and support a narrow reconciled unpaid-leave scenario for uncapped ordinary earnings in 2013–2019 (SRV-05, [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md)); other causes and authentic field validation remain unresolved; low wages addressed in phase 90.
 
 - [x] Support explicitly classified pension-contributory exempt bonuses in ordinary wage rows from 1988–1990, combining both exempt columns for netting without changing service or divisor days; match the published 1988 annual netting checkpoint (ORD-26, [EXEMPT-BONUSES](EXEMPT-BONUSES.md)).
 - [ ] Verify authentic populated exempt-bonus columns, standalone awards and other historical classifications.
@@ -114,7 +114,7 @@ Annual maintenance: add new year pack only after official coefficients published
 - [ ] Verify authentic populated profit-sharing fields, payment-year provenance, standalone awards and capped-year treatment before extending the mapping.
 
 - [x] Reconcile disjoint explicit sickness benefit and unpaid leave in the narrow 2013–2019 ordinary scenario, and guard separately labelled paid sick leave without reconstructing pay (SRV-06, [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md)).
-- [ ] Verify authentic separate sick-leave reporting, authentic accident/passive/child sickness labels, historical exceptions and low-pay combined absence proportional service before further expansion.
+- [ ] Verify authentic separate sick-leave reporting, authentic accident/passive/child sickness labels, historical exceptions before further expansion.
 
 - [x] Support a fully recognised ordinary full-year sickness period with explicit complete absence evidence, no other contributory earnings and zero divisor (2013–2019, SRV-07). Preserve half-coverage and service; authentic PDF and independent amount validation pending.
 
@@ -125,4 +125,7 @@ Annual maintenance: add new year pack only after official coefficients published
 - [ ] Verify authentic passive sickness records, historical transition, other dates and capped/low-wage combinations.
 
 - [x] Support exact child-care sickness in matched ordinary employment, 2013–2019 (SRV-10); preserve subtype, restrict unknown labels and reject conflicting records.
-- [ ] Verify authentic GYÁP labels and independent pension amounts; investigate low-pay combined unpaid leave and sickness requiring proportional service.
+- [ ] Verify authentic GYÁP labels and independent pension amounts.
+
+- [x] Support guarded 2013–2019 proportional service with exact unpaid leave and optional sickness (SRV-11); only paid-day reductions reduce already recognised service.
+- [ ] Verify authentic combined low-pay absence records, unknown working-time exceptions, and independent combined service/amount calculations. Investigate authoritative amount-service statement fields before broadening inference.

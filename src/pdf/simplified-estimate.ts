@@ -151,6 +151,11 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
     // Tny 43(1) establishes unique service days, not how overlapping
     // sub-minimum bases are combined under Tny 39 and Vhr 56. The
     // concurrent years retain the explicitly disclosed no-reduction fallback.
+    if(entry.status==='partial-insurance-baseline') {
+      const trace=entry.proportionalService;
+      if(trace)reduction+=trace.insuredDays-trace.amountDays;
+      continue;
+    }
     if(!ordinary)continue;
     const trace=floor?.service??assumedProportionalService(review,entry.row);
     if(trace&&trace.amountDays<trace.insuredDays) {entry.proportionalService=trace;reduction+=trace.insuredDays-trace.amountDays;}
