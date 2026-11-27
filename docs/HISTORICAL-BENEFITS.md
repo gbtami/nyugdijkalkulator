@@ -393,3 +393,10 @@ pension path changes. Synthetic regression tests verify the exact adjacent
 integer boundary, family isolation, observed-contribution independence,
 and exhausted/absent coverage. No independent validation or evidence
 promotion. Earlier 2026 award-date effective texts still need audit.
+
+## Phase 126 — Evidence recovery, not imputation
+
+See [MISSING-EARNINGS](MISSING-EARNINGS.md#phase-126--missing-conditional-benefit-amounts)
+for the Tny §§43(3),96/B,96/D,100(2),22(4)–(5),80 research and the local
+missing-interval diagnostic. No special substitute for permanently missing
+benefit amounts was established. No new historical rate or evidence promotion.

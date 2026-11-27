@@ -2273,10 +2273,25 @@ test('historical benefit financial coverage distinguishes absent rows, missing b
  const r=get(l),p=prepareSimplifiedPdf(r);
  assert.equal(p.status,'prepared');const t=year(p,1991).trace;
  assert.equal(t.reportedBaseIncomplete,true);assert.equal(t.gross,20000);
- assert.deepEqual(t.financialCoverage,{recordDays:334,baseDays:89,contributionDays:89,recordedContribution:1800});
- assert.deepEqual(year(p,1990).trace.financialCoverage,{recordDays:0,baseDays:0,contributionDays:0,recordedContribution:null});
+ assert.deepEqual(t.financialCoverage,{recordDays:334,baseDays:89,contributionDays:89,recordedContribution:1800,missingIntervals:[
+  {start:'1991-01-01',end:'1991-01-31',days:31,reason:'no-financial-row'},
+  {start:'1991-05-01',end:'1991-12-31',days:245,reason:'empty-base'}]});
+ assert.deepEqual(year(p,1990).trace.financialCoverage,{recordDays:0,baseDays:0,contributionDays:0,recordedContribution:null,missingIntervals:[{start:'1990-09-01',end:'1990-12-31',days:122,reason:'no-financial-row'}]});
  const zero=structuredClone(l);zero.earnings[1].contributionBase=0;zero.earnings[1].paidPensionContribution=0;
  const z=year(prepareSimplifiedPdf(get(zero)),1991).trace;
  assert.equal(z.reportedBaseIncomplete,true);assert.equal(z.financialCoverage.baseDays,89);assert.equal(z.financialCoverage.contributionDays,334);
  assert.equal(z.financialCoverage.recordedContribution,1800);
+ assert.equal(z.financialCoverage.missingIntervals[1].reason,'zero-base');
+ assert.equal(z.financialCoverage.missingIntervals.reduce((sum,g)=>sum+g.days,0),z.days-z.financialCoverage.baseDays);
+ assert.deepEqual(year(prepareSimplifiedPdf(get(unemploymentHistory())),1991).trace.financialCoverage.missingIntervals,[]);
+});
+
+// Non-recognised dates are not missing financial coverage; sorting is independent of row order.
+test('historical missing intervals do not bridge a non-recognised gap',()=>{
+ const a=oldBenefit(1997,'gyed',{start:'1997-01-01',end:'1997-01-31'}),b=oldBenefit(1997,'gyed',{serial:102,start:'1997-03-01',end:'1997-03-31'});
+ const l=benefitOnlyHistory([b,a].map(w=>benefitInsurance(w)),[]);
+ const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');
+ const c=year(p,1997).trace.financialCoverage;
+ assert.deepEqual(c.missingIntervals,[{start:'1997-01-01',end:'1997-01-31',days:31,reason:'no-financial-row'},{start:'1997-03-01',end:'1997-03-31',days:31,reason:'no-financial-row'}]);
+ assert.equal(c.baseDays,0);
 });

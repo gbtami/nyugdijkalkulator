@@ -4,6 +4,13 @@ import {dailyCeiling,yearDays} from '../historical.js';
 import type {AnnualReview,RegistryReview,ReviewCode} from './annual-review.js';
 import {sourceRecordsForYear} from './source-records.js';
 
+export interface MissingBenefitInterval {
+  start:string;
+  end:string;
+  days:number;
+  reason:'no-financial-row'|'empty-base'|'zero-base';
+}
+
 export interface BenefitBaselineTrace {
   kind:IsolatedBenefitKind;
   year:number;
@@ -20,6 +27,7 @@ export interface BenefitBaselineTrace {
     baseDays:number;
     contributionDays:number;
     recordedContribution:number|null;
+    missingIntervals:MissingBenefitInterval[];
   };
   /** Present only for a complete, nonoverlapping ordinary wage part. */
   wage?:PensionRow;
@@ -106,6 +114,7 @@ export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):
     }
   }
   let gross=0,baseMissing=false,baseDays=0,contributionDays=0,recordedContribution=0;
+  const missingBases=new Map<number,MissingBenefitInterval['reason']>();
   for(const e of earnings) {
     const kind=e.benefitKind,a=Date.parse(e.start),b=Date.parse(e.end);
     if(e.category!=='conditional-benefit'||!kind||!supported(kind)||!Number.isFinite(a)||!Number.isFinite(b)||a<from||b>=until||b<a||
@@ -127,6 +136,8 @@ export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):
       const owner=insured.get(d);
       if(!owner||(owner!=='employee'&&!compatible(owner,kind))||paid.has(d))return;
       paid.add(d);
+      if(e.contributionBase===null)missingBases.set(d,'empty-base');
+      else if(e.contributionBase===0)missingBases.set(d,'zero-base');
     }
   }
   // Employment with no wages is not automatically a benefit period. Only
@@ -135,8 +146,18 @@ export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):
     if(kind==='employee'&&!paid.has(d))return;
     if(!paid.has(d))baseMissing=true;
   }
+  // Group only consecutive recognised dates with the same missing-data reason.
+  // This is calendar evidence, not an assertion of payment or zero income.
+  const missingIntervals:MissingBenefitInterval[]=[];
+  for(const d of [...insured.keys()].sort((a,b)=>a-b)) {
+    const reason=paid.has(d)?missingBases.get(d):'no-financial-row';
+    if(!reason)continue;
+    const date=new Date(d).toISOString().slice(0,10),last=missingIntervals.at(-1);
+    if(last&&last.reason===reason&&Date.parse(last.end)+DAY===d) {last.end=date;last.days++;}
+    else missingIntervals.push({start:date,end:date,days:1,reason});
+  }
   const kind=[...kinds][0];
   if(!kind||!insured.size||gross>1e12)return;
   return {kind,year,gross,days:insured.size,exclusionOnly:true,kinds:[...kinds],financialCoverage:{recordDays:paid.size,baseDays,contributionDays,
-    recordedContribution:contributionDays&&Number.isSafeInteger(recordedContribution)?recordedContribution:null},...(baseMissing?{reportedBaseIncomplete:true}:{})};
+    recordedContribution:contributionDays&&Number.isSafeInteger(recordedContribution)?recordedContribution:null,missingIntervals},...(baseMissing?{reportedBaseIncomplete:true}:{})};
 }

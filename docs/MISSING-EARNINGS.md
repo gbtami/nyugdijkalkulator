@@ -21,3 +21,51 @@ Rechecked [Tny §§22(4)–(5), (10)](https://njt.jog.gov.hu/jogszabaly/1997-81-
 The default automatic PDF preparation is unchanged. For domestic 2026 award development only, explicitly confirmed whole missing-earnings years 1988–1996 can be tested using `prepareSimplifiedPdf(review, confirmedMissingEarningsYears)` / `estimateSimplifiedPdf(review, confirmedMissingEarningsYears)`. Require no earnings source rows whatsoever, fully recognised nonoverlapping ordinary employee insurance, a reconciled service statement without structural errors, no conditional benefit/special hints or other annual issues (apart from document boundary, missing earnings and no earnings row). Clip cross-year insurance intervals to each selected calendar year. Selection does not resolve partial earnings records or other regimes. The scenario retains recognised service and does not add either a synthetic zero-earnings row or divisor days for the missing data. The existing half-coverage and all other blockers still apply. The scenario is neither a lower bound nor a complete statutory estimate, and may give a higher or lower amount. No detailed comparison is offered. The UI offers per-year explicit confirmation and a return to the unmodified automatic test; no data is saved or sent. Probe output still describes the default automatic path, not the ephemeral UI scenario.
 
 Tests use independently invented historical periods, checking cross-year clipping, unchanged service/earnings inputs, default rejection, per-year confirmation, no bypass for other unresolved rows, partial recognition, special regimes, structural failure, or insufficient coverage. No authentic final amount validation; no parser, engine, rate, or public release-gate change.
+
+## Phase 126 — Missing conditional benefit amounts
+
+Research checked 2026-11-27 for the domestic 2026 award preview. The
+[Tny text effective 2026-09-27](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+provides several distinct routes, not a single missing-value default:
+
+- §43(3): unregistered earnings may be proved by contemporary documentary
+  evidence, including certificates based on employer or successor records,
+  payment/accounting vouchers and tax documents. Service-time proof under
+  §43(2) is not automatically proof of the amount.
+- §§96/B(4),(6),(8),100(2): reconciliation may involve evidence gathering,
+  tax-authority proceedings and examination of contemporary records held by
+  reporting bodies or record custodians; inspection is mandatory where the
+  conditions in §100(2) are met. The closing decision records corrections or
+  reasons for refusing requested corrections. §96/D allows reopening on its
+  specified grounds. [MÁK reconciliation guidance](https://www.allamkincstar.gov.hu/nyugdij/nyugdijbiztositasi-nyilvantartas/nyugdijbiztositasi-adategyeztetesi-eljaras)
+  identifies the relevant procedures. An award application during reconciliation
+  moves the fact-finding to the award proceeding (§96/C(3)). No assurance that
+  a historical benefit award or payment archive still exists.
+- §22(4)–(5): only if overall qualifying earnings coverage is insufficient
+  does the earlier-earnings, then minimum-wage supplementation rule apply.
+  It is not a per-record replacement for lost unemployment or childcare
+  benefits. The special favourable comparison under §22(2) remains distinct.
+  [Vhr §16(1)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22)
+  links the divisor to days of included earnings; do not turn an unknown
+  amount into zero while adding its recognised days to the divisor.
+- §80(1a)(b),(1c): later evidence can justify a favourable redetermination
+  using the original award-date law; the arrears rule in (1c) is limited to
+  six months before the new proceeding starts. This is a remedy, not a
+  formula for the initial award or a guarantee of higher pension.
+
+No specific statutory substitute or independently verified administrative
+practice for permanently irrecoverable conditional benefit amounts was
+identified. Do not equate missing PDF records with exhausted evidence or
+legally established unfavourable inclusion. Retain the conditional estimate
+and its warnings; no new numerical fallback or grouping is enabled. Earlier
+2026 effective texts and authoritative benefit-specific practice remain open.
+
+The local financial-coverage diagnostic now lists exact consecutive recognised
+calendar intervals without positive reported bases, separated by absent row,
+empty base and explicit zero base. Clip to the reviewed year, do not bridge
+non-recognised gaps, and do not infer payment dates or amounts. These are
+useful pointers for optional documentary clarification, not extra required
+inputs. Only matched historical traces are included; mixed or blocked years
+are not comprehensively listed. No network request, persistence, CLI export,
+new personal data fixture, pension formula or release change. Synthetic tests
+check the interval boundaries, coverage reconciliation, gaps and reason codes.

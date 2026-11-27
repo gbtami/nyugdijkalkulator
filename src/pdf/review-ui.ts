@@ -228,6 +228,13 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
               items.append(item);
             }
             coverage.append(items);
+            if(bound.financialCoverage.some(c=>c.missingIntervals.length)) {
+              const gaps=el('details');gaps.append(el('summary','Tisztázandó ellátási időszakok – pontos dátumok'),
+                el('p','Csak az egyeztetett, elismert időszakok pénzügyi sorainak hiányait mutatjuk. A dátumok nem bizonyítják a folyósítás napjait vagy az ellátás összegét. A hiányzó adat adategyeztetéssel, illetve korabeli okirattal tisztázható (Tny. 43. § (3), 96/B. §). A minimálbérrel pótlás nem automatikus (Tny. 22. § (4)–(5)); az ellátások kedvezőbb beszámítását továbbra sem igazoltuk. Nem szükséges a kalkulátorhoz régi béradatokat rekonstruálni.'));
+              const periods=el('ul'),reasons={'no-financial-row':'nincs pénzügyi sor','empty-base':'üres járulékalap','zero-base':'nulla közölt járulékalap'};
+              for(const c of bound.financialCoverage)for(const gap of c.missingIntervals)periods.append(el('li',`${gap.start} – ${gap.end} (${gap.days} nap): ${reasons[gap.reason]}.`));
+              gaps.append(periods);coverage.append(gaps);
+            }
             const u=bound.earlyUnemploymentRemainingThreshold;
             if(u)coverage.append(el('p',`Munkanélküliségi csoport (${u.years.join(', ')}), ${u.missingDays} hiányzó vagy nulla alapú nap: ${u.dailyGrossThreshold===null?'a közölt alapok mellett már nulla további bruttó sem elegendő a teszthez':`közös fennmaradó bruttó küszöb ${number.format(u.dailyGrossThreshold)} Ft/nap, ha a közölt alapok teljesek a lefedett időszakokra és az összes többi bruttó ezen a határon belül marad`}. Nem becsült összeg, nem jogszabályi plafon.`));
             research.append(coverage);
