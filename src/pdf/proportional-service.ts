@@ -120,3 +120,25 @@ export function assumedProportionalService(review:RegistryReview,row:PensionRow)
   if(!trace||trace.insuredDays!==i.recognisedDays||(trace.paidPeriod?.days??trace.insuredDays)!==row.days||trace.amountDays===trace.insuredDays)return;
   return trace;
 }
+
+/** Phase 92: a single, exactly matched, fully recognised ordinary mandate.
+ * Caller must already have prepared the complete reported-base year. Do not
+ * infer insurance eligibility or apportion a base across different periods. */
+export function assumedMandateService(review:RegistryReview,row:PensionRow):ProportionalServiceTrace|undefined {
+  if(row.year<2013||row.year>2019)return;
+  const {insurance,earnings}=sourceRecordsForYear(review,row.year);
+  if(insurance.length!==1||earnings.length!==1)return;
+  const i=insurance[0]!,w=earnings[0]!;
+  if(i.category!=='contractor'||w.category!=='contractor'||i.start!==w.start||i.end!==w.end||
+    w.contributionBase!==row.regular||row.bonus!==0||row.exempt!==0||
+    i.ekhoEvidence||w.ekhoEvidence||i.paidSickLeaveEvidence||w.paidSickLeaveEvidence||
+    i.benefitKind||w.benefitKind||i.passiveSicknessBenefit||w.passiveSicknessBenefit||
+    w.sicknessBenefit||w.accidentSicknessBenefit||w.childCareSicknessBenefit||w.unpaidLeave||
+    w.unpaidDays!==null&&w.unpaidDays!==0)return;
+  const t=proportionalPeriodService(w.start,w.end,row.regular);
+  if(!t||t.insuredDays!==i.recognisedDays||t.insuredDays!==row.days)return;
+  // Necessary plausibility check, not a monthly insurance eligibility test.
+  // A lower aggregate may indicate special rules or missing evidence.
+  if(row.regular*100<Math.round(t.minimumWageTotal*30))return;
+  return t;
+}

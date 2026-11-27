@@ -1664,3 +1664,45 @@ test('fractional reference and partial month retain exact thirtieths',()=>{
  const t=proportionalPeriodService('2014-08-01','2014-08-10',10150,[{start:'2014-08-03',end:'2014-08-05'}],[{start:'2014-08-06',end:'2014-08-07'}]);
  assert.equal(t.minimumWageTotal,101500*5/30);assert.equal(t.insuredDays,8);assert.equal(t.amountDays,6);assert.deepEqual(t.paidPeriod,{days:5,partialMonthDays:5,sicknessDays:3,amountDays:3});
 });
+
+// Phase 92: mandate insurance recognition and amount service are independent.
+for(const [base,amount] of [[536400,110],[894000,183],[1788000,365],[2000000,365]])test(`single insured 2019 mandate: reported base ${base}`,()=>{
+  const r=get(baseCareer(2019,'contractor',{contributionBase:base})),before=structuredClone(r),p=prepareSimplifiedPdf(r),e=year(p,2019);
+  assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305-365+amount);
+  assert.equal(e.row.regular,base);assert.equal(e.row.days,365);assert.equal(e.proportionalService.gross,base);assert.equal(e.proportionalService.minimumWageTotal,1788000);assert.equal(e.proportionalService.amountDays,amount);
+  assert.ok(p.assumptions.includes('assumed-mandate-service'));assert.ok(!p.assumptions.includes('unresolved-mandate-service'));assert.equal(p.assumptions.includes('assumed-proportional-service'),amount<365);
+  const c=estimatePdfComparison(r);assert.equal(c.status,'calculated');assert.equal(c.result.detailed.status,'calculated');
+  for(const a of [c.result.simplified,c.result.detailed.calculation]){assert.equal(a.days,7305);assert.equal(a.serviceYears,amount===365?20:19);assert.equal(a.percent,amount===365?53:51);}
+  assert.equal(c.result.detailed.years.find(y=>y.year===2019).row.assumedMandateBase,base);assert.deepEqual(r,before);
+});
+for(const [y,base,amount] of [[2013,588000,183],[2016,666000,183]])test(`single mandate supported year ${y}`,()=>{
+  const p=prepareSimplifiedPdf(get(baseCareer(y,'contractor',{contributionBase:base}))),e=year(p,y);assert.equal(p.status,'prepared');assert.equal(e.proportionalService.amountDays,amount);assert.equal(p.input.amountServiceDays,7305-e.row.days+amount);
+});
+for(const y of [2012,2020,2021,2025])test(`mandate proportional fallback outside window ${y}`,()=>{
+  const p=prepareSimplifiedPdf(get(baseCareer(y,'contractor',{contributionBase:900000}))),e=year(p,y);assert.equal(p.status,'prepared');assert.equal(e.proportionalService,undefined);assert.equal(e.mandateServiceUnresolved,true);assert.ok(p.assumptions.includes('unresolved-mandate-service'));assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+});
+test('below aggregate mandate plausibility threshold preserves explicit fallback, not an eligibility decision',()=>{
+  const p=prepareSimplifiedPdf(get(baseCareer(2019,'contractor',{contributionBase:536399}))),e=year(p,2019);assert.equal(p.status,'prepared');assert.equal(e.row.regular,536399);assert.equal(e.proportionalService,undefined);assert.equal(e.mandateServiceUnresolved,true);assert.equal(p.input.serviceDays,p.input.amountServiceDays);
+});
+test('partial-month mandate uses daily reference without changing reported service',()=>{
+  const l=baseCareer(2019,'contractor',{start:'2019-02-11',end:'2019-02-20',contributionBase:25000});
+  const p=prepareSimplifiedPdf(get(l)),e=year(p,2019);assert.equal(p.status,'prepared');assert.equal(e.row.days,10);assert.equal(e.proportionalService.minimumWageTotal,149000/3);assert.equal(e.proportionalService.amountDays,6);assert.equal(p.input.amountServiceDays,p.input.serviceDays-4);
+});
+test('split same-year mandate bases retain explicit unresolved service fallback',()=>{
+  const l=baseCareer(2019,'contractor',{end:'2019-06-30',contributionBase:447000}),w=l.earnings[13];
+  const next={...w,serial:50,start:'2019-07-01',end:'2019-12-31'};l.earnings.push(next);l.insurance.push(insurance(next,{category:'contractor'}));l.serviceStatements[0].days+=184;l.serviceStatements[0].years+=Math.floor(l.serviceStatements[0].days/365);l.serviceStatements[0].days%=365;
+  const p=prepareSimplifiedPdf(get(l)),e=year(p,2019);assert.equal(p.status,'prepared');assert.equal(e.row.regular,894000);assert.equal(e.proportionalService,undefined);assert.equal(e.mandateServiceUnresolved,true);assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+});
+test('ordinary and mandate reductions accumulate in both estimates',()=>{
+  const l=baseCareer(2019,'contractor',{contributionBase:894000});l.earnings[11].regular=1250000;
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,7305-182-66);assert.equal(p.input.serviceDays,7305);
+  const c=estimatePdfComparison(get(l));assert.equal(c.status,'calculated');assert.equal(c.result.detailed.status,'calculated');assert.equal(c.result.simplified.serviceYears,19);assert.equal(c.result.detailed.calculation.serviceYears,19);
+});
+for(const category of ['company-member','primary-company-member'])test(`mandate rule does not extend to ${category}`,()=>{
+  const p=prepareSimplifiedPdf(get(baseCareer(2019,category,{contributionBase:894000})));assert.equal(p.status,'prepared');assert.equal(year(p,2019).proportionalService,undefined);assert.equal(p.input.amountServiceDays,p.input.serviceDays);assert.ok(!p.assumptions.includes('assumed-mandate-service'));
+});
+for(const [label,change] of [
+  ['EKHO',l=>l.earnings[13].ekhoEvidence=true],['unpaid days',l=>l.earnings[13].unpaidDays=10],['mixed wage',l=>l.earnings[13].regular=100],['wrong category',l=>l.insurance[13].category='employee'],['unrecognised days',l=>l.insurance[13].recognisedDays--],['overlapping mandate',l=>l.earnings.push({...l.earnings[13],serial:50})],
+])test(`mandate proportional service cannot bypass existing ${label} guard`,()=>{
+  const l=baseCareer(2019,'contractor',{contributionBase:894000});change(l);const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'unavailable');assert.equal(year(p,2019)?.proportionalService,undefined);
+});

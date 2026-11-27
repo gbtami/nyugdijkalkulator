@@ -829,3 +829,5 @@ A complete ordinary sickness year in 2013–2019 can now be prepared as `full-ye
 Phase 88: `passive-sickness` and `mixed-passive-sickness` retain already recognised passive service, with zero earnings/divisor for the benefit and optional separate ordinary wage row. Only the exact disjoint, below-ceiling, no-proportional-reduction wage scenario is supported; see [PASSIVE-SICKNESS](PASSIVE-SICKNESS.md).
 
 Phase 90: the existing `partial-insurance-baseline` uses the paid-period minimum wage and, under the disclosed Tny §39 applicability assumption, reduces only remunerated recognised days. Both modes use the same authority entitlement, adjusted amount-service, unchanged wages and divisor. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
+
+Phase 92: `reported-base-baseline` can now carry a shared proportional service trace for one exact matched, fully recognised ordinary mandate in 2013–2019. Both estimates retain the same base and divisor; the detailed 17% assumption affects only netting. Other prepared mandate years explicitly retain the unresolved no-reduction fallback. See SRV-13 and [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md).

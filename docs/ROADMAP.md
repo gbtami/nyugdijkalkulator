@@ -132,3 +132,5 @@ Annual maintenance: add new year pack only after official coefficients published
 
 - [x] Establish reconciliation statement scope from official calculator guidance and Kúria; distinguish reported entitlement from estimated amount-service in preview (SRV-12).
 - [ ] Investigate proportional service for explicitly reported contribution bases and special regimes without assuming all low-pay relationships are ordinary employees.
+- [x] Support guarded proportional amount-service preparation from a single matched ordinary mandate's reported contribution base in 2013–2019 (SRV-13); disclose unresolved mandate fallback elsewhere.
+- [ ] Verify authentic mandate base semantics and independently calculated service/amount; investigate historical capped and post-2019 mandate periods, split/combined records and special regimes. Investigate entrepreneur and company-member applicability separately (do not extrapolate mandate rules).

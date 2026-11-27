@@ -26,3 +26,5 @@ The narrative of a decision may explicitly explain an excluded payment. That can
 - Synthetic layout/review/automatic-preparation regressions test the exact broad label, matching and mismatched categories, partial periods, no insurance record, zero/blank/positive paid contributions, and fail-closed behaviour. Private compatibility check is not independent legal validation. No real records or their values in fixtures or documentation.
 
 Evidence status: D for the diagnostic, U for new automatic eligibility/exclusion; full independent validation and release gates unchanged.
+
+Phase 92: for the narrow already recognised 2013–2019 single ordinary mandate, use the complete reported pension base for the proportional amount-service assumption under Tny §39 and Vhr §56 (SRV-13, [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md)). The conservative aggregate 30% plausibility guard is not a reconstruction of monthly eligibility; do not alter recognised entitlement, reported earnings or divisor, or infer non-insurance from a low base. Other mandate scenarios retain the explicitly unresolved service assumption, not new eligibility rules.
