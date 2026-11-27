@@ -9,3 +9,6 @@ private/
 # Offline dependency archives are local development aids, not source.
 /nyugdijkalkulator-js-wheelhouse.zip
 /js-wheelhouse/
+
+# Private copies of historical legislation and version evidence; never publish.
+/docs/legal-sources/local/

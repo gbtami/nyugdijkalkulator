@@ -1,0 +1,27 @@
+# Historical primary-source catalogue
+
+Local research exports received 2026-11-27. All file paths below are relative to the Git-ignored `local/` directory. Page numbers refer to the supplied browser-printed PDFs, not Magyar Közlöny page numbers. Version suffixes come from PDF headers; the three exact historical intervals are corroborated by the corresponding NJT UI captures. Original publication versions and consolidated effective versions must not be conflated.
+
+| ID | Local PDF | NJT version / source | Effective interval or status | Pages | Relevant provisions and research links |
+|---|---|---|---|---:|---|
+| NJT-01 | `89-1990-MT-original.pdf` | [89/1990 (V. 1.) MT, .0](https://njt.jog.gov.hu/jogszabaly/1990-89-20-65.0) | Original published text; effective from 1990-05-01, not a consolidated version for later years | 78 | R. §302(1)–(3), p. 43; §487, p. 76; BEN-03, early ordinary classification |
+| NJT-02 | `1975-II-1991-03-01.pdf` | [1975 II, .2](https://njt.jog.gov.hu/jogszabaly/1975-2-00-00.2) | 1991-01-28–1991-03-28, screenshot confirmed | 89 | Tv. §10 / R. §8, pp. 2–3; R. §302, p. 57; BEN-03, early mandate classification |
+| NJT-03 | `51-1991-KORM-original.pdf` | [51/1991 (III. 31.) Korm., .0](https://njt.jog.gov.hu/jogszabaly/1991-51-20-22.0) | Original amendment; effective 1991-04-01; §19(3) first contributions due April 1 | 3 | §§5–6, p. 1; §9, p. 2; §§16,19, p. 3; BEN-03 |
+| NJT-04 | `1975-II-1991-12-31.pdf` | [1975 II, .6](https://njt.jog.gov.hu/jogszabaly/1975-2-00-00.6) | 1991-09-12–1991-12-31, screenshot confirmed | 89 | R. §302, p. 57; §307, p. 58; note 113, p. 88; BEN-03 |
+| NJT-05 | `1975-II-1992-02-29.pdf` | [1975 II, .8](https://njt.jog.gov.hu/jogszabaly/1975-2-00-00.8) | 1992-01-20–1992-02-29, screenshot confirmed | 90 | R. §302, p. 57; §307, p. 58; notes 120–121, p. 88; BEN-03 |
+| NJT-06 | `1975-II-version-39.pdf` | [1975 II, .39](https://njt.jog.gov.hu/jogszabaly/1975-2-00-00.39) | Requested 1996-04-14; contents consistent with April 1996, displayed interval not independently captured | 98 | T. §§22,22/A, p. 15; R. §§66–67, p. 18; preserved GYED research |
+| NJT-07 | `1995-CXVII-version-4.pdf` | [1995 CXVII, .4](https://njt.jog.gov.hu/jogszabaly/1995-117-00-00.4) | Requested 1997-01-01; contents consistent with 1997 tax rules, displayed interval not independently captured | 79 | §3 point 21, p. 3; §§33–34, p. 12; historical benefit tax classification |
+
+**Total:** seven PDFs, 526 pages. Checksums are maintained in [SHA256SUMS](SHA256SUMS).
+
+## Local validity screenshots
+
+| Source ID | File | Displayed interval |
+|---|---|---|
+| NJT-02 | `1975-II-1991-03-01-idoallapot.png` | 1991.01.28–1991.03.28 |
+| NJT-04 | `1975-II-1991-12-31-idoallapot.png` | 1991.09.12–1991.12.31 |
+| NJT-05 | `1975-II-1992-02-29-idoallapot.png` | 1992.01.20–1992.02.29 |
+
+## Interpretation limits
+
+The early unemployment texts support the 5% special allowance rate and 10% training rate, but not a universal payment-date window or the meaning of recorded legacy contribution fields. The April 1996 text supplies a 2,500 HUF sickness-benefit base limit and the 65/75% GYED formula, not yet proof that every preserved GYED award is limited to 1,875 HUF/day. The historical PIT text distinguishes taxable social insurance income from GYES/GYET special tax reductions; a complete pension-specific netting model is not established by that fact alone. See [HISTORICAL-BENEFITS](../HISTORICAL-BENEFITS.md), [PRIMARY-SOURCE-AUDIT](../PRIMARY-SOURCE-AUDIT.md) and [LEGAL-EVIDENCE](../LEGAL-EVIDENCE.md). No source status is promoted to V by this catalogue.

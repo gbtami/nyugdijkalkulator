@@ -1,6 +1,6 @@
 # Source register
 
-Accessed 2026-11-25. Links are development references, never fetched by calculator at runtime.
+Accessed 2026-11-25. Links are development references, never fetched by calculator at runtime. See the [historical NJT source catalogue](legal-sources/SOURCES.md) for locally preserved versions and exact-file integrity checks.
 
 - Tny: https://net.jogtar.hu/jogszabaly?docid=99700081.TV — §§18–22, 37–43, annex 2; retrieved version effective 2026-09-27.
 - Vhr: https://net.jogtar.hu/jogszabaly?docid=99700168.kor — §§14–17, annex 2; retrieved version effective 2026-07-01.
