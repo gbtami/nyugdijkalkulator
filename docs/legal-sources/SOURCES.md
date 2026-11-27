@@ -1,6 +1,6 @@
 # Historical primary-source catalogue
 
-Local research exports received 2026-11-27. All file paths below are relative to the Git-ignored `local/` directory. Page numbers refer to the supplied browser-printed PDFs, not Magyar Közlöny page numbers. Version suffixes come from PDF headers; the three exact historical intervals are corroborated by the corresponding NJT UI captures. Original publication versions and consolidated effective versions must not be conflated.
+Local research exports received 2026-11-27. All file paths below are relative to the Git-ignored `local/` directory. Page numbers refer to the supplied browser-printed PDFs, not Magyar Közlöny page numbers. Version suffixes come from PDF headers; the five exact historical intervals are corroborated by the corresponding NJT UI captures. Original publication versions and consolidated effective versions must not be conflated.
 
 | ID | Local PDF | NJT version / source | Effective interval or status | Pages | Relevant provisions and research links |
 |---|---|---|---|---:|---|
@@ -11,8 +11,10 @@ Local research exports received 2026-11-27. All file paths below are relative to
 | NJT-05 | `1975-II-1992-02-29.pdf` | [1975 II, .8](https://njt.jog.gov.hu/jogszabaly/1975-2-00-00.8) | 1992-01-20–1992-02-29, screenshot confirmed | 90 | R. §302, p. 57; §307, p. 58; notes 120–121, p. 88; BEN-03 |
 | NJT-06 | `1975-II-version-39.pdf` | [1975 II, .39](https://njt.jog.gov.hu/jogszabaly/1975-2-00-00.39) | Requested 1996-04-14; contents consistent with April 1996, displayed interval not independently captured | 98 | T. §§22,22/A, p. 15; T. §25 and R. §§59/A,60, p. 17; R. §§66–67, p. 18; R. §260, p. 57; T. §103/B, pp. 64–65; preserved GYED research |
 | NJT-07 | `1995-CXVII-version-4.pdf` | [1995 CXVII, .4](https://njt.jog.gov.hu/jogszabaly/1995-117-00-00.4) | Requested 1997-01-01; contents consistent with 1997 tax rules, displayed interval not independently captured | 79 | §3 points 15,21, p. 3; §26, p. 11; §§33–34, p. 12; Annex 1 point 1, p. 38; historical benefit tax classification |
+| NJT-08 | `1975-II-1997-01-01.pdf` | [1975 II, .46](https://njt.jog.gov.hu/jogszabaly/1975-2-00-00.46) | 1997-01-01–1997-01-24, screenshot confirmed | 98 | R. §131(1), p. 39; T. §103, p. 66; §§103/A–B, pp. 67–68; §103/C, p. 69; BEN-01/03/04 |
+| NJT-09 | `1975-II-1997-12-31.pdf` | [1975 II, .54](https://njt.jog.gov.hu/jogszabaly/1975-2-00-00.54) | 1997-12-13–1997-12-31, screenshot confirmed | 100 | R. §131(1), p. 39; T. §§103/A–B, pp. 68–69; preserved GYED contribution research |
 
-**Total:** seven PDFs, 526 pages. Checksums are maintained in [SHA256SUMS](SHA256SUMS).
+**Total:** nine PDFs, 724 pages. Checksums are maintained in [SHA256SUMS](SHA256SUMS).
 
 ## Local validity screenshots
 
@@ -21,7 +23,11 @@ Local research exports received 2026-11-27. All file paths below are relative to
 | NJT-02 | `1975-II-1991-03-01-idoallapot.png` | 1991.01.28–1991.03.28 |
 | NJT-04 | `1975-II-1991-12-31-idoallapot.png` | 1991.09.12–1991.12.31 |
 | NJT-05 | `1975-II-1992-02-29-idoallapot.png` | 1992.01.20–1992.02.29 |
+| NJT-08 | `1975-II-1997-01-01-idoallapot.png` | 1997.01.01–1997.01.24 |
+| NJT-09 | `1975-II-1997-12-31-idoallapot.png` | 1997.12.13–1997.12.31 |
 
 ## Interpretation limits
 
 The early unemployment texts support the 5% special allowance rate and 10% training rate, but not a universal payment-date window or the meaning of recorded legacy contribution fields. The April 1996 text supplies a 2,500 HUF sickness-benefit base limit and the 65/75% GYED formula, not yet proof that every preserved GYED award is limited to 1,875 HUF/day. The historical PIT text distinguishes taxable social insurance income from GYES/GYET special tax reductions; a complete pension-specific netting model is not established by that fact alone. See [HISTORICAL-BENEFITS](../HISTORICAL-BENEFITS.md), [PRIMARY-SOURCE-AUDIT](../PRIMARY-SOURCE-AUDIT.md) and [LEGAL-EVIDENCE](../LEGAL-EVIDENCE.md). No source status is promoted to V by this catalogue.
+
+NJT-08/09 support excluding ordinary employer-paid social-insurance benefits from the general contribution base; they do not prove the meaning of a GYED-labelled legacy financial row or all preserved-award payment regimes. See phase 148 in HISTORICAL-BENEFITS. The two older provisional intervals (NJT-06/07) remain unconfirmed.

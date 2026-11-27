@@ -219,4 +219,5 @@ Annual maintenance: add new year pack only after official coefficients published
 - [ ] Next: review the narrow sequential wage/mandate proportional-service scenario for 1997–1998 against SRV-20/23/24 and the recovered general minimum-wage evidence; keep pre-Tbj eligibility, sector exceptions and independent grouping validation explicit.
 
 - [x] Phase 147 (FAV-10/BEN-04): inspect archived 1996 maternity/GYED branches and 1997 PIT exemptions, add conditional remaining taxable gross thresholds for partially documented isolated full-year 1997 GYED. No verified universal cap, inferred payment, new deduction or pension selection.
-- [ ] Obtain 1997-01-01 and 1997-12-31 consolidated 1975 II for historical GYED contribution obligation, and confirm NJT-06/07 effective intervals. Continue the early unemployment contribution schedule with explicit due-date handling.
+- [x] Phase 148: archive 1997-01-01 and 1997-12-31 consolidated 1975 II; audit GYED contribution-base exclusion and add narrow confirmed early unemployment contribution-only windows. No automatic netting.
+- [ ] Confirm NJT-06/07 effective intervals, complete 1991 tax classification and historical benefit payment/base semantics and independent grouping validation.

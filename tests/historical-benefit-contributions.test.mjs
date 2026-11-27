@@ -16,7 +16,7 @@ test('2000 GYED reinstatement; do not infer a 1998/99 rule',()=>{
   assert.equal(historicalBenefitContribution(input('gyed',2000)).pensionContributionRate,8);
   for(const year of [1998,1999]) assert.throws(()=>historicalBenefitContribution(input('gyed',year)),RangeError);
 });
-test('1992 unemployment contribution only from March 1',()=>{
+test('1992 unemployment contribution without early-regime confirmation only from March 1',()=>{
   const r=historicalBenefitContribution(input('unemploymentAllowance',1992,{paymentFrom:'1992-03-01'}));
   assert.equal(r.pensionContribution,7404); assert.equal(r.afterContributions,115996);
   for(const date of ['1992-02-29','1992-01-01']) assert.throws(()=>historicalBenefitContribution(input('unemploymentAllowance',1992,{paymentFrom:date})),RangeError);
@@ -39,7 +39,7 @@ test('1990 transitional unemployment allowance has its own 5% rule',()=>{
   assert.equal(r.pensionContribution,6170);assert.equal(r.afterContributions,117230);
   for(const year of [1989,1991,1992])assert.throws(()=>historicalBenefitContribution(input('transitionalUnemploymentAllowance',year)),RangeError);
 });
-test('old unemployment aid contribution supported from May 1, 1990 only',()=>{
+test('old unemployment aid without early-regime confirmation supported from May 1, 1990 only',()=>{
   const r=historicalBenefitContribution(input('oldUnemploymentAid',1990,{paymentFrom:'1990-05-01'}));
   assert.equal(r.pensionContributionRate,5);assert.equal(r.afterContributions,117230);
   assert.throws(()=>historicalBenefitContribution(input('oldUnemploymentAid',1990,{paymentFrom:'1990-04-30'})),RangeError);
@@ -52,4 +52,35 @@ test('early unemployment contribution cases require exact category and confirmat
     assert.throws(()=>netIsolatedBenefit({kind,year:1990,gross:123400,days:100,isolatedConfirmed:true}),RangeError);
   }
   for(const kind of ['historicalUnemploymentBenefit','unemploymentAllowance'])assert.throws(()=>historicalBenefitContribution(input(kind,1990,{paymentFrom:'1990-05-01'})),RangeError);
+});
+
+// Phase 148: explicitly reviewed historical liability, not a PDF label or
+// automatic payment-date inference. The two sides of March 1992 remain separate.
+test('1991 ordinary unemployment allowance after April transition',()=>{
+  const reviewed={paymentFrom:'1991-04-01',earlyUnemploymentRegimeConfirmed:true};
+  const r=historicalBenefitContribution(input('unemploymentAllowance',1991,reviewed));
+  assert.equal(r.pensionContributionRate,5);assert.equal(r.pensionContribution,6170);assert.equal(r.afterContributions,117230);
+  for(const overrides of [{earlyUnemploymentRegimeConfirmed:undefined},{earlyUnemploymentRegimeConfirmed:false},{paymentFrom:'1991-03-31'},{regimeConfirmed:false}])
+    assert.throws(()=>historicalBenefitContribution(input('unemploymentAllowance',1991,{...reviewed,...overrides})),RangeError);
+});
+test('early 1992 allowance ends on leap day; no splitting or guessing',()=>{
+  const reviewed={paymentTo:'1992-02-29',earlyUnemploymentRegimeConfirmed:true};
+  assert.equal(historicalBenefitContribution(input('unemploymentAllowance',1992,reviewed)).pensionContributionRate,5);
+  assert.equal(historicalBenefitContribution(input('unemploymentAllowance',1992,{...reviewed,paymentFrom:'1992-02-29'})).pensionContributionRate,5);
+  for(const overrides of [{paymentTo:'1992-03-01'},{earlyUnemploymentRegimeConfirmed:undefined},{paymentTo:'1992-02-30'}])
+    assert.throws(()=>historicalBenefitContribution(input('unemploymentAllowance',1992,{...reviewed,...overrides})),RangeError);
+  assert.equal(historicalBenefitContribution(input('unemploymentAllowance',1992,{paymentFrom:'1992-03-01',earlyUnemploymentRegimeConfirmed:true})).pensionContributionRate,6);
+});
+test('confirmed continuing old aid is distinct from transitional allowance',()=>{
+  for(const [year,paymentTo] of [[1991,'1991-12-31'],[1992,'1992-02-29']]) {
+    assert.equal(historicalBenefitContribution(input('oldUnemploymentAid',year,{paymentTo,earlyUnemploymentRegimeConfirmed:true})).pensionContributionRate,5);
+    assert.throws(()=>historicalBenefitContribution(input('oldUnemploymentAid',year,{paymentTo})),RangeError);
+    assert.throws(()=>historicalBenefitContribution(input('transitionalUnemploymentAllowance',year,{paymentTo,earlyUnemploymentRegimeConfirmed:true})),RangeError);
+  }
+  assert.throws(()=>historicalBenefitContribution(input('oldUnemploymentAid',1992,{paymentTo:'1992-03-01',earlyUnemploymentRegimeConfirmed:true})),RangeError);
+});
+test('1997 GYED contribution discrepancy does not authorise a general 6% rate or a zero deduction',()=>{
+  assert.throws(()=>historicalBenefitContribution(input('gyed',1997,{earlyUnemploymentRegimeConfirmed:true})),RangeError);
+  assert.equal(historicalBenefitContribution(input('gyes',1997)).pensionContributionRate,6);
+  for(const year of [1991,1992,1997])assert.throws(()=>netIsolatedBenefit({kind:year===1997?'gyed':'unemploymentAllowance',year,gross:123400,days:100,isolatedConfirmed:true}),RangeError);
 });
