@@ -318,8 +318,9 @@ export function calculatePreparedOrdinaryPdf(preparation:Extract<BaselinePrepara
       // Conditional ordinary comparison keeps all baseline benefit exclusions,
       // including GYES embedded in the mixed 1998 scenario. No favourable choice.
       const deferredBenefitYears=years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='mixed-1998-scenario').map(y=>y.year);
+      const gyes=historicalGyesReferences(years,result.detailed.years);
       return {status:'calculated',years,assumptions,result:{simplified:result.simplified,
-        detailed:{...result.detailed,status:'conditional-calculated',deferredBenefitYears,historicalGyesReferences:historicalGyesReferences(years,result.detailed.years),benefitUpperBound:benefitUpperBoundReference(years,result.detailed.calculation)}}};
+        detailed:{...result.detailed,status:'conditional-calculated',deferredBenefitYears,historicalGyesReferences:gyes,benefitUpperBound:benefitUpperBoundReference(years,result.detailed.calculation,gyes)}}};
     }
     return {status:'calculated',years,assumptions,result};
   } catch(error) {

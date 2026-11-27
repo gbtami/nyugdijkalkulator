@@ -9,6 +9,9 @@ export interface BenefitUpperBoundYear {
   /** Complete included annual eligible gross upper bound, INCLUDING wages.
    * Null means no defensible bound. Never substitute a partial reported base. */
   grossUpper:number|null;
+  /** Optional independently supported whole-year contribution-reduced upper
+   * bound, with zero PIT. Never supply for incomplete gross or uncertain deductions. */
+  afterContributionsUpper?:number;
   /** Additional, disjoint divisor days in the hypothetical included year. */
   additionalDays:number;
 }
@@ -28,10 +31,11 @@ export function benefitUpperBounds(base:Calculation,years:readonly BenefitUpperB
       status:left<=right?'cannot-improve' as const:'inconclusive' as const};
   }
   const annual=years.map(row=>{
-    const {year,grossUpper,additionalDays}=row;
+    const {year,grossUpper,additionalDays,afterContributionsUpper}=row;
     const excluded=base.annual.find(a=>a.year===year);
     if(seen.has(year)||year>2025||!Number.isSafeInteger(additionalDays)||additionalDays<1||additionalDays+(excluded?.days??0)>yearDays(year)||
       (grossUpper!==null&&(!Number.isSafeInteger(grossUpper)||grossUpper<=0||grossUpper>2e12||grossUpper<(excluded?.eligibleGross??0))))throw new RangeError('Invalid annual benefit upper bound');
+    if(afterContributionsUpper!==undefined&&(grossUpper===null||!Number.isSafeInteger(afterContributionsUpper)||afterContributionsUpper<0||afterContributionsUpper>grossUpper))throw new RangeError('Invalid contribution-reduced upper bound');
     seen.add(year);
     // Invert the exact half-up valorisation rounding. This is a sufficient
     // research threshold for the entire annual eligible gross, not a legal cap.
@@ -40,7 +44,7 @@ export function benefitUpperBounds(base:Calculation,years:readonly BenefitUpperB
     const grossThreshold=Number(((2n*target+1n)*1000n-1n)/(2n*BigInt(factorThousandths(year))));
     if(!Number.isSafeInteger(grossThreshold))throw new RangeError('Unsafe gross threshold');
     if(grossUpper===null)return {...row,excludedValorised,grossThreshold,bound:null};
-    const valorisedUpper=roundProduct(grossUpper,factorThousandths(year),1000);
+    const valorisedUpper=roundProduct(afterContributionsUpper??grossUpper,factorThousandths(year),1000);
     const increment=valorisedUpper-(excluded?.valorised??0);
     if(increment<0)throw new RangeError('Upper bound below excluded earnings');
     return {...row,excludedValorised,grossThreshold,bound:{valorisedUpper,...compare(increment,additionalDays)}};

@@ -415,3 +415,32 @@ avoid reliance on rounded monthly averages. No new legal group, earnings,
 service, deduction rate, public release approval or pension result. FAV-10
 remains unchanged in evidence status; synthetic boundary and mixed/unknown
 aggregate tests added. Historical ceilings still need actual legal evidence.
+
+## Phase 118 — Contribution-only tightening (research only)
+
+Retain the original gross-only FAV-10 diagnostic and thresholds verbatim.
+For a second conditional bound, reuse only the whole-year contribution-reduced
+amount from the existing 1998–2000 GYES research candidates (BEN-01/BEN-05,
+FAV-09; see HISTORICAL-BENEFITS phase 115). No notional PIT deduction is used
+in this bound, so the unresolved tax-credit interpretation cannot reduce it.
+The conditional ordinary GYES rates are 7% in 1998 and 8% in 1999–2000; the
+existing wage/mandate contribution assumptions, complete non-clipped bases,
+disjoint days, payment year, ordinary regime and provisional rounding must
+all hold. This is not a new verification of those assumptions. The adapter
+requires matching whole-year gross, included/excluded days and excluded net
+and valorised earnings against the detailed baseline. Unsupported or incomplete
+rows retain the original bound or null; no missing amounts are inferred.
+If the tightened calculation fails validation, retain the original diagnostic.
+
+`BenefitUpperBoundYear.afterContributionsUpper` is a caller-supported ceiling
+on the complete annual net before tax, never an actual payment or gross
+replacement. The exact ratio calculation and valorisation rounding are reused;
+known-year bounds can only decrease and the combined unresolved budget can only
+increase. The original break-even gross thresholds are unchanged, as are both
+pension amounts, service and deferred benefit years. A negative or unknown
+bound is not a favourable-inclusion determination. The additional collapsed
+Hungarian detail identifies the contribution assumptions and shows the updated
+known-year average and unresolved budget. No legal grouping selected. Tests
+cover input rejection, unchanged gross thresholds, mixed and isolated GYES,
+missing and clipped records and budget relaxation; synthetic only. No
+independent benefit oracle or release-gate change; FAV-10 remains D.

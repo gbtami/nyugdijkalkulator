@@ -71,3 +71,18 @@ test('unresolved mixed year budget includes the replaced annual net',()=>{
  assert.equal(result.unresolved.maxCombinedIncludedValorised,row.valorised+Math.floor(base.total/base.days));
  assert.equal(result.all,null);
 });
+
+test('contribution-only bound tightens known years without changing gross thresholds or missing days',()=>{
+ const rows=[low,{...high,grossUpper:null}];
+ const gross=benefitUpperBounds(base,rows);
+ const tight=benefitUpperBounds(base,[{...low,afterContributionsUpper:300000},rows[1]]);
+ assert.equal(tight.annual[0].grossUpper,low.grossUpper);
+ assert.equal(tight.annual[0].grossThreshold,gross.annual[0].grossThreshold);
+ assert.ok(tight.knownOnly.monthlyUpper<gross.knownOnly.monthlyUpper);
+ assert.equal(tight.all,null);assert.equal(tight.annual[1].bound,null);
+ assert.equal(tight.unresolved.additionalDays,gross.unresolved.additionalDays);
+ assert.equal(tight.unresolved.maxCombinedIncludedValorised-gross.unresolved.maxCombinedIncludedValorised,gross.knownOnly.increment-tight.knownOnly.increment);
+});
+test('contribution-only bound rejects unsupported or invalid amounts',()=>{
+ for(const row of [{...low,grossUpper:null,afterContributionsUpper:1},{...low,afterContributionsUpper:-1},{...low,afterContributionsUpper:1.5},{...low,afterContributionsUpper:low.grossUpper+1}])assert.throws(()=>benefitUpperBounds(base,[row]),RangeError);
+});

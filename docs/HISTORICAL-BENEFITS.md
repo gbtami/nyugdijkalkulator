@@ -109,3 +109,30 @@ provides additional historical context (1985 introduction and 2000
 reintroduction), not a 1997 rate. Sources consulted 2026-11-27. No new
 executable historical amount, rate or classification; use phase 117's reverse
 threshold as a research target only.
+
+## Phase 118 — GYED earnings-base ceiling research and contribution-only bounds
+
+Primary-law checkpoints consulted 2026-11-27:
+- [1992 IX §§6,49(1)](https://mkogy.jogtar.hu/jogszabaly?docid=99200009.TV)
+  inserts T. §22/A with a 2,500 HUF daily maximum sickness-benefit earnings
+  base effective 1992-03-01.
+- [1993 VIII §§8–9,39(1)](https://njt.jog.gov.hu/jogszabaly/1993-8-00-00)
+  effective 1993-03-01 revises T. §§22 and 25, including the 2,500 HUF
+  sickness-benefit rule for contributions paid up to the ceiling and the
+  separate maternity-benefit earnings history and fallback.
+- [39/1993 (II. 27.) Korm. §§11–14,50(1),(3)](https://njt.jog.gov.hu/jogszabaly/1993-39-20-22)
+  effective 1993-03-01 revises R. §§59/A,60,66,67. The new GYED formula
+  refers to maternity-benefit daily earnings or, in its absence, the T. §25
+  calculation and applies 65%/75%, subject to a minimum and special cases.
+  The amended R. §67 applies only to claims beginning or resumed after
+  1993-02-28. Later amendments and preserved awards under 1996 XXII still
+  need review; the maternity-benefit alternative is not simply identical
+  to the sickness-benefit ceiling.
+
+Even a hypothetical ordinary ceiling of 75% of 2,500 HUF per day would
+allow 684,375 HUF for 365 days before deductions. This is a research-scale
+illustration, NOT an established universal 1997 GYED maximum. No inferred
+missing amounts or new executable historical legal rates. For unemployment,
+retain the phase 116 exception and claim-transition blockers; no simple
+minimum-wage multiple is adopted. See FAVOURABLE phase 118 for reuse of the
+already implemented BEN-01/BEN-05 contribution stage without PIT.

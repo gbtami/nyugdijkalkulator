@@ -185,6 +185,17 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
             const missing=bound.unresolved;
             research.append(el('p',`A hiányos évek (${missing.years.join(', ')}, +${missing.additionalDays} osztónap) teljes beszámított, valorizált éves nettó összegeire együtt: ${missing.maxCombinedIncludedValorised===null?'a már ismert felső korlátok mellett nincs nemnegatív elegendő határ':`legfeljebb ${number.format(missing.maxCombinedIncludedValorised)} Ft esetén a teljes változat biztosan nem növelheti az átlagot`}. Ez matematikai küszöb, nem becsült ellátásösszeg.`));
           }
+          if(bound.contributionOnly) {
+            const tight=bound.contributionOnly;
+            const stage=el('details');stage.append(el('summary','Szorosabb felső korlát – történeti járuléklevonással'),
+              el('p','Csak az egyeztetett 1998–2000. évi GYES-változatoknál alkalmazzuk a kutatási járuléklevonást (a kapcsolódó kereset feltételezett járulékaival együtt); képzett adót nem vonunk le. A többi év felső korlátja változatlan. Az eredmény a járulék-, folyósítási év- és plafonfeltételezésektől függ.'));
+            const items=el('ul');
+            for(const row of tight.annual)if(row.afterContributionsUpper!==undefined&&row.bound)items.append(el('li',`${row.year}: teljes éves járulékcsökkentett felső korlát ${number.format(row.afterContributionsUpper)} Ft; havi átlag legfeljebb ${number.format(row.bound.monthlyUpper)} Ft; ${row.bound.status==='cannot-improve'?'nem növelheti az átlagot':'nem eldönthető'}.`));
+            stage.append(items);
+            if(tight.knownOnly)stage.append(el('p',`A határolható évek együtt: legfeljebb ${number.format(tight.knownOnly.monthlyUpper)} Ft havi átlag; ${tight.knownOnly.status==='cannot-improve'?'nem növelheti az átlagot':'nem eldönthető'}.`));
+            if(tight.unresolved)stage.append(el('p',`A továbbra is hiányos évek (${tight.unresolved.years.join(', ')}) együttes valorizált nettó küszöbe: ${tight.unresolved.maxCombinedIncludedValorised===null?'nincs nemnegatív elegendő határ':`${number.format(tight.unresolved.maxCombinedIncludedValorised)} Ft`}. A hiányzó összegeket továbbra sem becsüljük.`));
+            research.append(stage);
+          }
           research.append(el('p','Az éves és együttes teszt nem dönti el a jogszabály szerinti csoportosítást, és nem módosítja a havi nyugdíj-tesztösszegeket.'));
           refinements.append(research);
         }

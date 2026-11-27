@@ -2230,8 +2230,16 @@ test('complete isolated GYES and mixed GYES generate references, missing or diff
  assert.equal(d.historicalGyesReferences[1].excluded,null);assert.equal(d.historicalGyesReferences[1].included.net,203136);
  assert.equal(d.historicalGyesReferences[2].excluded.days,275);assert.equal(d.historicalGyesReferences[2].included.days,366);
  assert.deepEqual(d.deferredBenefitYears,[1998,1999,2000]);assert.deepEqual(r,before);
+ const bound=d.benefitUpperBound,tight=bound.contributionOnly;
+ assert.deepEqual(tight.annual.map(a=>a.year),[1998,1999,2000]);
+ assert.equal(tight.annual[1].afterContributionsUpper,220800);
+ assert.ok(tight.all.monthlyUpper<bound.all.monthlyUpper);
  const payment=l.earnings.find(w=>w.start==='1999-01-01');payment.contributionBase=null;
- assert.deepEqual(estimatePdfComparison(get(l),conditionalSelection).result.detailed.historicalGyesReferences.map(a=>a.year),[1998,2000]);
+ const missing=estimatePdfComparison(get(l),conditionalSelection).result.detailed;
+ assert.deepEqual(missing.historicalGyesReferences.map(a=>a.year),[1998,2000]);
+ assert.equal(missing.benefitUpperBound.contributionOnly.annual[1].bound,null);
+ assert.equal(missing.benefitUpperBound.contributionOnly.all,null);
+ assert.ok(missing.benefitUpperBound.contributionOnly.unresolved.maxCombinedIncludedValorised>missing.benefitUpperBound.unresolved.maxCombinedIncludedValorised);
 });
 
 // Phase 116: an upper bound is a diagnostic only, never a new pension result.
@@ -2240,10 +2248,15 @@ test('conditional mixed 1998 upper bound uses whole annual gross and unchanged b
  assert.equal(d.status,'conditional-calculated');const b=d.benefitUpperBound;
  assert.equal(b.annual.length,1);assert.equal(b.annual[0].grossUpper,485000);
  assert.equal(b.annual[0].additionalDays,212);assert.equal(b.baselineMonthly,d.calculation.monthly);
+ const tight=b.contributionOnly;assert.ok(tight);assert.equal(tight.annual[0].grossUpper,485000);
+ assert.equal(tight.annual[0].afterContributionsUpper,435150);
+ assert.equal(tight.annual[0].afterContributionsUpper,d.historicalGyesReferences[0].included.afterContributions);
+ assert.ok(tight.all.monthlyUpper<b.all.monthlyUpper);
+ assert.equal(tight.annual[0].grossThreshold,b.annual[0].grossThreshold);
  assert.deepEqual(d.deferredBenefitYears,[1998]);assert.deepEqual(e.result.simplified,estimateSimplifiedPdf(r,[1998]).result.simplified);
 });
 test('clipped mixed 1998 has no assumed complete bound',()=>{
  const l=mixed1998History();l.earnings.at(-2).contributionBase=500000;
  const b=estimatePdfComparison(get(l),[1998]).result.detailed.benefitUpperBound;
- assert.equal(b.annual[0].grossUpper,null);assert.equal(b.all,null);
+ assert.equal(b.annual[0].grossUpper,null);assert.equal(b.all,null);assert.equal(b.contributionOnly,null);
 });
