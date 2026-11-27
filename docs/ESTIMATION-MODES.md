@@ -821,3 +821,7 @@ See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md) for the narrow 2013–2019 ordinar
 Phase 82 extends the ordinary reported and reported-partial-year candidate paths to explicit 1988–90 exempt bonuses accompanying positive regular wages. The engine is unchanged; unresolved later or standalone awards still withhold the baseline. See [EXEMPT-BONUSES](EXEMPT-BONUSES.md).
 
 Phase 83 withholds both estimates for unresolved same-family overlapping earnings, including equal-looking records; the incomplete manual review preview also cannot omit such a year. Existing independently supported distinct-family concurrent paths remain unchanged. See [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).
+
+## Phase 86 — recognised service without earnings
+
+A complete ordinary sickness year in 2013–2019 can now be prepared as `full-year-sickness` with a separate trace, no earnings row and no divisor days, retaining the authority's recognised service in both methods and in the half-coverage test. Exact dated and counted absence rows must exhaust the year without overlaps or gaps; no nonzero monetary fields or other relationships. A matching explicit zero wage row is optional. This is a narrow record-only assumption, not a general missing-income fallback. See [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md), SRV-07. No engine or release change.

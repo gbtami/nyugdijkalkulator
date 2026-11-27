@@ -1407,3 +1407,64 @@ test('MÁK divisor guide example 1: 87 sickness days in 2012 leave 279 divisor d
  l.earnings.push(wage(2012,{serial:99,category:'unpaid',sicknessBenefit:true,start:'2012-03-20',end:'2012-06-14',regular:null,unpaidDays:87}));
  const r=get(l);assert.equal(year(r,2012).candidate.days,279);const p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');assert.equal(year(p,2012).row.days,279);assert.equal(p.input.serviceDays,7305);
 });
+
+function fullSicknessCareer(y=2016,zeroWage=false){
+  const l=career(),w=l.earnings.find(r=>r.start===`${y}-01-01`);
+  l.earnings=l.earnings.filter(r=>r!==w);
+  if(zeroWage)l.earnings.push({...w,regular:0});
+  l.earnings.push(wage(y,{serial:99,category:'unpaid',sicknessBenefit:true,regular:null,unpaidDays:days(w.start,w.end)}));
+  return l;
+}
+for(const y of [2013,2016,2019])for(const zero of [false,true])test(`full sickness year ${y}, explicit zero wage ${zero}`,()=>{
+  const l=fullSicknessCareer(y,zero),r=get(l),copy=structuredClone(r),p=prepareSimplifiedPdf(r);
+  assert.equal(p.status,'prepared');const n=days(`${y}-01-01`,`${y}-12-31`);
+  assert.deepEqual(year(p,y),{year:y,status:'full-year-sickness',trace:{recognisedDays:n,sicknessDays:n,divisorDays:0,pensionEarnings:0,absenceRows:1,explicitZeroWage:zero}});
+  assert.ok(p.assumptions.includes('full-year-sickness'));assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
+  assert.equal(p.input.earnings.length,19);assert.ok(!p.input.earnings.some(e=>e.year===y));
+  const e=estimatePdfComparison(r);assert.equal(e.status,'calculated');assert.equal(e.result.simplified.days,7305-n);assert.equal(e.result.simplified.percent,53);
+  assert.deepEqual(e.result.simplified,calculateEstimates(p.input).simplified);assert.deepEqual(r,copy);
+});
+test('adjacent exact sickness rows can cover the entire year',()=>{
+  const l=fullSicknessCareer();Object.assign(l.earnings.at(-1),{end:'2016-06-30',unpaidDays:182});
+  l.earnings.push({...l.earnings.at(-1),serial:100,start:'2016-07-01',end:'2016-12-31',unpaidDays:184});
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,2016).trace.absenceRows,2);
+});
+for(const y of [2012,2020,2021])test(`full sickness year ${y} outside initial window`,()=>withheld(get(fullSicknessCareer(y)),'unresolved-years'));
+for(const [name,change] of [
+ ['no absence evidence',l=>l.earnings.pop()],
+ ['generic absence',l=>delete l.earnings.at(-1).sicknessBenefit],
+ ['conflicting leave hint',l=>l.earnings.at(-1).unpaidLeave=true],
+ ['paid sick leave',l=>l.earnings.at(-1).paidSickLeaveEvidence=true],
+ ['EKHO evidence',l=>l.earnings.at(-1).ekhoEvidence=true],
+ ['short interval',l=>Object.assign(l.earnings.at(-1),{end:'2016-12-30',unpaidDays:365})],
+ ['wrong day count',l=>l.earnings.at(-1).unpaidDays=365],
+ ['duplicate absence',l=>l.earnings.push({...l.earnings.at(-1),serial:100})],
+ ['cross-year absence',l=>Object.assign(l.earnings.at(-1),{start:'2015-12-31',unpaidDays:367})],
+ ['positive contribution base',l=>l.earnings.at(-1).contributionBase=100],
+ ['positive contribution',l=>l.earnings.at(-1).paidPensionContribution=100],
+ ['negative money',l=>l.earnings.at(-1).regular=-1],
+ ['standalone bonus',l=>l.earnings.push(wage(2016,{serial:101,regular:0,bonus:100}))],
+ ['unrecognised insurance',l=>l.insurance.find(i=>i.start==='2016-01-01').category='other'],
+ ['incomplete insurance',l=>{l.insurance.find(i=>i.start==='2016-01-01').recognisedDays--;l.serviceStatements[0].days--;}],
+ ['missing explicit zero wage amount',l=>l.earnings.push(wage(2016,{serial:101,regular:null}))],
+ ['gap between absences',l=>{Object.assign(l.earnings.at(-1),{end:'2016-06-30',unpaidDays:182});l.earnings.push({...l.earnings.at(-1),serial:100,start:'2016-07-02',end:'2016-12-31',unpaidDays:183});}],
+ ['overlapping absences',l=>{Object.assign(l.earnings.at(-1),{end:'2016-06-30',unpaidDays:182});l.earnings.push({...l.earnings.at(-1),serial:100,start:'2016-06-30',end:'2016-12-31',unpaidDays:185});}],
+])test(`full sickness rejects ${name}`,()=>{const l=fullSicknessCareer();change(l);withheld(get(l),'unresolved-years');});
+test('full-year sickness retains service in a separate detailed mandate refinement',()=>{
+  const l=fullSicknessCareer(),w=l.earnings.find(r=>r.start==='2019-01-01'),i=l.insurance.find(r=>r.start===w.start);
+  Object.assign(w,{category:'contractor',regular:null,contributionBase:4800000});i.category='contractor';
+  const e=estimatePdfComparison(get(l));assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'calculated');
+  assert.equal(e.result.detailed.calculation.days,6939);assert.equal(e.result.detailed.calculation.percent,53);
+  assert.ok(!e.result.detailed.years.some(y=>y.year===2016));
+});
+test('full-year sickness retains half-coverage service requirement',()=>{
+  const l=fullSicknessCareer();const old=insurance(wage(1980,{serial:99,end:'1987-12-31'}));
+  // Use only pre-1988 service here; remove later ordinary earning years and
+  // keep enough total service but too few actual divisor days.
+  l.insurance=l.insurance.filter(i=>i.start>='2016-01-01');l.earnings=l.earnings.filter(e=>e.start>='2016-01-01');
+  l.insurance.push(old);const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  // Add further pre-1988 service so actual nine earning years fail coverage.
+  const earlier=insurance(wage(1970,{serial:98,end:'1979-12-31'}));l.insurance.push(earlier);
+  const service=total+earlier.recognisedDays;l.serviceStatements=[{start:earlier.start,end:'2025-12-31',years:Math.floor(service/365),days:service%365}];
+  const e=withheld(get(l),'insufficient-coverage');assert.equal(year(e,2016).status,'full-year-sickness');
+});

@@ -1,3 +1,4 @@
+import {fullYearSickness,type FullYearSicknessTrace} from './full-year-sickness.js';
 import {partialInsuranceBaseline,type PartialInsuranceTrace} from './partial-insurance-baseline.js';
 import {assumedContributionFloor,assumedProportionalService,type ContributionFloorTrace,type ProportionalServiceTrace} from './proportional-service.js';
 import {sourceRecordsForYear} from './source-records.js';
@@ -23,11 +24,12 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'early-ceiling-baseline'; row:PensionRow; trace:EarlyBaselineTrace}
   | {status:'benefit-baseline'; trace:BenefitBaselineTrace}
   | {status:'mixed-benefit-baseline'; row:PensionRow; trace:BenefitBaselineTrace}
+  | {status:'full-year-sickness'; trace:FullYearSicknessTrace}
   | {status:'no-records'|'outside-document'}
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -64,6 +66,10 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
       const partial=partialInsuranceBaseline(review,entry);
       years.push(partial?{year,status:'partial-insurance-baseline',...partial}:{year,status:'unavailable',issues:[...issues]});
       continue;
+    }
+    const sickness=fullYearSickness(review,entry);
+    if(sickness) {
+      years.push({year,status:'full-year-sickness',trace:sickness});continue;
     }
     const candidate=issues.length===0?entry.candidate:
       issues.length===1&&issues[0]==='partial-document-year'?entry.documentCandidate:undefined;
@@ -115,6 +121,7 @@ export function prepareSimplifiedPdf(review:RegistryReview):BaselinePreparation 
   if(years.some(y=>y.status==='reported-base-baseline'&&y.trace.sources.some(s=>s.category==='self-employed'))) assumptions.push('historical-sole-proprietor-base');
   if(years.some(y=>y.status==='daily-ceiling-baseline')) assumptions.push('daily-aggregate-ceilings');
   if(years.some(y=>y.status==='early-ceiling-baseline'||y.status==='jenyi-baseline'&&y.trace.earlyLimit)) assumptions.push('early-aggregate-ceilings');
+  if(years.some(y=>y.status==='full-year-sickness')) assumptions.push('full-year-sickness');
   if(years.some(y=>y.status==='no-records')) assumptions.push('blank-years-no-reported-earnings');
   if(reconciled&&review.concurrentService!.overlapYears.some(y=>!years.some(e=>e.year===y&&e.status==='concurrent-baseline')))blockers.push('service-unavailable');
   if(years.some(y=>y.status==='unavailable')) blockers.push('unresolved-years');

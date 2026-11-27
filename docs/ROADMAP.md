@@ -114,4 +114,6 @@ Annual maintenance: add new year pack only after official coefficients published
 - [ ] Verify authentic populated profit-sharing fields, payment-year provenance, standalone awards and capped-year treatment before extending the mapping.
 
 - [x] Reconcile disjoint explicit sickness benefit and unpaid leave in the narrow 2013–2019 ordinary scenario, and guard separately labelled paid sick leave without reconstructing pay (SRV-06, [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md)).
-- [ ] Verify authentic separate sick-leave reporting, full-year zero-earnings sickness periods, accident/passive/child sickness labels, historical exceptions and low-pay combined absence proportional service before further expansion.
+- [ ] Verify authentic separate sick-leave reporting, accident/passive/child sickness labels, historical exceptions and low-pay combined absence proportional service before further expansion.
+
+- [x] Support a fully recognised ordinary full-year sickness period with explicit complete absence evidence, no other contributory earnings and zero divisor (2013–2019, SRV-07). Preserve half-coverage and service; authentic PDF and independent amount validation pending.
