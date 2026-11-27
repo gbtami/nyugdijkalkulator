@@ -564,3 +564,17 @@ test('ambiguous KATA continuation preserves both potential owners',()=>{
  const p=basic();p.push(page(3,[...head('earnings',100),word('KATA',390,130,60),...erow(2,160)]));
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.ok(r.earnings.every(r=>r.kataEvidence));
 });
+
+// Phase 98: agricultural producer is distinct from an ordinary entrepreneur.
+for(const label of ['Mezőgazdasági őstermelő','Őstermelő','Őstermelői jogviszony','Mezőgazdasági őstermelői jogviszony'])test(`agricultural producer in both tables: ${label}`,()=>{
+ const p=basic();for(const pg of p)pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?word(label,w.x+w.width/2,w.y,60):w);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);for(const row of [...r.insurance,...r.earnings]){assert.equal(row.category,'agricultural-producer');assert.equal(row.agriculturalProducerEvidence,true);}
+});
+test('agricultural producer and benefit hints coexist',()=>{
+ const p=basic();p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszony'?word('GYED őstermelő',390,140):w);
+ const r=extractRegistryLayout(p);assert.equal(r.earnings[0].category,'conditional-benefit');assert.equal(r.earnings[0].agriculturalProducerEvidence,true);
+});
+test('ambiguous agricultural producer continuation preserves both potential owners',()=>{
+ const p=basic();p.push(page(3,[...head('earnings',100),word('Őstermelő',390,130,60),...erow(2,160)]));
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.ok(r.earnings.every(r=>r.agriculturalProducerEvidence));
+});

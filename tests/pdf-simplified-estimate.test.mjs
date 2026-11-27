@@ -1756,3 +1756,14 @@ for(const table of ['insurance','earnings'])for(const y of [2012,2013,2019,2022,
  assert.equal(r.sourceRecords[table].find(r=>r.start.startsWith(String(y))).kataEvidence,true);
  withheld(r,'unresolved-years');assert.equal(estimatePdfComparison(r).status,'unavailable');
 });
+
+for(const table of ['insurance','earnings'])for(const y of [2007,2008,2019,2020,2025])test(`agricultural producer evidence in ${table}, ${y}, blocks both calculations`,()=>{
+ const l=career();l[table].find(r=>r.start.startsWith(String(y))).agriculturalProducerEvidence=true;
+ const r=get(l),entry=year(r,y);assert.ok(entry.issues.includes('agricultural-producer-unresolved'));assert.equal(entry.candidate,null);assert.equal(entry.partialCandidate,undefined);
+ assert.equal(r.sourceRecords[table].find(r=>r.start.startsWith(String(y))).agriculturalProducerEvidence,true);
+ withheld(r,'unresolved-years');assert.equal(estimatePdfComparison(r).status,'unavailable');
+});
+test('agricultural contribution base and recognised period are retained but not used as ordinary wages',()=>{
+ const l=career(),w=l.earnings.find(r=>r.start==='2019-01-01');Object.assign(w,{category:'agricultural-producer',regular:null,contributionBase:894000});l.insurance.find(r=>r.start===w.start).category='agricultural-producer';
+ const r=get(l);assert.equal(r.recognisedDays,7305);assert.equal(r.sourceRecords.earnings.find(r=>r.start===w.start).contributionBase,894000);assert.ok(year(r,2019).issues.includes('agricultural-producer-unresolved'));withheld(r,'unresolved-years');
+});

@@ -147,3 +147,6 @@ Annual maintenance: add new year pack only after official coefficients published
 - [x] Research KATA partial months, suspended insurance and pandemic relief; add diagnostic reference for explicitly confirmed monthly bases and separate earning intervals; reproduce three 2022 transition checkpoints (SRV-17). No automatic preparation.
 - [ ] Resolve actual partial-month benefit bases, service-only periods, authentic field semantics and grouping, and audit historical relief eligibility.
 - [ ] Future (post-2026 rule pack): review final promulgated 2027 KATA reform and transitions; do not extend 2026 rates or enable new rules until verified.
+
+- [x] Document the distinct 2008 agricultural producer proportional-service boundary, add a confirmed-base diagnostic reference and fail-closed PDF review guard (SRV-18, [AGRICULTURAL-PRODUCER](AGRICULTURAL-PRODUCER.md)).
+- [ ] Verify agricultural producer netting components, actual PDF base/divisor semantics, historical contribution regimes and independent amounts before automatic preparation.

@@ -839,3 +839,5 @@ Phase 94: for already prepared 1997–2012 sole-proprietor-only years, disclose 
 Phase 95: explicit KATA evidence blocks automatic and incomplete review; published monthly base reference is diagnostic only. No ordinary netting or inferred paid months. See [KATA](KATA.md).
 
 Phase 96: MÁK earnings-entry guidance supports KATA statutory benefit bases as regular gross for the simplified method. Diagnostic full-year netting reuses existing rates, with the unscaled divisor. No automatic import, detailed deduction validation or new rate. Pending oracle cases hold service fixed; see [KATA](KATA.md), ORD-29.
+
+Phase 98: explicit agricultural producer evidence blocks both estimates and incomplete preparation; a separate research-only confirmed-base proportional reference is not connected to PDF preparation. See [AGRICULTURAL-PRODUCER](AGRICULTURAL-PRODUCER.md).
