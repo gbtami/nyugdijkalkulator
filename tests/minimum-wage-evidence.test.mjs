@@ -16,8 +16,11 @@ for (const [year, value] of [
   assert.equal(minimumWage(`${year}-12-31`),value);
 });
 
-test('1998 existing general value — provisional, original decree pending',()=>{
+test('1998 general minimum wage — 223/1997 §§2(1),3(1)–(2)',()=>{
+  assert.equal(minimumWage('1997-12-31'),17000);
   assert.equal(minimumWage('1998-01-01'),19500);
+  assert.equal(minimumWage('1998-02-28'),19500);
+  assert.equal(minimumWage('1998-03-01'),19500);
   assert.equal(minimumWage('1998-12-31'),19500);
 });
 

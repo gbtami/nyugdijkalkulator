@@ -2775,7 +2775,7 @@ test('implausibly low reported mandate base retains explicit service fallback, n
 });
 
 // Phase 140: isolated historical mandate service, independent of netting windows.
-for(const [y,minimum] of [[1999,22500],[2000,25500],[2001,40000],[2002,50000],[2003,50000],[2004,53000],[2005,57000],[2006,62500],[2007,65500],[2008,69000],[2009,71500],[2010,73500],[2011,78000],[2012,93000]])test(`isolated historical mandate ${y}: half minimum`,()=>{
+for(const [y,minimum] of [[1998,19500],[1999,22500],[2000,25500],[2001,40000],[2002,50000],[2003,50000],[2004,53000],[2005,57000],[2006,62500],[2007,65500],[2008,69000],[2009,71500],[2010,73500],[2011,78000],[2012,93000]])test(`isolated historical mandate ${y}: half minimum`,()=>{
  const base=minimum*6,r=cappedBaseReview(y,{contributionBase:base}),copy=structuredClone(r),p=prepareSimplifiedPdf(r),e=year(p,y);
  const recognised=days(`${y}-01-01`,`${y}-12-31`);
  assert.equal(p.status,'prepared');assert.equal(e.status,'reported-base-baseline');assert.equal(e.row.regular,base);assert.equal(e.row.days,recognised);
@@ -2790,8 +2790,17 @@ for(const [y,minimum] of [[1999,22500],[2000,25500],[2001,40000],[2002,50000],[2
  else {assert.equal(c.result.detailed.status,'calculated');assert.equal(c.result.detailed.calculation.serviceYears,c.result.simplified.serviceYears);assert.equal(c.result.detailed.calculation.days,full.days);}
  assert.equal(privateMakFill(r).years,c.result.simplified.serviceYears);assert.deepEqual(r,copy);
 });
-for(const y of [1998])test(`isolated mandate ${y} retains early unresolved service`,()=>{
- const p=prepareSimplifiedPdf(cappedBaseReview(y,{contributionBase:120000}));assert.equal(p.status,'prepared');assert.equal(year(p,y).proportionalService,undefined);assert.equal(year(p,y).mandateServiceUnresolved,true);assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+// Phase 143: 1998 general minimum is now directly verified (sector assumption remains).
+for(const [base,amount] of [[70199,null],[70200,110],[120000,188],[234000,365],[235000,365]])test(`1998 mandate general-reference boundary ${base}`,()=>{
+ const p=prepareSimplifiedPdf(cappedBaseReview(1998,{contributionBase:base})),e=year(p,1998);
+ assert.equal(p.status,'prepared');assert.equal(e.proportionalService?.amountDays??null,amount);
+ assert.equal(!!e.mandateServiceUnresolved,amount===null);assert.equal(p.input.amountServiceDays,p.input.serviceDays-365+(amount??365));
+});
+test('1998 ordinary mandate spanning February sector boundary uses disclosed general reference',()=>{
+ const p=prepareSimplifiedPdf(cappedBaseReview(1998,{start:'1998-02-20',end:'1998-03-10',contributionBase:6500})),e=year(p,1998);
+ assert.equal(p.status,'prepared');assert.equal(e.row.days,19);assert.equal(e.proportionalService.minimumWageTotal,12350);assert.equal(e.proportionalService.amountDays,10);
+ assert.equal(p.input.amountServiceDays,p.input.serviceDays-9);
+ assert.ok(p.assumptions.includes('assumed-mandate-service'));
 });
 for(const [base,amount] of [[225000,110],[224999,null],[750000,365],[800000,365]])test(`historical mandate 2006 annual boundary ${base}`,()=>{
  const p=prepareSimplifiedPdf(cappedBaseReview(2006,{contributionBase:base})),e=year(p,2006);assert.equal(p.status,'prepared');

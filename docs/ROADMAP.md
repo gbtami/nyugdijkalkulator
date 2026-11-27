@@ -80,7 +80,7 @@
 - [ ] Resolve multi-month/partial-month employee floor allocations, exemptions, authentic PDF base semantics, §39 interpretation and independent final amount validation.
 - [x] Check general statutory monthly minima for 1997 and 1999–2019 against their decrees; resolve the general February 1995 date and document the 1995–97/1999 sector exceptions (phase 74, [MINIMUM-WAGE-EVIDENCE](MINIMUM-WAGE-EVIDENCE.md)).
 - [x] Audit available 1988–94 wage legislation (phase 75, MINIMUM-WAGE-EVIDENCE): distinguish direct, corroborating and missing originals; document 1990 retroactivity rulings and 1992–93 sector exceptions without changing the table.
-- [ ] Obtain missing original wage provisions (1988–91, 1994, 1998), including 5/1992 MüM sector follow-up; finish amendment/exception and pension-reference applicability review. Phase 73 checked general 2020–26 values; none of these audits establish every exception.
+- [ ] Obtain missing original wage provisions (1988–91, 1994), including 5/1992 MüM sector follow-up; finish amendment/exception and pension-reference applicability review. Phase 73 checked general 2020–26 values; none of these audits establish every exception.
 - [x] Research concurrent proportional service grouping, record the Tny §§39/43 and Vhr §56 interaction, and explicitly disclose the existing no-reduction assumption for concurrent years (SRV-04, phase 76).
 - [ ] Establish legally permissible concurrent base grouping and rounding, including partly overlapping periods and category/working-time exceptions, before implementing an automatic reduction.
 - [ ] Extend proportional service to multiple records, other absences and special categories; verify authentic amount-service statement formats.
@@ -211,4 +211,5 @@ Annual maintenance: add new year pack only after official coefficients published
 - [x] Phase 140 (SRV-21): extend isolated exactly matched mandate proportional service to 1999–2012, including already prepared 2010 bases independently of contribution netting. Preserve earnings, coverage, divisor and entitlement; retain unresolved source/early/late fallbacks and release gates.
 - [x] Phase 141 (SRV-22): extend isolated exactly matched ordinary mandate proportional service through 2025, including unsplit 2020 bases independent of netting. Keep employee floor separate; document the distinct 2026 long-term mandate regime without enabling it. Synthetic tests only; release gates unchanged.
 
+- [x] Phase 143 (SRV-24): verify original 1998 minimum-wage decree in NJT and extend exactly matched isolated 1998 mandate service; sector applicability and mixed/2026 fallbacks unchanged.
 - [x] Phase 142 (SRV-23): audit original pre-Tbj ordinary mandate classification and proportional service, extend exactly matched isolated 1997 mandate service. Original 1998 wage decree still unresolved (MW-01); retain 1998, mixed and 2026 fallbacks. Synthetic tests only; release gates unchanged.
