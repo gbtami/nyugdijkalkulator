@@ -178,8 +178,13 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
           research.append(el('summary','Ellátások – matematikai felső korlát (kutatási teszt)'),
             el('p',`Ellátások nélkül a havi átlagkereset ${number.format(bound.baselineMonthly)} Ft. Feltételezzük, hogy a közölt alap teljes bruttó összeg és az évhez tartozik; az érintett év teljes keresetét levonás nélkül számítjuk. Ez nem nettó becslés vagy jogi csoportosítás.`));
           const list=el('ul');
-          for(const row of bound.annual)list.append(el('li',`${row.year}: ${row.bound?`havi átlag felső korlátja ${number.format(row.bound.monthlyUpper)} Ft (+${row.additionalDays} osztónap); ${row.bound.status==='cannot-improve'?'az egész éves változat önmagában nem növelheti az átlagot':'nem eldönthető'}`:'hiányos alap vagy tisztázatlan plafon, nem eldönthető'}.`));
+          for(const row of bound.annual)list.append(el('li',`${row.year}: ${row.bound?`havi átlag felső korlátja ${number.format(row.bound.monthlyUpper)} Ft (+${row.additionalDays} osztónap); ${row.bound.status==='cannot-improve'?'az egész éves változat önmagában nem növelheti az átlagot':'nem eldönthető'}`:`hiányos alap vagy tisztázatlan plafon (+${row.additionalDays} osztónap); ha az egész éves beszámítható bruttó legfeljebb ${number.format(row.grossThreshold)} Ft, az éves változat önmagában nem növelheti az átlagot (nem igazolt összeg vagy jogszabályi plafon)`}.`));
           research.append(list,el('p',bound.all?`Minden felsorolt év együttes változata: legfeljebb ${number.format(bound.all.monthlyUpper)} Ft havi átlag; ${bound.all.status==='cannot-improve'?'ebben a feltételezett csoportban a beszámítás nem növelheti az átlagot':'nem eldönthető'}.`:'Az együttes változat hiányos adatok miatt nem határolható.'));
+          if(bound.unresolved) {
+            if(bound.knownOnly)research.append(el('p',`Csak a teljes felső korlátú évek együttes változata: legfeljebb ${number.format(bound.knownOnly.monthlyUpper)} Ft havi átlag; ${bound.knownOnly.status==='cannot-improve'?'nem növelheti az átlagot':'nem eldönthető'}. Ez nem jogi csoportosítás.`));
+            const missing=bound.unresolved;
+            research.append(el('p',`A hiányos évek (${missing.years.join(', ')}, +${missing.additionalDays} osztónap) teljes beszámított, valorizált éves nettó összegeire együtt: ${missing.maxCombinedIncludedValorised===null?'a már ismert felső korlátok mellett nincs nemnegatív elegendő határ':`legfeljebb ${number.format(missing.maxCombinedIncludedValorised)} Ft esetén a teljes változat biztosan nem növelheti az átlagot`}. Ez matematikai küszöb, nem becsült ellátásösszeg.`));
+          }
           research.append(el('p','Az éves és együttes teszt nem dönti el a jogszabály szerinti csoportosítást, és nem módosítja a havi nyugdíj-tesztösszegeket.'));
           refinements.append(research);
         }

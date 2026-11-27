@@ -387,3 +387,31 @@ cover the exact threshold, known isolated and mixed cases, inconclusive high
 gross, unknown and clipped inputs and unchanged monthly calculations. No
 independent benefit grouping, gross mapping or divisor evidence gained; public
 release remains blocked. Missing benefit amounts remain unresolved.
+
+## Phase 117 — Reverse thresholds for missing gross amounts (research only)
+
+Under exactly the phase 116 conditions, for one affected year the largest
+integer included annual valorised net that cannot improve the average is
+`T_y = E_y + floor(S * n_y / D)`. Inverting the existing whole-HUF half-up
+valorisation gives the largest whole-HUF gross sufficient for the zero-deduction
+proof: `floor(((2*T_y + 1)*1000 - 1)/(2*factor_y))`. This is a mathematical
+threshold on **all included annual eligible gross**, not a statutory maximum,
+not an estimate of actual income and not necessarily attainable. A mixed year's
+threshold may be below its known wages. Above the threshold the test is
+inconclusive, not proof that inclusion is favourable. Unknown gross stays null.
+
+For research only, also report the aggregate of the known-upper-bound years
+(K), and the combined threshold on included annual valorised net of the
+unresolved years (M). Write `A_K = sum(V_y - E_y for K)`, and `N` for extra
+**all-years** days. Then a sufficient condition for the full hypothetical
+alternative not to improve the average is
+`sum(V_y for M) <= floor(S*N/D) - A_K + sum(E_y for M)`.
+The right side is displayed in valorised net HUF, not historical gross HUF;
+negative thresholds are reported as no nonnegative sufficient bound under
+these known ceilings. This is not a proof of favourability. All known annual
+bounds can be simultaneously used, without assigning missing values or
+optimising any subset. Integer cross-products and exact rounding inversion
+avoid reliance on rounded monthly averages. No new legal group, earnings,
+service, deduction rate, public release approval or pension result. FAV-10
+remains unchanged in evidence status; synthetic boundary and mixed/unknown
+aggregate tests added. Historical ceilings still need actual legal evidence.

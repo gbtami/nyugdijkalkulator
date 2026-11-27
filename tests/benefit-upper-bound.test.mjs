@@ -38,3 +38,36 @@ test('reject invalid, duplicate, incomplete coverage and impossible mixed inputs
  for(const rows of [[low,low],[{...low,grossUpper:0}],[{...low,additionalDays:367}],[{year:2023,grossUpper:1,additionalDays:1}]])assert.throws(()=>benefitUpperBounds(base,rows),RangeError);
  assert.throws(()=>benefitUpperBounds({...base,actualDays:base.days-1},[low]),RangeError);
 });
+
+test('inverse gross threshold is exact even with non-unity factor and mixed earnings',()=>{
+ const rows=[{year:1997,grossUpper:null,additionalDays:122},{year:2020,grossUpper:null,additionalDays:1}];
+ const result=benefitUpperBounds(base,rows);
+ for(const row of result.annual){
+  const testAt=n=>benefitUpperBounds(base,[{...row,grossUpper:n}]).all.status;
+  // A mixed gross threshold may be smaller than already reported gross:
+  // in that case no valid whole-year gross can satisfy this sufficient test.
+  if(row.grossThreshold>=(base.annual.find(a=>a.year===row.year)?.eligibleGross??0)&&row.grossThreshold>0){
+   assert.equal(testAt(row.grossThreshold),'cannot-improve');
+   assert.equal(testAt(row.grossThreshold+1),'inconclusive');
+  }else assert.equal(row.year,2020);
+ }
+ assert.equal(result.all,null);assert.equal(result.knownOnly,null);
+});
+test('known years and unresolved aggregate budget retain all missing days',()=>{
+ const b={...base,total:4000000,days:4000,actualDays:4000,monthly:30417};
+ const result=benefitUpperBounds(b,[{year:2024,grossUpper:null,additionalDays:10},{year:2025,grossUpper:5000,additionalDays:10}]);
+ assert.equal(result.all,null);assert.equal(result.knownOnly.status,'cannot-improve');
+ assert.deepEqual(result.unresolved,{years:[2024],additionalDays:10,maxCombinedIncludedValorised:15000});
+ const near=result.annual[0].grossThreshold;
+ assert.equal(near,9174);
+ const at=benefitUpperBounds(b,[{year:2024,grossUpper:13761,additionalDays:10},{year:2025,grossUpper:5000,additionalDays:10}]);
+ assert.equal(at.annual[0].bound.valorisedUpper,14999);assert.equal(at.all.status,'cannot-improve');
+ assert.equal(benefitUpperBounds(b,[{year:2024,grossUpper:13762,additionalDays:10},{year:2025,grossUpper:5000,additionalDays:10}]).all.status,'inconclusive');
+ assert.equal(benefitUpperBounds(b,[{year:2024,grossUpper:null,additionalDays:10},{year:2025,grossUpper:30000,additionalDays:10}]).unresolved.maxCombinedIncludedValorised,null);
+});
+test('unresolved mixed year budget includes the replaced annual net',()=>{
+ const row=base.annual.find(a=>a.year===2020);
+ const result=benefitUpperBounds(base,[{year:2020,grossUpper:null,additionalDays:1}]);
+ assert.equal(result.unresolved.maxCombinedIncludedValorised,row.valorised+Math.floor(base.total/base.days));
+ assert.equal(result.all,null);
+});

@@ -2109,6 +2109,9 @@ test('conditional comparison defers all favourable years including missing histo
  const bound=d.benefitUpperBound;assert.deepEqual(bound.annual.map(a=>a.year),d.deferredBenefitYears);
  assert.equal(bound.annual[0].bound,null);assert.equal(bound.annual[2].bound,null);assert.equal(bound.all,null);
  assert.equal(bound.annual[1].grossUpper,40000);assert.ok(bound.annual[1].bound);
+ assert.deepEqual(bound.unresolved.years,bound.annual.filter(a=>a.bound===null).map(a=>a.year));
+ assert.ok(bound.annual[0].grossThreshold>0);assert.ok(bound.knownOnly);
+ assert.equal(bound.unresolved.additionalDays,bound.annual.filter(a=>a.bound===null).reduce((n,a)=>n+a.additionalDays,0));
 });
 test('conditional comparison does not bypass unconfirmed or unrelated unresolved years',()=>{
  const r=get(conditionalComparisonHistory(true));for(const selected of [[],[1994,1996],[1994,1998],[1996,1998],[1989]])assert.deepEqual(estimatePdfComparison(r,selected),estimateSimplifiedPdf(r,selected));

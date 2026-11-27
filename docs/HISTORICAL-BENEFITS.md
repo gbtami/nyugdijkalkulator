@@ -91,3 +91,21 @@ Thus an ordinary minimum-wage multiple alone is not a universal bound for
 calendar year or use it for an absent amount yet. The remaining GYED/unemployment
 contribution and notional tax audit is unchanged; phase 116 introduces only a
 no-deduction upper-bound diagnostic on complete reported amounts (FAV-10).
+
+## Phase 117 — Pre-2000 GYED transition evidence
+
+[1996 XXII §36(1),(4)(b)](https://mkogy.jogtar.hu/jogszabaly?docid=99600022.TV)
+(effective 1996-04-15) explicitly preserves the pre-commencement GYED rules
+for children born before commencement, unless the eligible parent requests
+GYES instead. Thus a 1997 GYED record is not inherently inconsistent with
+abolition in 1996; the 2000 reintroduction does not establish its amount.
+[89/1990 MT original §§49,66–67](https://njt.jog.gov.hu/jogszabaly/1990-89-20-65)
+sets earnings-linked 65%/75% and a minimum in the original regime. The
+original §67 does not itself specify a universal monetary ceiling; this is
+not evidence that there was no ceiling in the effective 1996 regime. Audit
+amendments, incorporated sickness-benefit rules and transitional cases before
+using any maximum. [4/2016 (III. 1.) AB decision](https://njt.jog.gov.hu/jogszabaly/2016-4-30-75)
+provides additional historical context (1985 introduction and 2000
+reintroduction), not a 1997 rate. Sources consulted 2026-11-27. No new
+executable historical amount, rate or classification; use phase 117's reverse
+threshold as a research target only.

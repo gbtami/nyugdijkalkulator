@@ -33,14 +33,34 @@ export function benefitUpperBounds(base:Calculation,years:readonly BenefitUpperB
     if(seen.has(year)||year>2025||!Number.isSafeInteger(additionalDays)||additionalDays<1||additionalDays+(excluded?.days??0)>yearDays(year)||
       (grossUpper!==null&&(!Number.isSafeInteger(grossUpper)||grossUpper<=0||grossUpper>2e12||grossUpper<(excluded?.eligibleGross??0))))throw new RangeError('Invalid annual benefit upper bound');
     seen.add(year);
-    if(grossUpper===null)return {...row,bound:null};
+    // Invert the exact half-up valorisation rounding. This is a sufficient
+    // research threshold for the entire annual eligible gross, not a legal cap.
+    const excludedValorised=excluded?.valorised??0;
+    const target=BigInt(excludedValorised)+BigInt(base.total)*BigInt(additionalDays)/BigInt(base.days);
+    const grossThreshold=Number(((2n*target+1n)*1000n-1n)/(2n*BigInt(factorThousandths(year))));
+    if(!Number.isSafeInteger(grossThreshold))throw new RangeError('Unsafe gross threshold');
+    if(grossUpper===null)return {...row,excludedValorised,grossThreshold,bound:null};
     const valorisedUpper=roundProduct(grossUpper,factorThousandths(year),1000);
     const increment=valorisedUpper-(excluded?.valorised??0);
     if(increment<0)throw new RangeError('Upper bound below excluded earnings');
-    return {...row,bound:{valorisedUpper,...compare(increment,additionalDays)}};
+    return {...row,excludedValorised,grossThreshold,bound:{valorisedUpper,...compare(increment,additionalDays)}};
   }).sort((a,b)=>a.year-b.year);
-  // All years together, not a search for the best subset. Unknown years
-  // prevent an aggregate conclusion even if every known year fails the test.
-  const all=annual.every(a=>a.bound!==null)?compare(annual.reduce((n,a)=>n+a.bound!.increment,0),annual.reduce((n,a)=>n+a.additionalDays,0)):null;
-  return {baselineMonthly:base.monthly,annual,all};
+  // The known-years result is not a legal group or an optimisation. The
+  // unknown amounts are not zero: retain their days and solve the inequality
+  // for their combined included annual valorised net instead.
+  const known=annual.filter(a=>a.bound!==null);
+  const missing=annual.filter(a=>a.bound===null);
+  const knownIncrement=known.reduce((n,a)=>n+a.bound!.increment,0);
+  const knownDays=known.reduce((n,a)=>n+a.additionalDays,0);
+  const knownOnly=known.length?compare(knownIncrement,knownDays):null;
+  const all=missing.length?null:knownOnly;
+  const missingDays=missing.reduce((n,a)=>n+a.additionalDays,0);
+  const missingExcluded=missing.reduce((n,a)=>n+a.excludedValorised,0);
+  // Floor the allowable total increment before subtracting integer terms.
+  const budget=BigInt(base.total)*BigInt(knownDays+missingDays)/BigInt(base.days)-BigInt(knownIncrement)+BigInt(missingExcluded);
+  const maxMissingValorised=Number(budget);
+  if(!Number.isSafeInteger(maxMissingValorised))throw new RangeError('Unsafe missing benefit budget');
+  const unresolved=missing.length?{years:missing.map(a=>a.year),additionalDays:missingDays,
+    maxCombinedIncludedValorised:maxMissingValorised>=0?maxMissingValorised:null}:null;
+  return {baselineMonthly:base.monthly,annual,all,knownOnly,unresolved};
 }
