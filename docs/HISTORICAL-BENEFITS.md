@@ -62,3 +62,32 @@ For the 2026 award preview, rechecked [Tny §22(2)(b,h),(6)](https://njt.jog.gov
 `historicalGyesNettingReference` computes a hypothetical complete included annual alternative, not a selected pension. It assumes the benefit base is gross, payment year matches the reported period, ordinary regime applies, all benefit and wage intervals are fully and disjointly accounted for and the reported bases are not clipped. Require positive safe integer base and days, 1998–2000 only, conservative per-component and combined daily aggregate ceiling checks, regular-only already capped wage row if present, with optional existing non-clipped 1998 standard mandate assumption. Apply the existing general §15(5) annual credit convention to the combined contribution-reduced taxable income, NOT the special §34 reduction. Whether that convention is appropriate for the benefit and contribution-linked credits remains unresolved, as does the full effective-date audit; do not describe the candidate as verified tax treatment. Annualise combined reduced regular income once, compute progressive PIT and credit once, scale back to included days, subtract and valorise. Reuse shared `annualCredit` unchanged. The excluded wage alternative uses the existing detailed annual netting, or is absent for benefit-only years. No additional gross or days enter either pension calculation.
 
 Fictional 1998 example: 380,000 regular gross (80,000 assumed standard mandate), 153 wage days; 105,000 GYES gross, 212 disjoint benefit days. Excluded net 266,442; included after contributions 435,150, PIT 44,882, net 390,268 for 365 days. Fictional 1999 full-year 240,000 GYES: 220,800 after contributions, PIT 17,664, net 203,136. These are local research calculations, not MÁK/independent observations. No automatic choice, no partial group maximisation, no 1997 GYED or unemployment netting extension. See FAV-09 and FAVOURABLE phase 115.
+
+## Phase 116 — Maximum-payment research leads (no executable rates)
+
+A proven statutory maximum may eventually supply a gross upper bound even
+when a registry omits the benefit amount. This would not reconstruct the actual
+payment. Research on 2026-11-27 found a material exception to simple unemployment
+benefit ceilings:
+
+- [6/1990 (I. 18.) MT](https://njt.jog.gov.hu/jogszabaly/1990-6-20-65),
+  amending 114/1988 MT, specifies an ordinary pre-deduction upper limit of
+  three times the minimum wage, effective on promulgation. Check the original
+  and all subsequent amendments, exceptional rehabilitation supplements and
+  the exact applicability to the older recorded benefit subtype.
+- [1991 IV original §26(2)–(5)](https://mkogy.jogtar.hu/jogszabaly?docid=99100004.TV)
+  specifies the daily basis (monthly / 30), ordinary ceiling three times the
+  current minimum wage, **and** an exception for prior rehabilitation wage
+  supplements. [1991 LXXXIX §11, §28](https://njt.jog.gov.hu/jogszabaly/1991-89-00-00)
+  changes the ceiling to twice the minimum wage at benefit determination, but
+  keeps the rehabilitation exception; the amendment applies to benefits
+  determined after its commencement, not every payment in the following year.
+  Exact promulgation/transition and continuing claims must be audited before
+  using any ceiling. A broad unemployment service label cannot rule out these
+  exceptions or establish the underlying scheme.
+
+Thus an ordinary minimum-wage multiple alone is not a universal bound for
+1990–92. Do not infer the maximum for a particular person from the payment
+calendar year or use it for an absent amount yet. The remaining GYED/unemployment
+contribution and notional tax audit is unchanged; phase 116 introduces only a
+no-deduction upper-bound diagnostic on complete reported amounts (FAV-10).

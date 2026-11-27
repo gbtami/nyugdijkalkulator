@@ -2106,6 +2106,9 @@ test('conditional comparison defers all favourable years including missing histo
  const r=get(l),p=prepareSimplifiedPdf(r,conditionalSelection),e=estimatePdfComparison(r,conditionalSelection),b=estimateSimplifiedPdf(r,conditionalSelection);
  assert.equal(p.status,'prepared',JSON.stringify({blockers:p.blockers,issues:r.serviceIssues,years:p.years.filter(y=>y.status==='unavailable')}));const d=e.result.detailed;assert.equal(d.status,'conditional-calculated');assert.deepEqual(d.deferredBenefitYears,[1990,1991,1992,1998,2000,2024]);assert.equal(year(p,1990).trace.reportedBaseIncomplete,true);
  assert.deepEqual(e.result.simplified,b.result.simplified);assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);assert.equal(d.years.length,p.input.earnings.length);assert.ok(!d.years.some(y=>[1990,1991,1992,2024].includes(y.year)));assert.equal(year(d,2019).status,'estimated');assert.equal(year(d,2000).status,'simplified');
+ const bound=d.benefitUpperBound;assert.deepEqual(bound.annual.map(a=>a.year),d.deferredBenefitYears);
+ assert.equal(bound.annual[0].bound,null);assert.equal(bound.annual[2].bound,null);assert.equal(bound.all,null);
+ assert.equal(bound.annual[1].grossUpper,40000);assert.ok(bound.annual[1].bound);
 });
 test('conditional comparison does not bypass unconfirmed or unrelated unresolved years',()=>{
  const r=get(conditionalComparisonHistory(true));for(const selected of [[],[1994,1996],[1994,1998],[1996,1998],[1989]])assert.deepEqual(estimatePdfComparison(r,selected),estimateSimplifiedPdf(r,selected));
@@ -2226,4 +2229,18 @@ test('complete isolated GYES and mixed GYES generate references, missing or diff
  assert.deepEqual(d.deferredBenefitYears,[1998,1999,2000]);assert.deepEqual(r,before);
  const payment=l.earnings.find(w=>w.start==='1999-01-01');payment.contributionBase=null;
  assert.deepEqual(estimatePdfComparison(get(l),conditionalSelection).result.detailed.historicalGyesReferences.map(a=>a.year),[1998,2000]);
+});
+
+// Phase 116: an upper bound is a diagnostic only, never a new pension result.
+test('conditional mixed 1998 upper bound uses whole annual gross and unchanged baseline',()=>{
+ const r=get(mixed1998History()),e=estimatePdfComparison(r,[1998]),d=e.result.detailed;
+ assert.equal(d.status,'conditional-calculated');const b=d.benefitUpperBound;
+ assert.equal(b.annual.length,1);assert.equal(b.annual[0].grossUpper,485000);
+ assert.equal(b.annual[0].additionalDays,212);assert.equal(b.baselineMonthly,d.calculation.monthly);
+ assert.deepEqual(d.deferredBenefitYears,[1998]);assert.deepEqual(e.result.simplified,estimateSimplifiedPdf(r,[1998]).result.simplified);
+});
+test('clipped mixed 1998 has no assumed complete bound',()=>{
+ const l=mixed1998History();l.earnings.at(-2).contributionBase=500000;
+ const b=estimatePdfComparison(get(l),[1998]).result.detailed.benefitUpperBound;
+ assert.equal(b.annual[0].grossUpper,null);assert.equal(b.all,null);
 });

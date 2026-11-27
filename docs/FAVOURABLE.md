@@ -328,3 +328,62 @@ Add the exact closed, ruled, unambiguous source designation `Munkanélküli ell�
 See [HISTORICAL-BENEFITS](HISTORICAL-BENEFITS.md), phase 115 (BEN-05), for the 1998–2000 annual GYES contribution and tax candidate. A new court research checkpoint is [Legfelsőbb Bíróság Mfv.10.883/2006/6](https://eakta.birosag.hu/anonimizalt-hatarozat-pdf/?azonosito=AHK4T__718254&birosagName=K%C3%BAria&ugyszam=Mfv.10883%2F2006%2F6), judgment dated 2007-09-25 (pp. 2–3 inspected). It upheld the historical treatment of unemployment benefits concurrent with earnings for the award regime of a claim filed in 2000, relying on the then-current Tny §22(2) and Vhr §16(5). This is evidence against treating contemporaneous wage and benefit amounts as independent in that regime, but **not** authority for applying the former §16(5) to a 2026 award, nor does it resolve modern grouping of different benefit periods. The current §22(2)(h) and Vhr §14(6), §15, §16 remain controlling. FAV-02 unresolved.
 
 In the existing conditional ordinary comparison only, display a collapsed local research reference for each fully reported 1998–2000 GYES-only or disjoint GYES/wage baseline year, including the selected mixed-1998 scenario only if there was no cap clipping. Use the actual detailed wage row (including the existing mandate refinement) and the existing fully reconciled benefit trace. Refuse missing bases, unknown/mixed benefit subtypes, out-of-window years and above-cap alternatives. The references contain annual included/excluded net earnings and divisor days, but never replace a calculation row or select a monthly amount. The original deferred-benefit-year list and both monthly results remain unchanged. Other historical benefits and lawful multi-period grouping remain unresolved, especially where payment amounts are missing. No new input requests, no network, no release approval. Independent credit/cap treatment and final-pension validation remain pending.
+
+## Phase 116 — Conservative upper-bound comparison (research only)
+
+For a fixed 2026 award, fixed recognised and amount-specific service, complete
+excluded earnings with sufficient half-coverage (no supplementation), and a
+hypothetical inclusion that changes only the identified complete calendar years:
+let S and D be the excluded total valorised net and divisor; let U_y be a
+complete upper bound on the gross eligible earnings of included year y and let
+n_y be its extra disjoint earning days. Vhr §14(6), §15(1)–(6), §16(1) and
+Tny §22(2),(4),(6),(9),(10) require netting, valorisation and matching days.
+Under ordinary nonnegative deductions (no additional imputed income, payment
+reallocation or subsidy added to gross), included annual net cannot exceed U_y.
+In a mixed year this must bound **all** included earnings, not only the benefit:
+annual taxation can change the net on the retained wage too. Let
+V_y = round(U_y × factor_y / 1000) and E_y = excluded annual valorised net
+(or zero if no excluded annual earnings). Using the engine's monotonic
+whole-HUF valorisation convention, A = sum(V_y − E_y), N = sum(n_y).
+Then (S + A)/(D + N) ≤ S/D iff A × D ≤ S × N. `BigInt` cross-products
+compare the exact ratios, not rounded monthly amounts. Monthly conversion,
+degression, service multiplier, minimum, delay and final rounding are monotone
+at fixed service and award inputs. A lower or equal upper average cannot
+improve that hypothetical pension. A larger upper average proves nothing
+about actual favourable inclusion.
+
+`benefitUpperBounds` (`src/benefit-upper-bound.ts`) reports each whole-year
+hypothetical replacement and the all-years hypothetical replacement, not a
+subset search or a legal group decision. The bound is intentionally loose:
+zero deductions on all affected gross earnings, no application of an invented
+historical deduction rate or cap. All values use the existing 2026 factor table.
+Duplicate years, invalid amounts/days, incomplete coverage and 2026 partial
+payment-year alternatives are rejected. A missing annual bound is null, not
+zero; one unknown invalidates the combined bound. An isolated non-improvement
+result does not decide the legally permissible group, and an aggregate result
+does not rule out a different lawful grouping. Never select any alternative
+from this research trace.
+
+`benefitUpperBoundReference` uses only the existing conditional ordinary PDF
+comparison and its detailed exclusion calculation. Existing benefit traces
+must already reconcile disjoint periods; assume the reported base is a complete
+eligible gross bound and paid in the recorded year. Mixed 1998 uses full
+salary + mandate + benefit, but withholds a bound when clipping occurred.
+Historical traces flagged incomplete (including partially reported amounts),
+missing gross and clipped mixed scenarios yield null; never extrapolate from
+paid days. No new historical or modern category accepted, no manual inputs,
+no changes to either monthly result, days, service, GYES reference or deferred
+year list. The local collapsed Hungarian UI displays the excluded average,
+annual upper averages and statuses, and the combined upper average if all known.
+No external data transfer. The ordinary-only comparison remains conditional.
+
+Evidence: [Tny, 2026-09-27 text](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+§22 and [Vhr, 2026-07-01 text](https://net.jogtar.hu/jogszabaly?docid=99700168.KOR)
+§§14–16 consulted 2026-11-27. The NJT .100 Vhr snapshot currently displays
+2026-01-01, not 2026-07-01; the latter date was verified separately on Jogtár.
+The mathematical inference is not new legislation or independent MÁK validation.
+See FAV-10; `benefit-upper-bound.test.mjs` and PDF comparison regressions
+cover the exact threshold, known isolated and mixed cases, inconclusive high
+gross, unknown and clipped inputs and unchanged monthly calculations. No
+independent benefit grouping, gross mapping or divisor evidence gained; public
+release remains blocked. Missing benefit amounts remain unresolved.

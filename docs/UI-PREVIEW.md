@@ -116,3 +116,9 @@ assumption and affected annual amounts, daily limits and paid-day counts.
 Use the fictional `--daily-ceilings` fixture at 2026-12-01: expect 348,045 HUF,
 8,220 divisor days and 22 years 190 days service; no manual confirmations.
 The developer review still flags above-ceiling rows. See ESTIMATION-MODES.
+
+Phase 116: the conditional detailed panel has an additional collapsed
+“Ellátások – matematikai felső korlát (kutatási teszt)” diagnostic. It displays
+monthly-average upper bounds, not pension amounts; incomplete or clipped annual
+bases remain inconclusive, and the combined test requires every bound. No
+change to the existing results, deferred years or synthetic-only release gate.

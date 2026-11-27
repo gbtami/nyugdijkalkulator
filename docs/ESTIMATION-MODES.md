@@ -892,3 +892,10 @@ The authentic conditional comparison was reported to display equal simplified an
 The phase 113 authentic conditional comparison was reported to show a nonzero difference, with the simplified result unchanged; no private values recorded. The next refinement uses the existing 10% standard nonemployee rate for the distinct mandate subset in the selected mixed 1998 scenario only if its combined ceiling did not reduce the reported bases. Unknown working hours: assume no exemption under old Tbj §32 (7% alternative remains research only). See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md), ORD-36. If the combined cap clipped income, retain the baseline without inventing allocation. Both branches retain their shared original gross, days, service and benefit exclusions; the 1998 annual detailed decision identifies the assumption and contribution trace. Synthetic tests only; no independent legal/numerical validation or public release change.
 
 Phase 115: the conditional detailed panel optionally exposes separate annual GYES research alternatives for fully reported, disjoint, below-ceiling 1998–2000 cases. The candidate reuses detailed wage netting and recalculates combined annual PIT under an explicit provisional historical credit convention. Both monthly amounts, all deferred benefit years, preparation, service and export remain unchanged; no benefit grouping or selection. See [FAVOURABLE](FAVOURABLE.md), FAV-09/BEN-05.
+
+Phase 116 adds a read-only conservative benefit upper-bound diagnostic to the
+conditional ordinary comparison, after the detailed excluded calculation. It
+compares assumed full gross (without deductions) and disjoint extra days against
+the excluded average; all-year bounds require complete inputs. No selection or
+change to either amount, baseline export, deferred years, or release gates.
+See [FAVOURABLE](FAVOURABLE.md) phase 116 for the proof and limitations.

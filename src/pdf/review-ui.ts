@@ -173,6 +173,16 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
       if(detailed.status==='conditional-calculated') {
         detailedPanel.append(el('p','Csak a már támogatott kereseti finomításokkal végzett részleges teszt. A kiválasztott feltételezések, a szolgálati idő és az ellátások kizárása változatlan; ez nem teljes részletes nyugdíjszámítás.'));
         if(detailed.deferredBenefitYears.length) refinements.append(el('p',`Kedvezőbb ellátásszámítás még nem készült: ${detailed.deferredBenefitYears.join(', ')}. Az ellátások összege és napjai továbbra sem szerepelnek az átlagban.`));
+        if(detailed.benefitUpperBound) {
+          const bound=detailed.benefitUpperBound, research=el('details');
+          research.append(el('summary','Ellátások – matematikai felső korlát (kutatási teszt)'),
+            el('p',`Ellátások nélkül a havi átlagkereset ${number.format(bound.baselineMonthly)} Ft. Feltételezzük, hogy a közölt alap teljes bruttó összeg és az évhez tartozik; az érintett év teljes keresetét levonás nélkül számítjuk. Ez nem nettó becslés vagy jogi csoportosítás.`));
+          const list=el('ul');
+          for(const row of bound.annual)list.append(el('li',`${row.year}: ${row.bound?`havi átlag felső korlátja ${number.format(row.bound.monthlyUpper)} Ft (+${row.additionalDays} osztónap); ${row.bound.status==='cannot-improve'?'az egész éves változat önmagában nem növelheti az átlagot':'nem eldönthető'}`:'hiányos alap vagy tisztázatlan plafon, nem eldönthető'}.`));
+          research.append(list,el('p',bound.all?`Minden felsorolt év együttes változata: legfeljebb ${number.format(bound.all.monthlyUpper)} Ft havi átlag; ${bound.all.status==='cannot-improve'?'ebben a feltételezett csoportban a beszámítás nem növelheti az átlagot':'nem eldönthető'}.`:'Az együttes változat hiányos adatok miatt nem határolható.'));
+          research.append(el('p','Az éves és együttes teszt nem dönti el a jogszabály szerinti csoportosítást, és nem módosítja a havi nyugdíj-tesztösszegeket.'));
+          refinements.append(research);
+        }
         if(detailed.historicalGyesReferences.length) {
           const research=el('details');research.append(el('summary','Történeti GYES – éves kutatási változatok (nem beszámítva)'),
             el('p','Csak különálló, teljes közölt alapú 1998–2000. évi GYES-időszakok. Feltételezett folyósítási év, történeti nyugdíjjárulék és az általános képzett adójóváírás; a külön GYES-adócsökkentést nem alkalmazzuk. A jogi csoportosítás, a jóváírás és a plafonelszámolás még nem igazolt. Ezek az éves változatok nem módosítják egyik havi tesztösszeget sem.'));
