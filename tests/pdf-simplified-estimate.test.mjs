@@ -436,9 +436,9 @@ for(let y=1997;y<=2012;y++)test(`shared historical ceiling ${y}: exact limit acc
   assert.equal(e.status,'concurrent-baseline');assert.equal(e.row.regular,cap);assert.equal(e.row.days,d);assert.equal(e.row.capAlreadyApplied,true);
   assert.deepEqual(e.trace.ceiling,{dailyLimit:cap/d,days:d,amount:cap});assert.equal(e.trace.concurrentDays,183);
   assert.ok(p.assumptions.includes('concurrent-capped'));assert.deepEqual(r,copy);
-  const result=estimatePdfComparison(r);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,y>=2011?'calculated':'not-prepared');
+  const result=estimatePdfComparison(r);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,y<=2004||y>=2011?'calculated':'not-prepared');
   assert.equal(result.result.simplified.annual.find(a=>a.year===y).eligibleGross,cap);
-  if(y>=2011)assert.equal(result.result.detailed.calculation.annual.find(a=>a.year===y).eligibleGross,cap);
+  if(y<=2004||y>=2011)assert.equal(result.result.detailed.calculation.annual.find(a=>a.year===y).eligibleGross,cap);
   withheld(get(cappedConcurrentCareer(y,1)),'unresolved-years');
 });
 test('partial-year concurrent ceiling uses unique days, not the annual maximum or sum of rows',()=>{
@@ -2557,4 +2557,40 @@ test('historical concurrent mandate aggregates disjoint financial rows before de
   m.end='2012-06-30';m.contributionBase=1200003;l.earnings.push(second);l.earnings.reverse();
   const p=prepareSimplifiedPdf(get(l)),entry=year(p,2012);assert.equal(entry.status,'concurrent-baseline');
   const row=prepareDetailedPlan([entry],true)[0].row,a=netEarnings(row);assert.equal(row.assumedMandateBase,2400006);assert.equal(a.assumedMandateContribution.afterContributions,1992005);
+});
+
+for(const [y,wageRate,mandateRate,wageNet,mandateNet,exemptRate] of [
+  [1997,11.5,10,354000,360000,6],[1998,11.5,10,354000,360000,7],
+  [1999,12.5,11,350000,356000,8],[2000,12.5,11,350000,356000,8],
+  [2001,12.5,11,350000,356000,8],[2002,12.5,11,350000,356000,8],
+  [2003,12.5,11.5,350000,354000,8.5],[2004,13.5,12.5,346000,350000,8.5],
+])test(`early historical concurrent wage and mandate ${y}: standard assumptions only`,()=>{
+  const l=cappedConcurrentCareer(y),w=l.earnings.find(w=>w.start===`${y}-01-01`);
+  w.regular=400000;l.earnings.at(-1).contributionBase=400000;
+  const r=get(l),copy=structuredClone(r),p=prepareSimplifiedPdf(r),entry=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(entry.status,'concurrent-baseline');
+  assert.equal(entry.row.days,days(`${y}-01-01`,`${y}-12-31`));assert.equal(entry.trace.concurrentDays,183);
+  const decision=year({years:prepareDetailedPlan(p.years,true)},y),row=decision.row;
+  assert.equal(decision.status,'estimated');assert.equal(row.assumedMandatePeriod,'1997-2004-concurrent-standard');
+  assert.equal(row.assumedMandateBase,400000);assert.equal(entry.trace.rate,wageRate);
+  assert.ok(decision.reason.includes('36 órás'));assert.ok(decision.reason.includes(`${String(exemptRate).replace('.',',')}% lehetne`));
+  const b=estimateSimplifiedPdf(r),e=estimatePdfComparison(r),d=e.result.detailed;
+  assert.equal(e.status,'calculated');assert.equal(d.status,'calculated');
+  const a=d.calculation.annual.find(a=>a.year===y),old=b.result.simplified.annual.find(a=>a.year===y);
+  assert.deepEqual(a.assumedMandateContribution,{gross:400000,rate:mandateRate,afterContributions:mandateNet,contributions:400000-mandateNet});
+  assert.equal(a.regularAfterContributions,wageNet+mandateNet);
+  assert.equal(a.regularAfterContributions-old.regularAfterContributions,400000*(wageRate-mandateRate)/100);
+  const reference=netEarnings({...entry.row,regular:400000,ordinaryInsuredIncome:{kind:'standard-insured-mandate',gross:400000,paymentFrom:`${y}-04-01`,paymentTo:`${y}-09-30`,regimeConfirmed:true}});
+  for(const field of ['regularAfterContributions','annualised','supplement','taxBase','tax','net','valorised','eligibleGross','days','ceiling'])assert.equal(a[field],reference[field]);
+  assert.deepEqual(e.result.simplified,b.result.simplified);assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);assert.deepEqual(r,copy);
+  const fill=privateMakFill(r);assert.equal(fill.final,b.result.simplified.final);assert.equal(fill.days,b.result.simplified.days);
+  assert.throws(()=>calculateEstimates({...p.input,earnings:p.input.earnings.map(x=>x.year===y?row:x)}),/Simplified baseline/);
+});
+test('early historical concurrent refinement refuses other bases, incomplete coverage and clipped trace',()=>{
+  const entry=year(prepareSimplifiedPdf(get(cappedConcurrentCareer(2004))),2004);
+  for(const change of [{reportedBase:entry.trace.reportedBase+1},{reportedRegular:0},{mandateBase:0},{concurrentDays:0},{excludedDays:1},{insuredDays:364},{ceiling:undefined},{ceiling:{...entry.trace.ceiling,amount:entry.row.regular-1}}])
+    assert.equal(prepareDetailedPlan([{...entry,trace:{...entry.trace,...change}}],true)[0].status,'simplified');
+  const l=cappedConcurrentCareer(2004),w=l.earnings.find(w=>w.start==='2004-01-01');w.category='company-member';w.contributionBase=w.regular;w.regular=null;l.insurance.find(w=>w.start==='2004-01-01').category='company-member';
+  const member=year(prepareSimplifiedPdf(get(l)),2004);assert.equal(member.status,'concurrent-baseline');assert.equal(prepareDetailedPlan([member],true)[0].status,'simplified');
+  const missing=cappedConcurrentCareer(2004);missing.earnings.pop();withheld(get(missing),'unresolved-years');
 });

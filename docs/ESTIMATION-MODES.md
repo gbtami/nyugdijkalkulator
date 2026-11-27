@@ -1008,3 +1008,14 @@ new eligibility, cap allocation, amount-specific service, coverage or
 benefit rule. The existing simplified input and MÁK export are unchanged.
 See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md) phase 132 for the
 historical source chain and limits. Evidence D only; release gates unchanged.
+
+## Phase 133 — early historical concurrent wage and mandate
+
+ORD-42 extends the ORD-41 conditional standard-rate refinement to 1997–2004
+with the same complete, non-clipped matched wage/mandate and unique-day
+requirements. The new explicit marker is limited to these eight years.
+The existing 1998 conditional benefit marker remains separate. No inferred
+36-hour exemption: disclose unknown hours and pension-specific treatment of
+the entire personal health component, and the 1997 payment transition.
+No change to simplified input/export, benefit exclusions, service or release
+gates. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md) phase 133.

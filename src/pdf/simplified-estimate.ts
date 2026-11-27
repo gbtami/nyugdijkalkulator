@@ -427,7 +427,7 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
           reason:`Feltételezés: az elkülönített, teljesen lefedett közölt ${kind==='standard-insured-mandate'?'megbízási':'vállalkozói'} alapra a szokásos ${String(regime.rateTenths/10).replace('.',',')}%-os levonást alkalmazzuk ${String(rate).replace('.',',')}% helyett. Az azonos járulékalapokat, az adott évi kifizetést, a szokásos biztosítási jogállást és a mentességek hiányát feltételezzük. A tényleges kifizetés, járulékelszámolás és egyéb foglalkozás nem igazolt. A képzett adó szabálya, a közölt alap, a plafon, az osztónap és a szolgálati idő változatlan.`+(partialWindow?` A teljes közölt alap kifizetését a ${regime.from}–${regime.to} közötti időszakban feltételezzük, korábbi vagy későbbi szabály szerinti kifizetés nélkül; a forrássor időszaka ezt nem igazolja. Az átmeneten átnyúló alapot nem osztjuk fel.`:'')}];
       }
     }
-    if(entry.status==='concurrent-baseline'&&(entry.year===2011||entry.year===2012)) {
+    if(entry.status==='concurrent-baseline'&&((entry.year>=1997&&entry.year<=2004)||entry.year===2011||entry.year===2012)) {
       // The baseline has already reconciled unique insured days, complete
       // matched paid periods and an unchanged shared cap. Only wage plus
       // mandate, not company-member or other mixed bases, is refined here.
@@ -438,8 +438,16 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
         reportedRegular+mandateBase===entry.row.regular&&ceiling&&ceiling.days===insuredDays&&insuredDays===entry.row.days&&
         concurrentDays>0&&concurrentDays<=insuredDays&&excludedDays===0&&entry.row.regular<=ceiling.amount&&
         entry.row.capAlreadyApplied===true&&entry.row.capDays===undefined&&!entry.row.bonus&&!entry.row.exempt) {
-        return [{year:entry.year,status:'estimated',row:{...entry.row,assumedMandateBase:mandateBase,assumedMandatePeriod:'2011-2012-concurrent-standard'},
-          reason:`Feltételezés: a párhuzamos munkaviszony mellett külön közölt megbízási alapra ${String(regime.rateTenths/10).replace('.',',')}% szokásos levonást alkalmazunk, a munkabérre változatlanul ${String(entry.trace.rate).replace('.',',')}%-ot. A közölt alapok azonosságát, az adott évi kifizetést, a szokásos biztosítást és a különleges szabályok hiányát feltételezzük. A közös plafon nem csökkentette az alapokat; az egyszer számított osztónap és a szolgálati idő feltételezése változatlan.`+(entry.year===2011?' A heti 36 órás munkaviszony miatti pénzbeli egészségbiztosítási mentességet nem alkalmazzuk; a munkaidő és a mentesség nyugdíjszámítási hatása nem igazolt (a korabeli járulék mentesség esetén 14% lehetne).':' A 2011. decemberi, 2012. január 10-éig megszerzett és decemberre bevallandó jövedelem átmeneti szabályát nem alkalmazzuk; a tényleges kifizetés nem igazolt.')}];
+        const early=entry.year<=2004;
+        // Historical payroll exemption only; its pension-specific treatment is unresolved.
+        const exemptionRate=early?regime.rateTenths/10-(entry.year===1997||entry.year===2004?4:3):14;
+        const exemptionNote=early?
+          ` A heti 36 órás foglalkoztatás miatti teljes egyéni egészségbiztosítási járulékmentességet nem alkalmazzuk; a munkaidő és a mentesség nyugdíjszámítási hatása nem igazolt (a korabeli járulékszabály szerint mentesség esetén ${String(exemptionRate).replace('.',',')}% lehetne).`+
+          (entry.year===1997?' Az 1997. januári járulékátmenet, illetve a korábbi szabály szerinti kifizetés nem igazolt.':''):
+          entry.year===2011?' A heti 36 órás munkaviszony miatti pénzbeli egészségbiztosítási mentességet nem alkalmazzuk; a munkaidő és a mentesség nyugdíjszámítási hatása nem igazolt (a korabeli járulék mentesség esetén 14% lehetne).':
+          ' A 2011. decemberi, 2012. január 10-éig megszerzett és decemberre bevallandó jövedelem átmeneti szabályát nem alkalmazzuk; a tényleges kifizetés nem igazolt.';
+        return [{year:entry.year,status:'estimated',row:{...entry.row,assumedMandateBase:mandateBase,assumedMandatePeriod:early?'1997-2004-concurrent-standard':'2011-2012-concurrent-standard'},
+          reason:`Feltételezés: a párhuzamos munkaviszony mellett külön közölt megbízási alapra ${String(regime.rateTenths/10).replace('.',',')}% szokásos levonást alkalmazunk, a munkabérre változatlanul ${String(entry.trace.rate).replace('.',',')}%-ot. A közölt alapok azonosságát, az adott évi kifizetést, a szokásos biztosítást és a különleges szabályok hiányát feltételezzük. A közös plafon nem csökkentette az alapokat; az egyszer számított osztónap és a szolgálati idő feltételezése változatlan.`+exemptionNote}];
       }
     }
     if(entry.year<2013&&(entry.status==='reported-base-baseline'||entry.status==='concurrent-baseline'))return [{...fallback,reason:'A történeti járulékalapra csak az egyszerűsített levonást alkalmazzuk; a jogviszony szerinti járulékalapok és átmeneti szabályok részletes kezelése nem igazolt.'}];

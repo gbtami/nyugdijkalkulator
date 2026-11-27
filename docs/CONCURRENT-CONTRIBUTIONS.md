@@ -186,3 +186,49 @@ unsupported marker and company-member mixture, baseline and MÁK export
 isolation, and internal arithmetic equivalence to reviewed-component netting.
 This comparison is not independent legal/numerical validation; intermediate
 rounding remains provisional. Evidence D; no public release approval.
+
+## Phase 133 — standard concurrent wage and mandate, 1997–2004 (ORD-42)
+
+2026 award development only. Extend ORD-41 to the already documented
+standard full-calendar-year payment windows 1997–2004 (inclusive); reuse
+ORD-05/07/14/36/39 and the rate table and amendment chain in
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md), reviewed standard
+entrepreneur and insured mandate, 1997–2004. No new contribution rate or
+verified regime. Rechecked 2026-11-27: [1996 LXXXVII](https://njt.jog.gov.hu/jogszabaly/1996-87-00-00)
+concurrent insurance amendments and §27(5) (first apply relevant provisions
+for January 1997 contributions); [original Tbj §§24,31,32](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0)
+and [1998 LXVII §11](https://mkogy.jogtar.hu/jogszabaly?docid=99800067.TV)
+confirm the historical 36-hour payroll health exemption in principle. The
+full intervening effective-version, old-law payment and exception audit is
+not complete. Application of payroll exemptions to Tny §22(6) pension
+netting remains unresolved. Do not infer hours from source dates or labels.
+
+| Payment year | Standard wage | Standard insured mandate | Illustrative mandate payroll rate if whole health component exempt |
+|---|---:|---:|---:|
+| 1997 | 11.5% | 10% | 6% |
+| 1998 | 11.5% | 10% | 7% |
+| 1999–2002 | 12.5% | 11% | 8% |
+| 2003 | 12.5% | 11.5% | 8.5% |
+| 2004 | 13.5% | 12.5% | 8.5% |
+
+Only the standard rates enter the estimate. The last column is explanatory,
+not a pension rate option or an exemption calculation. The UI discloses
+unknown hours, exemption interpretation and the 1997 contribution-period
+transition. Apply the existing ORD-41 checks to accepted concurrent-baseline
+years, with a separate `1997-2004-concurrent-standard` marker; no expansion
+of the independently reviewed regime contract. Reuse unchanged separately
+reported wage and mandate amounts, shared ceiling and unique paid days.
+Round each annual category aggregate once and combine for one annual PIT
+and valorisation. The 1998 conditional benefit path retains its own marker.
+No change to the simplified path, export, service, coverage, benefit grouping
+or release gates. No company-member mixtures, missing pay, cap allocation,
+additional special regimes or 2005–2010 extension. Common bases, payment
+dates, exemptions, cap settlement, amount-specific service, intermediate
+rounding and independent legal/numerical validation remain open.
+
+Synthetic tests: 400,000 HUF annual wage plus 400,000 HUF overlapping mandate
+in each of the eight years, annual contribution arithmetic, annual tax and
+valorisation agreement with the existing standard-component engine (not an
+independent oracle), unchanged simplified/export/service, exact cap and
+one-forint excess, incomplete and inconsistent traces, company-member
+mixture, and invalid engine markers. Evidence D; no public release approval.

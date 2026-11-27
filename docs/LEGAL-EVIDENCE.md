@@ -179,3 +179,15 @@ Reuse existing non-clipped matched concurrent bases and unique divisor days;
 Actual payment, working hours, common bases, cap settlement, pension-specific
 exemption interpretation, intermediate rounding and independent validation
 remain open. Simplified/export and public gates unchanged.
+
+Phase 133 **ORD-42 (D)**: conditional concurrent wage/mandate standard
+rates, 1997-01-01–2004-12-31 (each full calendar payment year), 2026 award
+preview. Inherits ORD-05/07/14/36/39/41; Tny §22(6), Vhr §15, historical
+rate sources in [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md),
+1996 LXXXVII and Tbj §§24,31,32 / 1998 LXVII §11 in
+[CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md) phase 133. No new
+rate or verified exemption; standard assumption only for unchanged matched
+bases and unique days. 36-hour payroll exemption and 1997 transition disclosed;
+pension application, actual payment, common bases, cap settlement,
+intermediate rounding and independent validation unresolved. Simplified/export
+and public gates unchanged.
