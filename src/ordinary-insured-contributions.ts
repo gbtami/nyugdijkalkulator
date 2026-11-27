@@ -74,7 +74,7 @@ export function sharedHistoricalNonemployeeRateTenths(year:number):number|undefi
 /** Different-rate full-year pair for the narrowly scoped sequential PDF
  * assumption. Source matching and common-base assumptions are separate. */
 export function sequentialHistoricalDifferentRateRegimes(year:number) {
-  if(year!==2011&&year!==2012)return;
+  if(!((year>=2005&&year<=2008)||year===2011||year===2012))return;
   const entrepreneur=ordinaryRegimeForYear(year,'standard-entrepreneur');
   const mandate=ordinaryRegimeForYear(year,'standard-insured-mandate');
   if(!entrepreneur||!mandate||entrepreneur.rateTenths===mandate.rateTenths||

@@ -1055,3 +1055,14 @@ monthly allocation. No sequential or concurrent entrepreneur extension.
 Simplified input/export, service, coverage, benefit exclusions and public
 release gates remain unchanged. See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md)
 phase 136 for primary sources and exclusions.
+
+## Phase 137 — different-rate sequential historical relationships, 2005–2008
+
+ORD-46 extends ORD-40 to four existing full-year rate pairs from ORD-43/45
+and earlier entrepreneur research. Both reported bases must be complete,
+nonoverlapping and unchanged by the aggregate ceiling. Separate regime
+rounding precedes one annual notional tax calculation. The 2006 statutory
+health override is disclosed for both categories. No new rates, payment
+windows, cap allocation, concurrent or sole-proprietor mixed case. 2009/2010
+fallback, simplified inputs/export, service, benefits and release gates
+unchanged. See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) phase 137.

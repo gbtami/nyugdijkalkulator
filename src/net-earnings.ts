@@ -29,7 +29,7 @@ export interface AnnualEarnings {
    * nonemployee base in documented standard regimes, 1997–2012. Assumed common
    * contribution base, payment year and no special rules; not reviewed income. */
   assumedHistoricalRegime?: 'standard-entrepreneur'|'standard-insured-mandate'|'standard-sequential-nonemployee';
-  /** Mandate subset of unchanged regular gross in the 2011/12 sequential
+  /** Mandate subset of unchanged regular gross in the 2005–2008 or 2011–2012 sequential
    * company-member/mandate PDF assumption. Remainder is company-member gross;
    * neither subset is independently reviewed. */
   assumedSequentialHistoricalMandateBase?: number;

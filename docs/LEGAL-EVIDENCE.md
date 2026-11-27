@@ -226,3 +226,14 @@ reviewed and conditional isolated paths reuse the full-year window. No
 exemption inference, mixed entrepreneur extension or 2009 H2 allocation.
 Independent legal/award validation, common bases, actual payment dates and
 rounding unresolved. Simplified inputs/export and public gates unchanged.
+
+Phase 137 **ORD-46 (D)**: sequential different-rate company-member/insured
+mandate, full calendar payment years 2005–2008, 2026 award preview. Inherits
+ORD-05/14/37/40/43/45; Tny §22(6)–(7), Vhr §15, historical Tbj §§5,19,24,27,29
+and Flt §46/B, 2005 XXVI §47 and 2006 LXI §137 source chains in
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) phases 134,136,137.
+No new statutory rate/window or eligibility confirmation. Existing disjoint
+non-clipped component matching and separate regime rounding, one annual
+notional PIT; 2006 health override in both components. Actual payment dates,
+common bases, exemptions, cap settlement, rounding and independent legal/
+award validation remain unresolved. Simplified/export and gates unchanged.

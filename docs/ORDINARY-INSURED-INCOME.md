@@ -1027,3 +1027,42 @@ representable MÁK export, and unconfirmed draft selection. The remaining
 2009 H2 and early 2010 transitions are unchanged. Independent legal and
 award validation, exact historical exemptions/base equivalence, actual
 payment dates and intermediate rounding remain open. No release gate change.
+
+## Phase 137 — different-rate sequential company-member and mandate, 2005–2008 (ORD-46, D)
+
+Extend ORD-40's existing two-component sequential assumption to the full
+calendar payment years 2005-01-01–2008-12-31 (2026 award preview). No new
+statutory rate or payment window. The standard rates are inherited from
+ORD-05/14/37/43/45 and the Flt §46/B, historical Tbj §§5,19,24,27,29,
+Tny §22(6)–(7) and Vhr §15 source chains documented above, including the
+2005 XXVI §47 and 2006 LXI §137 changes in phase 136.
+
+| Payment year | Company entrepreneur | Insured mandate |
+|---|---:|---:|
+| 2005 | 16.5% | 12.5% |
+| 2006 | 17.1% | 13.1% |
+| 2007 | 19.5% | 15.5% |
+| 2008 | 19.5% | 15.5% |
+
+The 4 percentage-point difference is the separate standard entrepreneur
+levy. In 2006 the pension-specific 4.6% health deduction applies to both
+components; no monthly payroll allocation. The existing
+`sequentialHistoricalDifferentRateRegimes` allowlist, source matching and
+`assumedSequentialHistoricalMandateBase` calculation are reused unchanged
+apart from the additional years and 2006 explanation. Both positive bases
+must be completely matched, disjoint, unchanged by the aggregate cap and
+cover the exact divisor days. Aggregate each category before rounding its
+reduced amount and then calculate one annual notional PIT and valorisation.
+Gaps outside insured intervals are permitted. Neither actual payment dates
+nor independently reviewed eligibility is inferred. No clipped, concurrent,
+mixed sole-proprietor or transitional 2009/2010 case is added.
+
+Synthetic example: 2006 company 240,000 HUF and mandate 360,000 HUF:
+41,040 + 47,160 HUF deductions; 511,800 HUF reduced earnings versus the
+simplified 514,800 HUF. The detailed estimate may decrease. Tests reuse the
+reviewed-component arithmetic reference and cover each added year, invalid
+sources, overlap, mixed sole proprietor, reversed/repeated records and the
+2006 September boundary. Simplified inputs, MÁK export, days and service
+remain unchanged. Common bases, historical exemptions, cap settlement,
+intermediate rounding and independent legal/award validation remain open.
+No release gate change.
