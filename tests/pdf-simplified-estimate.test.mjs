@@ -2273,10 +2273,10 @@ test('historical benefit financial coverage distinguishes absent rows, missing b
  const r=get(l),p=prepareSimplifiedPdf(r);
  assert.equal(p.status,'prepared');const t=year(p,1991).trace;
  assert.equal(t.reportedBaseIncomplete,true);assert.equal(t.gross,20000);
- assert.deepEqual(t.financialCoverage,{recordDays:334,baseDays:89,contributionDays:89,recordedContribution:1800,missingIntervals:[
+ assert.deepEqual(t.financialCoverage,{recordDays:334,baseDays:89,contributionDays:89,recordedContribution:1800,contributionObservations:[{start:'1991-02-01',end:'1991-04-30',kind:'unemploymentAllowance',base:20000,contribution:1800,ratio:0.09}],missingIntervals:[
   {start:'1991-01-01',end:'1991-01-31',days:31,reason:'no-financial-row'},
   {start:'1991-05-01',end:'1991-12-31',days:245,reason:'empty-base'}]});
- assert.deepEqual(year(p,1990).trace.financialCoverage,{recordDays:0,baseDays:0,contributionDays:0,recordedContribution:null,missingIntervals:[{start:'1990-09-01',end:'1990-12-31',days:122,reason:'no-financial-row'}]});
+ assert.deepEqual(year(p,1990).trace.financialCoverage,{recordDays:0,baseDays:0,contributionDays:0,recordedContribution:null,contributionObservations:[],missingIntervals:[{start:'1990-09-01',end:'1990-12-31',days:122,reason:'no-financial-row'}]});
  const zero=structuredClone(l);zero.earnings[1].contributionBase=0;zero.earnings[1].paidPensionContribution=0;
  const z=year(prepareSimplifiedPdf(get(zero)),1991).trace;
  assert.equal(z.reportedBaseIncomplete,true);assert.equal(z.financialCoverage.baseDays,89);assert.equal(z.financialCoverage.contributionDays,334);
@@ -2294,4 +2294,25 @@ test('historical missing intervals do not bridge a non-recognised gap',()=>{
  const c=year(p,1997).trace.financialCoverage;
  assert.deepEqual(c.missingIntervals,[{start:'1997-01-01',end:'1997-01-31',days:31,reason:'no-financial-row'},{start:'1997-03-01',end:'1997-03-31',days:31,reason:'no-financial-row'}]);
  assert.equal(c.baseDays,0);
+});
+
+// Phase 127: compare amounts only within a single source row, not annual totals
+// when the base and the contribution may cover different dates.
+test('historical contribution observations preserve row pairs without inferring a rate',()=>{
+ const l=unemploymentHistory();
+ l.earnings[0].contributionBase=12500;l.earnings[0].paidPensionContribution=1250;
+ l.earnings[1].contributionBase=35000;l.earnings[1].paidPensionContribution=1750;
+ const c=year(prepareSimplifiedPdf(get(l)),1991).trace.financialCoverage;
+ assert.deepEqual(c.contributionObservations,[
+  {start:'1991-01-01',end:'1991-04-30',kind:'unemploymentAllowance',base:12500,contribution:1250,ratio:0.1},
+  {start:'1991-05-01',end:'1991-12-31',kind:'unemploymentAllowance',base:35000,contribution:1750,ratio:0.05}]);
+ const before=estimatePdfComparison(get(l)).result.simplified;
+ l.earnings[0].paidPensionContribution=0;l.earnings[1].paidPensionContribution=null;
+ assert.equal(year(prepareSimplifiedPdf(get(l)),1991).trace.financialCoverage.contributionObservations.length,1);
+ assert.equal(year(prepareSimplifiedPdf(get(l)),1991).trace.financialCoverage.contributionObservations[0].ratio,0);
+ assert.deepEqual(estimatePdfComparison(get(l)).result.simplified,before);
+ l.earnings[0].contributionBase=0;l.earnings[0].paidPensionContribution=500;
+ assert.deepEqual(year(prepareSimplifiedPdf(get(l)),1991).trace.financialCoverage.contributionObservations,[]);
+ l.earnings[0].contributionBase=null;
+ assert.deepEqual(year(prepareSimplifiedPdf(get(l)),1991).trace.financialCoverage.contributionObservations,[]);
 });

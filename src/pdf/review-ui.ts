@@ -55,6 +55,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag:K,text=''):HTMLElementTag
   const node=document.createElement(tag);node.textContent=text;return node;
 }
 const number=new Intl.NumberFormat('hu-HU');
+const observedPercent=new Intl.NumberFormat('hu-HU',{style:'percent',maximumFractionDigits:2});
 
 const baselineAssumptions:Record<BaselineAssumption,string>={
   'confirmed-mixed-1998-scenario':'1998: feltételes teszt. A közölt megbízási alapot külön biztosítási sor hiányában is beszámítható rendszeres keresetnek feltételezzük. A GYES összegét és napjait kihagyjuk az átlagból, a munkabér napjait egyszer számoljuk. A két keresetre együtt a munkabéres napok szerinti napi plafont és az egyszerűsített levonást alkalmazzuk. A tényleges járulékalap, plafonelszámolás és arányos szolgálati idő nem igazolt.',
@@ -228,6 +229,13 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
               items.append(item);
             }
             coverage.append(items);
+            if(bound.financialCoverage.some(c=>c.contributionObservations.length)) {
+              const observations=el('details');observations.append(el('summary','Közölt járulék és alap aránya – pénzügyi soronként'),
+                el('p','Csak az azonos sorban szereplő pozitív alap és számszerű járulék hányadosa. Nem igazolt jogszabályi mérték, nem minősíti át a jogcímet és nem módosítja a levonást. A kerekítés és a történeti adatszolgáltatás eltérést okozhat.'));
+              const entries=el('ul');
+              for(const c of bound.financialCoverage)for(const o of c.contributionObservations)entries.append(el('li',`${o.start} – ${o.end}: ${benefitLabels[o.kind]}, ${number.format(o.contribution)} / ${number.format(o.base)} Ft ≈ ${observedPercent.format(o.ratio)}.`));
+              observations.append(entries);coverage.append(observations);
+            }
             if(bound.financialCoverage.some(c=>c.missingIntervals.length)) {
               const gaps=el('details');gaps.append(el('summary','Tisztázandó ellátási időszakok – pontos dátumok'),
                 el('p','Csak az egyeztetett, elismert időszakok pénzügyi sorainak hiányait mutatjuk. A dátumok nem bizonyítják a folyósítás napjait vagy az ellátás összegét. A hiányzó adat adategyeztetéssel, illetve korabeli okirattal tisztázható (Tny. 43. § (3), 96/B. §). A minimálbérrel pótlás nem automatikus (Tny. 22. § (4)–(5)); az ellátások kedvezőbb beszámítását továbbra sem igazoltuk. Nem szükséges a kalkulátorhoz régi béradatokat rekonstruálni.'));

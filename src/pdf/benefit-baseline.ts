@@ -11,6 +11,16 @@ export interface MissingBenefitInterval {
   reason:'no-financial-row'|'empty-base'|'zero-base';
 }
 
+/** Same-row observations only; never a statutory contribution rate. */
+export interface BenefitContributionObservation {
+  start:string;
+  end:string;
+  kind:IsolatedBenefitKind;
+  base:number;
+  contribution:number;
+  ratio:number;
+}
+
 export interface BenefitBaselineTrace {
   kind:IsolatedBenefitKind;
   year:number;
@@ -28,6 +38,7 @@ export interface BenefitBaselineTrace {
     contributionDays:number;
     recordedContribution:number|null;
     missingIntervals:MissingBenefitInterval[];
+    contributionObservations:BenefitContributionObservation[];
   };
   /** Present only for a complete, nonoverlapping ordinary wage part. */
   wage?:PensionRow;
@@ -115,6 +126,7 @@ export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):
   }
   let gross=0,baseMissing=false,baseDays=0,contributionDays=0,recordedContribution=0;
   const missingBases=new Map<number,MissingBenefitInterval['reason']>();
+  const contributionObservations:BenefitContributionObservation[]=[];
   for(const e of earnings) {
     const kind=e.benefitKind,a=Date.parse(e.start),b=Date.parse(e.end);
     if(e.category!=='conditional-benefit'||!kind||!supported(kind)||!Number.isFinite(a)||!Number.isFinite(b)||a<from||b>=until||b<a||
@@ -131,6 +143,8 @@ export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):
     if(e.contributionBase)baseDays+=n;
     if(e.paidPensionContribution!==null&&Number.isSafeInteger(e.paidPensionContribution)&&e.paidPensionContribution>=0&&e.paidPensionContribution<=1e12) {
       contributionDays+=n;recordedContribution+=e.paidPensionContribution;
+      if(e.contributionBase)contributionObservations.push({start:e.start,end:e.end,kind,base:e.contributionBase,
+        contribution:e.paidPensionContribution,ratio:e.paidPensionContribution/e.contributionBase});
     }
     for(let d=a;d<=b;d+=DAY) {
       const owner=insured.get(d);
@@ -159,5 +173,5 @@ export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):
   const kind=[...kinds][0];
   if(!kind||!insured.size||gross>1e12)return;
   return {kind,year,gross,days:insured.size,exclusionOnly:true,kinds:[...kinds],financialCoverage:{recordDays:paid.size,baseDays,contributionDays,
-    recordedContribution:contributionDays&&Number.isSafeInteger(recordedContribution)?recordedContribution:null,missingIntervals},...(baseMissing?{reportedBaseIncomplete:true}:{})};
+    recordedContribution:contributionDays&&Number.isSafeInteger(recordedContribution)?recordedContribution:null,missingIntervals,contributionObservations:contributionObservations.sort((a,b)=>a.start.localeCompare(b.start))},...(baseMissing?{reportedBaseIncomplete:true}:{})};
 }

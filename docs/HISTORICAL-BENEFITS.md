@@ -400,3 +400,56 @@ See [MISSING-EARNINGS](MISSING-EARNINGS.md#phase-126--missing-conditional-benefi
 for the Tny §§43(3),96/B,96/D,100(2),22(4)–(5),80 research and the local
 missing-interval diagnostic. No special substitute for permanently missing
 benefit amounts was established. No new historical rate or evidence promotion.
+
+## Phase 127 — Observed contribution ratios and retrospective reporting
+
+Research checkpoints (2026-11-27):
+
+- [89/1990 MT §302(1–3)](https://njt.jog.gov.hu/jogszabaly/1990-89-20-65)
+  distinguishes 5% old unemployment aid, 10% retraining support and the
+  separate 43% payer contribution. The latter is not an employee deduction.
+- [51/1991 Korm. §§9,19(1),(3), secondary reproduction](https://www.kodb.hu/jsz/1991_51_korm_rendelet_5112898)
+  adds R. §302(4): 5% for Flt unemployment allowance and entrant aid,
+  10% for training-related income replacement. The decree enters into
+  force on 1991-04-01; §9 first applies to contributions due on that date.
+  This is a due-date rule, not evidence that every March service day or
+  every payment in a dated registry row is governed by it. The original
+  primary publication and intervening amendments remain unverified.
+- [1992 IX §§22,49](https://njt.jog.gov.hu/jogszabaly/1992-9-00-00)
+  establishes 6% pension contribution for allowance and entrant aid from
+  1992-03-01, versus 6% pension plus 4% health for retraining/training
+  replacement; 44% payer contribution is separate. Do not extrapolate
+  those categories or components backwards to 1991.
+- [183/1993 Korm. §§4–5](https://njt.jog.gov.hu/jogszabaly/1993-183-20-22)
+  from 1994-01-01 requires employers terminating without a successor to
+  report earnings for 1988-01-01 through 1992-02-29. [1995 XII §§22,24](https://njt.jog.gov.hu/jogszabaly/1995-12-00-00)
+  extends retrospective reporting to employers and other bodies from
+  1995-04-01, for submission in July–December 1996. [174/1995 Korm.
+  §§38–39](https://njt.jog.gov.hu/jogszabaly/1995-174-20-22) supplies the
+  reporting mechanism, applicable from 1996-01-01; [1996 LXVI §§10,43](https://njt.jog.gov.hu/jogszabaly/1996-66-00-00)
+  from 1996-09-01 permits an authorised extension to 1997-06-30.
+- [ÁSZ report 25025 (2025), Annex III, p. 19](https://www.asz.hu/dokumentumok/25025.pdf)
+  (rendered page checked) distinguishes service records (MUNYI/TENYI),
+  retrospective earnings certificates for 1988–February 1992, JENYI
+  from March 1992, NYEENYI in 1997 and NYENYI from 1998. This is supporting
+  evidence of different reporting streams, not proof of an error in a
+  particular extract. Earnings amounts were outside the audit's scope
+  (p. 5). [Adó Online, historical reporting overview](https://ado.hu/tb-nyugdij/a-nyugdijbiztositasi-adatszolgaltatas/)
+  identifies ONYF 3516–29 as the retrospective earnings certificate;
+  the original form, instructions and later export mapping remain open.
+
+An observed 10% ratio in a row labelled unemployment allowance conflicts
+with the secondary 5% provision, but cannot establish a different subtype,
+statutory rate, reporting error, or whether the recorded contribution is an
+employee deduction. A retrospective record is not necessarily a contemporaneous
+payroll record. Keep BEN-03 unresolved; no new rate or netting path.
+
+Expose same-row positive base and valid numeric contribution pairs, dates,
+reported benefit kind and their arithmetic ratio in the local historical
+financial-coverage diagnostic. Explicit zero contribution is an observation;
+zero/blank base and blank/invalid contribution do not yield a ratio. Do not
+compare annual sums covering different periods, classify a benefit by a ratio,
+or use it as a deduction. Existing matched-row requirements and pension
+results remain unchanged. Synthetic regression checks include distinct rates,
+zero and missing data, and simplified-result independence. No personal data
+in fixtures or documentation, and no independent legal validation claimed.
