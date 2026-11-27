@@ -196,6 +196,22 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
             if(tight.unresolved)stage.append(el('p',`A továbbra is hiányos évek (${tight.unresolved.years.join(', ')}) együttes valorizált nettó küszöbe: ${tight.unresolved.maxCombinedIncludedValorised===null?'nincs nemnegatív elegendő határ':`${number.format(tight.unresolved.maxCombinedIncludedValorised)} Ft`}. A hiányzó összegeket továbbra sem becsüljük.`));
             research.append(stage);
           }
+          if(bound.familyScenarios.length) {
+            const groups=el('details');groups.append(el('summary','Ellátáscsoportok külön – matematikai kutatási változatok'),
+              el('p','Külön vizsgáljuk a munkanélküliségi és a gyermekgondozási évek teljes éves változatait, mindig az eredeti, ellátások nélküli átlaghoz képest. Ez nem igazolt jogi csoportosítás, nem választunk kedvezőbb részhalmazt. Az egyik csoport tartaléka itt nem használható fel a másikhoz.'));
+            const items=el('ul');
+            for(const group of bound.familyScenarios) {
+              const item=el('li',`${group.family==='childcare'?'Gyermekgondozási':'Munkanélküliségi'} ellátások (${group.years.join(', ')}):`);
+              for(const [label,b,single] of [['Bruttó felső korlát',group.gross,group.grossSingleMissing],['Járulékcsökkentett felső korlát (feltételes)',group.contribution,group.contributionSingleMissing]] as const) {
+                if(!b)continue;
+                item.append(el('p',`${label}: ${b.all?`legfeljebb ${number.format(b.all.monthlyUpper)} Ft havi átlag; ${b.all.status==='cannot-improve'?'nem növelheti az átlagot':'nem eldönthető'}`:'a teljes csoport nem határolható'}.`));
+                if(b.unresolved)item.append(el('p',`Hiányos évek (${b.unresolved.years.join(', ')}, +${b.unresolved.additionalDays} osztónap) teljes éves valorizált nettó küszöbe együtt: ${b.unresolved.maxCombinedIncludedValorised===null?'nincs nemnegatív elegendő határ':`${number.format(b.unresolved.maxCombinedIncludedValorised)} Ft`}.`));
+                if(single)item.append(el('p',`${single.year}: ha a teljes éves beszámítható bruttó legfeljebb ${number.format(single.grossThreshold)} Ft, e csoport beszámítása nem növelheti az átlagot (nem becsült összeg vagy jogszabályi plafon).`));
+              }
+              items.append(item);
+            }
+            groups.append(items);research.append(groups);
+          }
           research.append(el('p','Az éves és együttes teszt nem dönti el a jogszabály szerinti csoportosítást, és nem módosítja a havi nyugdíj-tesztösszegeket.'));
           refinements.append(research);
         }

@@ -2112,6 +2112,11 @@ test('conditional comparison defers all favourable years including missing histo
  assert.deepEqual(bound.unresolved.years,bound.annual.filter(a=>a.bound===null).map(a=>a.year));
  assert.ok(bound.annual[0].grossThreshold>0);assert.ok(bound.knownOnly);
  assert.equal(bound.unresolved.additionalDays,bound.annual.filter(a=>a.bound===null).reduce((n,a)=>n+a.additionalDays,0));
+ const [unemployment,childcare]=bound.familyScenarios;
+ assert.equal(unemployment.family,'unemployment');assert.deepEqual(unemployment.years,[1990,1991,1992]);
+ assert.equal(childcare.family,'childcare');assert.deepEqual(childcare.years,[1998,2000,2024]);
+ assert.equal(unemployment.grossSingleMissing,null);assert.equal(unemployment.contribution,null);
+ assert.ok(childcare.contribution);assert.ok(childcare.contribution.all.monthlyUpper<childcare.gross.all.monthlyUpper);
 });
 test('conditional comparison does not bypass unconfirmed or unrelated unresolved years',()=>{
  const r=get(conditionalComparisonHistory(true));for(const selected of [[],[1994,1996],[1994,1998],[1996,1998],[1989]])assert.deepEqual(estimatePdfComparison(r,selected),estimateSimplifiedPdf(r,selected));

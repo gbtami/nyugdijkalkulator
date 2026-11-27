@@ -444,3 +444,41 @@ known-year average and unresolved budget. No legal grouping selected. Tests
 cover input rejection, unchanged gross thresholds, mixed and isolated GYES,
 missing and clipped records and budget relaxation; synthetic only. No
 independent benefit oracle or release-gate change; FAV-10 remains D.
+
+## Phase 119 — Separate benefit-family research scenarios
+
+Tny §22(2)(a),(b),(h), 2026-09-27 text (consulted 2026-11-27,
+https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103) enumerates jobseeker
+and childcare categories separately but does not expressly prescribe a
+separate comparison for each point, each claim or each year. Vhr §16(1),
+2026-01-01 NJT snapshot (https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.100)
+and [MÁK calculation guidance](https://www.allamkincstar.gov.hu/nyugdij/sajat-jogu-ellatasok/az-oregsegi-nyugdij-osszegenek-szamitasa)
+explain the relevant earnings/divisor relationship; no explicit grouping
+method found. The historical Mfv.10.883/2006/6 decision already recorded
+in phase 115 is not evidence for the 2026 grouping: it concerns a 2000
+claim and the then-applicable Vhr §16(5), since replaced. Do not apply its
+old concurrent-only rule to present-day isolated benefits. Independent
+current MÁK grouping guidance remains required.
+
+As a diagnostic only, additionally apply FAV-10 to the two whole-year
+families (unemployment and childcare) separately against the same excluded
+baseline. Use existing prepared benefit kinds, including the broad historical
+unemployment label without narrowing its subtype. The confirmed 1998 mixed
+scenario belongs to the childcare family. If an annual trace spans both
+families, or only one family exists, omit the partition display. No intra-year
+splitting, subset optimisation or assumption that family grouping is lawful.
+Keep the combined diagnostic unchanged. Reuse contribution-only upper bounds
+only for their existing reconciled annual cases.
+
+For a family with exactly one missing year, invert its combined unresolved
+valorised threshold using the existing exact half-up inversion from phase 117.
+This yields a sufficient gross threshold for that missing year's complete
+annual eligible gross, under the stated family and known-year assumptions;
+not a benefit amount or legal maximum. If several years are missing, retain
+only their combined valorised-net budget. Do not borrow margin from the other
+family. Passing separate tests would prove non-improvement for the two
+whole-family alternatives and their union under unchanged baseline assumptions,
+not for arbitrary subdivisions within a family. No new historical rate,
+legal group, missing amount, service assumption, pension selection or release
+approval. Tests cover cross-family ambiguity, exact threshold boundary,
+multiple missing years and PDF trace integration; independent validation pending.

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculatePension} from '../dist/pension.js';
-import {benefitUpperBounds} from '../dist/benefit-upper-bound.js';
+import {benefitUpperBounds,inverseValorisedThreshold} from '../dist/benefit-upper-bound.js';
+import {benefitUpperBoundReference} from '../dist/pdf/benefit-upper-bound-reference.js';
 import {compareFavourable} from '../dist/favourable.js';
 
 const common={start:'2026-12-01',historyConfirmed:true,serviceDays:7300,amountServiceDays:7300,pensionType:'full',delayDays:0,
@@ -85,4 +86,35 @@ test('contribution-only bound tightens known years without changing gross thresh
 });
 test('contribution-only bound rejects unsupported or invalid amounts',()=>{
  for(const row of [{...low,grossUpper:null,afterContributionsUpper:1},{...low,afterContributionsUpper:-1},{...low,afterContributionsUpper:1.5},{...low,afterContributionsUpper:low.grossUpper+1}])assert.throws(()=>benefitUpperBounds(base,[row]),RangeError);
+});
+
+// Phase 119: family partitions are diagnostic, not legal optimisation.
+const benefitRow=(year,kind,gross,days,kinds)=>({year,status:'benefit-baseline',trace:{year,kind,gross:gross??0,days,...(gross===null?{reportedBaseIncomplete:true}:{}),...(kinds?{kinds}:{})}});
+test('family scenario does not borrow childcare headroom for missing unemployment',()=>{
+ const b={...base,total:4000000,days:4000,actualDays:4000,monthly:30417};
+ const inputs=[benefitRow(2024,'gyed',5000,10),benefitRow(2025,'historicalUnemploymentBenefit',null,10,['historicalUnemploymentBenefit','unemploymentAllowance'])];
+ const result=benefitUpperBoundReference(inputs,b);
+ const [u,c]=result.familyScenarios;
+ assert.equal(u.family,'unemployment');assert.deepEqual(u.years,[2025]);
+ assert.equal(c.family,'childcare');assert.deepEqual(c.years,[2024]);
+ assert.equal(u.grossSingleMissing.grossThreshold,10000);
+ assert.equal(u.gross.unresolved.maxCombinedIncludedValorised,10000);
+ assert.ok(result.unresolved.maxCombinedIncludedValorised>10000);
+ assert.equal(c.gross.all.status,'cannot-improve');assert.equal(result.all,null);
+ assert.equal(u.contribution,null);assert.equal(c.contribution,null);
+});
+test('single missing family threshold includes same-family margin and is exact',()=>{
+ const b={...base,total:4000000,days:4000,actualDays:4000,monthly:30417};
+ const rows=[benefitRow(1997,'gyed',null,100),benefitRow(2024,'gyes',5000,10),benefitRow(2025,'jobseekerAllowance',null,10)];
+ const result=benefitUpperBoundReference(rows,b),c=result.familyScenarios[1],t=c.grossSingleMissing.grossThreshold;
+ assert.ok(t>c.gross.annual[0].grossThreshold);
+ assert.equal(t,inverseValorisedThreshold(1997,c.gross.unresolved.maxCombinedIncludedValorised));
+ assert.equal(benefitUpperBounds(b,[{year:1997,grossUpper:t,additionalDays:100},{year:2024,grossUpper:5000,additionalDays:10}]).all.status,'cannot-improve');
+ assert.equal(benefitUpperBounds(b,[{year:1997,grossUpper:t+1,additionalDays:100},{year:2024,grossUpper:5000,additionalDays:10}]).all.status,'inconclusive');
+});
+test('no family partition for a single family or ambiguous cross-family annual row',()=>{
+ const rows=[benefitRow(2024,'gyes',5000,10),benefitRow(2025,'gyed',null,10)];
+ assert.deepEqual(benefitUpperBoundReference(rows,base).familyScenarios,[]);
+ rows[1]=benefitRow(2025,'gyed',null,10,['gyed','jobseekerAllowance']);
+ assert.deepEqual(benefitUpperBoundReference(rows,base).familyScenarios,[]);
 });

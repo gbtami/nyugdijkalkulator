@@ -16,6 +16,15 @@ export interface BenefitUpperBoundYear {
   additionalDays:number;
 }
 
+/** Largest whole-HUF amount whose rounded valorisation is at most target. */
+export function inverseValorisedThreshold(year:number,target:number|bigint):number {
+  const t=BigInt(target);
+  if(t<0n)throw new RangeError('Negative valorised threshold');
+  const result=Number(((2n*t+1n)*1000n-1n)/(2n*BigInt(factorThousandths(year))));
+  if(!Number.isSafeInteger(result))throw new RangeError('Unsafe gross threshold');
+  return result;
+}
+
 /** Research diagnostic, not legal grouping or an included net estimate.
  * Assumes no other annual income/day changes, no supplementation, fixed
  * service, payment-year mapping and complete gross/day upper-bound evidence. */
@@ -41,8 +50,7 @@ export function benefitUpperBounds(base:Calculation,years:readonly BenefitUpperB
     // research threshold for the entire annual eligible gross, not a legal cap.
     const excludedValorised=excluded?.valorised??0;
     const target=BigInt(excludedValorised)+BigInt(base.total)*BigInt(additionalDays)/BigInt(base.days);
-    const grossThreshold=Number(((2n*target+1n)*1000n-1n)/(2n*BigInt(factorThousandths(year))));
-    if(!Number.isSafeInteger(grossThreshold))throw new RangeError('Unsafe gross threshold');
+    const grossThreshold=inverseValorisedThreshold(year,target);
     if(grossUpper===null)return {...row,excludedValorised,grossThreshold,bound:null};
     const valorisedUpper=roundProduct(afterContributionsUpper??grossUpper,factorThousandths(year),1000);
     const increment=valorisedUpper-(excluded?.valorised??0);

@@ -1,7 +1,19 @@
-import {benefitUpperBounds,type BenefitUpperBoundYear} from '../benefit-upper-bound.js';
+import {benefitUpperBounds,inverseValorisedThreshold,type BenefitUpperBoundYear} from '../benefit-upper-bound.js';
 import type {calculatePension} from '../pension.js';
 import type {historicalGyesReferences} from './historical-gyes-reference.js';
+import type {IsolatedBenefitKind} from '../benefit-netting.js';
 import type {BaselineYear} from './simplified-estimate.js';
+
+type BenefitFamily='childcare'|'unemployment';
+function family(kind:IsolatedBenefitKind):BenefitFamily {
+  return kind==='gyes'||kind==='gyet'||kind==='gyed'?'childcare':'unemployment';
+}
+function yearFamily(entry:BaselineYear):BenefitFamily|undefined {
+  if(entry.status==='mixed-1998-scenario')return 'childcare';
+  if(entry.status!=='benefit-baseline'&&entry.status!=='mixed-benefit-baseline')return;
+  const families=new Set((entry.trace.kinds??[entry.trace.kind]).map(family));
+  return families.size===1?[...families][0]:undefined;
+}
 
 /** Diagnostic on the existing conditional ordinary comparison only. No new
  * PDF classifications, no inferred amounts, no change to monthly results. */
@@ -39,5 +51,27 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
     try {contributionOnly=benefitUpperBounds(base,tightened);}
     catch(error) {if(!(error instanceof RangeError))throw error;}
   }
-  return {...grossOnly,contributionOnly};
+  // Research partitions only: never choose a family, discard a year, or
+  // split annual netting across benefit categories. Withhold the entire
+  // partition if any affected year cannot be assigned unambiguously.
+  const families=new Map<number,BenefitFamily>();
+  for(const entry of years) {
+    const f=yearFamily(entry);
+    if(f)families.set(entry.year,f);
+  }
+  const familyScenarios=inputs.every(row=>families.has(row.year))&&new Set(inputs.map(row=>families.get(row.year))).size>1?
+    (['unemployment','childcare'] as const).map(f=>{
+      const rows=inputs.filter(row=>families.get(row.year)===f);
+      const gross=benefitUpperBounds(base,rows);
+      const tightRows=tightened.filter(row=>families.get(row.year)===f);
+      const contribution=contributionOnly&&tightRows.some(row=>row.afterContributionsUpper!==undefined)?benefitUpperBounds(base,tightRows):null;
+      function singleMissingGross(b:typeof gross) {
+        const u=b.unresolved;
+        return u&&u.years.length===1&&u.maxCombinedIncludedValorised!==null?
+          {year:u.years[0]!,grossThreshold:inverseValorisedThreshold(u.years[0]!,u.maxCombinedIncludedValorised)}:null;
+      }
+      return {family:f,years:rows.map(r=>r.year),gross,contribution,
+        grossSingleMissing:singleMissingGross(gross),contributionSingleMissing:contribution?singleMissingGross(contribution):null};
+    }):[];
+  return {...grossOnly,contributionOnly,familyScenarios};
 }
