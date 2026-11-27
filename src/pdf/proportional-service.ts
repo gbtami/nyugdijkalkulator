@@ -128,9 +128,11 @@ export function assumedMandateService(review:RegistryReview,row:PensionRow):Prop
   // Amount-service reference is independent of the 2010 netting transition.
   // 1997: old T. 10(3)(b), 54(6), 1996 LXXXVII 27(3); see SRV-23.
   // 1998: 223/1997 §§2(1),3(1)–(2); general reference only (SRV-24).
-  // Ordinary mandates are outside the employee contribution floor. Keep
-  // 2026 separate: the new long-term mandate category is not yet resolved.
-  if(row.year<1997||row.year>2025)return;
+  // Ordinary mandates are outside the employee/long-term mandate floor.
+  // 2026: Tbj 6(1)(f) excludes the separately registered (l) category.
+  // Only the existing exact ordinary label qualifies (SRV-25); no inference
+  // of registration from duration or income. Explicit long-term remains unsupported.
+  if(row.year<1997||row.year>2026)return;
   const {insurance,earnings}=sourceRecordsForYear(review,row.year);
   if(insurance.length!==1||earnings.length!==1)return;
   const i=insurance[0]!,w=earnings[0]!;

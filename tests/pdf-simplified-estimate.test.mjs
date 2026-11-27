@@ -2847,10 +2847,36 @@ for(const [base,amount] of [[1046879,null],[1046880,110],[3489600,365],[4000000,
 test('2020 split mandate retains explicit unresolved service fallback',()=>{
  const p=prepareSimplifiedPdf(get(transitionCareer())),e=year(p,2020);assert.equal(p.status,'prepared');assert.equal(e.proportionalService,undefined);assert.equal(e.mandateServiceUnresolved,true);
 });
-test('2026 mandate service remains unresolved pending separate regime classification',()=>{
- const l=career(),w=wage(2026,{category:'contractor',regular:null,contributionBase:484200,end:'2026-03-31'});
- l.earnings.push(w);l.insurance.push(insurance(w,{category:w.category}));l.serviceStatements[0].end=w.end;l.serviceStatements[0].days+=90;
- const p=prepareSimplifiedPdf(get(l,'2026-04-01')),e=year(p,2026);assert.equal(p.status,'prepared');assert.equal(e.proportionalService,undefined);assert.equal(e.mandateServiceUnresolved,true);assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+// Phase 144: ordinary 2026 mandate, not the separately registered long-term regime.
+function mandate2026(base,overrides={},category='contractor',historicalRefinement=false) {
+ const l=historicalRefinement?baseCareer(2011,'contractor',{contributionBase:3600000}):career(),w=wage(2026,{category,regular:null,contributionBase:base,end:'2026-03-31',...overrides});
+ l.earnings.push(w);l.insurance.push(insurance(w,{category}));l.serviceStatements[0].end=w.end;l.serviceStatements[0].days+=days(w.start,w.end);
+ return get(l,'2026-04-01');
+}
+test('2026 ordinary mandate: both modes reduce amount service without changing earnings',()=>{
+ const r=mandate2026(484200,{},'contractor',true),copy=structuredClone(r),p=prepareSimplifiedPdf(r),e=year(p,2026);
+ assert.equal(p.status,'prepared');assert.equal(e.status,'reported-base-baseline');assert.equal(e.row.regular,484200);assert.equal(e.row.days,90);
+ assert.deepEqual(e.proportionalService,{gross:484200,minimumWageTotal:968400,months:3,insuredDays:90,amountDays:45});
+ assert.equal(p.input.amountServiceDays,p.input.serviceDays-45);assert.equal(e.contributionFloor,undefined);assert.equal(e.contributionFloorUnresolved,undefined);
+ assert.ok(p.assumptions.includes('assumed-mandate-service'));assert.ok(!p.assumptions.includes('unresolved-mandate-service'));
+ const c=estimatePdfComparison(r),full=calculateEstimates({...p.input,amountServiceDays:p.input.serviceDays}).simplified;
+ assert.equal(c.status,'calculated');assert.deepEqual(c.result.simplified.annual,full.annual);assert.equal(c.result.simplified.days,full.days);
+ assert.equal(c.result.detailed.status,'calculated');assert.equal(c.result.detailed.calculation.serviceYears,c.result.simplified.serviceYears);
+ assert.equal(privateMakFill(r).years,c.result.simplified.serviceYears);assert.deepEqual(r,copy);
+});
+for(const [base,amount] of [[290519,null],[290520,27],[968400,90],[1000000,90]])test(`2026 ordinary mandate: plausibility/full reference ${base}`,()=>{
+ const p=prepareSimplifiedPdf(mandate2026(base)),e=year(p,2026);
+ assert.equal(p.status,'prepared');assert.equal(e.row.regular,base);assert.equal(e.proportionalService?.amountDays??null,amount);
+ assert.equal(!!e.mandateServiceUnresolved,amount===null);assert.equal(p.input.amountServiceDays,p.input.serviceDays-90+(amount??90));
+ assert.equal(e.contributionFloor,undefined);
+});
+test('2026 ordinary mandate: partial February uses 1/30 of general minimum',()=>{
+ const p=prepareSimplifiedPdf(mandate2026(80700,{start:'2026-02-11',end:'2026-02-25'})),e=year(p,2026);
+ assert.equal(p.status,'prepared');assert.equal(e.row.days,15);assert.equal(e.proportionalService.minimumWageTotal,161400);assert.equal(e.proportionalService.amountDays,8);
+ assert.equal(p.input.amountServiceDays,p.input.serviceDays-7);
+});
+test('2026 unknown/explicit long-term category cannot enter ordinary preparation',()=>{
+ const r=mandate2026(484200,{},'other');const e=withheld(r,'unresolved-years');assert.equal(year(e,2026).status,'unavailable');
 });
 
 // Phase 142: already recognised ordinary mandates under the pre-Tbj 1997 regime.
