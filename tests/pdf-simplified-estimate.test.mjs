@@ -2686,3 +2686,55 @@ test('2006 sequential mandate and company records crossing payroll transition re
  assert.equal(entry.status,'reported-base-baseline');assert.equal(decision.status,'estimated');assert.match(decision.reason,/4,6%/);
  const a=netEarnings(decision.row);assert.equal(a.days,365);assert.equal(a.assumedSequentialHistoricalContributions[0].gross,240003);assert.equal(a.assumedSequentialHistoricalContributions[0].afterContributions,198962);assert.equal(a.assumedSequentialHistoricalContributions[1].afterContributions,312843);
 });
+
+// Phase 138: complete disjoint wage and mandate periods were previously
+// blocked in automatic preparation. Neither an earnings subset nor an
+// independently reviewed mandate confirmation may enter the baseline.
+for(const [y,wageRate,mandateRate] of [
+ [1997,11.5,10],[1998,11.5,10],[1999,12.5,11],[2000,12.5,11],
+ [2001,12.5,11],[2002,12.5,11],[2003,12.5,11.5],[2004,13.5,12.5],
+ [2005,13.5,12.5],[2006,14.2,13.1],[2007,17,15.5],[2008,17,15.5],
+ [2009,17,15.5],[2011,17.5,16],[2012,18.5,17],
+])test(`sequential wage and mandate ${y}: separate standard deductions`,()=>{
+ const l=sequentialHistoricalLayout(y,{category:'employee',regular:240000,contributionBase:null});
+ const r=get(l),copy=structuredClone(r),p=prepareSimplifiedPdf(r),entry=year(p,y);
+ assert.equal(p.status,'prepared');assert.equal(entry.status,'sequential-wage-mandate-baseline');
+ assert.equal(entry.row.regular,600000);assert.equal(entry.row.days,days(`${y}-01-01`,`${y}-12-31`));
+ assert.equal(entry.trace.concurrentDays,0);assert.equal(entry.trace.mandateBase,360000);
+ assert.ok(p.assumptions.includes('sequential-wage-mandate'));assert.ok(!p.assumptions.includes('concurrent-ordinary'));
+ assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+ const b=estimateSimplifiedPdf(r),e=estimatePdfComparison(r),d=e.result.detailed;
+ assert.equal(e.status,'calculated');assert.equal(d.status,'calculated');assert.deepEqual(e.result.simplified,b.result.simplified);
+ const decision=year(d,y),row=decision.row;
+ assert.equal(decision.status,'estimated');assert.equal(row.assumedMandatePeriod,'1997-2012-sequential-standard');
+ assert.equal(row.assumedMandateBase,360000);assert.equal(row.ordinaryInsuredIncome,undefined);
+ const a=netEarnings(row),old=netEarnings(entry.row);
+ assert.equal(old.regularAfterContributions,600000*(100-wageRate)/100);
+ assert.equal(a.regularAfterContributions,Math.round(240000*(100-wageRate)/100)+Math.round(360000*(100-mandateRate)/100));
+ const reference=netEarnings({...entry.row,regular:240000,ordinaryInsuredIncome:{kind:'standard-insured-mandate',gross:360000,paymentFrom:`${y}-07-01`,paymentTo:`${y}-12-31`,regimeConfirmed:true}});
+ for(const field of ['regularAfterContributions','annualised','supplement','taxBase','tax','net','valorised','eligibleGross','days','ceiling'])assert.equal(a[field],reference[field]);
+ assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);
+ const fill=privateMakFill(r);assert.equal(fill.final,b.result.simplified.final);assert.equal(fill.days,b.result.simplified.days);
+ assert.deepEqual(r,copy);assert.throws(()=>calculateEstimates({...p.input,earnings:p.input.earnings.map(x=>x.year===y?row:x)}),/Simplified baseline/);
+});
+test('sequential wage and mandate allow uncovered gaps outside insurance and preserve annual regime rounding',()=>{
+ const y=2006,l=sequentialHistoricalLayout(y,{category:'contractor',end:'2006-08-31',contributionBase:360003},{category:'employee',start:'2006-10-01',regular:120001,contributionBase:null});
+ const extra=wage(y,{serial:82,start:'2006-12-01',end:'2006-12-31',regular:120002});
+ l.earnings.find(r=>r.serial===81).end='2006-11-30';const i=l.insurance.find(r=>r.serial===81);i.end='2006-11-30';i.recognisedDays=61;
+ l.earnings.push(extra);l.insurance.push(insurance(extra));
+ l.earnings.reverse();const p=prepareSimplifiedPdf(get(l)),entry=year(p,y),d=prepareDetailedPlan([entry],true)[0];
+ assert.equal(entry.status,'sequential-wage-mandate-baseline');assert.equal(entry.row.days,335);assert.equal(d.status,'estimated');
+ assert.match(d.reason,/4,6%/);assert.equal(netEarnings(d.row).regularAfterContributions,Math.round(240003*0.858)+Math.round(360003*0.869));
+});
+test('sequential wage and mandate exact aggregate ceiling, excess and incomplete records',()=>{
+ const y=2006,cap=annualCaps[y-1994],w=Math.floor(cap/365)*181;
+ const layout=(excess=0)=>sequentialHistoricalLayout(y,{category:'employee',regular:w,contributionBase:null},{contributionBase:cap-w+excess});
+ const p=prepareSimplifiedPdf(get(layout()));assert.equal(p.status,'prepared');assert.equal(year(p,y).row.regular,cap);
+ withheld(get(layout(1)),'unresolved-years');
+ for(const mutate of [l=>l.earnings.pop(),l=>l.earnings.at(-1).contributionBase=null,l=>l.earnings.at(-1).bonus=1,l=>l.earnings.at(-1).unpaidDays=1,l=>l.earnings.at(-1).start='2006-07-02',l=>l.earnings.at(-1).ekhoEvidence=true]){
+  const l=layout();mutate(l);withheld(get(l),'unresolved-years');
+ }
+ const transition=sequentialHistoricalLayout(2010,{category:'employee',regular:240000,contributionBase:null});withheld(get(transition),'unresolved-years');
+ const entry=year(p,y);for(const change of [{concurrentDays:1},{excludedDays:1},{insuredDays:364},{reportedBase:entry.trace.reportedBase+1},{ceiling:{...entry.trace.ceiling,amount:cap-1}}])assert.equal(prepareDetailedPlan([{...entry,trace:{...entry.trace,...change}}],true)[0].status,'simplified');
+ assert.throws(()=>netEarnings({...entry.row,year:2010,assumedMandateBase:100,assumedMandatePeriod:'1997-2012-sequential-standard'}),/Unexpected assumed mandate period/);
+});

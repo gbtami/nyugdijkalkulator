@@ -277,3 +277,42 @@ invalid markers, incomplete and inconsistent trace, company-member mixture,
 and 2009 payroll transitions. Compare annual arithmetic and reviewed-component
 netting, unchanged simplified calculation/export and service. Internal engine
 agreement is not independent validation. Evidence D; no public release approval.
+
+## Phase 138 — disjoint historical wage and mandate (ORD-47)
+
+2026 award preview, standard payment years 1997–2009 and 2011–2012.
+No new rate, exemption or effective date: reuse the primary-law chains
+and standard common-base assumptions in phases 132, 133 and 135 (ORD-41,
+42, 44), and ORD-43's 2005–2009 mandate rates. In particular Tny §22(6)–(7),
+Vhr §§15–16 and historical Tbj §§19, 24–25/A, 31–32 are applied as documented
+there. The 2006 annual 4.6% pension-specific health deduction still applies.
+
+The previously blocked mixed wage/mandate preparation now shares the
+ordinary source matching and divisor union of the concurrent preparer, but
+requires zero overlapping insured days, exactly these two categories, complete
+positive separate financial bases, no absence/bonus/exempt amounts and no
+unresolved issues except the existing ordinary coverage flags. An interval
+outside insurance may be a gap; a missing record within insurance is not.
+The sum must fit the daily aggregate pension ceiling; no clipping or
+allocation. Retain the existing conservative annual review rejection of
+wage-only mixed-ceiling flags and partial-document years. The simplified
+mode uses the employee rate on the combined base; previously prepared
+scenarios are unaffected. The MÁK export uses only this simplified input.
+
+The distinct `sequential-wage-mandate-baseline` and
+`1997-2012-sequential-standard` markers identify the assumed detailed
+scenario. Separate rate reduction by category (aggregate before rounding),
+then one annual notional PIT and valorisation. Nonoverlapping reported
+periods avoid an observed concurrent-employment exemption question; payment
+dates, other employment, actual common bases and exemption eligibility are
+not established. The 1997/2012 early-year transitions remain disclosed;
+2010 stays blocked for this new path. Amount-specific service for mixed
+sequential occupations is not yet resolved: explicitly retain all recognised
+days for the affected year in both estimates. No new service rule, no
+benefit change, no change to independent review or release gates.
+
+Synthetic tests cover each of the 15 years, reviewed-component arithmetic
+comparison, reversed/split rows, 2006 transition, gaps, exact cap and excess,
+missing/invalid amounts and unsupported 2010. Independent legal/numerical
+validation, cap settlement, rounding and the proportional-service fallback
+remain open. Evidence D, not public release approval.

@@ -41,11 +41,29 @@ export function concurrentBaseline(review:RegistryReview,entry:AnnualReview):{ro
   const {year,issues}=entry;
   if(!supported(year)||!reconciledConcurrentService(review)||!review.concurrentService!.overlapYears.includes(year)||
     issues.some(i=>!allowedIssues.includes(i)))return;
+  return matchedOrdinaryBaseline(review,entry,false);
+}
+
+/** Disjoint, fully paid wage and insured mandate records only. The existing
+ * aggregate cap and divisor assumptions are unchanged; no payment dates inferred. */
+export function sequentialWageMandateBaseline(review:RegistryReview,entry:AnnualReview) {
+  const {year,issues}=entry;
+  if(year<1997||year>2012||year===2010||issues.some(i=>!allowedIssues.includes(i))||
+    review.concurrentService?.overlapYears.includes(year))return;
+  const regime=ordinaryRegimeForYear(year,'standard-insured-mandate');
+  if(regime?.from!==`${year}-01-01`||regime.to!==`${year}-12-31`)return;
+  return matchedOrdinaryBaseline(review,entry,true);
+}
+
+function matchedOrdinaryBaseline(review:RegistryReview,entry:AnnualReview,sequential:boolean):{row:PensionRow;trace:ConcurrentBaselineTrace}|undefined {
+  const {year}=entry;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   if(!insurance.length||insurance.length!==entry.insuranceSources.length||!earnings.length||earnings.length!==entry.sources.length||
     insurance.some(r=>!category(r.category)))return;
   const draft=divisorDraft(review,year);
-  if(!draft||!draft.concurrentDays)return;
+  if(!draft||(sequential?draft.concurrentDays!==0:!draft.concurrentDays))return;
+  if(sequential&&([...insurance,...earnings].some(r=>r.category!=='employee'&&r.category!=='contractor')||
+    !insurance.some(r=>r.category==='employee')||!insurance.some(r=>r.category==='contractor')))return;
   const dailyLimit=dailyCeiling(year);
   // Only fully paid periods in capped years: ceiling days and divisor days
   // are not generally interchangeable. Never infer a missing cap allocation.
@@ -67,7 +85,7 @@ export function concurrentBaseline(review:RegistryReview,entry:AnnualReview):{ro
     }
   }
   const regular=reportedRegular+reportedBase;
-  if(!positive(regular))return;
+  if(!positive(regular)||(sequential&&(!reportedRegular||!mandateBase)))return;
   const ceiling=dailyLimit===null?undefined:{dailyLimit,days:draft.insuredDays,amount:dailyLimit*draft.insuredDays};
   if(ceiling&&regular>ceiling.amount)return;
   return {row:{year,regular,bonus:0,exempt:0,days:draft.days,...(ceiling?{capAlreadyApplied:true}:{})},trace:{reportedRegular,reportedBase,mandateBase,rate:employeeRate(year),insuredDays:draft.insuredDays,concurrentDays:draft.concurrentDays,excludedDays:draft.excludedDays,...(ceiling?{ceiling}:{})}};

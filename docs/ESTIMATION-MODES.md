@@ -1066,3 +1066,15 @@ health override is disclosed for both categories. No new rates, payment
 windows, cap allocation, concurrent or sole-proprietor mixed case. 2009/2010
 fallback, simplified inputs/export, service, benefits and release gates
 unchanged. See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) phase 137.
+
+## Phase 138 — sequential wage and insured mandate, 1997–2012 except 2010
+
+ORD-47 adds a previously unsupported simplified source shape: complete,
+nonoverlapping wage and mandate periods with distinct positive bases that
+fit the aggregate cap unchanged. The simplified input uses the combined
+base and employee rate, the detailed input uses separate standard deductions
+before annual notional PIT. Both retain recognised service for the affected
+year as an explicit fallback for unresolved mixed proportional service.
+No new rates, payment-date inference, 2010 transition, benefit rule or
+release approval. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md)
+phase 138. Existing prepared estimates and export semantics are unchanged.

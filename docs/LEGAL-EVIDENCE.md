@@ -237,3 +237,16 @@ non-clipped component matching and separate regime rounding, one annual
 notional PIT; 2006 health override in both components. Actual payment dates,
 common bases, exemptions, cap settlement, rounding and independent legal/
 award validation remain unresolved. Simplified/export and gates unchanged.
+
+Phase 138 **ORD-47 (D)**: conditional disjoint wage/insured mandate preparation
+and standard separate deductions, full payment years 1997–2009 and 2011–2012
+(2026 award preview). Inherits ORD-41/42/43/44, Tny §22(6)–(7), Vhr §§15–16,
+historical Tbj source chains in [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md)
+phases 132,133,135,138. Newly supports previously blocked mixed source years,
+not a new statutory rate. Complete disjoint records and unchanged aggregate
+ceiling only; 2010, partial document years, unpaid and ambiguous records
+excluded. Simplified employee-rate input/export, detailed category rates,
+annual PIT and unchanged recognised-day fallback for amount service. Actual
+payment dates, exemptions, common bases, cap settlement, rounding, mixed
+proportional service and independent legal/award validation unresolved.
+Existing prepared cases and release gates unchanged.
