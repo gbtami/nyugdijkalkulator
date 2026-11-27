@@ -143,3 +143,7 @@ Annual maintenance: add new year pack only after official coefficients published
 - [x] Record KATA monthly benefit-base references, compare published proportional-service checkpoints and guard explicit KATA hints (SRV-16, [KATA](KATA.md)); no automatic calculation.
 - [x] Document MÁK simplified regular-gross KATA mapping and sequential baseline netting; add research-only full-year helper and pending oracle cases (ORD-29).
 - [ ] Resolve 2016/2021 day discrepancies, detailed KATA deduction treatment, authentic PDF labels/base and paid-month semantics, historical exemptions and 2022 transition before automatic preparation. Obtain independent netting observations; do not infer actual service from the oracle form.
+
+- [x] Research KATA partial months, suspended insurance and pandemic relief; add diagnostic reference for explicitly confirmed monthly bases and separate earning intervals; reproduce three 2022 transition checkpoints (SRV-17). No automatic preparation.
+- [ ] Resolve actual partial-month benefit bases, service-only periods, authentic field semantics and grouping, and audit historical relief eligibility.
+- [ ] Future (post-2026 rule pack): review final promulgated 2027 KATA reform and transitions; do not extend 2026 rates or enable new rules until verified.

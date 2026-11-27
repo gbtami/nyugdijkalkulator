@@ -45,3 +45,52 @@ export function kataFullYearBaselineNetting(year:number,tier:'standard'|'higher'
   const earnings=netEarnings({year,regular:service.gross,bonus:0,exempt:0,days:service.insuredDays});
   return {service,earnings};
 }
+
+interface KataEarningPeriod {start:string;end:string}
+interface KataReportedMonth {month:number;tier:'standard'|'higher';base:number}
+
+/** Research-only comparison for a single KATA-only calendar year (or part).
+ * Caller supplies independently confirmed, fully recognised earning intervals
+ * and reported benefit bases per month. No other service or earnings, no
+ * sickness/benefit-only days, no overlapping relationships. Gaps contribute
+ * neither earnings nor service. A full reference base in a partial month is
+ * accepted only as an explicit input, never inferred from paid tax or dates.
+ * Does not establish legal treatment of partial bases or disputed groupings. */
+export function kataReportedYearReference(year:number,periods:readonly KataEarningPeriod[],months:readonly KataReportedMonth[]) {
+  if(!Number.isInteger(year)||year<2013||year>2026||!periods.length||!months.length||months.length>12)return;
+  const DAY=86400000,first=Date.UTC(year,0,1),next=Date.UTC(year+1,0,1);
+  const days=new Set<number>(),activeMonths=new Set<number>();
+  const date=(d:string)=>{
+    const n=Date.parse(d);
+    return Number.isFinite(n)&&n>=first&&n<next&&new Date(n).toISOString().slice(0,10)===d?n:undefined;
+  };
+  for(const period of periods) {
+    const a=date(period.start),b=date(period.end);
+    if(a===undefined||b===undefined||a>b)return;
+    for(let d=a;d<=b;d+=DAY) {
+      if(days.has(d))return;
+      days.add(d);activeMonths.add(new Date(d).getUTCMonth()+1);
+    }
+  }
+  const seen=new Set<number>();let gross=0;
+  for(const {month,tier,base} of months) {
+    const reference=kataMonthlyReference(year,month,tier);
+    if(reference===undefined||base!==reference||seen.has(month)||!activeMonths.has(month))return;
+    seen.add(month);gross+=base;
+  }
+  if(seen.size!==activeMonths.size)return;
+  // Use one annual reference and round once. Non-earning gaps are excluded
+  // arithmetically via the existing non-recognised-day parameter; this does
+  // not classify those gaps as employee unpaid leave.
+  const start=Math.min(...days),end=Math.max(...days),gaps:KataEarningPeriod[]=[];
+  const iso=(d:number)=>new Date(d).toISOString().slice(0,10);
+  for(let d=start;d<=end;d+=DAY) {
+    if(days.has(d))continue;
+    const a=d;
+    while(d+DAY<=end&&!days.has(d+DAY))d+=DAY;
+    gaps.push({start:iso(a),end:iso(d)});
+  }
+  const service=proportionalPeriodService(iso(start),iso(end),gross,[],gaps);
+  if(!service||service.insuredDays!==days.size)return;
+  return {service,divisorDays:days.size,reportedMonths:seen.size};
+}
