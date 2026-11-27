@@ -1,7 +1,7 @@
 import {dailyCeiling, employeeRate, taxBrackets, yearDays} from './historical.js';
 import {factorThousandths} from './valorisation-2026.js';
 import {roundProduct, roundRatio} from './rounding.js';
-import {assumed2020H1MandateRateTenths,ordinaryInsuredContribution, ordinaryRegimeForYear, type ReviewedOrdinaryIncome} from './ordinary-insured-contributions.js';
+import {assumed2020H1MandateRateTenths,ordinaryInsuredContribution, ordinaryRegimeForYear, sharedHistoricalNonemployeeRateTenths, type ReviewedOrdinaryIncome} from './ordinary-insured-contributions.js';
 
 /** Ordinary employee and narrowly supported independently reviewed nonemployee
  * income. Inputs are already classified pension-eligible earnings.
@@ -24,10 +24,10 @@ export interface AnnualEarnings {
    * (April–December) or 1996 primary company-member PDF scenario. The
    * preparation layer checks source periods; not a reviewed payment date. */
   assumedEarlyEntrepreneurBase?: number;
-  /** Entire regular gross is an isolated reported nonemployee base in a
-   * documented standard regime, 1997–2012. Assumed common
+  /** Entire regular gross is an isolated or same-rate sequential reported
+   * nonemployee base in documented standard regimes, 1997–2012. Assumed common
    * contribution base, payment year and no special rules; not reviewed income. */
-  assumedHistoricalRegime?: 'standard-entrepreneur'|'standard-insured-mandate';
+  assumedHistoricalRegime?: 'standard-entrepreneur'|'standard-insured-mandate'|'standard-sequential-nonemployee';
   /** Explicit part-year source-period assumption, not verified payment dates.
    * Required for the two documented partial historical windows. */
   assumedHistoricalPartialWindow?: '2009-H1'|'2010-after-jan10';
@@ -155,13 +155,16 @@ export function netEarnings(input: AnnualEarnings) {
     const fullYear=regime?.from===`${year}-01-01`&&regime.to===`${year}-12-31`;
     const partialValid=partialWindow==='2009-H1'&&year===2009&&historicalKind==='standard-entrepreneur'&&regime?.from==='2009-01-01'&&regime.to==='2009-06-30'||
       partialWindow==='2010-after-jan10'&&year===2010&&historicalKind==='standard-insured-mandate'&&regime?.from==='2010-01-11'&&regime.to==='2010-12-31';
-    const windowValid=partialWindow===undefined?fullYear:partialValid&&regime!==undefined&&actualDays<=(Date.parse(regime.to)-Date.parse(regime.from))/86400000+1;
-    if(year<1997||year>2012||!regime||!windowValid||
-      regime.rateTenths===Math.round(rate*10)||daily===null||input.capAlreadyApplied!==true||input.capDays!==undefined||
+    const shared=historicalKind==='standard-sequential-nonemployee';
+    const rateTenths=shared?sharedHistoricalNonemployeeRateTenths(year):regime?.rateTenths;
+    const windowValid=shared?partialWindow===undefined&&rateTenths!==undefined:
+      partialWindow===undefined?fullYear:partialValid&&regime!==undefined&&actualDays<=(Date.parse(regime.to)-Date.parse(regime.from))/86400000+1;
+    if(year<1997||year>2012||rateTenths===undefined||!windowValid||
+      rateTenths===Math.round(rate*10)||daily===null||input.capAlreadyApplied!==true||input.capDays!==undefined||
       !regular||bonus||exempt||insured.length||synthetic||mandateBase!==undefined||entrepreneurBase!==undefined)
       throw new RangeError('Unsupported assumed historical reported base');
-    const afterContributions=roundProduct(regular,1000-regime.rateTenths,1000);
-    assumedHistoricalContribution={kind:historicalKind,gross:regular,rate:regime.rateTenths/10,afterContributions,contributions:regular-afterContributions};
+    const afterContributions=roundProduct(regular,1000-rateTenths,1000);
+    assumedHistoricalContribution={kind:historicalKind,gross:regular,rate:rateTenths/10,afterContributions,contributions:regular-afterContributions};
   }
   const supplementAfterContributions=reduced(synthetic?.gross??0);
   const R=(assumedHistoricalContribution?.afterContributions??reduced(regular-(mandateBase??0)-(entrepreneurBase??0)))+(assumedMandateContribution?.afterContributions??0)+(assumedEarlyEntrepreneurContribution?.afterContributions??0)+supplementAfterContributions+insured.reduce((sum,c)=>sum+c.afterContributions,0), B=reduced(bonus), E=reduced(exempt);

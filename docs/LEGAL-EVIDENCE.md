@@ -147,3 +147,14 @@ mandate, 2026 award preview. Reuses ORD-05/14/37; see
 inclusive windows, 2009 XXXV §33, 2009 LXXVII §§113,116,223 and old Tbj
 §§19,25/A, restrictions and regression checks. No new legal rate, verified
 payment date, independent pension outcome or release-gate promotion.
+
+Phase 130 **ORD-39 (D)**: sequential same-rate company-member/insured-mandate
+reported-base assumption, each full calendar year 1997–2004, 2026 award
+preview. Inherits ORD-05/14/37 and Tny §22(6), Vhr §15; see the existing
+1997–2004 old Tbj/Flt source chain and phase 130 in
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md). No new statutory rate
+or effective window. Complete disjoint matched source coverage and unchanged
+aggregate capped gross; combined annual rounding is an existing scenario
+convention, not independently verified. Synthetic tests only; payment dates,
+common bases, exemptions, cap settlement, independent pension outcome and
+release gates remain unresolved.

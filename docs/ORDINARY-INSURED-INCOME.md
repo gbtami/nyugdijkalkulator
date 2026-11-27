@@ -811,3 +811,47 @@ income. No independent authority result, full historical amendment audit,
 actual payment timing or contribution-base equivalence verified. D only;
 no public release gate changes. Mixed/sequential category allocation remains
 separate work.
+
+## Phase 130 — sequential same-rate company and mandate bases (ORD-39)
+
+Reuse ORD-05/14/37 for a 2026 award preview. The standard entrepreneur and
+insured-mandate windows coincide throughout each of 1997–2004: January 1 to
+December 31 inclusive, 10% in 1997–98, 11% in 1999–2002, 11.5% in 2003 and
+12.5% in 2004. See the 1997–2004 source audit above (old T. §103(2), 1996 LXXXVII
+§§1,10–15,27; from 1998 old Tbj §§19,25,29; Flt §41 and the amending
+acts, including 2002 XLII §§193,195 and 2003 XCI §§153,154). Tny §22(6) and Vhr §15 govern the existing notional calculation.
+No new rate, effective interval, award-date rule or verified regime.
+
+The existing `reported-base-baseline` already admits completely matched,
+nonoverlapping company-member (including primary company member) and mandate
+source periods. Require both types, positive reconciled base rows, disjoint
+valid dates, complete financial/divisor-day coverage, no bonus/exempt income,
+identical documented full-year standard rates differing from the baseline,
+and an unchanged reported gross within the existing aggregate ceiling.
+Gaps between recognised periods are allowed; missing records inside those
+periods are not. The ordinary PDF baseline and its existing insurance,
+proportional-service and coverage assumptions are not broadened. In particular,
+mixed sole-proprietor histories and concurrent occupations are not admitted
+by this new scenario. Same-category existing scenarios are unchanged.
+
+`sharedHistoricalNonemployeeRateTenths` derives the common rate from the
+existing two windows. `prepareDetailedPlan` uses an explicit
+`standard-sequential-nonemployee` assumption marker, not a reviewed regime.
+`netEarnings` rechecks the full-year equality, capped scope and existing
+non-mixing constraints; a partial-window marker cannot be combined with it.
+Round the combined annual gross once with the existing whole-base convention
+rather than fragmenting by source row, then rerun the existing annual notional
+income tax and valorisation. The exact legal intermediate rounding for separate
+occupations has not been independently established. The simplified comparison
+continues to reject the detailed marker; source data, export, gross, divisor,
+service, coverage and benefit exclusions stay unchanged.
+
+Standard insured status, common contribution bases, payment within the year,
+absence of concurrent occupations, contribution exemptions (including the
+historical 36-hour exemption) and cap settlement remain assumptions. No
+independent award example or actual payroll validation; synthetic tests cover
+all eight years, real gaps, reverse source order, aggregate rounding,
+invalid/overlapping source dates, missing or mismatched amounts/rates, cap
+and mixed-input guards, unchanged baseline/export and unsupported 2005–2012
+combinations. Evidence D; no public release gate change. Different-rate
+sequential components and distinct concurrent bases remain future work.

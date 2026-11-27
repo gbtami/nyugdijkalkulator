@@ -2350,7 +2350,7 @@ test('isolated historical partial year and split matched source rows can refine 
  const s=entry.trace.sources[0];const split={...entry,trace:{...entry.trace,sources:[{...s,end:'1999-09-30',base:300000},{...s,start:'1999-10-01',base:300000}]}};
  assert.equal(year({years:prepareDetailedPlan([split])},1999).row.assumedHistoricalRegime,'standard-entrepreneur');
  const mixed={...split,trace:{...split.trace,sources:[split.trace.sources[0],{...split.trace.sources[1],category:'contractor'}]}};
- assert.equal(prepareDetailedPlan([mixed],true)[0].status,'simplified');
+ assert.equal(prepareDetailedPlan([mixed],true)[0].row.assumedHistoricalRegime,'standard-sequential-nonemployee');
 });
 for(const [label,extra] of [
  ['early year',{year:1996}],['modern year',{year:2013}],['unknown kind',{assumedHistoricalRegime:'bogus'}],
@@ -2415,4 +2415,59 @@ test('partial historical engine requires explicit compatible window and feasible
  for(const extra of [{days:182},{assumedHistoricalPartialWindow:undefined},{assumedHistoricalPartialWindow:'2010-after-jan10'},{assumedHistoricalPartialWindow:'bogus'},{assumedHistoricalRegime:undefined},{year:2008},{bonus:1},{capAlreadyApplied:undefined}])assert.throws(()=>netEarnings({...row,...extra}),RangeError);
  const mandate={...row,year:2010,days:355,assumedHistoricalRegime:'standard-insured-mandate',assumedHistoricalPartialWindow:'2010-after-jan10'};
  assert.equal(netEarnings(mandate).regularAfterContributions,507000);assert.throws(()=>netEarnings({...mandate,days:356}),RangeError);
+});
+
+// Phase 130: same-rate, sequential company member and insured mandate.
+function sequentialHistoricalLayout(y,first={},second={}) {
+ const records=career().earnings.filter(r=>!r.start.startsWith(String(y)));
+ records.push(wage(y,{serial:80,category:'company-member',end:`${y}-06-30`,regular:null,contributionBase:240000,...first}),
+   wage(y,{serial:81,category:'contractor',start:`${y}-07-01`,regular:null,contributionBase:360000,...second}));
+ const l=career(records,{insurance:records.map(r=>insurance(r,{category:r.category}))});
+ l.serviceStatements[0].start=records.map(r=>r.start).sort()[0];return l;
+}
+for(const [y,rate] of [[1997,10],[1998,10],[1999,11],[2000,11],[2001,11],[2002,11],[2003,11.5],[2004,12.5]])test(`sequential company and mandate ${y} share ${rate}%`,()=>{
+ const r=get(sequentialHistoricalLayout(y)),copy=structuredClone(r),p=prepareSimplifiedPdf(r),b=estimateSimplifiedPdf(r),e=estimatePdfComparison(r),d=e.result.detailed;
+ const entry=year(p,y);assert.equal(entry.status,'reported-base-baseline');assert.equal(entry.row.regular,600000);
+ assert.deepEqual(entry.trace.sources.map(s=>s.standardRate),[rate,rate]);assert.equal(d.status,'calculated');
+ const row=year(d,y).row;assert.equal(row.assumedHistoricalRegime,'standard-sequential-nonemployee');assert.equal(row.ordinaryInsuredIncomes,undefined);
+ const a=d.calculation.annual.find(a=>a.year===y),old=b.result.simplified.annual.find(a=>a.year===y);
+ assert.deepEqual(a.assumedHistoricalContribution,{kind:'standard-sequential-nonemployee',gross:600000,rate,afterContributions:600000*(100-rate)/100,contributions:600000*rate/100});
+ const reference=netEarnings({...entry.row,assumedHistoricalRegime:'standard-entrepreneur'});
+ for(const field of ['regularAfterContributions','tax','net','valorised'])assert.equal(a[field],reference[field]);
+ for(const field of ['eligibleGross','days','ceiling'])assert.equal(a[field],old[field]);
+ assert.deepEqual(e.result.simplified,b.result.simplified);assert.equal(d.calculation.days,b.result.simplified.days);assert.equal(d.calculation.serviceYears,b.result.simplified.serviceYears);assert.deepEqual(r,copy);
+ const fill=privateMakFill(r);assert.equal(fill.final,b.result.simplified.final);assert.equal(fill.days,b.result.simplified.days);
+ assert.throws(()=>calculateEstimates({...p.input,earnings:p.input.earnings.map(x=>x.year===y?row:x)}),/Simplified baseline/);
+});
+test('sequential partial year with a real gap and reverse source order uses the combined base once',()=>{
+ const l=sequentialHistoricalLayout(2002,{category:'contractor',start:'2002-02-01',end:'2002-04-30',contributionBase:200004},{category:'primary-company-member',start:'2002-08-01',end:'2002-11-30',contributionBase:300004});
+ l.earnings.reverse();const p=prepareSimplifiedPdf(get(l)),entry=year(p,2002),plan=prepareDetailedPlan(p.years,true),row=year({years:plan},2002).row;
+ assert.equal(entry.status,'reported-base-baseline');assert.equal(row.days,211);assert.equal(row.assumedHistoricalRegime,'standard-sequential-nonemployee');
+ const a=netEarnings(row);assert.equal(a.regularAfterContributions,445007); // one annual half-up, not per source
+});
+for(const y of [2005,2006,2007,2008,2009,2010,2011,2012])test(`sequential ${y} retains fallback for unequal or unsupported rates`,()=>{
+ const p=prepareSimplifiedPdf(get(sequentialHistoricalLayout(y)));assert.equal(year(p,y).status,'reported-base-baseline');
+ assert.equal(year({years:prepareDetailedPlan(p.years,true)},y).status,'simplified');
+});
+test('sequential detailed source guard rejects overlapping, unreconciled and invalid evidence',()=>{
+ const entry=year(prepareSimplifiedPdf(get(sequentialHistoricalLayout(2002))),2002),[first,second]=entry.trace.sources;
+ for(const change of [{start:'2002-06-30'},{start:'2002-07-02'},{base:359999},{standardRate:null},{standardRate:10},{category:'self-employed'},{start:'2002-02-30'},{end:'2003-01-01'}]){
+  const modified={...entry,trace:{...entry.trace,sources:[first,{...second,...change}]}};
+  assert.equal(prepareDetailedPlan([modified],true)[0].status,'simplified');
+ }
+ for(const row of [{...entry.row,capAlreadyApplied:undefined},{...entry.row,bonus:1},{...entry.row,exempt:1},{...entry.row,regular:599999}])
+  assert.equal(prepareDetailedPlan([{...entry,row}],true)[0].status,'simplified');
+});
+test('sequential PDF refinement does not enable concurrent or mixed sole-proprietor baseline',()=>{
+ for(const l of [sequentialHistoricalLayout(2002,{}, {start:'2002-06-30'}),sequentialHistoricalLayout(2002,{category:'self-employed'})]){
+  const p=prepareSimplifiedPdf(get(l)),entry=year(p,2002);
+  assert.notEqual(entry.status,'reported-base-baseline');
+  assert.ok(!prepareDetailedPlan(p.years,true).some(x=>x.row?.assumedHistoricalRegime==='standard-sequential-nonemployee'));
+ }
+});
+test('engine rejects sequential marker for unsupported year, partial window or incompatible input',()=>{
+ const row={year:2002,regular:600000,bonus:0,exempt:0,days:365,capAlreadyApplied:true,assumedHistoricalRegime:'standard-sequential-nonemployee'};
+ assert.equal(netEarnings(row).regularAfterContributions,534000);
+ for(const y of [1996,2005,2006,2007,2008,2009,2010,2011,2012,2013])assert.throws(()=>netEarnings({...row,year:y}),RangeError);
+ for(const extra of [{assumedHistoricalPartialWindow:'2009-H1'},{bonus:1},{exempt:1},{capAlreadyApplied:undefined},{capDays:365},{regular:0},{regular:999999999},{assumedMandateBase:100}])assert.throws(()=>netEarnings({...row,...extra}),RangeError);
 });

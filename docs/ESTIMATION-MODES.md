@@ -963,3 +963,19 @@ pro rata allocation, change to reported gross, cap, service, divisor,
 simplified inputs or MÁK export. The 2009 H2 levy threshold and 2010 old-law
 payments remain unresolved; mixed/sequential category netting is not added.
 No change to conditional benefit exclusions or release gates.
+
+## Phase 130 — same-rate sequential historical relationships
+
+ORD-39 extends ORD-37 only to an existing `reported-base-baseline` with
+both company-member and mandate source rows in 1997–2004. Complete disjoint
+matching coverage, positive unchanged gross, unchanged cap and identical
+full-year documented standard rates are required. The detailed scenario
+applies the common rate to the whole annual gross with one rounding; it
+makes no allocation of contributions across rows. The assumption marker
+is separate from independently reviewed income. See
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) phase 130 for source
+chain, rounding limitation and exclusions. Different-rate, partially
+supported and concurrent cases retain their existing handling; no mixed
+sole-proprietor baseline is introduced. No simplified preparation/export,
+service, divisor, coverage or favourable-benefit change. Evidence D only;
+independent legal/numeric validation and release gates remain outstanding.
