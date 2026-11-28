@@ -180,3 +180,12 @@ Phase 104 adds `preparedRowsMeetHalfCoverage`, per-insurance calendar coverage a
 Phase 162: explicit EKHO earnings in blocked years also report `ekhoRatioCheck`, an amount-free comparison with 3.9% of the reported base for 2011–2021. See [EKHO](EKHO.md) for status meanings and limitations. No preparation changes.
 
 Phase 163: `ekhoFullRateCheck` separately compares the full 15% individual EKHO payment, with the same statuses and scope as the existing 3.9% diagnostic. Neither match proves field semantics. See [EKHO](EKHO.md).
+
+The local CLI failure message identifies a fixed processing stage (arguments,
+file lookup/limits/read, PDF.js import/open, page loading/text/layout/limits,
+registry extraction, annual review/diagnostics, blocked-year diagnostics, or
+output). It never prints raw exception messages, input filenames, extracted
+text or monetary values. In particular, if a wildcard selects several files,
+pass exactly one quoted path. The default probe and `--blocked-years` retain
+their successful JSON format; private export remains opt-in. This is diagnostic
+only and does not change calculation or release gates.

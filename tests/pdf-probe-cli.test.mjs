@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const script=fileURLToPath(new URL('../scripts/pdf-probe.mjs',import.meta.url));
+function failure(args,stage,hint) {
+  const r=spawnSync(process.execPath,[script,...args],{encoding:'utf8',timeout:15000});
+  assert.ifError(r.error);
+  assert.equal(r.status,1);
+  assert.equal(r.stdout,'');
+  assert.ok(r.stderr.includes(`stage: ${stage}`));
+  if(hint)assert.ok(r.stderr.includes(hint));
+  assert.ok(!r.stderr.includes('FICTIONAL_PRIVATE'));
+}
+test('probe reports invalid argument count without echoing paths',()=>{
+  failure(['--blocked-years','FICTIONAL_PRIVATE_one.pdf','FICTIONAL_PRIVATE_two.pdf'],'arguments','exactly one PDF');
+});
+test('probe distinguishes missing file, file limits and invalid PDF without revealing data',()=>{
+  const dir=mkdtempSync(join(tmpdir(),'pension-probe-'));
+  try {
+    failure(['--blocked-years',join(dir,'FICTIONAL_PRIVATE_missing.pdf')],'file lookup','not found');
+    const sub=join(dir,'FICTIONAL_PRIVATE_invalid.pdf');
+    failure(['--blocked-years',dir],'file limits','regular file');
+    writeFileSync(sub,'FICTIONAL_PRIVATE not a PDF');
+    failure(['--blocked-years',sub],'PDF open');
+  } finally {rmSync(dir,{recursive:true,force:true});}
+});
