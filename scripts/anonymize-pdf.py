@@ -76,10 +76,74 @@ def drawing_fingerprint(page):
     return [{k: v for k, v in d.items() if k != 'seqno'} for d in page.get_drawings()]
 
 
+def remove_margin_graphics(page, top, bottom):
+    """Remove complete decorations outside the ruled table band only."""
+    if page.get_xobjects() or page.get_oc_items():
+        raise ValueError('unsupported form or layer')
+    boxes = page.get_bboxlog()
+    regions = []
+    grid = []
+
+    def outside(box):
+        return (box.y1 < top - 2 or box.y0 > bottom + 2)
+
+    def remove(box):
+        # Paint bounds include the stroke width, unlike a bare path rect.
+        # Never let a graphics redaction touch the protected table band.
+        box = fitz.Rect(box) + (-.1, -.1, .1, .1)
+        if box.is_empty or box.is_infinite or not outside(box):
+            raise ValueError('graphics intersects table')
+        regions.append(box)
+
+    for kind, bbox in boxes:
+        if kind == 'fill-image':
+            remove(fitz.Rect(bbox))
+        elif kind not in ('fill-text', 'stroke-text', 'ignore-text', 'fill-path', 'stroke-path'):
+            raise ValueError('complex graphics')
+    for drawing in page.get_drawings():
+        box = drawing['rect']
+        if outside(box):
+            # For a filled-and-stroked path, include both paint operations.
+            seq = drawing['seqno']
+            kind, bounds = boxes[seq]
+            paint = fitz.Rect(bounds)
+            if drawing['type'] == 'fs':
+                # PyMuPDF may report either operation's sequence number.
+                other = seq + 1 if kind == 'fill-path' else seq - 1
+                other_kind = 'stroke-path' if kind == 'fill-path' else 'fill-path'
+                if kind not in ('fill-path', 'stroke-path') or not (0 <= other < len(boxes)) or boxes[other][0] != other_kind:
+                    raise ValueError('complex graphics')
+                paint |= fitz.Rect(boxes[other][1])
+            elif kind != {'s': 'stroke-path', 'f': 'fill-path'}.get(drawing['type']):
+                raise ValueError('complex graphics')
+            remove(paint | box)
+            continue
+        if (drawing['type'] != 's' or box.y0 < top-2 or box.y1 > bottom+2
+                or any(item[0] != 'l' or (abs(item[1].x-item[2].x) > .05
+                                        and abs(item[1].y-item[2].y) > .05)
+                       for item in drawing['items'])):
+            raise ValueError('non-table vector content')
+        grid.append({k: v for k, v in drawing.items() if k != 'seqno'})
+    if regions:
+        for box in regions:
+            page.add_redact_annot(box, fill=False, cross_out=False)
+        # Delete whole image/path objects, not just pixels. Text redaction is
+        # separate so even overlapping header glyphs keep their original metrics
+        # until the allowlist pass removes them.
+        page.apply_redactions(images=1, graphics=2, text=1)
+        page.clean_contents(sanitize=True)
+    if (page.get_images(full=True) or page.get_image_info() or page.get_xobjects()
+            or page.get_oc_items() or any(kind in ('fill-image', 'fill-shade') for kind, _ in page.get_bboxlog())):
+        raise ValueError('unexpected retained graphics')
+    if drawing_fingerprint(page) != grid:
+        raise ValueError('layout changed')
+    return grid
+
+
 def redact(source, plan, target):
     # Copy only table pages; do not copy document-level objects, annotations,
-    # links or widgets. Reject complex page graphics rather than guessing which
-    # image, form XObject, or vector artwork may carry private information.
+    # links or widgets. Remove graphics confined to the page margins; reject
+    # unsupported graphics within the table band.
     expected = []
     with fitz.open(source) as original, fitz.open() as doc:
         if original.needs_pass or original.is_repaired:
@@ -101,8 +165,7 @@ def redact(source, plan, target):
             n = data['page'] - 1
             doc.insert_pdf(original, from_page=n, to_page=n, links=False, annots=False, widgets=False)
             page = doc[-1]
-            if (page.rotation or page.get_images(full=True) or page.get_xobjects()
-                    or page.get_image_info() or page.get_oc_items()):
+            if page.rotation:
                 raise ValueError('complex graphics')
             if abs(page.rect.width-data['width']) > .1 or abs(page.rect.height-data['height']) > .1:
                 raise ValueError('page geometry')
@@ -112,15 +175,13 @@ def redact(source, plan, target):
                 raise ValueError('missing grid')
             top = min(r['top'] for r in data['vertical'])
             bottom = max(r['bottom'] for r in data['vertical'])
-            for drawing in page.get_drawings():
-                box = drawing['rect']
-                if (drawing['type'] != 's' or box.y0 < top-2 or box.y1 > bottom+2
-                        or any(item[0] != 'l' or (abs(item[1].x-item[2].x) > .05
-                                                and abs(item[1].y-item[2].y) > .05)
-                               for item in drawing['items'])):
-                    raise ValueError('non-table vector content')
             chars, keep = selected_glyphs(page, data['runs'])
-            expected.append((fingerprint(chars[i] for i in keep), drawing_fingerprint(page)))
+            text_before = fingerprint(chars[i] for i in keep)
+            grid = remove_margin_graphics(page, top, bottom)
+            chars, keep = selected_glyphs(page, data['runs'])
+            if fingerprint(chars[i] for i in keep) != text_before:
+                raise ValueError('layout changed')
+            expected.append((text_before, grid))
             for i, c in enumerate(chars):
                 if i in keep:
                     continue
@@ -142,11 +203,13 @@ def redact(source, plan, target):
     # Reopen the rewritten PDF. Verify all remaining non-space glyphs, not just
     # parser fields, and fail if redaction removed or moved any selected text.
     with fitz.open(target) as doc:
-        if doc.embfile_names() or doc.get_toc() or doc.get_xml_metadata():
+        if (doc.embfile_names() or doc.get_toc() or doc.get_xml_metadata()
+                or any(doc.xref_get_key(xref, 'Subtype') == ('name', '/Image')
+                       for xref in range(1, doc.xref_length()))):
             raise ValueError('unexpected document content')
         for page, data, (text_before, grid_before) in zip(list(doc)[1:], plan['pages'], expected, strict=True):
             chars, keep = selected_glyphs(page, data['runs'])
-            if len(chars) != len(keep) or page.get_images() or page.get_xobjects() or list(page.annots() or []) or page.get_links():
+            if len(chars) != len(keep) or page.get_images() or page.get_image_info() or page.get_xobjects() or page.get_oc_items() or list(page.annots() or []) or page.get_links():
                 raise ValueError('unexpected retained content')
             if fingerprint(chars) != text_before or drawing_fingerprint(page) != grid_before:
                 raise ValueError('layout changed')
@@ -275,6 +338,7 @@ def main():
     except ValueError as e:
         codes = {'destination', 'unsupported PDF', 'too many statements', 'complex graphics',
                  'page geometry', 'missing grid', 'non-table vector content', 'glyph mapping',
+                 'graphics intersects table', 'unsupported form or layer', 'unexpected retained graphics',
                  'invalid glyph geometry', 'unexpected document content', 'unexpected retained content',
                  'layout changed', 'nonstandard text', 'verification', 'preview changed'}
         code = str(e) if str(e) in codes else 'invalid input'

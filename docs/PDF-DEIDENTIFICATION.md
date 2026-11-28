@@ -59,10 +59,15 @@ current project policy. See PRIVACY.md for conditions before any collection.
   locate a unique matching sequence of original glyphs fully inside each
   physical date cell. Employer text is never selected by this exception.
   All other boundary checks and post-redaction equivalence checks remain.
-- Refuse repaired/encrypted, unsupported geometry, image/form XObject and
-  complex vector pages. Only simple axis-aligned stroked grid lines currently
-  pass. These restrictions intentionally limit support for authentic layouts.
-  Do not weaken them merely to force a particular PDF through.
+- Remove whole image and decorative vector objects confined above or below
+  the ruled table band, including logos and header/footer separator lines.
+  Use the rendered paint bounds (including stroke width) with clearance from
+  the grid. Check the original selected glyphs and retained grid before and
+  after graphics removal; the rewritten PDF must contain no remaining images.
+  Refuse repaired/encrypted PDFs, unsupported geometry, form XObjects,
+  optional-content layers, shading and images intersecting the table band.
+  Within the table band only simple axis-aligned stroked grid lines are
+  accepted. These restrictions intentionally limit support for authentic layouts.
 - Copy no source annotations, links or widgets; scrub attachments, metadata,
   hidden text and script-related objects and rewrite non-incrementally with
   garbage collection. PDF redaction and scrubbing are not a forensic guarantee

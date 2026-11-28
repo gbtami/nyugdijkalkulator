@@ -81,12 +81,53 @@ class AnonymizeTests(unittest.TestCase):
                         self.assertTrue(any(max(abs(x-y) for x,y in zip(rect, orig)) < .02
                                             for orig in a.search_for(word)))
 
-    def test_complex_vector_content_is_rejected(self):
+    def test_margin_logos_and_rules_are_removed(self):
+        self.generate(sensitive=True)
+        with fitz.open(self.source) as doc:
+            original_grids = [[d['rect'] for d in page.get_drawings()
+                               if d['type'] == 's' and all(item[0] == 'l' for item in d['items'])]
+                              for page in list(doc)[1:]]
+            # Invented logo, reused on multiple pages, plus decorative border
+            # and separator. All are well above the retained grid.
+            logo = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 12, 16), False)
+            logo.clear_with(83)
+            for page in list(doc)[1:]:
+                page.draw_rect(fitz.Rect(28, 38, 56, 74), color=(0, 0, 0), fill=(.8, .8, .8))
+                page.insert_image(fitz.Rect(30, 40, 54, 72), pixmap=logo)
+                page.draw_line((28, 80), (810, 80))
+                page.draw_circle((25, 545), 5)
+            doc.saveIncr()
+        before_hash = hashlib.sha256(self.source.read_bytes()).digest()
+        self.assert_verified(self.run_tool('JÓVÁHAGYOM', raw_debug=True))
+        self.assertEqual(before_hash, hashlib.sha256(self.source.read_bytes()).digest())
+        with fitz.open(self.source) as before, fitz.open(self.output) as after:
+            for a, b, grid in zip(list(before)[1:], list(after)[1:], original_grids, strict=True):
+                self.assertTrue(a.get_images())
+                self.assertFalse(b.get_images())
+                self.assertFalse(b.get_image_info())
+                self.assertEqual(grid, [d['rect'] for d in b.get_drawings()])
+                self.assertEqual(a.search_for('Munkaviszony'), b.search_for('Munkaviszony'))
+
+    def test_complex_vector_content_is_rejected_inside_table(self):
         self.generate()
         with fitz.open(self.source) as doc:
-            doc[1].draw_circle((25, 30), 10)
+            doc[1].draw_circle((25, 180), 10)
             doc.saveIncr()
-        self.assertNotEqual(self.run_tool('JÓVÁHAGYOM').returncode, 0)
+        r = self.run_tool('JÓVÁHAGYOM')
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('[non-table vector content]', r.stdout)
+        self.assertFalse(self.output.exists())
+
+    def test_image_crossing_table_boundary_is_rejected(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            logo = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 12, 16), False)
+            logo.clear_with(83)
+            doc[1].insert_image(fitz.Rect(30, 80, 54, 115), pixmap=logo)
+            doc.saveIncr()
+        r = self.run_tool('JÓVÁHAGYOM')
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('[graphics intersects table]', r.stdout)
         self.assertFalse(self.output.exists())
 
     def test_split_and_headerless_pages(self):
