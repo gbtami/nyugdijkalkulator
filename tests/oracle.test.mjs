@@ -290,7 +290,7 @@ for(const [years,amount] of [
 }
 
 test('completed 2026 differential cohort retains all observations; only explicitly registered new probes may be pending',()=>{
-  const pendingAllowed=new Set(['kata-baseline-2015','kata-baseline-2019-higher','kata-baseline-2025','mixed-history-ordinary-control']);
+  const pendingAllowed=new Set(['kata-baseline-2015','kata-baseline-2019-higher','kata-baseline-2025']);
   const missing=cases.filter(c=>!c.localOnly&&!ledger.observations[c.id]).map(c=>c.id);
   assert.ok(missing.every(id=>pendingAllowed.has(id)),missing.join(', '));
   for(const id of Object.keys(ledger.observations))assert.ok(cases.some(c=>!c.localOnly&&c.id===id),id);
@@ -318,7 +318,8 @@ test('private form helper warns, fills only after consent, and leaves service an
 
 test('synthetic mixed-history ordinary control has fixed annual inputs and no special deductions',()=>{
   const c=byId('mixed-history-ordinary-control'),r=run(c.id);
-  assert.equal(r.final,283820);assert.equal(r.days,7596);assert.equal(r.serviceYears,25);
+  assert.equal(ledger.observations[c.id].amount,283820);
+  assert.equal(r.final,ledger.observations[c.id].amount);assert.equal(r.days,7596);assert.equal(r.serviceYears,25);
   assert.ok(c.input.earnings.every(a=>a.assumedEkhoBase===undefined&&a.assumedMandateBase===undefined));
   const b=browser(c.id);b.run();assert.deepEqual(b.values(b.trs.find(tr=>tr.cells[0].textContent.startsWith('2011.'))),['4100000','100000','340']);
 });

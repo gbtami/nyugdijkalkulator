@@ -93,3 +93,17 @@ An explicit local `pdf:probe -- --compare-modes [--confirm-years=YYYY,...] /path
 The report also indicates whether the existing strict private MÁK helper can prepare an export. EKHO years are **not equivalent** to ordinary gross rows on the official form: both local modes apply the same conditional 61% gross conversion and special 5.5% deduction. Removing the special marker, or adjusting gross amounts to force the same net, would test different or circular inputs. Other recently added conditional scenarios remain unverified for the private helper; its guard is unchanged. No external submission of authentic data is needed for this phase.
 
 A separate invented ordinary-only control, `mixed-history-ordinary-control`, exercises historical partial divisors, regular earnings and bonuses, 1993 already-capped aggregates and the 2011–2013 tax/ceiling transitions. It uses no EKHO or special contractual deduction. Local result: 283,820 HUF, 7,596 divisor days, 25 completed service years, award start 2026-12-01. Run `npm run oracle -- show mixed-history-ordinary-control` and `npm run --silent oracle -- fill mixed-history-ordinary-control` for the synthetic form expression. Select period end 2026-11-30 and 25 service years as usual. The observation is pending; a match would support ordinary form arithmetic only, not the conditional PDF classifications or EKHO netting. Existing observations remain immutable. Independent pension-specific EKHO calculation evidence and authentic award comparisons are still needed.
+
+
+## Phase 182 — observed ordinary control
+
+On 2026-11-28 the user reported the live MÁK result of 283,820 HUF with a
+result screenshot following the phase-181 synthetic control instructions.
+The intended exact inputs and observation date are now recorded with the
+existing `oracle record` command. The form submission itself was not inspected.
+The result equals the local calculation; the ledger now has 26 matches, two
+previously documented differences, three pending KATA probes and one local-only
+case. The comparison still exits 1 because the minimum-pension differences
+remain. This corroborates the tested ordinary arithmetic, not PDF classification,
+EKHO, contractual deductions or unobserved intermediate results. No real
+records, amounts or screenshots are stored. No release-gate change.

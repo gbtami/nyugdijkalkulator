@@ -291,3 +291,45 @@ reject inconsistent monetary fields. This is a correction to corroboration
 of reported bases, not a change to the legal rates, netting hypothesis,
 ceilings, default blocks, prefill restrictions or public release gates.
 Independent validation remains outstanding. Regression records are synthetic.
+
+
+## Phase 182 — netting evidence review and discriminating example
+
+Research on 2026-11-28 for the 2026 award preview. The [Tny consolidated
+text](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103), §22(1)(g), (6),
+sets the recognised gross and subsequent notional deductions. The [historical
+2015 Ekho Act](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.17), §9(1),
+specifies 1.6% health and 3.9% pension components of the ORIGINAL base.
+The [2020-07-01 version](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.27)
+uses a combined 5.5% social insurance component. These are actual payment
+rates; neither cited provision alone explicitly demonstrates the
+pension-specific deduction base after the 61% conversion. The full payment-date
+amendment chain and exceptions remain to be audited.
+
+The [2017 HR Portal question and answer](https://www.hrportal.hu/hr/nyugdijszamitas-ekho-eseten-20170321.html)
+proposes the reduced-base deduction in the question, not as an independently
+calculated answer. The same author's [2020 explanation](https://www.nyugdijguru.hu/nyugdij/oregsegi-nyugdij/nyugdijszamitas-ekho-eseten)
+describes separate netting of the two income parts, whereas his [2023
+explanation](https://www.nyugdijguru.hu/nyugdij/oregsegi-nyugdij/korbetoltott-oregsegi-nyugdij/netto-atlagkereset-szamitasa/hogyan-kell-figyelembe-venni-az-ekho-t-a-nyugdijszamitas-soran-2023-ban)
+explicitly combines the contribution-reduced amounts before notional ordinary
+PIT. The newer explanation supports the present tax ordering, but the older
+wording does not establish a separate legally applicable historical tax rule.
+Neither provides a numerical checkpoint for the disputed contribution base.
+The sources are supporting commentary, not statutory authority.
+
+Discriminating synthetic example: 2021 full-year ordinary employee wages
+3,600,000 HUF and additional qualifying original full-rate EKHO base
+1,000,000 HUF, no bonus, exemption, absence or proportional-service issue.
+Ordinary contribution-reduced amount 2,934,000 HUF (18.5% deduction), EKHO
+pension gross 610,000 HUF. Current hypothesis deducts 33,550 HUF (5.5% of
+610,000), yielding 576,450 HUF; alternative original-base deduction is
+55,000 HUF, yielding 555,000 HUF. Combined annual contribution-reduced
+amounts would be 3,510,450 and 3,489,000 HUF respectively. Under ordinary
+15% notional PIT, the corresponding annual net amounts before valorisation
+are 2,983,882 and 2,965,650 HUF using the engine's whole-forint tax rounding.
+These are competing synthetic arithmetic hypotheses, not official results.
+Request an authority worked example with the intermediate gross, contribution
+deduction and notional tax, and its legal basis. Repeat with a pre-July-2020
+year and a 2011/2012 tax-supplement example if possible. No private records
+are necessary. Do not select a rule by fitting the ordinary MÁK oracle.
+No formula, preparation, evidence status or release-gate change.

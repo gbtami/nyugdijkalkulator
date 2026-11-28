@@ -360,3 +360,5 @@ above remain in force.
 
 - [x] Phase 181: local two-mode annual reconciliation and strict MÁK helper compatibility check; add independent synthetic ordinary-form control as a pending observation. No rule or release-gate changes. See ORACLE-TESTING.
 - [ ] Obtain independent EKHO pension-specific netting evidence and validate the conditional combined histories against authority calculations; an ordinary-form control cannot establish special-regime correctness.
+
+- [x] Phase 182: record the observed synthetic ordinary-control match; document competing EKHO netting interpretations and a synthetic discriminating question. Independent EKHO numerical evidence still outstanding. No release-gate changes. See ORACLE-TESTING and EKHO.
