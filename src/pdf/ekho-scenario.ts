@@ -23,7 +23,7 @@ function plausibleFullRate(base:number,paid:number):boolean {
     return abs<=3000n&&abs*100n<=b;
   }).length===1;
 }
-export interface EkhoScenarioTrace {salary:number;bonus:number;originalBase:number;gross:number;afterContributions:number;records:number;days:number;overlapDays?:number;unpaidLeaveDays?:number;unidentifiedAbsenceDays?:number;historicalCeiling?:number;recognisedInsuranceDays?:number}
+export interface EkhoScenarioTrace {salary:number;bonus:number;originalBase:number;gross:number;afterContributions:number;records:number;days:number;overlapDays?:number;unpaidLeaveDays?:number;unidentifiedAbsenceDays?:number;historicalCeiling?:number;recognisedInsuranceDays?:number;mandateBase?:number;mandateRecords?:number}
 
 /** Explicit research assumption, not automatic statutory support. Only distinct
  * positive EKHO base records fully concurrent with paid, fully recognised
@@ -31,32 +31,35 @@ export interface EkhoScenarioTrace {salary:number;bonus:number;originalBase:numb
  * 2013 separately assumes exact reported unpaid leave excludes earning days
  * in all concurrent records, while preserving the authority’s service total.
  * 2012 additionally reconciles partial insurance and screens original EKHO
- * bases against reduced ceilings before accepting unchanged monetary amounts. */
+ * bases against reduced ceilings before accepting unchanged monetary amounts.
+ * 2011 adds separately reported other-work bases under the explicit standard
+ * insured-mandate assumption, with full recognised employment and exact leave. */
 export function ekhoScenario(review:RegistryReview,entry:AnnualReview,onFailure?:(reason:string)=>void):{row:PensionRow;trace:EkhoScenarioTrace}|undefined {
   const fail=(reason:string)=>{onFailure?.(reason);return undefined;};
   const {year}=entry;
-  // 2012–14 explicitly combine the EKHO and distinct-payment hypotheses.
-  const capped=year===2012,leaveYear=capped||year===2013,overlapping=leaveYear||year===2014;
-  const explicitLeave=(r:SourceRow)=>leaveYear&&r.category==='unpaid'&&(capped||r.unpaidLeave===true);
-  if(year<2012||year>2021||!entry.issues.includes('ekho-unresolved')||
+  // 2011–14 explicitly combine the EKHO and distinct-payment hypotheses.
+  const mixed=year===2011,partial=year===2012,capped=mixed||partial,leaveYear=capped||year===2013,overlapping=leaveYear||year===2014;
+  const explicitLeave=(r:SourceRow)=>leaveYear&&r.category==='unpaid'&&(partial||r.unpaidLeave===true);
+  if(year<2011||year>2021||!entry.issues.includes('ekho-unresolved')||
     (overlapping&&!entry.issues.includes('overlapping-earnings'))||
-    (leaveYear&&!entry.issues.includes('unpaid-unmatched'))||
-    entry.issues.some(i=>!allowed.includes(i)&&!(overlapping&&i==='overlapping-earnings')&&!(leaveYear&&i==='unpaid-unmatched')&&!(capped&&['partially-recognised-insurance','insurance-coverage'].includes(i)))||
+    (leaveYear&&!mixed&&!entry.issues.includes('unpaid-unmatched'))||
+    (mixed&&!entry.issues.includes('contractual-coverage-unconfirmed'))||
+    entry.issues.some(i=>!allowed.includes(i)&&!(overlapping&&i==='overlapping-earnings')&&!(leaveYear&&i==='unpaid-unmatched')&&!(partial&&['partially-recognised-insurance','insurance-coverage'].includes(i))&&!(mixed&&i==='contractual-coverage-unconfirmed'))||
     !review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length)return fail('review-issues');
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   if(!insurance.length||insurance.length!==entry.insuranceSources.length||!earnings.length||earnings.length!==entry.sources.length||
     [...insurance,...earnings].some(r=>!valid(r,year)||special(r,explicitLeave(r))||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start))return fail('source-records');
   if(year===2013&&(insurance.length!==1||insurance[0]!.start!=='2013-01-01'||insurance[0]!.end!=='2013-12-31'))return fail('insurance-shape');
-  if(capped&&(insurance.length!==2||insurance.filter(i=>i.recognisedDays<span(i)).length!==1))return fail('insurance-shape');
+  if((partial&&(insurance.length!==2||insurance.filter(i=>i.recognisedDays<span(i)).length!==1))||(mixed&&insurance.length!==2))return fail('insurance-shape');
   const insured=new Set<number>(),paid=new Set<number>(),overlap=new Set<number>(),leave=new Set<number>();
   for(const i of insurance) {
-    if(i.category!=='employee'||i.ekhoEvidence||(!capped&&i.recognisedDays!==span(i))||!Number.isSafeInteger(i.recognisedDays)||i.recognisedDays<=0||i.recognisedDays>span(i)||
-      (overlapping&&!earnings.some(e=>e.category==='employee'&&!e.ekhoEvidence&&e.start===i.start&&e.end===i.end)))return fail('insurance-wage-match');
+    if(i.category!=='employee'||i.ekhoEvidence||(!partial&&i.recognisedDays!==span(i))||!Number.isSafeInteger(i.recognisedDays)||i.recognisedDays<=0||i.recognisedDays>span(i)||
+      (overlapping&&!earnings.some(e=>e.category==='employee'&&!e.ekhoEvidence&&(mixed?e.start<=i.start&&e.end>=i.end:e.start===i.start&&e.end===i.end))))return fail('insurance-wage-match');
     for(let d=Date.parse(i.start);d<=Date.parse(i.end);d+=DAY) {if(insured.has(d))return fail('insurance-overlap');insured.add(d);}
   }
-  let salary=0,bonus=0,originalBase=0,records=0,unidentifiedAbsenceDays=0;
-  const ekhoRows:typeof earnings=[];
-  const ekhoKeys=new Set<string>(),wageKeys=new Set<string>();
+  let salary=0,bonus=0,originalBase=0,records=0,unidentifiedAbsenceDays=0,mandateBase=0;
+  const ekhoRows:typeof earnings=[],mandateRows:typeof earnings=[];
+  const ekhoKeys=new Set<string>(),wageKeys=new Set<string>(),mandateKeys=new Set<string>();
   for(const r of earnings) {
     if(explicitLeave(r)) {
       if(r.ekhoEvidence||r.unpaidDays!==span(r)||![r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.contributionBase,r.paidPensionContribution].every(zero))return fail('leave-fields');
@@ -85,12 +88,18 @@ export function ekhoScenario(review:RegistryReview,entry:AnnualReview,onFailure?
       if(ekhoKeys.has(key))return fail('duplicate-ekho');ekhoKeys.add(key);
       for(let d=Date.parse(r.start);d<=Date.parse(r.end);d+=DAY)if(!insured.has(d))return fail('income-coverage');
       originalBase+=r.contributionBase;records++;ekhoRows.push(r);
+    } else if(mixed&&r.category==='other-work'&&!r.ekhoEvidence) {
+      if(!zero(r.regular)||!zero(r.bonus)||!positive(r.contributionBase))return fail('mandate-fields');
+      const key=[r.start,r.end,r.contributionBase].join('/');
+      if(mandateKeys.has(key))return fail('duplicate-mandate');mandateKeys.add(key);
+      for(let d=Date.parse(r.start);d<=Date.parse(r.end);d+=DAY)if(!insured.has(d))return fail('income-coverage');
+      mandateBase+=r.contributionBase;mandateRows.push(r);
     } else return fail('income-category');
   }
   if(!records||!salary||!paid.size||paid.size!==insured.size||!positive(originalBase)||
-    (overlapping&&!overlap.size))return fail('wage-coverage');
+    (overlapping&&!overlap.size)||(mixed&&(!positive(mandateBase)||bonus!==0||insured.size!==365)))return fail('wage-coverage');
   // The reporting intervals do not establish remuneration on each individual
-  // day. In 2012–13, assume every reported non-earning day is excluded from
+  // day. In 2011–13, assume every reported non-earning day is excluded from
   // the divisor despite the overlapping reports.
   // Require full-year ordinary wages above the general minimum as a cautious
   // no-reduction screen; no inference of individual employment terms.
@@ -111,7 +120,7 @@ export function ekhoScenario(review:RegistryReview,entry:AnnualReview,onFailure?
   if(historicalCeiling!==undefined) {
     // Ekho Act §4(2): test the original full-rate base, not its 61%
     // pension gross. No cap allocation, clipping or lower-rate inference.
-    if(salary+bonus+originalBase>historicalCeiling)return fail('annual-original-base-cap');
+    if(salary+bonus+originalBase+mandateBase>historicalCeiling)return fail('annual-original-base-cap');
     const ekhoDays=new Set<number>();
     for(const r of ekhoRows) {
       let count=0;
@@ -119,9 +128,18 @@ export function ekhoScenario(review:RegistryReview,entry:AnnualReview,onFailure?
       if(r.contributionBase!>dailyCeiling(year)!*count)return fail('ekho-period-cap');
     }
     if(originalBase>dailyCeiling(year)!*ekhoDays.size)return fail('ekho-union-cap');
+    if(mixed) {
+      const mandateDays=new Set<number>();
+      for(const r of mandateRows) {
+        let count=0;
+        for(let d=Date.parse(r.start);d<=Date.parse(r.end);d+=DAY)if(paid.has(d)){count++;mandateDays.add(d);}
+        if(r.contributionBase!>dailyCeiling(year)!*count)return fail('mandate-period-cap');
+      }
+      if(mandateBase>dailyCeiling(year)!*mandateDays.size)return fail('mandate-union-cap');
+    }
   }
-  const gross=roundProduct(originalBase,61,100),regular=salary+gross;
+  const gross=roundProduct(originalBase,61,100),regular=salary+gross+mandateBase;
   if(!positive(gross)||!positive(regular+bonus))return fail('amount-range');
   return {row:{year,regular,bonus,exempt:0,days:paid.size,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})},
-    trace:{salary,bonus,originalBase,gross,afterContributions:roundProduct(gross,945,1000),records,days:paid.size,...(overlapping?{overlapDays:overlap.size}:{}),...(leaveYear?{unpaidLeaveDays:leave.size-unidentifiedAbsenceDays}:{}),...(capped?{historicalCeiling,unidentifiedAbsenceDays,recognisedInsuranceDays:insurance.reduce((sum,i)=>sum+i.recognisedDays,0)}:{})}};
+    trace:{salary,bonus,originalBase,gross,afterContributions:roundProduct(gross,945,1000),records,days:paid.size,...(mixed?{mandateBase,mandateRecords:mandateRows.length}:{}),...(overlapping?{overlapDays:overlap.size}:{}),...(leaveYear?{unpaidLeaveDays:leave.size-unidentifiedAbsenceDays}:{}),...(capped?{historicalCeiling,unidentifiedAbsenceDays,recognisedInsuranceDays:insurance.reduce((sum,i)=>sum+i.recognisedDays,0)}:{})}};
 }

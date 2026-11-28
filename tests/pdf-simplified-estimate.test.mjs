@@ -3715,3 +3715,57 @@ test('2012 EKHO confirmation discloses original base ceiling and absence assumpt
   try {action.click();assert.match(previewText(view.replacement),/2 további, nem azonosított távolléti napot/);assert.match(previewText(view.replacement),/az eredeti EKHO-alappal ellenőrizve/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 177: synthetic distinct wages, other-work bases, EKHO and leave.
+function mixedEkho2011Career() {
+  const l=career(),w=l.earnings.find(r=>r.start==='2011-01-01'),i=l.insurance.find(r=>r.start===w.start);
+  w.end='2011-04-30';w.regular=1200000;w.paidPensionContribution=120000;
+  i.end=w.end;i.recognisedDays=120;
+  const w2=wage(2011,{serial:301,start:'2011-04-15',regular:2400000,paidPensionContribution:240000});
+  l.earnings.push(w2);l.insurance.push(insurance(w2,{start:'2011-05-01',recognisedDays:245}));
+  l.earnings.push(wage(2011,{serial:302,category:'other-work',start:'2011-02-01',end:'2011-08-31',regular:null,contributionBase:240000,paidPensionContribution:24000}));
+  l.earnings.push(wage(2011,{serial:303,category:'other-work',start:'2011-03-01',end:'2011-07-31',regular:null,contributionBase:160000,paidPensionContribution:16000}));
+  l.earnings.push(wage(2011,{serial:304,category:'ekho',ekhoEvidence:true,start:'2011-02-01',end:'2011-03-31',regular:null,contributionBase:400000,paidPensionContribution:60000}));
+  l.earnings.push(wage(2011,{serial:305,category:'ekho',ekhoEvidence:true,start:'2011-08-01',end:'2011-10-31',regular:null,contributionBase:600000,paidPensionContribution:23400}));
+  l.earnings.push(wage(2011,{serial:306,category:'unpaid',unpaidLeave:true,start:'2011-02-11',end:'2011-02-13',regular:null,unpaidDays:3}));
+  l.earnings.push(wage(2011,{serial:307,category:'unpaid',unpaidLeave:true,start:'2011-03-04',end:'2011-03-05',regular:null,unpaidDays:2}));
+  return l;
+}
+test('2011 mixed EKHO opts in with separate mandate netting and one reduced original-base ceiling',()=>{
+  const r=get(mixedEkho2011Career()),p=prepareSimplifiedPdf(r,[2011]);
+  assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
+  const probe=blockedYearProbe(r).years.find(y=>y.year===2011);
+  assert.equal(probe.ekho2011ScenarioCheck,'available');assert.equal(probe.ekhoScenarioAvailable,true);
+  assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
+  const e=year(p,2011);assert.equal(e.status,'ekho-scenario');assert.equal(e.row.days,360);assert.equal(e.trace.recognisedInsuranceDays,365);
+  assert.equal(e.trace.historicalCeiling,7560000);assert.equal(e.trace.mandateBase,400000);assert.equal(e.row.regular,4610000);
+  const n=netEarnings(e.row);assert.equal(n.regularAfterContributions,3876450);
+  const plan=prepareDetailedPlan(p.years,true,true).find(y=>y.year===2011);assert.equal(plan.status,'estimated');
+  const d=netEarnings(plan.row);assert.equal(d.regularAfterContributions,3882450);assert.equal(d.assumedMandateContribution.rate,16);
+  assert.equal(d.annualised,3936373);assert.equal(d.supplement,1062821);assert.equal(d.tax,645703);assert.equal(d.net,3236747);
+  const c=estimatePdfComparison(r,[2011]);assert.equal(c.status,'calculated');assert.equal(c.result.detailed.calculation.annual.find(a=>a.year===2011).net,d.net);
+  assert.throws(()=>privateMakFill(r,[2011]),/EKHO scenario not representable/);
+});
+test('2011 mixed EKHO rejects cap allocation, duplicate mandate, unsupported days and incompatible netting',()=>{
+  for(const [mutate,reason] of [
+    [l=>{l.earnings.find(r=>r.serial===301).regular=6500000;},'review-issues'],
+    [l=>{l.earnings.find(r=>r.serial===302).contributionBase=5000000;},'annual-original-base-cap'],
+    [l=>{l.earnings.find(r=>r.serial===302).start='2011-08-29';},'mandate-period-cap'],
+    [l=>{l.earnings.push({...l.earnings.find(r=>r.serial===302),serial:308});},'review-issues'],
+    [l=>{l.earnings.find(r=>r.serial===306).unpaidDays=2;},'review-issues'],
+  ]) {
+    const l=mixedEkho2011Career();mutate(l);const r=get(l),probe=blockedYearProbe(r).years.find(y=>y.year===2011);
+    assert.equal(probe.ekho2011ScenarioCheck,reason);assert.equal(probe.ekhoScenarioAvailable,false);
+    assert.equal(year(prepareSimplifiedPdf(r,[2011]),2011).status,'unavailable');
+  }
+  const p=prepareSimplifiedPdf(get(mixedEkho2011Career()),[2011]);
+  const row=prepareDetailedPlan(p.years,true,true).find(y=>y.year===2011).row;
+  for(const change of [{capAlreadyApplied:undefined},{regular:7600000},{assumedMandateBase:4200000},{assumedMandatePeriod:'1997-2012-sequential-standard'},{year:2012}])assert.throws(()=>netEarnings({...row,...change}),RangeError);
+});
+test('2011 EKHO confirmation discloses the mandate and absence assumptions',async()=>{
+  const view=await renderPreview(get(mixedEkho2011Career()));assert.match(previewText(view),/2011: az egyéb munkavégzési alapot biztosított megbízásnak/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='EKHO feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/külön közölt megbízási alapot is beszámítunk/);assert.match(previewText(view.replacement),/5 nap fizetés nélküli szabadságot/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

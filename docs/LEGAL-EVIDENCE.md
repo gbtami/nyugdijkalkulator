@@ -347,3 +347,9 @@ Tny §22(1)(g), (6), (10), Vhr §16, existing ORD-08 and MW-01. The original
 base ceiling screens, separate divisor/service, standard payment-year
 assumption and hypothetical netting are not independent legal validation.
 No evidence promotion or public release approval.
+
+Phase 177: conditional 2011 combined EKHO/mandate/employee/leave preparation
+only, 2026 awards. See [EKHO](EKHO.md), 2010 CLXIX §58(1), 2005 CXX §§4(2),
+9(1),(3) historical text and existing ORD-41. Full effective-date/exception
+and cap-settlement audit, independent eligibility and netting validation
+remain open. No evidence promotion or release gate change; synthetic tests.

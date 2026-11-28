@@ -336,3 +336,9 @@ above remain in force.
   reported absence reconciliation, original-base ceiling screens and safe
   failure diagnostics. See [EKHO](EKHO.md). Default guard, MÁK prefill
   restriction, independent validation and public release gates unchanged.
+
+- [x] Phase 177: opt-in 2011 combined EKHO and other-work income, overlapping
+  wages and exact unpaid leave. Separate detailed mandate deductions, one
+  annual tax, reduced original-base ceiling check and amount-free failure
+  diagnostic. Preserve recognised service and default blocks; independent
+  legal and official amount validation and all public release gates remain.

@@ -13,7 +13,7 @@ export interface AnnualEarnings {
   regular: number;
   bonus: number;
   exempt: number;
-  /** Original full-rate EKHO base, only in the explicitly assumed 2012–21 PDF
+  /** Original full-rate EKHO base, only in the explicitly assumed 2011–21 PDF
    * scenario. Regular includes its rounded 61% gross; 5.5% deduction is hypothetical. */
   assumedEkhoBase?: number;
   /** Subset of regular gross treated as standard insured mandate income in
@@ -202,10 +202,10 @@ export function netEarnings(input: AnnualEarnings) {
   if(ekhoBase!==undefined) {
     money(ekhoBase);
     const gross=roundProduct(ekhoBase,61,100);
-    const cappedEkho=year===2012&&input.capAlreadyApplied===true&&ceiling!==null&&regular-gross+bonus+ekhoBase<=ceiling;
-    if(year<2012||year>2021||!gross||gross>=regular||exempt||insured.length||synthetic||
-      (year===2012?!cappedEkho:input.capAlreadyApplied!==undefined)||input.capDays!==undefined||
-      mandateBase!==undefined||entrepreneurBase!==undefined||historicalKind!==undefined||sequentialMandateBase!==undefined)
+    const cappedEkho=(year===2011||year===2012)&&input.capAlreadyApplied===true&&ceiling!==null&&regular-gross+bonus+ekhoBase<=ceiling;
+    if(year<2011||year>2021||!gross||gross>=regular||exempt||insured.length||synthetic||
+      (year<=2012?!cappedEkho:input.capAlreadyApplied!==undefined)||input.capDays!==undefined||
+      (mandateBase!==undefined&&!(year===2011&&input.assumedMandatePeriod==='2011-2012-concurrent-standard'&&mandateBase+gross<regular))||entrepreneurBase!==undefined||historicalKind!==undefined||sequentialMandateBase!==undefined)
       throw new RangeError('Unsupported assumed EKHO scenario');
     const afterContributions=roundProduct(gross,945,1000);
     assumedEkhoContribution={originalBase:ekhoBase,gross,rate:5.5,afterContributions,contributions:gross-afterContributions};

@@ -235,3 +235,45 @@ blocked. No change to other statutory rates. No independent official amount
 validation or proportional-service refinement. The default block and public
 release gates remain unchanged. The amount-free probe reports the first
 failed 2012 scenario guard as `ekho2012ScenarioCheck`. Synthetic tests only.
+
+## Phase 177 — conditional 2011 wages, other-work income, EKHO and leave
+
+2026 award development only. Extend the opt-in EKHO scenario to ordinary
+2011 payment-year assumptions. Require two disjoint, fully recognised
+employee insurance periods covering the year, each covered by an ordinary
+wage reporting interval; wage records must cover the insured union and be
+assumed distinct payments, not corrections. Accept only explicit unpaid
+leave with matching calendar counts, disjoint intervals within a single
+insurance period, and no monetary fields. Assume no pension-eligible earnings
+in any concurrent relationship on those days. Preserve recognised service;
+use the paid-day union once for the divisor and conservative ceiling screen.
+Ordinary wages must reach the full-year general minimum; bonuses and other
+special regimes remain unsupported in this combined shape.
+
+The [2011 budget act](https://njt.jog.gov.hu/jogszabaly/2010-169-00-00), 2010
+CLXIX §58(1), gives the 21,000 HUF daily ceiling. The [historical Ekho Act
+text](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.12), 2005 CXX §§4(2),
+9(1),(3), includes the original full-rate EKHO base in the ceiling check and
+identifies the 1.6% health, 3.9% pension and 9.5% tax components. Reuse the
+existing 61% gross/assumed 5.5% deduction, not an independently established
+pension netting rule. Check unchanged wage + other-work base + ORIGINAL EKHO
+base against the reduced annual ceiling. Screen the other-work and EKHO
+records individually and by their respective paid-day unions; these are
+conservative aggregate screens, not actual cap settlement. No clipping or
+allocation. The netting engine repeats the original-base annual check.
+
+Other-work records must have distinct positive contribution bases and
+positive reported contributions, with no other earnings fields. Assume
+insured mandate status, identical contribution bases, ordinary payment-year
+rules and no 36-hour exemption. The existing ORD-41 standard 2011 rates
+(17.5% wages, 16% mandates; see CONCURRENT-CONTRIBUTIONS.md) apply; simplified
+mode uses 17.5% for both, detailed mode deducts the mandate component
+separately, with one combined notional PIT calculation (27% tax-base
+supplement and existing 2011 credit). The 2011 36-hour exemption could
+change the appropriate deduction; the payroll and pension-specific treatment,
+payment timing, actual eligibility, absence attribution, full historical
+amendment chain and authoritative independent amount validation remain open.
+No extra service, verified regime, statutory rate or public release approval.
+Default blocks remain; MÁK prefill remains unavailable for EKHO. The private
+amount-free probe adds `ekho2011ScenarioCheck` with the first failed guard.
+Regression tests use invented amounts only.
