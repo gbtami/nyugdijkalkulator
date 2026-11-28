@@ -170,3 +170,18 @@ controls remain available. Show the reported service and document coverage
 separates blockers, bidirectional uncertainty, and possible favourable
 benefit inclusion; favourable-only messages do not certify the ordinary
 calculation or claim a lower bound for the entire estimate.
+
+## Phase 156: recent employment test
+
+After an available PDF-only calculation, show a separate recent employment
+panel when the supported month window is nonempty. The first row defaults to
+the first eligible month and the end of that calendar year (or last eligible
+month). Add rows for changes in monthly wage or hours. An explicit calculation
+button accepts the visible scenario assumptions; editing, adding or deleting
+rows clears its previous result. Show separate supplemented monthly test
+amounts, differences from the unchanged PDF-only amounts, annual gross/net,
+additional entitlement/amount days, divisor and uncovered days. The browser
+month input may fall back to a YYYY-MM text field. Switching the historical
+scenario or clearing the PDF discards the supplements, which exist only in the
+rendered panel; no storage or network. No future award support or release-gate
+change. Synthetic renderer tests are not real browser verification.

@@ -1,3 +1,4 @@
+import {prepareRecentEmployment,type RecentEmploymentPeriod} from './recent-employment.js';
 import {benefitUpperBoundReference} from './benefit-upper-bound-reference.js';
 import {historicalGyesReferences} from './historical-gyes-reference.js';
 import {ordinaryRegimeForYear,sharedHistoricalNonemployeeRateTenths,sequentialHistoricalDifferentRateRegimes} from '../ordinary-insured-contributions.js';
@@ -294,10 +295,15 @@ function hasConfirmedScenario(years:readonly BaselineYear[]):boolean {
 function estimatePdf(review:RegistryReview,compare:boolean,confirmedScenarioYears:readonly number[]=[]):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review,confirmedScenarioYears);
   if(preparation.status==='unavailable')return preparation;
+  return estimatePreparedPdf(preparation,compare);
+}
+
+function estimatePreparedPdf(preparation:Extract<BaselinePreparation,{status:'prepared'}>,compare:boolean,extraPlan:readonly DetailedYearPlan[]=[]):PdfEstimate {
   const {years,assumptions,input}=preparation;
   const benefits=years.flatMap(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'?[y.trace]:[]);
   const conditional=hasConfirmedScenario(years);
-  const plan=compare?prepareDetailedPlan(years,benefits.length>0||conditional,conditional):undefined;
+  const originalPlan=compare?prepareDetailedPlan(years,benefits.length>0||conditional,conditional):undefined;
+  const plan=originalPlan?[...originalPlan,...extraPlan]:undefined;
   if(compare&&benefits.length&&!conditional) {
     try {
       const {simplified}=calculateEstimates(input);
@@ -488,4 +494,18 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
 /** A failed refinement must not remove a valid simplified result. */
 export function estimatePdfComparison(review:RegistryReview,confirmedScenarioYears:readonly number[]=[]):PdfEstimate {
   return estimatePdf(review,true,confirmedScenarioYears);
+}
+
+/** Separate scenario: leave the PDF-only review, audit and export unchanged.
+ * Re-evaluate the whole statutory engine and any supported benefit comparison. */
+export function estimateSupplementedPdf(review:RegistryReview,periods:readonly RecentEmploymentPeriod[],confirmedScenarioYears:readonly number[]=[]) {
+  const preparation=prepareSimplifiedPdf(review,confirmedScenarioYears);
+  if(preparation.status!=='prepared'||!review.coverage)throw new RangeError('Előbb érvényes PDF-tesztszámítás szükséges.');
+  const supplement=prepareRecentEmployment(preparation.input,review.coverage.end,periods);
+  // Only document-external years may be added, even if a PDF year lacks wages.
+  if(supplement.annual.some(a=>preparation.years.find(y=>y.year===a.row.year)?.status!=='outside-document'))throw new RangeError('Csak a dokumentumon kívüli év egészíthető ki.');
+  const extraPlan:DetailedYearPlan[]=supplement.annual.map(a=>({year:a.row.year,status:'simplified',reason:'Megadott, teljes havi munkabér; az általános levonást mindkét változatban használjuk.'}));
+  const estimate=estimatePreparedPdf({...preparation,input:supplement.input},true,extraPlan);
+  if(estimate.status!=='calculated')throw new RangeError('A kiegészített tesztszámítás nem ad érvényes eredményt.');
+  return {supplement,result:estimate.result};
 }

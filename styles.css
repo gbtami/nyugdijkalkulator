@@ -644,3 +644,8 @@ button.help-button:hover { background: #dcece2; }
 .pdf-scenario-offer h4, .pdf-favourable-notice h4 { margin-top: 0; }
 .pdf-favourable-notice p { margin-bottom: 0; }
 .pdf-scenario-primary { max-width: 100%; white-space: normal; }
+.pdf-recent-employment { border: 1px solid var(--line); border-radius: .5rem; padding: 1rem; margin-block: 1rem; }
+.pdf-recent-employment h3 { margin-top: 0; }
+.pdf-recent-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 10rem),1fr)); gap: .75rem; align-items: end; margin-block: .75rem; }
+.pdf-recent-row input { width: 100%; min-width: 0; }
+.pdf-recent-row button { white-space: normal; }

@@ -276,3 +276,18 @@ Phase 149 **BEN-04 / FAV-10 (conditional research only)**: NJT-10/11, 1989 XLV �
 Phase 150 **BEN-04 / FAV-10 (conditional research only)**: NJT-13 confirms the remaining 1991 PIT snapshot; NJT-14/15, 1991 XC §§29(1)–(2)(a),37(1),60(1) support ordinary 1992 unemployment taxation and the existing bands. Vhr §§14(6),15(2)–(5) supports conditional 366-day annualisation and no specific 1992 notional credit. The new isolated ordinary-allowance sensitivity omits contributions, preserves existing diagnostics, and uses the existing unresolved unemployment budget. See HISTORICAL-BENEFITS phase 150 for monotonicity, exact conditions and tests. Payment-year mapping, full amendment chain, rounding validation, benefit grouping and actual amounts remain unresolved; no evidence promotion or release change.
 
 Phase 153 **FAV-10 (conditional research only)**: mathematical sufficient test for unions of whole annual alternatives and independent 1990–1992 remaining gross/day thresholds using the same phase 149–150 conditional tax functions and guards. See FAVOURABLE phase 153. No new legislative interpretation, evidence promotion or release change.
+
+### Phase 156: recent ordinary employment scenario
+
+D, synthetic-only preparation; no new statutory parameter or promoted evidence
+level. For 2025-01-01–2026-12-31 ordinary employee income before a supported
+2026 award, reuse ORD-01/06, SRV-01/03 and MW-01: Tny §§22,39, Vhr §§15,16,56,
+Tbj §27(2)–(3), with dated source versions and outstanding award-date audit in
+[PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md). Restrict to complete paid
+months in one uninterrupted relationship, gross assumed to be the entire
+ordinary pension base and above the scenario's minimum/base guards; no floor
+synthesis or exceptions. The new input path aggregates once per year and
+reuses existing netting and proportional-service arithmetic. See
+[ESTIMATION-MODES](ESTIMATION-MODES.md), phase 156, for exclusions and tests.
+No independent authority result, authentic-input certification or release
+approval.

@@ -4,7 +4,8 @@ import {privateMakFill} from '../scripts/pdf-mak-fill.mjs';
 import vm from 'node:vm';
 import {blockedYearProbe} from '../dist/pdf/probe-details.js';
 import {reviewRegistry} from '../dist/pdf/annual-review.js';
-import {baselineAuditRows,prepareSimplifiedPdf,estimateSimplifiedPdf,estimatePdfComparison,prepareDetailedPlan,calculatePreparedOrdinaryPdf} from '../dist/pdf/simplified-estimate.js';
+import {baselineAuditRows,prepareSimplifiedPdf,estimateSimplifiedPdf,estimatePdfComparison,prepareDetailedPlan,calculatePreparedOrdinaryPdf,estimateSupplementedPdf} from '../dist/pdf/simplified-estimate.js';
+import {recentEmploymentWindow,prepareRecentEmployment} from '../dist/pdf/recent-employment.js';
 import {wholeMonthService,proportionalPeriodService} from '../dist/pdf/proportional-service.js';
 import {calculateEstimates} from '../dist/estimates.js';
 import {netEarnings} from '../dist/net-earnings.js';
@@ -2908,7 +2909,9 @@ class PreviewElement {
   constructor(tag){this.tag=tag;this.children=[];this.textContent='';this.className='';this.open=false;}
   append(...children){this.children.push(...children);}
   get childElementCount(){return this.children.length;}
-  addEventListener(event,action){if(event==='click')this.click=action;}
+  addEventListener(event,action){if(event==='click')this.click=action;else if(event==='input')this.oninput=action;}
+  setAttribute(){}
+  replaceChildren(...children){this.children=children;}
   replaceWith(next){this.replacement=next;}
   querySelector(tag){return previewFind(this,n=>n.tag===tag);}
   focus(){this.focused=true;}
@@ -2991,5 +2994,72 @@ test('overview distinguishes reported service and uncovered tail before any resu
   const view=await renderPreview(get(missingWageHistory()));
   assert.match(previewText(view),/A dokumentumban elismert szolgálati idő:/);
   const full=await renderPreview(normal());
-  assert.ok(full.children.some(n=>n.tag==='p'&&n.textContent.includes('A PDF vége és a nyugdíj kezdőnapja közötti időszak')));
+  assert.ok(full.children.some(n=>n.tag==='p'&&n.textContent.includes('A PDF-alapösszegben a dokumentum utáni időszak')));
+});
+
+// Phase 156: independently invented records; the PDF-only path stays immutable.
+const recentPeriod=(from,to,monthlyGross=420000,dailyHours=8)=>({from,to,monthlyGross,dailyHours});
+function careerThrough2024(){
+ const l=career(Array.from({length:20},(_,i)=>wage(2005+i)));
+ Object.assign(l.serviceStatements[0],{start:'2005-01-01',end:'2024-12-31'});return get(l);
+}
+test('recent employment: annual aggregation across a wage/hour change, separate service and divisor',()=>{
+ const r=careerThrough2024(),copy=structuredClone(r),p=prepareSimplifiedPdf(r),before=estimatePdfComparison(r);
+ const periods=[recentPeriod('2025-01','2025-12'),recentPeriod('2026-01','2026-09',390000),recentPeriod('2026-10','2026-11',195000,4)];
+ const {supplement:s,result}=estimateSupplementedPdf(r,periods);
+ assert.deepEqual(s.annual.map(a=>[a.row.year,a.row.regular,a.row.days,a.service.amountDays]),[[2025,5040000,365,365],[2026,3900000,334,334]]);
+ assert.equal(s.addedServiceDays,699);assert.equal(s.addedAmountDays,699);assert.equal(s.uncoveredDays,0);
+ const expected={...p.input,serviceDays:p.input.serviceDays+699,amountServiceDays:p.input.amountServiceDays+699,earnings:[...p.input.earnings,{year:2025,regular:5040000,bonus:0,exempt:0,days:365},{year:2026,regular:3900000,bonus:0,exempt:0,days:334}]};
+ assert.deepEqual(result.simplified,calculateEstimates(expected).simplified);
+ assert.deepEqual(estimatePdfComparison(r),before);assert.deepEqual(r,copy);
+});
+test('recent employment: below-minimum ordinary part-time base reduces amount days only',()=>{
+ const r=normal(),p=prepareSimplifiedPdf(r),{supplement:s,result}=estimateSupplementedPdf(r,[recentPeriod('2026-01','2026-11',161400,4)]);
+ assert.equal(s.addedServiceDays,334);assert.equal(s.addedAmountDays,167);assert.equal(s.input.serviceDays,p.input.serviceDays+334);assert.equal(s.input.amountServiceDays,p.input.amountServiceDays+167);
+ assert.equal(result.simplified.annual.at(-1).days,334);
+});
+test('recent employment: gap is disclosed, no fabricated earnings or service',()=>{
+ const {supplement:s}=estimateSupplementedPdf(normal(),[recentPeriod('2026-02','2026-04')]);
+ assert.equal(s.addedServiceDays,89);assert.equal(s.uncoveredDays,245);
+});
+test('recent employment: supported conditional detail still reruns using new annual rows',()=>{
+ const r=get(mixed1998History()),p=prepareSimplifiedPdf(r,[1998]);
+ assert.equal(p.status,'prepared');const before=estimatePdfComparison(r,[1998]);assert.equal(before.result.detailed.status,'conditional-calculated');
+ const {supplement:s,result}=estimateSupplementedPdf(r,[recentPeriod('2026-01','2026-11')],[1998]);
+ assert.equal(result.detailed.status,'conditional-calculated');assert.equal(result.detailed.calculation.days,before.result.detailed.calculation.days+s.addedServiceDays);
+ assert.ok(result.detailed.deferredBenefitYears.includes(1998));assert.deepEqual(result.detailed.calculation.annual.at(-1),result.simplified.annual.at(-1));
+ assert.throws(()=>estimateSupplementedPdf(r,[recentPeriod('2026-01','2026-11')]),/Előbb/);
+});
+test('recent employment: award boundary, same-year coverage, malformed and unsupported inputs fail closed',()=>{
+ assert.deepEqual(recentEmploymentWindow('2024-12-31','2026-12-01'),{from:'2025-01',to:'2026-11'});
+ assert.deepEqual(recentEmploymentWindow('2025-03-31','2026-12-15'),{from:'2026-01',to:'2026-11'});
+ assert.equal(recentEmploymentWindow('2026-01-31','2026-12-01'),undefined);
+ assert.equal(recentEmploymentWindow('2024-12-31','2027-06-22'),undefined);
+ const p=prepareSimplifiedPdf(normal()).input;
+ for(const periods of [[],[recentPeriod('2025-12','2026-01')],[recentPeriod('2026-11','2026-12')],[recentPeriod('2026-02','2026-01')],[recentPeriod('2026-02-01','2026-02')],[recentPeriod('2026-01','2026-01',0)],[recentPeriod('2026-01','2026-01',96839,1)],[recentPeriod('2026-01','2026-01',161400,8)],[recentPeriod('2026-01','2026-01',420000,9)],[recentPeriod('2026-01','2026-03'),recentPeriod('2026-03','2026-05')],[recentPeriod('2026-01','2026-03'),recentPeriod('2026-05','2026-06')]])assert.throws(()=>prepareRecentEmployment(p,'2025-12-31',periods),RangeError);
+ assert.throws(()=>prepareRecentEmployment(p,'2024-12-31',[recentPeriod('2025-01','2025-12')]),/azonos kereseti év/);
+});
+test('recent employment UI: visible only after a valid baseline, no stale result after input edit',async()=>{
+ const view=await renderPreview(normal()),panel=view.children.find(n=>n.className==='pdf-recent-employment');assert.ok(panel);
+ assert.equal((await renderPreview(get(missingWageHistory()))).children.some(n=>n.className==='pdf-recent-employment'),false);
+ const row=previewFind(panel,n=>n.className==='pdf-recent-row'),inputs=row.children.filter(n=>n.tag==='label').map(n=>n.children[0]);
+ assert.deepEqual(inputs.map(i=>i.value),['2026-01','2026-11','','8']);inputs[2].value='420000';
+ const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+ try {
+  previewFind(panel,n=>n.tag==='button'&&n.textContent==='Kiegészített tesztszámítás').click();
+  assert.match(previewText(panel),/További szolgálati idő: 334 nap/);assert.match(previewText(panel),/Kiegészített egyszerűsített teszt/);
+  inputs[2].value='';inputs[2].oninput();assert.doesNotMatch(previewText(panel),/Kiegészített egyszerűsített teszt/);
+ } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('recent employment: supported favourable comparison recomputes both alternatives',()=>{
+ const r=get(gyesCareer()),before=estimatePdfComparison(r),{supplement:s,result}=estimateSupplementedPdf(r,[recentPeriod('2026-01','2026-11')]);
+ assert.equal(result.detailed.status,'favourable-calculated');const c=result.detailed.comparison;
+ assert.equal(c.included.days,before.result.detailed.comparison.included.days+s.addedServiceDays);
+ assert.equal(c.excluded.days,before.result.detailed.comparison.excluded.days+s.addedServiceDays);
+ assert.equal(c.excluded.final,result.simplified.final);assert.equal(c.included.serviceYears,c.excluded.serviceYears);
+ assert.deepEqual(c.commonAnnual.find(a=>a.year===2026),result.simplified.annual.find(a=>a.year===2026));
+});
+test('recent employment: split rate changes do not create separate proportional-service rounding',()=>{
+ const r=normal(),periods=[recentPeriod('2026-01','2026-02',161400,4),recentPeriod('2026-03','2026-03',161400,4)];
+ const {supplement:s}=estimateSupplementedPdf(r,periods);assert.equal(s.addedServiceDays,90);assert.equal(s.addedAmountDays,45);
 });

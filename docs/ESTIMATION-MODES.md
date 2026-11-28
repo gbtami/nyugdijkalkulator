@@ -1109,3 +1109,49 @@ SRV-23 extends the exactly matched isolated ordinary mandate amount-service scen
 Phase 143 (SRV-24) extends isolated ordinary mandate amount-service to 1998, completing the conditional general-reference window 1997–2025. The original decree is now checked; sector-specific applicability remains unresolved. Both modes and private MÁK export use revised amount-service; all other calculation inputs and mixed/split/2026 fallbacks remain unchanged. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md).
 
 Phase 144 (SRV-25) extends the exact matched isolated ordinary mandate amount-service assumption to 2026 income before award. Both modes and MÁK export use revised amount-days; no other calculation inputs change. Explicit long-term mandate remains unsupported; the ordinary label is a conditional classification, not proof of registration status. See [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md) phase 144. No release approval.
+
+## Phase 156 — recent employment supplement (2026 award tests)
+
+`pdf/recent-employment.ts` adds an explicit scenario, not reconstructed registry
+data. A valid prepared PDF-only result remains the baseline. For ordinary
+insured employment during 2025-01-01–2026-12-31 before a supported 2026
+commencement, accept one continuous relationship, represented by adjacent
+complete calendar-month intervals with constant monthly gross earnings and
+1–8 daily hours. Hours changes do not imply a new insurance relationship.
+The user explicitly assumes ordinary fully paid employment and a gross wage
+that is the complete pension-contributory base, with no bonuses, special
+regimes, concurrent income, benefits, unpaid days or other absences. Require
+monthly gross at least 30% of the general minimum and at least the
+8-hour prorated general minimum for the supplied hours; these are conservative
+scenario guards, not eligibility or employment-law adjudication. Do not
+construct an employer-paid contribution floor, guaranteed wage minimum,
+shorter statutory full-time exception, or actual payroll calculation.
+
+Only entirely document-external calendar years are eligible; no merge with a
+PDF boundary year even if there is a known unreported tail. Validate exact
+months, disallow overlaps, intervening gaps and months touching or after award,
+and aggregate gross and earning days by calendar year. Use the existing
+`wholeMonthService` / Vhr §56 arithmetic once per relationship/year with
+full general monthly minima (MW-01); one year containing both full-time and
+part-time months is not split into separate reductions. All paid calendar
+days add to entitlement and divisor; the reduced (if applicable) service days
+add to amount service. No reduction if the annual relationship base reaches
+the full reference; the supported 8-hour ordinary wage is already guarded
+against a below-reference base. No new legal parameters. Reuse ORD-01/06,
+SRV-01/03 and the dated Tny §§22,39 and Vhr §§15,16,56 evidence in
+[PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md), phases 68 and 73.
+
+`estimateSupplementedPdf` runs the existing comparison with a separate
+appended annual input and ordinary detailed-plan decisions; supported
+favourable comparisons are rerun, not carried over numerically. Unresolved
+PDF years remain blocked, existing conditional approvals and deferred benefits
+remain explicit. A failed detailed branch is not replaced with the simplified
+amount. No changes to PDF-only audit, MÁK export, historical preparation or
+manual form. All unentered post-document days remain outside the scenario,
+explicitly counted as uncovered, not certified zero earnings. No pre-1988
+exhaustion or synthetic supplementation assumed. Local synthetic tests cover
+annual aggregation, amount-service reduction, missing and overlapping months,
+award boundary, conditional and favourable branches, and no mutation. No
+independent authority calculation of the supplemented scenario or public
+release approval. Future award years, future unemployment, multiple distinct
+relationships, partial months and same-year merging remain deferred.

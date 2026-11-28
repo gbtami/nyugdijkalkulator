@@ -242,8 +242,11 @@ above remain in force.
 - [x] Phase 155: concise import coverage/service summary, visible supported
   combined conditional test with explicit one-click acceptance of visible assumptions, separate blocking,
   bidirectional and potential favourable benefit messages. No rule changes.
-- [ ] Phase 156: supplement document coverage with explicit recent earnings and
-  employment intervals; validate dates, overlaps, service and annual aggregation.
+- [x] Phase 156: separate recent ordinary employment test (2025–26, whole months
+  in document-external calendar years, one continuous relationship), with wage/hour
+  changes, annual aggregation, proportional service, and explicit uncovered days.
+  Same-year PDF merges, partial months, multiple relationships and benefits remain
+  unsupported; no future rule pack or public release approval.
 - [ ] Phase 157: future employment/unemployment and planned retirement scenarios.
 - [ ] Phase 158: explicitly hypothetical future valorisation scenarios; never
   label forecast factors official or enable an unverified award-year rule pack.
