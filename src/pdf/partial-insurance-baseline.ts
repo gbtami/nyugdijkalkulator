@@ -1,3 +1,4 @@
+import {dailyCeiling} from '../historical.js';
 import {supportedSickness} from './sickness-evidence.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {PensionRow} from '../pension.js';
@@ -12,20 +13,30 @@ export interface PartialInsuranceTrace {
   unpaidLeaveDays:number;
   sicknessDays:number;
   paidPeriodMinimum:number;
+  /** Present only in the opt-in capped 2009 case. */
+  historicalCeiling?:number;
 }
 
-/** A narrow uncapped, pre-contribution-floor scenario. The authority's
+/** A narrow pre-contribution-floor scenario, uncapped by default. The authority's
  * recognised total is already reduced; the explicit leave dates establish the
  * divisor independently. Never place unidentified missing service days. */
-export function partialInsuranceBaseline(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:PartialInsuranceTrace;proportionalService?:ProportionalServiceTrace}|undefined {
+export function partialInsuranceBaseline(review:RegistryReview,entry:AnnualReview,confirmedHistorical=false):{row:PensionRow;trace:PartialInsuranceTrace;proportionalService?:ProportionalServiceTrace}|undefined {
   const {year,issues}=entry;
-  if(year<2013||year>2019||!issues.includes('partially-recognised-insurance')||
+  const historical=year===2009&&confirmedHistorical;
+  if((!historical&&(year<2013||year>2019))||!issues.includes('partially-recognised-insurance')||
     issues.some(i=>i!=='partially-recognised-insurance'&&i!=='insurance-coverage'&&i!=='partial-document-year')||
     review.serviceIssues.length||!review.coverage)return;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   const wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'&&(supportedSickness(r)||(r.unpaidLeave&&!r.sicknessBenefit&&!r.accidentSicknessBenefit&&!r.childCareSicknessBenefit&&!r.passiveSicknessBenefit)));
   if(insurance.length!==1||wages.length!==1||!absences.some(r=>r.unpaidLeave)||wages.length+absences.length!==earnings.length)return;
   const i=insurance[0]!,w=wages[0]!;
+  if(historical&&(review.layoutIssues.length||entry.conditionalSources.length||
+    review.coverage.start>`${year}-01-01`||review.coverage.end<`${year}-12-31`||
+    i.start!==`${year}-01-01`||i.end!==`${year}-12-31`||
+    absences.some(a=>!a.unpaidLeave||supportedSickness(a))||
+    w.paidPensionContribution===null||!Number.isSafeInteger(w.paidPensionContribution)||w.paidPensionContribution<=0||
+    [i,w,...absences].some(r=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit)||
+    [i,w].some(r=>r.unpaidLeave||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit)))return;
   const calendarDays=span(i);
   if(i.category!=='employee'||i.start!==w.start||i.end!==w.end||w.start<`${year}-01-01`||w.end>`${year}-12-31`||w.end>=review.start||
     !Number.isSafeInteger(i.recognisedDays)||i.recognisedDays<=0||i.recognisedDays>=calendarDays||
@@ -47,7 +58,12 @@ export function partialInsuranceBaseline(review:RegistryReview,entry:AnnualRevie
   const days=calendarDays-unpaidLeaveDays-sicknessDays;
   if(!service||service.insuredDays!==i.recognisedDays||service.paidPeriod?.days!==days||
     service.paidPeriod.sicknessDays!==sicknessDays)return;
-  return {row:{year,regular:w.regular,bonus:0,exempt:0,days},
-    trace:{calendarDays,recognisedDays:i.recognisedDays,unpaidLeaveDays,sicknessDays,paidPeriodMinimum:service.minimumWageTotal},
+  // Historical paid-day cap is a conditional sufficient check, not an
+  // allocation of above-cap earnings. No low-pay historical service inference.
+  const limit=historical?dailyCeiling(year):null;
+  const historicalCeiling=limit===null?undefined:limit*days;
+  if(historical&&(historicalCeiling===undefined||w.regular>historicalCeiling||w.regular<service.minimumWageTotal||service.amountDays!==service.insuredDays))return;
+  return {row:{year,regular:w.regular,bonus:0,exempt:0,days,...(historical?{capAlreadyApplied:true}:{})},
+    trace:{calendarDays,recognisedDays:i.recognisedDays,unpaidLeaveDays,sicknessDays,paidPeriodMinimum:service.minimumWageTotal,...(historicalCeiling!==undefined?{historicalCeiling}:{})},
     ...(service.amountDays<service.insuredDays?{proportionalService:service}:{})};
 }

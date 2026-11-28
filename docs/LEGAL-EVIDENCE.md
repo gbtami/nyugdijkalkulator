@@ -291,3 +291,11 @@ reuses existing netting and proportional-service arithmetic. See
 [ESTIMATION-MODES](ESTIMATION-MODES.md), phase 156, for exclusions and tests.
 No independent authority result, authentic-input certification or release
 approval.
+
+Phase 168 **SRV (D, conditional)**: 2009 full-year ordinary wage plus exact
+unpaid leave, 2026 award preview. 2008 CII §53(1), 2007 CXXVI §227(2)
+(old Tbj §24(3)), archived 0908 instructions p. 91, SRV-01/05, ORD-08,
+MW-01. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md), phase 168. No new rates;
+conditional paid-day cap check, no above-cap allocation or low-pay service
+inference, explicit opt-in, synthetic tests only. Full historical version
+chain and independent official validation outstanding.

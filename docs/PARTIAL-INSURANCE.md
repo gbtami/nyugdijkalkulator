@@ -32,3 +32,39 @@ For income 2013-01-01–2019-12-31 and the supported 2026 award preview, superse
 Keep all earlier matching, coverage, positive regular-only wage, exact label, date/count, no-overlap, no conflicting money/classification and service-deficit reconciliation guards. Assume the reported regular wages are the complete eligible base; for below-reference pay assume Tny §39 applies (no full-working-time/training exception). Working time is not known. Use existing monthly minima (MW-01), full paid months at monthly minimum and remaining paid calendar days at one thirtieth; preserve exact thirtieths and round only final proportional days upward (intermediate rounding parity not established). Define C = calendar span, U = non-recognised unpaid days, T = recognised sickness days, D = C−U−T, R = C−U. The paid reference M excludes both absence types. Amount service = min(D, ceil(gross × D / M)) + T. The career reduction is R minus this amount, never C minus it. Both methods share the result, divisor and unchanged reported earnings. `insuredDays` in the proportional trace now means recognised days before proportional reduction. The annual UI shows the adjusted reference and discloses the applicability assumption. No additional historical payroll questions, new rates, parser classifications or statutory engine changes.
 
 Synthetic 2016: Feb 1–10 unpaid leave and Mar 1–20 sickness, 366 calendar, 356 recognised and 336 divisor days. 454/2015 Korm. rendelet §2(1) gives 111,000 HUF monthly minimum; 10 full paid months + 30 residual paid days gives 1,221,000 HUF. With 610,500 HUF gross, 168 paid days + 20 sickness days = 188 amount-service days. Career totals 7,295 entitlement, 7,127 amount-service, 7,275 divisor. At or above adjusted minimum, no proportional reduction. Test exact ratio boundaries, fractional reference, unpaid-only, accident/GYÁP substitutions, supported/unsupported years, invalid/overlapping intervals, accumulated reductions and detailed mandate coexistence. Earlier zero-wage and other guards still fail closed. No authentic combined-absence PDF or independent combined pension validation; D status and synthetic-only release gate unchanged.
+
+## Phase 168 — conditional capped 2009 unpaid leave
+
+Scope: 2009-01-01–2009-12-31 ordinary employment and 2026 award preview only.
+[2008 CII §53(1)](https://njt.jog.gov.hu/jogszabaly/2008-102-00-00)
+sets the 2009 daily pension contribution ceiling at 20,400 HUF.
+[2007 CXXVI §227(2)](https://mkogy.jogtar.hu/jogszabaly?docid=a0700126.TV&pagenum=4)
+replaces old Tbj §24(3) with the annual ceiling reduction for periods without
+contributory income, including unpaid periods. The archived [0908 instructions,
+printed p. 91](https://nav.gov.hu/pfile/file?path=/nyomtatvanyok/letoltesek/nyomtatvanykitolto_programok/archiv_programok/nyomtatvanykitolto_2009/0908/0908)
+(visual check 2026-11-28) independently corroborate the calendar-year rule,
+20,400 HUF daily limit and reduction by non-contributory calendar days.
+The full effective 2009 Tbj consolidation/amendment chain could not be opened;
+no historical exception audit or independent award calculation is claimed.
+For the award-date divisor and service rules retain SRV-05/01 above; ordinary
+netting and minima use existing ORD-08 and MW-01, not a new historical rate.
+
+Require explicit opt-in; default and other capped years remain blocked. Reuse
+exact leave reconciliation, single regular-only wage and insurance, no special
+flags, no overlapping absences or other income; require complete calendar year
+and positive reported pension contribution. Require wage at least the existing
+paid-period minimum; do not infer historical proportional service for low pay.
+Use 365 minus exact unpaid-leave days as both divisor and assumed cap days;
+require unchanged eligible wage at or below 20,400 times those days. Reject
+above-cap amounts rather than clipping or allocating; no double deduction from
+authority-recognised service. Set capAlreadyApplied only after this guard.
+Actual payment year, wage/base identity and absence/ceiling-day identity remain
+conditional. Both estimates use the same row and the conditional result label;
+private MÁK prefill rejects this new scenario. Probe emits only a boolean
+historicalUnpaidLeaveScenarioAvailable, never days or amounts.
+
+Synthetic tests: 10 unpaid days -> 355 paid days, 7,242,000 HUF ceiling,
+3,600,000 HUF unchanged wage and 7,295 recognised career days. Cover exact
+ceiling and one-forint excess, low wage, inconsistent/duplicate/paid leave,
+missing contribution, other income, contradictory totals, sickness, adjacent
+unsupported years, opt-in and private export. No authentic result validation.

@@ -291,3 +291,7 @@ above remain in force.
   and private MÁK export restriction retained. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
   Actual eligibility, exemptions, payment identity and cap allocation remain
   unverified; independent validation and public release gates unchanged.
+- [x] Phase 168: conditional capped 2009 ordinary wage and reconciled explicit
+  unpaid leave, unchanged gross below reduced daily ceiling and preserved
+  recognised service. No above-cap or low-pay extension; default guard, private
+  prefill restriction and release gates unchanged. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).

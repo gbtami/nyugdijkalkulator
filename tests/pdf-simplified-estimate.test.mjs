@@ -3334,3 +3334,48 @@ test('conditional mandate batch action remains available alongside other unresol
   try {action.click();assert.match(previewText(view.replacement),/Feltételes számítás: 1998/);assert.match(previewText(view.replacement),/Nem előkészíthető évek: 2010/);assert.match(previewText(view.replacement),/Megbízás \(feltételes\)/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 168: exact unpaid leave in a capped 2009 wage-only year.
+function historicalLeaveCareer(gross=3600000) {
+  const l=partialLeaveCareer(2009);
+  Object.assign(l.earnings.find(w=>w.start==='2009-01-01'),{regular:gross,paidPensionContribution:300000});
+  return l;
+}
+test('2009 conditional unpaid leave preserves gross and recognised service, excluding leave from divisor and ceiling',()=>{
+  const r=get(historicalLeaveCareer()),original=structuredClone(r);
+  assert.equal(year(prepareSimplifiedPdf(r),2009).status,'unavailable');
+  assert.equal(blockedYearProbe(r).years.find(y=>y.year===2009).historicalUnpaidLeaveScenarioAvailable,true);
+  const p=prepareSimplifiedPdf(r,[2009]);assert.equal(p.status,'prepared');
+  const e=year(p,2009);assert.equal(e.status,'partial-insurance-baseline');
+  assert.deepEqual(e.row,{year:2009,regular:3600000,bonus:0,exempt:0,days:355,capAlreadyApplied:true});
+  assert.equal(e.trace.historicalCeiling,7242000);assert.equal(e.trace.recognisedDays,355);
+  assert.equal(p.input.serviceDays,7295);assert.equal(p.input.amountServiceDays,7295);
+  assert.ok(p.assumptions.includes('confirmed-historical-unpaid-leave'));
+  const result=estimatePdfComparison(r,[2009]);assert.equal(result.status,'calculated');
+  assert.equal(result.result.simplified.days,7295);assert.equal(result.result.detailed.status,'conditional-calculated');
+  assert.throws(()=>privateMakFill(r,[2009]),/Historical unpaid leave scenario/);
+  assert.deepEqual(r,original);
+});
+test('2009 leave scenario accepts reduced ceiling exactly but rejects above it and low base',()=>{
+  for(const [gross,accepted] of [[7242000,true],[7242001,false],[100000,false]]) {
+    const r=get(historicalLeaveCareer(gross));
+    assert.equal(blockedYearProbe(r).years.find(y=>y.year===2009).historicalUnpaidLeaveScenarioAvailable,accepted);
+    assert.equal(year(prepareSimplifiedPdf(r,[2009]),2009).status,accepted?'partial-insurance-baseline':'unavailable');
+  }
+});
+test('2009 leave scenario rejects conflicting or incomplete evidence and does not expand adjacent capped years',()=>{
+  for(const modify of [l=>l.earnings.at(-1).unpaidDays--,l=>l.earnings.at(-1).regular=1,l=>delete l.earnings.at(-1).unpaidLeave,
+    l=>l.earnings.push({...l.earnings.at(-1),serial:51}),l=>l.earnings.find(w=>w.start==='2009-01-01').paidPensionContribution=null,
+    l=>l.earnings.find(w=>w.start==='2009-01-01').bonus=1,l=>l.serviceStatements[0].days--,
+    l=>l.earnings.push(wage(2009,{serial:52,category:'unpaid',sicknessBenefit:true,start:'2009-03-01',end:'2009-03-05',regular:null,unpaidDays:5}))]) {
+    const l=historicalLeaveCareer();modify(l);assert.equal(year(prepareSimplifiedPdf(get(l),[2009]),2009).status,'unavailable');
+  }
+  for(const y of [2008,2010,2012,2020])assert.equal(year(prepareSimplifiedPdf(get(partialLeaveCareer(y)),[y]),y).status,'unavailable');
+});
+test('2009 leave opt-in is available while other years remain blocked',async()=>{
+  const l=historicalLeaveCareer();l.earnings.find(r=>r.start==='2010-01-01').category='other';
+  const view=await renderPreview(get(l)),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2009: fizetés nélküli szabadság feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2009/);assert.match(previewText(view.replacement),/Nem előkészíthető évek: 2010/);assert.match(previewText(view.replacement),/Feltételes történeti plafon/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
