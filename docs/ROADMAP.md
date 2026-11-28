@@ -240,7 +240,7 @@ above remain in force.
   separate expert diagnostics and conditional scenario actions; preserve both
   estimates, explicit blockers and assumptions. No calculation changes.
 - [x] Phase 155: concise import coverage/service summary, visible supported
-  combined conditional test with explicit confirmation, separate blocking,
+  combined conditional test with explicit one-click acceptance of visible assumptions, separate blocking,
   bidirectional and potential favourable benefit messages. No rule changes.
 - [ ] Phase 156: supplement document coverage with explicit recent earnings and
   employment intervals; validate dates, overlaps, service and annual aggregation.

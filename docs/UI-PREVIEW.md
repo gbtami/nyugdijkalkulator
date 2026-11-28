@@ -159,9 +159,11 @@ browser. Local Chromium navigation was blocked by the environment
 
 ## Phase 155: actionable conditional test
 
-The blocked overview offers a single explicit confirmation for all remaining
+The blocked overview offers a single explicit acceptance button for all remaining
 individually supported conditional scenarios only if their combined test
-passes the existing engine gates. No automatic selection, generic omission,
+passes the existing engine gates. Clicking the button accepts the visible
+assumptions and runs the test directly, without a redundant browser dialog.
+The missing-data warning is shown inline before the button. No automatic selection, generic omission,
 manual-data requirement or public release approval. Individual developer
 controls remain available. Show the reported service and document coverage
 (including an uncovered tail) even if no amount is available. The overview

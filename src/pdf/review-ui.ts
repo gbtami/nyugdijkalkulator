@@ -346,10 +346,11 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
         const offer=el('div');offer.className='pdf-scenario-offer';
         offer.append(el('h4','Feltételes tesztszámítás elérhető'),el('p','Az alábbi feltételezések együttes elfogadásával folytatható a teszt, történeti adatok kézi megadása nélkül. Az összeg magasabb vagy alacsonyabb lehet.'));
         const items=el('ul');for(const y of unavailable)items.append(el('li',`${y}: ${availableScenarios.get(y)}`));offer.append(items);
-        const action=button('Feltételes tesztszámítás indítása',()=>{
-          const missing=unavailable.some(y=>missingEarningsScenarioDays(review,y)!==undefined);
-          if(window.confirm(`Elfogadja a felsorolt feltételezéseket? ${missing?'A hiányzó kereseti adatok nem állnak rendelkezésre és nem beszerezhetők? ':''}Ez nem teljes nyugdíjszámítás, a hiányzó kereset nem nulla és az összeg mindkét irányban eltérhet.`))showScenario(years);
-        });action.className='pdf-scenario-primary';offer.append(action);section.append(offer);
+        if(unavailable.some(y=>missingEarningsScenarioDays(review,y)!==undefined))
+          offer.append(el('p','Ha a hiányzó kereseti adatok nem állnak rendelkezésre és nem szerezhetők be, az ismert adatokkal folytatható a teszt. A hiányzó kereset nem tekinthető nullának.'));
+        offer.append(el('p','A gombra kattintva elfogadja a felsorolt feltételezéseket. Ez nem teljes nyugdíjszámítás.'));
+        const action=button('Feltételes tesztszámítás indítása',()=>showScenario(years));
+        action.className='pdf-scenario-primary';offer.append(action);section.append(offer);
       }
     }
   }

@@ -2954,7 +2954,7 @@ test('conditional result keeps selected years, reset and deferred benefits visib
 
 // Phase 155: grouped consent uses the same narrow per-year scenarios and
 // existing calculation gates. Synthetic fixtures only.
-test('blocked overview offers all supported scenarios together with explicit consent',async()=>{
+test('blocked overview offers all supported scenarios together with one-click consent',async()=>{
   const l=sequentialHistory(),mix=mixed1998History();l.earnings.push(...mix.earnings.slice(-4));l.insurance.push(mix.insurance.at(-1),insurance(wage(1994,{serial:99})));
   const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{start:'1994-01-01',years:Math.floor(total/365),days:total%365});
   const r=get(l),before=structuredClone(r),view=await renderPreview(r);
@@ -2963,10 +2963,11 @@ test('blocked overview offers all supported scenarios together with explicit con
   assert.ok(view.children.some(n=>n.className==='pdf-blocked-heading'));
   assert.ok(!view.children.some(n=>n.className==='pdf-estimate-comparison'));
   const action=previewFind(offer,n=>n.tag==='button'),previousDocument=globalThis.document,previousWindow=globalThis.window;
-  let confirm=false;globalThis.document={createElement:tag=>new PreviewElement(tag)};globalThis.window={confirm:()=>confirm};
+  assert.match(previewText(offer),/A hiányzó kereset nem tekinthető nullának/);
+  assert.match(previewText(offer),/A gombra kattintva elfogadja a felsorolt feltételezéseket/);
+  globalThis.document={createElement:tag=>new PreviewElement(tag)};globalThis.window={confirm:()=>assert.fail('Grouped action must not prompt again')};
   try {
-    action.click();assert.equal(view.replacement,undefined);
-    confirm=true;action.click();const next=view.replacement;assert.ok(next);
+    action.click();const next=view.replacement;assert.ok(next);
     assert.ok(next.children.some(n=>n.className==='pdf-estimate-comparison'));
     assert.match(previewText(next),/Feltételes teszt, külön kiválasztott kereseti feltételezésekkel: 1994, 1996, 1998/);
     assert.ok(next.children.some(n=>n.className==='pdf-favourable-notice'));
