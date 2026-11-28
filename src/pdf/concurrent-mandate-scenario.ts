@@ -60,48 +60,86 @@ export function concurrentMandateScenario(review:RegistryReview,entry:AnnualRevi
   return {row:{year,regular,bonus:0,exempt:0,days,capAlreadyApplied:true},trace:{salary:w.regular,mandateBase,records:mandates.length,days,dailyLimit,annualLimit,...(absence?{assumedUnidentifiedAbsenceDays:span(absence)}:{})}};
 }
 
+type Mandate2010Failure=
+  |'review-issues'
+  |'review-layout-or-service'
+  |'review-coverage'
+  |'conditional-sources'
+  |'source-rows'
+  |'insurance-shape'
+  |'earnings-shape'
+  |'leave-evidence'
+  |'leave-day-count'
+  |'recognised-days'
+  |'ceiling-unavailable'
+  |'primary-wage'
+  |'wage-fields'
+  |'additional-wage-overlaps-leave'
+  |'duplicate-wage'
+  |'paid-period-service'
+  |'primary-wage-minimum'
+  |'mandate-window'
+  |'mandate-fields'
+  |'mandate-reduced-cap'
+  |'annual-reduced-cap';
+
+/** Amount-free explanation from the very same preparation path. */
+export function mandate2010ScenarioCheck(review:RegistryReview,entry:AnnualReview):'available'|Mandate2010Failure|'not-applicable' {
+  if(entry.year!==2010)return 'not-applicable';
+  let failure:Mandate2010Failure|undefined;
+  if(concurrent2010Scenario(review,entry,reason=>{failure=reason;}))return 'available';
+  return failure??'not-applicable';
+}
+
 /** 2010 only: a paid-day hypothesis for broad contractual reporting intervals.
  * Do not interpret the contract interval as independently recognised days.
  * Source dates are not payment dates; require the entire mandate interval
  * after Jan 10 and explicitly assume no old-law payments. */
-function concurrent2010Scenario(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ConcurrentMandateTrace}|undefined {
+function concurrent2010Scenario(review:RegistryReview,entry:AnnualReview,reportFailure?:(reason:Mandate2010Failure)=>void):{row:PensionRow;trace:ConcurrentMandateTrace}|undefined {
+  const fail=(reason:Mandate2010Failure):undefined=>{reportFailure?.(reason);return undefined;};
   const year=2010;
   const issues:readonly ReviewCode[]=[...allowed,'partially-recognised-insurance','unrecognised-category','missing-regular','insurance-coverage'];
-  if(!entry.issues.includes('contractual-coverage-unconfirmed')||!entry.issues.includes('partially-recognised-insurance')||entry.issues.some(i=>!issues.includes(i))||
-    !review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
-    review.coverage.start>'2010-01-01'||review.coverage.end<'2010-12-31'||review.start<='2010-12-31')return;
+  if(!entry.issues.includes('contractual-coverage-unconfirmed')||!entry.issues.includes('partially-recognised-insurance')||entry.issues.some(i=>!issues.includes(i)))return fail('review-issues');
+  if(review.layoutIssues.length||review.serviceIssues.length)return fail('review-layout-or-service');
+  if(entry.conditionalSources.length)return fail('conditional-sources');
+  if(!review.coverage||review.coverage.start>'2010-01-01'||review.coverage.end<'2010-12-31'||review.start<='2010-12-31')return fail('review-coverage');
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   if(insurance.length!==1||insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
-    [...insurance,...earnings].some(r=>!valid(r,year)))return;
+    [...insurance,...earnings].some(r=>!valid(r,year)))return fail('source-rows');
   const i=insurance[0]!;
-  if(i.category!=='employee'||i.start!=='2010-01-01'||i.end!=='2010-12-31'||special(i))return;
+  if(i.category!=='employee'||i.start!=='2010-01-01'||i.end!=='2010-12-31'||special(i))return fail('insurance-shape');
   const wages=earnings.filter(r=>r.category==='employee'),mandates=earnings.filter(r=>r.category==='other-work'),absences=earnings.filter(r=>r.category==='unpaid');
   if(wages.length<2||mandates.length!==1||absences.length!==1||wages.length+mandates.length+absences.length!==earnings.length||
-    [...wages,...mandates].some(r=>special(r)||!positive(r.paidPensionContribution)||![r.profitShare,r.exemptRegular,r.exemptBonus,r.unpaidDays].every(zero)))return;
+    [...wages,...mandates].some(r=>special(r)||!positive(r.paidPensionContribution)||![r.profitShare,r.exemptRegular,r.exemptBonus,r.unpaidDays].every(zero)))return fail('earnings-shape');
   const a=absences[0]!,m=mandates[0]!;
-  if(!a.unpaidLeave||special(a,true)||a.unpaidDays!==span(a)||
-    ![a.regular,a.bonus,a.profitShare,a.exemptRegular,a.exemptBonus,a.contributionBase,a.paidPensionContribution].every(zero))return;
+  if(!a.unpaidLeave||special(a,true)||
+    ![a.regular,a.bonus,a.profitShare,a.exemptRegular,a.exemptBonus,a.contributionBase,a.paidPensionContribution].every(zero))return fail('leave-evidence');
+  if(a.unpaidDays!==span(a))return fail('leave-day-count');
   const days=span(i)-span(a),dailyLimit=dailyCeiling(year);
-  if(days<=0||i.recognisedDays!==days||dailyLimit===null)return;
+  if(days<=0||i.recognisedDays!==days)return fail('recognised-days');
+  if(dailyLimit===null)return fail('ceiling-unavailable');
   const primary=wages.filter(w=>w.start===i.start&&w.end===i.end);
-  if(primary.length!==1)return;
+  if(primary.length!==1)return fail('primary-wage');
   const main=primary[0]!;
   let salary=0,bonus=0;
   const keys=new Set<string>();
   for(const w of wages) {
-    if(!positive(w.regular)||!zero(w.contributionBase)||!(zero(w.bonus)||positive(w.bonus))||
-      (w!==main&&w.start<=a.end&&w.end>=a.start))return;
+    if(!positive(w.regular)||!zero(w.contributionBase)||!(zero(w.bonus)||positive(w.bonus)))return fail('wage-fields');
+    if(w!==main&&w.start<=a.end&&w.end>=a.start)return fail('additional-wage-overlaps-leave');
     const key=[w.start,w.end,w.regular,w.bonus??0].join('/');
-    if(keys.has(key))return;keys.add(key);
+    if(keys.has(key))return fail('duplicate-wage');keys.add(key);
     salary+=w.regular;bonus+=w.bonus??0;
   }
   // The full-year wage alone must support the paid-period minimum; do not
   // use the additional payment or contract to mask possible proportional service.
   const service=proportionalPeriodService(main.start,main.end,main.regular!,[],[a]);
-  if(!service||service.insuredDays!==days||service.amountDays!==days||main.regular!<service.minimumWageTotal)return;
+  if(!service||service.insuredDays!==days)return fail('paid-period-service');
+  if(service.amountDays!==days||main.regular!<service.minimumWageTotal)return fail('primary-wage-minimum');
   const overlap=Math.max(0,(Math.min(Date.parse(m.end),Date.parse(a.end))-Math.max(Date.parse(m.start),Date.parse(a.start)))/DAY+1);
-  if(m.start<'2010-01-11'||!zero(m.regular)||!zero(m.bonus)||!positive(m.contributionBase)||m.contributionBase>dailyLimit*(span(m)-overlap))return;
+  if(m.start<'2010-01-11')return fail('mandate-window');
+  if(!zero(m.regular)||!zero(m.bonus)||!positive(m.contributionBase))return fail('mandate-fields');
+  if(m.contributionBase>dailyLimit*(span(m)-overlap))return fail('mandate-reduced-cap');
   const regular=salary+m.contributionBase,annualLimit=dailyLimit*days;
-  if(!positive(regular)||!Number.isSafeInteger(bonus)||regular+bonus>annualLimit)return;
+  if(!positive(regular)||!Number.isSafeInteger(bonus)||regular+bonus>annualLimit)return fail('annual-reduced-cap');
   return {row:{year,regular,bonus,exempt:0,days,capAlreadyApplied:true},trace:{salary,mandateBase:m.contributionBase,records:1,days,dailyLimit,annualLimit,unpaidLeaveDays:span(a),salaryBonus:bonus,mandateOverlapsLeave:overlap>0}};
 }

@@ -149,3 +149,17 @@ not proof of a payment date. Default guard and private MÁK prefill refusal
 remain. Synthetic tests only; authentic applicability, payment provenance,
 actual eligibility, paid-day ownership and independent official validation
 remain open. No public release change (D/U).
+
+## Phase 173 — 2010 conditional preparation diagnostics
+
+The amount-free blocked-year probe now reports `mandate2010ScenarioCheck`
+for blocked 2010 entries with an `other-work` record. It returns `available`
+or a fixed code for the first rejected guard, from the very same scenario
+function. Earlier annual-review failures take precedence over later
+specific checks. Codes distinguish review issues, coverage/layout/service,
+record shape, leave evidence/day reconciliation, minimum wage, payment
+window, reduced mandate cap and annual cap. No raw dates, day counts,
+financial amounts or labels are emitted by this field. Passing the source
+window does not prove actual payment dates. No changes to eligibility,
+amounts, days, rates, UI, export, evidence status or release gates.
+Synthetic regression tests check the diagnostic and preparation agree.

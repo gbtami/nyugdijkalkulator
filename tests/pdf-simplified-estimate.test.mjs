@@ -3548,3 +3548,27 @@ test('2010 action discloses the payment boundary and no earning days during leav
   try {action.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2010/);assert.match(previewText(view.replacement),/10 nap fizetés nélküli szabadság kizárva/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 173: diagnose the same conditional guard, never emit monetary or date data.
+test('2010 probe explains the first failed preparation check without weakening it',()=>{
+  const cases=[
+    ['available',()=>{}],
+    ['review-issues',l=>l.earnings.at(-3).unpaidDays--],
+    ['review-issues',l=>l.earnings.at(-3).paidPensionContribution=1],
+    ['recognised-days',l=>{l.insurance.find(r=>r.start==='2010-01-01').recognisedDays--;l.serviceStatements[0].days--;}],
+    ['primary-wage-minimum',l=>l.earnings.find(r=>r.start==='2010-01-01').regular=100000],
+    ['review-issues',l=>l.earnings.at(-1).start='2010-04-01'],
+    ['mandate-window',l=>l.earnings.at(-2).start='2010-01-10'],
+    ['mandate-reduced-cap',l=>l.earnings.at(-2).contributionBase=4800000],
+    ['review-issues',l=>l.earnings.find(r=>r.start==='2010-01-01').regular=7000000],
+  ];
+  for(const [expected,modify] of cases){
+    const l=mixed2010Career();modify(l);const r=get(l),copy=structuredClone(r);
+    const d=blockedYearProbe(r).years.find(y=>y.year===2010);
+    assert.equal(d.mandate2010ScenarioCheck,expected,expected);
+    assert.equal(d.concurrentMandateScenarioAvailable,expected==='available');
+    assert.equal(year(prepareSimplifiedPdf(r,[2010]),2010).status,expected==='available'?'concurrent-mandate-scenario':'unavailable');
+    assert.deepEqual(r,copy);
+    assert.doesNotMatch(JSON.stringify(d),/2010-\d\d-\d\d|4800000|7000000|1800000/);
+  }
+});

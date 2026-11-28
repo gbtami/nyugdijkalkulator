@@ -317,3 +317,6 @@ above remain in force.
   See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md). Actual payment
   provenance, insurance, leave-day ownership and independent validation
   remain open; public release gates unchanged.
+- [x] Phase 173: amount-free first-failed-guard diagnostic for conditional
+  2010 mandate preparation; no calculation or release-gate change.
+  See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
