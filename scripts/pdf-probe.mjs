@@ -1,5 +1,5 @@
 // Optional local developer experiment. Default probe is amount-free. Only the
-// explicit --mak-fill mode prints private prepared amounts; never raw PDF text or identifiers.
+// explicit --mak-fill and --compare-modes modes print private prepared amounts; never raw PDF text or identifiers.
 import { readFile, stat } from 'node:fs/promises';
 import { extractRegistryLayout } from '../dist/pdf/registry-layout.js';
 import { ordinaryBaseDraft, jenyiSalaryDraft } from '../dist/pdf/ordinary-draft.js';
@@ -7,6 +7,7 @@ import { divisorDraft } from '../dist/pdf/divisor-draft.js';
 import { reviewRegistry } from '../dist/pdf/annual-review.js';
 import { blockedYearProbe } from '../dist/pdf/probe-details.js';
 import { privateMakFill } from './pdf-mak-fill.mjs';
+import { privateModeComparison } from './pdf-mode-comparison.mjs';
 import { positionRegistryPage } from '../dist/pdf/text-layer.js';
 
 let loadingTask;
@@ -15,13 +16,15 @@ let timeout;
 let stage='arguments';
 try {
   const privateFill=process.argv[2]==='--mak-fill';
+  const privateComparison=process.argv[2]==='--compare-modes';
+  const privateOutput=privateFill||privateComparison;
   const args=process.argv.slice(3);
-  const confirmations=privateFill&&args[0]?.startsWith('--confirm-years=')?args.shift().slice(16):undefined;
-  if(privateFill&&(args.length!==1||confirmations!==undefined&&!/^\d{4}(,\d{4})*$/.test(confirmations)))throw Error('usage');
+  const confirmations=privateOutput&&args[0]?.startsWith('--confirm-years=')?args.shift().slice(16):undefined;
+  if(privateOutput&&(args.length!==1||confirmations!==undefined&&!/^\d{4}(,\d{4})*$/.test(confirmations)))throw Error('usage');
   const confirmedYears=confirmations===undefined?[]:confirmations.split(',').map(Number);
   const detailed=process.argv.length===4&&process.argv[2]==='--blocked-years';
-  if (!privateFill&&process.argv.length !== 3&&!detailed) throw Error('usage');
-  const path=privateFill?args[0]:process.argv[detailed?3:2];
+  if (!privateOutput&&process.argv.length !== 3&&!detailed) throw Error('usage');
+  const path=privateOutput?args[0]:process.argv[detailed?3:2];
   stage='file lookup';
   const info=await stat(path);
   stage='file limits';
@@ -61,6 +64,11 @@ try {
     const fill=privateMakFill(review,confirmedYears);
     console.error(`PRIVATE earnings: do not share, log or commit this output. MÁK is external and may receive the data. End date ${fill.endDate}; service years ${fill.years}; divisor ${fill.days}; local conditional result ${fill.final} HUF. Review and submit manually only if you accept disclosure.`);
     console.log(fill.snippet);
+  } else if(privateComparison) {
+    stage='private mode comparison';
+    const comparison=privateModeComparison(review,confirmedYears);
+    console.error('PRIVATE financial comparison: keep this output local; do not share, log or commit it. Conditional results are not independently validated.');
+    console.log(JSON.stringify(comparison,null,2));
   } else {
     stage='annual diagnostics';
     const reviewIssueCounts={};
@@ -75,6 +83,7 @@ try {
   }
 } catch (e) {
   if(stage==='PDF.js import'&&e?.code==='ERR_MODULE_NOT_FOUND') console.error('PDF.js is not installed; see docs/PDF-IMPORT.md.');
+  else if(process.argv[2]==='--compare-modes') console.error(`Private comparison unavailable (stage: ${stage}). Check PDF, explicit scenario years and supported complete detailed comparison. No earnings were printed.`);
   else if(process.argv[2]==='--mak-fill') console.error(`Private export unavailable (stage: ${stage}). Check PDF, explicit scenario years, preparation, official half-coverage and split-1992 requirements. No earnings were printed.`);
   else {
     const hint=stage==='arguments'?' Supply exactly one PDF path; check wildcard expansion.':

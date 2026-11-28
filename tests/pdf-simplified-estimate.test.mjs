@@ -1,3 +1,4 @@
+import {privateModeComparison} from '../scripts/pdf-mode-comparison.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {privateMakFill} from '../scripts/pdf-mak-fill.mjs';
@@ -3854,4 +3855,22 @@ test('1993 partial-month aggregate cap accepts equality but rejects one forint e
     const p=prepareSimplifiedPdf(r,[1993]);assert.equal(p.status,expected==='available'?'prepared':'unavailable');
     if(expected==='available')assert.equal(year(p,1993).row.regular,gross-50000);
   }
+});
+
+// Phase 181: compare existing calculation traces without changing any rules.
+test('private mode audit reconciles contribution savings, tax and valorisation with the actual comparison',()=>{
+  const r=get(mixedEkho2011Career()),before=structuredClone(r),report=privateModeComparison(r,[2011]);
+  const result=estimatePdfComparison(r,[2011]).result;
+  assert.equal(report.simplified.final,result.simplified.final);assert.equal(report.detailed.final,result.detailed.calculation.final);
+  assert.deepEqual(report.changedYears,[2011]);const a=year({years:report.annual},2011);
+  assert.equal(a.delta.gross,0);assert.equal(a.delta.days,0);assert.equal(a.delta.contributions,-6000);
+  assert.equal(a.delta.afterContributions,6000);assert.equal(a.delta.tax,1219);assert.equal(a.delta.net,4781);
+  assert.equal(a.delta.valorised,report.delta.total);assert.equal(report.delta.final,result.detailed.difference);
+  assert.deepEqual(report.makForm.ekhoYears,[2011]);assert.equal(report.makForm.status,'not-supported-by-private-helper');
+  assert.deepEqual(r,before);assert.ok(!JSON.stringify(report).includes('snippet'));
+});
+test('private mode audit rejects absent, duplicate or unused confirmations and preserves strict export guard',()=>{
+  const r=get(mixedEkho2011Career());for(const years of [[],[2011,2011],[2011,2012]])assert.throws(()=>privateModeComparison(r,years));
+  assert.throws(()=>privateMakFill(r,[2011]),/EKHO scenario not representable/);
+  assert.throws(()=>privateModeComparison(normal()),/detailed comparison unavailable/);
 });

@@ -46,6 +46,12 @@ export const cases = [
   scenario('kata-baseline-2015','KATA 2015 standard base; isolate simplified netting',25,withRow(historical,row(2015,975600))),
   scenario('kata-baseline-2019-higher','KATA 2019 higher-tier base with midyear change; isolate simplified netting',25,withRow(historical,row(2019,1934400))),
   scenario('kata-baseline-2025','New KATA 2025 base; isolate simplified netting',25,withRow(historical,row(2025,1296000))),
+  // Invented ordinary-only annual control: tests the official form arithmetic
+  // for partial divisors and aggregated earnings, NOT special EKHO deductions.
+  scenario('mixed-history-ordinary-control','Ordinary annual control with historical cap and partial divisors; no EKHO regime',25,[
+    row(1993,600000,{days:350,bonus:50000,capAlreadyApplied:true}),
+    ...historical.filter(r=>![2011,2012,2013].includes(r.year)),
+    row(2011,4100000,{days:340,bonus:100000}),row(2012,4600000,{days:352}),row(2013,4800000,{days:345})]),
   // Fixed 2025 gross selected offline to expose the documented +8 HUF total
   // discrepancy in the final 5-HUF rounding; not an official observation.
   scenario('rounding-2001','Amplifies the known 2001 intermediate discrepancy to a 5 HUF final difference',25,[...historical.filter(r=>r.year!==2025),row(2025,2402551),row(2001,1995494,{bonus:180000})]),

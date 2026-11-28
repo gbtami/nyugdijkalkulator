@@ -29,3 +29,8 @@ test('probe distinguishes missing file, file limits and invalid PDF without reve
     failure(['--blocked-years',sub],'PDF open');
   } finally {rmSync(dir,{recursive:true,force:true});}
 });
+
+test('private comparison CLI rejects malformed confirmations and missing files without private output',()=>{
+  failure(['--compare-modes','--confirm-years=invalid','FICTIONAL_PRIVATE.pdf'],'arguments');
+  failure(['--compare-modes','--confirm-years=2011','FICTIONAL_PRIVATE_missing.pdf'],'file lookup');
+});

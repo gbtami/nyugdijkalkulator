@@ -357,3 +357,6 @@ above remain in force.
   ceiling screening; disclose the assumed partial-month limit and preserve all
   other paths, service and default blocks. See PRIMARY-OCCUPATION. Actual
   monthly settlement and independent validation remain open.
+
+- [x] Phase 181: local two-mode annual reconciliation and strict MÁK helper compatibility check; add independent synthetic ordinary-form control as a pending observation. No rule or release-gate changes. See ORACLE-TESTING.
+- [ ] Obtain independent EKHO pension-specific netting evidence and validate the conditional combined histories against authority calculations; an ordinary-form control cannot establish special-regime correctness.
