@@ -104,6 +104,27 @@ class AnonymizeTests(unittest.TestCase):
         self.assertNotEqual(self.run_tool('JÓVÁHAGYOM').returncode, 0)
         self.assertEqual(self.output.read_bytes(), b'keep')
 
+    def test_wrapped_header_below_date_heading_is_not_a_body_cell(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            # Header ends at y=146, but the date headings have baseline y=135.
+            # A late line of the recognised-days heading is still a label.
+            doc[1].insert_text((410, 142), 'száma', fontsize=5)
+            doc.saveIncr()
+        self.assert_verified(self.run_tool('JÓVÁHAGYOM'))
+        with fitz.open(self.source) as before, fitz.open(self.output) as after:
+            self.assertEqual(before[1].search_for('száma'), after[1].search_for('száma'))
+
+    def test_header_word_in_numeric_body_is_still_rejected(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            doc[1].insert_text((410, 173), 'száma', fontsize=3)
+            doc.saveIncr()
+        r = self.run_tool('JÓVÁHAGYOM', debug=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('reason=numeric-format', r.stderr)
+        self.assertFalse(self.output.exists())
+
     def test_debug_numeric_format_reports_location_without_text(self):
         self.generate()
         with fitz.open(self.source) as doc:

@@ -50,6 +50,9 @@ current project policy. See PRIVACY.md for conditions before any collection.
 - Redact all non-selected glyphs including employer-column contents and page
   headers. Select semantic header vocabulary, numeric cells and role tokens
   through the parser's local geometry callback; refuse ambiguous mappings.
+  A recognised wrapped heading in the ruled header is selected only once,
+  even if its baseline is below the date headings. The same word in a
+  numeric data cell remains invalid.
 - Refuse repaired/encrypted, unsupported geometry, image/form XObject and
   complex vector pages. Only simple axis-aligned stroked grid lines currently
   pass. These restrictions intentionally limit support for authentic layouts.

@@ -566,12 +566,16 @@ export function extractRegistryLayout(pages: TextPage[], inspectTable?: (table:R
         // readable, without copying arbitrary header or administrative prose.
         const headerWords=new Set('jogviszony időtartama munkabérrel ellátatlan időszak /adatszolgáltató adatszolgáltató / megnevezése jogcím /jogcím vehető napok száma járulékköteles adómentes képező összeg nyugdíjcélú járulék jogosító idő munkakör keszonos bányászidő művészidő korkedvezményes kedvezményes nyugdíjára nők órás munkanapok * ** ***'.split(' '));
         const extraLabels=h.labels?words.filter(w=>!h.labels!.includes(w)&&w.y>=top&&w.y<bodyTop&&w.x>=left&&w.x+w.width<=right&&headerWords.has(folded(w.text))):[];
+        // The date-heading baseline can be above the last line of a wrapped
+        // heading. A recognised label in the ruled header must not also be
+        // submitted to the redaction tool as a numeric or role body cell.
+        const labels=new Set([...(h.labels??[]),...extraLabels]);
         const bottom=h.end??Math.min(headers[i+1]?.top??Infinity,
           Math.max(...vertical.filter(v=>v.x>=left-unit&&v.x<=right+unit).flatMap(v=>v.intervals.filter(b=>b.top<=lastStart!.y&&b.bottom>=lastStart!.y).map(b=>b.bottom))));
         if(!Number.isFinite(bottom)||bottom<=lastStart!.y)throw Error('reconstruction table bounds');
         const plain=(w:TextRun):TextRun=>({text:w.text,x:w.x,y:w.y,width:w.width});
-        inspectTable({page:page.page,width:page.width,kind:h.kind,labels:[...(h.labels??[]),...extraLabels].map(plain),
-          body:body.flatMap(w=>{const edges=gridAt(w.y);const column=col(w);return edges&&column>=0&&w.y<bottom? [{run:plain(w),column,edges,sourceLeft:w.source.x,sourceRight:w.source.x+w.source.width}]:[];}),
+        inspectTable({page:page.page,width:page.width,kind:h.kind,labels:[...labels].map(plain),
+          body:body.flatMap(w=>{if(labels.has(w))return [];const edges=gridAt(w.y);const column=col(w);return edges&&column>=0&&w.y<bottom? [{run:plain(w),column,edges,sourceLeft:w.source.x,sourceRight:w.source.x+w.source.width}]:[];}),
           horizontalRules:(page.horizontalRules??[]).filter(r=>r.y>=top&&r.y<=bottom+unit&&r.right>left&&r.left<right).map(r=>({y:r.y,left:Math.max(left,r.left),right:Math.min(right,r.right)})),
           verticalRules:(page.verticalRules??[]).filter(r=>r.x>=left-unit&&r.x<=right+unit&&r.bottom>top&&r.top<bottom).map(r=>({x:r.x,top:Math.max(top,r.top),bottom:Math.min(bottom,r.bottom)}))});
       }
