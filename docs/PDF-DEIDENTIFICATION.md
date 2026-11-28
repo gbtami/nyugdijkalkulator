@@ -7,22 +7,27 @@ can permit re-identification. Even after review the result is sensitive.
 
 ## Run privately
 
-Install Python dependencies in a virtual environment and build the app before
-working offline:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and the
+Node dependencies before working offline. The optional Python tools require
+Python 3.10 or later; uv manages the project `.venv` on Linux, macOS and Windows.
+No manual activation is necessary. Keep `uv.lock` under version control;
+regenerate it with `uv lock` when intentionally changing dependencies.
 
 ```sh
-python3 -m venv .venv-redact
-source .venv-redact/bin/activate
-python -m pip install -r scripts/requirements-anonymize.txt
+uv sync --group redact
 npm ci
 npm run build
-python scripts/anonymize-pdf.py /path/to/original.pdf /path/to/test-copy.pdf
 ```
 
-On Windows activate with `.venv-redact\Scripts\activate` (cmd.exe) or use
-`.venv-redact\Scripts\python.exe` instead of `python`. The Python package is
-optional and separately licensed; PyMuPDF is distributed under AGPL or a
-commercial license. It is not included in the browser app.
+Disconnect from the internet before processing a personal document. Use the
+already prepared environment without dependency synchronization or downloads:
+
+```sh
+uv run --offline --no-sync python scripts/anonymize-pdf.py /path/to/original.pdf /path/to/test-copy.pdf
+```
+
+The Python package is optional and separately licensed; PyMuPDF is distributed
+under AGPL or a commercial license. It is not included in the browser app.
 
 Open the printed temporary preview path in a trusted **local offline** PDF
 reader while the command is waiting. Review every page at readable zoom,
@@ -64,9 +69,16 @@ current project policy. See PRIVACY.md for conditions before any collection.
 
 ## Validation
 
-After `npm run build`, install the optional ReportLab fixture dependency and
-run `python tests/test_anonymize_pdf.py -v`. The tests use invented records,
-including header identifiers, employer names, attachments, hidden text and
+Prepare both optional dependency groups (while online), then run the tests
+using the existing environment:
+
+```sh
+uv sync --group redact --group fixtures
+npm run build
+uv run --offline --no-sync python tests/test_anonymize_pdf.py -v
+```
+
+The tests use invented records, including header identifiers, employer names, attachments, hidden text and
 split/headerless rows. No real input or resulting PDF belongs in the repository.
 First evaluate the tool privately against trusted authentic layouts; a failure
 is useful feedback via its non-sensitive stage/code only. No release or

@@ -1,0 +1,14 @@
+[project]
+name = "nyugdijkalkulator-tools"
+version = "0.1.0"
+description = "Optional local PDF development tools for Nyugdíjkalkulátor"
+requires-python = ">=3.10"
+dependencies = []
+
+[dependency-groups]
+redact = ["PyMuPDF==1.26.7"]
+fixtures = ["reportlab==4.4.9"]
+
+[tool.uv]
+package = false
+default-groups = []

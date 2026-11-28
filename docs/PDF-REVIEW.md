@@ -25,7 +25,7 @@ Only simple ordinary employment records with a recognised category hint are used
 `npm ci`, `npm test`, `npm run build`, `npm run dev`. Generate a fictional PDF outside Git:
 
 ```sh
-python scripts/make-synthetic-pdf.py /tmp/synthetic-pension-registry.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py /tmp/synthetic-pension-registry.pdf
 npm run --silent pdf:probe -- /tmp/synthetic-pension-registry.pdf
 ```
 

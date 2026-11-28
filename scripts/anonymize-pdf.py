@@ -151,7 +151,7 @@ def main():
     args = parser.parse_args()
     stage = 'előkészítés'
     if fitz is None:
-        print('Telepítse a PyMuPDF csomagot a dokumentáció szerint.')
+        print('Előbb futtassa: uv sync --group redact (internetkapcsolattal, PDF nélkül).')
         return 1
     try:
         source, output = args.source.resolve(), args.output.resolve()

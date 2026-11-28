@@ -121,7 +121,7 @@ field validation and complete historical amendment audit remain outstanding.
 Synthetic-only release restrictions unchanged.
 
 ```sh
-uv run --with reportlab python scripts/make-synthetic-pdf.py --jenyi-career /tmp/synthetic-pension-jenyi-career.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --jenyi-career /tmp/synthetic-pension-jenyi-career.pdf
 npm run build
 node scripts/test-jenyi-career-pdf.mjs /tmp/synthetic-pension-jenyi-career.pdf
 ```
@@ -166,7 +166,7 @@ MÁK comparison, authentic PDF field semantics and full historical amendment
 chain remain outstanding.
 
 ```sh
-uv run --with reportlab python scripts/make-synthetic-pdf.py --early-jenyi /tmp/synthetic-pension-early-jenyi.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --early-jenyi /tmp/synthetic-pension-early-jenyi.pdf
 npm run build
 node scripts/test-early-jenyi-pdf.mjs /tmp/synthetic-pension-early-jenyi.pdf
 ```
@@ -209,7 +209,7 @@ MÁK comparison, authentic PDF semantics and full historical amendment audit
 remain outstanding; synthetic-only release gate unchanged.
 
 ```sh
-uv run --with reportlab python scripts/make-synthetic-pdf.py --early-jel /tmp/synthetic-pension-early-jel.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --early-jel /tmp/synthetic-pension-early-jel.pdf
 npm run build
 node scripts/test-early-jel-pdf.mjs /tmp/synthetic-pension-early-jel.pdf
 ```
@@ -252,7 +252,7 @@ separately assembled engine inputs. Independent MÁK comparison and authentic
 PDF field validation remain outstanding.
 
 ```sh
-uv run --with reportlab python scripts/make-synthetic-pdf.py --oldest-jel /tmp/synthetic-pension-oldest-jel.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --oldest-jel /tmp/synthetic-pension-oldest-jel.pdf
 npm run build
 node scripts/test-oldest-jel-pdf.mjs /tmp/synthetic-pension-oldest-jel.pdf
 ```

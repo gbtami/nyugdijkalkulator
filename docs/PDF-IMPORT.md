@@ -31,7 +31,7 @@ Use a supported Node release for the selected PDF.js version. The probe reports 
 Optional synthetic PDF generator (requires Python ReportLab and a local Unicode font; not an app dependency):
 
 ```sh
-python scripts/make-synthetic-pdf.py /tmp/synthetic-pension-registry.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py /tmp/synthetic-pension-registry.pdf
 npm run --silent pdf:probe -- /tmp/synthetic-pension-registry.pdf
 ```
 
@@ -48,7 +48,7 @@ The parser accepts case variations and the synthetic `Sorsz.` abbreviation in th
 The optional complete career fixture uses entirely fictional 2006–2025 ordinary earnings (20 insurance and 20 earnings rows), wrapped labels, repeated headers and an intentionally varied header style. Generate it and run the actual PDF.js-to-engine integration check:
 
 ```sh
-python scripts/make-synthetic-pdf.py --career /tmp/synthetic-pension-career.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --career /tmp/synthetic-pension-career.pdf
 npm run build
 node scripts/test-career-pdf.mjs /tmp/synthetic-pension-career.pdf
 ```
@@ -76,7 +76,7 @@ The parser can now associate a leading role-label fragment below a repeated sema
 The optional `--split` career fixture is independently invented, with a split ordinary role in each table, and retains the original career's financial inputs. Both the original and split fixture must yield 274,490 HUF:
 
 ```sh
-python scripts/make-synthetic-pdf.py --career --split /tmp/synthetic-pension-split-career.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --career --split /tmp/synthetic-pension-split-career.pdf
 npm run build
 node scripts/test-career-pdf.mjs /tmp/synthetic-pension-split-career.pdf --split
 ```
@@ -92,7 +92,7 @@ PDF.js now requests drawing operators on candidate headerless pages as well as p
 Generate the five-page fictional fixture, combining split descriptions with omitted repeated headers:
 
 ```sh
-python scripts/make-synthetic-pdf.py --career --split --headerless /tmp/synthetic-pension-headerless-career.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --career --split --headerless /tmp/synthetic-pension-headerless-career.pdf
 npm run build
 node scripts/test-career-pdf.mjs /tmp/synthetic-pension-headerless-career.pdf --split --headerless
 ```

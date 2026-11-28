@@ -83,7 +83,7 @@ inclusion-favourable fictional case, a combined mandate refinement,
 unsupported inputs and multiple benefits preserving only the baseline.
 
 ```sh
-uv run --with reportlab python scripts/make-synthetic-pdf.py --gyes-career /tmp/synthetic-pension-gyes-career.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --gyes-career /tmp/synthetic-pension-gyes-career.pdf
 npm run build
 node scripts/test-gyes-career-pdf.mjs /tmp/synthetic-pension-gyes-career.pdf
 ```
@@ -147,7 +147,7 @@ partial-pension service duration (19 years 94 days) unlike the full-year fixture
 
 ```sh
 for kind in gyet gyed jobseeker; do
-  uv run --with reportlab python scripts/make-synthetic-pdf.py --isolated-benefit "$kind" "/tmp/synthetic-pension-$kind-career.pdf"
+  uv run --group fixtures python scripts/make-synthetic-pdf.py --isolated-benefit "$kind" "/tmp/synthetic-pension-$kind-career.pdf"
 done
 npm run build
 node scripts/test-isolated-benefit-pdf.mjs /tmp/synthetic-pension-gyet-career.pdf gyet
@@ -209,7 +209,7 @@ exempt categories, favourable inclusion, gaps, ambiguous/overlapping rows,
 coverage near the threshold and combination with mandate refinement.
 
 ```sh
-uv run --with reportlab python scripts/make-synthetic-pdf.py --mixed-benefit /tmp/synthetic-pension-mixed-benefit-career.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --mixed-benefit /tmp/synthetic-pension-mixed-benefit-career.pdf
 npm run build
 node scripts/test-mixed-benefit-pdf.mjs /tmp/synthetic-pension-mixed-benefit-career.pdf
 ```

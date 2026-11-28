@@ -19,5 +19,6 @@ __pycache__/
 # Private local PDF probe output (even amount-free diagnostics).
 /blocked-years*.json
 
-# Optional local PDF de-identification virtual environment.
+# Optional local Python tooling environments.
+.venv/
 .venv-redact/

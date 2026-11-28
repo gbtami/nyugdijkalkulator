@@ -226,7 +226,7 @@ fixture is independently invented, deliberately probing the cap, not a
 real person's records. Generate and verify:
 
 ```sh
-uv run --with reportlab python scripts/make-synthetic-pdf.py --early-ceilings /tmp/synthetic-pension-early-ceilings.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --early-ceilings /tmp/synthetic-pension-early-ceilings.pdf
 npm run build
 node scripts/test-early-ceilings-pdf.mjs /tmp/synthetic-pension-early-ceilings.pdf
 ```
@@ -288,7 +288,7 @@ partial 1999, capped 2012 and uncapped 2013; expected 8,220 divisor days,
 348,045 HUF test amount. Run:
 
 ```sh
-uv run --with reportlab python scripts/make-synthetic-pdf.py --daily-ceilings /tmp/synthetic-pension-daily-ceilings.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --daily-ceilings /tmp/synthetic-pension-daily-ceilings.pdf
 npm run build
 node scripts/test-daily-ceilings-pdf.mjs /tmp/synthetic-pension-daily-ceilings.pdf
 ```
@@ -339,7 +339,7 @@ test compares the complete result with an independently constructed annual
 input, not an authority award. Run:
 
 ```sh
-uv run --with reportlab python scripts/make-synthetic-pdf.py --reported-bases /tmp/synthetic-pension-reported-bases.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --reported-bases /tmp/synthetic-pension-reported-bases.pdf
 npm run build
 node scripts/test-reported-bases-pdf.mjs /tmp/synthetic-pension-reported-bases.pdf
 ```
@@ -386,7 +386,7 @@ sequential distinct categories and blocked ambiguous records. The fictional
 constructed annual input to the actual imported result, not an authority award.
 
 ```sh
-uv run --with reportlab python scripts/make-synthetic-pdf.py --historical-bases /tmp/synthetic-pension-historical-bases.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --historical-bases /tmp/synthetic-pension-historical-bases.pdf
 npm run build
 node scripts/test-historical-bases-pdf.mjs /tmp/synthetic-pension-historical-bases.pdf
 ```
@@ -497,7 +497,7 @@ MÁK/pension-authority comparison, authentic layout/field validation and browser
 checks remain open. No new release approval or historical questions for users.
 
 ```sh
-uv run --with reportlab python scripts/make-synthetic-pdf.py --concurrent-career /tmp/synthetic-pension-concurrent-career.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --concurrent-career /tmp/synthetic-pension-concurrent-career.pdf
 npm run build
 node scripts/test-concurrent-career-pdf.mjs /tmp/synthetic-pension-concurrent-career.pdf
 ```
@@ -623,7 +623,7 @@ standard-rate scenario; not confirmation of individual payroll or pension
 netting in transitional cases.
 
 ```sh
-uv run --with reportlab python scripts/make-synthetic-pdf.py --transition-bases /tmp/synthetic-pension-2020-transition.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --transition-bases /tmp/synthetic-pension-2020-transition.pdf
 npm run build
 node scripts/test-transition-bases-pdf.mjs /tmp/synthetic-pension-2020-transition.pdf
 ```
@@ -715,7 +715,7 @@ allocation, absences, same-family overlap and 2020 concurrent transition
 remain unresolved; synthetic-only release gate unchanged.
 
 ```sh
-uv run --with reportlab python scripts/make-synthetic-pdf.py --capped-concurrent /tmp/synthetic-pension-capped-concurrent.pdf
+uv run --group fixtures python scripts/make-synthetic-pdf.py --capped-concurrent /tmp/synthetic-pension-capped-concurrent.pdf
 npm run build
 node scripts/test-capped-concurrent-pdf.mjs /tmp/synthetic-pension-capped-concurrent.pdf
 ```
