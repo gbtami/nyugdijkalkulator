@@ -339,3 +339,11 @@ See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md), phase 174. No new
 verified legal rule or effective interval, no evidence promotion; dates,
 classification, effective historical cap settlement and independent official
 validation unresolved. Synthetic tests only; release gates unchanged.
+
+Phase 176 extends ORD-25 (D for conditional preparation, U for authoritative
+netting and source semantics) to a restricted 2012 capped EKHO/wage/absence
+shape. See [EKHO](EKHO.md): 2005 CXX §§4(2),9(1), 2011 CLXXXVIII §55(1),
+Tny §22(1)(g), (6), (10), Vhr §16, existing ORD-08 and MW-01. The original
+base ceiling screens, separate divisor/service, standard payment-year
+assumption and hypothetical netting are not independent legal validation.
+No evidence promotion or public release approval.

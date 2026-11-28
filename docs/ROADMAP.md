@@ -331,3 +331,8 @@ above remain in force.
   in concurrent relationships; preserve recognised service and subtract the
   exact leave days once from the divisor. See [EKHO](EKHO.md). Default guard,
   prefill restriction, independent validation and public release gates unchanged.
+
+- [x] Phase 176: restricted conditional capped 2012 EKHO with partial insurance,
+  reported absence reconciliation, original-base ceiling screens and safe
+  failure diagnostics. See [EKHO](EKHO.md). Default guard, MÁK prefill
+  restriction, independent validation and public release gates unchanged.

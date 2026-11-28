@@ -3663,3 +3663,55 @@ test('2013 EKHO explicitly discloses leave assumption before and after opt-in',a
   try {action.click();assert.match(previewText(view.replacement),/8 nap fizetés nélküli szabadságot az osztószámból kizárunk/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 176: independently invented, capped 2012 example with partial and full
+// recognised employment, separate wages, EKHO and non-earning day reports.
+function cappedEkhoCareer() {
+  const l=career(),w=l.earnings.find(r=>r.start==='2012-01-01'),i=l.insurance.find(r=>r.start===w.start);
+  w.end='2012-06-30';w.regular=1800000;w.paidPensionContribution=180000;
+  i.end=w.end;i.recognisedDays=177;
+  const w2=wage(2012,{serial:201,start:'2012-07-01',regular:1800000,paidPensionContribution:180000});
+  l.earnings.push(w2);l.insurance.push(insurance(w2));l.serviceStatements[0].days-=5;
+  l.earnings.push(wage(2012,{serial:202,start:'2012-08-01',end:'2012-10-31',regular:400000,paidPensionContribution:40000}));
+  l.earnings.push(wage(2012,{serial:203,category:'ekho',ekhoEvidence:true,start:'2012-08-01',end:'2012-11-30',regular:null,contributionBase:1000000,paidPensionContribution:39000}));
+  l.earnings.push(wage(2012,{serial:204,category:'ekho',ekhoEvidence:true,start:'2012-08-01',end:'2012-11-30',regular:null,contributionBase:200000,paidPensionContribution:30000}));
+  l.earnings.push(wage(2012,{serial:205,category:'unpaid',unpaidLeave:true,start:'2012-02-01',end:'2012-02-03',regular:null,unpaidDays:3}));
+  l.earnings.push(wage(2012,{serial:206,category:'unpaid',start:'2012-04-04',end:'2012-04-05',regular:null,unpaidDays:2}));
+  l.earnings.push(wage(2012,{serial:207,category:'unpaid',unpaidLeave:true,start:'2012-09-11',end:'2012-09-13',regular:null,unpaidDays:3}));
+  return l;
+}
+test('2012 conditional EKHO reconciles partial insurance separately, uses original base cap and shared supplemented tax',()=>{
+  const r=get(cappedEkhoCareer()),p=prepareSimplifiedPdf(r,[2012]);
+  assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
+  const probe=blockedYearProbe(r).years.find(y=>y.year===2012);
+  assert.equal(probe.ekho2012ScenarioCheck,'available');assert.equal(probe.ekhoScenarioAvailable,true);
+  assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7300);assert.equal(p.input.amountServiceDays,7300);
+  const e=year(p,2012);assert.equal(e.status,'ekho-scenario');assert.equal(e.row.days,358);assert.equal(e.trace.recognisedInsuranceDays,361);
+  assert.equal(e.trace.unpaidLeaveDays,6);assert.equal(e.trace.unidentifiedAbsenceDays,2);assert.equal(e.trace.historicalCeiling,7768600);
+  assert.equal(e.row.regular,4732000);assert.equal(e.row.capAlreadyApplied,true);
+  const n=netEarnings(e.row);assert.equal(n.regularAfterContributions,3951740);
+  assert.equal(n.annualised,4040047);assert.equal(n.supplement,436333);assert.equal(n.tax,700566);assert.equal(n.net,3251174);
+  const c=estimatePdfComparison(r,[2012]);assert.equal(c.status,'calculated');assert.equal(c.result.detailed.calculation.annual.find(a=>a.year===2012).net,n.net);
+  assert.throws(()=>privateMakFill(r,[2012]),/EKHO scenario not representable/);
+});
+test('2012 EKHO rejects unsupported absence and original-base cap allocation, with safe failure diagnostics',()=>{
+  for(const [mutate,reason] of [
+    [l=>{l.insurance.find(i=>i.start==='2012-01-01').recognisedDays--;l.serviceStatements[0].days--;},'recognised-days'],
+    [l=>{l.earnings.find(r=>r.serial===202).regular=2800000; l.earnings.find(r=>r.serial===203).contributionBase=2000000;l.earnings.find(r=>r.serial===203).paidPensionContribution=78000;},'annual-original-base-cap'],
+    [l=>{const e=l.earnings.find(r=>r.serial===203);e.end='2012-08-10';},'ekho-period-cap'],
+    [l=>{l.earnings.find(r=>r.serial===206).unpaidDays=1;},'review-issues'],
+  ]) {
+    const l=cappedEkhoCareer();mutate(l);const r=get(l),probe=blockedYearProbe(r).years.find(y=>y.year===2012);
+    assert.equal(probe.ekho2012ScenarioCheck,reason);assert.equal(probe.ekhoScenarioAvailable,false);
+    assert.equal(year(prepareSimplifiedPdf(r,[2012]),2012).status,'unavailable');
+  }
+  const row=year(prepareSimplifiedPdf(get(cappedEkhoCareer()),[2012]),2012).row;
+  for(const change of [{capAlreadyApplied:undefined},{regular:7600000},{capDays:366}])assert.throws(()=>netEarnings({...row,...change}),RangeError);
+});
+test('2012 EKHO confirmation discloses original base ceiling and absence assumptions',async()=>{
+  const view=await renderPreview(get(cappedEkhoCareer()));assert.match(previewText(view),/2012: külön kifizetéseket/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='EKHO feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/2 további, nem azonosított távolléti napot/);assert.match(previewText(view.replacement),/az eredeti EKHO-alappal ellenőrizve/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

@@ -193,3 +193,45 @@ netting and shared annual tax, duplicates, malformed leave and special
 regimes, and UI disclosure. Independent authority validation, actual
 absence attribution and netting remain outstanding; 2011–12 still blocked.
 No evidence promotion or public release approval.
+
+## Phase 176 — conditional capped 2012 EKHO and absence reconciliation
+
+For the 2026 preview, extend the separate-payment and EKHO netting hypotheses
+only to the restricted 2012 shape with two nonoverlapping ordinary insurance
+records, one partially recognised, exact wage matches and overlapping ordinary
+wages, explicit or unclassified unpaid records without monetary fields, and
+concurrent full-rate EKHO. Reconcile the partial record's recognition deficit
+exactly against its reported absence intervals. Preserve the authority's total
+service. Assume all reported absence days have no qualifying earnings in any
+concurrent relationship; count the remaining union once for the divisor and
+conservative ceiling screen. Unclassified unpaid days remain unclassified.
+Require exact day counts, disjoint contained absences, full wage coverage,
+ordinary wages at least 12 times the general minimum (93,000 HUF; 298/2011
+(XII. 22.) §§2(1), 3(1)), and existing ratio and duplicate guards.
+
+The [2012 historical Ekho Act](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.13)
+(2005 CXX §§4(2),9(1)) includes the original full-rate EKHO base in the
+pension contribution ceiling assessment and provides an 11.1% reduced rate
+for above-ceiling income, including the per-relationship cap. The
+[2012 budget act](https://njt.jog.gov.hu/jogszabaly/2011-188-00-00), 2011
+CLXXXVIII §55(1), sets the daily ceiling at 21,700 HUF in 2012. Use unchanged
+ordinary gross plus ORIGINAL EKHO bases against the reduced annual ceiling;
+also screen each EKHO record and the aggregate EKHO base against its paid-day
+period/union ceiling. The latter is a deliberately conservative screen, not
+an adjudication of relationship identity or legal cap settlement. No clipping,
+allocation or lower-rate inference. The engine requires an explicitly
+non-clipped capped input and repeats the original-base annual check. The
+historical source chain, payment dates, special eligibility and actual cap
+settlement are not fully verified.
+
+Reuse 61% pension gross and the hypothetical 5.5% deduction, the existing
+standard 2012 ordinary 18.5% deduction, and the existing annual notional PIT
+calculation (16% with 27% supplement above 2,424,000 HUF of annualised
+contribution-reduced income). Assume ordinary 2012 payment-year rules, not
+the old-law January transition for prior-year income; no payment dates are
+inferred. The exact applicable amendment chain and payment timing remain
+unverified. Both conditional modes share this scenario; MÁK prefill remains
+blocked. No change to other statutory rates. No independent official amount
+validation or proportional-service refinement. The default block and public
+release gates remain unchanged. The amount-free probe reports the first
+failed 2012 scenario guard as `ekho2012ScenarioCheck`. Synthetic tests only.
