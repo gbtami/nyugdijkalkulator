@@ -12,3 +12,6 @@ private/
 
 # Private copies of historical legislation and version evidence; never publish.
 /docs/legal-sources/local/
+
+# Local Python tooling bytecode.
+__pycache__/

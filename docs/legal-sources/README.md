@@ -19,3 +19,9 @@ The command returns nonzero for missing or altered files. A reprinted PDF may co
 - The 1996 and 1997 PDFs are named by version identifier pending confirmation of the displayed intervals; do not infer an exact date from the version suffix or printing timestamp.
 - The local directory is Git-ignored in its entirety. Do not force-add its contents, publish the private ZIP, or copy it to `dist/` or a public server. Maintain a separate private backup. This approach respects the conservative non-republication policy adopted for [NJT's terms](https://njt.jog.gov.hu/felhasznalasi_feltetelek); seek written permission before redistributing NJT-generated copies. Statutory text and NJT's editorial/database presentation are distinct issues.
 - Store legislative references only. Never put actual pension registry PDFs, user financial data, login details, cookies or session information here or in the repository. No archive access at runtime, no network retrieval in the calculator, no changes to release gates.
+
+## Offline version resolution and source staging
+
+See [the NJT research utility](../../scripts/njt/README.md) for a manual browser
+selector export, offline date-to-version resolution and private PDF staging.
+It makes no automated requests and does not change curated source checksums.
