@@ -23,3 +23,21 @@ Before enabling 2027:
 4. Add isolated minimum-rule tests using a fixed earnings basis, covering full/partial status, low basis, reduced amount-service time, and the year boundary. Keep official 2026 observations immutable. Add end-to-end 2027 reference fixtures when available.
 
 All sources are developer references only. No runtime fetching or personal data transfer.
+
+## Phase 157–158 preview: explicit sensitivity scenario, not a new rule pack
+
+A separate local PDF planning panel now allows a 2027 target date, one continuous
+ordinary employment supplement through December 2026, an editable hypothetical
+national net wage growth percentage (10% illustrative default), and an explicit
+number of assumed fully recognised 2027 service days with no income. 2027 wages,
+benefit amounts and eligibility are not modelled. The underlying PDF review and
+statutory award date remain in 2026; no future rule pack is enabled. Earlier
+annual net traces are recalculated with the 2026 factors through 2025 multiplied
+by (1 + assumed growth), rounded to thousandths; 2026 stays unity. Recompute the
+final amount with the 2026 final-stage rules and actual divisor/service totals,
+including re-evaluation of both branches of a supported favourable comparison.
+Reject insufficient earnings coverage rather than synthesising future earnings.
+The 2026 floor, degression and other final-stage assumptions are illustrative;
+the unverified 2027 changes above are not implemented. Do not treat the output
+as a 2027 statutory estimate. No new legal parameters or evidence promotion.
+Synthetic-only scope; no persistence or network access.

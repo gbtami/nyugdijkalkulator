@@ -3063,3 +3063,48 @@ test('recent employment: split rate changes do not create separate proportional-
  const r=normal(),periods=[recentPeriod('2026-01','2026-02',161400,4),recentPeriod('2026-03','2026-03',161400,4)];
  const {supplement:s}=estimateSupplementedPdf(r,periods);assert.equal(s.addedServiceDays,90);assert.equal(s.addedAmountDays,45);
 });
+
+// Hypothetical 2027 scenario: independently invented records only.
+test('forecast through December uses annual 2026 service and scales through 2025 only',async()=>{
+ const {forecastPdf2027}=await import('../dist/pdf/simplified-estimate.js');
+ const r=careerThrough2024(), before=structuredClone(r);
+ const periods=[recentPeriod('2025-01','2025-12'),recentPeriod('2026-01','2026-09',390000),recentPeriod('2026-10','2026-12',195000,4)];
+ const scenario={start:'2027-07-01',growthTenths:100,extraServiceDays:90};
+ const f=forecastPdf2027(r,periods,scenario), zero=forecastPdf2027(r,periods,{...scenario,growthTenths:0,extraServiceDays:0});
+ assert.equal(f.supplement.addedServiceDays,730);assert.equal(f.supplement.addedAmountDays,730);
+ assert.equal(f.supplement.uncoveredDays,0);assert.equal(f.simplified.serviceDays,zero.simplified.serviceDays+90);
+ assert.equal(f.simplified.days,zero.simplified.days);
+ assert.equal(f.simplified.annual.find(a=>a.year===2025).forecastFactorThousandths,1100);
+ assert.equal(f.simplified.annual.find(a=>a.year===2026).forecastFactorThousandths,1000);
+ assert.equal(f.simplified.annual.find(a=>a.year===2026).valorised,zero.simplified.annual.find(a=>a.year===2026).valorised);
+ assert.ok(f.simplified.final>zero.simplified.final);assert.deepEqual(r,before);
+ assert.throws(()=>estimateSupplementedPdf(r,periods),/teljes hónapokra/);
+ for(const change of [{start:'2026-12-31'},{start:'2027-02-29'},{extraServiceDays:182},{growthTenths:100.1}])assert.throws(()=>forecastPdf2027(r,periods,{...scenario,...change}),RangeError);
+});
+test('forecast UI shares wage rows and clears stale forecast on edits',async()=>{
+ const view=await renderPreview(normal()),panel=view.children.find(n=>n.className==='pdf-recent-employment');
+ const forecast=previewFind(panel,n=>n.className==='pdf-retirement-forecast');assert.ok(forecast);
+ const row=previewFind(panel,n=>n.className==='pdf-recent-row'),inputs=row.children.filter(n=>n.tag==='label').map(n=>n.children[0]);
+ inputs[1].value='2026-12';inputs[2].value='420000';
+ const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+ try {
+  previewFind(forecast,n=>n.tag==='button'&&n.textContent==='2027. évi előrejelzés').click();
+  assert.match(previewText(forecast),/Egyszerűsített előrejelzés/);assert.match(previewText(forecast),/Szemléltető előrejelzés/);
+  inputs[2].oninput();assert.doesNotMatch(previewText(forecast),/Egyszerűsített előrejelzés/);
+ } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('forecast re-evaluates both supported favourable branches instead of carrying the old selection',async()=>{
+ const {forecastPdf2027}=await import('../dist/pdf/simplified-estimate.js');
+ const {forecast2027}=await import('../dist/pdf/retirement-forecast.js');
+ const r=get(gyesCareer()),before=estimatePdfComparison(r);
+ assert.equal(before.result.detailed.status,'favourable-calculated');
+ const scenario={start:'2027-07-01',growthTenths:120,extraServiceDays:60};
+ const f=forecastPdf2027(r,[recentPeriod('2026-01','2026-12')],scenario);
+ const c=before.result.detailed.comparison,extra=f.supplement.annual.map(a=>netEarnings(a.row));
+ const branch=k=>forecast2027([...c.commonAnnual,...c[k].annual,...extra],f.supplement.serviceDays,f.supplement.amountServiceDays,scenario);
+ assert.equal(f.detailed.final,Math.max(branch('included').final,branch('excluded').final));
+});
+test('forecast rejects insufficient coverage and does not invent wage supplementation',async()=>{
+ const {forecast2027}=await import('../dist/pdf/retirement-forecast.js');
+ assert.throws(()=>forecast2027([{year:2026,net:250000,days:30,factorThousandths:1000}],20*365,20*365,{start:'2027-07-01',growthTenths:100,extraServiceDays:0}),/lefedettség/);
+});

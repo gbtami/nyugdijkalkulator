@@ -29,8 +29,19 @@ export function recentEmploymentWindow(coverageEnd:string,start:string):{from:st
   return {from:monthDate(firstMonth).slice(0,7),to:monthDate(lastMonth).slice(0,7)};
 }
 
+/** Planning only: allow December 2026 without enabling a 2027 statutory award. */
+export function forecastEmploymentWindow(coverageEnd:string) {
+  if(!validDate(coverageEnd)||coverageEnd>='2026-01-01')return;
+  return {from:`${Math.max(2025,Number(coverageEnd.slice(0,4))+1)}-01`,to:'2026-12'};
+}
 export function prepareRecentEmployment(input:PensionInput,coverageEnd:string,periods:readonly RecentEmploymentPeriod[]) {
-  const window=recentEmploymentWindow(coverageEnd,input.start);
+  return prepareEmployment(input,coverageEnd,periods,recentEmploymentWindow(coverageEnd,input.start),input.start);
+}
+export function prepareForecastEmployment(input:PensionInput,coverageEnd:string,periods:readonly RecentEmploymentPeriod[]) {
+  const {input:prepared,...trace}=prepareEmployment(input,coverageEnd,periods,forecastEmploymentWindow(coverageEnd),'2027-01-01');
+  return {...trace,serviceDays:prepared.serviceDays,amountServiceDays:prepared.amountServiceDays};
+}
+function prepareEmployment(input:PensionInput,coverageEnd:string,periods:readonly RecentEmploymentPeriod[],window:{from:string;to:string}|undefined,end:string) {
   if(!window||!periods.length||periods.length>24)throw new RangeError('Nincs megadható időszak vagy hiányzik a munkabér.');
   const ordered=periods.map(p=>({...p,first:monthIndex(p.from),last:monthIndex(p.to)})).sort((a,b)=>a.first-b.first);
   const totals=new Map<number,{first:number;last:number;gross:number}>();
@@ -61,6 +72,6 @@ export function prepareRecentEmployment(input:PensionInput,coverageEnd:string,pe
     amountServiceDays:input.amountServiceDays+addedAmountDays,pensionType:serviceDays>=20*365?'full':'partial'};
   // Everything outside the one explicit employment relationship stays outside
   // the scenario; not proof of no earnings/service, never zero-filled rows.
-  const uncoveredDays=(Date.parse(input.start)-Date.parse(coverageEnd))/DAY-1-addedServiceDays;
+  const uncoveredDays=(Date.parse(end)-Date.parse(coverageEnd))/DAY-1-addedServiceDays;
   return {input:supplemented,annual,addedServiceDays,addedAmountDays,uncoveredDays};
 }

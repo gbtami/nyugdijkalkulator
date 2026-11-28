@@ -1,4 +1,4 @@
-import {recentEmploymentWindow,type RecentEmploymentPeriod} from './recent-employment.js';
+import {forecastEmploymentWindow,recentEmploymentWindow,type RecentEmploymentPeriod} from './recent-employment.js';
 import {mixed1998Scenario} from './mixed-1998.js';
 import {sequential1996Scenario} from './sequential-1996.js';
 import {benefitLabels} from './registry-layout.js';
@@ -6,7 +6,7 @@ import {divisorDraft,planDivisorDraft} from './divisor-draft.js';
 import {ordinaryBaseDraft,planOrdinaryDraft,jenyiSalaryDraft,planJenyiSalaryDraft} from './ordinary-draft.js';
 import { installSourceDialog } from './source-dialog.js';
 import { readPdfReview } from './browser-reader.js';
-import {baselineAuditRows, estimatePdfComparison, estimateSupplementedPdf, missingEarningsScenarioDays, type BaselineAssumption, type BaselineBlocker} from './simplified-estimate.js';
+import {baselineAuditRows, estimatePdfComparison, estimateSupplementedPdf, forecastPdf2027, missingEarningsScenarioDays, type BaselineAssumption, type BaselineBlocker} from './simplified-estimate.js';
 import type { RegistryReview, ReviewCode } from './annual-review.js';
 import { FormError, validStart, type FormFields, type RowFields } from '../form-data.js';
 import { hasEnteredValues, PrefillSession, type YearStatus } from './prefill.js';
@@ -466,12 +466,14 @@ function renderRecentEmployment(review:RegistryReview,years:readonly number[],wi
     el('p',`Teljes hónapok: ${window.from} – ${window.to}. Egyetlen folyamatos munkaviszony, bér- vagy munkaidőváltozás esetén új sor. A PDF-ben részben szereplő év, tört hónap, más jogviszony vagy ellátás még nem adható meg.`),
     el('p','Csak rendszeres, teljes havi bruttó munkabér (egyben a teljes járulékalap), fizetés nélküli nap, külön jutalom, egyéb jövedelem vagy eltérő járulékszabály nélkül. A szokásos levonásokkal számolunk. A meg nem adott időszakra nem számolunk további keresetet vagy szolgálati időt; ez feltételezés, nem igazolt adat. A PDF feltételezései megmaradnak.'));
   const rows=el('div'),result=el('div');result.setAttribute('aria-live','polite');
+  const forecastWindow=review.coverage&&forecastEmploymentWindow(review.coverage.end);
+  const forecastResult=el('div');forecastResult.setAttribute('aria-live','polite');
   type Entry={node:HTMLElement;from:HTMLInputElement;to:HTMLInputElement;gross:HTMLInputElement;hours:HTMLInputElement};
   const entries:Entry[]=[];
-  const invalidate=()=>{result.replaceChildren();};
+  const invalidate=()=>{result.replaceChildren();forecastResult.replaceChildren();};
   const field=(node:HTMLElement,title:string,type:string,value:string)=>{
     const label=el('label',title),input=el('input');input.type=type;input.value=value;
-    if(type==='month'){input.min=window.from;input.max=window.to;input.placeholder='ÉÉÉÉ-HH';}
+    if(type==='month'){input.min=window.from;input.max=forecastWindow?.to??window.to;input.placeholder='ÉÉÉÉ-HH';}
     else {input.inputMode='numeric';input.min='1';input.step='1';}
     label.append(input);node.append(label);input.addEventListener('input',invalidate);return input;
   };
@@ -480,7 +482,7 @@ function renderRecentEmployment(review:RegistryReview,years:readonly number[],wi
     invalidate();
     const last=entries.at(-1)?.to.value;
     const next=last&&/^202[56]-(0[1-9]|1[0-2])$/.test(last)?new Date(Date.UTC(Number(last.slice(0,4)),Number(last.slice(5)),1)).toISOString().slice(0,7):window.from;
-    const from=next<=window.to?next:'',end=from?(from.slice(0,4)===window.to.slice(0,4)?window.to:`${from.slice(0,4)}-12`):'';
+    const from=next<=(forecastWindow?.to??window.to)?next:'',end=from?(from>window.to?from:from.slice(0,4)===window.to.slice(0,4)?window.to:`${from.slice(0,4)}-12`):'';
     const node=el('div');node.className='pdf-recent-row';
     const entry:Entry={node,from:field(node,'Kezdő hónap','month',from),to:field(node,'Utolsó hónap','month',end),gross:field(node,'Havi bruttó (Ft)','number',''),hours:field(node,'Napi munkaóra','number','8')};
     entry.hours.max='8';entry.gross.max='1000000000';
@@ -509,13 +511,41 @@ function renderRecentEmployment(review:RegistryReview,years:readonly number[],wi
       cards.append(simple,detail);result.append(cards,el('p',`További szolgálati idő: ${supplement.addedServiceDays} nap; az összeghez ${supplement.addedAmountDays} nap. Az összeghez figyelembe vett teljes szolgálati évek: ${r.simplified.serviceYears}; szorzó: ${number.format(r.simplified.percent)}%; osztónap: ${number.format(r.simplified.days)}.`));
       const annual=el('ul');for(const a of supplement.annual){const net=r.simplified.annual.find(n=>n.year===a.row.year)!;annual.append(el('li',`${a.row.year}: ${format(a.row.regular)} bruttó, ${format(net.net)} számított nettó, ${a.row.days} osztónap, ${a.service.amountDays} összeghez figyelembe vett szolgálati nap.`));}result.append(annual);
       if(supplement.uncoveredDays)result.append(el('p',`A PDF vége után még ${supplement.uncoveredDays} nap nincs lefedve; erre nem számolunk további keresetet vagy szolgálati időt.`));
-      const notice=el('p','Feltételes, 2026. évi teszteredmény, nem nyugdíjbecslés. Az előző eredmények és szakértői részletek továbbra is csak a PDF-re vonatkoznak. Nincs 2027. évi előrejelzés.');notice.className='notice';result.append(notice);
+      const notice=el('p','Feltételes, 2026. évi teszteredmény, nem nyugdíjbecslés. Az előző eredmények és szakértői részletek továbbra is csak a PDF-re vonatkoznak. Ez a teszt nem 2027. évi előrejelzés.');notice.className='notice';result.append(notice);
     } catch(error) {
       const message=el('p',error instanceof RangeError?error.message:'A kiegészített tesztszámítás nem végezhető el.');message.className='pdf-blocked-heading';result.append(message);
     }
   };
   const actions=el('div');actions.className='pdf-scenario-actions';actions.append(button('Új béridőszak',add),button('Kiegészített tesztszámítás',apply));
-  add();panel.append(rows,actions,result);return panel;
+  add();panel.append(rows,actions,result);
+  if(forecastWindow) {
+    const forecast=el('section');forecast.className='pdf-retirement-forecast';
+    forecast.append(el('h3','4. Tervezett nyugdíj 2027-ben – feltételes előrejelzés'),
+      el('p','Ugyanezekben a bérsorokban 2026 decemberét is megadhatja (csak az előrejelzéshez). A 2027. évi keresetet és ellátás összegét nem számítjuk be. Ha nem dolgozik, a feltételezett elismert szolgálati napokat külön megadhatja; a jogosultságot nem vizsgáljuk.'));
+    const date=field(forecast,'Tervezett kezdőnap','date','2027-01-01');date.min='2027-01-01';date.max='2027-12-31';
+    const growth=field(forecast,'Feltételezett nettó országos keresetnövekedés (%)','number','10');growth.min='-50';growth.max='100';growth.step='0.1';
+    const extra=field(forecast,'2027. évi feltételezett elismert szolgálati napok (kereset nélkül)','number','0');extra.min='0';extra.max='364';
+    forecast.append(el('p','A 10% csak módosítható példafeltevés, nem hivatalos adat. A 2025-ig terjedő valorizációs szorzókat ezzel módosítjuk; a 2026. évi keresetet nem valorizáljuk. A 2026. évi számítási szabályokat használjuk szemléltetésként, a 2027. évi minimumot, jogszabályváltozásokat és új szorzókat még nem alkalmazzuk.'));
+    forecast.append(button('2027. évi előrejelzés',()=>{
+      forecastResult.replaceChildren();
+      try {
+        if(!/^-?\d+(?:\.\d)?$/.test(growth.value)||!extra.value.trim())throw new RangeError('Adja meg a feltételezett növekedést és szolgálati napokat.');
+        const periods=entries.map(e=>({from:e.from.value,to:e.to.value,monthlyGross:Number(e.gross.value),dailyHours:Number(e.hours.value)}));
+        const r=forecastPdf2027(review,periods,{start:date.value,growthTenths:Math.round(Number(growth.value)*10),extraServiceDays:Number(extra.value)},years);
+        const cards=el('div');cards.className='pdf-estimate-comparison';
+        for(const [title,calculation] of [['Egyszerűsített előrejelzés',r.simplified],['Részletes előrejelzés',r.detailed]] as const) {
+          const card=el('div');card.append(el('h4',title));
+          if(calculation){const amount=el('p',`${number.format(calculation.final)} Ft`);amount.className='amount';card.append(amount);}
+          else card.append(el('p','A részletes változat nem érhető el.'));
+          cards.append(card);
+        }
+        forecastResult.append(cards,el('p',`Teljes szolgálati évek az összeghez: ${r.simplified.serviceYears}; szorzó: ${number.format(r.simplified.percent)}%; osztónap: ${number.format(r.simplified.days)}. 2027-ben feltételezett szolgálati idő: ${r.simplified.extraServiceDays} nap.`));
+        if(r.supplement.uncoveredDays)forecastResult.append(el('p',`A PDF vége és 2026 vége között ${r.supplement.uncoveredDays} nap nincs lefedve; erre nem számolunk keresetet vagy szolgálati időt.`));
+        const warning=el('p','Szemléltető előrejelzés, nem hivatalos nyugdíjszámítás. A PDF feltételezései, az ismeretlen keresetek és a kedvezőbb ellátásszámítás korlátai megmaradnak.');warning.className='notice';forecastResult.append(warning);
+      } catch(error) {const message=el('p',error instanceof RangeError?error.message:'Az előrejelzés nem végezhető el.');message.className='pdf-blocked-heading';forecastResult.append(message);}
+    }),forecastResult);panel.append(forecast);
+  }
+  return panel;
 }
 
 function button(text:string,action:()=>void) {

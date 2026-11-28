@@ -247,8 +247,11 @@ above remain in force.
   changes, annual aggregation, proportional service, and explicit uncovered days.
   Same-year PDF merges, partial months, multiple relationships and benefits remain
   unsupported; no future rule pack or public release approval.
-- [ ] Phase 157: future employment/unemployment and planned retirement scenarios.
-- [ ] Phase 158: explicitly hypothetical future valorisation scenarios; never
+- [ ] Phase 157: planned retirement preview (2027 date, employment through 2026,
+  assumed 2027 service days without earnings implemented); future wage and
+  benefit amounts, eligibility and partial months remain deferred.
+- [x] Phase 158: explicitly hypothetical future valorisation scenario with editable
+  growth assumption and unchanged 2026 final-stage mechanics; never
   label forecast factors official or enable an unverified award-year rule pack.
 - [ ] Phase 159: explain baseline, supplements and forecast sensitivity; keep
   historical data uncertainty separate from future parameter sensitivity.
