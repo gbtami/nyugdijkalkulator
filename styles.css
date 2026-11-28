@@ -626,3 +626,13 @@ button.help-button:hover { background: #dcece2; }
 .pdf-estimate-comparison > div { min-width: 0; }
 .pdf-estimate-comparison h4 { margin: 0 0 .5rem; font-size: 1.15rem; }
 .pdf-estimate-comparison .amount { font-size: clamp(2rem, 5vw, 3.5rem); }
+
+/* Phase 154: overview first, progressively disclosed local test details. */
+.pdf-baseline > h3 { font-size: 1.4rem; }
+.pdf-estimate-comparison { gap: .85rem; margin-block: 1rem; }
+.pdf-estimate-comparison > div { background: #f3f6f3; border: 1px solid var(--line); border-radius: .5rem; padding: 1rem; }
+.pdf-estimate-comparison > div p:last-child { margin-bottom: 0; }
+.pdf-calculation-details, .pdf-expert-details, .pdf-scenario-tools { border-top: 1px solid var(--line); padding-block: .5rem; margin-top: .75rem; }
+.pdf-scenario-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pdf-scenario-actions button { max-width: 100%; white-space: normal; }
+.pdf-calculation-details .table-scroll { max-width: 100%; }

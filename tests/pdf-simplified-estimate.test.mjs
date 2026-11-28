@@ -2901,3 +2901,50 @@ for(const [base,amount] of [[61199,null],[61200,110],[204000,365],[205000,365]])
  assert.equal(p.status,'prepared');assert.equal(e.proportionalService?.amountDays??null,amount);
  assert.equal(!!e.mandateServiceUnresolved,amount===null);assert.equal(p.input.amountServiceDays,p.input.serviceDays-365+(amount??365));
 });
+
+// Phase 154: renderer structure with a minimal element double, not a browser
+// accessibility/layout test. Reuse independently invented calculation cases.
+class PreviewElement {
+  constructor(tag){this.tag=tag;this.children=[];this.textContent='';this.className='';this.open=false;}
+  append(...children){this.children.push(...children);}
+  get childElementCount(){return this.children.length;}
+  addEventListener(){}
+}
+const previewText=node=>[node.textContent,...node.children.map(previewText)].join(' ');
+const previewFind=(node,predicate)=>predicate(node)?node:node.children.map(n=>previewFind(n,predicate)).find(Boolean);
+async function renderPreview(review,years=[]){
+  const {renderBaseline}=await import('../dist/pdf/review-ui.js');
+  const previous=globalThis.document;
+  globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try{return renderBaseline(review,years);}finally{
+    if(previous===undefined)delete globalThis.document;else globalThis.document=previous;
+  }
+}
+test('PDF overview keeps ordinary result visible and annual details closed',async()=>{
+  const view=await renderPreview(normal());
+  const comparison=view.children.find(n=>n.className==='pdf-estimate-comparison');
+  assert.ok(comparison);assert.match(previewText(comparison),/274\s490 Ft/);
+  assert.ok(view.children.some(n=>n.className==='notice'));
+  const details=view.children.find(n=>n.className==='pdf-calculation-details');
+  assert.equal(details.open,false);assert.ok(view.children.indexOf(comparison)<view.children.indexOf(details));
+  assert.ok(previewFind(details,n=>n.tag==='table'));
+  assert.equal(view.children.some(n=>n.className==='pdf-expert-details'),false);
+});
+test('blocked PDF shows blockers before optional closed conditional controls',async()=>{
+  const view=await renderPreview(get(missingWageHistory()));
+  assert.equal(view.children.some(n=>n.className==='pdf-estimate-comparison'),false);
+  assert.ok(view.children.some(n=>n.tag==='p'&&n.textContent.includes('Nem előkészíthető évek: 1994, 1995')));
+  const scenarios=view.children.find(n=>n.className==='pdf-scenario-tools');
+  assert.equal(scenarios.open,false);assert.match(previewText(scenarios),/1994: igazolhatatlan kereset/);
+  assert.match(previewText(scenarios),/1995: igazolhatatlan kereset/);
+});
+test('conditional result keeps selected years, reset and deferred benefits visible, research separate',async()=>{
+  const view=await renderPreview(get(mixed1998History()),[1998]);
+  assert.ok(view.children.some(n=>n.className==='notice'&&n.textContent.includes('1998')));
+  assert.ok(view.children.some(n=>n.tag==='button'&&n.textContent.includes('Vissza')));
+  const comparison=view.children.find(n=>n.className==='pdf-estimate-comparison');
+  assert.match(previewText(comparison),/Kedvezőbb ellátásszámítás még nem készült: 1998/);
+  const expert=view.children.find(n=>n.className==='pdf-expert-details');
+  assert.equal(expert.open,false);assert.match(previewText(expert),/matematikai felső korlát/);
+  assert.match(previewText(expert),/Történeti GYES/);
+});

@@ -15,22 +15,21 @@
     <div class="intro">
       <p class="eyebrow">FÜGGETLEN · FEJLESZTŐI ELŐNÉZET</p>
       <h1>Öregségi nyugdíjkalkulátor</h1>
-      <p class="lead">A magyar öregségi nyugdíj összegének számítási lépései, áttekinthetően.</p>
+      <p class="lead">Töltse be a nyugdíjbiztosítási adatok PDF-jét, és tekintse át a számítás eredményét.</p>
       <div class="notice"><strong>Csak tesztelésre!</strong> A jogszabályi ellenőrzés még nem zárult le. Kizárólag kitalált adatokat adjon meg. Az eredmény nem használható nyugdíjbecslésként vagy a jogosultság megállapítására.</div>
-      <details class="scope"><summary>Számítási módszerek</summary><p>Az egyszerűsített becslés a Magyar Államkincstár (MÁK) online kalkulátorának módszertanát követi, a részletes becslés pedig a nyugdíjbiztosítási PDF további használható adatait is figyelembe veszi. Mindkét becslés eltérhet a hivatalosan megállapított nyugdíjtól.</p><p>A hiányzó történeti bér- és járulékadatok pótlását nem várjuk el a felhasználótól. A részletes tesztmód jelzi a feltételezéseket és az egyszerűsített számításra való visszatérést. Az egyszerűsített automatikus PDF-tesztszámítás a támogatott esetekben elérhető. A részletes automatikus tesztszámítás jelenleg csak a támogatott történeti megbízási adatoknál ad külön eredményt. A kézi tesztűrlap külön eszköz.</p></details>
+      <details class="scope"><summary>Mit jelent a két számítás?</summary><p>Az egyszerűsített számítás a Magyar Államkincstár (MÁK) online kalkulátorának módszerét követi. A részletes számítás a PDF további használható adataival pontosít, ahol erre van támogatott szabály. Mindkét összeg eltérhet a hivatalosan megállapított nyugdíjtól.</p><p>Nem várjuk el a hiányzó történeti bér- és járulékadatok pótlását. A feltételezések, éves részletek és fejlesztői eszközök külön megnyithatók.</p></details>
     </div>
     <noscript><p class="notice">A helyi számításhoz JavaScript szükséges. Adatok küldésére nincs lehetőség.</p></noscript>
     <section class="card" aria-labelledby="pdf-title">
-      <h2 id="pdf-title">Automatikus PDF-tesztszámítás</h2>
-      <p>Csak kitalált teszt-PDF-et használjon. Az előnézet a határozat táblázataiból automatikus egyszerűsített tesztszámítást készít, ha az adatok a támogatott körbe tartoznak. Kézi történeti adatbevitelre nincs szükség. A fájl feldolgozása helyben történik.</p>
-      <div class="pdf-start"><div class="field"><div class="label-help"><label for="start">Nyugdíj kezdőnapja</label><span data-help-slot="start"></span></div><input id="start" autocomplete="off" type="date" min="2026-01-01" max="2026-12-31" value="2026-12-01" required aria-describedby="start-hint"><small id="start-hint">Csak 2026. évi kezdőnap. Az ezt megelőző napig számítjuk a kereseteket.</small></div></div>
-      <p class="muted">A kezdőnapot a PDF kiválasztása előtt adja meg. Módosításához törölje a PDF-adatokat, majd töltse be újra a fájlt.</p>
+      <div class="section-heading"><span class="step" aria-hidden="true">1</span><div><h2 id="pdf-title">Nyugdíjbiztosítási adatok betöltése</h2><p>Válasszon kitalált teszt-PDF-et. A fájl feldolgozása helyben történik.</p></div></div>
+      <div class="pdf-start"><div class="field"><div class="label-help"><label for="start">Nyugdíj kezdőnapja</label><span data-help-slot="start"></span></div><input id="start" autocomplete="off" type="date" min="2026-01-01" max="2026-12-31" value="2026-12-01" required aria-describedby="start-hint"><small id="start-hint">Csak 2026. évi kezdőnap. Az ezt megelőző napig számítjuk a kereseteket. A dátumot a fájl kiválasztása előtt adja meg.</small></div></div>
       <div class="toolbar"><label for="pdf-file">Teszt-PDF (legfeljebb 20 MB)</label><input type="file" id="pdf-file" accept="application/pdf,.pdf" disabled><button id="pdf-clear" type="button" class="secondary" disabled>PDF-adatok törlése</button></div>
+      <p class="muted">A kezdőnap módosításához törölje a PDF-adatokat, majd töltse be újra a fájlt.</p>
       <p id="pdf-status" role="status" aria-live="polite"></p>
       <div id="pdf-estimate" aria-live="polite" hidden></div>
     </section>
     <details id="developer-tools" class="card developer-tools">
-      <summary>Kézi fejlesztői tesztek és PDF-ellenőrzés</summary>
+      <summary>Szakértői nézet – kézi tesztek és PDF-ellenőrzés</summary>
       <p class="muted">Az automatikus PDF-tesztszámításhoz nem szükséges fejlesztői eszközök. A kézi mezők szerkesztése és az éves ellenőrzések nem módosítják az automatikus eredményt. A kezdőnap közös; a mintaadatok betöltése és az összes adat törlése a PDF-et is törli.</p>
       <section id="pdf-review" class="card" tabindex="-1" hidden></section>
       <form id="calculator" autocomplete="off" novalidate>

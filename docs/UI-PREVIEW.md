@@ -122,3 +122,36 @@ Phase 116: the conditional detailed panel has an additional collapsed
 monthly-average upper bounds, not pension amounts; incomplete or clipped annual
 bases remain inconclusive, and the combined test requires every bound. No
 change to the existing results, deferred years or synthetic-only release gate.
+
+## Phase 154: overview-first PDF workflow
+
+The existing 2026 synthetic-only automatic PDF workflow is retained. The
+first view shows the document interval, both available monthly test amounts
+and their signed difference, service context, blocking reasons, and an
+explicit warning if the calculation is conditional or uses assumptions.
+The document-only scope (no earnings or service beyond the PDF, no forecast)
+is always visible. Conditional research actions are collapsed by default,
+retain their original individual confirmations, and a selected scenario and
+its reset remain visible. The result heading receives focus after a confirmed
+scenario change. No automatic scenario selection is introduced.
+
+The expandable calculation view contains the unchanged exact annual input
+and trace, per-year refinements, assumptions, and annual preparation. The
+separate expert research view contains the unchanged benefit bound and GYES
+research diagnostics, when available. The separate manual developer form and
+PDF source review remain available. No change to calculation, preparation,
+PDF reading, data persistence, or supported award dates; the public release
+gate is unchanged.
+
+Synthetic browser checks: load a supported ordinary career, verify both
+result panels and document scope precede closed calculation details; open the
+annual audit and check its unchanged result. Load a blocked career and check
+that blockers remain visible, then exercise available conditional actions
+(cancel, confirm, add another scenario, reset). Check expert diagnostics on
+a conditional benefit career, clear the PDF and inspect that all result and
+expert content is removed. Check keyboard access and narrow layout. No real
+applicant records.
+
+Automated renderer structure tests use a minimal element double, not a real
+browser. Local Chromium navigation was blocked by the environment
+(`ERR_BLOCKED_BY_ADMINISTRATOR`), so interactive smoke checks remain pending.

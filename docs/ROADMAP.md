@@ -226,3 +226,27 @@ Annual maintenance: add new year pack only after official coefficients published
 - [ ] Recover original/effective 114/1988 MT and dated Flt award rules to audit statutory benefit ceilings, continued awards and exceptions; clarify actual benefit classification and payment records before full included-benefit netting.
 
 - [x] Phase 153 (FAV-10): distinguish passing aggregate from all independently passing complete annual upper bounds; add independent conditional early unemployment remaining-day thresholds with no cross-year headroom. No legal grouping, missing amounts, pension change or release approval.
+
+## Product usability and retirement planning (phase 154 onward)
+
+Prioritise the applicant workflow and practical usefulness over further
+historical edge-case research. Earlier open items remain open, not resolved
+or waived; defer the 1997–98 sequential service investigation and missing
+historical benefit reconstruction until evidence or material discrepancies
+justify returning to them. All synthetic-only and statutory release gates
+above remain in force.
+
+- [x] Phase 154: overview-first PDF test results, collapsed calculation details,
+  separate expert diagnostics and conditional scenario actions; preserve both
+  estimates, explicit blockers and assumptions. No calculation changes.
+- [ ] Phase 155: concise import summary and distinguish blocking errors,
+  bidirectional uncertainty and potential favourable benefit adjustments.
+- [ ] Phase 156: supplement document coverage with explicit recent earnings and
+  employment intervals; validate dates, overlaps, service and annual aggregation.
+- [ ] Phase 157: future employment/unemployment and planned retirement scenarios.
+- [ ] Phase 158: explicitly hypothetical future valorisation scenarios; never
+  label forecast factors official or enable an unverified award-year rule pack.
+- [ ] Phase 159: explain baseline, supplements and forecast sensitivity; keep
+  historical data uncertainty separate from future parameter sensitivity.
+- [ ] Phase 160: usability, accessibility, mobile and privacy review; reassess
+  independent validation and public release gates separately.
