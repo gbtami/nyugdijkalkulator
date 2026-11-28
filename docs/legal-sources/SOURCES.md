@@ -25,7 +25,10 @@ Local research exports received 2026-11-27. All file paths below are relative to
 | NJT-17 | `1991-IV-1992-03-31.pdf` | [1991 IV, .4](https://njt.jog.gov.hu/jogszabaly/1991-4-00-00.4) | 1992-03-26–1992-06-30, screenshot confirmed | 13 | §26, p. 6; phase 151 |
 | NJT-18 | `114-1988-MT-final.pdf` | [114/1988 MT](https://njt.jog.gov.hu/jogszabaly/1988-114-20-65) | 1990-12-31–1991-02-28, screenshot confirmed | 3 | §§3–7, p. 2; amendment notes, p. 3; phase 151 |
 
-**Total:** eighteen PDFs, 1003 pages. Checksums are maintained in [SHA256SUMS](SHA256SUMS).
+| NJT-19 | `3-1991-MuM.pdf` | [3/1991 (III. 27.) MüM](https://njt.jog.gov.hu/jogszabaly/1991-3-20-39) | 1991-04-01–1991-12-31, screenshot confirmed; retrieved 2026-11-28 | 1 | §§1–2, p. 1; general minimum wage, phase 152 |
+| NJT-20 | `5-1992-MuM.pdf` | [5/1992 (III. 25.) MüM](https://njt.jog.gov.hu/jogszabaly/1992-5-20-39) | 1992-03-25–1993-01-31, screenshot confirmed; retrieved 2026-11-28 | 1 | §§1–2, p. 1; specified industrial cooperatives, phase 152 |
+
+**Total:** twenty PDFs, 1005 pages. Checksums are maintained in [SHA256SUMS](SHA256SUMS).
 
 ## Local validity screenshots
 
@@ -48,6 +51,9 @@ Local research exports received 2026-11-27. All file paths below are relative to
 | NJT-17 | `1991-IV-1992-03-31-idoallapot.png` | 1992-03-26–1992-06-30 |
 | NJT-18 | `114-1988-MT-final-idoallapot.png` | 1990-12-31–1991-02-28 |
 
+| NJT-19 | `3-1991-MuM-idoallapot.png` | 1991-04-01–1991-12-31 |
+| NJT-20 | `5-1992-MuM-idoallapot.png` | 1992-03-25–1993-01-31 |
+
 ## Interpretation limits
 
 The early unemployment texts support the 5% special allowance rate and 10% training rate, but not a universal payment-date window or the meaning of recorded legacy contribution fields. The April 1996 text supplies a 2,500 HUF sickness-benefit base limit and the 65/75% GYED formula, not yet proof that every preserved GYED award is limited to 1,875 HUF/day. The historical PIT text distinguishes taxable social insurance income from GYES/GYET special tax reductions; a complete pension-specific netting model is not established by that fact alone. See [HISTORICAL-BENEFITS](../HISTORICAL-BENEFITS.md), [PRIMARY-SOURCE-AUDIT](../PRIMARY-SOURCE-AUDIT.md) and [LEGAL-EVIDENCE](../LEGAL-EVIDENCE.md). No source status is promoted to V by this catalogue.
@@ -57,3 +63,5 @@ NJT-08/09 support excluding ordinary employer-paid social-insurance benefits fro
 NJT-10/11 confirm the 1991 tax table and old-category monthly credit, not an explicit Flt allowance credit. NJT-12 corroborates the 1997 ordinary taxable GYED interpretation. See phase 149 in HISTORICAL-BENEFITS. NJT-13 closes the 1991 intervening snapshot gap; NJT-06/07 effective intervals remain outstanding. NJT-14/15 confirm the 1992 endpoints for §29 and §37; intervening amendment versions have not all been inspected.
 
 NJT-16/17/18 supply ordinary unemployment benefit formulas and exceptions, not universal upper bounds. NJT-18 is the final consolidated text, not the requested October 1990 snapshot; the relevant January amendment is separately accessible. See phase 151.
+
+NJT-19/20 confirm the general April 1991 wage and specified 1992 industrial cooperative transition dates, not the pension-specific reference or the agriculture/forestry transition. See MINIMUM-WAGE-EVIDENCE phase 152.

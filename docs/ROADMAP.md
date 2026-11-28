@@ -80,7 +80,7 @@
 - [ ] Resolve multi-month/partial-month employee floor allocations, exemptions, authentic PDF base semantics, §39 interpretation and independent final amount validation.
 - [x] Check general statutory monthly minima for 1997 and 1999–2019 against their decrees; resolve the general February 1995 date and document the 1995–97/1999 sector exceptions (phase 74, [MINIMUM-WAGE-EVIDENCE](MINIMUM-WAGE-EVIDENCE.md)).
 - [x] Audit available 1988–94 wage legislation (phase 75, MINIMUM-WAGE-EVIDENCE): distinguish direct, corroborating and missing originals; document 1990 retroactivity rulings and 1992–93 sector exceptions without changing the table.
-- [ ] Obtain missing original wage provisions (1988–91, 1994), including 5/1992 MüM sector follow-up; finish amendment/exception and pension-reference applicability review. Phase 73 checked general 2020–26 values; none of these audits establish every exception.
+- [ ] Obtain remaining original wage provisions (1988–90) and unresolved sector follow-up (including 1992 agriculture/forestry); finish amendment/exception and pension-reference applicability review. Phase 73 checked general 2020–26 values; none of these audits establish every exception.
 - [x] Research concurrent proportional service grouping, record the Tny §§39/43 and Vhr §56 interaction, and explicitly disclose the existing no-reduction assumption for concurrent years (SRV-04, phase 76).
 - [ ] Establish legally permissible concurrent base grouping and rounding, including partly overlapping periods and category/working-time exceptions, before implementing an automatic reduction.
 - [ ] Extend proportional service to multiple records, other absences and special categories; verify authentic amount-service statement formats.

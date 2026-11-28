@@ -50,7 +50,7 @@ for (const [before, start, previous, value, evidence] of [
   ['1990-01-31','1990-02-01',4000,4800,'partial evidence; AB retroactivity'],
   ['1990-08-31','1990-09-01',4800,5600,'direct earnings-month rule; AB retroactivity'],
   ['1990-11-30','1990-12-01',5600,5800,'direct earnings-month rule; AB retroactivity'],
-  ['1991-03-31','1991-04-01',5800,7000,'partial evidence'],
+  ['1991-03-31','1991-04-01',5800,7000,'direct general start; 3/1991 MüM'],
   ['1991-12-31','1992-01-01',7000,8000,'direct general start'],
   ['1993-01-31','1993-02-01',8000,9000,'direct general start'],
   ['1994-01-31','1994-02-01',9000,10500,'direct general start'],

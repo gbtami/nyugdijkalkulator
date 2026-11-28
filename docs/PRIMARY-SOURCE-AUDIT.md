@@ -36,7 +36,7 @@ See [MINIMUM-WAGE-EVIDENCE](MINIMUM-WAGE-EVIDENCE.md) and [HISTORICAL-BENEFITS](
 | High | 89/1990 MT §302 effective March 1991 and December 31, 1991; 51/1991 amendment chain; original ONYF 3516–29 instructions and export mapping | BEN-03 complete rate interval and recorded ratio discrepancy. |
 | High | 89/1990 MT and 1975 II as of April 14, 1996; 1997 preserved GYED and original tax amendments | Conditional historical ceiling and deductions, not a missing-payment estimate. |
 | High | Current MÁK methodology on Tny §22(2)/Vhr §15 grouping and independent examples | Historical source recovery cannot substitute for correct 2026 award grouping or independent final amounts. |
-| Medium | 12/1987 (X.25.) ÁBMH; 3/1989 (IV.1.) ÁBMH; unidentified October 1989 provision; 8/1990 (III.27.) ÁBMH; 3/1991 (III.27.) MüM; 5/1992 (III.25.) MüM | Complete MW-01 earliest original rate/start and sector audit. Direct attempts for 8/1990, 3/1991, 5/1992 unsuccessful, including successor links; no inferred rates. |
+| Medium | 12/1987 (X.25.) ÁBMH; 3/1989 (IV.1.) ÁBMH; unidentified October 1989 provision; 8/1990 (III.27.) ÁBMH | Complete MW-01 earliest original rate/start audit. 8/1990 original remains unavailable; Magyar Közlöny 1990 No. 27 identified by 2/1991 AB. See phase 152 for recovered 3/1991 and 5/1992. |
 | Medium | 114/1988 MT and 11/1991 (XII.29.) MüM certificate | Original early unemployment reference earnings and evidence recovery. Direct access to 114/1988 did not produce the original; certificate not recovered. |
 | Medium | Authentic historical and 2026 PDF label/base semantics; current proportional-service grouping/rounding examples | Prevent unsupported generalisation from ordinary or long-term mandate labels. |
 
@@ -63,3 +63,7 @@ NJT-13/14/15 add 104 pages and three captures to the local catalogue. The remain
 ## Phase 151 — early unemployment award statutes
 
 NJT-16/17/18 add 27 pages and three interval captures. The two requested Flt snapshots and the final pre-Flt regulation are now archived. The October 1990 consolidated text remains unavailable; the January amendment independently confirms the relevant limits. The public 7/1990 MT and 1991 LXXXIX amendment supply further scheme and transition context. See HISTORICAL-BENEFITS phase 151. No universal ceiling, executable rate or independent validation is established.
+
+## Phase 152 — minimum-wage evidence
+
+NJT-19/20 add two pages and two validity captures. April 1991 general rate and specified 1992 industrial cooperative transition dates are directly confirmed. Agriculture/forestry transition and 1988–90 original sources remain open. See MINIMUM-WAGE-EVIDENCE phase 152. No change to calculation behaviour or validation status.
