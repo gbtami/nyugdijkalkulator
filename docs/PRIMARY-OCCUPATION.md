@@ -301,3 +301,38 @@ no authentic final amount validation and no public release gate change. Verify
 whether the uncovered company days have no earnings or missing records before
 considering an automatic scenario. The 1998 conditional benefit/mandate/ceiling
 case is outside this phase.
+
+## Phase 179: conditional 1993 JENYI with ordinary sickness (D)
+
+For calendar-year 1993 earnings and the existing 2026 award prototype only,
+reuse ORD-02/17/18 and the primary-occupation assumption of phase 63.
+[1993 VIII §29, replacing T. §103/B(2),(4), and §39(1)](https://njt.jog.gov.hu/jogszabaly/1993-8-00-00)
+introduces the daily 2,500 HUF annualised ceiling from 1993-03-01 and excludes
+non-remunerated periods from its calculation. The preceding Jan–Feb monthly
+75,000 HUF ceiling is the existing MÁK-style aggregate convention (ORD-02),
+not a newly verified monthly allocation. [MÁK pension amount guidance](https://www.allamkincstar.gov.hu/nyugdij/sajat-jogu-ellatasok/az-oregsegi-nyugdij-osszegenek-szamitasa)
+corroborates excluding non-earning sickness benefit periods from the divisor
+under the award-date rules (Tny §22(10), Vhr §16). No new statutory rates,
+benefit entitlements or payment-date rules are inferred.
+
+Require one fully recognised employee insurance interval covering all of 1993
+(possibly crossing years), one full-year salary-shaped JENYI row with positive
+regular pay and paid pension contribution, optional bonus, no other money or
+special regimes, and explicit ordinary sickness records with exact disjoint
+calendar spans, matching day counts and no money. Assume the reported wages
+and bonus are eligible primary-occupation earnings, and no eligible income was
+received on those sickness days. Remove those days once from the divisor and
+from the paid-day set passed to `earlyAggregateCeiling`. Keep complete paid
+Jan–Feb months only; reject partial monthly periods and aggregate earnings
+above the reduced ceiling, without clipping or allocating annual earnings to
+months. Preserve recognised service and use the existing annual standard
+employee deduction in both estimate modes. Positive reported contributions
+are not proof of actual eligibility, classification or full payroll settlement.
+
+Explicit opt-in only, with before/after disclosures, local trace, amount-free
+first-failed-guard diagnostic and private MÁK prefill refusal. Synthetic tests
+cover unchanged wages, 357 divisor days after eight sickness days, 895,000 HUF
+aggregate ceiling, unchanged service, cross-year insurance, invalid records,
+partial monthly ceiling, excess earnings and the one-click UI. Independent
+validation, actual primary-occupation status, monthly allocation and authentic
+field semantics remain open. No public release gate changes.

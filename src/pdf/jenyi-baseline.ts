@@ -13,6 +13,7 @@ export interface JenyiBaselineTrace {
   earlyLimit?:{cappedPeriodMonths:number;dailyPeriodDays:number;uncappedEarnings:number};
   ceiling:number;
   rate:number;
+  assumedSicknessDays?:number;
 }
 
 /** A record-only simplified scenario, not proof of primary occupation or
@@ -63,4 +64,34 @@ export function jenyiBaseline(review:RegistryReview,entry:AnnualReview):{row:Pen
   if(regular+bonus-uncappedEarnings>ceiling)return;
   return {row:{year,regular,bonus,exempt:0,days:paid.size,capAlreadyApplied:true},
     trace:{sources,dailyLimit,ceiling,rate:employeeRate(year),...(early?{earlyLimit:{cappedPeriodMonths:early.cappedPeriodMonths,dailyPeriodDays:early.dailyPeriodDays,uncappedEarnings}}:{})}};
+}
+
+/** Opt-in 1993 salary-shaped JENYI with explicit ordinary sickness days.
+ * Retain fully recognised insurance; screen unchanged earnings against the
+ * existing hybrid aggregate ceiling, without inventing monthly allocations. */
+export function jenyi1993SicknessScenario(review:RegistryReview,entry:AnnualReview,onFailure?:(reason:string)=>void):{row:PensionRow;trace:JenyiBaselineTrace}|undefined {
+  const fail=(reason:string)=>{onFailure?.(reason);return undefined;};
+  const allowed:readonly ReviewCode[]=['insured-income-regime','missing-earnings','early-ceiling','unpaid-unmatched'];
+  if(entry.year!==1993||!entry.issues.includes('insured-income-regime')||!entry.issues.includes('unpaid-unmatched')||entry.issues.some(i=>!allowed.includes(i))||entry.conditionalSources.length||!review.coverage||review.coverage.start>'1993-01-01'||review.coverage.end<'1993-12-31'||review.start<='1993-12-31'||review.layoutIssues.length||review.serviceIssues.length)return fail('review-issues');
+  const {insurance,earnings}=sourceRecordsForYear(review,1993);
+  const special=(r:import('./registry-layout.js').SourceRow)=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.unpaidLeave;
+  const valid=(r:import('./registry-layout.js').SourceRow)=>[r.start,r.end].every(d=>Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d)&&r.start<=r.end;
+  const i=insurance[0];
+  if(insurance.length!==1||entry.insuranceSources.length!==1||!i||!valid(i)||special(i)||i.sicknessBenefit||i.category!=='employee'||i.start>'1993-01-01'||i.end<'1993-12-31'||i.start<review.coverage.start||i.end>review.coverage.end||i.recognisedDays!==(Date.parse(i.end)-Date.parse(i.start))/DAY+1)return fail('insurance');
+  const wages=earnings.filter(r=>r.category==='mixed-insured'),absences=earnings.filter(r=>r.category==='unpaid');
+  if(wages.length!==1||!absences.length||earnings.length!==wages.length+absences.length||earnings.length!==entry.sources.length||earnings.some(r=>!valid(r)||special(r)||r.start<'1993-01-01'||r.end>'1993-12-31'))return fail('source-records');
+  const w=wages[0]!;
+  const zero=(v:number|null)=>v===null||v===0;
+  const positive=(v:number|null):v is number=>v!==null&&Number.isSafeInteger(v)&&v>0&&v<=1e12;
+  if(w.start!=='1993-01-01'||w.end!=='1993-12-31'||w.sicknessBenefit||!positive(w.regular)||(!zero(w.bonus)&&!positive(w.bonus))||!positive(w.paidPensionContribution)||![w.unpaidDays,w.contributionBase,w.profitShare,w.exemptRegular,w.exemptBonus].every(zero))return fail('wage-fields');
+  const paid=new Set<number>();for(let d=Date.UTC(1993,0,1);d<Date.UTC(1994,0,1);d+=DAY)paid.add(d);
+  for(const a of absences) {
+    if(!a.sicknessBenefit||![a.regular,a.bonus,a.profitShare,a.exemptRegular,a.exemptBonus,a.contributionBase,a.paidPensionContribution].every(zero)||a.unpaidDays!==(Date.parse(a.end)-Date.parse(a.start))/DAY+1)return fail('sickness-fields-or-count');
+    for(let d=Date.parse(a.start);d<=Date.parse(a.end);d+=DAY)if(!paid.delete(d))return fail('sickness-overlap');
+  }
+  if(!paid.size)return fail('no-paid-days');
+  const limit=earlyAggregateCeiling(1993,paid);
+  if(!limit||limit.ceiling===null)return fail('partial-month-ceiling');
+  if(w.regular+(w.bonus??0)>limit.ceiling)return fail('aggregate-ceiling');
+  return {row:{year:1993,regular:w.regular,bonus:w.bonus??0,exempt:0,days:paid.size,capAlreadyApplied:true},trace:{sources:[{page:w.page,serial:w.serial,start:w.start,end:w.end,regular:w.regular,bonus:w.bonus,category:'mixed-insured'}],dailyLimit:null,earlyLimit:{cappedPeriodMonths:limit.cappedPeriodMonths,dailyPeriodDays:limit.dailyPeriodDays,uncappedEarnings:0},ceiling:limit.ceiling,rate:employeeRate(1993),assumedSicknessDays:365-paid.size}};
 }

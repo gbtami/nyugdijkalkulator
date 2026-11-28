@@ -348,3 +348,8 @@ above remain in force.
   whole-forint rounding on small bases; retain bounded aggregate tolerance,
   unambiguous rate match, all other guards and existing release gates.
   See [EKHO](EKHO.md).
+- [x] Phase 179: opt-in 1993 salary-shaped JENYI with exact ordinary sickness
+  intervals, reduced hybrid aggregate ceiling, unchanged recognised service,
+  safe failure diagnostics and one-click conditional offer. See
+  [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md). Partial capped months and excess
+  earnings remain blocked; independent validation and release gates unchanged.

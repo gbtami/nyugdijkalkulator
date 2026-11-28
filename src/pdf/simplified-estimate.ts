@@ -14,7 +14,7 @@ import {fullYearSickness,type FullYearSicknessTrace} from './full-year-sickness.
 import {partialInsuranceBaseline,type PartialInsuranceTrace} from './partial-insurance-baseline.js';
 import {assumedSequentialWageMandateService,type SequentialServiceTrace,assumedMandateService,assumedContributionFloor,assumedProportionalService,type ContributionFloorTrace,type ProportionalServiceTrace} from './proportional-service.js';
 import {sourceRecordsForYear} from './source-records.js';
-import {jenyiBaseline,type JenyiBaselineTrace} from './jenyi-baseline.js';
+import {jenyiBaseline,jenyi1993SicknessScenario,type JenyiBaselineTrace} from './jenyi-baseline.js';
 import {compareAssumedBenefit} from '../favourable.js';
 import {benefitBaseline,historicalBenefitOnly,type BenefitBaselineTrace} from './benefit-baseline.js';
 import {calculateEstimates, type DetailedYearPlan} from '../estimates.js';
@@ -49,7 +49,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-ekho-scenario'|'confirmed-overlapping-wage-scenario'|'confirmed-concurrent-mandate-scenario'|'confirmed-historical-unpaid-leave';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-ekho-scenario'|'confirmed-overlapping-wage-scenario'|'confirmed-concurrent-mandate-scenario'|'confirmed-historical-unpaid-leave'|'confirmed-1993-jenyi-sickness';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -140,7 +140,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,confirmedScenarioYear
     const sequentialWageMandate=sequentialWageMandateBaseline(review,entry);
     const base=reportedBaseBaseline(review,entry);
     const benefit=benefitBaseline(review,entry)??historicalBenefitOnly(review,entry);
-    const jenyi=jenyiBaseline(review,entry);
+    const jenyi=jenyiBaseline(review,entry)??(confirmedScenarioYears.includes(year)?jenyi1993SicknessScenario(review,entry):undefined);
     if(concurrent) {
       years.push({year,status:'concurrent-baseline',...concurrent});
     } else if(reconciled&&review.concurrentService!.overlapYears.includes(year)) {
@@ -184,6 +184,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,confirmedScenarioYear
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year===2020)) assumptions.push('transition-reported-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=2013&&y.year<2020)) assumptions.push('historical-reported-base');
   if(years.some(y=>y.status==='jenyi-baseline')) assumptions.push('jenyi-salary');
+  if(years.some(y=>y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined)) assumptions.push('confirmed-1993-jenyi-sickness');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year<1997&&y.trace.sources.some(s=>s.category==='primary-company-member'))) assumptions.push('primary-jel-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.year>=1997&&y.year<2013)) assumptions.push('capped-reported-base');
   if(years.some(y=>y.status==='reported-base-baseline'&&y.trace.sources.some(s=>s.category==='self-employed'))) assumptions.push('historical-sole-proprietor-base');
@@ -308,7 +309,7 @@ export function baselineAuditRows(estimate:PdfEstimate) {
   });
 }
 function hasConfirmedScenario(years:readonly BaselineYear[]):boolean {
-  return years.some(y=>(y.status==='partial-insurance-baseline'&&y.trace.historicalCeiling!==undefined)||y.status==='concurrent-mandate-scenario'||y.status==='overlapping-wage-scenario'||y.status==='ekho-scenario'||y.status==='missing-earnings-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario');
+  return years.some(y=>(y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined)||(y.status==='partial-insurance-baseline'&&y.trace.historicalCeiling!==undefined)||y.status==='concurrent-mandate-scenario'||y.status==='overlapping-wage-scenario'||y.status==='ekho-scenario'||y.status==='missing-earnings-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario');
 }
 function estimatePdf(review:RegistryReview,compare:boolean,confirmedScenarioYears:readonly number[]=[]):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review,confirmedScenarioYears);

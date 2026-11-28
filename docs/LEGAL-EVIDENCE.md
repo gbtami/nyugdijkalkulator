@@ -353,3 +353,8 @@ only, 2026 awards. See [EKHO](EKHO.md), 2010 CLXIX §58(1), 2005 CXX §§4(2),
 9(1),(3) historical text and existing ORD-41. Full effective-date/exception
 and cap-settlement audit, independent eligibility and netting validation
 remain open. No evidence promotion or release gate change; synthetic tests.
+
+Phase 179 extends ORD-18 only as an explicit conditional scenario (D), not a
+verified statutory preparation. See [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md),
+phase 179, for the 1993 sickness-day and reduced aggregate ceiling assumptions,
+1993 VIII §29/§39, tests, exclusions and independent validation gaps.

@@ -11,6 +11,7 @@ export function privateMakFill(review, confirmedYears=[]) {
   if(p.years.some(y=>y.status==='concurrent-mandate-scenario'))throw Error('Concurrent mandate scenario not independently verified for official form');
   if(p.years.some(y=>y.status==='overlapping-wage-scenario'))throw Error('Overlapping wage scenario not independently verified for official form');
   if(p.years.some(y=>y.status==='partial-insurance-baseline'&&y.trace.historicalCeiling!==undefined))throw Error('Historical unpaid leave scenario not independently verified for official form');
+  if(p.years.some(y=>y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined))throw Error('Conditional 1993 JENYI sickness scenario not independently verified for official form');
   const accepted=p.years.filter(y=>['missing-earnings-scenario','sequential-1996-scenario','mixed-1998-scenario'].includes(y.status)).map(y=>y.year);
   if(new Set(confirmedYears).size!==confirmedYears.length||accepted.length!==confirmedYears.length||confirmedYears.some(y=>!accepted.includes(y)))throw Error('Unmatched confirmation');
   const result=calculatePension(p.input);
