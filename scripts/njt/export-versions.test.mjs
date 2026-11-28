@@ -35,7 +35,7 @@ test('export sorts dates without assuming version order; skips original; dedupli
     ] });
 });
 test('unsupported date labels and empty selector fail closed', () => {
-    assert.throws(() => execute([[1, '1991. 03. 01. –']]), /Unsupported/);
+    assert.throws(() => execute([[1, '1991. 03. 01. – Ismeretlen formátum']]), /Unsupported/);
     assert.throws(() => execute([]), /No consolidated/);
 });
 test('conflicting duplicate version rejected', () => {
@@ -50,4 +50,16 @@ test('unknown date row skipped and open-ended interval retained', async () => {
 });
 test('standalone unknown rows cannot constitute an index', () => {
     assert.throws(() => execute([[90, 'Nem ismert']]), /No consolidated/);
+});
+
+
+test('blank end date in a future interval retained as null', async () => {
+    const result = await execute([
+        [44, '2028. 01. 01. –'],
+        [43, '2026. 10. 01. – 2027. 12. 31.'],
+    ]);
+    assert.deepEqual(result.versions.map(v => [v.version, v.from, v.to]), [
+        [43, '2026-10-01', '2027-12-31'],
+        [44, '2028-01-01', null],
+    ]);
 });

@@ -16,8 +16,8 @@ version 0 (Közlönyállapot), which is not a consolidated validity interval.
 
 Check the earliest date reported: a logged-out selector may stop at 2010. The
 script skips standalone `Nem ismert` entries with a warning and stores
-`YYYY. MM. DD. – Nem ismert` with a JSON `null` end date. Other unfamiliar
-formats fail rather than inventing bounds. An index need not cover every date;
+both `YYYY. MM. DD. – Nem ismert` and `YYYY. MM. DD. –` with a JSON
+`null` end date. Other unfamiliar formats fail rather than inventing bounds. An index need not cover every date;
 version identifiers are not necessarily chronological or consecutive.
 
 ## 2. Import and resolve offline

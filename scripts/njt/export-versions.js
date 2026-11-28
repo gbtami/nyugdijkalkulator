@@ -5,7 +5,7 @@
     if (location.origin !== "https://njt.jog.gov.hu" || !law) {
         throw new Error("Open an NJT legislation page first.");
     }
-    const pattern = /^(\d{4})\.\s*(\d{2})\.\s*(\d{2})\.\s*[–—-]\s*(?:(\d{4})\.\s*(\d{2})\.\s*(\d{2})\.|Nem ismert)$/;
+    const pattern = /^(\d{4})\.\s*(\d{2})\.\s*(\d{2})\.\s*[–—-]\s*(?:(\d{4})\.\s*(\d{2})\.\s*(\d{2})\.|Nem ismert)?$/;
     const versions = new Map();
     for (const el of document.querySelectorAll("a[data-version]")) {
         const version = Number(el.dataset.version);
