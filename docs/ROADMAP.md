@@ -268,3 +268,5 @@ above remain in force.
   (including narrow screens, keyboard and screen reader), audit network and
   reset behavior, and reassess independent legal validation and public release
   gates separately.
+
+- [x] Phase 162 (research first step): amount-free EKHO ratio corroboration in blocked-year probe; no change to preparation. See [EKHO](EKHO.md).

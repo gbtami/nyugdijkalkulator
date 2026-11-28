@@ -1,0 +1,4310 @@
+{
+  "annualReview": {
+    "serviceStatementFound": true,
+    "serviceIssues": [],
+    "candidateYears": 10,
+    "divisorDraftYears": 0,
+    "ordinaryBaseDraftYears": 0,
+    "jenyiSalaryDraftYears": 3,
+    "partialCandidateYears": 2,
+    "reviewYears": 29,
+    "issueCounts": {
+      "insured-income-regime": 9,
+      "missing-earnings": 7,
+      "early-ceiling": 2,
+      "unpaid-unmatched": 3,
+      "contribution-base": 16,
+      "overlapping-earnings": 8,
+      "contractual-coverage-unconfirmed": 6,
+      "partially-recognised-insurance": 5,
+      "unrecognised-category": 14,
+      "missing-regular": 14,
+      "unpaid-ambiguous": 2,
+      "insurance-coverage": 5,
+      "ekho-unresolved": 11,
+      "outside-document": 4,
+      "no-earnings-record": 4
+    }
+  },
+  "blockedYears": {
+    "preparationStatus": "unavailable",
+    "preparedRowsMeetHalfCoverage": false,
+    "blockers": [
+      "unresolved-years"
+    ],
+    "years": [
+      {
+        "year": 1993,
+        "insuranceCalendarCoverage": [
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contains",
+            "contains"
+          ],
+          [
+            "contained",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          true,
+          null,
+          null
+        ],
+        "issues": [
+          "insured-income-regime",
+          "unpaid-unmatched",
+          "missing-earnings",
+          "early-ceiling"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "cross-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "mixed-insured",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "positive",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "sicknessBenefit"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "sicknessBenefit"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 1997,
+        "insuranceCalendarCoverage": [
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains"
+          ],
+          [
+            "contained",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "exact",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "issues": [
+          "insured-income-regime",
+          "contribution-base",
+          "overlapping-earnings",
+          "contractual-coverage-unconfirmed"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 1998,
+        "mixed1998ScenarioAvailable": false,
+        "insuranceCalendarCoverage": [
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contains",
+            "contains"
+          ],
+          [
+            "contained",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          true,
+          true,
+          true
+        ],
+        "issues": [
+          "insured-income-regime",
+          "contribution-base",
+          "contractual-coverage-unconfirmed"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2002,
+        "insuranceCalendarCoverage": [
+          "full",
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "overlap",
+            "disjoint"
+          ],
+          [
+            "overlap",
+            "exact",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "contained",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          true,
+          true,
+          true
+        ],
+        "issues": [
+          "overlapping-earnings"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "overlap",
+              "contains"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "exact"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2003,
+        "insuranceCalendarCoverage": [
+          "full",
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "exact",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          true,
+          true,
+          true
+        ],
+        "issues": [
+          "overlapping-earnings"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "exact"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2004,
+        "insuranceCalendarCoverage": [
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contains",
+            "contains"
+          ],
+          [
+            "contained",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          true,
+          null,
+          true
+        ],
+        "issues": [
+          "partially-recognised-insurance",
+          "insured-income-regime",
+          "unrecognised-category",
+          "missing-regular",
+          "missing-earnings",
+          "unpaid-ambiguous",
+          "contribution-base",
+          "insurance-coverage",
+          "contractual-coverage-unconfirmed"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "recognition": "partial"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact"
+            ]
+          },
+          {
+            "category": "other",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2006,
+        "insuranceCalendarCoverage": [
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contains",
+            "contains"
+          ],
+          [
+            "contained",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          true,
+          true,
+          true
+        ],
+        "issues": [
+          "insured-income-regime",
+          "contribution-base",
+          "contractual-coverage-unconfirmed"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "contractor",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2007,
+        "insuranceCalendarCoverage": [
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contains",
+            "contains",
+            "contains"
+          ],
+          [
+            "contained",
+            "exact",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "disjoint",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          true,
+          null,
+          null,
+          null
+        ],
+        "issues": [
+          "partially-recognised-insurance",
+          "unrecognised-category",
+          "missing-regular",
+          "missing-earnings",
+          "unpaid-ambiguous",
+          "insurance-coverage"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "recognition": "partial"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "other",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2009,
+        "insuranceCalendarCoverage": [
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contains"
+          ],
+          [
+            "contained",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          true,
+          null
+        ],
+        "issues": [
+          "partially-recognised-insurance",
+          "insurance-coverage"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "recognition": "partial"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2010,
+        "insuranceCalendarCoverage": [
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contains",
+            "contains",
+            "contains"
+          ],
+          [
+            "contained",
+            "exact",
+            "contains",
+            "contains"
+          ],
+          [
+            "contained",
+            "contained",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "disjoint",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          true,
+          true,
+          null,
+          true
+        ],
+        "issues": [
+          "partially-recognised-insurance",
+          "unrecognised-category",
+          "contribution-base",
+          "missing-regular",
+          "overlapping-earnings",
+          "insurance-coverage",
+          "contractual-coverage-unconfirmed"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "recognition": "partial"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "positive",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact"
+            ]
+          },
+          {
+            "category": "other-work",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2011,
+        "insuranceCalendarCoverage": [
+          "full",
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contained",
+            "contained",
+            "contains",
+            "contains",
+            "contains",
+            "overlap",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contains",
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "overlap",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contains",
+            "contained",
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "overlap",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "overlap",
+            "overlap",
+            "overlap",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "contains",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "contained",
+            "exact",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "contained",
+            "contained",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          true,
+          true,
+          true,
+          true,
+          null,
+          null,
+          true,
+          true,
+          true
+        ],
+        "issues": [
+          "ekho-unresolved",
+          "unrecognised-category",
+          "contribution-base",
+          "missing-regular",
+          "overlapping-earnings",
+          "contractual-coverage-unconfirmed"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "other-work",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contains",
+              "overlap"
+            ]
+          },
+          {
+            "category": "other-work",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contains",
+              "overlap"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "overlap",
+              "contains"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "contained"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2012,
+        "insuranceCalendarCoverage": [
+          "full",
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contains",
+            "contains",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "contained",
+            "overlap",
+            "overlap",
+            "overlap",
+            "overlap",
+            "contains",
+            "disjoint"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "contains",
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "overlap",
+            "contained",
+            "exact",
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "overlap",
+            "contained",
+            "exact",
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "overlap",
+            "contained",
+            "contained",
+            "contained",
+            "exact",
+            "contains",
+            "contains",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "overlap",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "exact",
+            "contains",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "disjoint",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          true,
+          null,
+          null,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          null,
+          null
+        ],
+        "issues": [
+          "partially-recognised-insurance",
+          "ekho-unresolved",
+          "unrecognised-category",
+          "contribution-base",
+          "missing-regular",
+          "overlapping-earnings",
+          "insurance-coverage",
+          "unpaid-unmatched"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "partial"
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "contained"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "exact"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "contained"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "contained"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "contained"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2013,
+        "insuranceCalendarCoverage": [
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "exact",
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains"
+          ],
+          [
+            "exact",
+            "exact",
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains"
+          ],
+          [
+            "exact",
+            "exact",
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "exact",
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "exact",
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "contains"
+          ],
+          [
+            "contained",
+            "contained",
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "contained",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "issues": [
+          "ekho-unresolved",
+          "unrecognised-category",
+          "contribution-base",
+          "missing-regular",
+          "overlapping-earnings",
+          "unpaid-unmatched"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "unpaid",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "unpaidLeave"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "empty",
+              "paidPensionContribution": "empty",
+              "unpaidDays": "positive"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2014,
+        "insuranceCalendarCoverage": [
+          "full",
+          "full",
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "overlap",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "exact",
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "contains",
+            "overlap",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "exact",
+            "exact",
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "exact",
+            "exact",
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "contains",
+            "contains",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "overlap",
+            "overlap",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact",
+            "contains",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "contained",
+            "exact",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "contained",
+            "contained",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "issues": [
+          "ekho-unresolved",
+          "unrecognised-category",
+          "contribution-base",
+          "missing-regular",
+          "overlapping-earnings"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contains",
+              "contains",
+              "overlap"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contains",
+              "contains",
+              "overlap"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained",
+              "disjoint",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained",
+              "disjoint",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact",
+              "disjoint",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "exact",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "disjoint",
+              "exact"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "disjoint",
+              "contained"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "disjoint",
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2015,
+        "insuranceCalendarCoverage": [
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contains",
+            "contains",
+            "contains",
+            "contains"
+          ],
+          [
+            "contained",
+            "exact",
+            "contains",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "exact",
+            "contained",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "exact",
+            "contains",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "issues": [
+          "ekho-unresolved",
+          "unrecognised-category",
+          "contribution-base",
+          "missing-regular"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2016,
+        "insuranceCalendarCoverage": [
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contains",
+            "contains",
+            "contains"
+          ],
+          [
+            "contained",
+            "exact",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "exact",
+            "contains"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "contained",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "issues": [
+          "ekho-unresolved",
+          "unrecognised-category",
+          "contribution-base",
+          "missing-regular"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2017,
+        "insuranceCalendarCoverage": [
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "exact",
+            "contained",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "exact",
+            "exact",
+            "contained",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contains",
+            "contains",
+            "exact",
+            "contains",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "contained",
+            "exact",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "contained",
+            "contained",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "issues": [
+          "ekho-unresolved",
+          "unrecognised-category",
+          "contribution-base",
+          "missing-regular"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2018,
+        "insuranceCalendarCoverage": [
+          "full",
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "exact",
+            "contained",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "exact",
+            "exact",
+            "contained",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contains",
+            "contains",
+            "exact",
+            "overlap",
+            "disjoint"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "overlap",
+            "exact",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "contained",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "issues": [
+          "ekho-unresolved",
+          "unrecognised-category",
+          "contribution-base",
+          "missing-regular"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "overlap",
+              "contains"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "exact"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2019,
+        "insuranceCalendarCoverage": [
+          "full",
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contained",
+            "contains",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "contains",
+            "exact",
+            "contains",
+            "overlap",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "contained",
+            "exact",
+            "disjoint",
+            "disjoint"
+          ],
+          [
+            "disjoint",
+            "overlap",
+            "disjoint",
+            "exact",
+            "contains"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "contained",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "issues": [
+          "ekho-unresolved",
+          "unrecognised-category",
+          "contribution-base",
+          "missing-regular"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "zero",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contained",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "overlap",
+              "contains"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "positive",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "exact"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2020,
+        "insuranceCalendarCoverage": [
+          "full",
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "exact",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "disjoint",
+            "disjoint",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          null,
+          null,
+          null
+        ],
+        "issues": [
+          "ekho-unresolved",
+          "unrecognised-category",
+          "contribution-base",
+          "missing-regular"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "positive",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "positive",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "exact"
+            ]
+          }
+        ]
+      },
+      {
+        "year": 2021,
+        "insuranceCalendarCoverage": [
+          "full",
+          "full"
+        ],
+        "earningsIntervalRelations": [
+          [
+            "exact",
+            "contains",
+            "contains"
+          ],
+          [
+            "contained",
+            "exact",
+            "disjoint"
+          ],
+          [
+            "contained",
+            "disjoint",
+            "exact"
+          ]
+        ],
+        "earningsDailyAggregateWithinLimit": [
+          null,
+          null,
+          null
+        ],
+        "issues": [
+          "ekho-unresolved",
+          "unrecognised-category",
+          "contribution-base",
+          "missing-regular"
+        ],
+        "insurance": [
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "recognition": "full"
+          }
+        ],
+        "earnings": [
+          {
+            "category": "ekho",
+            "benefitKind": null,
+            "span": "full-year",
+            "flags": [
+              "ekhoEvidence"
+            ],
+            "fields": {
+              "regular": "empty",
+              "bonus": "empty",
+              "profitShare": "empty",
+              "exemptRegular": "empty",
+              "exemptBonus": "empty",
+              "contributionBase": "positive",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "contains",
+              "contains"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "positive",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "exact",
+              "disjoint"
+            ]
+          },
+          {
+            "category": "employee",
+            "benefitKind": null,
+            "span": "within-year",
+            "flags": [],
+            "fields": {
+              "regular": "positive",
+              "bonus": "positive",
+              "profitShare": "zero",
+              "exemptRegular": "zero",
+              "exemptBonus": "zero",
+              "contributionBase": "zero",
+              "paidPensionContribution": "positive",
+              "unpaidDays": "empty"
+            },
+            "relationToInsurance": [
+              "disjoint",
+              "exact"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pdfjsVersion": "6.5.438",
+  "pages": 38,
+  "insuranceRows": 45,
+  "earningsRows": 132,
+  "borderedRows": 177,
+  "columnRuledRows": 177,
+  "continuedRows": 7,
+  "headerlessPages": 0,
+  "issues": [],
+  "requiresReview": true
+}

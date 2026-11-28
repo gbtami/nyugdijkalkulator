@@ -22,3 +22,30 @@ The geometry adapter recognises an explicit `EKHO` token or full `egyszerűsíte
 Any affected year receives `ekho-unresolved`. No complete or partial ordinary candidate, ordinary or divisor draft, automatic simplified preparation or incomplete/manual PDF prefill is produced for it. No change to calculation rates, pension formula or manual independently supplied annual inputs. The guard cannot identify an EKHO payment that the source does not explicitly identify; it is not legal validation of other rows.
 
 Evidence D for the statutory gross rule and conservative diagnostic; U for the PDF field mapping and automatic pension-specific calculation. Synthetic tests only. Before enabling automatic preparation, obtain authoritative field definitions or a privately verified authentic comparison against separately known original remuneration and official pension earnings, establish how mixed and lower-rate amounts are represented, audit the applicable netting and service rules, and obtain independent validation. No real-user release approval.
+
+## Phase 162 — amount-free ratio corroboration (2026-11-28)
+
+The 2011–2021 arithmetic probe compares the reported pension contribution
+against 3.9% of the reported base only for explicit EKHO hints. This is a
+research comparison, not a new legal rate table. For example, the
+[2015-era act](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.17),
+§§9 and 11, and the [2020-07-01 version](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.27),
+§§9 and 11 (through 2021-12-31, next version effective 2022-01-01),
+show the distinction between the pre-transition pension contribution and
+post-transition fund allocation (26% of 15%). Historical exceptions,
+including pensioner, private-fund and ceiling cases, prevent using a ratio
+as a universal eligibility test. The probe does not establish payment dates.
+
+The optional blocked-year probe reports only rounded-match, within-one-forint,
+different or unavailable per explicit EKHO earnings record. A difference may
+reflect aggregated payment rounding, rather than a different income regime.
+No amounts or exact ratios are emitted. No change to eligibility, annual
+preparation, netting, divisor days, calculation or release gates.
+
+Tny §22(1)(g) establishes the 61% gross rule; §22(6) requires further statutory
+contribution and notional PIT deductions. [NyugdíjGuru's 2023 explanation](https://www.nyugdijguru.hu/nyugdij/oregsegi-nyugdij/korbetoltott-oregsegi-nyugdij/netto-atlagkereset-szamitasa/hogyan-kell-figyelembe-venni-az-ekho-t-a-nyugdijszamitas-soran-2023-ban)
+corroborates combining contribution-reduced ordinary and EKHO income before
+notional annual PIT, but does not supply an independently verified numerical
+checkpoint or unambiguously specify the contribution deduction base/rate for
+all historical EKHO components. These remain open. No automatic mapping is
+approved on the strength of ratio matches alone.

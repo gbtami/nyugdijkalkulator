@@ -176,3 +176,5 @@ For local investigation, `npm run --silent pdf:probe -- --blocked-years /absolut
 Phase 102: the optional blocked-year probe also reports `soleProprietorChecks` for one fully recognised exact sole-proprietor pair in 1994–1996. Three booleans (or null for an inapplicable ceiling check) distinguish partial calendar months and aggregate ceiling failures under the existing ORD-22 preparation guard; no amounts, day counts or exact dates are disclosed. This does not establish the true historical contribution settlement.
 
 Phase 104 adds `preparedRowsMeetHalfCoverage`, per-insurance calendar coverage and pairwise earnings interval relations, plus a descriptive daily aggregate ceiling check to the optional blocked-year probe. None is a finding of legal coverage or an override of a blocker. See [MISSING-EARNINGS](MISSING-EARNINGS.md).
+
+Phase 162: explicit EKHO earnings in blocked years also report `ekhoRatioCheck`, an amount-free comparison with 3.9% of the reported base for 2011–2021. See [EKHO](EKHO.md) for status meanings and limitations. No preparation changes.
