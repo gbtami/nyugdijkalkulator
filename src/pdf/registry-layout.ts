@@ -247,7 +247,7 @@ function closingPage(page:TextPage,words:Token[],prior:PriorGrid|undefined,unit:
 // A stricter geometry policy is used by the private de-identification tool.
 export interface RegistryTableGeometry {
   page: number; width: number; kind: Header['kind'];
-  labels: TextRun[]; body: {run:TextRun; column:number; edges:number[]; sourceLeft:number; sourceRight:number}[];
+  labels: TextRun[]; body: {run:TextRun; column:number; edges:number[]; sourceLeft:number; sourceRight:number; mergedInsuranceDate?:true}[];
   horizontalRules: HorizontalRule[]; verticalRules: VerticalRule[];
 }
 export function extractRegistryLayout(pages: TextPage[], inspectTable?: (table:RegistryTableGeometry)=>void): LayoutResult {
@@ -500,12 +500,14 @@ export function extractRegistryLayout(pages: TextPage[], inspectTable?: (table:R
           }
         }
       }
+      const mergedDateTokens=new Set<Token>();
       for(const start of starts) {
         const line=body.filter(w=>Math.abs(w.y-start.y)<=2.5*unit);
         // A date or number crossing a selected internal border is not a
         // trustworthy cell assignment, even if its centre lies in one cell.
         const dateGrid=gridAt(start.y);
         const mergedDates=h.kind==='insurance'&&dateGrid&&bounds.has(start)?mergedInsuranceDates(line,dateGrid,col,unit):new Set<Token>();
+        for(const w of mergedDates)mergedDateTokens.add(w);
         for(const w of line) {
           const grid=gridAt(w.y);
           if(grid&&!mergedDates.has(w)&&(datePattern.test(w.text)||/^\d[\d.]*$/u.test(w.text))&&grid.slice(1,-1).some(x=>w.x<x-2*unit&&w.x+w.width>x+2*unit)) {
@@ -575,7 +577,7 @@ export function extractRegistryLayout(pages: TextPage[], inspectTable?: (table:R
         if(!Number.isFinite(bottom)||bottom<=lastStart!.y)throw Error('reconstruction table bounds');
         const plain=(w:TextRun):TextRun=>({text:w.text,x:w.x,y:w.y,width:w.width});
         inspectTable({page:page.page,width:page.width,kind:h.kind,labels:[...labels].map(plain),
-          body:body.flatMap(w=>{if(labels.has(w))return [];const edges=gridAt(w.y);const column=col(w);return edges&&column>=0&&w.y<bottom? [{run:plain(w),column,edges,sourceLeft:w.source.x,sourceRight:w.source.x+w.source.width}]:[];}),
+          body:body.flatMap(w=>{if(labels.has(w))return [];const edges=gridAt(w.y);const column=col(w);return edges&&column>=0&&w.y<bottom? [{run:plain(w),column,edges,sourceLeft:w.source.x,sourceRight:w.source.x+w.source.width,...(mergedDateTokens.has(w)?{mergedInsuranceDate:true as const}:{})}]:[];}),
           horizontalRules:(page.horizontalRules??[]).filter(r=>r.y>=top&&r.y<=bottom+unit&&r.right>left&&r.left<right).map(r=>({y:r.y,left:Math.max(left,r.left),right:Math.min(right,r.right)})),
           verticalRules:(page.verticalRules??[]).filter(r=>r.x>=left-unit&&r.x<=right+unit&&r.bottom>top&&r.top<bottom).map(r=>({x:r.x,top:Math.max(top,r.top),bottom:Math.min(bottom,r.bottom)}))});
       }

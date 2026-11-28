@@ -1,5 +1,7 @@
 """Optional integration tests; all records and identifiers are invented."""
 import hashlib
+import importlib.util
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -114,6 +116,35 @@ class AnonymizeTests(unittest.TestCase):
         self.assert_verified(self.run_tool('JÓVÁHAGYOM'))
         with fitz.open(self.source) as before, fitz.open(self.output) as after:
             self.assertEqual(before[1].search_for('száma'), after[1].search_for('száma'))
+
+    def test_merged_insurance_dates_preserve_original_glyphs(self):
+        self.generate('--merged-insurance-dates')
+        # Only synthetic input: inspect the plan to prove this actually
+        # exercises PDF.js merging rather than the ordinary separate cells.
+        plan = json.loads(subprocess.check_output(
+            ['node', 'scripts/pdf-deidentify.mjs', 'plan', str(self.source)], cwd=ROOT, timeout=30))
+        dates = [r for p in plan['pages'] for r in p['runs'] if 'dateCell' in r]
+        self.assertEqual(len(dates), 2)
+        self.assertTrue(all(r['x'] + r['width'] > r['dateCell'][1] + 2 for r in dates))
+        self.assert_verified(self.run_tool('JÓVÁHAGYOM'))
+        with fitz.open(self.source) as before, fitz.open(self.output) as after:
+            for r in dates:
+                self.assertEqual(before[1].search_for(r['text']), after[1].search_for(r['text']))
+            self.assertNotIn('WWWWWW', after[1].get_text())
+
+    def test_merged_date_physical_boundary_is_required(self):
+        self.generate('--merged-insurance-dates')
+        spec = importlib.util.spec_from_file_location('anonymize_pdf', ROOT / 'scripts/anonymize-pdf.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with fitz.open(self.source) as doc:
+            date = {'text': '2006.01.01.', 'x': 91.5, 'y': 164, 'width': 64, 'dateCell': [90, 145]}
+            _, selected = module.selected_glyphs(doc[1], [date])
+            self.assertEqual(len(selected), len(date['text']))
+            # Even a correct date string must not survive if the actual glyphs
+            # cross the selected cell edge.
+            with self.assertRaisesRegex(ValueError, 'glyph mapping'):
+                module.selected_glyphs(doc[1], [{**date, 'dateCell': [90, 140]}])
 
     def test_header_word_in_numeric_body_is_still_rejected(self):
         self.generate()

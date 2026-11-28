@@ -45,12 +45,20 @@ def selected_glyphs(page, runs):
         expected = unicodedata.normalize('NFC', ''.join(r['text'].split()))
         matches = []
         for start, i in enumerate(line):
-            if abs(chars[i]['origin'][0] - r['x']) > 5:
+            if 'dateCell' not in r and abs(chars[i]['origin'][0] - r['x']) > 5:
                 continue
             indices = line[start:start+len(expected)]
             actual = unicodedata.normalize('NFC', ''.join(chars[j]['c'] for j in indices))
-            if actual == expected:
-                matches.append(indices)
+            if actual != expected:
+                continue
+            if 'dateCell' in r:
+                # PDF.js may merge the two dates and employer into one run.
+                # Use real glyph boxes, never its estimated word coordinates.
+                left, right = r['dateCell']
+                if not all(left <= chars[j]['bbox'][0] and chars[j]['bbox'][2] <= right
+                           for j in indices):
+                    continue
+            matches.append(indices)
         if len(matches) != 1 or selected.intersection(matches[0]):
             raise ValueError('glyph mapping')
         indices = matches[0]

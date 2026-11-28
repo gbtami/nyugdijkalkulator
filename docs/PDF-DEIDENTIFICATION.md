@@ -53,6 +53,12 @@ current project policy. See PRIVACY.md for conditions before any collection.
   A recognised wrapped heading in the ruled header is selected only once,
   even if its baseline is below the date headings. The same word in a
   numeric data cell remains invalid.
+  The existing closed-row merged-insurance-date parser exception is also
+  carried through the private geometry callback. Only those two date tokens
+  may bypass proportional token-width boundaries; PyMuPDF must independently
+  locate a unique matching sequence of original glyphs fully inside each
+  physical date cell. Employer text is never selected by this exception.
+  All other boundary checks and post-redaction equivalence checks remain.
 - Refuse repaired/encrypted, unsupported geometry, image/form XObject and
   complex vector pages. Only simple axis-aligned stroked grid lines currently
   pass. These restrictions intentionally limit support for authentic layouts.

@@ -60,12 +60,15 @@ async function read(path,plan=false) {
       const p=result.get(t.page)??{page:t.page,...sizes.get(t.page),runs:[],horizontal:[],vertical:[]};
       const employer=t.kind==='insurance'?3:4,role=employer+1;
       p.runs.push(...t.labels);
-      for(const {run,column,edges,sourceLeft,sourceRight} of t.body) {
+      for(const {run,column,edges,sourceLeft,sourceRight,mergedInsuranceDate} of t.body) {
         if(column===employer) {for(const word of lexical(run.text))employerWords.add(word);continue;}
         // Never transfer text from outside its selected cell, especially a
         // token straddling an employer boundary. Do not copy free-form prose.
         const tolerance=column===role?0:2*t.width/842;
-        if(run.x<edges[column]-tolerance||run.x+run.width>edges[column+1]+tolerance)rejectCell('cell boundary',t,column,run,'boundary');
+        // The parser has already established ownership of this exact date pair
+        // in a closed insurance row. Its proportional token coordinates can
+        // be inaccurate; require independent physical glyph mapping in Python.
+        if(!mergedInsuranceDate&&(run.x<edges[column]-tolerance||run.x+run.width>edges[column+1]+tolerance))rejectCell('cell boundary',t,column,run,'boundary');
         if(column===role) {
           for(const word of lexical(run.text))roleWords.add(word);
           if(sourceLeft<edges[role]||sourceRight>edges[role+1])rejectCell('role source crosses cell',t,column,run,'source-boundary');
@@ -76,7 +79,7 @@ async function read(path,plan=false) {
           if(identityNumbers.has(run.text.replace(/\D/g,'')))
             rejectCell('unexpected numeric text',t,column,run,'identifier-match');
         }
-        p.runs.push(run);
+        p.runs.push(mergedInsuranceDate?{...run,dateCell:[edges[column],edges[column+1]]}:run);
       }
       p.horizontal.push(...t.horizontalRules);p.vertical.push(...t.verticalRules);
       result.set(t.page,p);

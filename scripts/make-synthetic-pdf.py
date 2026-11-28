@@ -39,9 +39,12 @@ parser.add_argument('--capped-concurrent', action='store_true', help='Complete f
 parser.add_argument('--concurrent-career', action='store_true', help='Complete fictional career with a concurrent 2019 mandate')
 parser.add_argument('--concurrent', action='store_true', help='Fictional 2019 mixed insured relationships and divisor draft')
 parser.add_argument('--career', action='store_true', help='Complete fictional ordinary 2006–2025 career')
+parser.add_argument('--merged-insurance-dates', action='store_true', help='Merge two date cells and employer text in the PDF.js text layer')
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
+if args.merged_insurance_dates and (not args.career or any(v for k, v in vars(args).items() if k not in ('output', 'font', 'career', 'merged_insurance_dates'))):
+    parser.error('--merged-insurance-dates requires the plain --career fixture')
 if args.contribution_floor and any(v for k, v in vars(args).items() if k not in ('output', 'font', 'contribution_floor')):
     parser.error('--contribution-floor is a separate fixture')
 if args.contribution_floor:
@@ -131,6 +134,9 @@ def table(kind, top, rows, variant=False, open_last=False, headerless=False):
         centers = [x + (i % 3 - 1) * 3 for i, x in enumerate(centers)]
         headers = ['SORSZ.' if i == 0 else h.upper() for i, h in enumerate(headers)]
     edges = [centers[0]-25]+[(a+b)/2 for a,b in zip(centers,centers[1:])]+[centers[-1]+30]
+    merged = args.merged_insurance_dates and kind == 'insurance' and c.getPageNumber() == 2
+    if merged:
+        edges[3] = 200
     header_h, row_h = (0 if headerless else 46), 28
     bottom = top+header_h+len(rows)*row_h
     for i, x in enumerate(edges):
@@ -150,6 +156,13 @@ def table(kind, top, rows, variant=False, open_last=False, headerless=False):
             write('adómentes',608,top+14,7)
     for n,row in enumerate(rows):
         for x,value in zip(centers,row):
+            if merged and n == 0 and x in (115, 175, 245):
+                # Tight spacing produces a single PDF.js text item. Wide
+                # employer letters distort proportional date-token widths.
+                c.setFont('Helvetica', 10)
+                c.drawString({115: 91.5, 175: 145.5, 245: 200.5}[x],
+                             595-(top+header_h+n*row_h+18), str(value) if x != 245 else 'WWWWWW WWW')
+                continue
             if value is not None:
                 if isinstance(value, tuple):
                     for i, line in enumerate(value):
