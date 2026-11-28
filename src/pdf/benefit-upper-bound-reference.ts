@@ -132,6 +132,30 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
     return [{year:row.year,days:t.days,...c,knownGross:t.gross,missingDays,
       remainingGrossThreshold,remainingDailyGrossThreshold:missingDays>0&&remainingGrossThreshold!==null?Math.floor(remainingGrossThreshold/missingDays):null}];
   });
+  // Each whole-year alternative must fit its OWN budget to prove that every
+  // union of these complete annual alternatives is non-improving. A family
+  // aggregate can hide an individually inconclusive year. This is not a
+  // claim that the law permits arbitrary annual subsets or intra-year splits.
+  const wholeYearSubsetStatus=grossOnly.annual.every(row=>{
+    const tight=contributionOnly?.annual.find(r=>r.year===row.year);
+    return (tight?.bound??row.bound)?.status==='cannot-improve';
+  })?'cannot-improve' as const:'inconclusive' as const;
+  const independentUnemploymentThresholds=financialCoverage.flatMap(c=>{
+    const entry=years.find(y=>y.year===c.year);
+    if(c.year<1990||c.year>1992||families.get(c.year)!=='unemployment'||
+      grossOnly.annual.find(r=>r.year===c.year)?.grossUpper!==null||
+      c.missingDays<=0||!Number.isSafeInteger(c.knownGross)||c.knownGross<0||
+      c.knownGross>1e12)return [];
+    const budget=Number(BigInt(base.total)*BigInt(c.days)/BigInt(base.days));
+    if(!Number.isSafeInteger(budget)||budget<0)return [];
+    const taxable1991=c.year===1991&&c.knownGross>0&&c.baseDays>0;
+    const taxable1992=c.year===1992&&entry?.status==='benefit-baseline'&&
+      entry.trace.kind==='unemploymentAllowance'&&
+      (entry.trace.kinds??[entry.trace.kind]).every(k=>k==='unemploymentAllowance');
+    const taxableDailyThreshold=taxable1991||taxable1992?
+      inverseRemainingDailyGrossThreshold([c],budget,taxable1991?c.days:undefined,taxable1992?c.days:undefined):undefined;
+    return [{year:c.year,missingDays:c.missingDays,grossDailyThreshold:c.remainingDailyGrossThreshold,taxableDailyThreshold}];
+  });
   // Use only unresolved unemployment years' budget after any complete years
   // have been accounted for. Do not borrow childcare headroom or treat a
   // partially reported year as fully bounded.
@@ -162,5 +186,5 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
       }
     }
   }
-  return {...grossOnly,contributionOnly,familyScenarios,earlyUnemploymentDailyThreshold,financialCoverage,earlyUnemploymentRemainingThreshold,earlyUnemploymentTaxThreshold,earlyUnemploymentTax1992Threshold};
+  return {...grossOnly,contributionOnly,familyScenarios,earlyUnemploymentDailyThreshold,financialCoverage,earlyUnemploymentRemainingThreshold,earlyUnemploymentTaxThreshold,earlyUnemploymentTax1992Threshold,wholeYearSubsetStatus,independentUnemploymentThresholds};
 }

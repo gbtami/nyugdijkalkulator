@@ -536,3 +536,31 @@ also works for an isolated early unemployment-only family. Missing values,
 legal grouping and both pension outputs remain unchanged. See
 HISTORICAL-BENEFITS phase 123 for why preceding annual registry earnings
 alone cannot establish a legal ceiling. Synthetic tests only.
+
+## Phase 153 — Whole-year unions and independent unemployment thresholds
+
+Under the exact fixed-baseline conditions of phase 116, if every complete
+annual replacement satisfies `(V_y - E_y)*D <= S*n_y`, summing these
+inequalities proves that any union of those whole-year alternatives is
+non-improving. A passing aggregate does not imply the converse: one year
+can have a positive excess offset by another year's negative excess.
+Report a sufficient whole-year-union status only when every individual
+conditional upper bound passes (using the reconciled contribution-only
+bound when available). Missing/inconclusive rows prevent this status.
+No enumeration or selection of legal subsets and no claim about partial
+years, mixed alternatives within a year, changed tax aggregation or
+supplementation.
+
+For isolated incomplete 1990–1992 unemployment financial-coverage traces,
+also display each year's independent remaining gross/day threshold and,
+where the existing 1991/1992 conditional tax classification guards hold,
+its independent tax-adjusted threshold. Invert the same annual rounded
+net/valorisation functions as phases 149–150 with only that year's
+`floor(S*n_y/D)` budget. No other year's headroom is used, including within
+the unemployment family. The 1991 sensitivity requires positive documented
+base coverage; the 1992 sensitivity requires exclusively the explicit
+ordinary allowance label. The thresholds are conditional, not payment
+estimates or statutory maxima; they never replace missing upper bounds.
+Any union proof still requires complete gross/payment mapping and all
+individual inequalities. No new tax rate, selection, service/divisor or
+monthly result; synthetic tests only, FAV-02 and release gates unchanged.

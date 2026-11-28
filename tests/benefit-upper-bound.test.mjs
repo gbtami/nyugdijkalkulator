@@ -383,3 +383,39 @@ test('1992 tax sensitivity requires an isolated explicit allowance trace and doe
  assert.equal(unsupported.earlyUnemploymentTax1992Threshold,null);
  assert.deepEqual(unsupported.earlyUnemploymentTaxThreshold,result.earlyUnemploymentTaxThreshold);
 });
+
+test('a passing aggregate is not proof for every whole-year subset',()=>{
+ const b={...base,total:4000000,days:4000,actualDays:4000,monthly:30417};
+ const rows=[benefitRow(2024,'gyes',1000,10),benefitRow(2025,'gyes',15000,10)];
+ const r=benefitUpperBoundReference(rows,b);
+ assert.equal(r.all.status,'cannot-improve');
+ assert.equal(r.wholeYearSubsetStatus,'inconclusive');
+ rows[1].trace.gross=10000;
+ assert.equal(benefitUpperBoundReference(rows,b).wholeYearSubsetStatus,'cannot-improve');
+ rows[1].trace.reportedBaseIncomplete=true;
+ assert.equal(benefitUpperBoundReference(rows,b).wholeYearSubsetStatus,'inconclusive');
+});
+test('independent early unemployment thresholds use no other year headroom',()=>{
+ const rows=[benefitRow(1990,'historicalUnemploymentBenefit',null,70),benefitRow(1991,'unemploymentAllowance',null,364),benefitRow(1992,'unemploymentAllowance',null,91)];
+ for(const row of rows)row.trace.financialCoverage={recordDays:0,baseDays:0,contributionDays:0,recordedContribution:null};
+ Object.assign(rows[1].trace,{gross:31000,financialCoverage:{recordDays:140,baseDays:140,contributionDays:140,recordedContribution:3100}});
+ const r=benefitUpperBoundReference(rows,base);
+ assert.equal(r.wholeYearSubsetStatus,'inconclusive');
+ assert.deepEqual(r.independentUnemploymentThresholds.map(t=>t.year),[1990,1991,1992]);
+ for(const t of r.independentUnemploymentThresholds) {
+  const c=r.financialCoverage.find(c=>c.year===t.year);
+  const budget=BigInt(base.total)*BigInt(c.days)/BigInt(base.days);
+  const net=g=>t.year===1991?taxable1991NetUpper(g,c.days):t.year===1992?taxable1992NetUpper(g,c.days):g;
+  const value=(d,taxed)=>BigInt(roundProduct(taxed?net(c.knownGross+d*c.missingDays):c.knownGross+d*c.missingDays,factorThousandths(c.year),1000));
+  for(const [d,taxed] of [[t.grossDailyThreshold,false],[t.taxableDailyThreshold,true]]) {
+   if(d===undefined)continue;
+   if(d===null){assert.ok(value(0,taxed)>budget);continue;}
+   assert.ok(value(d,taxed)<=budget);
+   assert.ok(value(d+1,taxed)>budget);
+  }
+  assert.deepEqual(benefitUpperBoundReference([rows.find(row=>row.year===t.year)],base).independentUnemploymentThresholds,[t]);
+ }
+ assert.equal(r.independentUnemploymentThresholds[0].taxableDailyThreshold,undefined);
+ rows[2].trace.kind='historicalUnemploymentBenefit';
+ assert.equal(benefitUpperBoundReference(rows,base).independentUnemploymentThresholds[2].taxableDailyThreshold,undefined);
+});

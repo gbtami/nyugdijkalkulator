@@ -265,6 +265,16 @@ function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly nu
               el('p',`A napi határ harmincszorosa ${number.format(u.dailyGrossThreshold*30)} Ft. Ez nem igazolt havi ellátás, jogszabályi plafon vagy munkajogi átlagkereset. A folyósítási napok és év, az esetleges utólagos kifizetések és a jogi csoportosítás ellenőrzendők. A korábbi nyugdíjnyilvántartási keresetből nem állapítjuk meg az ellátás összegét.`));
             research.append(daily);
           }
+          research.append(el('p',bound.wholeYearSubsetStatus==='cannot-improve'?
+            'A teljes éves változatok külön-külön sem növelhetik az átlagot a megadott feltételek mellett, ezért ezek bármely egyesítése sem. Ez nem igazolja az éven belüli bontást vagy a jogi csoportosítást.':
+            'Nem igazolt minden teljes éves változat külön-külön. Az együttes teszt sikere önmagában nem zárja ki egy kisebb csoport kedvezőbb eredményét.'));
+          if(bound.independentUnemploymentThresholds.length) {
+            const independent=el('details');independent.append(el('summary','Munkanélküliségi ellátások – külön éves küszöbök'),
+              el('p','Az egyes évek saját keretével számolunk, más évből származó többlet nélkül. Feltételes, teljes éves változatok; a közölt alapok teljessége, a folyósítási év és napok, valamint az adótesztnél a teljes ellátás adókötelessége szükséges. Nem jogszabályi plafon, nem becslés.'));
+            const list=el('ul'),format=(n:number|null)=>n===null?'nulla további bruttó sem elegendő':`${number.format(n)} Ft/hiányzó nap`;
+            for(const row of bound.independentUnemploymentThresholds)list.append(el('li',`${row.year} (${row.missingDays} nap): bruttó ${format(row.grossDailyThreshold)}${row.taxableDailyThreshold===undefined?'':`; feltételes adóteszt: ${format(row.taxableDailyThreshold)}`}.`));
+            independent.append(list);research.append(independent);
+          }
           research.append(el('p','Az éves és együttes teszt nem dönti el a jogszabály szerinti csoportosítást, és nem módosítja a havi nyugdíj-tesztösszegeket.'));
           refinements.append(research);
         }
