@@ -3419,3 +3419,43 @@ test('2014 combined scenario discloses separate-payment assumption before and af
   try {action.click();assert.match(previewText(view.replacement),/2014-ben az átfedő munkabérsorokat külön kifizetésnek tekintjük/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 170: hypothetical non-recognised absence, not a new parser category.
+function unidentifiedAbsenceCareer(gross=3600000) {
+  const l=partialLeaveCareer(2007);
+  Object.assign(l.earnings.find(w=>w.start==='2007-01-01'),{regular:gross,paidPensionContribution:300000});
+  l.earnings.push(wage(2007,{serial:51,category:'other',start:'2007-04-01',end:'2007-04-05',regular:null,unpaidDays:5}));
+  l.earnings.push(wage(2007,{serial:52,category:'unpaid',unpaidLeave:true,start:'2007-09-01',end:'2007-09-05',regular:null,unpaidDays:5}));
+  l.insurance.find(w=>w.start==='2007-01-01').recognisedDays-=10;
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
+  return l;
+}
+test('2007 conditional unknown absence reconciles exactly without changing the source or service',()=>{
+  const r=get(unidentifiedAbsenceCareer()),original=structuredClone(r);
+  assert.equal(year(prepareSimplifiedPdf(r),2007).status,'unavailable');
+  assert.equal(blockedYearProbe(r).years.find(y=>y.year===2007).historicalUnpaidLeaveScenarioAvailable,true);
+  const p=prepareSimplifiedPdf(r,[2007]),e=year(p,2007);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'partial-insurance-baseline');
+  assert.deepEqual(e.row,{year:2007,regular:3600000,bonus:0,exempt:0,days:345,capAlreadyApplied:true});
+  assert.equal(e.trace.historicalCeiling,6379050);assert.equal(e.trace.assumedUnidentifiedAbsenceDays,5);
+  assert.equal(p.input.serviceDays,7285);assert.equal(p.input.amountServiceDays,7285);
+  assert.ok(p.assumptions.includes('confirmed-historical-unpaid-leave'));
+  const result=estimatePdfComparison(r,[2007]);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  assert.throws(()=>privateMakFill(r,[2007]),/Historical unpaid leave scenario/);assert.deepEqual(r,original);
+});
+test('2007 unknown absence remains blocked on mismatch, overlapping, payment or explicit competing flag',()=>{
+  for(const modify of [l=>l.earnings.at(-2).unpaidDays--,l=>l.earnings.at(-2).regular=1,l=>l.earnings.at(-2).paidPensionContribution=1,l=>l.earnings.at(-2).sicknessBenefit=true,l=>l.earnings.at(-2).category='ambiguous',l=>l.earnings.at(-2).ekhoEvidence=true,l=>Object.assign(l.earnings.at(-2),{start:'2007-02-01',end:'2007-02-05'}),l=>l.earnings.push({...l.earnings.at(-2),serial:53}),l=>{l.insurance.find(w=>w.start==='2007-01-01').recognisedDays++;l.serviceStatements[0].days++;}]) {
+    const l=unidentifiedAbsenceCareer();modify(l);assert.equal(year(prepareSimplifiedPdf(get(l),[2007]),2007).status,'unavailable');
+  }
+  for(const [gross,accepted] of [[6379050,true],[6379051,false],[100000,false]]) {
+    const r=get(unidentifiedAbsenceCareer(gross));assert.equal(blockedYearProbe(r).years.find(y=>y.year===2007).historicalUnpaidLeaveScenarioAvailable,accepted);
+  }
+});
+test('2007 unknown absence action and trace disclose the assumption',async()=>{
+  const l=unidentifiedAbsenceCareer();l.earnings.find(r=>r.start==='2010-01-01').category='other';
+  const view=await renderPreview(get(l)),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2007: távollét feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2007/);assert.match(previewText(view.replacement),/5 nap nem azonosított távollét/);assert.match(previewText(view.replacement),/18\s490 Ft/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

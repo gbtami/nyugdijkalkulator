@@ -299,3 +299,9 @@ above remain in force.
   distinct-payment assumption, unique days and existing uncapped netting.
   See [EKHO](EKHO.md) and [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).
   2011–13, official netting and independent validation remain open.
+- [x] Phase 170: conditional 2007 unidentified absence alongside explicit unpaid
+  leave, exact service deficit reconciliation, unchanged gross below reduced
+  cap and preserved recognised service. No parser reclassification; default
+  guard, private prefill restriction and release gates unchanged. See
+  [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md). Actual absence type and independent
+  legal/numerical validation remain outstanding.

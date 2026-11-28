@@ -299,3 +299,11 @@ MW-01. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md), phase 168. No new rates;
 conditional paid-day cap check, no above-cap allocation or low-pay service
 inference, explicit opt-in, synthetic tests only. Full historical version
 chain and independent official validation outstanding.
+
+Phase 170 **SRV (D, conditional)**: 2007 single full-year ordinary wage,
+explicit unpaid leave and one unidentified non-earning interval. 2006 CXXVII
+§55(1) establishes the daily cap; original old Tbj §24(3) supports the
+non-contributory-day exclusion hypothesis, but exact 2007 effective text
+and exceptions remain outstanding. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
+No classification or eligibility claim from matching counts alone; explicit
+opt-in, guarded preparation and synthetic tests only.

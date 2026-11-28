@@ -68,3 +68,39 @@ Synthetic tests: 10 unpaid days -> 355 paid days, 7,242,000 HUF ceiling,
 ceiling and one-forint excess, low wage, inconsistent/duplicate/paid leave,
 missing contribution, other income, contradictory totals, sickness, adjacent
 unsupported years, opt-in and private export. No authentic result validation.
+
+## Phase 170 — conditional 2007 unidentified non-earning absence
+
+Scope: 2007-01-01–2007-12-31 ordinary employment and 2026 award preview.
+[2006 CXXVII §55(1)](https://mkogy.jogtar.hu/jogszabaly?docid=A0600127.TV)
+sets the daily pension contribution ceiling at 18,490 HUF for 2007. Original
+[old Tbj §24(3)](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0)
+excludes periods without contributory income from the annual ceiling; later
+consolidations also contain this exclusion. The exact effective 2007 Tbj
+version and amendment chain have not been independently established, so
+use this only as a conditional reduced-cap check, not a verified historical
+rule extension. Existing ORD-08, MW-01 and SRV-01/05 references apply.
+
+Reuse phase 168's full-year, single regular-only wage and insurance, positive
+reported contribution, layout/service reconciliation, paid-period minimum,
+and no-clipping guards. Require at least one explicitly labelled unpaid-leave
+row and exactly one `other` row with no conflicting category flags. All
+absence intervals must be within the wage interval, disjoint, exactly dated,
+with the reported day count equal to the span and no monetary fields or
+contributions other than absent/zero. Require their combined count to equal
+exactly the recognised-service deficit. Only after explicit opt-in, hypothesise
+that the unidentified interval is another non-recognised non-earning absence;
+do not relabel the source, identify its legal cause, infer missing dates, or
+claim that reconciliation proves its legal treatment. Subtract the combined
+intervals from the divisor and assumed cap days, not from already recognised
+service. Preserve the reported wage only if it fits the reduced cap and
+meets the paid-period minimum. All other ambiguous records remain blocked.
+
+The existing historical conditional assumption, result label and private MÁK
+prefill rejection apply. Display unidentified days separately and show the
+actual daily ceiling for the selected year. The amount-free probe emits
+`historicalUnpaidLeaveScenarioAvailable` for 2007. Synthetic tests cover
+20 total absence days (including 5 unidentified), 345 divisor days, 6,379,050
+HUF ceiling, exact boundary and one-forint excess, conflicting flags, duplicate,
+overlap, mismatched days, low wages, default blocking, UI and export. No
+independent award validation or public release change.
