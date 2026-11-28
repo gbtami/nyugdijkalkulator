@@ -59,3 +59,7 @@ NJT-10/11/12 add 148 pages and three validity captures to the local catalogue. T
 ## Phase 150 — missing 1991 and 1992 PIT snapshots
 
 NJT-13/14/15 add 104 pages and three captures to the local catalogue. The remaining 1991 tax snapshot is now available; the 1992 original and year-end texts agree on §§29(1)–(2)(a),37(1). The January capture is the original Közlönyállapot, not a displayed consolidated effective interval; §60(1) supplies commencement. See HISTORICAL-BENEFITS phase 150 for details, conditional leap-year threshold, remaining amendment-chain checks and next requested unemployment award statutes. NJT-06/07 validity screenshots are still missing. No private source bytes tracked.
+
+## Phase 151 — early unemployment award statutes
+
+NJT-16/17/18 add 27 pages and three interval captures. The two requested Flt snapshots and the final pre-Flt regulation are now archived. The October 1990 consolidated text remains unavailable; the January amendment independently confirms the relevant limits. The public 7/1990 MT and 1991 LXXXIX amendment supply further scheme and transition context. See HISTORICAL-BENEFITS phase 151. No universal ceiling, executable rate or independent validation is established.
