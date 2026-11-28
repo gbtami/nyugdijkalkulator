@@ -73,7 +73,20 @@ current project policy. See PRIVACY.md for conditions before any collection.
 uv run --offline --no-sync python scripts/anonymize-pdf.py --debug original.pdf test-copy.pdf
 ```
 
-Debug mode writes progress stages and sanitized Python/JavaScript stack
+For local development when the sanitized diagnostic is insufficient, use:
+
+```sh
+uv run --offline --no-sync python scripts/anonymize-pdf.py --debug-raw original.pdf test-copy.pdf
+```
+
+This explicit opt-in prints the original Python traceback, helper stderr
+(including the JavaScript stack), and the offending cell token when available.
+It can expose private text and file paths; inspect it locally, do not capture
+or share the raw output. Helper stdout (the sensitive redaction plan) is
+still captured, never dumped. The default and `--debug` modes remain sanitized.
+Neither debug mode bypasses validation.
+
+Safe debug mode writes progress stages and sanitized Python/JavaScript stack
 locations to stderr. Cell-validation failures include the original PDF page
 number, table kind, one-based semantic column, rounded PDF-point coordinates
 (top-left origin), and a fixed reason code. `numeric-format` means that a

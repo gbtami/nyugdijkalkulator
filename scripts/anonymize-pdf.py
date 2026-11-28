@@ -21,9 +21,9 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def helper(mode, *paths, debug=False):
+def helper(mode, *paths, debug=False, raw_debug=False):
     result = subprocess.run(['node', str(ROOT / 'scripts/pdf-deidentify.mjs'), mode,
-                             *(str(p) for p in paths), *(['--debug'] if debug else [])], cwd=ROOT, capture_output=True,
+                             *(str(p) for p in paths), *(['--debug-raw'] if raw_debug else ['--debug'] if debug else [])], cwd=ROOT, capture_output=True,
                             timeout=120, check=True)
     return result.stdout
 
@@ -183,7 +183,21 @@ def main():
     parser.add_argument('source', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--debug', action='store_true', help='Show local stages and sanitized stack frames (no PDF text).')
+    parser.add_argument('--debug-raw', action='store_true', help='Show full local tracebacks, helper stderr and offending PDF text. Do not share output.')
     args = parser.parse_args()
+    if args.debug_raw:
+        args.debug = True
+        print('[debug] Raw local diagnostics may contain private PDF text and paths. Do not share.', file=sys.stderr)
+
+    def report_error(error):
+        if args.debug_raw:
+            if isinstance(error, subprocess.CalledProcessError) and error.stderr:
+                print(error.stderr.decode('utf-8', errors='replace'), file=sys.stderr, end='')
+            traceback.print_exception(type(error), error, error.__traceback__)
+        elif args.debug:
+            debug_trace(error)
+            if isinstance(error, subprocess.CalledProcessError):
+                debug_helper(error.stderr)
 
     def progress(label):
         if args.debug:
@@ -201,14 +215,14 @@ def main():
             print('Előbb futtassa: npm run build')
             return 1
         stage = progress('táblázatok ellenőrzése')
-        plan = json.loads(helper('plan', source, debug=args.debug))
+        plan = json.loads(helper('plan', source, debug=args.debug, raw_debug=args.debug_raw))
         with tempfile.TemporaryDirectory(prefix='nyugdij-preview-') as tmp:
             preview = Path(tmp) / 'preview.pdf'
             stage = progress('végleges kitakarás')
             redact(source, plan, preview)
             del plan
             stage = progress('számítási adatok összehasonlítása')
-            if helper('verify', source, preview, debug=args.debug).strip() != b'OK':
+            if helper('verify', source, preview, debug=args.debug, raw_debug=args.debug_raw).strip() != b'OK':
                 raise ValueError('verification')
             checked = preview.read_bytes()
             digest = hashlib.sha256(checked).digest()
@@ -248,9 +262,7 @@ def main():
                  'review differs', 'estimate differs', 'arguments', 'PDF or dependency error'}
         code = message.group(1).decode('ascii') if message else ''
         print(f'A művelet nem fejeződött be ({stage}).' + (f' [{code}]' if code in codes else ''))
-        if args.debug:
-            debug_trace(e)
-            debug_helper(e.stderr)
+        report_error(e)
         return 1
     except ValueError as e:
         codes = {'destination', 'unsupported PDF', 'too many statements', 'complex graphics',
@@ -259,14 +271,12 @@ def main():
                  'layout changed', 'nonstandard text', 'verification', 'preview changed'}
         code = str(e) if str(e) in codes else 'invalid input'
         print(f'A művelet nem fejeződött be ({stage}). [{code}]')
-        if args.debug:
-            debug_trace(e)
+        report_error(e)
         return 1
     except (Exception, KeyboardInterrupt) as e:
         # Do not print exception strings, source paths or document contents.
         print(f'A művelet nem fejeződött be ({stage}). Ellenőrizze a helyi beállításokat.')
-        if args.debug:
-            debug_trace(e)
+        report_error(e)
         return 1
 
 

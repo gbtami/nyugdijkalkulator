@@ -37,8 +37,8 @@ class AnonymizeTests(unittest.TestCase):
                 doc.embfile_add('fictional.txt', SECRET.encode())
                 doc.saveIncr()
 
-    def run_tool(self, answer, debug=False):
-        return subprocess.run([sys.executable, 'scripts/anonymize-pdf.py', *(['--debug'] if debug else []), str(self.source), str(self.output)],
+    def run_tool(self, answer, debug=False, raw_debug=False):
+        return subprocess.run([sys.executable, 'scripts/anonymize-pdf.py', *(['--debug-raw'] if raw_debug else ['--debug'] if debug else []), str(self.source), str(self.output)],
                               cwd=ROOT, input=answer+'\n', text=True, capture_output=True, timeout=120)
 
     def assert_verified(self, r):
@@ -120,6 +120,20 @@ class AnonymizeTests(unittest.TestCase):
         self.assertIn('anonymize-pdf.py:', r.stderr)
         self.assertNotIn(SECRET, r.stdout + r.stderr)
         self.assertNotIn(str(self.source), r.stdout + r.stderr)
+        self.assertFalse(self.output.exists())
+
+    def test_raw_debug_prints_full_tracebacks_and_offending_token(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            doc[1].insert_text((410, 173), SECRET, fontsize=3)
+            doc.saveIncr()
+        r = self.run_tool('JÓVÁHAGYOM', raw_debug=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('Traceback (most recent call last):', r.stderr)
+        self.assertIn('subprocess.CalledProcessError', r.stderr)
+        self.assertIn('Error: unexpected numeric text', r.stderr)
+        self.assertIn('Private PDF debug token "'+SECRET+'"', r.stderr)
+        self.assertIn('numeric-format', r.stderr)
         self.assertFalse(self.output.exists())
 
     def test_debug_identifier_match_is_distinct_and_value_free(self):

@@ -9,11 +9,13 @@ import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
 import {prepareSimplifiedPdf} from '../dist/pdf/simplified-estimate.js';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-const debug=process.argv.at(-1)==='--debug';
+const rawDebug=process.argv.at(-1)==='--debug-raw';
+const debug=rawDebug||process.argv.at(-1)==='--debug';
 let debugCell;
 function rejectCell(code,table,column,run,reason) {
   // Diagnostic metadata only: no text, dates, amounts, row serials or paths.
   if(debug)debugCell={page:table.page,table:table.kind,column,x:Math.round(run.x),y:Math.round(run.y),reason};
+  if(rawDebug)console.error('Private PDF debug token '+JSON.stringify(run.text));
   throw Error(code);
 }
 
@@ -115,7 +117,8 @@ try {
   console.error(`Private PDF redaction check failed (${code}). No records printed.`);
   if(debug) {
     if(debugCell)console.error('Private PDF debug cell '+JSON.stringify(debugCell));
-    // Never print the exception message or raw stack: they can contain input.
+    if(rawDebug)console.error(e?.stack??e);
+    // Safe debug frames are also available in raw mode.
     for(const line of String(e?.stack??'').split('\n').slice(1)) {
       const frame=line.match(/^\s*at (?:[^()]+ \()?file:\/\/[^\n]*\/scripts\/pdf-deidentify\.mjs:(\d+):(\d+)\)?$/u);
       if(frame)console.error(`Private PDF debug frame ${frame[1]}:${frame[2]}`);
