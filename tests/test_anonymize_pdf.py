@@ -108,6 +108,28 @@ class AnonymizeTests(unittest.TestCase):
                 self.assertEqual(grid, [d['rect'] for d in b.get_drawings()])
                 self.assertEqual(a.search_for('Munkaviszony'), b.search_for('Munkaviszony'))
 
+    def test_filled_grid_rules_are_preserved(self):
+        self.generate('--filled-grid')
+        self.assert_verified(self.run_tool('JÓVÁHAGYOM', raw_debug=True))
+        with fitz.open(self.source) as before, fitz.open(self.output) as after:
+            for a, b in zip(list(before)[1:], list(after)[1:], strict=True):
+                original = [{k: v for k, v in d.items() if k != 'seqno'} for d in a.get_drawings()]
+                self.assertTrue(original)
+                self.assertTrue(all(d['type'] == 'f' for d in original))
+                self.assertEqual(original, [{k: v for k, v in d.items() if k != 'seqno'} for d in b.get_drawings()])
+
+    def test_filled_block_inside_table_is_rejected(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            doc[1].draw_rect(fitz.Rect(210, 170, 230, 190), color=None, fill=(0, 0, 0))
+            doc.saveIncr()
+        r = self.run_tool('JÓVÁHAGYOM', debug=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('[non-table vector content]', r.stdout)
+        self.assertIn("[debug] vector page=2 type=f items={'re': 1}", r.stderr)
+        self.assertIn('bbox=(210.0, 170.0, 230.0, 190.0)', r.stderr)
+        self.assertFalse(self.output.exists())
+
     def test_complex_vector_content_is_rejected_inside_table(self):
         self.generate()
         with fitz.open(self.source) as doc:

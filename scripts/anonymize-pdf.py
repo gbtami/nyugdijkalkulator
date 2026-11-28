@@ -76,7 +76,35 @@ def drawing_fingerprint(page):
     return [{k: v for k, v in d.items() if k != 'seqno'} for d in page.get_drawings()]
 
 
-def remove_margin_graphics(page, top, bottom):
+class VectorContentError(ValueError):
+    def __init__(self, source_page, drawing, top, bottom):
+        super().__init__('non-table vector content')
+        box = drawing['rect']
+        self.details = (f'page={source_page} type={drawing["type"]} '
+                        f'items={dict(Counter(item[0] for item in drawing["items"]))} '
+                        f'bbox={tuple(round(n, 2) for n in box)} '
+                        f'stroke_width={drawing.get("width")} '
+                        f'table_band=({top:.2f}, {bottom:.2f})')
+
+
+def table_rule(drawing, unit):
+    # The PDF.js border extractor accepts thin filled rectangles as well as
+    # stroked lines. Retain the original path, not a reconstructed equivalent.
+    items = drawing['items']
+    if drawing['type'] == 's':
+        return all(item[0] == 'l' and (abs(item[1].x-item[2].x) <= .05
+                                      or abs(item[1].y-item[2].y) <= .05)
+                   for item in items)
+    if (drawing['type'] != 'f' or len(items) != 1 or items[0][0] != 're'
+            or drawing.get('fill_opacity') != 1
+            or drawing.get('fill') != (0.0, 0.0, 0.0)):
+        return False
+    rect = items[0][1]
+    return (0 < min(rect.width, rect.height) <= 1.8 * unit
+            and max(rect.width, rect.height) >= 8 * unit)
+
+
+def remove_margin_graphics(page, top, bottom, source_page):
     """Remove complete decorations outside the ruled table band only."""
     if page.get_xobjects() or page.get_oc_items():
         raise ValueError('unsupported form or layer')
@@ -118,11 +146,9 @@ def remove_margin_graphics(page, top, bottom):
                 raise ValueError('complex graphics')
             remove(paint | box)
             continue
-        if (drawing['type'] != 's' or box.y0 < top-2 or box.y1 > bottom+2
-                or any(item[0] != 'l' or (abs(item[1].x-item[2].x) > .05
-                                        and abs(item[1].y-item[2].y) > .05)
-                       for item in drawing['items'])):
-            raise ValueError('non-table vector content')
+        if (box.y0 < top-2 or box.y1 > bottom+2
+                or not table_rule(drawing, page.rect.width / 842)):
+            raise VectorContentError(source_page, drawing, top, bottom)
         grid.append({k: v for k, v in drawing.items() if k != 'seqno'})
     if regions:
         for box in regions:
@@ -177,7 +203,7 @@ def redact(source, plan, target):
             bottom = max(r['bottom'] for r in data['vertical'])
             chars, keep = selected_glyphs(page, data['runs'])
             text_before = fingerprint(chars[i] for i in keep)
-            grid = remove_margin_graphics(page, top, bottom)
+            grid = remove_margin_graphics(page, top, bottom, data['page'])
             chars, keep = selected_glyphs(page, data['runs'])
             if fingerprint(chars[i] for i in keep) != text_before:
                 raise ValueError('layout changed')
@@ -261,6 +287,8 @@ def main():
         print('[debug] Raw local diagnostics may contain private PDF text and paths. Do not share.', file=sys.stderr)
 
     def report_error(error):
+        if args.debug and isinstance(error, VectorContentError):
+            print(f'[debug] vector {error.details}', file=sys.stderr)
         if args.debug_raw:
             if isinstance(error, subprocess.CalledProcessError) and error.stderr:
                 print(error.stderr.decode('utf-8', errors='replace'), file=sys.stderr, end='')

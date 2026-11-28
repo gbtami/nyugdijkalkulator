@@ -40,6 +40,7 @@ parser.add_argument('--concurrent-career', action='store_true', help='Complete f
 parser.add_argument('--concurrent', action='store_true', help='Fictional 2019 mixed insured relationships and divisor draft')
 parser.add_argument('--career', action='store_true', help='Complete fictional ordinary 2006–2025 career')
 parser.add_argument('--merged-insurance-dates', action='store_true', help='Merge two date cells and employer text in the PDF.js text layer')
+parser.add_argument('--filled-grid', action='store_true', help='Draw table rules as thin filled black rectangles')
 parser.add_argument('--split', action='store_true', help='Split the last row of each first career table page')
 parser.add_argument('--headerless', action='store_true', help='Omit repeated headers on the second page of each career table')
 args = parser.parse_args()
@@ -142,9 +143,15 @@ def table(kind, top, rows, variant=False, open_last=False, headerless=False):
     for i, x in enumerate(edges):
         # Internal group boundaries start below the shared heading.
         upper = top + 24 if not headerless and kind == 'earnings' and i in (7, 8, 10) else top
-        c.line(x,595-upper,x,595-bottom)
+        if args.filled_grid:
+            c.rect(x-.3, 595-bottom, .6, bottom-upper, stroke=0, fill=1)
+        else:
+            c.line(x,595-upper,x,595-bottom)
     for y in [top,*([top+header_h] if header_h else []),*[top+header_h+i*row_h for i in range(1,len(rows)+(0 if open_last else 1))]]:
-        c.line(edges[0],595-y,edges[-1],595-y)
+        if args.filled_grid:
+            c.rect(edges[0], 595-y-.3, edges[-1]-edges[0], .6, stroke=0, fill=1)
+        else:
+            c.line(edges[0],595-y,edges[-1],595-y)
     if not headerless:
         for i,(x,heading) in enumerate(zip(centers,headers)):
             lower = i in (1,2) or (kind=='earnings' and 6<=i<=10)

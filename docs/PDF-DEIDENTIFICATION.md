@@ -66,8 +66,11 @@ current project policy. See PRIVACY.md for conditions before any collection.
   after graphics removal; the rewritten PDF must contain no remaining images.
   Refuse repaired/encrypted PDFs, unsupported geometry, form XObjects,
   optional-content layers, shading and images intersecting the table band.
-  Within the table band only simple axis-aligned stroked grid lines are
-  accepted. These restrictions intentionally limit support for authentic layouts.
+  Within the table band accept simple axis-aligned stroked grid lines and
+  single, opaque black filled rectangles with the parser’s thin-rule size
+  limits (at most 1.8 and at least 8 PDF points, scaled by page width).
+  Other filled shapes remain unsupported; these restrictions intentionally
+  limit support for authentic layouts.
 - Copy no source annotations, links or widgets; scrub attachments, metadata,
   hidden text and script-related objects and rewrite non-incrementally with
   garbage collection. PDF redaction and scrubbing are not a forensic guarantee
@@ -106,6 +109,8 @@ number, table kind, one-based semantic column, rounded PDF-point coordinates
 (top-left origin), and a fixed reason code. `numeric-format` means that a
 selected numeric token fails the format check; `identifier-match` means it
 matches a detected header identifier. Neither reason prints the token itself.
+Vector-validation failures also report the original page, drawing type, path
+operator counts, bounding box, stroke width and table band.
 Raw exception messages, subprocess stdout/stderr, paths and PDF values are
 not forwarded. Debug does not bypass any validation or save on failure.
 Inspect the reported location locally; do not share raw PDF content.
