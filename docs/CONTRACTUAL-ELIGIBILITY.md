@@ -101,3 +101,51 @@ conflicting absence evidence, duplicates, low wage, overlapping mandate,
 UI and export rejection. No independent authority or legal validation
 of the absence classification, actual eligibility or cap settlement;
 release gates unchanged.
+
+## Phase 172 — conditional 2010 wage/bonus, other-work and leave
+
+For income in 2010 and 2026 awards only, extend the explicit concurrent
+mandate scenario to one partially recognised full-year employee interval,
+one exact matching full-year ordinary wage, additional distinct employee
+wage rows outside explicit unpaid leave, and one base-only `other-work`
+record. Require one exact positive non-earning unpaid-leave interval
+explaining the entire recognised-day deficit. The annual primary wage
+alone must meet the existing paid-period minimum. Reject duplicate-looking
+wages, special flags, unsupported monetary fields and incomplete coverage.
+The source categories are unchanged. The ordinary bonus is retained.
+
+[2009 CXXX §70(1)](https://njt.jog.gov.hu/jogszabaly/2009-130-00-00.1)
+sets the 2010 daily ceiling at 20,420 HUF (7,453,300 for 365 days).
+Use the reconciled paid days as the assumed reduced cap and divisor, and
+reject clipping of the aggregate (including ordinary bonuses). Also check
+the contract base against its interval's daily ceiling after subtracting
+any overlapping leave. These are sufficient conditional cap checks, not
+an actual historical settlement or proof of insurance.
+
+The broad contractual source interval can cover the leave. Explicitly
+assume that it describes a reporting/payment period rather than proof of
+additional earning days during that absence, and that no separate service
+or divisor days arise from the contract. If it actually establishes paid
+insurance during the leave, the divisor and potentially the ceiling would
+need a different reconciliation. The overlap is disclosed in the scenario
+assumptions; recognised service is preserved. The complete effective
+old Tbj §24(3) amendment/exemption chain and actual day ownership remain
+unverified. Do not silently use this as a default.
+
+Reuse ORD-38's 2010-01-11–2010-12-31 standard mandate deduction (15.5%;
+old Tbj §§19,25/A and [2009 LXXVII §§113,116,223](https://njt.jog.gov.hu/jogszabaly/2009-77-00-00)).
+Require the whole contractual source interval inside that window and
+assume payment within it, no old-law/delayed payment, same taxable base,
+standard insured regime, and separate payment rather than correction.
+Source period is not proof of actual payment date. Detailed netting adds
+an explicit 2010 concurrent marker, permitting employee bonus alongside
+that subset; standard employee rate is 17%. The existing annual combined
+notional tax, 27% supplement, credit and valorisation rules are unchanged.
+The simplified comparison retains the employee rate for all gross.
+
+The existing opt-in action and `concurrentMandateScenarioAvailable` cover
+2010; `mandate2010SourceAfterJan10` is a date-free boundary diagnostic,
+not proof of a payment date. Default guard and private MÁK prefill refusal
+remain. Synthetic tests only; authentic applicability, payment provenance,
+actual eligibility, paid-day ownership and independent official validation
+remain open. No public release change (D/U).

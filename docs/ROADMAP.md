@@ -311,3 +311,9 @@ above remain in force.
   See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md). Default guards,
   private export restriction and release gates unchanged; legal classification,
   actual eligibility and independent validation outstanding.
+- [x] Phase 172: opt-in 2010 combined wage/bonus, other-work and reconciled
+  unpaid leave scenario, explicit post-Jan-10 payment assumption and no
+  added earning days during leave, reduced shared cap, unchanged service.
+  See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md). Actual payment
+  provenance, insurance, leave-day ownership and independent validation
+  remain open; public release gates unchanged.

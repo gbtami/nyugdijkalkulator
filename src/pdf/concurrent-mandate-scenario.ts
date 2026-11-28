@@ -11,14 +11,15 @@ const zero=(v:number|null)=>v===null||v===0;
 const positive=(v:number|null):v is number=>v!==null&&Number.isSafeInteger(v)&&v>0&&v<=1e12;
 const span=(r:SourceRow)=>(Date.parse(r.end)-Date.parse(r.start))/DAY+1;
 const valid=(r:SourceRow,year:number)=>[r.start,r.end].every(d=>d.startsWith(`${year}-`)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d)&&span(r)>0;
-const special=(r:SourceRow)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
-export interface ConcurrentMandateTrace {salary:number;mandateBase:number;records:number;days:number;dailyLimit:number;annualLimit:number; assumedUnidentifiedAbsenceDays?:number}
+const special=(r:SourceRow,allowUnpaidLeave=false)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||(r.unpaidLeave&&!allowUnpaidLeave)||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
+export interface ConcurrentMandateTrace {salary:number;mandateBase:number;records:number;days:number;dailyLimit:number;annualLimit:number; assumedUnidentifiedAbsenceDays?:number; unpaidLeaveDays?:number; salaryBonus?:number; mandateOverlapsLeave?:boolean}
 
 /** Opt-in inclusion of reported mandate bases without separate insurance rows.
  * Positive contributions corroborate, but do not establish, insured status.
  * No added service/divisor days, inferred monthly threshold or cap allocation. */
 export function concurrentMandateScenario(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ConcurrentMandateTrace}|undefined {
   const {year}=entry;
+  if(year===2010)return concurrent2010Scenario(review,entry);
   const partial=year===2004;
   const absenceIssues:readonly ReviewCode[]=['partially-recognised-insurance','unrecognised-category','missing-regular','missing-earnings','unpaid-ambiguous','insurance-coverage'];
   if(![1997,1998,2004,2006].includes(year)||!entry.issues.includes('contractual-coverage-unconfirmed')||entry.issues.some(i=>!allowed.includes(i)&&!(partial&&absenceIssues.includes(i)))||
@@ -57,4 +58,50 @@ export function concurrentMandateScenario(review:RegistryReview,entry:AnnualRevi
   const annualLimit=dailyLimit*days,regular=w.regular+mandateBase;
   if(!positive(regular)||regular>annualLimit)return;
   return {row:{year,regular,bonus:0,exempt:0,days,capAlreadyApplied:true},trace:{salary:w.regular,mandateBase,records:mandates.length,days,dailyLimit,annualLimit,...(absence?{assumedUnidentifiedAbsenceDays:span(absence)}:{})}};
+}
+
+/** 2010 only: a paid-day hypothesis for broad contractual reporting intervals.
+ * Do not interpret the contract interval as independently recognised days.
+ * Source dates are not payment dates; require the entire mandate interval
+ * after Jan 10 and explicitly assume no old-law payments. */
+function concurrent2010Scenario(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ConcurrentMandateTrace}|undefined {
+  const year=2010;
+  const issues:readonly ReviewCode[]=[...allowed,'partially-recognised-insurance','unrecognised-category','missing-regular','insurance-coverage'];
+  if(!entry.issues.includes('contractual-coverage-unconfirmed')||!entry.issues.includes('partially-recognised-insurance')||entry.issues.some(i=>!issues.includes(i))||
+    !review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+    review.coverage.start>'2010-01-01'||review.coverage.end<'2010-12-31'||review.start<='2010-12-31')return;
+  const {insurance,earnings}=sourceRecordsForYear(review,year);
+  if(insurance.length!==1||insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
+    [...insurance,...earnings].some(r=>!valid(r,year)))return;
+  const i=insurance[0]!;
+  if(i.category!=='employee'||i.start!=='2010-01-01'||i.end!=='2010-12-31'||special(i))return;
+  const wages=earnings.filter(r=>r.category==='employee'),mandates=earnings.filter(r=>r.category==='other-work'),absences=earnings.filter(r=>r.category==='unpaid');
+  if(wages.length<2||mandates.length!==1||absences.length!==1||wages.length+mandates.length+absences.length!==earnings.length||
+    [...wages,...mandates].some(r=>special(r)||!positive(r.paidPensionContribution)||![r.profitShare,r.exemptRegular,r.exemptBonus,r.unpaidDays].every(zero)))return;
+  const a=absences[0]!,m=mandates[0]!;
+  if(!a.unpaidLeave||special(a,true)||a.unpaidDays!==span(a)||
+    ![a.regular,a.bonus,a.profitShare,a.exemptRegular,a.exemptBonus,a.contributionBase,a.paidPensionContribution].every(zero))return;
+  const days=span(i)-span(a),dailyLimit=dailyCeiling(year);
+  if(days<=0||i.recognisedDays!==days||dailyLimit===null)return;
+  const primary=wages.filter(w=>w.start===i.start&&w.end===i.end);
+  if(primary.length!==1)return;
+  const main=primary[0]!;
+  let salary=0,bonus=0;
+  const keys=new Set<string>();
+  for(const w of wages) {
+    if(!positive(w.regular)||!zero(w.contributionBase)||!(zero(w.bonus)||positive(w.bonus))||
+      (w!==main&&w.start<=a.end&&w.end>=a.start))return;
+    const key=[w.start,w.end,w.regular,w.bonus??0].join('/');
+    if(keys.has(key))return;keys.add(key);
+    salary+=w.regular;bonus+=w.bonus??0;
+  }
+  // The full-year wage alone must support the paid-period minimum; do not
+  // use the additional payment or contract to mask possible proportional service.
+  const service=proportionalPeriodService(main.start,main.end,main.regular!,[],[a]);
+  if(!service||service.insuredDays!==days||service.amountDays!==days||main.regular!<service.minimumWageTotal)return;
+  const overlap=Math.max(0,(Math.min(Date.parse(m.end),Date.parse(a.end))-Math.max(Date.parse(m.start),Date.parse(a.start)))/DAY+1);
+  if(m.start<'2010-01-11'||!zero(m.regular)||!zero(m.bonus)||!positive(m.contributionBase)||m.contributionBase>dailyLimit*(span(m)-overlap))return;
+  const regular=salary+m.contributionBase,annualLimit=dailyLimit*days;
+  if(!positive(regular)||!Number.isSafeInteger(bonus)||regular+bonus>annualLimit)return;
+  return {row:{year,regular,bonus,exempt:0,days,capAlreadyApplied:true},trace:{salary,mandateBase:m.contributionBase,records:1,days,dailyLimit,annualLimit,unpaidLeaveDays:span(a),salaryBonus:bonus,mandateOverlapsLeave:overlap>0}};
 }

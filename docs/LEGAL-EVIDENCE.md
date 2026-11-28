@@ -316,3 +316,14 @@ with exact 2004 effective text/amendments and exceptions outstanding.
 Reuse phase 133/167 standard deductions and phase 170's explicit absence
 hypothesis without parser reclassification. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md),
 phase 171. Synthetic tests only; independent official validation pending.
+
+Phase 172 **ORD-38 / ORD-42 / SRV (D, conditional)**: 2010 ordinary wages
+and bonus, concurrent other-work base, exact unpaid-leave reconciliation,
+2026 award preview. 2009 CXXX §70(1) sets daily ceiling; 2009 LXXVII
+§§113,116,223 and old Tbj §§19,25/A delimit the assumed mandate payment
+window, 2010-01-11–2010-12-31. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md),
+phase 172, for the distinct-payment, no additional earning days during leave,
+reduced cap and eligibility hypotheses. Explicit marker and synthetic tests
+only; no new rate, verified payment date, independent official validation or
+public release approval. Effective cap-reduction rules and day ownership
+remain unresolved for overlapping contractual reporting periods.

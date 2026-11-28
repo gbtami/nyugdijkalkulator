@@ -3502,3 +3502,49 @@ test('2004 mandate action explains unidentified absence before and after accepta
   try {action.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2004/);assert.match(previewText(view.replacement),/10 nap nem azonosított távollét/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 172: synthetic 2010 with explicit leave and a broad contractual period.
+function mixed2010Career() {
+  const l=career(),w=l.earnings.find(r=>r.start==='2010-01-01');
+  Object.assign(w,{regular:1800000,bonus:100000,paidPensionContribution:180500});
+  l.insurance.find(r=>r.start===w.start).recognisedDays-=10;
+  l.serviceStatements[0].days-=10; // normal synthetic career has five residual days
+  if(l.serviceStatements[0].days<0){l.serviceStatements[0].years--;l.serviceStatements[0].days+=365;}
+  l.earnings.push(wage(2010,{serial:80,category:'unpaid',start:'2010-04-01',end:'2010-04-10',regular:null,unpaidDays:10,unpaidLeave:true}),
+    wage(2010,{serial:81,category:'other-work',start:'2010-01-11',end:'2010-08-31',regular:null,contributionBase:200000,paidPensionContribution:19000}),
+    wage(2010,{serial:82,start:'2010-06-01',end:'2010-06-30',regular:150000,paidPensionContribution:14250}));
+  return l;
+}
+test('2010 conditional combined income keeps bonus, reconciled days and explicit payment-window assumption',()=>{
+  const r=get(mixed2010Career()),copy=structuredClone(r);
+  assert.equal(year(prepareSimplifiedPdf(r),2010).status,'unavailable');
+  const diagnostic=blockedYearProbe(r).years.find(y=>y.year===2010);
+  assert.equal(diagnostic.mandate2010SourceAfterJan10,true);assert.equal(diagnostic.concurrentMandateScenarioAvailable,true);
+  const p=prepareSimplifiedPdf(r,[2010]),e=year(p,2010);assert.equal(p.status,'prepared');assert.equal(e.status,'concurrent-mandate-scenario');
+  assert.deepEqual(e.row,{year:2010,regular:2150000,bonus:100000,exempt:0,days:355,capAlreadyApplied:true});
+  assert.equal(e.trace.annualLimit,7249100);assert.equal(e.trace.unpaidLeaveDays,10);assert.equal(e.trace.mandateOverlapsLeave,true);
+  assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  const plan=prepareDetailedPlan(p.years,true,true).find(y=>y.year===2010),n=netEarnings(plan.row);
+  assert.equal(plan.row.assumedMandatePeriod,'2010-after-jan10-concurrent-standard');assert.equal(n.assumedMandateContribution.rate,15.5);
+  assert.equal(n.regularAfterContributions,1787500);assert.equal(n.bonusAfterContributions,83000);
+  assert.equal(estimatePdfComparison(r,[2010]).result.detailed.status,'conditional-calculated');
+  assert.throws(()=>privateMakFill(r,[2010]),/Concurrent mandate scenario/);assert.deepEqual(r,copy);
+});
+test('2010 conditional mixed path rejects transition crossing, unreconciled leave, unsupported rows, duplicate wages and reduced cap excess',()=>{
+  for(const modify of [l=>l.earnings.at(-2).start='2010-01-10',l=>l.earnings.at(-3).unpaidDays--,l=>l.earnings.at(-3).sicknessBenefit=true,l=>l.earnings.at(-3).paidPensionContribution=1,l=>l.earnings.at(-1).start='2010-04-01',l=>l.earnings.at(-2).category='other',l=>l.earnings.at(-2).regular=1,l=>l.earnings.push({...l.earnings.at(-1),serial:83}),l=>l.earnings.find(r=>r.start==='2010-01-01').regular=7000000,l=>l.earnings.find(r=>r.start==='2010-01-01').regular=100000]) {
+    const l=mixed2010Career();modify(l);assert.equal(year(prepareSimplifiedPdf(get(l),[2010]),2010).status,'unavailable');
+  }
+  const l=mixed2010Career();l.earnings.at(-2).start='2010-01-10';assert.equal(blockedYearProbe(get(l)).years.find(y=>y.year===2010).mandate2010SourceAfterJan10,false);
+});
+test('2010 mixed explicit marker allows wage bonus only in its own partial-day scenario',()=>{
+  const row={year:2010,regular:2150000,bonus:100000,exempt:0,days:355,capAlreadyApplied:true,assumedMandateBase:200000,assumedMandatePeriod:'2010-after-jan10-concurrent-standard'};
+  assert.equal(netEarnings(row).regularAfterContributions,1787500);
+  for(const invalid of [{year:2011},{days:365},{assumedMandatePeriod:undefined},{assumedMandatePeriod:'2011-2012-concurrent-standard'},{capAlreadyApplied:undefined},{assumedMandateBase:2150000},{regular:7249100},{exempt:1},{capDays:365}])assert.throws(()=>netEarnings({...row,...invalid}),RangeError);
+});
+test('2010 action discloses the payment boundary and no earning days during leave',async()=>{
+  const view=await renderPreview(get(mixed2010Career())),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='Megbízási jövedelem feltételes számítása');assert.ok(action);
+  assert.match(previewText(view),/január 10\. utáni/);assert.match(previewText(view),/a fizetés nélküli szabadság alatt nem feltételezünk további kereseti napokat/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2010/);assert.match(previewText(view.replacement),/10 nap fizetés nélküli szabadság kizárva/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
