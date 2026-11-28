@@ -149,3 +149,47 @@ private MÁK prefill refusal apply unchanged. The nonoverlapping 2015–21
 path is unchanged; 2011–13 are still unsupported. Synthetic regression
 coverage only; official netting, payment identity, field semantics and
 independent amount validation remain outstanding. No public release.
+
+## Phase 175 — conditional 2013 EKHO, overlapping wages and unpaid leave
+
+Extend the phase 169 distinct-payment hypothesis to the single, fully
+recognised full-year ordinary employee relationship in 2013 with overlapping
+wage reports and explicit unpaid-leave records. Act 2005 CXX, §9(1), in the
+[2013-01-01 version](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.14)
+through the next version dated 2014-01-01, retains the 1.6% health, 3.9%
+pension and 9.5% PIT components. The same 61% pension-gross and assumed
+5.5% deduction model is used; the historical components do not establish
+the pension-specific netting base. Existing uncapped 2013 ordinary rates
+(18.5% standard contributions, 16% notional PIT) are unchanged.
+
+For the 2026 conditional preview, Vhr §16(1)–(3) separates recognised
+service from days with earnings; concurrent relationships require a
+separate divisor assessment. The full-year recognised insurance and
+explicit leave reports do not establish the reason for the recognition
+or whether the other relationships remunerated those particular days.
+Assume the leave days had no qualifying earnings in the concurrent
+relationships, and that reported wage and EKHO rows are separate payments
+with reporting intervals, not a daily payment ledger. Retain the authority's
+service total, exclude the union of the exact explicit leave days once
+from the paid-day divisor (and from the overlap-day trace), and include
+all the accepted monetary records. Require disjoint leave intervals, exact
+reported calendar day counts, no money or competing flags on those rows,
+full ordinary wage coverage, an actual remaining overlap, the same
+ratio and duplicate guards as 2014, and ordinary annual wages at least
+12 times the general monthly minimum (98,000 HUF; see MINIMUM-WAGE-EVIDENCE,
+390/2012 (XII. 20.) §§2(1), 3(1)). The minimum is a cautious screening
+assumption, not proof of no proportional reduction. Reject other unresolved
+issues, partial recognition, cross-year records and other absences.
+
+The default review remains blocked. The existing opt-in EKHO action
+explicitly discloses the leave and distinct-payment assumptions before
+and after confirmation. The trace shows excluded leave days, paid days
+and overlap days; the same calculation applies to both conditional
+comparison modes. The 2013 engine input range is extended only for the
+explicit assumed EKHO component; the existing statutory rates, standard
+netting and other years are unchanged. No MÁK prefill for EKHO. Synthetic
+regressions cover full recognised service, single exclusion, separate
+netting and shared annual tax, duplicates, malformed leave and special
+regimes, and UI disclosure. Independent authority validation, actual
+absence attribution and netting remain outstanding; 2011–12 still blocked.
+No evidence promotion or public release approval.

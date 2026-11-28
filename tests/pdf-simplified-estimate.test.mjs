@@ -3235,7 +3235,7 @@ test('EKHO fails closed on unknown ratio, unsupported year, missing contribution
 });
 test('EKHO engine refuses invalid or conflicting assumptions',()=>{
   const row={year:2021,regular:4210000,days:365,bonus:0,exempt:0,assumedEkhoBase:1000000};
-  for(const change of [{year:2013},{year:2022},{assumedEkhoBase:0},{assumedEkhoBase:10000000},{assumedEkhoBase:1.5},{capAlreadyApplied:true},{assumedMandateBase:10000},{minimumWageSupplement:{gross:1000,days:1},days:364}])assert.throws(()=>netEarnings({...row,...change}),RangeError);
+  for(const change of [{year:2012},{year:2022},{assumedEkhoBase:0},{assumedEkhoBase:10000000},{assumedEkhoBase:1.5},{capAlreadyApplied:true},{assumedMandateBase:10000},{minimumWageSupplement:{gross:1000,days:1},days:364}])assert.throws(()=>netEarnings({...row,...change}),RangeError);
 });
 test('EKHO batch action is available even while an unrelated year remains unresolved',async()=>{
   const l=ekhoCareer();l.earnings.find(r=>r.start==='2010-01-01').category='other';
@@ -3616,5 +3616,50 @@ test('2010 unexplained deficit is disclosed before and after the conditional act
   assert.match(previewText(view),explanation);
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {action.click();assert.match(previewText(view.replacement),explanation);assert.match(previewText(view.replacement),/351 osztónap/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Phase 175: synthetic full recognised year, separate overlapping earnings,
+// explicitly documented unpaid leave; no inferred reduction in service time.
+function ekhoLeaveCareer() {
+  const l=ekhoCareer(2013);
+  l.earnings.push(wage(2013,{serial:91,regular:400000,paidPensionContribution:40000}));
+  l.earnings.push(wage(2013,{serial:92,category:'ekho',ekhoEvidence:true,regular:null,contributionBase:200000,paidPensionContribution:30000}));
+  l.earnings.push(wage(2013,{serial:93,category:'unpaid',unpaidLeave:true,start:'2013-04-08',end:'2013-04-12',regular:null,unpaidDays:5}));
+  l.earnings.push(wage(2013,{serial:94,category:'unpaid',unpaidLeave:true,start:'2013-09-11',end:'2013-09-13',regular:null,unpaidDays:3}));
+  return l;
+}
+test('2013 EKHO and overlapping wages exclude documented leave only once and preserve recognised service',()=>{
+  const r=get(ekhoLeaveCareer()),original=structuredClone(r),p=prepareSimplifiedPdf(r,[2013]);
+  assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
+  assert.equal(blockedYearProbe(r).years.find(y=>y.year===2013).ekhoScenarioAvailable,true);
+  assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
+  const e=year(p,2013);assert.equal(e.status,'ekho-scenario');assert.equal(e.trace.salary,4000000);
+  assert.equal(e.trace.originalBase,1200000);assert.equal(e.trace.gross,732000);assert.equal(e.trace.afterContributions,691740);
+  assert.equal(e.row.days,357);assert.equal(e.trace.overlapDays,357);assert.equal(e.trace.unpaidLeaveDays,8);
+  const n=netEarnings(e.row);assert.equal(n.regularAfterContributions,3951740);assert.equal(n.tax,632278);assert.equal(n.net,3319462);
+  const comparison=estimatePdfComparison(r,[2013]);assert.equal(comparison.status,'calculated');assert.equal(comparison.result.detailed.calculation.annual.find(a=>a.year===2013).net,n.net);
+  assert.throws(()=>privateMakFill(r,[2013]),/EKHO scenario not representable/);
+  assert.deepEqual(r,original);
+});
+test('2013 EKHO leave scenario rejects incomplete, contradictory or unsupported records',()=>{
+  for(const mutate of [
+    l=>{l.earnings.find(r=>r.serial===93).unpaidDays=4;},
+    l=>{l.earnings.find(r=>r.serial===94).start='2013-04-09';l.earnings.find(r=>r.serial===94).end='2013-04-11';},
+    l=>{l.earnings.find(r=>r.serial===93).paidPensionContribution=100;},
+    l=>{l.earnings.find(r=>r.serial===93).sicknessBenefit=true;},
+    l=>{l.earnings.find(r=>r.serial===93).unpaidLeave=false;},
+    l=>{l.insurance.find(r=>r.start==='2013-01-01').recognisedDays--;},
+    l=>{l.earnings.find(r=>r.start==='2013-01-01'&&r.category==='employee').regular=500000;},
+    l=>{l.earnings.push({...l.earnings.find(r=>r.serial===92),serial:95,paidPensionContribution:7800});},
+    l=>{l.earnings.push({...l.earnings.find(r=>r.serial===91),serial:95});},
+  ]) {const l=ekhoLeaveCareer();mutate(l);assert.equal(year(prepareSimplifiedPdf(get(l),[2013]),2013).status,'unavailable',String(mutate));}
+});
+test('2013 EKHO explicitly discloses leave assumption before and after opt-in',async()=>{
+  const view=await renderPreview(get(ekhoLeaveCareer()));
+  assert.match(previewText(view),/2013: az átfedő munkabérsorokat külön kifizetésnek, a fizetés nélküli szabadság napjait minden párhuzamos keresetnél kereset nélkülinek tekintjük/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='EKHO feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/8 nap fizetés nélküli szabadságot az osztószámból kizárunk/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

@@ -326,3 +326,8 @@ above remain in force.
   disclose the deficit locally before/after opt-in. No inferred dates or
   service changes; default guard, private export restriction and release
   gates unchanged. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
+- [x] Phase 175: conditional 2013 EKHO with overlapping wages and explicit
+  unpaid leave, assuming no qualifying earnings on the documented leave days
+  in concurrent relationships; preserve recognised service and subtract the
+  exact leave days once from the divisor. See [EKHO](EKHO.md). Default guard,
+  prefill restriction, independent validation and public release gates unchanged.
