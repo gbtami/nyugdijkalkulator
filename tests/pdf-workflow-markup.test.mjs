@@ -28,9 +28,11 @@ test('manual review, editable form and result remain inside developer tools',()=
   assert.match(developer,/<section id="result"[^>]* hidden>/);
 });
 
-test('overview retains synthetic-only scope and the shared 2026 date gate',()=>{
+test('overview distinguishes private offline trials from public synthetic testing and retains 2026 date gate',()=>{
   assert.match(primary,/Csak tesztelésre!/);
-  assert.match(primary,/Kizárólag kitalált adatokat adjon meg/);
+  assert.match(primary,/Saját PDF-et csak magáncélú, helyi, internet nélküli kipróbáláskor/);
+  assert.match(primary,/Nyilvános vagy megosztott teszteléskor: Kizárólag kitalált adatokat adjon meg/);
+  assert.match(developer,/Kizárólag kitalált tesztadatokat adtam meg/);
   assert.match(primary,/id="start"[^>]*min="2026-01-01" max="2026-12-31"/);
   assert.match(primary,/Nyugdíjbiztosítási adatok betöltése/);
   assert.match(developer,/Szakértői nézet/);

@@ -63,7 +63,7 @@ export const helpTopics = {
   },
   documents: {
     title: 'Honnan származnak a szükséges adatok?', short: 'Nyugdíjbiztosítási határozat, hatósági bizonyítvány és kereseti adatok.',
-    paragraphs: ['A nyugdíjbiztosítási adategyeztetési eljárásban hozott határozat, a hatósági bizonyítvány és a kapcsolódó nyilvántartási adatok segíthetnek az elismert szolgálati idő és a kereseti időszakok azonosításában.', 'Nem minden irat tartalmazza az összes számításhoz szükséges adatot. A jutalom, osztónapok és járulékplafon szerinti besorolást külön ellenőrizni kell. A PDF-beolvasás későbbi fejlesztés. Ebbe az előnézetbe kizárólag kitalált tesztadat kerülhet.'],
+    paragraphs: ['A nyugdíjbiztosítási adategyeztetési eljárásban hozott határozat, a hatósági bizonyítvány és a kapcsolódó nyilvántartási adatok segíthetnek az elismert szolgálati idő és a kereseti időszakok azonosításában.', 'Nem minden irat tartalmazza az összes számításhoz szükséges adatot. A jutalom, osztónapok és járulékplafon szerinti besorolást külön ellenőrizni kell. A fenti PDF-betöltés automatikus tesztszámítást készíthet; a kézi fejlesztői tesztekhez kizárólag kitalált adatokat használjon.'],
     source: 'MÁK: Önkiszolgáló nyugdíjkalkulátor – tájékoztató.'
   },
 } satisfies Record<string, HelpTopic>;

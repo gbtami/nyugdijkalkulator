@@ -1,6 +1,6 @@
 # Nyugdíjkalkulátor
 
-Független, magyar nyelvű, helyben futó öregségi nyugdíjkalkulátor. A nyugdíjbiztosítási adategyeztetési kimutatás (PDF) adataiból próbálja kiszámítani a havi összeget, kézi adatbevitel nélkül. Nincs szükség regisztrációra vagy külön alkalmazásszerverre.
+Független, magyar nyelvű, helyben futó öregségi nyugdíjkalkulátor. A nyugdíjbiztosítási adategyeztetési kimutatás (PDF) adataiból automatikusan készít számítást, így nem kell évenként kézzel begépelni a kereseteket és az osztónapokat. Nincs szükség regisztrációra vagy külön alkalmazásszerverre.
 
 **Fejlesztői tesztverzió, nem hivatalos nyugdíjbecslés.** A számítás a 2026-os szabályokra épül. A 2027-es előrejelzés feltételezett bérnövekedéssel és a 2026-os szabályokkal számol; a végleges 2027-es szabályok és valorizációs szorzók még nincsenek beépítve. A program egyes történeti jogviszonyoknál feltételezéseket alkalmaz, más esetekben nem tud eredményt adni.
 
@@ -11,13 +11,11 @@ Szükséges: Git, Node.js (legalább 22.13; a 24-es LTS ajánlott), npm és Pyth
 Terminálban (Linux/macOS; Windows alatt a Git és a szükséges programok telepítése után):
 
 ```sh
-git clone REPOSITORY_URL nyugdijkalkulator
+git clone https://github.com/gbtami/nyugdijkalkulator.git
 cd nyugdijkalkulator
 npm ci
 npm run dev
 ```
-
-A `REPOSITORY_URL` helyére a tároló GitHub-oldalán a **Code** gombbal kimásolt HTTPS-címet írja. Privát tároló esetén hozzáférés is szükséges.
 
 Nyissa meg a böngészőben: <http://127.0.0.1:8000>. Ha Windows alatt a `python3` parancs nem érhető el, a `npm run dev` helyett a következő két parancs használható:
 
@@ -28,12 +26,22 @@ py -3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 A szerver leállítása: `Ctrl+C` a terminálban. Frissítéshez a tároló könyvtárában futtassa a `git pull`, `npm ci`, majd `npm run dev` parancsokat.
 
-## Használat és adatvédelem
+## Használat saját PDF-fel
 
-- Válassza ki a 2026-os számítási kezdőnapot, majd töltsön be egy kitalált teszt-PDF-et. A program az egyszerűsített tesztösszeg mellett elérhetővé teheti a részletes összehasonlítást és a feltételes számítást.
-- A PDF időszaka utáni, támogatott munkabérek külön megadhatók; a 2027-es előrejelzés csak tájékoztató jellegű forgatókönyv.
-- A függőségek telepítéséhez internetkapcsolat kell. A futó alkalmazás helyi fájlokat használ, a PDF feldolgozása a böngészőben történik; nincs adatfeltöltési végpont, külső számítási szolgáltatás vagy tartós alkalmazásoldali adattárolás. A helyi szerver csak a saját gépről érhető el.
-- A valódi személyes dokumentumok feldolgozására és nyilvános használatra vonatkozó ellenőrzés még nem zárult le. Ezért a tesztverzió kitalált adatokkal használható; a helyi futtatás önmagában nem jelent adatvédelmi vagy számítási garanciát. Ne küldjön PDF-et, jövedelmi adatot vagy ilyen adatokat tartalmazó naplót a fejlesztőknek, és ne tegye fel a GitHubra.
+A program elsődleges célja a saját nyugdíjbiztosítási adategyeztetési kimutatás feldolgozása. A jelenlegi fejlesztői változat magáncélú, helyi kipróbálásra alkalmas, nem ellenőrzött nyilvános nyugdíjbecslő szolgáltatás.
+
+1. A telepítés után indítsa el a programot a fenti módon, nyissa meg a helyi oldalt, és a saját PDF kiválasztása előtt bontsa az internetkapcsolatot. A helyi szerver internet nélkül is működik.
+2. Válassza ki a nyugdíj 2026-os tervezett kezdőnapját.
+3. Válassza ki a hatóságtól kapott, szolgálati időt és kereseti adatokat tartalmazó PDF-kimutatást. Nem kell feltölteni semmilyen internetes szolgáltatásba.
+4. Ha elérhető, tekintse meg az automatikus tesztszámítás eredményét. A **Feltételes tesztszámítás indítása** gomb olyan esetekben jelenik meg, amikor dokumentált feltételezésekkel elvégezhető a számítás. A **Részletes összehasonlítás** további információkat mutathat.
+
+A PDF időszaka utáni, támogatott munkabérek külön megadhatók. A 2027-es előrejelzés csak tájékoztató jellegű forgatókönyv. Nem minden PDF vagy történeti jogviszony támogatott; hiányzó adatok miatt a program megtagadhatja a számítást. A kapott összeg eltérhet a tényleges nyugdíjtól, és nem igazolja a jogosultságot.
+
+## Adatvédelem
+
+A PDF feldolgozása és a számítás a böngészőben történik. Az alkalmazásnak nincs adatfeltöltési végpontja, külső számítási szolgáltatása vagy tartós adattárolása. A helyi szerver csak a saját gépről érhető el. A függőségek telepítéséhez internetkapcsolat kell, a futtatáshoz nem.
+
+A biztonsági és adatvédelmi ellenőrzés még nem zárult le. Saját, valódi PDF-et csak magáncélú kísérletként, saját megbízható eszközön, internetkapcsolat nélkül használjon; az eredmény nem hivatalos nyugdíjbecslés. Használat után törölje a PDF-adatokat, zárja be az oldalt és állítsa le a szervert. Nyilvános vagy megosztott teszteléshez kizárólag kitalált adatokat használjon. Ne küldjön személyes PDF-et, jövedelmi adatot vagy ilyen adatokat tartalmazó naplót a fejlesztőknek, és ne tegye fel a GitHubra.
 
 ## Development
 

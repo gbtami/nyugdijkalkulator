@@ -827,7 +827,7 @@ export function installPdfReview(form:ReviewForm) {
       session=new PrefillSession(review);start.disabled=true;file.disabled=true;
       render(review);pdfStatus.textContent='A helyi PDF-feldolgozás elkészült. Az automatikus tesztszámítás eredménye vagy a korlátai alább láthatók.';
     } catch {
-      if(current===controller) {reset();pdfStatus.textContent='A PDF nem olvasható biztonságosan vagy nem támogatott. Próbálja meg egy másik kitalált tesztdokumentummal.';}
+      if(current===controller) {reset();pdfStatus.textContent='A PDF nem olvasható biztonságosan vagy nem támogatott. Ellenőrizze, hogy a fájl támogatott PDF-kimutatás-e.';}
     } finally {if(current===controller) current=undefined;}
   });
   clear.addEventListener('click',()=>{

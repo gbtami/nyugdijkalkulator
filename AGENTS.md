@@ -7,7 +7,7 @@ Read [LEGAL](docs/LEGAL.md), [ALGORITHM](docs/ALGORITHM.md), [PRIVACY](docs/PRIV
 - Follow [ESTIMATION-MODES](docs/ESTIMATION-MODES.md): simplified MÁK-method baseline and PDF-informed detailed estimate, sharing one statutory engine. Both are estimates, not official determinations; preserve documented statutory differences from the MÁK online calculator.
 - Never require applicants to reconstruct missing historical payroll data (weekly hours, payment dates, exemptions, etc.). Research legal rules in conjunction with the availability and meaning of PDF inputs. Prefer verified reported bases and reliably derived data over unnecessary payroll reconstruction.
 - Use only documented, defensible assumptions or explicit baseline fallbacks at the preparation layer, with affected years/components and reasons. If neither is available, withhold that estimate; never silently omit earnings or treat missing data as zero. Keep structural parsing errors distinct from genuinely absent historical information.
-- Existing synthetic review/manual input controls are development tools, not the intended public workflow. An incomplete debugging calculation is not the simplified estimate. Maintain the synthetic-only release gate.
+- Existing synthetic review/manual input controls are development tools, not the intended public workflow. An incomplete debugging calculation is not the simplified estimate. Maintain the synthetic-only public release gate. Private, self-directed offline PDF trials are distinct from public release; never collect or share authentic inputs or outputs.
 
 ## Legal correctness
 

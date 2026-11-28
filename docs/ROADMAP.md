@@ -57,10 +57,11 @@ implemented 2027 statutory rule pack.
   review dependencies. See [PRIVACY](PRIVACY.md), [PDF-REVIEW](PDF-REVIEW.md)
   and [UI-PREVIEW](UI-PREVIEW.md).
 - Establish the privacy notice and hosting policy before public use, and select
-  a repository license before open-source publication.
+  a repository license before licensing the publicly visible source as open source.
 - Retain the synthetic-only preview gate until all applicable gates, including
-  those in the historical backlog, are satisfied. Local installation does not
-  constitute approval for processing real documents or providing estimates.
+  those in the historical backlog, are satisfied. Private, self-directed offline trials on a trusted device are documented in the
+  README as experimental use only. Local installation does not constitute
+  approval for a public real-document service or validated estimates.
 
 ## Developer checks
 
