@@ -43,16 +43,17 @@ def load_index(path):
         if type(version) is not int or version < 1 or version in seen:
             raise ValueError(f"Invalid or duplicate consolidated version: {version!r}")
         seen.add(version)
-        start, end = iso_date(item["from"]), iso_date(item["to"])
+        start = iso_date(item["from"])
+        end = None if item["to"] is None else iso_date(item["to"])
         url = f"{BASE_URL}{law}.{version}"
-        if start > end or item.get("url", url) != url:
+        if (end is not None and start > end) or item.get("url", url) != url:
             raise ValueError(f"Invalid interval or URL for version {version}")
-        entries.append({"version": version, "from": start.isoformat(), "to": end.isoformat(), "url": url})
+        entries.append({"version": version, "from": start.isoformat(), "to": end.isoformat() if end is not None else None, "url": url})
     if not entries:
         raise ValueError("Index contains no consolidated intervals")
     entries.sort(key=lambda item: item["from"])
     for previous, current in zip(entries, entries[1:]):
-        if previous["to"] >= current["from"]:
+        if previous["to"] is None or previous["to"] >= current["from"]:
             raise ValueError(f"Overlapping intervals: {previous['version']}, {current['version']}")
     # Gaps are allowed; never fill them by extrapolating a neighbouring state.
     return {"law": law, "versions": entries}
@@ -61,7 +62,7 @@ def load_index(path):
 def resolve(index, requested):
     day = iso_date(requested).isoformat()
     for item in index["versions"]:
-        if item["from"] <= day <= item["to"]:
+        if item["from"] <= day and (item["to"] is None or day <= item["to"]):
             return item
     raise ValueError(f"No indexed consolidated version for {index['law']} on {day}")
 
@@ -205,7 +206,8 @@ def main(argv=None):
                 print(json_text(groups), end="")
             else:
                 for item in groups:
-                    print(f"{', '.join(item['requested_dates'])}: {item['from']} – {item['to']} "
+                    end = item["to"] if item["to"] is not None else "Nem ismert (verify current validity)"
+                    print(f"{', '.join(item['requested_dates'])}: {item['from']} – {end} "
                           f"(version {item['version']})\n  {item['url']}")
         else:
             print(stage(read_law_index(args.law), args.date, args.pdf, args.screenshot))

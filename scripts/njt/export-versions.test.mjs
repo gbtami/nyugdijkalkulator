@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const source = readFileSync(new URL('./export-versions.js', import.meta.url), 'utf8');
-function execute(entries) {
+function execute(entries, warnings = []) {
     let blob, clicked = false;
     const anchor = { click() { clicked = true; } };
     const context = {
@@ -18,7 +18,7 @@ function execute(entries) {
         },
         Blob,
         URL: { createObjectURL(value) { blob = value; return 'blob:local'; }, revokeObjectURL() {} },
-        setTimeout(fn) { fn(); }, console: { info() {} },
+        setTimeout(fn) { fn(); }, console: { info() {}, warn(message) { warnings.push(message); } },
     };
     runInNewContext(source, context);
     assert.equal(clicked, true);
@@ -40,4 +40,14 @@ test('unsupported date labels and empty selector fail closed', () => {
 });
 test('conflicting duplicate version rejected', () => {
     assert.throws(() => execute([[1, '1991. 03. 01. – 1991. 12. 28.'], [1, '1992. 03. 01. – 1992. 12. 28.']]), /Conflicting/);
+});
+
+test('unknown date row skipped and open-ended interval retained', async () => {
+    const warnings = [];
+    const result = await execute([[90, 'Nem ismert'], [89, '2026. 09. 27. – Nem ismert'], [88, '2026. 07. 01. – 2026. 09. 26.']], warnings);
+    assert.deepEqual(result.versions.map(v => [v.version, v.from, v.to]), [[88, '2026-07-01', '2026-09-26'], [89, '2026-09-27', null]]);
+    assert.match(warnings[0], /90/);
+});
+test('standalone unknown rows cannot constitute an index', () => {
+    assert.throws(() => execute([[90, 'Nem ismert']]), /No consolidated/);
 });

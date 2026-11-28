@@ -15,8 +15,9 @@ DOM and downloads a locally generated JSON file (no server requests). It skips
 version 0 (Közlönyállapot), which is not a consolidated validity interval.
 
 Check the earliest date reported: a logged-out selector may stop at 2010. The
-script intentionally fails on unfamiliar date formats (including open-ended
-intervals) rather than inventing bounds. An index need not cover every date;
+script skips standalone `Nem ismert` entries with a warning and stores
+`YYYY. MM. DD. – Nem ismert` with a JSON `null` end date. Other unfamiliar
+formats fail rather than inventing bounds. An index need not cover every date;
 version identifiers are not necessarily chronological or consecutive.
 
 ## 2. Import and resolve offline
@@ -34,6 +35,9 @@ print to PDF with page headers enabled. Save a cropped validity screenshot if
 possible (exclude personal information). `resolve --json` gives a structured
 plan. `import-index --replace` explicitly replaces a changed local index after
 review; an identical reimport is harmless. Dates outside the index fail closed.
+An unknown end date permits lookup from the known start onward, but the result
+is only a candidate: the cached index cannot prove continuing or future
+validity. Confirm the displayed interval and refresh the index when needed.
 
 ## 3. Stage a printed document
 

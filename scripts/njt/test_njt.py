@@ -44,6 +44,19 @@ class NJTTests(unittest.TestCase):
         self.assertEqual([x["version"] for x in result], [10, 4])
         self.assertEqual(result[0]["requested_dates"], ["1991-03-01", "1991-12-28"])
 
+    def test_open_ended_interval(self):
+        self.data["versions"][0]["to"] = None
+        index = self.load()
+        self.assertIsNone(njt.resolve(index, "1992-03-26")["to"])
+        self.assertEqual(njt.resolve(index, "2026-11-28")["version"], 8)
+        target = njt.import_index(self.file)
+        self.assertEqual(njt.load_index(target), index)
+
+    def test_open_ended_interval_cannot_precede_another(self):
+        self.data["versions"][1]["to"] = None
+        with self.assertRaisesRegex(ValueError, "Overlapping"):
+            self.load()
+
     def test_overlap_rejected(self):
         self.data["versions"][2]["from"] = "1991-12-28"
         with self.assertRaisesRegex(ValueError, "Overlapping"):
