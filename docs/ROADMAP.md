@@ -257,5 +257,11 @@ above remain in force.
   hypothetical wage-growth scenarios (central ±2 percentage points, clipped
   at supported bounds), separate simplified attribution, visible uncovered
   employment days. Historical and legal uncertainty remain outside the range.
-- [ ] Phase 160: usability, accessibility, mobile and privacy review; reassess
-  independent validation and public release gates separately.
+- [x] Phase 160: prioritise the retirement forecast, move the 2026 supplemental
+  comparison behind an optional disclosure, prevent cutoff errors before the
+  action, shorten visible explanations, and improve mobile layouts and keyboard
+  access to the forecast table. No numerical changes.
+- [ ] Follow-up: verify the phase 160 layout and interactions in real browsers
+  (including narrow screens, keyboard and screen reader), audit network and
+  reset behavior, and reassess independent legal validation and public release
+  gates separately.

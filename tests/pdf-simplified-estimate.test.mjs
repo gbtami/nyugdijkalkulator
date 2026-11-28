@@ -2949,7 +2949,8 @@ test('conditional result keeps selected years, reset and deferred benefits visib
   assert.ok(view.children.some(n=>n.className==='notice'&&n.textContent.includes('1998')));
   assert.ok(view.children.some(n=>n.tag==='button'&&n.textContent.includes('Vissza')));
   const comparison=view.children.find(n=>n.className==='pdf-estimate-comparison');
-  assert.match(previewText(comparison),/Kedvezőbb ellátásszámítás még nem készült: 1998/);
+  assert.match(previewText(comparison),/az ellátások kedvezőbb beszámítása még nem teljes/);
+  assert.match(previewText(view.children.find(n=>n.className==='pdf-calculation-details')),/Kedvezőbb ellátásszámítás még nem készült: 1998/);
   const expert=view.children.find(n=>n.className==='pdf-expert-details');
   assert.equal(expert.open,false);assert.match(previewText(expert),/matematikai felső korlát/);
   assert.match(previewText(expert),/Történeti GYES/);
@@ -3156,5 +3157,25 @@ test('forecast UI displays uncovered days before central result and three scenar
   assert.match(previewText(sensitivity),/8%.*10%.*12%/);assert.match(previewText(sensitivity),/nem valószínűségi tartomány/);
   const breakdown=previewFind(forecast,n=>n.className==='pdf-forecast-breakdown');assert.equal(breakdown.open,false);assert.match(previewText(breakdown),/További szolgálati idő hatása/);
   inputs[2].oninput();assert.equal(previewFind(forecast,n=>n.className==='pdf-forecast-sensitivity'),undefined);
+ } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+
+test('planning UI prioritises forecast, keeps scope visible and prevents the 2026 cutoff error',async()=>{
+ const view=await renderPreview(normal()),panel=view.children.find(n=>n.className==='pdf-recent-employment');
+ const forecast=previewFind(panel,n=>n.className==='pdf-retirement-forecast'),optional=previewFind(panel,n=>n.className==='pdf-recent-test');
+ assert.ok(panel.children.indexOf(forecast)<panel.children.indexOf(optional));assert.equal(optional.open,false);
+ const row=previewFind(panel,n=>n.className==='pdf-recent-row'),inputs=row.children.filter(n=>n.tag==='label').map(n=>n.children[0]);
+ const compare=previewFind(optional,n=>n.tag==='button'),action=previewFind(forecast,n=>n.tag==='button');
+ assert.equal(action.className,'primary');assert.equal(compare.disabled,false);
+ inputs[1].value='2026-12';inputs[1].oninput();assert.equal(compare.disabled,true);assert.match(previewText(optional),/csak 2026-11-ig/);
+ inputs[2].value='420000';const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+ try {
+  action.click();assert.match(previewText(forecast),/Egyszerűsített előrejelzés/);assert.match(previewText(forecast),/nem valószínűségi tartomány/);
+  compare.click();assert.doesNotMatch(previewText(optional),/Kiegészített egyszerűsített teszt/);assert.match(previewText(forecast),/Egyszerűsített előrejelzés/);
+  inputs[1].value='2026-11';inputs[1].oninput();assert.equal(compare.disabled,false);assert.doesNotMatch(previewText(forecast),/Egyszerűsített előrejelzés/);
+  compare.click();assert.match(previewText(optional),/Kiegészített egyszerűsített teszt/);
+  const fields=previewFind(forecast,n=>n.className==='pdf-forecast-fields');fields.children[1].children[0].oninput();
+  assert.match(previewText(optional),/Kiegészített egyszerűsített teszt/);
  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

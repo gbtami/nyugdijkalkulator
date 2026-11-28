@@ -185,3 +185,24 @@ month input may fall back to a YYYY-MM text field. Switching the historical
 scenario or clearing the PDF discards the supplements, which exist only in the
 rendered panel; no storage or network. No future award support or release-gate
 change. Synthetic renderer tests are not real browser verification.
+
+
+## Phase 160: forecast-first planning workflow
+
+The shared date is explicitly labelled as the 2026 PDF base test, not the
+planned 2027 commencement date. The recent employment fields show the full
+supported planning window; the 2027 forecast is the primary action, and the
+2026 comparison is an optional disclosure (open if forecasting is unavailable).
+When a wage row extends past the 2026 test cutoff, disable only that comparison
+and explain the exact cutoff. Do not truncate earnings or bypass validation.
+Wage edits invalidate both results; forecast-only edits invalidate only the
+forecast, and running the comparison does not discard the forecast. The two
+forecast amounts, date, service multiplier, covered periods, and simplified
+wage-growth scenario range are visible, with the exact scenarios and attribution
+still available. The range is not a probability interval or an error bound.
+The ordinary earnings scope and the unchanged assumptions/uncertainty are
+retained; technical explanations are expandable. Month and number controls use
+consistent sizing, narrow wage rows stack, and the sensitivity table has a
+keyboard-focusable labelled scrolling region. No new calculation rules, data
+storage, network access or release permission. Synthetic DOM tests exercise
+cutoff disabling, the primary action, and independent result invalidation.
