@@ -9,6 +9,14 @@ import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
 import {prepareSimplifiedPdf} from '../dist/pdf/simplified-estimate.js';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
+const debug=process.argv.at(-1)==='--debug';
+let debugCell;
+function rejectCell(code,table,column,run,reason) {
+  // Diagnostic metadata only: no text, dates, amounts, row serials or paths.
+  if(debug)debugCell={page:table.page,table:table.kind,column,x:Math.round(run.x),y:Math.round(run.y),reason};
+  throw Error(code);
+}
+
 async function read(path,plan=false) {
   const info=await stat(path);
   if(!info.isFile()||info.size>20*1024*1024)throw Error('limits');
@@ -55,12 +63,17 @@ async function read(path,plan=false) {
         // Never transfer text from outside its selected cell, especially a
         // token straddling an employer boundary. Do not copy free-form prose.
         const tolerance=column===role?0:2*t.width/842;
-        if(run.x<edges[column]-tolerance||run.x+run.width>edges[column+1]+tolerance)throw Error('cell boundary');
+        if(run.x<edges[column]-tolerance||run.x+run.width>edges[column+1]+tolerance)rejectCell('cell boundary',t,column,run,'boundary');
         if(column===role) {
           for(const word of lexical(run.text))roleWords.add(word);
-          if(sourceLeft<edges[role]||sourceRight>edges[role+1])throw Error('role source crosses cell');
-          if(!/^[\p{L}\p{M}(),.:;/'’–—-]+$/u.test(run.text))throw Error('unexpected role text');
-        } else if(!/^\d+(?:\.\d+)*\.?$/u.test(run.text)||identityNumbers.has(run.text.replace(/\D/g,'')))throw Error('unexpected numeric text');
+          if(sourceLeft<edges[role]||sourceRight>edges[role+1])rejectCell('role source crosses cell',t,column,run,'source-boundary');
+          if(!/^[\p{L}\p{M}(),.:;/'’–—-]+$/u.test(run.text))rejectCell('unexpected role text',t,column,run,'role-format');
+        } else {
+          if(!/^\d+(?:\.\d+)*\.?$/u.test(run.text))
+            rejectCell('unexpected numeric text',t,column,run,'numeric-format');
+          if(identityNumbers.has(run.text.replace(/\D/g,'')))
+            rejectCell('unexpected numeric text',t,column,run,'identifier-match');
+        }
         p.runs.push(run);
       }
       p.horizontal.push(...t.horizontalRules);p.vertical.push(...t.verticalRules);
@@ -80,7 +93,7 @@ function normalized(layout) {
   return {...layout,insurance:rows(layout.insurance),earnings:rows(layout.earnings)};
 }
 try {
-  const [mode,source,target]=process.argv.slice(2);
+  const [mode,source,target]=process.argv.slice(2,debug?-1:undefined);
   if(mode==='plan'&&!target&&!process.stdout.isTTY) {
     const {layout,pages}=await read(source,true);
     console.log(JSON.stringify({statements:layout.serviceStatements,pages}));
@@ -100,5 +113,13 @@ try {
   const known=new Set(['limits','rotation or page dimensions','unsupported layout','reconstruction requires ruled columns','reconstruction table bounds','cell boundary','role source crosses cell','unexpected role text','unexpected numeric text','employer text overlaps role','records differ','review differs','estimate differs','arguments']);
   const code=known.has(e?.message)?e.message:'PDF or dependency error';
   console.error(`Private PDF redaction check failed (${code}). No records printed.`);
+  if(debug) {
+    if(debugCell)console.error('Private PDF debug cell '+JSON.stringify(debugCell));
+    // Never print the exception message or raw stack: they can contain input.
+    for(const line of String(e?.stack??'').split('\n').slice(1)) {
+      const frame=line.match(/^\s*at (?:[^()]+ \()?file:\/\/[^\n]*\/scripts\/pdf-deidentify\.mjs:(\d+):(\d+)\)?$/u);
+      if(frame)console.error(`Private PDF debug frame ${frame[1]}:${frame[2]}`);
+    }
+  }
   process.exitCode=1;
 }

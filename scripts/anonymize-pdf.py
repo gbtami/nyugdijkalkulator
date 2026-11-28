@@ -10,6 +10,8 @@ import re
 from pathlib import Path
 import subprocess
 import tempfile
+import sys
+import traceback
 
 try:
     import pymupdf as fitz
@@ -19,9 +21,9 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def helper(mode, *paths):
+def helper(mode, *paths, debug=False):
     result = subprocess.run(['node', str(ROOT / 'scripts/pdf-deidentify.mjs'), mode,
-                             *(str(p) for p in paths)], cwd=ROOT, capture_output=True,
+                             *(str(p) for p in paths), *(['--debug'] if debug else [])], cwd=ROOT, capture_output=True,
                             timeout=120, check=True)
     return result.stdout
 
@@ -144,12 +146,50 @@ def redact(source, plan, target):
                 raise ValueError('nonstandard text')
 
 
+def debug_trace(error):
+    # Raw exception messages and subprocess arguments may contain private data.
+    print(f'[debug] Python exception: {type(error).__name__}', file=sys.stderr)
+    for frame in traceback.extract_tb(error.__traceback__):
+        if Path(frame.filename).resolve() == Path(__file__).resolve():
+            print(f'[debug]   anonymize-pdf.py:{frame.lineno} in {frame.name}', file=sys.stderr)
+
+
+def debug_helper(stderr):
+    # Treat subprocess stderr as untrusted. Forward only bounded fields.
+    for line in (stderr or b'').decode('utf-8', errors='replace').splitlines():
+        frame = re.fullmatch(r'Private PDF debug frame (\d{1,5}):(\d{1,5})', line)
+        if frame:
+            print(f'[debug]   pdf-deidentify.mjs:{frame[1]}:{frame[2]}', file=sys.stderr)
+        if not line.startswith('Private PDF debug cell '):
+            continue
+        try:
+            cell = json.loads(line.removeprefix('Private PDF debug cell '))
+            if not isinstance(cell, dict) or set(cell) != {'page', 'table', 'column', 'x', 'y', 'reason'}:
+                continue
+            if (cell['table'] not in ('insurance', 'earnings') or
+                    cell['reason'] not in ('boundary', 'source-boundary', 'role-format', 'numeric-format', 'identifier-match')):
+                continue
+            if not all(type(cell[k]) is int and lo <= cell[k] <= hi
+                       for k, lo, hi in (('page', 1, 100), ('column', 0, 12), ('x', -2000, 2000), ('y', -2000, 2000))):
+                continue
+            print(f'[debug] page={cell["page"]} table={cell["table"]} column={cell["column"] + 1} '
+                  f'x={cell["x"]} y={cell["y"]} reason={cell["reason"]}', file=sys.stderr)
+        except (ValueError, TypeError):
+            continue
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--debug', action='store_true', help='Show local stages and sanitized stack frames (no PDF text).')
     args = parser.parse_args()
-    stage = 'előkészítés'
+
+    def progress(label):
+        if args.debug:
+            print(f'[debug] {label}', file=sys.stderr, flush=True)
+        return label
+    stage = progress('előkészítés')
     if fitz is None:
         print('Előbb futtassa: uv sync --group redact (internetkapcsolattal, PDF nélkül).')
         return 1
@@ -160,15 +200,15 @@ def main():
         if not (ROOT / 'dist/pdf/registry-layout.js').is_file():
             print('Előbb futtassa: npm run build')
             return 1
-        stage = 'táblázatok ellenőrzése'
-        plan = json.loads(helper('plan', source))
+        stage = progress('táblázatok ellenőrzése')
+        plan = json.loads(helper('plan', source, debug=args.debug))
         with tempfile.TemporaryDirectory(prefix='nyugdij-preview-') as tmp:
             preview = Path(tmp) / 'preview.pdf'
-            stage = 'végleges kitakarás'
+            stage = progress('végleges kitakarás')
             redact(source, plan, preview)
             del plan
-            stage = 'számítási adatok összehasonlítása'
-            if helper('verify', source, preview).strip() != b'OK':
+            stage = progress('számítási adatok összehasonlítása')
+            if helper('verify', source, preview, debug=args.debug).strip() != b'OK':
                 raise ValueError('verification')
             checked = preview.read_bytes()
             digest = hashlib.sha256(checked).digest()
@@ -180,13 +220,13 @@ def main():
             print('A helyi előnézet átmeneti fájl; ellenőrzés után zárja be az olvasót.')
             print('A dátumok és keresetek megmaradnak; az irat továbbra is azonosítható lehet.')
             print('Ne töltse fel GitHubra vagy külső szolgáltatásba. Zárja be az előnézetet.')
-            stage = 'jóváhagyás'
+            stage = progress('jóváhagyás')
             if input('Mentéshez írja be: JÓVÁHAGYOM (más válasz: megszakítás): ').strip() != 'JÓVÁHAGYOM':
                 print('Megszakítva. Nem készült végleges másolat.')
                 return 0
             if hashlib.sha256(preview.read_bytes()).digest() != digest:
                 raise ValueError('preview changed')
-            stage = 'mentés'
+            stage = progress('mentés')
             # Never overwrite an existing file, including the original.
             fd = os.open(output, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
             try:
@@ -208,6 +248,9 @@ def main():
                  'review differs', 'estimate differs', 'arguments', 'PDF or dependency error'}
         code = message.group(1).decode('ascii') if message else ''
         print(f'A művelet nem fejeződött be ({stage}).' + (f' [{code}]' if code in codes else ''))
+        if args.debug:
+            debug_trace(e)
+            debug_helper(e.stderr)
         return 1
     except ValueError as e:
         codes = {'destination', 'unsupported PDF', 'too many statements', 'complex graphics',
@@ -216,10 +259,14 @@ def main():
                  'layout changed', 'nonstandard text', 'verification', 'preview changed'}
         code = str(e) if str(e) in codes else 'invalid input'
         print(f'A művelet nem fejeződött be ({stage}). [{code}]')
+        if args.debug:
+            debug_trace(e)
         return 1
-    except (Exception, KeyboardInterrupt):
+    except (Exception, KeyboardInterrupt) as e:
         # Do not print exception strings, source paths or document contents.
         print(f'A művelet nem fejeződött be ({stage}). Ellenőrizze a helyi beállításokat.')
+        if args.debug:
+            debug_trace(e)
         return 1
 
 

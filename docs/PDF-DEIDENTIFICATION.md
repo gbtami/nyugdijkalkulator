@@ -65,7 +65,23 @@ current project policy. See PRIVACY.md for conditions before any collection.
   Comparison means equivalence, not legal correctness. Reject on any mismatch.
 - The private helper's plan and comparison inputs stay in captured subprocess
   memory. Never invoke `pdf-deidentify.mjs plan` directly on a real document;
-  it emits sensitive financial and role data. Fixed diagnostic codes only.
+  it emits sensitive financial and role data. Fixed diagnostic codes by default.
+
+## Local troubleshooting
+
+```sh
+uv run --offline --no-sync python scripts/anonymize-pdf.py --debug original.pdf test-copy.pdf
+```
+
+Debug mode writes progress stages and sanitized Python/JavaScript stack
+locations to stderr. Cell-validation failures include the original PDF page
+number, table kind, one-based semantic column, rounded PDF-point coordinates
+(top-left origin), and a fixed reason code. `numeric-format` means that a
+selected numeric token fails the format check; `identifier-match` means it
+matches a detected header identifier. Neither reason prints the token itself.
+Raw exception messages, subprocess stdout/stderr, paths and PDF values are
+not forwarded. Debug does not bypass any validation or save on failure.
+Inspect the reported location locally; do not share raw PDF content.
 
 ## Validation
 

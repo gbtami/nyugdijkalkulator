@@ -37,8 +37,8 @@ class AnonymizeTests(unittest.TestCase):
                 doc.embfile_add('fictional.txt', SECRET.encode())
                 doc.saveIncr()
 
-    def run_tool(self, answer):
-        return subprocess.run([sys.executable, 'scripts/anonymize-pdf.py', str(self.source), str(self.output)],
+    def run_tool(self, answer, debug=False):
+        return subprocess.run([sys.executable, 'scripts/anonymize-pdf.py', *(['--debug'] if debug else []), str(self.source), str(self.output)],
                               cwd=ROOT, input=answer+'\n', text=True, capture_output=True, timeout=120)
 
     def assert_verified(self, r):
@@ -103,6 +103,38 @@ class AnonymizeTests(unittest.TestCase):
         self.output.write_bytes(b'keep')
         self.assertNotEqual(self.run_tool('JÓVÁHAGYOM').returncode, 0)
         self.assertEqual(self.output.read_bytes(), b'keep')
+
+    def test_debug_numeric_format_reports_location_without_text(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            # Additional text in a recognised-days cell, on a separate baseline.
+            doc[1].insert_text((410, 173), SECRET, fontsize=3)
+            doc.saveIncr()
+        normal = self.run_tool('JÓVÁHAGYOM')
+        self.assertIn('[unexpected numeric text]', normal.stdout)
+        self.assertNotIn('[debug]', normal.stderr)
+        r = self.run_tool('JÓVÁHAGYOM', debug=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('page=2 table=insurance column=6 x=410 y=173 reason=numeric-format', r.stderr)
+        self.assertIn('pdf-deidentify.mjs:', r.stderr)
+        self.assertIn('anonymize-pdf.py:', r.stderr)
+        self.assertNotIn(SECRET, r.stdout + r.stderr)
+        self.assertNotIn(str(self.source), r.stdout + r.stderr)
+        self.assertFalse(self.output.exists())
+
+    def test_debug_identifier_match_is_distinct_and_value_free(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            # Synthetic header case number coincides with a synthetic wage.
+            doc[3].insert_text((40, 20), 'Ügyszám: 3600000', fontsize=7)
+            doc.saveIncr()
+        r = self.run_tool('JÓVÁHAGYOM', debug=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('[unexpected numeric text]', r.stdout)
+        self.assertIn('table=earnings column=7', r.stderr)
+        self.assertIn('reason=identifier-match', r.stderr)
+        self.assertNotIn('3600000', r.stdout + r.stderr)
+        self.assertFalse(self.output.exists())
 
     def test_invalid_input_fails_without_final_copy(self):
         self.source.write_bytes(SECRET.encode())
