@@ -1,4 +1,4 @@
-import {forecast2027,type ForecastScenario,type ForecastAnnual} from './retirement-forecast.js';
+import {forecast2027,forecastSensitivityRates,type ForecastScenario,type ForecastAnnual} from './retirement-forecast.js';
 import {netEarnings} from '../net-earnings.js';
 import {prepareForecastEmployment,prepareRecentEmployment,type RecentEmploymentPeriod} from './recent-employment.js';
 import {benefitUpperBoundReference} from './benefit-upper-bound-reference.js';
@@ -16,7 +16,7 @@ import {compareAssumedBenefit} from '../favourable.js';
 import {benefitBaseline,historicalBenefitOnly,type BenefitBaselineTrace} from './benefit-baseline.js';
 import {calculateEstimates, type DetailedYearPlan} from '../estimates.js';
 import {availableDays, FIRST_YEAR, AWARD_YEAR, validStart} from '../form-data.js';
-import type {PensionInput, PensionRow} from '../pension.js';
+import {pensionAmount,type PensionInput,type PensionRow} from '../pension.js';
 import {concurrentBaseline,sequentialWageMandateBaseline,reconciledConcurrentService,type ConcurrentBaselineTrace} from './concurrent-baseline.js';
 import {dailyBaseline,type DailyBaselineTrace} from './daily-baseline.js';
 import {reportedBaseBaseline,type ReportedBaseTrace} from './reported-base-baseline.js';
@@ -515,7 +515,7 @@ export function estimateSupplementedPdf(review:RegistryReview,periods:readonly R
 /** Separate hypothetical 2027 scenario using validated 2026 historical traces.
  * Do not pass a future date to calculatePension or reuse a selected favourable
  * branch: its preference can change after supplementation/valorisation. */
-export function forecastPdf2027(review:RegistryReview,periods:readonly RecentEmploymentPeriod[],scenario:ForecastScenario,confirmedScenarioYears:readonly number[]=[]) {
+function preparePdfForecast(review:RegistryReview,periods:readonly RecentEmploymentPeriod[],confirmedScenarioYears:readonly number[]) {
   const preparation=prepareSimplifiedPdf(review,confirmedScenarioYears);
   if(preparation.status!=='prepared'||!review.coverage)throw new RangeError('Előbb érvényes PDF-tesztszámítás szükséges.');
   const estimate=estimatePreparedPdf(preparation,true);
@@ -523,20 +523,48 @@ export function forecastPdf2027(review:RegistryReview,periods:readonly RecentEmp
   const supplement=prepareForecastEmployment(preparation.input,review.coverage.end,periods);
   const extra=supplement.annual.map(a=>netEarnings(a.row));
   const {serviceDays,amountServiceDays}=supplement;
-  const project=(annual:readonly ForecastAnnual[])=>forecast2027([...annual,...extra],serviceDays,amountServiceDays,scenario);
-  const ordinary=(calculation:OrdinaryComparison['simplified'])=>{
-    if(calculation.pre1988.length||calculation.actualDays!==calculation.days)throw new RangeError('Keresetpótlással készült számítás nem vetíthető előre.');
-    return project(calculation.annual);
+  const projectScenario=(scenario:ForecastScenario)=>{
+    const project=(annual:readonly ForecastAnnual[])=>forecast2027([...annual,...extra],serviceDays,amountServiceDays,scenario);
+    const ordinary=(calculation:OrdinaryComparison['simplified'])=>{
+      if(calculation.pre1988.length||calculation.actualDays!==calculation.days)throw new RangeError('Keresetpótlással készült számítás nem vetíthető előre.');
+      return project(calculation.annual);
+    };
+    const simplified=ordinary(estimate.result.simplified);
+    const detail=estimate.result.detailed;
+    let detailed:ReturnType<typeof forecast2027>|undefined;
+    if(detail.status==='calculated'||detail.status==='conditional-calculated')detailed=ordinary(detail.calculation);
+    else if(detail.status==='favourable-calculated') {
+      const c=detail.comparison;
+      const included=project([...c.commonAnnual,...c.included.annual]);
+      const excluded=project([...c.commonAnnual,...c.excluded.annual]);
+      detailed=included.final>excluded.final?included:excluded;
+    }
+    return {simplified,detailed,supplement};
   };
-  const simplified=ordinary(estimate.result.simplified);
-  const detail=estimate.result.detailed;
-  let detailed:ReturnType<typeof forecast2027>|undefined;
-  if(detail.status==='calculated'||detail.status==='conditional-calculated')detailed=ordinary(detail.calculation);
-  else if(detail.status==='favourable-calculated') {
-    const c=detail.comparison;
-    const included=project([...c.commonAnnual,...c.included.annual]);
-    const excluded=project([...c.commonAnnual,...c.excluded.annual]);
-    detailed=included.final>excluded.final?included:excluded;
-  }
-  return {simplified,detailed,supplement};
+  return {projectScenario,baseline:estimate.result.simplified,input:preparation.input};
+}
+
+export function forecastPdf2027(review:RegistryReview,periods:readonly RecentEmploymentPeriod[],scenario:ForecastScenario,confirmedScenarioYears:readonly number[]=[]) {
+  return preparePdfForecast(review,periods,confirmedScenarioYears).projectScenario(scenario);
+}
+
+/** Fixed-input parameter sensitivity, not a statistical uncertainty interval.
+ * Prepare the history once and reassess supported benefit branches at each rate.
+ * Attribution uses the simplified branch only and one explicit counterfactual
+ * ordering: earnings first, then service, then wage growth. */
+export function forecastPdf2027Sensitivity(review:RegistryReview,periods:readonly RecentEmploymentPeriod[],scenario:ForecastScenario,confirmedScenarioYears:readonly number[]=[]) {
+  const rates=forecastSensitivityRates(scenario.growthTenths);
+  const {projectScenario,baseline,input}=preparePdfForecast(review,periods,confirmedScenarioYears);
+  const project=(growthTenths:number)=>projectScenario({...scenario,growthTenths});
+  const central=project(rates.central);
+  const lower=rates.lower===rates.central?central:project(rates.lower);
+  const upper=rates.upper===rates.central?central:project(rates.upper);
+  const zero=rates.central===0?central:project(0);
+  // Use the augmented earnings/divisor but retain the PDF-only service/type.
+  // This is a final-stage arithmetic illustration, not an eligibility claim.
+  const earningsOnly=pensionAmount(zero.simplified.total,zero.simplified.days,input.amountServiceDays,input.pensionType,0,input.serviceDays).final;
+  const breakdown={baseline:baseline.final,earnings:earningsOnly-baseline.final,
+    service:zero.simplified.final-earningsOnly,valorisation:central.simplified.final-zero.simplified.final,
+    final:central.simplified.final};
+  return {rates,lower,central,upper,breakdown};
 }

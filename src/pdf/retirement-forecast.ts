@@ -8,6 +8,17 @@ export interface ForecastScenario {
   /** Assumed fully recognised days in 2027; no income included. */
   extraServiceDays: number;
 }
+export const MIN_FORECAST_GROWTH_TENTHS=-500;
+export const MAX_FORECAST_GROWTH_TENTHS=1000;
+const SENSITIVITY_STEP_TENTHS=20;
+
+/** Illustrative ±2 percentage points, clipped to the supported input domain. */
+export function forecastSensitivityRates(growthTenths:number) {
+  if(!Number.isInteger(growthTenths)||growthTenths<MIN_FORECAST_GROWTH_TENTHS||growthTenths>MAX_FORECAST_GROWTH_TENTHS)
+    throw new RangeError('A feltételezett keresetnövekedés −50% és +100% közötti lehet, egy tizedesjeggyel.');
+  return {lower:Math.max(MIN_FORECAST_GROWTH_TENTHS,growthTenths-SENSITIVITY_STEP_TENTHS),central:growthTenths,upper:Math.min(MAX_FORECAST_GROWTH_TENTHS,growthTenths+SENSITIVITY_STEP_TENTHS)};
+}
+
 export interface ForecastAnnual {
   year:number; net:number; days:number; factorThousandths:number;
 }
@@ -20,7 +31,7 @@ export function forecast2027(annual:readonly ForecastAnnual[],serviceDays:number
     throw new RangeError('2027. évi érvényes tervezett kezdőnap szükséges.');
   const available=(Date.parse(start)-Date.UTC(2027,0,1))/86400000;
   if(!Number.isInteger(extraServiceDays)||extraServiceDays<0||extraServiceDays>available)throw new RangeError('A 2027. évi feltételezett szolgálati napok száma nem érvényes.');
-  if(!Number.isInteger(growthTenths)||growthTenths< -500||growthTenths>1000)throw new RangeError('A feltételezett keresetnövekedés −50% és +100% közötti lehet, egy tizedesjeggyel.');
+  forecastSensitivityRates(growthTenths);
   const recognised=serviceDays+extraServiceDays, amount=amountServiceDays+extraServiceDays;
   const seen=new Set<number>();
   const rows=annual.map(row=>{

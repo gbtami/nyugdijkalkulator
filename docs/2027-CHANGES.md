@@ -41,3 +41,24 @@ The 2026 floor, degression and other final-stage assumptions are illustrative;
 the unverified 2027 changes above are not implemented. Do not treat the output
 as a 2027 statutory estimate. No new legal parameters or evidence promotion.
 Synthetic-only scope; no persistence or network access.
+
+## Phase 159 — parameter sensitivity and explanation
+
+The planning panel computes the central rate and rates two percentage points
+above/below it (clipped to the existing −50%/+100% input limits), holding the
+other inputs fixed. The same historical preparation is shared; supported
+favourable branches are compared anew for each rate. Missing detailed output
+remains unavailable, not substituted with the simplified result. This is not a
+confidence interval or an official forecast; historical uncertainties and future
+legal changes are not quantified by these scenarios.
+
+The simplified result has an additive explanation using rounded pension amounts
+in an explicitly chosen order: 2026 PDF-only result; supplemented earnings and
+divisor at zero growth and original amount/recognised service and pension type;
+then additional service (including hypothetical 2027 days) at zero growth; then
+central growth. Differences telescope exactly, and attribution is order-dependent
+(e.g. degression and minimum thresholds interact). The intermediate earnings-only
+step is final-stage arithmetic, not an entitlement or coverage test. No 2027
+rule pack, legal parameters, release gate, or stored personal data changes. The
+entered employment interval and uncovered days before 2027 are visible above the
+forecast result; omitted months are never silently filled.

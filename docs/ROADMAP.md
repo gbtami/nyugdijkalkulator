@@ -253,7 +253,9 @@ above remain in force.
 - [x] Phase 158: explicitly hypothetical future valorisation scenario with editable
   growth assumption and unchanged 2026 final-stage mechanics; never
   label forecast factors official or enable an unverified award-year rule pack.
-- [ ] Phase 159: explain baseline, supplements and forecast sensitivity; keep
-  historical data uncertainty separate from future parameter sensitivity.
+- [x] Phase 159: explain baseline, supplements and forecast sensitivity; three
+  hypothetical wage-growth scenarios (central ±2 percentage points, clipped
+  at supported bounds), separate simplified attribution, visible uncovered
+  employment days. Historical and legal uncertainty remain outside the range.
 - [ ] Phase 160: usability, accessibility, mobile and privacy review; reassess
   independent validation and public release gates separately.

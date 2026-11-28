@@ -3108,3 +3108,53 @@ test('forecast rejects insufficient coverage and does not invent wage supplement
  const {forecast2027}=await import('../dist/pdf/retirement-forecast.js');
  assert.throws(()=>forecast2027([{year:2026,net:250000,days:30,factorThousandths:1000}],20*365,20*365,{start:'2027-07-01',growthTenths:100,extraServiceDays:0}),/lefedettség/);
 });
+
+// Phase 159: illustrative parameter sensitivity, no personal fixtures.
+test('forecast sensitivity preserves central result and exactly reconciles simplified attribution',async()=>{
+ const {forecastPdf2027,forecastPdf2027Sensitivity}=await import('../dist/pdf/simplified-estimate.js');
+ const {pensionAmount}=await import('../dist/pension.js');
+ const r=careerThrough2024(),snapshot=structuredClone(r),periods=[recentPeriod('2025-01','2026-11')];
+ const scenario={start:'2027-07-01',growthTenths:100,extraServiceDays:90};
+ const s=forecastPdf2027Sensitivity(r,periods,scenario),p=prepareSimplifiedPdf(r).input;
+ assert.deepEqual(s.rates,{lower:80,central:100,upper:120});
+ for(const k of ['lower','central','upper']) assert.deepEqual(s[k],forecastPdf2027(r,periods,{...scenario,growthTenths:s.rates[k]}));
+ assert.ok(s.lower.simplified.final<s.central.simplified.final&&s.central.simplified.final<s.upper.simplified.final);
+ const zero=forecastPdf2027(r,periods,{...scenario,growthTenths:0}),b=s.breakdown;
+ assert.equal(b.baseline,estimatePdfComparison(r).result.simplified.final);
+ assert.equal(b.baseline+b.earnings,pensionAmount(zero.simplified.total,zero.simplified.days,p.amountServiceDays,p.pensionType,0,p.serviceDays).final);
+ assert.equal(b.baseline+b.earnings+b.service,zero.simplified.final);
+ assert.equal(b.baseline+b.earnings+b.service+b.valorisation,b.final);
+ assert.equal(b.final,s.central.simplified.final);assert.equal(s.central.supplement.uncoveredDays,31);assert.deepEqual(r,snapshot);
+});
+test('forecast sensitivity clips rates at bounds and handles zero or negative growth',async()=>{
+ const {forecastSensitivityRates}=await import('../dist/pdf/retirement-forecast.js');
+ const {forecastPdf2027Sensitivity}=await import('../dist/pdf/simplified-estimate.js');
+ assert.deepEqual(forecastSensitivityRates(-500),{lower:-500,central:-500,upper:-480});
+ assert.deepEqual(forecastSensitivityRates(1000),{lower:980,central:1000,upper:1000});
+ for(const invalid of [-501,1001,10.5,NaN])assert.throws(()=>forecastSensitivityRates(invalid),RangeError);
+ const r=normal(),periods=[recentPeriod('2026-01','2026-12')],scenario={start:'2027-01-01',extraServiceDays:0};
+ const zero=forecastPdf2027Sensitivity(r,periods,{...scenario,growthTenths:0});assert.equal(zero.breakdown.valorisation,0);
+ const negative=forecastPdf2027Sensitivity(r,periods,{...scenario,growthTenths:-100});assert.ok(negative.breakdown.valorisation<0);
+});
+test('forecast sensitivity reassesses supported benefit alternatives at each rate',async()=>{
+ const {forecastPdf2027,forecastPdf2027Sensitivity}=await import('../dist/pdf/simplified-estimate.js');
+ const r=get(gyesCareer()),periods=[recentPeriod('2026-01','2026-12')],scenario={start:'2027-07-01',growthTenths:100,extraServiceDays:60};
+ const s=forecastPdf2027Sensitivity(r,periods,scenario);
+ for(const k of ['lower','central','upper'])assert.deepEqual(s[k].detailed,forecastPdf2027(r,periods,{...scenario,growthTenths:s.rates[k]}).detailed);
+});
+test('forecast UI displays uncovered days before central result and three scenarios with separate uncertainty',async()=>{
+ const view=await renderPreview(normal()),panel=view.children.find(n=>n.className==='pdf-recent-employment'),forecast=previewFind(panel,n=>n.className==='pdf-retirement-forecast');
+ const row=previewFind(panel,n=>n.className==='pdf-recent-row'),inputs=row.children.filter(n=>n.tag==='label').map(n=>n.children[0]);
+ inputs[1].value='2026-11';inputs[2].value='420000';
+ const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+ try {
+  previewFind(forecast,n=>n.tag==='button'&&n.textContent==='2027. évi előrejelzés').click();
+  const cards=previewFind(forecast,n=>n.className==='pdf-estimate-comparison'),parent=previewFind(forecast,n=>n.children.includes(cards));
+  const gap=parent.children.find(n=>n.className==='notice'&&n.textContent.includes('31 nap nincs lefedve'));
+  assert.ok(gap);assert.ok(parent.children.indexOf(gap)<parent.children.indexOf(cards));
+  const sensitivity=previewFind(forecast,n=>n.className==='pdf-forecast-sensitivity');
+  assert.match(previewText(sensitivity),/8%.*10%.*12%/);assert.match(previewText(sensitivity),/nem valószínűségi tartomány/);
+  const breakdown=previewFind(forecast,n=>n.className==='pdf-forecast-breakdown');assert.equal(breakdown.open,false);assert.match(previewText(breakdown),/További szolgálati idő hatása/);
+  inputs[2].oninput();assert.equal(previewFind(forecast,n=>n.className==='pdf-forecast-sensitivity'),undefined);
+ } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
