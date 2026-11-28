@@ -272,3 +272,9 @@ above remain in force.
 - [x] Phase 162 (research first step): amount-free EKHO ratio corroboration in blocked-year probe; no change to preparation. See [EKHO](EKHO.md).
 
 - [x] Phase 163: compare both EKHO reporting hypotheses independently (3.9% and 15%) in the private probe. No automatic preparation or legal evidence promotion.
+
+- [x] Phase 164: explicit conditional 2015–2021 EKHO scenario for fully
+  matched ordinary employment plus distinct concurrent full-rate EKHO records.
+  Shared hypothetical netting, no extra days, blocked MÁK prefill, local
+  availability probe. See [EKHO](EKHO.md). Independent official validation,
+  mixed earlier years, other blockers and public release remain open.

@@ -1,3 +1,4 @@
+import {ekhoScenario,type EkhoScenarioTrace} from './ekho-scenario.js';
 import {forecast2027,forecastSensitivityRates,type ForecastScenario,type ForecastAnnual} from './retirement-forecast.js';
 import {netEarnings} from '../net-earnings.js';
 import {prepareForecastEmployment,prepareRecentEmployment,type RecentEmploymentPeriod} from './recent-employment.js';
@@ -37,13 +38,14 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'mixed-passive-sickness'; trace:PassiveSicknessTrace; row:PensionRow}
   | {status:'full-year-sickness'; trace:FullYearSicknessTrace}
   | {status:'missing-earnings-scenario'; recognisedDays:number}
+  | {status:'ekho-scenario'; row:PensionRow; trace:EkhoScenarioTrace}
   | {status:'mixed-1998-scenario'; row:PensionRow; trace:Mixed1998Trace}
   | {status:'sequential-1996-scenario'; row:PensionRow; trace:Sequential1996Trace}
   | {status:'no-records'|'outside-document'}
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-ekho-scenario';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -96,6 +98,8 @@ export function prepareSimplifiedPdf(review:RegistryReview,confirmedScenarioYear
     !Number.isSafeInteger(review.recognisedDays)||review.recognisedDays<15*365||review.recognisedDays>30000) blockers.push('service-unavailable');
   for(const entry of review.years) {
     const {year,issues}=entry;
+    const ekho=confirmedScenarioYears.includes(year)?ekhoScenario(review,entry):undefined;
+    if(ekho) {years.push({year,status:'ekho-scenario',...ekho});continue;}
     // Never pass unresolved same-family earnings, EKHO or profit-share evidence to a preparer.
     if(issues.includes('overlapping-earnings')||issues.includes('ekho-unresolved')||issues.includes('kata-unresolved')||issues.includes('agricultural-producer-unresolved')||issues.includes('casual-employment-unresolved')||issues.includes('sole-proprietor-regime-unresolved')||issues.includes('paid-sick-leave-unresolved')||issues.includes('profit-share')) {
       years.push({year,status:'unavailable',issues:[...issues]});continue;
@@ -178,6 +182,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,confirmedScenarioYear
   if(years.some(y=>y.status==='early-ceiling-baseline'||y.status==='jenyi-baseline'&&y.trace.earlyLimit)) assumptions.push('early-aggregate-ceilings');
   if(years.some(y=>y.status==='passive-sickness'||y.status==='mixed-passive-sickness')) assumptions.push('passive-sickness');
   if(years.some(y=>y.status==='full-year-sickness')) assumptions.push('full-year-sickness');
+  if(years.some(y=>y.status==='ekho-scenario'))assumptions.push('confirmed-ekho-scenario');
   if(years.some(y=>y.status==='missing-earnings-scenario'))assumptions.push('confirmed-missing-earnings-scenario');
   if(years.some(y=>y.status==='mixed-1998-scenario'))assumptions.push('confirmed-mixed-1998-scenario');
   if(years.some(y=>y.status==='sequential-1996-scenario'))assumptions.push('confirmed-sequential-1996-scenario');
@@ -292,7 +297,7 @@ export function baselineAuditRows(estimate:PdfEstimate) {
   });
 }
 function hasConfirmedScenario(years:readonly BaselineYear[]):boolean {
-  return years.some(y=>y.status==='missing-earnings-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario');
+  return years.some(y=>y.status==='ekho-scenario'||y.status==='missing-earnings-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario');
 }
 function estimatePdf(review:RegistryReview,compare:boolean,confirmedScenarioYears:readonly number[]=[]):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review,confirmedScenarioYears);

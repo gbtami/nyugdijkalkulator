@@ -67,3 +67,53 @@ the tolerance. Neither proves eligibility, actual payment date, field
 semantics or statutory pension netting. No amounts, dates or exact
 ratios are emitted; the output is still private. No change to calculation,
 preparation or release gates. Synthetic tests only.
+
+## Phase 164 — explicit conditional 2015–2021 research scenario
+
+For the 2026 award preview only, an opt-in annual preparation path covers
+ordinary paid employee periods with separate full-rate EKHO remuneration.
+Tny §22(1)(g), (6), (9)–(10) (2026-09-27 consolidated text linked above)
+provides the gross rule, contribution/netting order and divisor basis. The
+2015-01-01 and 2020-07-01 Ekho Act versions linked above, §§4, 9 and 11,
+distinguish the full 15% payment, 5.5% combined insurance components and
+3.9% pension component/allocation. The precise historical payment-date
+boundaries and special-rate exceptions are not fully audited. The 2017
+[HR Portal discussion](https://www.hrportal.hu/hr/nyugdijszamitas-ekho-eseten-20170321.html)
+contains a question proposing deduction of 5.5% on the 61% amount; the
+answer cites Tny §22(6) but does not independently verify this base or
+provide a worked example. Accordingly **5.5% on the reduced gross is an
+explicit hypothesis, not a verified statutory implementation**.
+
+Private, amount-free inspection corroborates both reporting conventions;
+small whole-forint discrepancies are compatible with aggregate rounding.
+The original-base mapping, distinct payment identity, full-rate eligibility,
+payment year, absence of special rules and unchanged amount-service days
+remain assumptions. Do not select reporting convention by year. The strict
+probe is unchanged. For the opt-in scenario only, require exactly one
+of the two rates within both 3 HUF and 0.001 percentage points of the
+unrounded aggregate; this conservative engineering threshold is not a
+statutory tolerance. No automatic adjustment to the source contributions.
+
+Preparation checks all sources, ordinary fully recognised insurance with
+exact matched nonoverlapping wage periods, no unresolved issues other than
+the EKHO field flags, no conflicting special regimes, no missing/unpaid days,
+no cross-year records, explicit positive distinct EKHO bases and paid amounts,
+and full containment in the union of wage days. Distinct EKHO records may
+overlap each other; identical-looking records are blocked. No inferred
+additional service or divisor days. The contribution floor for 2020 onward
+and proportional service remain unverified; the existing disclosed fallback
+is retained. No support for 2011–14 or EKHO-only years in this phase.
+
+Aggregate the original EKHO base once per calendar year, round 61% to HUF,
+then round 94.5% of that gross to HUF. Add to separately contribution-reduced
+ordinary regular wages and bonus for the existing annual notional PIT (16%
+in 2015, 15% in 2016–21), then valorise using the unchanged 2026 engine.
+Both conditional comparison modes share the same EKHO assumption. The
+ordinary MÁK prefill cannot represent the split deduction and rejects the
+scenario; it is not a MÁK-parity result. Other blocked years still withhold
+any final calculation. The UI can activate all available EKHO years in one
+action; the local probe reports availability without amounts. Synthetic
+regressions cover both ratios, rounding, 2015–16 tax boundary, 2020 split
+employment, bonus and 2021, duplicate/unsupported records, and explicit
+opt-in. Independent official numerical comparison is still outstanding.
+No evidence promotion or public release approval.

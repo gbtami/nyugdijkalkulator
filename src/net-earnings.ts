@@ -13,6 +13,9 @@ export interface AnnualEarnings {
   regular: number;
   bonus: number;
   exempt: number;
+  /** Original full-rate EKHO base, only in the explicitly assumed 2015–21 PDF
+   * scenario. Regular includes its rounded 61% gross; 5.5% deduction is hypothetical. */
+  assumedEkhoBase?: number;
   /** Subset of regular gross treated as standard insured mandate income in
    * the explicit non-clipped 1998 mixed, 1997–2009 / 2011–12 concurrent or sequential wage/mandate
    * or 2013–19 / separated 2020 H1 PDF scenario;
@@ -192,8 +195,19 @@ export function netEarnings(input: AnnualEarnings) {
     assumedSequentialHistoricalContributions=[component('standard-entrepreneur',regular-sequentialMandateBase,pair.entrepreneur.rateTenths),
       component('standard-insured-mandate',sequentialMandateBase,pair.mandate.rateTenths)];
   }
+  const ekhoBase=input.assumedEkhoBase;
+  let assumedEkhoContribution: {originalBase:number;gross:number;rate:number;afterContributions:number;contributions:number}|undefined;
+  if(ekhoBase!==undefined) {
+    money(ekhoBase);
+    const gross=roundProduct(ekhoBase,61,100);
+    if(year<2015||year>2021||!gross||gross>=regular||exempt||insured.length||synthetic||input.capAlreadyApplied!==undefined||input.capDays!==undefined||
+      mandateBase!==undefined||entrepreneurBase!==undefined||historicalKind!==undefined||sequentialMandateBase!==undefined)
+      throw new RangeError('Unsupported assumed EKHO scenario');
+    const afterContributions=roundProduct(gross,945,1000);
+    assumedEkhoContribution={originalBase:ekhoBase,gross,rate:5.5,afterContributions,contributions:gross-afterContributions};
+  }
   const supplementAfterContributions=reduced(synthetic?.gross??0);
-  const R=(assumedSequentialHistoricalContributions?.reduce((sum,c)=>sum+c.afterContributions,0)??assumedHistoricalContribution?.afterContributions??reduced(regular-(mandateBase??0)-(entrepreneurBase??0)))+(assumedMandateContribution?.afterContributions??0)+(assumedEarlyEntrepreneurContribution?.afterContributions??0)+supplementAfterContributions+insured.reduce((sum,c)=>sum+c.afterContributions,0), B=reduced(bonus), E=reduced(exempt);
+  const R=(assumedSequentialHistoricalContributions?.reduce((sum,c)=>sum+c.afterContributions,0)??assumedHistoricalContribution?.afterContributions??reduced(regular-(mandateBase??0)-(entrepreneurBase??0)-(assumedEkhoContribution?.gross??0)))+(assumedEkhoContribution?.afterContributions??0)+(assumedMandateContribution?.afterContributions??0)+(assumedEarlyEntrepreneurContribution?.afterContributions??0)+supplementAfterContributions+insured.reduce((sum,c)=>sum+c.afterContributions,0), B=reduced(bonus), E=reduced(exempt);
   const combined=year>=2010&&year<=2012;
   const annualised=combined?roundProduct(R+B,Y,days):roundProduct(R,Y,days)+B;
   const supplement=year===2010||year===2011?roundProduct(annualised,27,100):year===2012?roundProduct(Math.max(0,annualised-2424000),27,100):0;
@@ -207,5 +221,5 @@ export function netEarnings(input: AnnualEarnings) {
   const net=R+B+E-tax;
   if(net<0) throw new RangeError('Unsupported negative net earnings');
   const factor=factorThousandths(year);
-  return {year,days,actualDays,minimumWageGross:synthetic?.gross??0,minimumWageDays:synthetic?.days??0,supplementAfterContributions,ceiling,eligibleGross:regular+bonus+exempt+insuredGross+(synthetic?.gross??0),contributionRate:rate,...(assumedMandateContribution?{assumedMandateContribution}:{}),...(assumedEarlyEntrepreneurContribution?{assumedEarlyEntrepreneurContribution}:{}),...(assumedHistoricalContribution?{assumedHistoricalContribution}:{}),...(assumedSequentialHistoricalContributions?{assumedSequentialHistoricalContributions}:{}),ordinaryInsuredContribution:insured.length===1?insured[0]:undefined,ordinaryInsuredContributions:insured,regularAfterContributions:R,bonusAfterContributions:B,exemptAfterContributions:E,annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax,net,factorThousandths:factor,valorised:roundProduct(net,factor,1000)};
+  return {year,days,actualDays,minimumWageGross:synthetic?.gross??0,minimumWageDays:synthetic?.days??0,supplementAfterContributions,ceiling,eligibleGross:regular+bonus+exempt+insuredGross+(synthetic?.gross??0),contributionRate:rate,...(assumedEkhoContribution?{assumedEkhoContribution}:{}),...(assumedMandateContribution?{assumedMandateContribution}:{}),...(assumedEarlyEntrepreneurContribution?{assumedEarlyEntrepreneurContribution}:{}),...(assumedHistoricalContribution?{assumedHistoricalContribution}:{}),...(assumedSequentialHistoricalContributions?{assumedSequentialHistoricalContributions}:{}),ordinaryInsuredContribution:insured.length===1?insured[0]:undefined,ordinaryInsuredContributions:insured,regularAfterContributions:R,bonusAfterContributions:B,exemptAfterContributions:E,annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax,net,factorThousandths:factor,valorised:roundProduct(net,factor,1000)};
 }

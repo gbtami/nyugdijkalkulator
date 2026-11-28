@@ -19,6 +19,7 @@ export type DetailedEstimate =
 export function calculateEstimates(baseline: PensionInput, plan?: readonly DetailedYearPlan[]): {
   simplified: Calculation; detailed: DetailedEstimate;
 } {
+  // Explicit EKHO research input is shared by both modes; it is not MÁK parity.
   for (const row of baseline.earnings) {
     if (row.assumedSequentialHistoricalMandateBase !== undefined || row.assumedHistoricalRegime !== undefined || row.assumedHistoricalPartialWindow !== undefined || row.assumedEarlyEntrepreneurBase !== undefined || row.assumedMandateBase !== undefined || row.assumedMandatePeriod !== undefined || row.ordinaryInsuredIncome !== undefined || row.ordinaryInsuredIncomes !== undefined ||
         row.ordinaryAggregationConfirmed !== undefined || (row.capDays !== undefined && row.capDays !== row.days)) {

@@ -1,3 +1,4 @@
+import {ekhoScenario} from './ekho-scenario.js';
 import {forecastEmploymentWindow,recentEmploymentWindow,type RecentEmploymentPeriod} from './recent-employment.js';
 import {mixed1998Scenario} from './mixed-1998.js';
 import {sequential1996Scenario} from './sequential-1996.js';
@@ -59,6 +60,7 @@ const number=new Intl.NumberFormat('hu-HU');
 const observedPercent=new Intl.NumberFormat('hu-HU',{style:'percent',maximumFractionDigits:2});
 
 const baselineAssumptions:Record<BaselineAssumption,string>={
+  'confirmed-ekho-scenario':'EKHO: a közölt alap 61%-ával, azon feltételezett 5,5%-os levonással számolunk. A kétféle közölt járulék csak támpont. A munkabérrel közös az adószámítás; nincs többlet osztónap vagy szolgálati idő. A hatósági nettósítás és az arányos szolgálati idő nem igazolt.',
   'confirmed-mixed-1998-scenario':'1998: feltételes teszt. A közölt megbízási alapot külön biztosítási sor hiányában is beszámítható rendszeres keresetnek feltételezzük. A GYES összegét és napjait kihagyjuk az átlagból, a munkabér napjait egyszer számoljuk. A két keresetre együtt a munkabéres napok szerinti napi plafont és az egyszerűsített levonást alkalmazzuk. A tényleges járulékalap, plafonelszámolás és arányos szolgálati idő nem igazolt.',
   'confirmed-sequential-1996-scenario':'1996: feltételes teszt. A külön JENYI és JEL kereseti sorokat főfoglalkozású, beszámítható keresetnek és járulékalapnak feltételezzük, az egyszerűsített éves levonással. Csak a közölt kereseti időszakok napjai osztónapok. A nem lefedett elismert szolgálati napokra nincs feltételezett nulla kereset; az összeg és az osztónapok hatósági kezelése nem igazolt.',
   'confirmed-missing-earnings-scenario':'Külön megerősített, hiányzó történeti kereseti adat: csak az ismert keresetekkel és azok osztónapjaival végzett feltételes teszt. Az elismert szolgálati idő megmarad. A hiányzó kereset nem nulla és nem jogszerűen kizárt jövedelem; az eredmény magasabb vagy alacsonyabb lehet. A hatósági kezelés nem igazolt.',
@@ -128,9 +130,14 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
   if(scenario) {
     const warning=el('p',`Feltételes számítás: ${confirmedScenarioYears.join(', ')}. Az eredmény magasabb vagy alacsonyabb is lehet.`);warning.className='notice';section.append(warning,button('Vissza az automatikus tesztszámításhoz',()=>showScenario([])));
   }
+  const ekhoYears:number[]=[];
   for(const entry of estimate.years) {
     if(entry.status!=='unavailable')continue;
     const source=review.years.find(y=>y.year===entry.year);
+    if(source&&ekhoScenario(review,source)) {
+      ekhoYears.push(entry.year);
+      availableScenarios.set(entry.year,'Az EKHO-alap 61%-ával, feltételezett 5,5%-os levonással számolunk; a munkabér napjait egyszer vesszük figyelembe.');
+    }
     const sequential=source?sequential1996Scenario(review,source):undefined;
     if(sequential) {
       availableScenarios.set(entry.year,'A közölt JENYI és JEL kereseteket főfoglalkozású jövedelemnek tekintjük; a keresettel nem lefedett napok összege ismeretlen, arra nincs számított kereset vagy osztónap.');
@@ -152,6 +159,10 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       if(window.confirm(`${entry.year}: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet.`))
         showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b));
     }));
+  }
+  if(ekhoYears.length) {
+    scenarioActions.append(el('p',`EKHO (${ekhoYears.join(', ')}): az alap 61%-a, feltételezett 5,5%-os levonással. A szolgálati idő nem változik.`),
+      button('EKHO feltételes számítása',()=>showScenario([...new Set([...confirmedScenarioYears,...ekhoYears])].sort((a,b)=>a-b))));
   }
   const calculationDetails=el('details');calculationDetails.className='pdf-calculation-details';calculationDetails.append(el('summary','Részletes számítás – éves adatok és feltételezések'));
   const expert=el('details');expert.className='pdf-expert-details';expert.append(el('summary','Szakértői nézet – kutatási diagnosztika'));
@@ -380,6 +391,9 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     let text:string;
     if(year.status==='missing-earnings-scenario') {
       text=`Külön megerősített hiányzó kereseti adat: ${year.recognisedDays} elismert nap megmarad. A feltételes teszt nem használ erre az évre kereseti összeget vagy osztónapot; a tényleges kereset ismeretlen.`;
+    } else if(year.status==='ekho-scenario') {
+      const t=year.trace;
+      text=`EKHO (feltételes): ${number.format(t.originalBase)} Ft alap, ${number.format(t.gross)} Ft beszámított bruttó, ${number.format(t.afterContributions)} Ft járuléktalanított kereset; ${t.days} osztónap a munkabérrel együtt. A szolgálati idő változatlan.`;
     } else if(year.status==='mixed-1998-scenario') {
       const t=year.trace;
       text=`Feltételes munkabér / megbízás: ${number.format(t.salary)} + ${number.format(t.mandateBase)} Ft közölt kereset; közös plafon ${number.format(t.combinedLimit)} Ft, feltételezetten kizárt ${number.format(t.excludedByCeiling)} Ft; ${number.format(year.row.regular)} Ft beszámított kereset, ${year.row.days} osztónap (ebből ${t.mandateDays} megbízási nap). GYES: ${number.format(t.benefitBase)} Ft és ${t.benefitDays} nap kizárva az átlagból; ${t.recognisedDays} elismert nap megmarad. Nem igazolt plafonelszámolás.`;

@@ -3186,3 +3186,62 @@ test('planning UI prioritises forecast, keeps scope visible and prevents the 202
   assert.match(previewText(optional),/Kiegészített egyszerűsített teszt/);
  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 164: independently invented records; no authentic payroll values.
+function ekhoCareer(y=2021) {
+  const l=career(),w=l.earnings.find(r=>r.start.startsWith(String(y)));
+  w.paidPensionContribution=360000;
+  const extra=wage(y,{serial:90,category:'ekho',ekhoEvidence:true,start:`${y}-02-01`,end:`${y}-09-30`,regular:null,contributionBase:1000000,paidPensionContribution:39000});
+  l.earnings.push(extra);return l;
+}
+test('EKHO stays blocked by default; opt-in preserves service and counts only wage days, with one notional tax',()=>{
+  const r=get(ekhoCareer()),p=prepareSimplifiedPdf(r,[2021]);
+  assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
+  assert.equal(blockedYearProbe(r).years.find(y=>y.year===2021).ekhoScenarioAvailable,true);
+  assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
+  const e=year(p,2021);assert.equal(e.status,'ekho-scenario');assert.equal(e.row.regular,4210000);assert.equal(e.row.days,365);
+  assert.equal(e.trace.afterContributions,576450);assert.ok(p.assumptions.includes('confirmed-ekho-scenario'));
+  const n=netEarnings(e.row);assert.equal(n.eligibleGross,4210000);assert.equal(n.regularAfterContributions,3510450);assert.equal(n.tax,526568);assert.equal(n.net,2983882);
+  assert.equal(n.assumedEkhoContribution.contributions,33550);
+  const result=estimatePdfComparison(r,[2021]);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  assert.equal(result.result.detailed.calculation.annual.find(a=>a.year===2021).net,n.net);
+  assert.throws(()=>privateMakFill(r,[2021]),/EKHO scenario not representable/);
+});
+test('EKHO accepts both reporting patterns and a bounded rounding deviation, across the supported years',()=>{
+  for(let y=2015;y<=2021;y++) {
+    const l=ekhoCareer(y),e=l.earnings.at(-1);
+    e.paidPensionContribution=y%2?150000:39002;
+    const p=prepareSimplifiedPdf(get(l),[y]);assert.equal(p.status,'prepared',String(y));
+    const a=netEarnings(year(p,y).row);assert.equal(a.assumedEkhoContribution.afterContributions,576450);
+    assert.equal(a.tax, y===2015?561672:526568);
+  }
+});
+test('split wage periods, bonus and overlapping distinct EKHO payments are included without duplicate days',()=>{
+  const l=ekhoCareer(2020),w=l.earnings.find(r=>r.start==='2020-01-01'),i=l.insurance.find(r=>r.start===w.start);
+  w.end='2020-06-30';w.regular=1800000;w.bonus=100000;i.end=w.end;i.recognisedDays=182;
+  const w2={...w,serial:91,start:'2020-07-01',end:'2020-12-31',bonus:200000};l.earnings.push(w2);l.insurance.push(insurance(w2));
+  l.earnings.push({...l.earnings.find(r=>r.category==='ekho'),serial:92,start:'2020-04-01',end:'2020-11-30',contributionBase:200000,paidPensionContribution:30000});
+  const p=prepareSimplifiedPdf(get(l),[2020]);assert.equal(p.status,'prepared');const e=year(p,2020);assert.equal(e.row.days,366);assert.equal(e.row.bonus,300000);assert.equal(e.trace.originalBase,1200000);assert.equal(e.trace.gross,732000);assert.equal(e.trace.records,2);
+  assert.ok(p.assumptions.includes('unresolved-contribution-floor'));
+});
+test('EKHO fails closed on unknown ratio, unsupported year, missing contribution, mixed field, duplicate, and other regime',()=>{
+  for(const mutate of [l=>l.earnings.at(-1).paidPensionContribution=95000,l=>l.earnings.at(-1).paidPensionContribution=39004,l=>l.earnings.at(-1).paidPensionContribution=null,l=>l.earnings.at(-1).regular=1,l=>l.earnings.push({...l.earnings.at(-1),serial:91}),l=>l.earnings.at(-1).kataEvidence=true,l=>l.earnings.at(-1).end='2022-01-01',l=>l.insurance.find(r=>r.start==='2021-01-01').recognisedDays--]) {
+    const l=ekhoCareer();mutate(l);const p=prepareSimplifiedPdf(get(l),[2021]);assert.equal(p.status,'unavailable');assert.equal(year(p,2021).status,'unavailable');
+  }
+  for(const y of [2014,2022])assert.equal(year(prepareSimplifiedPdf(get(ekhoCareer(y)),[y]),y).status,'unavailable');
+  const l=ekhoCareer();const w=l.earnings.find(r=>r.start==='2021-01-01'),i=l.insurance.find(r=>r.start===w.start);w.end='2021-06-30';i.end=w.end;i.recognisedDays=181;
+  l.serviceStatements[0].years--;l.serviceStatements[0].days+=181;
+  assert.equal(year(prepareSimplifiedPdf(get(l),[2021]),2021).status,'unavailable');
+});
+test('EKHO engine refuses invalid or conflicting assumptions',()=>{
+  const row={year:2021,regular:4210000,days:365,bonus:0,exempt:0,assumedEkhoBase:1000000};
+  for(const change of [{year:2014},{year:2022},{assumedEkhoBase:0},{assumedEkhoBase:10000000},{assumedEkhoBase:1.5},{capAlreadyApplied:true},{assumedMandateBase:10000},{minimumWageSupplement:{gross:1000,days:1},days:364}])assert.throws(()=>netEarnings({...row,...change}),RangeError);
+});
+test('EKHO batch action is available even while an unrelated year remains unresolved',async()=>{
+  const l=ekhoCareer();l.earnings.find(r=>r.start==='2010-01-01').category='other';
+  const r=get(l),view=await renderPreview(r);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='EKHO feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/Feltételes számítás: 2021/);assert.match(previewText(view.replacement),/Nem előkészíthető évek: 2010/);assert.match(previewText(view.replacement),/EKHO \(feltételes\)/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
