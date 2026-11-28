@@ -3806,8 +3806,8 @@ test('1993 JENYI sickness requires opt-in, preserves wages and service and uses 
   const probe=year(blockedYearProbe(r),1993);assert.equal(probe.jenyi1993ScenarioCheck,'available');assert.equal(probe.jenyi1993ScenarioAvailable,true);
   const p=prepareSimplifiedPdf(r,[1993]),e=year(p,1993);assert.equal(p.status,'prepared');assert.equal(e.status,'jenyi-baseline');assert.equal(e.trace.assumedSicknessDays,8);assert.equal(e.trace.ceiling,895000);assert.equal(e.row.days,357);assert.equal(e.row.regular,600000);assert.equal(e.row.bonus,50000);assert.equal(p.input.serviceDays,7670);assert.equal(p.input.amountServiceDays,7670);assert.ok(p.assumptions.includes('confirmed-1993-jenyi-sickness'));assert.equal(estimatePdfComparison(r,[1993]).status,'calculated');assert.throws(()=>privateMakFill(r,[1993]),/1993 JENYI/);
 });
-test('1993 JENYI sickness refuses unresolved partial monthly ceiling, excess and invalid absences',()=>{
-  for(const change of [l=>{Object.assign(l.earnings.at(-1),{start:'1993-02-01',end:'1993-02-03'});},l=>{l.earnings.at(-3).regular=900000;},l=>{l.earnings.at(-1).unpaidDays++;},l=>{Object.assign(l.earnings.at(-1),{start:'1993-04-01',end:'1993-04-03'});},l=>{l.earnings.at(-1).paidPensionContribution=1;},l=>{delete l.earnings.at(-1).sicknessBenefit;}]) {
+test('1993 JENYI sickness refuses excess and invalid absences',()=>{
+  for(const change of [l=>{l.earnings.at(-3).regular=900000;},l=>{l.earnings.at(-1).unpaidDays++;},l=>{Object.assign(l.earnings.at(-1),{start:'1993-04-01',end:'1993-04-03'});},l=>{l.earnings.at(-1).paidPensionContribution=1;},l=>{delete l.earnings.at(-1).sicknessBenefit;}]) {
     const l=jenyiSickness1993Career();change(l);const r=get(l);assert.equal(prepareSimplifiedPdf(r,[1993]).status,'unavailable');assert.equal(year(blockedYearProbe(r),1993).jenyi1993ScenarioAvailable,false);
   }
 });
@@ -3826,4 +3826,32 @@ test('1993 JENYI sickness appears in the complete one-click conditional offer',a
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {action.click();assert.match(previewText(view.replacement),/8 táppénzes napot/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Phase 180: independently invented sickness intervals in both capped months.
+test('1993 conditional JENYI screens partial January and February without clipping',()=>{
+  const l=jenyiSickness1993Career();
+  Object.assign(l.earnings.at(-2),{start:'1993-01-01',end:'1993-01-05'});
+  Object.assign(l.earnings.at(-1),{start:'1993-02-01',end:'1993-02-03'});
+  const r=get(l);withheld(r,'unresolved-years');
+  const p=prepareSimplifiedPdf(r,[1993]),e=year(p,1993);
+  assert.equal(p.status,'prepared');assert.equal(e.row.days,357);
+  assert.equal(e.trace.earlyLimit.cappedPeriodMonths,0);
+  assert.equal(e.trace.earlyLimit.partialMonthDays,51);
+  assert.equal(e.trace.earlyLimit.partialMonthCeiling,125000);
+  assert.equal(e.trace.ceiling,890000);assert.equal(e.row.regular,600000);
+  assert.equal(p.input.serviceDays,7670);assert.equal(p.input.amountServiceDays,7670);
+  assert.equal(estimatePdfComparison(r,[1993]).status,'calculated');
+  assert.equal(year(blockedYearProbe(r),1993).jenyi1993ScenarioCheck,'available');
+});
+test('1993 partial-month aggregate cap accepts equality but rejects one forint excess',()=>{
+  for(const [gross,expected] of [[890000,'available'],[890001,'aggregate-ceiling']]) {
+    const l=jenyiSickness1993Career();
+    Object.assign(l.earnings.at(-2),{start:'1993-01-01',end:'1993-01-05'});
+    Object.assign(l.earnings.at(-1),{start:'1993-02-01',end:'1993-02-03'});
+    Object.assign(l.earnings.at(-3),{regular:gross-50000});
+    const r=get(l);assert.equal(year(blockedYearProbe(r),1993).jenyi1993ScenarioCheck,expected);
+    const p=prepareSimplifiedPdf(r,[1993]);assert.equal(p.status,expected==='available'?'prepared':'unavailable');
+    if(expected==='available')assert.equal(year(p,1993).row.regular,gross-50000);
+  }
 });

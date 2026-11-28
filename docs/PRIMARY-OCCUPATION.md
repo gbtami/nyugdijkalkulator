@@ -336,3 +336,25 @@ aggregate ceiling, unchanged service, cross-year insurance, invalid records,
 partial monthly ceiling, excess earnings and the one-click UI. Independent
 validation, actual primary-occupation status, monthly allocation and authentic
 field semantics remain open. No public release gate changes.
+
+## Phase 180: conditional partial monthly ceiling (D)
+
+For the phase 179 opt-in 1993 sickness scenario only, [1992 IX §21,
+T. §103/B(3)–(5)](https://njt.jog.gov.hu/jogszabaly/1992-9-00-00)
+sets monthly 75,000 and daily 2,500 HUF limits and excludes time without
+remuneration. [48/1992 (III.13.) Korm. rendelet §43, R. §296(1)](https://njt.jog.gov.hu/jogszabaly/1992-48-20-22)
+also uses these monthly/daily values for partial insurance periods; it does
+not itself resolve sickness-month settlement. Keep the existing Jan–Feb 1993
+monthly convention and March–December daily convention (1993 VIII §29/39).
+For a partially paid Jan/Feb month, screen the aggregate using the smaller of
+2,500 HUF per remaining paid day and the monthly limit less 2,500 HUF per
+non-earning day (floor zero). Complete months retain 75,000 and completely
+unpaid months contribute zero. This conservative intersection is an explicit
+scenario assumption, not a verified historical payroll allocation formula.
+No clipping, new rates, reconstructed payments, or change in recognised
+service. The trace and UI distinguish partial-month days and their assumed
+ceiling. Other JENYI and early-ceiling paths retain their existing restrictions.
+Synthetic Jan/Feb five/three sickness days: 357 divisor days, 125,000 HUF
+partial-month screen plus 765,000 HUF March–December, 890,000 HUF aggregate;
+exact/one-forint excess tested. Actual monthly settlement and independent
+validation remain unresolved; no evidence or release-gate promotion.

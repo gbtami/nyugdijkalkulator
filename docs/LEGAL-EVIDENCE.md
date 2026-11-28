@@ -358,3 +358,9 @@ Phase 179 extends ORD-18 only as an explicit conditional scenario (D), not a
 verified statutory preparation. See [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md),
 phase 179, for the 1993 sickness-day and reduced aggregate ceiling assumptions,
 1993 VIII §29/§39, tests, exclusions and independent validation gaps.
+
+Phase 180 (ORD-18, D): restricted conditional 1993 partial-month ceiling
+screen, based on 1992 IX §21 (T. §103/B(3)–(5)), 48/1992 §43 and the existing
+1993 VIII transition. See PRIMARY-OCCUPATION phase 180 for assumptions,
+synthetic boundary tests and unresolved actual monthly allocation. No statutory
+engine or release-gate change.

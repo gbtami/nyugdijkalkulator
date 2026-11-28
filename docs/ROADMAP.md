@@ -353,3 +353,7 @@ above remain in force.
   safe failure diagnostics and one-click conditional offer. See
   [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md). Partial capped months and excess
   earnings remain blocked; independent validation and release gates unchanged.
+- [x] Phase 180: allow restricted opt-in 1993 sickness partial-month aggregate
+  ceiling screening; disclose the assumed partial-month limit and preserve all
+  other paths, service and default blocks. See PRIMARY-OCCUPATION. Actual
+  monthly settlement and independent validation remain open.
