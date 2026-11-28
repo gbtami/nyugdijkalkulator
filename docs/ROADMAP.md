@@ -295,3 +295,7 @@ above remain in force.
   unpaid leave, unchanged gross below reduced daily ceiling and preserved
   recognised service. No above-cap or low-pay extension; default guard, private
   prefill restriction and release gates unchanged. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
+- [x] Phase 169: conditional 2014 EKHO with overlapping ordinary wage records,
+  distinct-payment assumption, unique days and existing uncapped netting.
+  See [EKHO](EKHO.md) and [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).
+  2011–13, official netting and independent validation remain open.

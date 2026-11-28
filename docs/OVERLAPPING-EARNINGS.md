@@ -44,3 +44,15 @@ No new historical rate or statutory rule is asserted. Restrict to calendar
 2002–2003 only; other years need separate review. Synthetic tests only; evidence
 D for the conditional preparation, U for source identity, actual cap allocation
 and independent amount validation. The local probe exposes availability only.
+
+## Phase 169 — combined 2014 EKHO scenario
+
+The Phase 165 capped wage-only scenario is unchanged. For 2014 only,
+[EKHO](EKHO.md#phase-169--combined-2014-ekho-and-overlapping-wages)
+adds an explicit combined distinct-payment hypothesis for fully recognised
+ordinary employment and concurrent EKHO, after the ordinary pension
+contribution ceiling ended. Require exact wage anchors for each insurance
+interval, complete union coverage, no absences or other income regimes,
+and reject duplicate-looking date/amount tuples. Preserve the default
+overlap guard and count each day once. No new evidence of payment identity,
+independent validation or public release approval.

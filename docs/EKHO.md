@@ -117,3 +117,35 @@ regressions cover both ratios, rounding, 2015–16 tax boundary, 2020 split
 employment, bonus and 2021, duplicate/unsupported records, and explicit
 opt-in. Independent official numerical comparison is still outstanding.
 No evidence promotion or public release approval.
+
+## Phase 169 — combined 2014 EKHO and overlapping wages
+
+For the 2026 conditional preview, extend the Phase 164 hypothesis to 2014
+only when the additional ordinary wage overlap can be prepared under the
+separate-payment assumption described in [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).
+The [2014-01-01](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.15)
+and [2014-03-15](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.16)
+versions of Act 2005 CXX, §§4(2), 9(1), 11(1), through the next version
+on 2015-01-01, retain the full-payment and component distinctions (15%,
+1.6% health, 3.9% pension and 9.5% PIT). This does not establish that
+5.5% of the reduced pension gross is the correct pension-specific deduction.
+Tny §22(1)(g), (6), (10) continues to govern the 2026 award; the existing
+standard 2014 ordinary deductions and 16% notional PIT are reused, with no
+new statutory rate or rounding rule.
+
+Require disjoint fully recognised ordinary insurance, an exact wage match
+for each insurance interval, every wage and EKHO day within the insurance
+union, and an actual overlap between ordinary wage records. Aggregate
+all distinct-looking wages and EKHO bases, with the same bounded ratio
+corroboration; reject repeated wage date/regular/bonus tuples or repeated
+EKHO date/base tuples even if contributions differ. Different tuples do
+not prove independent payments. No other special income, absences,
+partial recognition or unresolved issue is accepted. Count the paid-day
+union once; preserve service and retain the disclosed no-proportional-
+reduction assumption. The ordinary and EKHO netting remains separate
+before one annual notional tax. The UI discloses the separate-payment
+assumption and overlap days; the existing EKHO availability probe and
+private MÁK prefill refusal apply unchanged. The nonoverlapping 2015–21
+path is unchanged; 2011–13 are still unsupported. Synthetic regression
+coverage only; official netting, payment identity, field semantics and
+independent amount validation remain outstanding. No public release.
