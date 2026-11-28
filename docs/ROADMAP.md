@@ -1,364 +1,69 @@
-# Implementation roadmap
+# Maintenance roadmap
 
-- [x] Establish scope, legal map, draft algorithm and source register.
-- [x] Establish effective-date change-control policy and initial legal evidence register; see [LEGAL-EVIDENCE.md](LEGAL-EVIDENCE.md). Evidence labels are not release approval.
-- [x] Transcribe 2026 valorisation factors and final checkpoint values; implement isolated final-stage helpers.
-- [ ] Review all 31 example pages and transcribe full row inputs (including bonus and cap details), annexes 1–4, 7. Double-check every cell against authoritative law; compare effective versions and temporary rules.
-- [ ] Resolve rounding, tax credit annualisation, historical ceiling and split-year handling, coverage days and supplementation.
-- [x] Implement pure engine for supported ordinary paths, coverage, final-stage rules, explicit missing-data errors and exact rational rounding.
-- [ ] Complete remaining special-case support and typed year-specific data packs. Fail closed on missing rule/data.
-- [x] Reproduce all three MÁK final pension amounts from annual gross inputs; 8B/C match totals exactly, 8A differs by 8 HUF at 2001; 1992/93 fixture uses already-confirmed eligible gross.
-- [ ] Resolve 2001 discrepancy and verify 1992–93 partial-month/mixed cap rules, capped-year minimum-wage supplementation, intermediate rounding and delay increase rounding against authoritative sources. The planned synthetic live comparisons are complete; additional targeted tests may be needed. Never send real records there for testing.
-- [x] Prepare offline synthetic differential-testing suite and manual official form helper (28 cases, 27 live-eligible; see ORACLE-TESTING.md).
-- [x] Record first independent live match (service-40, 414,320 HUF); adapt synthetic histories to the official coverage restriction and separate final-year date field.
-- [x] Record live rounding-2001 match (250,150 HUF); retain current rounding policy, with the published intermediate discrepancy still open.
-- [x] Record live partial-2026 match (235,435 HUF); add optional service-year widget selection to reduce manual work.
-- [x] Record live supergross-2012 match (202,230 HUF); confirm service selector automation and attempt automatic period end date entry.
-- [x] Record first live discrepancy (minimum-full, 25,035 vs statutory 28,500 HUF); retain statutory minimum; restore manual date selection after live converter rejection.
-- [x] Record second live discrepancy (below-minimum, 10,730 vs statutory 20,245 HUF); keep 2026 minimum rules. Document parliamentary adoption of T/932.
-- [x] Record live split-1992 match (248,475 HUF) for combined taxation of already eligible earnings; monthly ceiling allocation remains open.
-- [x] Record live bonus-1988 match (241,805 HUF) for mixed taxable and tax-exempt earnings.
-- [x] Record five further exact matches: bonus-2001, ceiling-1999, ceiling-2012, uncapped-2013 and degression-mid.
-- [x] Record five further exact matches: minimum-partial, degression-low, degression-high, supergross-2010 and supergross-2011.
-- [x] Record remaining nine service-year live outputs; all match. Planned 2026 differential round complete: 25 exact matches, two documented minimum-pension differences, zero pending, one local-only.
-- [ ] Test 1992 split, leap years, 2010–12 supplement, 2013 ceiling removal, 2020 changes, partial years, 15/20/50-year boundaries, low averages, delayed retirement and missing/overlapping records.
-- [x] Implement Hungarian single-page development preview with native form controls, editable annual rows, clear errors, breakdown and reset. No frameworks or additional runtime dependencies. Synthetic testing only; no real-user estimates yet.
-- [x] Expose the supported 1992–93 period normaliser in the UI, retain explicit verified annual fallback, and add native Hungarian contextual help. Partial capped months and mixed above-cap allocation remain release gates.
-- [ ] Verify layout, accessibility, keyboard interaction and offline/network/reset behavior in real browsers (see UI-PREVIEW.md). Extend UI for supported supplementation and delayed-retirement paths after legal review.
-- [x] Prototype header-based positioned-text extraction for one registry layout; preserve numeric source columns and null/zero distinctions, with synthetic tests and fixture generator. See PDF-IMPORT.md.
-- [x] Verify locked PDF.js in Node with the offline npm wheelhouse, and add conservative annual proposals, service statement candidates, review flags and a read-only synthetic browser review panel. See PDF-REVIEW.md.
-- [x] Prototype two-branch favourable-benefit comparison for an independently reviewed group, isolated modern GYES demonstration, and conditional/overlap flags in PDF review. See FAVOURABLE.md; historical grouping, netting and PDF integration remain open.
-- [x] Add restricted historical benefit-specific netting for independently reviewed isolated GYES, GYET, GYED and ordinary jobseeker allowance years (2014 onward, with GYED 2025+ blocked). See BENEFIT-NETTING.md. Earlier years, mixed netting, grouping and independent validation remain open.
-- [x] Extend isolated netting to 2013 and implement independently confirmed historical benefit contribution-stage rules for selected 1992, 1996–2000 cases. See HISTORICAL-BENEFITS.md. Historical notional tax and grouping remain open.
-- [x] Add explicit ordinary PDF prefill and manual per-year review workflow, with no-overwrite transfers, distinct no-earnings confirmation, invalidation after edits, calculation guard and full reset. Conditional benefits and structural/coverage failures remain blocked. Service time remains manual; synthetic development preview only. See PDF-REVIEW.md.
-- [x] Improve wrapped role hints and retain uncertain benefit evidence, tolerate synthetic header variations, expose source/structural warning locations and add explicitly confirmed blank-year batch review. Generate complete fictional career PDF and verify actual PDF.js-to-engine integration; other authentic layout families and arbitrary continuations remain open.
-- [x] Add horizontal and vertical table-rule evidence to the known-layout parser, with bounded fallback and structural crossing warnings. Verify synthetic career integration and compare one authentic layout locally. Horizontal- and vertical-border browser smoke tests confirmed; general continuation/layout support remains open. See PDF-IMPORT.md.
-- [ ] Improve review usability and verify actual browser interactions; add more document layouts and legally supported resolutions without weakening the guard.
-- [x] Add bounded geometry-backed descriptive joins across adjacent pages with repeated recognised headers, structural warnings for unanchored numeric cells and a split synthetic career integration fixture. Split fixture browser test confirmed at 274,490 HUF. Continuation-only pages and numeric-cell stitching remain open.
-- [x] Add bounded headerless continuation schema inheritance with matching ruled geometry and consecutive serials; test four fictional career PDF variants. Combined headerless/split fixture browser smoke test confirmed at 274,490 HUF; additional authentic layouts remain open.
-- [x] Add read-only annual source-record inspection with separate insurance/earnings records, raw numeric null/zero distinction, warnings and in-memory reset. See PDF-REVIEW.md. Dialog browser smoke test remains open.
-- [ ] Test review panel/worker in real browsers, acquire additional layouts, reconstruct full categories and continuations, implement legally correct special-benefit and cap-day treatment, then extend the existing explicit review and prefill to the newly supported cases. Never silently accept ambiguous extraction; OCR deferred.
-- [x] Distinguish ordinary insured nonemployee category hints from conditional benefits; add a narrow reviewed 1995–96 contribution and mixed annual tax prototype. See [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md).
-- [x] Expose reviewed 1995–96 nonemployee input and stage a raw source base without automatic confirmation; include fields in review/reset and result trace.
-- [x] Expand the reviewed nonemployee regime allowlist, form and raw PDF base drafts to 2005, 2007–08, 2009 H1 and standard unified 2020 H2–2026. See ORDINARY-INSURED-INCOME.md; evidence D.
-- [x] Document historical JENYI/JEL form provenance, stage reviewed JENYI salary cells, and extend standard entrepreneur deductions through 2010–19 (restricted windows, evidence D).
-- [x] Add reviewed insured mandate deductions for 2010–19, explicit selection when multiple regimes exist, and unconfirmed base-only PDF drafts. Evidence D; no automatic eligibility or overlap resolution.
-- [x] Extend reviewed standard entrepreneur and insured mandate common-base deductions to 1997–2004. Evidence D; concurrent relationships, special bases and independent calculation validation remain open.
-- [x] Add multiple independently reviewed nonemployee components, then a post-1996 concurrent divisor-day helper and conservative PDF day-only draft. See DIVISOR-DAYS.md; D, independent example and browser checks outstanding.
-- [x] Research 36-hour payroll exemption chronology, including the 2006 gap, separate levy and base rules; see CONCURRENT-CONTRIBUTIONS.md.
-- [x] Adopt the two-estimate product scope and missing-data policy, introduce the shared-engine comparison API and distinguish incomplete debug calculations from the intended simplified method. See [ESTIMATION-MODES](ESTIMATION-MODES.md).
-- [x] Prepare a narrow automatic record-only ordinary baseline from the supported PDF review, with explicit scope/service assumptions, annual preparation provenance, withheld results for unresolved records and a separate synthetic preview. See [ESTIMATION-MODES](ESTIMATION-MODES.md).
-- [x] Extend automatic simplified PDF preparation to supported 1992–93 ordinary aggregate ceilings, including explicit split/unsplit provenance; retain manual restrictions and block partial capped months and unresolved allocation. Local synthetic PDF test only; see ESTIMATION-MODES.
-- [x] Extend the simplified PDF baseline to ordinary regular-only 1994–2012 above-ceiling records with unambiguous paid calendar days; explicit provenance, local synthetic tests only. Mixed, concurrent and absence cases remain unresolved.
-- [x] Promote the automatic PDF result to the primary workflow, collapse manual review/form/results into developer tools, preserve separate status/reset behavior and synthetic-only gate. Browser interaction verification remains open.
-- [x] Add narrow 2021–26 standard unified-rate simplified preparation for reported nonemployee bases in insured company-member and mandate records; retain source provenance and explicit assumptions, block generic sole proprietors and mixed/overlapping years. Synthetic tests only; see ESTIMATION-MODES.
-- [x] Extend the uncapped reported-base scenario to 2013–19; explicitly distinguish the simplified annual rate from the documented historical standard regime rate in the trace. Synthetic tests only; no inferred detailed confirmation.
-- [x] First automatic detailed refinement for 2013–19 insured mandates: explicitly assumed standard 17% deduction on the reported base subset, no inferred reviewed regime or payment dates; preserve all other baseline years. Display both test amounts and difference where supported.
-- [x] Add uncapped concurrent ordinary baseline for distinct supported category families in 2013–19 and 2021–26; reconcile fully recognised interval union with the authority's statement, reuse conservative divisor draft, refine historical mandate subset and keep old manual guards. Synthetic career PDF integration; ambiguous overlaps and shared capped years remain blocked, independent validation outstanding.
-- [x] Add narrow full-year isolated 2021–2025 GYES baseline exclusion and assumed single-group detailed favourable comparison, with explicit benefit trace, service unchanged and independent simplified fallback. Synthetic integration only; mixed/partial/grouped benefits and independent validation remain open. See FAVOURABLE and FAV-03.
-- [x] Generalise isolated modern benefit baseline and assumed comparison to GYET, GYED and one short ordinary jobseeker allowance record; retain recognised service, category-specific tax netting, GYED 2025+ block, no arbitrary benefit subsets. See FAV-04; synthetic tests only.
-- [x] Support one sequential modern benefit plus disjoint ordinary regular wages in the same year, retaining wages in the simplified estimate and recalculating mixed annual tax in the included alternative. See FAV-05. Overlap, multiple-benefit grouping and independent validation remain open.
-- [x] Research multiple-benefit grouping (phase 57): collective interpretation is the leading hypothesis, not confirmed; document source limits and pin a discriminating synthetic case. Keep the simplified result and explain withheld detailed grouping. See FAV-02.
-- [x] Support 2020 sequential reported nonemployee bases, including unsplit annual bases in the simplified scenario; refine separately reported H1 mandate amounts under an explicit standard-regime assumption. No inferred payment dates, no concurrent 2020 change. See ORD-13 and ESTIMATION-MODES; synthetic tests only.
-- [x] Extend simplified reported nonemployee bases to 1997–2012: matching paid days and aggregate cap check, preserve amounts, withhold above-cap or overlapping cases. Category-specific rates informational only; authentic capped-field semantics and detailed allocation still unresolved (ORD-14).
-- [ ] Obtain authoritative clarification or a discriminating official example for multiple-benefit grouping before enabling any automatic group selection.
-- [ ] Extend automatic baseline preparation and detailed refinements to additional PDF record types, retaining assumption/coverage provenance. No mandatory reconstruction of missing payroll history.
-- [x] Support fully paid, distinct-category concurrent ordinary records in 1997–2012 when combined earnings fit one shared ceiling. No allocation or clipping; see ORD-15, synthetic tests only.
-- [x] Research pre-1997 primary-occupation rules and historical JEL/JENYI/TENYI provenance; support explicit 1996 JEL base in a fully matched nonoverlapping simplified scenario. Competing occupations, work-hour exceptions and generic JENYI remain unresolved (ORD-16, PRIMARY-OCCUPATION).
-- [x] Support salary-shaped JENYI earnings for 1994–96 only when fully recognised employee periods match without overlap and reported regular/bonus totals fit the daily aggregate ceiling. Explicit simplified assumption, not primary-occupation proof; earlier years, unmatched records and competing occupations remain blocked (ORD-17).
-- [x] Extend matched JENYI to March 1992–1993 with the existing monthly/daily aggregate ceiling scenario and separately reported uncapped Jan–Feb employee wages. No clipping, partial capped months or crossing March 1992 JENYI labels; independent comparison and authentic field validation pending (ORD-18).
-- [x] Extend explicit matched JEL to 1992–1995; distinct early 1992 company-member ceilings, preserve reported bases and reject crossing/unmatched records (ORD-19).
-- [x] Trace the July 1989–1991 JEL ceiling through the 1988, 1989, 1990 and 1992 provisions; support explicit matched JEL within the whole-month aggregate scenario (ORD-20).
-- [x] Support matched sole-proprietor-only reported bases in 1997–2012 within aggregate ceilings; explicit assumption, no KATA inference, no historical tax reconstruction or detailed deduction (ORD-21).
-- [x] Support isolated March 1992–1996 sole-proprietor bases within category-specific whole-month aggregate limits and applicable general ceiling, with primary-occupation assumption (ORD-22).
-- [x] Add assumed proportional amount-specific service for single matched whole-month ordinary wage periods, 2017–19 and 2021–26; official 2017 day-count example, both automatic methods share amount time. See PROPORTIONAL-SERVICE, SRV-01.
-- [x] Extend matched ordinary proportional service to 2014–16, partial months and explicit ordinary sickness days; reproduce MÁK 2014 example. See PROPORTIONAL-SERVICE, SRV-01.
-- [x] Support positive amount-specific service below 15 completed years, retaining independent entitlement and minimum-pension checks (Tny annex 2, SRV-02; synthetic tests only).
-- [x] Extend matched ordinary proportional service to 1997–2013 under the 2026 award rule; cross-check all 17 ordinary minimum wages with KSH. See PROPORTIONAL-SERVICE, phase 71.
-- [x] Support January–August 2020 matched ordinary wages for proportional service; statutory pandemic relief protection and minimum wage checked. See SRV-01 / PROPORTIONAL-SERVICE phase 72.
-- [x] Research the September 2020 employee contribution floor and implement the single complete month assumption for earnings and proportional service; explicitly flag unresolved employee years (SRV-03).
-- [ ] Resolve multi-month/partial-month employee floor allocations, exemptions, authentic PDF base semantics, §39 interpretation and independent final amount validation.
-- [x] Check general statutory monthly minima for 1997 and 1999–2019 against their decrees; resolve the general February 1995 date and document the 1995–97/1999 sector exceptions (phase 74, [MINIMUM-WAGE-EVIDENCE](MINIMUM-WAGE-EVIDENCE.md)).
-- [x] Audit available 1988–94 wage legislation (phase 75, MINIMUM-WAGE-EVIDENCE): distinguish direct, corroborating and missing originals; document 1990 retroactivity rulings and 1992–93 sector exceptions without changing the table.
-- [ ] Obtain remaining original wage provisions (1988–90) and unresolved sector follow-up (including 1992 agriculture/forestry); finish amendment/exception and pension-reference applicability review. Phase 73 checked general 2020–26 values; none of these audits establish every exception.
-- [x] Research concurrent proportional service grouping, record the Tny §§39/43 and Vhr §56 interaction, and explicitly disclose the existing no-reduction assumption for concurrent years (SRV-04, phase 76).
-- [ ] Establish legally permissible concurrent base grouping and rounding, including partly overlapping periods and category/working-time exceptions, before implementing an automatic reduction.
-- [ ] Extend proportional service to multiple records, other absences and special categories; verify authentic amount-service statement formats.
-- [ ] Investigate pre-March 1992 sole-proprietor contribution classes, partial-month settlements, post-2012 special tax regime labels, proportional service and actual pension-base field semantics before broadening sole-proprietor scenarios.
-- [ ] Audit early JEL partial-month settlements, excluded days, detailed historical deduction and authentic field semantics; no inference of competing primary occupations.
-- [ ] Verify reported historical pension bases and shared ceiling days/allocations where available and relevant to estimates; investigate NYENYI field semantics as needed.
-- [ ] Deferred: resolve pension-specific treatment of concurrent contribution exemptions and establish PDF input availability or defensible fallback before enabling the rates; full historical payroll reconstruction is out of scope.
-- [ ] Audit remaining ordinary insured regimes, resolve remaining JENYI/mandate classifications and complete year aggregation, verify the new browser controls, and obtain independent validation; do not reclassify nonemployee bases as employee salary; the narrow simplified scenarios, including historical rate differences, are explicitly documented.
-- [ ] Production build, offline/network tests, security review, privacy notice, independent pension-law review, release.
+The 2026 engine is at a maintenance checkpoint (phase 182). Keep existing
+calculation paths, regression tests and independent observations intact. Do not
+expand historical assumptions merely to cover more cases. Resume research when
+new primary evidence, an independent calculation or a reproducible defect
+justifies it.
 
-2027 release gate: verify promulgated T/932 and implementing amendments; adapt minimum-pension eligibility and cap as well as amount, examine 2027 notional tax and other changes, and obtain official 2027 coefficients. See [2027-CHANGES.md](2027-CHANGES.md).
+This is a development preview, **not a public pension estimator**. The full
+[development history and outstanding research backlog](DEVELOPMENT-HISTORY.md)
+remains part of this roadmap: moving it out of the active checklist does not
+resolve, waive or downgrade any item or release gate. Evidence status and
+synthetic test success are not release approval.
 
-Annual maintenance: add new year pack only after official coefficients published, compare legal versions, record source dates and checksums, rerun fixtures; do not extrapolate. Explicitly label supported award year. Choose repository license before publication.
+## Maintain the 2026 baseline
 
-- [x] Handle merged insurance date/employer text runs and the narrowly recognised final administrative closing page. Private second-layout check and synthetic parser regressions passed; no new public-use approval. See PDF-IMPORT.md.
-- [x] Recognise exact public-employee labels in both PDF tables; preserve ordinary preparation safeguards and keep broad contractual and EKHO regimes unresolved (ORD-23).
-- [x] Research contractual insurance eligibility, distinguish the exact broad work-relationship label from mandates, and flag absent matching recognised insurance (ORD-24). No automatic eligibility or exclusion.
-- [ ] Resolve contractual monthly/payer evidence, narrative exclusions and special regimes (including 2026 registered long-term mandates).
-- [x] Establish the statutory EKHO gross pension earnings percentages and add a blocking diagnostic for explicit regime hints without transforming reported amounts (ORD-25, phase 80, [EKHO](EKHO.md)).
-- [ ] Verify authentic EKHO PDF field semantics, historical pension-specific netting, mixed/lower-rate earnings and service treatment before automatic preparation.
-- [ ] Investigate additional historical public-sector relationship labels, partially recognised service periods, non-insured additional income and historical absence/earnings combinations using private diagnostics and independently invented regression cases.
+- Fix reproducible defects with synthetic regression tests; preserve the
+  official observations in [ORACLE-TESTING](ORACLE-TESTING.md). The latest
+  ordinary-form comparison checkpoint records 26 exact matches, two documented
+  minimum-pension discrepancies and three pending KATA comparisons.
+- Keep PDF preparation assumptions visible and fail closed on unsupported or
+  missing data. Two locally tested authentic histories demonstrate feasibility,
+  not general PDF coverage or legal correctness. Do not commit private inputs,
+  outputs, screenshots or document-derived fixtures.
+- Preserve the [legal evidence register](LEGAL-EVIDENCE.md) and unresolved
+  effective-date audits. In particular, pension-specific EKHO deduction bases,
+  historical income classification, shared ceilings and absence attribution
+  remain conditional. See [EKHO](EKHO.md) and the historical backlog for details.
+- Do not require reconstruction of unavailable payroll history. Defer speculative
+  feature work until better evidence becomes available.
 
-- [x] Add explicit partially recognised insurance diagnostics and support a narrow reconciled unpaid-leave scenario for uncapped ordinary earnings in 2013–2019 (SRV-05, [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md)); other causes and authentic field validation remain unresolved; low wages addressed in phase 90.
+## Next annual rule pack: 2027
 
-- [x] Support explicitly classified pension-contributory exempt bonuses in ordinary wage rows from 1988–1990, combining both exempt columns for netting without changing service or divisor days; match the published 1988 annual netting checkpoint (ORD-26, [EXEMPT-BONUSES](EXEMPT-BONUSES.md)).
-- [ ] Verify authentic populated exempt-bonus columns, standalone awards and other historical classifications.
-- [x] Diagnose same-family overlapping earnings and identical-looking source rows across insured category hints; prohibit partial/manual omission and preserve raw sources (ORD-27).
-- [ ] Verify authentic overlapping earnings and relationship/correction provenance before enabling aggregation or deduplication; see OVERLAPPING-EARNINGS.md.
+Follow [2027-CHANGES](2027-CHANGES.md). The existing planning panel is a
+hypothetical sensitivity calculation with 2026 final-stage mechanics, not an
+implemented 2027 statutory rule pack.
 
-- [x] Support a disclosed pre-ceiling ordinary profit-sharing mapping (1988–1991), retaining the original source cells and treating the amount as nonregular taxable earnings without adding days (ORD-28, [PROFIT-SHARING](PROFIT-SHARING.md)).
-- [ ] Verify authentic populated profit-sharing fields, payment-year provenance, standalone awards and capped-year treatment before extending the mapping.
+1. Verify promulgated legislation, effective versions and transitional rules
+   (including minimum-pension eligibility and amount, earnings-basis cap,
+   proportional service, notional taxation and KATA).
+2. Obtain the official 2027 valorisation factors and other applicable legal
+   parameters. Do not use announcements or extrapolated factors as official data.
+3. Keep the 2026 pack and fixtures; add a separate commencement-year pack and
+   boundary, minimum, tax, service and end-to-end tests for 2027.
+4. Keep statutory 2027 awards rejected until the rule/data pack is verified.
+   Revisit the forecast UI separately when actual coefficients are available.
 
-- [x] Reconcile disjoint explicit sickness benefit and unpaid leave in the narrow 2013–2019 ordinary scenario, and guard separately labelled paid sick leave without reconstructing pay (SRV-06, [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md)).
-- [ ] Verify authentic separate sick-leave reporting, authentic accident/passive/child sickness labels, historical exceptions before further expansion.
+## Public release gates (unchanged)
 
-- [x] Support a fully recognised ordinary full-year sickness period with explicit complete absence evidence, no other contributory earnings and zero divisor (2013–2019, SRV-07). Preserve half-coverage and service; authentic PDF and independent amount validation pending.
+- Complete applicable primary-law audits and independent pension-law review;
+  resolve or explicitly exclude unsupported regimes, rounding and coverage cases.
+- Independently validate the PDF preparation and detailed calculation assumptions;
+  ordinary MÁK-form matches do not establish special-regime correctness. Review
+  further layouts and official award comparisons where evidence is available.
+- Complete real-browser accessibility, layout, reset, offline/network, worker,
+  malicious-PDF and security tests; verify restrictive response headers and
+  review dependencies. See [PRIVACY](PRIVACY.md), [PDF-REVIEW](PDF-REVIEW.md)
+  and [UI-PREVIEW](UI-PREVIEW.md).
+- Establish the privacy notice and hosting policy before public use, and select
+  a repository license before open-source publication.
+- Retain the synthetic-only preview gate until all applicable gates, including
+  those in the historical backlog, are satisfied. Local installation does not
+  constitute approval for processing real documents or providing estimates.
 
-- [x] Support exact accident sickness labels in the existing matched ordinary proportional-service, mixed absence and full-year sickness scenarios, 2013–2019 (SRV-08). Preserve subtype and other guards. Authentic validation pending.
-- [x] Investigate passive sickness outside employment and child-care sickness (SRV-09, SRV-10); do not infer service or earnings from label alone.
+## Developer checks
 
-- [x] Support separately recognised passive sickness with no contributory earnings and optionally one disjoint ordinary wage pair, 1999–2011-06-30 (SRV-09, [PASSIVE-SICKNESS](PASSIVE-SICKNESS.md)); no service double counting.
-- [ ] Verify authentic passive sickness records, historical transition, other dates and capped/low-wage combinations.
-
-- [x] Support exact child-care sickness in matched ordinary employment, 2013–2019 (SRV-10); preserve subtype, restrict unknown labels and reject conflicting records.
-- [ ] Verify authentic GYÁP labels and independent pension amounts.
-
-- [x] Support guarded 2013–2019 proportional service with exact unpaid leave and optional sickness (SRV-11); only paid-day reductions reduce already recognised service.
-- [ ] Verify authentic combined low-pay absence records, unknown working-time exceptions, and independent combined service/amount calculations. The standard reconciliation decision does not determine amount-specific service (phase 91).
-
-- [x] Establish reconciliation statement scope from official calculator guidance and Kúria; distinguish reported entitlement from estimated amount-service in preview (SRV-12).
-- [ ] Investigate proportional service for explicitly reported contribution bases and special regimes without assuming all low-pay relationships are ordinary employees.
-- [x] Support guarded proportional amount-service preparation from a single matched ordinary mandate's reported contribution base in 2013–2019 (SRV-13); disclose unresolved mandate fallback elsewhere.
-- [ ] Verify authentic mandate base semantics and independently calculated service/amount; investigate historical capped and post-2019 mandate periods, split/combined records and special regimes. Investigate entrepreneur and company-member applicability separately (do not extrapolate mandate rules).
-
-- [x] Document the exclusion of ordinary insured company entrepreneurs from Tny §39(1); trace the conditional no-reduction reason for already prepared company-only years in 2013–2019 (SRV-14).
-- [ ] Verify authentic company labels and regime distinctions (including KATA), historical applicability outside the trace window and independent amounts; investigate sole-proprietor preparation separately.
-- [x] Document ordinary sole-proprietor no-reduction treatment for already prepared 1997–2012 years (SRV-15); explicitly block unresolved generic post-2012 regimes in automatic and incomplete preparation.
-- [ ] Investigate explicit KATA labels, statutory benefits-base semantics and historical netting/service treatment; establish reliable ordinary-regime classification before extending generic sole-proprietor earnings coverage.
-
-- [x] Record KATA monthly benefit-base references, compare published proportional-service checkpoints and guard explicit KATA hints (SRV-16, [KATA](KATA.md)); no automatic calculation.
-- [x] Document MÁK simplified regular-gross KATA mapping and sequential baseline netting; add research-only full-year helper and pending oracle cases (ORD-29).
-- [ ] Resolve 2016/2021 day discrepancies, detailed KATA deduction treatment, authentic PDF labels/base and paid-month semantics, historical exemptions and 2022 transition before automatic preparation. Obtain independent netting observations; do not infer actual service from the oracle form.
-
-- [x] Research KATA partial months, suspended insurance and pandemic relief; add diagnostic reference for explicitly confirmed monthly bases and separate earning intervals; reproduce three 2022 transition checkpoints (SRV-17). No automatic preparation.
-- [ ] Resolve actual partial-month benefit bases, service-only periods, authentic field semantics and grouping, and audit historical relief eligibility.
-- [ ] Future (post-2026 rule pack): review final promulgated 2027 KATA reform and transitions; do not extend 2026 rates or enable new rules until verified.
-
-- [x] Document the distinct 2008 agricultural producer proportional-service boundary, add a confirmed-base diagnostic reference and fail-closed PDF review guard (SRV-18, [AGRICULTURAL-PRODUCER](AGRICULTURAL-PRODUCER.md)).
-- [ ] Verify agricultural producer netting components, actual PDF base/divisor semantics, historical contribution regimes and independent amounts before automatic preparation.
-
-- [x] Establish repeal of the reduced producer 6%-of-revenue pension award rule effective 2025-01-01; add full-year 2013–2019 netting comparison for confirmed eligible bases (ORD-30). No automatic selection or estimate.
-- [ ] Verify authentic producer contribution/earnings fields (including legacy reduced figures), category-specific notional deductions and independent amounts; investigate partial-year and post-2019 treatment separately.
-
-- [x] Document AM/EFO regimes including 2010 transition, add guarded daily benefit-base references (final AM schedule, fixed EFO and 2022–2026 percentage-based EFO), explicit source classification and blocking diagnostics (ORD-31, [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md)).
-- [ ] Audit earlier AM schedules and exceptions, EFO/AM pension-specific deductions, recognised service and divisor days, historical ceilings and authentic base fields; obtain independent pension amounts before automatic preparation.
-
-- [x] Add opt-in structural blocked-year probe to distinguish raw annual review warnings from actual automatic preparation failures (phase 101).
-- [ ] Prioritise authentic-document blocker categories: historical conditional benefits, recognised insurance without reported earnings, historical sole-proprietor coverage, pre-1997 occupation rules and unmatched contractual records. Use locally inspected records and synthetic regressions; no private data in fixtures. Resume AM/EFO netting research after this investigation.
-- [x] Add narrow historical GYES/wage exclusion-only baseline for 1998–2000 (FAV-06), and diagnose exact pre-1997 sole-proprietor monthly/daily aggregate guards without disclosing amounts.
-- [ ] Verify unknown historical benefit labels, benefit-only/no-earnings coverage, historical included netting and disjoint pre-1997 mixed-income preparation; validate authentic outcomes before broadening.
-- [x] Recognise historical unemployment and parenthesised GYES labels; support narrowly reconciled benefit-only exclusion (1990–1992, 1997–2000) and exact isolated partial-month sole-proprietor bases (1994–1996), FAV-07/ORD-32.
-- [ ] Verify remaining real-document blockers: missing ordinary wages, sequential historical mixed income, concurrent historical benefit/wage/mandate treatment and unmatched insured contractual records. Validate the simplified estimate locally before extending historical included netting.
-- [x] Document missing service/earnings evidence and half-coverage distinction; expose amount-free prepared-row coverage and interval diagnostics (phase 104, [MISSING-EARNINGS](MISSING-EARNINGS.md)). No new automatic omission or fallback.
-- [ ] Reconcile missing service with official evidence separately.
-- [x] Add an explicit local known-earnings-only development scenario for confirmed wholly missing pre-1997 ordinary employment earnings, with unchanged automatic guards and half-coverage requirement (phase 105, [MISSING-EARNINGS](MISSING-EARNINGS.md)).
-- [ ] Verify authority treatment of unprovable actual wages before any public use or automatic fallback; exact remaining unknown benefit labels and partially covered historical income remain unresolved.
-- [x] Support the exact broad historical unemployment service label in the existing 1990–1992 exclusion-only scenario, including specifically identified allowance earnings contained in the broad interval (FAV-08). Preserve subtype uncertainty and verify authentic preparation outcomes; included netting remains unresolved.
-- [x] Add an explicit local 1996 sequential JENYI/JEL conditional scenario with disjoint insurance, per-row aggregate ceiling checks and transparent uncovered service days (ORD-33). Default automatic preparation remains blocked.
-- [ ] Establish historical eligibility/primary status and the cause of uncovered company-member days; investigate concurrent mandate and GYES earnings and historical ceiling treatment separately before complete automatic calculation.
-
-- [x] Add an explicit, narrow 1998 mixed wage/mandate/GYES development scenario with combined cap trace (ORD-34); can combine with earlier selected scenarios, default automatic guards unchanged.
-- [ ] Verify actual mandate insurance, cap settlement, GYES interaction and independent pension calculation before enabling automatic preparation; resolve missing earnings and sequential JENYI/JEL assumptions. Maintain synthetic-only release gate.
-- [x] Add local read-only annual input and intermediate-result audit for successful simplified PDF test scenarios (phase 109); no real-data oracle integration or release approval.
-
-- [x] Add opt-in private local console expression for the already prepared simplified result, independent of the synthetic oracle ledger (phase 110); manual external comparison only, no automatic submission.
-- [x] Record first user-reported exact final-amount match against MÁK from an authentic-document conditional scenario, without private financial data (phase 111, [ORACLE-TESTING](ORACLE-TESTING.md)). No independent validation of PDF assumptions, legal evidence upgrade or release approval.
-- [x] Add a separately labelled conditional ordinary-detailed development comparison using identical accepted scenario inputs and existing documented mandate refinements (phase 112, [ESTIMATION-MODES](ESTIMATION-MODES.md)). Preserve simplified result and export; explicitly defer every favourable-benefit year and disclose retained annual assumptions. Authentic detailed output and interactive checks pending.
-- [ ] Prioritise historical entrepreneur/mandate deduction refinements, GYES/GYED and unemployment included netting and legally required benefit grouping; verify historical contribution ceilings and missing amounts independently. Use synthetic fixtures, not a private pension history.
-- [ ] Obtain the first complete detailed conditional calculation and independent evidence for its refinements. Resolve remaining conditional assumptions before fully automatic preparation; all existing public release gates remain in force.
-
-- [x] Apply an assumed 10% personal deduction to already prepared isolated 1995 April–December sole-proprietor / 1996 JEL bases and the selected sequential 1996 JEL portion (ORD-35). Preserve simplified output and all service, cap and benefit assumptions. Independent historical detailed validation pending.
-- [x] Apply an assumed standard 10% deduction to the separately identifiable mandate portion of the confirmed non-clipped mixed 1998 scenario (ORD-36). Disclose unknown working hours and the 36-hour health-contribution exemption; no allocation after clipping. Keep the simplified baseline and GYES exclusion.
-- [ ] Verify the historical mandate exemption, cap settlement, other historical mandate periods, earlier entrepreneur windows and category-specific notional credits before broadening detailed treatment.
-- [ ] Research historical GYES/GYED favourable netting and legally required grouping (including benefit-only periods and mixed 1998); do not infer missing benefit amounts or silently select an arbitrary favourable subset.
-- [x] Add 1998–2000 GYES annual included-netting research candidates and read-only conditional comparison trace (BEN-05/FAV-09). Distinguish special historical tax reduction from exemption; record historical court evidence without importing the old award regime. No pension selection.
-- [ ] Establish historical notional credit applicability, verify full amendment chain, resolve missing historical benefit bases and GYED/unemployment netting, and confirm legally required grouping before changing the detailed monthly result.
-- [x] Add conservative gross upper-bound diagnostic for existing conditional comparison (FAV-10), with complete annual replacements and exact rational comparison; no benefit selection or changed pension results.
-- [ ] Investigate legally defensible maxima for missing unemployment/GYED payments, including award-date transitions and exceptions, and tighten bounds using verified deductions only where necessary. Confirm grouping and authentic gross/day evidence before relying on any exclusion.
-- [x] Add inverse gross thresholds, known-years aggregate and unresolved combined valorised-net budget to the existing benefit research diagnostic (phase 117, FAV-10); document pre-2000 GYED transition. Missing values and legal grouping remain unresolved, neither pension result changes.
-- [x] Add an optional contribution-only tighter upper bound using existing reconciled 1998–2000 GYES research cases (phase 118, FAV-10), retaining the gross-only diagnostic, missing values and both monthly amounts. Document 1992–93 GYED earnings-base research without inventing a statutory 1997 ceiling.
-- [x] Add separate hypothetical unemployment/childcare family upper-bound diagnostics with exact single-missing-year gross thresholds (phase 119, FAV-10). No legal grouping selected, no changed pension results; obtain current authority grouping evidence before relying on these scenarios.
-- [x] Add conditional inverse 1997 notional-tax threshold and corresponding sufficient daily payment/75% earnings-base thresholds (phases 120–121, FAV-10). Document the preserved-rule amendment chain and 1997 general-ceiling sensitivity. No verified GYED ceiling, new tax classification, missing amount, grouping or pension selection.
-- [x] Audit original and amended early unemployment earnings-reference rules and certificate evidence; add isolated missing early unemployment common daily gross threshold (phase 123, FAV-10). Do not reconstruct labour-law average earnings from annual registry totals; award/payment data, legal grouping and independent validation remain open.
-- [x] Record phase 128 reassessment of the remaining detailed calculation gaps in [ESTIMATION-MODES](ESTIMATION-MODES.md); implement isolated historical reported-base standard-rate assumptions (ORD-37) using existing full-year windows only. Preserve simplified inputs/export, cap, service, coverage and benefit exclusions; synthetic regression only.
-- [x] Phase 129 (ORD-38): extend isolated standard historical assumptions to existing 2009 H1 entrepreneur and 2010 post-January-10 mandate windows only; require complete matching sources within one window, no prorating, unchanged simplified calculation and release gates. H2 2009, early 2010 and sequential mixed categories remain open.
-- [x] Phase 130 (ORD-39): extend historical standard-rate detailed assumption to complete disjoint company-member and mandate rows sharing a documented full-year rate in 1997–2004. Keep simplified input/export and all service and benefit assumptions unchanged.
-- [x] Phase 131 (ORD-40): support complete disjoint company-member and mandate reported bases with different documented standard rates in 2011/12; aggregate and round separately by regime, then one annual tax calculation. Preserve simplified inputs, export and release gates.
-- [x] Phase 132 (ORD-41): extend standard mandate deduction to complete non-clipped concurrent wage/mandate bases in 2011/12. Explicit unknown 2011 hours/exemption and 2012 payment transition; unchanged simplified input/export, service and release gates.
-- [ ] Next ordinary-income milestone: assess earlier distinct concurrent bases with historical 36-hour exemptions and any unresolved cap allocation or component rounding; resolve remaining 2009/2010 transition windows separately. Keep unsupported cases explicit; do not infer payment dates or historical payroll.
-- [ ] Seek independent detailed calculation evidence and missing historical ordinary/benefit records and authoritative favourable grouping. Do not treat phases 116–127 research diagnostics as resolution; all existing release gates remain open where previously outstanding.
-- [x] Phase 133 (ORD-42): reuse standard nonemployee rates for matched non-clipped concurrent wage/mandate in 1997–2004; disclose unresolved 36-hour health exemption and payment transition; unchanged simplified input/export, service and release gates.
-- [x] Phase 134 (ORD-43): document standard insured mandate rates in 2005–2009, including the Tny 22(7) pension-specific 2006 override; reuse isolated reported-base refinement and shared reviewed windows. No concurrent/sequential extension or entrepreneur transition resolution; existing release gates remain open.
-- [x] Phase 135 (ORD-44): reuse standard insured mandate rates for complete non-clipped concurrent wage/mandate in 2005–2009, including 2006 statutory health override and exemption-change disclosures. Preserve 2010 fallback, simplified input/export, service, benefit exclusions and release gates.
-- [x] Phase 136 (ORD-45): support the 2006 standard isolated entrepreneur common-base window at 17.1%, applying the Tny 22(7) health override and unchanged 4% entrepreneur levy. Preserve mixed cases, 2009 H2 fallback, simplified input/export and release gates.
-- [x] Phase 137 (ORD-46): extend existing sequential distinct-rate company-member/mandate assumption to full-year standard windows 2005–2008, including 2006 statutory health override. Keep 2009/2010 fallback, simplified inputs/export, service, benefit exclusions and release gates.
-- [x] Phase 138 (ORD-47): support complete disjoint wage/mandate bases for 1997–2009 and 2011–2012 with unchanged aggregate ceiling, simplified employee rate and detailed separate standard rates. Disclose mixed proportional-service fallback; retain 2010 block and release gates.
-- [x] Phase 139 (SRV-20): conditionally calculate separate amount-specific service for exactly matched disjoint wage and mandate intervals in 1999–2009 and 2011–2012; both modes/export share the revised amount-years. Preserve earnings, divisor, entitlement and coverage; disclose unsupported shapes, ordinary assumptions and outstanding independent grouping/rounding validation. No concurrent grouping or release approval.
-- [x] Phase 140 (SRV-21): extend isolated exactly matched mandate proportional service to 1999–2012, including already prepared 2010 bases independently of contribution netting. Preserve earnings, coverage, divisor and entitlement; retain unresolved source/early/late fallbacks and release gates.
-- [x] Phase 141 (SRV-22): extend isolated exactly matched ordinary mandate proportional service through 2025, including unsplit 2020 bases independent of netting. Keep employee floor separate; document the distinct 2026 long-term mandate regime without enabling it. Synthetic tests only; release gates unchanged.
-
-- [x] Phase 143 (SRV-24): verify original 1998 minimum-wage decree in NJT and extend exactly matched isolated 1998 mandate service; sector applicability and mixed/2026 fallbacks unchanged.
-- [x] Phase 142 (SRV-23): audit original pre-Tbj ordinary mandate classification and proportional service, extend exactly matched isolated 1997 mandate service. Original 1998 wage decree still unresolved (MW-01); retain 1998, mixed and 2026 fallbacks. Synthetic tests only; release gates unchanged.
-
-- [x] Phase 145: recover and audit selected original legislative sources via NJT direct links and repeal chains; update MW-01 and BEN-03 and record unresolved effective versions and archive requests in [PRIMARY-SOURCE-AUDIT](PRIMARY-SOURCE-AUDIT.md). Documentation only; no legal or numerical release-gate change.
-- [x] Phase 146: catalogue locally retained NJT exports, verify exact bytes and document dated unemployment checkpoints and provisional GYED/PIT versions. No runtime or calculation change; [local source archive](legal-sources/README.md).
-- [ ] Next: review the narrow sequential wage/mandate proportional-service scenario for 1997–1998 against SRV-20/23/24 and the recovered general minimum-wage evidence; keep pre-Tbj eligibility, sector exceptions and independent grouping validation explicit.
-
-- [x] Phase 147 (FAV-10/BEN-04): inspect archived 1996 maternity/GYED branches and 1997 PIT exemptions, add conditional remaining taxable gross thresholds for partially documented isolated full-year 1997 GYED. No verified universal cap, inferred payment, new deduction or pension selection.
-- [x] Phase 148: archive 1997-01-01 and 1997-12-31 consolidated 1975 II; audit GYED contribution-base exclusion and add narrow confirmed early unemployment contribution-only windows. No automatic netting.
-- [ ] Confirm NJT-06/07 effective intervals, complete 1991 tax classification and historical benefit payment/base semantics and independent grouping validation.
-- [x] Phase 149: archive dated 1991 and year-end 1997 PIT texts, audit monthly versus notional credits, add conditional conservative 1991-only tax sensitivity to the partial unemployment family threshold (BEN-04/FAV-10). No automatic netting, inferred payments or changed pension results.
-- [x] Phase 150: catalogue missing 1991 PIT snapshot and original/year-end 1992 PIT versions; confirm explicit 1992 ordinary unemployment tax classification and add a conditional leap-year annualised tax-bound diagnostic (BEN-04/FAV-10). No automatic netting or pension change.
-- [ ] Recover original/effective 114/1988 MT and dated Flt award rules to audit statutory benefit ceilings, continued awards and exceptions; clarify actual benefit classification and payment records before full included-benefit netting.
-
-- [x] Phase 153 (FAV-10): distinguish passing aggregate from all independently passing complete annual upper bounds; add independent conditional early unemployment remaining-day thresholds with no cross-year headroom. No legal grouping, missing amounts, pension change or release approval.
-
-## Product usability and retirement planning (phase 154 onward)
-
-Prioritise the applicant workflow and practical usefulness over further
-historical edge-case research. Earlier open items remain open, not resolved
-or waived; defer the 1997–98 sequential service investigation and missing
-historical benefit reconstruction until evidence or material discrepancies
-justify returning to them. All synthetic-only and statutory release gates
-above remain in force.
-
-- [x] Phase 154: overview-first PDF test results, collapsed calculation details,
-  separate expert diagnostics and conditional scenario actions; preserve both
-  estimates, explicit blockers and assumptions. No calculation changes.
-- [x] Phase 155: concise import coverage/service summary, visible supported
-  combined conditional test with explicit one-click acceptance of visible assumptions, separate blocking,
-  bidirectional and potential favourable benefit messages. No rule changes.
-- [x] Phase 156: separate recent ordinary employment test (2025–26, whole months
-  in document-external calendar years, one continuous relationship), with wage/hour
-  changes, annual aggregation, proportional service, and explicit uncovered days.
-  Same-year PDF merges, partial months, multiple relationships and benefits remain
-  unsupported; no future rule pack or public release approval.
-- [ ] Phase 157: planned retirement preview (2027 date, employment through 2026,
-  assumed 2027 service days without earnings implemented); future wage and
-  benefit amounts, eligibility and partial months remain deferred.
-- [x] Phase 158: explicitly hypothetical future valorisation scenario with editable
-  growth assumption and unchanged 2026 final-stage mechanics; never
-  label forecast factors official or enable an unverified award-year rule pack.
-- [x] Phase 159: explain baseline, supplements and forecast sensitivity; three
-  hypothetical wage-growth scenarios (central ±2 percentage points, clipped
-  at supported bounds), separate simplified attribution, visible uncovered
-  employment days. Historical and legal uncertainty remain outside the range.
-- [x] Phase 160: prioritise the retirement forecast, move the 2026 supplemental
-  comparison behind an optional disclosure, prevent cutoff errors before the
-  action, shorten visible explanations, and improve mobile layouts and keyboard
-  access to the forecast table. No numerical changes.
-- [x] Phase 161: one prominent simplified amount, optional detailed comparison
-  and scenario table, plain-language Hungarian labels and shorter visible
-  warnings without removing uncertainty or changing numerical rules.
-- [ ] Follow-up: verify the phase 160–161 layout and interactions in real browsers
-  (including narrow screens, keyboard and screen reader), audit network and
-  reset behavior, and reassess independent legal validation and public release
-  gates separately.
-
-- [x] Phase 162 (research first step): amount-free EKHO ratio corroboration in blocked-year probe; no change to preparation. See [EKHO](EKHO.md).
-
-- [x] Phase 163: compare both EKHO reporting hypotheses independently (3.9% and 15%) in the private probe. No automatic preparation or legal evidence promotion.
-
-- [x] Phase 164: explicit conditional 2015–2021 EKHO scenario for fully
-  matched ordinary employment plus distinct concurrent full-rate EKHO records.
-  Shared hypothetical netting, no extra days, blocked MÁK prefill, local
-  availability probe. See [EKHO](EKHO.md). Independent official validation,
-  mixed earlier years, other blockers and public release remain open.
-
-- [x] Phase 165: opt-in 2002–2003 distinct-payment overlapping wage scenario,
-  unique paid days and unchanged aggregate below the existing cap. Default guard
-  and release restrictions unchanged; see [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).
-  Actual payment identity, allocation and independent validation outstanding.
-
-- [x] Phase 166: privacy-safe PDF probe failure stages; no calculation changes.
-- [x] Phase 167: conditional 1997/1998/2006 concurrent mandate bases under
-  full-year recognised ordinary employment, separate standard rate in the
-  detailed scenario, unchanged shared cap and unique days. Default guard
-  and private MÁK export restriction retained. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
-  Actual eligibility, exemptions, payment identity and cap allocation remain
-  unverified; independent validation and public release gates unchanged.
-- [x] Phase 168: conditional capped 2009 ordinary wage and reconciled explicit
-  unpaid leave, unchanged gross below reduced daily ceiling and preserved
-  recognised service. No above-cap or low-pay extension; default guard, private
-  prefill restriction and release gates unchanged. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
-- [x] Phase 169: conditional 2014 EKHO with overlapping ordinary wage records,
-  distinct-payment assumption, unique days and existing uncapped netting.
-  See [EKHO](EKHO.md) and [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).
-  2011–13, official netting and independent validation remain open.
-- [x] Phase 170: conditional 2007 unidentified absence alongside explicit unpaid
-  leave, exact service deficit reconciliation, unchanged gross below reduced
-  cap and preserved recognised service. No parser reclassification; default
-  guard, private prefill restriction and release gates unchanged. See
-  [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md). Actual absence type and independent
-  legal/numerical validation remain outstanding.
-- [x] Phase 171: conditional 2004 mandate with exactly reconciled unidentified
-  non-earning absence, no mandate overlap with absence, reduced shared cap,
-  preserved recognised service and existing separate standard deductions.
-  See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md). Default guards,
-  private export restriction and release gates unchanged; legal classification,
-  actual eligibility and independent validation outstanding.
-- [x] Phase 172: opt-in 2010 combined wage/bonus, other-work and reconciled
-  unpaid leave scenario, explicit post-Jan-10 payment assumption and no
-  added earning days during leave, reduced shared cap, unchanged service.
-  See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md). Actual payment
-  provenance, insurance, leave-day ownership and independent validation
-  remain open; public release gates unchanged.
-- [x] Phase 173: amount-free first-failed-guard diagnostic for conditional
-  2010 mandate preparation; no calculation or release-gate change.
-  See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
-- [x] Phase 174: extend conditional 2010 mixed income preparation to an
-  unexplained recognised-day deficit, explicitly assume non-earning days,
-  retain stricter wage minimum and conservative mandate/annual cap checks,
-  disclose the deficit locally before/after opt-in. No inferred dates or
-  service changes; default guard, private export restriction and release
-  gates unchanged. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
-- [x] Phase 175: conditional 2013 EKHO with overlapping wages and explicit
-  unpaid leave, assuming no qualifying earnings on the documented leave days
-  in concurrent relationships; preserve recognised service and subtract the
-  exact leave days once from the divisor. See [EKHO](EKHO.md). Default guard,
-  prefill restriction, independent validation and public release gates unchanged.
-
-- [x] Phase 176: restricted conditional capped 2012 EKHO with partial insurance,
-  reported absence reconciliation, original-base ceiling screens and safe
-  failure diagnostics. See [EKHO](EKHO.md). Default guard, MÁK prefill
-  restriction, independent validation and public release gates unchanged.
-
-- [x] Phase 177: opt-in 2011 combined EKHO and other-work income, overlapping
-  wages and exact unpaid leave. Separate detailed mandate deductions, one
-  annual tax, reduced original-base ceiling check and amount-free failure
-  diagnostic. Preserve recognised service and default blocks; independent
-  legal and official amount validation and all public release gates remain.
-
-
-- [x] Phase 178: correct conditional EKHO ratio corroboration for exact
-  whole-forint rounding on small bases; retain bounded aggregate tolerance,
-  unambiguous rate match, all other guards and existing release gates.
-  See [EKHO](EKHO.md).
-- [x] Phase 179: opt-in 1993 salary-shaped JENYI with exact ordinary sickness
-  intervals, reduced hybrid aggregate ceiling, unchanged recognised service,
-  safe failure diagnostics and one-click conditional offer. See
-  [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md). Partial capped months and excess
-  earnings remain blocked; independent validation and release gates unchanged.
-- [x] Phase 180: allow restricted opt-in 1993 sickness partial-month aggregate
-  ceiling screening; disclose the assumed partial-month limit and preserve all
-  other paths, service and default blocks. See PRIMARY-OCCUPATION. Actual
-  monthly settlement and independent validation remain open.
-
-- [x] Phase 181: local two-mode annual reconciliation and strict MÁK helper compatibility check; add independent synthetic ordinary-form control as a pending observation. No rule or release-gate changes. See ORACLE-TESTING.
-- [ ] Obtain independent EKHO pension-specific netting evidence and validate the conditional combined histories against authority calculations; an ordinary-form control cannot establish special-regime correctness.
-
-- [x] Phase 182: record the observed synthetic ordinary-control match; document competing EKHO netting interpretations and a synthetic discriminating question. Independent EKHO numerical evidence still outstanding. No release-gate changes. See ORACLE-TESTING and EKHO.
+Use `npm ci`, `npm test` and `npm run build`. The optional synthetic PDF integration
+scripts and legal-source tools remain useful for future rule packs; see
+[PDF-IMPORT](PDF-IMPORT.md) and [the source archive guide](legal-sources/README.md).
