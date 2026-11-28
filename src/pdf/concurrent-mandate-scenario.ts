@@ -12,7 +12,7 @@ const positive=(v:number|null):v is number=>v!==null&&Number.isSafeInteger(v)&&v
 const span=(r:SourceRow)=>(Date.parse(r.end)-Date.parse(r.start))/DAY+1;
 const valid=(r:SourceRow,year:number)=>[r.start,r.end].every(d=>d.startsWith(`${year}-`)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d)&&span(r)>0;
 const special=(r:SourceRow,allowUnpaidLeave=false)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||(r.unpaidLeave&&!allowUnpaidLeave)||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
-export interface ConcurrentMandateTrace {salary:number;mandateBase:number;records:number;days:number;dailyLimit:number;annualLimit:number; assumedUnidentifiedAbsenceDays?:number; unpaidLeaveDays?:number; salaryBonus?:number; mandateOverlapsLeave?:boolean}
+export interface ConcurrentMandateTrace {salary:number;mandateBase:number;records:number;days:number;dailyLimit:number;annualLimit:number; assumedUnidentifiedAbsenceDays?:number; unpaidLeaveDays?:number; salaryBonus?:number; mandateOverlapsLeave?:boolean; unexplainedExcludedDays?:number}
 
 /** Opt-in inclusion of reported mandate bases without separate insurance rows.
  * Positive contributions corroborate, but do not establish, insured status.
@@ -115,8 +115,11 @@ function concurrent2010Scenario(review:RegistryReview,entry:AnnualReview,reportF
   if(!a.unpaidLeave||special(a,true)||
     ![a.regular,a.bonus,a.profitShare,a.exemptRegular,a.exemptBonus,a.contributionBase,a.paidPensionContribution].every(zero))return fail('leave-evidence');
   if(a.unpaidDays!==span(a))return fail('leave-day-count');
-  const days=span(i)-span(a),dailyLimit=dailyCeiling(year);
-  if(days<=0||i.recognisedDays!==days)return fail('recognised-days');
+  const documentedPaidDays=span(i)-span(a),days=i.recognisedDays,dailyLimit=dailyCeiling(year);
+  if(days===null||!Number.isSafeInteger(days)||days<=0||days>documentedPaidDays)return fail('recognised-days');
+  // Conditional only: unexplained non-recognised days are also non-earning
+  // days. Do not invent dates, absence categories or new service reductions.
+  const unexplainedExcludedDays=documentedPaidDays-days;
   if(dailyLimit===null)return fail('ceiling-unavailable');
   const primary=wages.filter(w=>w.start===i.start&&w.end===i.end);
   if(primary.length!==1)return fail('primary-wage');
@@ -133,13 +136,17 @@ function concurrent2010Scenario(review:RegistryReview,entry:AnnualReview,reportF
   // The full-year wage alone must support the paid-period minimum; do not
   // use the additional payment or contract to mask possible proportional service.
   const service=proportionalPeriodService(main.start,main.end,main.regular!,[],[a]);
-  if(!service||service.insuredDays!==days)return fail('paid-period-service');
-  if(service.amountDays!==days||main.regular!<service.minimumWageTotal)return fail('primary-wage-minimum');
+  if(!service||service.insuredDays!==documentedPaidDays)return fail('paid-period-service');
+  // Retain the stricter minimum for all days except documented leave.
+  if(service.amountDays!==documentedPaidDays||main.regular!<service.minimumWageTotal)return fail('primary-wage-minimum');
   const overlap=Math.max(0,(Math.min(Date.parse(m.end),Date.parse(a.end))-Math.max(Date.parse(m.start),Date.parse(a.start)))/DAY+1);
   if(m.start<'2010-01-11')return fail('mandate-window');
   if(!zero(m.regular)||!zero(m.bonus)||!positive(m.contributionBase))return fail('mandate-fields');
-  if(m.contributionBase>dailyLimit*(span(m)-overlap))return fail('mandate-reduced-cap');
+  // Worst case: all unexplained excluded days fall within the mandate
+  // interval, outside documented leave. No actual dates are inferred.
+  const conservativeMandateDays=Math.max(0,span(m)-overlap-unexplainedExcludedDays);
+  if(m.contributionBase>dailyLimit*conservativeMandateDays)return fail('mandate-reduced-cap');
   const regular=salary+m.contributionBase,annualLimit=dailyLimit*days;
   if(!positive(regular)||!Number.isSafeInteger(bonus)||regular+bonus>annualLimit)return fail('annual-reduced-cap');
-  return {row:{year,regular,bonus,exempt:0,days,capAlreadyApplied:true},trace:{salary,mandateBase:m.contributionBase,records:1,days,dailyLimit,annualLimit,unpaidLeaveDays:span(a),salaryBonus:bonus,mandateOverlapsLeave:overlap>0}};
+  return {row:{year,regular,bonus,exempt:0,days,capAlreadyApplied:true},trace:{salary,mandateBase:m.contributionBase,records:1,days,dailyLimit,annualLimit,unpaidLeaveDays:span(a),salaryBonus:bonus,mandateOverlapsLeave:overlap>0,unexplainedExcludedDays}};
 }

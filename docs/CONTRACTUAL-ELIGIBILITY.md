@@ -163,3 +163,36 @@ financial amounts or labels are emitted by this field. Passing the source
 window does not prove actual payment dates. No changes to eligibility,
 amounts, days, rates, UI, export, evidence status or release gates.
 Synthetic regression tests check the diagnostic and preparation agree.
+
+## Phase 174 — unexplained 2010 non-recognised days (conditional)
+
+For the same 2010 income and 2026 award scope as phase 172, the reported
+insurance-day count may be smaller than the full interval less the exactly
+identified unpaid leave. The insurance table reports recognised insurance
+rather than an independently established earnings divisor. Under explicit
+opt-in only, assume the remaining non-recognised days were also non-earning
+and cap-excluded days. Use the reported recognised count as both the assumed
+annual divisor and annual cap-day count, with no second deduction of leave
+from service. The unknown days' dates, legal category and actual earnings
+status are not inferred. Reject invalid counts or counts exceeding the
+calendar span less documented leave. No changes to the underlying records.
+
+Keep the phase 172 wage-minimum check for the longer interval excluding only
+explicit leave. For the individual mandate ceiling check, subtract documented
+leave overlap and the entire unexplained deficit as a worst-case bound on
+potential cap-excluded days inside its reporting interval. Reject if either
+this bound or the reduced annual ceiling cannot accommodate the full reported
+base; no clipping or arbitrary date allocation. This is a conservative
+eligibility check for the hypothesis, not a reconstruction of actual payroll.
+No new historical rates or verified legal rules are introduced; the existing
+phase 172 sources, January transition assumption and unresolved cap-settlement
+and day-ownership questions remain applicable. Tny §22 and Vhr §16 distinguish
+earnings averaging from service; they do not prove this day-count hypothesis.
+
+Show the additional assumed non-earning days before activation and in the
+local conditional result, separately from documented unpaid leave. The local
+trace retains the count, but the amount-free probe still reports only the
+preparation status/guard code, without exact day counts or dates. The default
+path, private MÁK prefill refusal, reported service, statutory engine and
+public release gates remain unchanged. Synthetic regression coverage only;
+no independent official validation of the unexplained days or cap allocation.

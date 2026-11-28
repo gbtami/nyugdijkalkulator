@@ -3550,12 +3550,12 @@ test('2010 action discloses the payment boundary and no earning days during leav
 });
 
 // Phase 173: diagnose the same conditional guard, never emit monetary or date data.
-test('2010 probe explains the first failed preparation check without weakening it',()=>{
+test('2010 probe reports the first failed preparation check consistently',()=>{
   const cases=[
     ['available',()=>{}],
     ['review-issues',l=>l.earnings.at(-3).unpaidDays--],
     ['review-issues',l=>l.earnings.at(-3).paidPensionContribution=1],
-    ['recognised-days',l=>{l.insurance.find(r=>r.start==='2010-01-01').recognisedDays--;l.serviceStatements[0].days--;}],
+    ['recognised-days',l=>{l.insurance.find(r=>r.start==='2010-01-01').recognisedDays++;l.serviceStatements[0].days++;}],
     ['primary-wage-minimum',l=>l.earnings.find(r=>r.start==='2010-01-01').regular=100000],
     ['review-issues',l=>l.earnings.at(-1).start='2010-04-01'],
     ['mandate-window',l=>l.earnings.at(-2).start='2010-01-10'],
@@ -3571,4 +3571,50 @@ test('2010 probe explains the first failed preparation check without weakening i
     assert.deepEqual(r,copy);
     assert.doesNotMatch(JSON.stringify(d),/2010-\d\d-\d\d|4800000|7000000|1800000/);
   }
+});
+
+// Phase 174: deliberately synthetic unresolved day count; no inferred dates.
+function mixed2010UnexplainedCareer(extra=4) {
+  const l=mixed2010Career();
+  l.insurance.find(r=>r.start==='2010-01-01').recognisedDays-=extra;
+  l.serviceStatements[0].days-=extra;
+  if(l.serviceStatements[0].days<0){l.serviceStatements[0].years--;l.serviceStatements[0].days+=365;}
+  return l;
+}
+test('2010 conditional unexplained deficit preserves recognised service and does not subtract leave twice',()=>{
+  const r=get(mixed2010UnexplainedCareer()),copy=structuredClone(r);
+  assert.equal(year(prepareSimplifiedPdf(r),2010).status,'unavailable');
+  const d=blockedYearProbe(r).years.find(y=>y.year===2010);
+  assert.equal(d.mandate2010ScenarioCheck,'available');
+  assert.equal(d.concurrentMandateScenarioAvailable,true);
+  assert.ok(!('unexplainedExcludedDays' in d)); // private local trace only
+  const p=prepareSimplifiedPdf(r,[2010]),e=year(p,2010);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'concurrent-mandate-scenario');
+  assert.equal(e.row.days,351);assert.equal(e.trace.unpaidLeaveDays,10);
+  assert.equal(e.trace.unexplainedExcludedDays,4);assert.equal(e.trace.annualLimit,7167420);
+  assert.equal(e.row.regular,2150000);assert.equal(e.row.bonus,100000);
+  assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.equal(estimatePdfComparison(r,[2010]).result.detailed.status,'conditional-calculated');
+  assert.throws(()=>privateMakFill(r,[2010]),/Concurrent mandate scenario/);
+  assert.deepEqual(r,copy);
+});
+test('2010 unexplained deficit retains stricter minimum and conservative mandate and annual ceiling checks',()=>{
+  const cases=[
+    ['mandate-reduced-cap',l=>{l.earnings.at(-2).contributionBase=4500000;}],
+    ['annual-reduced-cap',l=>{l.earnings.find(r=>r.start==='2010-01-01').regular=6800000;}],
+    ['primary-wage-minimum',l=>{l.earnings.find(r=>r.start==='2010-01-01').regular=850000;}],
+  ];
+  for(const [expected,modify] of cases){
+    const l=mixed2010UnexplainedCareer();modify(l);const r=get(l);
+    assert.equal(blockedYearProbe(r).years.find(y=>y.year===2010).mandate2010ScenarioCheck,expected);
+    assert.equal(year(prepareSimplifiedPdf(r,[2010]),2010).status,'unavailable');
+  }
+});
+test('2010 unexplained deficit is disclosed before and after the conditional action',async()=>{
+  const view=await renderPreview(get(mixed2010UnexplainedCareer())),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='Megbízási jövedelem feltételes számítása');assert.ok(action);
+  const explanation=/4 további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek/;
+  assert.match(previewText(view),explanation);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),explanation);assert.match(previewText(view.replacement),/351 osztónap/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

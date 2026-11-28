@@ -327,3 +327,15 @@ reduced cap and eligibility hypotheses. Explicit marker and synthetic tests
 only; no new rate, verified payment date, independent official validation or
 public release approval. Effective cap-reduction rules and day ownership
 remain unresolved for overlapping contractual reporting periods.
+
+Phase 174 **ORD-38 / ORD-42 / SRV (D, conditional)**: extend phase 172's
+2010 income / 2026 award preview to positive recognised-day counts below the
+calendar span less explicit leave. Assume residual days are non-earning and
+cap-excluded, use recognised days as conditional divisor and annual cap days,
+check the mandate ceiling under worst-case residual overlap and retain the
+stricter documented-leave wage minimum. Tny §22 / Vhr §16 are context for
+separate service and divisor concepts, not proof of the residual-day treatment.
+See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md), phase 174. No new
+verified legal rule or effective interval, no evidence promotion; dates,
+classification, effective historical cap settlement and independent official
+validation unresolved. Synthetic tests only; release gates unchanged.

@@ -320,3 +320,9 @@ above remain in force.
 - [x] Phase 173: amount-free first-failed-guard diagnostic for conditional
   2010 mandate preparation; no calculation or release-gate change.
   See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
+- [x] Phase 174: extend conditional 2010 mixed income preparation to an
+  unexplained recognised-day deficit, explicitly assume non-earning days,
+  retain stricter wage minimum and conservative mandate/annual cap checks,
+  disclose the deficit locally before/after opt-in. No inferred dates or
+  service changes; default guard, private export restriction and release
+  gates unchanged. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
