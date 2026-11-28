@@ -1,0 +1,116 @@
+"""Optional integration tests; all records and identifiers are invented."""
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import pymupdf as fitz
+
+ROOT = Path(__file__).resolve().parents[1]
+SECRET = 'FICTIONALIDENTIFIER'
+
+
+class AnonymizeTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.directory = Path(self.tmp.name)
+        self.source = self.directory / 'source.pdf'
+        self.output = self.directory / 'output.pdf'
+
+    def generate(self, variant=None, sensitive=False):
+        cmd = [sys.executable, 'scripts/make-synthetic-pdf.py', '--career']
+        if variant:
+            cmd.append(variant)
+        cmd.append(str(self.source))
+        subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True, timeout=30)
+        if sensitive:
+            with fitz.open(self.source) as doc:
+                for page in doc:
+                    page.insert_text((40, 20), f'Név: {SECRET} TAJ: 987654321 Ügyszám: TEST/12345', fontsize=7)
+                    page.insert_text((40, 575), SECRET, fontsize=8, render_mode=3)
+                    page.add_text_annot((40, 30), SECRET)
+                doc.set_metadata({'author': SECRET, 'title': SECRET})
+                doc.embfile_add('fictional.txt', SECRET.encode())
+                doc.saveIncr()
+
+    def run_tool(self, answer):
+        return subprocess.run([sys.executable, 'scripts/anonymize-pdf.py', str(self.source), str(self.output)],
+                              cwd=ROOT, input=answer+'\n', text=True, capture_output=True, timeout=120)
+
+    def assert_verified(self, r):
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('egyeznek', r.stdout)
+        self.assertNotIn(SECRET, r.stdout + r.stderr)
+        self.assertTrue(self.output.is_file())
+        if os.name == 'posix':
+            self.assertEqual(self.output.stat().st_mode & 0o777, 0o600)
+
+    def test_redacted_pdf_omits_identifiers_and_attachments(self):
+        self.generate(sensitive=True)
+        before = hashlib.sha256(self.source.read_bytes()).digest()
+        self.assert_verified(self.run_tool('JÓVÁHAGYOM'))
+        self.assertEqual(before, hashlib.sha256(self.source.read_bytes()).digest())
+        with fitz.open(self.output) as doc:
+            text = '\n'.join(p.get_text() for p in doc)
+            for private in (SECRET, '987654321', 'TEST/12345', 'Minta A', 'Minta Z', 'Név:', 'Ügyszám:'):
+                self.assertNotIn(private, text)
+            self.assertFalse(doc.embfile_names())
+            self.assertFalse(doc.get_toc())
+            self.assertFalse(any(p.get_images() or list(p.annots() or []) or p.get_links() for p in doc))
+            self.assertNotIn(SECRET, str(doc.metadata))
+            self.assertIn('figyelembe vehető szolgálati idővel', text)
+            self.assertIn('Munkaviszony', text)
+        self.assertNotIn(SECRET.encode(), self.output.read_bytes())
+
+    def test_original_table_layout_is_retained(self):
+        self.generate()
+        self.assert_verified(self.run_tool('JÓVÁHAGYOM'))
+        with fitz.open(self.source) as before, fitz.open(self.output) as after:
+            self.assertEqual(len(before), len(after))
+            for a, b in zip(list(before)[1:], list(after)[1:]):
+                self.assertEqual(a.rect, b.rect)
+                self.assertEqual([d['rect'] for d in a.get_drawings()], [d['rect'] for d in b.get_drawings()])
+                for word in ('Sorszám', 'Munkaviszony'):
+                    for rect in b.search_for(word):
+                        self.assertTrue(any(max(abs(x-y) for x,y in zip(rect, orig)) < .02
+                                            for orig in a.search_for(word)))
+
+    def test_complex_vector_content_is_rejected(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            doc[1].draw_circle((25, 30), 10)
+            doc.saveIncr()
+        self.assertNotEqual(self.run_tool('JÓVÁHAGYOM').returncode, 0)
+        self.assertFalse(self.output.exists())
+
+    def test_split_and_headerless_pages(self):
+        for variant in ('--split', '--headerless'):
+            with self.subTest(variant=variant):
+                self.generate(variant)
+                self.assert_verified(self.run_tool('JÓVÁHAGYOM'))
+                self.output.unlink()
+
+    def test_cancel_and_no_overwrite(self):
+        self.generate()
+        r = self.run_tool('NEM')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('ELŐNÉZET', r.stdout)
+        self.assertFalse(self.output.exists())
+        self.output.write_bytes(b'keep')
+        self.assertNotEqual(self.run_tool('JÓVÁHAGYOM').returncode, 0)
+        self.assertEqual(self.output.read_bytes(), b'keep')
+
+    def test_invalid_input_fails_without_final_copy(self):
+        self.source.write_bytes(SECRET.encode())
+        r = self.run_tool('JÓVÁHAGYOM')
+        self.assertNotEqual(r.returncode, 0)
+        self.assertFalse(self.output.exists())
+        self.assertNotIn(SECRET, r.stdout + r.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()

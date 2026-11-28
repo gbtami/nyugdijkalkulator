@@ -1,0 +1,2 @@
+# Optional local developer utility; not an application dependency.
+PyMuPDF==1.26.7

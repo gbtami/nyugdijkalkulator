@@ -1,0 +1,73 @@
+# Experimental local PDF de-identification
+
+This optional developer tool uses PyMuPDF and the existing PDF.js layout
+parser. It does not modify the source. It is not a general PDF sanitizer or
+an anonymity guarantee. Original dates, amounts and relationship descriptions
+can permit re-identification. Even after review the result is sensitive.
+
+## Run privately
+
+Install Python dependencies in a virtual environment and build the app before
+working offline:
+
+```sh
+python3 -m venv .venv-redact
+source .venv-redact/bin/activate
+python -m pip install -r scripts/requirements-anonymize.txt
+npm ci
+npm run build
+python scripts/anonymize-pdf.py /path/to/original.pdf /path/to/test-copy.pdf
+```
+
+On Windows activate with `.venv-redact\Scripts\activate` (cmd.exe) or use
+`.venv-redact\Scripts\python.exe` instead of `python`. The Python package is
+optional and separately licensed; PyMuPDF is distributed under AGPL or a
+commercial license. It is not included in the browser app.
+
+Open the printed temporary preview path in a trusted **local offline** PDF
+reader while the command is waiting. Review every page at readable zoom,
+including wrapped cells and continuation rows. Check names, case numbers, TAJ,
+addresses, employers and any other identifying text. Close the reader. Type
+`JÓVÁHAGYOM` to save the exact verified preview bytes, or enter anything else
+(or Ctrl+C) to cancel. The destination must not already exist. The temporary
+folder is removed on normal exit; abnormal termination, OS caches and backups
+are not secure-erasure mechanisms. Do not share the preview or output under
+current project policy. See PRIVACY.md for conditions before any collection.
+
+## What is actually preserved
+
+- Retain only recognised table pages, copied from the original PDF; retain
+  original glyphs, fonts, baseline coordinates, page dimensions and ruled grid.
+  No table re-typesetting or rasterisation. Nonessential text, including
+  unrecognised header labels and non-calculation columns, can be removed.
+- The administrative pages are omitted. A new clearly labelled summary page
+  contains only the recognised service statement(s) needed by the parser.
+- Redact all non-selected glyphs including employer-column contents and page
+  headers. Select semantic header vocabulary, numeric cells and role tokens
+  through the parser's local geometry callback; refuse ambiguous mappings.
+- Refuse repaired/encrypted, unsupported geometry, image/form XObject and
+  complex vector pages. Only simple axis-aligned stroked grid lines currently
+  pass. These restrictions intentionally limit support for authentic layouts.
+  Do not weaken them merely to force a particular PDF through.
+- Copy no source annotations, links or widgets; scrub attachments, metadata,
+  hidden text and script-related objects and rewrite non-incrementally with
+  garbage collection. PDF redaction and scrubbing are not a forensic guarantee
+  against malicious content or identifiers encoded in fonts or other objects.
+- Reopen the output and compare selected glyph coordinates, font names, sizes,
+  bounding boxes and grid drawings. Compare complete parsed records and service
+  statements (normalising page indices), structural counters, annual review,
+  default and all-year conditional preparation and calculation for 2026-12-01.
+  Comparison means equivalence, not legal correctness. Reject on any mismatch.
+- The private helper's plan and comparison inputs stay in captured subprocess
+  memory. Never invoke `pdf-deidentify.mjs plan` directly on a real document;
+  it emits sensitive financial and role data. Fixed diagnostic codes only.
+
+## Validation
+
+After `npm run build`, install the optional ReportLab fixture dependency and
+run `python tests/test_anonymize_pdf.py -v`. The tests use invented records,
+including header identifiers, employer names, attachments, hidden text and
+split/headerless rows. No real input or resulting PDF belongs in the repository.
+First evaluate the tool privately against trusted authentic layouts; a failure
+is useful feedback via its non-sensitive stage/code only. No release or
+collection approval follows from successful synthetic tests.

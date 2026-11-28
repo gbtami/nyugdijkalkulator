@@ -17,3 +17,11 @@ The source inspection dialog retains only the already extracted dates, numeric c
 The explicit developer CLI `pdf:probe -- --mak-fill` is a private local export, separate from the deployed application and the default amount-free diagnostic. It emits prepared earnings into the user's own terminal on request; the output is sensitive and should not be logged, shared or committed. It neither contacts MÁK nor submits a form. If the user independently chooses to paste the expression into MÁK's external site, the site may receive or retain those values; this is outside the application's local-only privacy boundary. See ORACLE-TESTING.md. No real data belongs in the synthetic oracle ledger.
 
 The explicit developer `pdf:probe -- --compare-modes` command prints a private financial reconciliation of the two existing estimates. It is not the amount-free probe. It does not emit a form expression, contact MÁK, or write files; stdout contains annual amounts and service information, so keep it local and out of shared logs, AI tools and the repository. The synthetic ordinary-control oracle contains independently invented values only.
+
+The optional `scripts/anonymize-pdf.py` developer utility is an experimental
+local de-identification aid, not a proof of anonymisation or a release gate
+waiver. See [PDF-DEIDENTIFICATION](PDF-DEIDENTIFICATION.md). Real documents and
+redacted financial histories must not be sent to the project or posted publicly
+under the current policy. Any future voluntary private data collection needs a
+separate privacy review, lawful basis, retention and deletion policy, secure
+transfer and informed agreement. Prefer the amount-free blocked-year probe.

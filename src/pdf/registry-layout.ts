@@ -34,7 +34,7 @@ export interface LayoutResult {
   headerlessPages?: number;
 }
 type Token = TextRun & { center: number; source: TextRun };
-type Header = { kind: 'insurance' | 'earnings'; top: number; bottom: number; columns: number[]; end?: number };
+type Header = { kind: 'insurance' | 'earnings'; top: number; bottom: number; columns: number[]; end?: number; labels?: Token[] };
 const folded = (s:string) => s.normalize('NFC').toLocaleLowerCase('hu-HU');
 const serialHeader = (w:Token) => ['sorszám','sorsz.'].includes(folded(w.text));
 const datePattern = /^\d{4}\.\d{2}\.\d{2}\.?$/;
@@ -61,7 +61,7 @@ function headerAt(words: Token[], serial: Token, unit: number): Header | undefin
     if (role.length !== 1) return;
     const columns = [serial,start,end,unpaid,employer,role[0]!,...income,base,paid].map(w=>w.center);
     if (columns.some((c,i)=> i>0 && c<=columns[i-1]!)) return;
-    return {kind:'earnings',top:serial.y-43*unit,bottom,columns};
+    return {kind:'earnings',top:serial.y-43*unit,bottom,columns,labels:[serial,start,end,unpaid,employer,role[0]!,...income,base,paid]};
   }
   const recognised = one('Figyelembe');
   if (recognised && employers.length === 1 && !base) {
@@ -70,7 +70,7 @@ function headerAt(words: Token[], serial: Token, unit: number): Header | undefin
     if (role.length !== 1) return;
     const columns = [serial,start,end,employer,role[0]!,recognised].map(w=>w.center);
     if (columns.some((c,i)=> i>0 && c<=columns[i-1]!)) return;
-    return {kind:'insurance',top:serial.y-43*unit,bottom,columns};
+    return {kind:'insurance',top:serial.y-43*unit,bottom,columns,labels:[serial,start,end,employer,role[0]!,recognised]};
   }
 }
 function day(s: string): string | undefined {
@@ -243,7 +243,14 @@ function closingPage(page:TextPage,words:Token[],prior:PriorGrid|undefined,unit:
     words.filter(w=>datePattern.test(w.text)).length===1;
 }
 
-export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
+// Optional local redaction hook. No raw text is returned by the normal parser.
+// A stricter geometry policy is used by the private de-identification tool.
+export interface RegistryTableGeometry {
+  page: number; width: number; kind: Header['kind'];
+  labels: TextRun[]; body: {run:TextRun; column:number; edges:number[]; sourceLeft:number; sourceRight:number}[];
+  horizontalRules: HorizontalRule[]; verticalRules: VerticalRule[];
+}
+export function extractRegistryLayout(pages: TextPage[], inspectTable?: (table:RegistryTableGeometry)=>void): LayoutResult {
   const result: LayoutResult = {insurance:[],earnings:[],issues:[],requiresReview:true,serviceStatements:[],borderedRows:0,columnRuledRows:0,continuedRows:0,headerlessPages:0};
   const issue = (page:number,code:string) => result.issues.push({page,code});
   // Transient last-row labels, never returned or persisted.
@@ -546,6 +553,27 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
             tails.set(h.kind,{row:record,label,uncertain:uncertain.has(start)||possibleBenefit.has(start),openBottom:openBottom&&start===lastStart});
           }
         } catch {issue(page.page,'invalid-row');}
+      }
+      if(inspectTable) {
+        const last=lastStart&&gridAt(lastStart.y);
+        if(!last||starts.some(s=>!gridAt(s.y)))throw Error('reconstruction requires ruled columns');
+        const left=last[0]!,right=last.at(-1)!;
+        // Bound the drawings to the table, not page decorations. Only semantic
+        // header anchors and cell tokens are transferred to the local utility.
+        const top=h.top;
+        const bodyTop=separators.find(y=>y>h.bottom&&y<starts[0]!.y)??h.bottom;
+        // Additional fixed vocabulary makes the retained column headings
+        // readable, without copying arbitrary header or administrative prose.
+        const headerWords=new Set('jogviszony időtartama munkabérrel ellátatlan időszak /adatszolgáltató adatszolgáltató / megnevezése jogcím /jogcím vehető napok száma járulékköteles adómentes képező összeg nyugdíjcélú járulék jogosító idő munkakör keszonos bányászidő művészidő korkedvezményes kedvezményes nyugdíjára nők órás munkanapok * ** ***'.split(' '));
+        const extraLabels=h.labels?words.filter(w=>!h.labels!.includes(w)&&w.y>=top&&w.y<bodyTop&&w.x>=left&&w.x+w.width<=right&&headerWords.has(folded(w.text))):[];
+        const bottom=h.end??Math.min(headers[i+1]?.top??Infinity,
+          Math.max(...vertical.filter(v=>v.x>=left-unit&&v.x<=right+unit).flatMap(v=>v.intervals.filter(b=>b.top<=lastStart!.y&&b.bottom>=lastStart!.y).map(b=>b.bottom))));
+        if(!Number.isFinite(bottom)||bottom<=lastStart!.y)throw Error('reconstruction table bounds');
+        const plain=(w:TextRun):TextRun=>({text:w.text,x:w.x,y:w.y,width:w.width});
+        inspectTable({page:page.page,width:page.width,kind:h.kind,labels:[...(h.labels??[]),...extraLabels].map(plain),
+          body:body.flatMap(w=>{const edges=gridAt(w.y);const column=col(w);return edges&&column>=0&&w.y<bottom? [{run:plain(w),column,edges,sourceLeft:w.source.x,sourceRight:w.source.x+w.source.width}]:[];}),
+          horizontalRules:(page.horizontalRules??[]).filter(r=>r.y>=top&&r.y<=bottom+unit&&r.right>left&&r.left<right).map(r=>({y:r.y,left:Math.max(left,r.left),right:Math.min(right,r.right)})),
+          verticalRules:(page.verticalRules??[]).filter(r=>r.x>=left-unit&&r.x<=right+unit&&r.bottom>top&&r.top<bottom).map(r=>({x:r.x,top:Math.max(top,r.top),bottom:Math.min(bottom,r.bottom)}))});
       }
       const tail=tails.get(h.kind);
       const lastGrid=lastStart&&gridAt(lastStart.y);

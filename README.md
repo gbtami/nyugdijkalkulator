@@ -43,8 +43,17 @@ A PDF feldolgozása és a számítás a böngészőben történik. Az alkalmazá
 
 A biztonsági és adatvédelmi ellenőrzés még nem zárult le. Saját, valódi PDF-et csak magáncélú kísérletként, saját megbízható eszközön, internetkapcsolat nélkül használjon; az eredmény nem hivatalos nyugdíjbecslés. Használat után törölje a PDF-adatokat, zárja be az oldalt és állítsa le a szervert. Nyilvános vagy megosztott teszteléshez kizárólag kitalált adatokat használjon. Ne küldjön személyes PDF-et, jövedelmi adatot vagy ilyen adatokat tartalmazó naplót a fejlesztőknek, és ne tegye fel a GitHubra.
 
+## PDF-adatmentesítés (kísérleti fejlesztői eszköz)
+
+Az opcionális helyi Python-eszköz eltávolítja a felismert azonosítókat és a
+munkáltatók nevét, miközben megtartja a számításhoz szükséges eredeti táblázatokat.
+A mentés előtt kötelező a helyi előnézet ellenőrzése és jóváhagyása. A keresetek
+és dátumok továbbra is személyes adatnak minősülhetnek; az eredmény nem garantáltan
+anonim, és egyelőre nem küldhető be a projektnek. Telepítés és korlátozások:
+[PDF-adatmentesítési útmutató](docs/PDF-DEIDENTIFICATION.md) (angolul).
+
 ## Development
 
 Plain TypeScript, HTML and CSS; local PDF.js assets. No backend. Run `npm test` and `npm run build` before submitting changes. To generate synthetic PDFs, see [PDF import](docs/PDF-IMPORT.md) (optional Python ReportLab dependency).
 
-Start with the [maintenance roadmap](docs/ROADMAP.md), [legal evidence](docs/LEGAL-EVIDENCE.md), [algorithm](docs/ALGORITHM.md), [estimation modes](docs/ESTIMATION-MODES.md), [privacy](docs/PRIVACY.md) and [MÁK comparison tests](docs/ORACLE-TESTING.md). See [2027 changes](docs/2027-CHANGES.md) for future-year gates. Detailed development documentation is in English. No license selected yet.
+Start with the [maintenance roadmap](docs/ROADMAP.md), [legal evidence](docs/LEGAL-EVIDENCE.md), [algorithm](docs/ALGORITHM.md), [estimation modes](docs/ESTIMATION-MODES.md), [privacy](docs/PRIVACY.md) and [MÁK comparison tests](docs/ORACLE-TESTING.md). See [2027 changes](docs/2027-CHANGES.md) for future-year gates. Detailed development documentation is in English.
