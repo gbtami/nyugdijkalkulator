@@ -278,3 +278,8 @@ above remain in force.
   Shared hypothetical netting, no extra days, blocked MÁK prefill, local
   availability probe. See [EKHO](EKHO.md). Independent official validation,
   mixed earlier years, other blockers and public release remain open.
+
+- [x] Phase 165: opt-in 2002–2003 distinct-payment overlapping wage scenario,
+  unique paid days and unchanged aggregate below the existing cap. Default guard
+  and release restrictions unchanged; see [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).
+  Actual payment identity, allocation and independent validation outstanding.

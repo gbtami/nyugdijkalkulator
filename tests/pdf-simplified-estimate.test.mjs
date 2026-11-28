@@ -3245,3 +3245,50 @@ test('EKHO batch action is available even while an unrelated year remains unreso
   try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/Feltételes számítás: 2021/);assert.match(previewText(view.replacement),/Nem előkészíthető évek: 2010/);assert.match(previewText(view.replacement),/EKHO \(feltételes\)/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 165: synthetic disjoint insurance, distinct-looking overlapping wages.
+function overlapWageCareer(y=2002) {
+  const l=career();
+  const a=wage(y,{serial:80,regular:900000,paidPensionContribution:72000,end:`${y}-06-30`});
+  const b=wage(y,{serial:81,regular:1100000,paidPensionContribution:88000,start:`${y}-07-01`});
+  const extra=wage(y,{serial:82,regular:300000,paidPensionContribution:24000,start:y===2002?`${y}-05-01`:a.start,end:y===2002?`${y}-12-31`:a.end});
+  l.earnings.push(a,b,extra);l.insurance.push(insurance(a),insurance(b));
+  l.serviceStatements[0].start=`${y}-01-01`;l.serviceStatements[0].years++;
+  return l;
+}
+test('overlapping ordinary wages remain blocked by default; opt-in sums distinct rows and counts unique days',()=>{
+  for(const y of [2002,2003]) {
+    const r=get(overlapWageCareer(y)),original=structuredClone(r);
+    assert.deepEqual(year(r,y).issues,['overlapping-earnings']);
+    assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
+    assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).overlappingWageScenarioAvailable,true);
+    const p=prepareSimplifiedPdf(r,[y]);assert.equal(p.status,'prepared');
+    const e=year(p,y);assert.equal(e.status,'overlapping-wage-scenario');assert.equal(e.row.regular,2300000);assert.equal(e.row.days,365);
+    assert.equal(e.trace.overlapDays,y===2002?245:181);assert.equal(e.trace.records,3);
+    assert.equal(p.input.serviceDays,7670);assert.equal(p.input.amountServiceDays,7670);
+    assert.ok(p.assumptions.includes('confirmed-overlapping-wage-scenario'));
+    const result=estimatePdfComparison(r,[y]);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+    assert.equal(result.result.simplified.annual.find(a=>a.year===y).net,netEarnings(e.row).net);
+    assert.throws(()=>privateMakFill(r,[y]),/Overlapping wage scenario/);assert.deepEqual(r,original);
+  }
+});
+test('overlapping wage scenario refuses duplicate amounts, missing contribution, special fields and uncovered intervals',()=>{
+  for(const modify of [l=>{Object.assign(l.earnings.at(-1),{start:l.earnings.at(-3).start,end:l.earnings.at(-3).end,regular:l.earnings.at(-3).regular});},l=>l.earnings.at(-1).paidPensionContribution=null,l=>l.earnings.at(-1).bonus=1,l=>l.earnings.at(-1).ekhoEvidence=true,l=>l.earnings.at(-1).unpaidDays=1,l=>l.insurance.at(-1).recognisedDays--,l=>l.earnings.at(-2).start='2002-07-02',l=>l.earnings.at(-1).regular=4000000]) {
+    const l=overlapWageCareer();modify(l);const r=get(l);assert.equal(year(prepareSimplifiedPdf(r,[2002]),2002).status,'unavailable');
+  }
+});
+test('overlapping wages cannot exceed combined historical cap even if each separate row is below its own cap',()=>{
+  const l=overlapWageCareer();l.earnings.at(-3).regular=2500000;l.earnings.at(-2).regular=2500000;l.earnings.at(-1).regular=3000000;
+  const r=get(l);assert.equal(blockedYearProbe(r).years.find(e=>e.year===2002).overlappingWageScenarioAvailable,false);
+  assert.equal(year(prepareSimplifiedPdf(r,[2002]),2002).status,'unavailable');
+});
+test('overlap scenario is not available in other years and can be activated alongside EKHO',async()=>{
+  const other=overlapWageCareer(2004);assert.equal(year(prepareSimplifiedPdf(get(other),[2004]),2004).status,'unavailable');
+  const l=overlapWageCareer();const ekho=ekhoCareer();l.earnings.find(r=>r.start==='2021-01-01').paidPensionContribution=360000;l.earnings.push(ekho.earnings.at(-1));
+  const r=get(l),view=await renderPreview(r);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='Átfedő munkabérek feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();const next=view.replacement;assert.match(previewText(next),/Feltételes számítás: 2002/);assert.match(previewText(next),/Nem előkészíthető évek: 2021/);
+    previewFind(next,n=>n.tag==='button'&&n.textContent==='EKHO feltételes számítása').click();assert.match(previewText(next.replacement),/Feltételes számítás: 2002, 2021/);assert.match(previewText(next.replacement),/Átfedő munkabér \(feltételes\)/);
+  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

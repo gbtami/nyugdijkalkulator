@@ -21,3 +21,26 @@ A single 2016 insurance record with two annual wages of 3,600,000 HUF could repr
 Synthetic regression tests cover same-family equal and unequal records, null vs zero, related category labels, different source references, nested intervals, adjacent periods, bonus-only rows, unchanged source/service evidence, incomplete/manual refusal and automatic comparison withholding. Existing distinct-family concurrent cases must continue to pass. No independent amount comparison or authentic overlapping decision validation is available. Evidence D for the preparation guard, not a verified historical calculation. The synthetic-only release gate is unchanged.
 
 Next research: determine whether the authority's report has a stable, documented, non-identifying relationship linkage or explicit correction/payment provenance. Employer names alone cannot prove relationship identity; dates/amounts cannot establish whether a bonus is additional. Only then consider safe aggregation for unambiguous records; leave pre-1997 main-occupation, capped allocations, special netting and proportional service subject to their own gates.
+
+## Phase 165 — explicit 2002–2003 wage scenario
+
+The default overlap guard and manual transfer/export restrictions remain intact.
+For a synthetic developer scenario only, assume distinct-looking ordinary wage
+rows are separate additive payments, not corrections. This is not established by
+row dates, differing amounts or positive paid pension contributions. Require the
+sole issue to be overlapping earnings, fully recognised disjoint employee
+insurance, an exact wage interval for every insurance interval, complete union
+coverage, all wages inside that union, positive regular wages and pension
+contributions, no absences, bonuses, other bases or special regimes. Reject
+identical date/amount tuples even if contribution amounts differ. Require both
+each row and the combined annual aggregate to be within the existing daily
+reference multiplied by the respective calendar days. Neither test establishes
+actual historical payment-date or shared-cap allocation. Use standard employee
+netting and existing annual cap, count each paid day once, preserve service and
+assume no additional proportional-service reduction. See the existing legal
+references above (Tny §22, §43, Vhr §16, 2026 award), NET-EARNINGS and
+CONCURRENT-CONTRIBUTIONS for the standard deductions and unresolved exemptions.
+No new historical rate or statutory rule is asserted. Restrict to calendar
+2002–2003 only; other years need separate review. Synthetic tests only; evidence
+D for the conditional preparation, U for source identity, actual cap allocation
+and independent amount validation. The local probe exposes availability only.
