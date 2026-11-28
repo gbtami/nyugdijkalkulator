@@ -261,7 +261,10 @@ above remain in force.
   comparison behind an optional disclosure, prevent cutoff errors before the
   action, shorten visible explanations, and improve mobile layouts and keyboard
   access to the forecast table. No numerical changes.
-- [ ] Follow-up: verify the phase 160 layout and interactions in real browsers
+- [x] Phase 161: one prominent simplified amount, optional detailed comparison
+  and scenario table, plain-language Hungarian labels and shorter visible
+  warnings without removing uncertainty or changing numerical rules.
+- [ ] Follow-up: verify the phase 160–161 layout and interactions in real browsers
   (including narrow screens, keyboard and screen reader), audit network and
   reset behavior, and reassess independent legal validation and public release
   gates separately.

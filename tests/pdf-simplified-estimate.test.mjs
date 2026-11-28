@@ -2930,6 +2930,7 @@ test('PDF overview keeps ordinary result visible and annual details closed',asyn
   const view=await renderPreview(normal());
   const comparison=view.children.find(n=>n.className==='pdf-estimate-comparison');
   assert.ok(comparison);assert.match(previewText(comparison),/274\s490 Ft/);
+  const optional=previewFind(comparison,n=>n.className==='pdf-amount-details');assert.equal(optional.open,false);assert.equal(comparison.children.filter(n=>n.tag==='div').length,1);
   assert.ok(view.children.some(n=>n.className==='notice'));
   const details=view.children.find(n=>n.className==='pdf-calculation-details');
   assert.equal(details.open,false);assert.ok(view.children.indexOf(comparison)<view.children.indexOf(details));
@@ -2973,7 +2974,7 @@ test('blocked overview offers all supported scenarios together with one-click co
   try {
     action.click();const next=view.replacement;assert.ok(next);
     assert.ok(next.children.some(n=>n.className==='pdf-estimate-comparison'));
-    assert.match(previewText(next),/Feltételes teszt, külön kiválasztott kereseti feltételezésekkel: 1994, 1996, 1998/);
+    assert.match(previewText(next),/Feltételes számítás: 1994, 1996, 1998/);
     assert.ok(next.children.some(n=>n.className==='pdf-favourable-notice'));
     assert.ok(next.children.some(n=>n.className==='notice'&&n.textContent.includes('Számítási bizonytalanság')));
     next.children.find(n=>n.tag==='button'&&n.textContent.includes('Vissza')).click();
@@ -2995,7 +2996,7 @@ test('overview distinguishes reported service and uncovered tail before any resu
   const view=await renderPreview(get(missingWageHistory()));
   assert.match(previewText(view),/A dokumentumban elismert szolgálati idő:/);
   const full=await renderPreview(normal());
-  assert.ok(full.children.some(n=>n.tag==='p'&&n.textContent.includes('A PDF-alapösszegben a dokumentum utáni időszak')));
+  assert.ok(full.children.some(n=>n.tag==='p'&&n.textContent.includes('A PDF-alapösszeg a')));
 });
 
 // Phase 156: independently invented records; the PDF-only path stays immutable.
@@ -3090,7 +3091,7 @@ test('forecast UI shares wage rows and clears stale forecast on edits',async()=>
  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
  try {
   previewFind(forecast,n=>n.tag==='button'&&n.textContent==='2027. évi előrejelzés').click();
-  assert.match(previewText(forecast),/Egyszerűsített előrejelzés/);assert.match(previewText(forecast),/Szemléltető előrejelzés/);
+  assert.match(previewText(forecast),/Egyszerűsített előrejelzés/);assert.match(previewText(forecast),/Ez előrejelzés, nem hivatalos nyugdíjszámítás/);
   inputs[2].oninput();assert.doesNotMatch(previewText(forecast),/Egyszerűsített előrejelzés/);
  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
@@ -3153,8 +3154,14 @@ test('forecast UI displays uncovered days before central result and three scenar
   const cards=previewFind(forecast,n=>n.className==='pdf-estimate-comparison'),parent=previewFind(forecast,n=>n.children.includes(cards));
   const gap=parent.children.find(n=>n.className==='notice'&&n.textContent.includes('31 nap nincs lefedve'));
   assert.ok(gap);assert.ok(parent.children.indexOf(gap)<parent.children.indexOf(cards));
+  assert.equal(cards.children.length,1);assert.match(previewText(cards),/8–12% bérnövekedéssel/);assert.doesNotMatch(previewText(cards),/Részletes előrejelzés/);
+  const {forecastPdf2027Sensitivity}=await import('../dist/pdf/simplified-estimate.js');
+  const expected=forecastPdf2027Sensitivity(normal(),[recentPeriod('2026-01','2026-11')],{start:'2027-01-01',growthTenths:100,extraServiceDays:0});
+  const format=n=>new Intl.NumberFormat('hu-HU').format(n);
+  assert.equal(previewFind(cards,n=>n.className==='amount').textContent,`${format(expected.central.simplified.final)} Ft/hó`);
+  assert.ok(parent.children.some(n=>n.className==='notice'&&n.textContent.includes('A jogosultságot nem vizsgáljuk.')));
   const sensitivity=previewFind(forecast,n=>n.className==='pdf-forecast-sensitivity');
-  assert.match(previewText(sensitivity),/8%.*10%.*12%/);assert.match(previewText(sensitivity),/nem valószínűségi tartomány/);
+  assert.match(previewText(sensitivity),/8%.*10%.*12%/);assert.ok(previewText(sensitivity).includes(`Részletes előrejelzés: ${expected.central.detailed?format(expected.central.detailed.final)+'/hó':'nem érhető el'}`));assert.equal(sensitivity.open,false);assert.match(previewText(sensitivity),/Csak a bérnövekedés változik/);assert.doesNotMatch(previewText(forecast),/nem valószínűségi tartomány/);
   const breakdown=previewFind(forecast,n=>n.className==='pdf-forecast-breakdown');assert.equal(breakdown.open,false);assert.match(previewText(breakdown),/További szolgálati idő hatása/);
   inputs[2].oninput();assert.equal(previewFind(forecast,n=>n.className==='pdf-forecast-sensitivity'),undefined);
  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
@@ -3171,7 +3178,7 @@ test('planning UI prioritises forecast, keeps scope visible and prevents the 202
  inputs[1].value='2026-12';inputs[1].oninput();assert.equal(compare.disabled,true);assert.match(previewText(optional),/csak 2026-11-ig/);
  inputs[2].value='420000';const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
  try {
-  action.click();assert.match(previewText(forecast),/Egyszerűsített előrejelzés/);assert.match(previewText(forecast),/nem valószínűségi tartomány/);
+  action.click();assert.match(previewText(forecast),/Egyszerűsített előrejelzés/);assert.match(previewText(forecast),/8–12% bérnövekedéssel/);
   compare.click();assert.doesNotMatch(previewText(optional),/Kiegészített egyszerűsített teszt/);assert.match(previewText(forecast),/Egyszerűsített előrejelzés/);
   inputs[1].value='2026-11';inputs[1].oninput();assert.equal(compare.disabled,false);assert.doesNotMatch(previewText(forecast),/Egyszerűsített előrejelzés/);
   compare.click();assert.match(previewText(optional),/Kiegészített egyszerűsített teszt/);

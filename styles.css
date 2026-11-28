@@ -686,3 +686,10 @@ button.help-button:hover { background: #dcece2; }
   .pdf-estimate-comparison > div { padding: .75rem; }
   .pdf-estimate-comparison .amount { font-size: 1.8rem; }
 }
+
+/* Phase 161: one primary amount; comparisons are optional. */
+.pdf-estimate-comparison { grid-template-columns: minmax(0, 1fr); }
+.pdf-amount-details { padding: .5rem 0; }
+.pdf-amount-details > div { padding: .75rem 1rem; }
+.pdf-amount-details .amount { font-size: clamp(1.5rem, 3vw, 2rem); }
+.pdf-forecast-sensitivity > summary { margin-bottom: .5rem; }

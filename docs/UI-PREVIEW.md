@@ -206,3 +206,16 @@ consistent sizing, narrow wage rows stack, and the sensitivity table has a
 keyboard-focusable labelled scrolling region. No new calculation rules, data
 storage, network access or release permission. Synthetic DOM tests exercise
 cutoff disabling, the primary action, and independent result invalidation.
+
+## Phase 161: one primary amount and plain language
+
+Show the simplified test/forecast amount as the primary result. The detailed
+comparison and three-scenario table remain available in closed native details;
+all calculations and the separate breakdown remain unchanged. Label the range
+with the actual lower/upper wage-growth assumptions (including clipped bounds),
+not statistical terminology. Preserve visible missing-period, conditional
+assumption and eligibility warnings and the synthetic-only release gate.
+Shorten the ordinary workflow copy; retain technical scope and audit details
+on demand. Renderer tests check the primary amount against the scenario engine,
+closed comparisons, the explicit growth assumptions and visible warnings.
+Real-browser layout and accessibility verification remains outstanding.
