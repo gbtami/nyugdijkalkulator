@@ -3769,3 +3769,29 @@ test('2011 EKHO confirmation discloses the mandate and absence assumptions',asyn
   try {action.click();assert.match(previewText(view.replacement),/külön közölt megbízási alapot is beszámítunk/);assert.match(previewText(view.replacement),/5 nap fizetés nélküli szabadságot/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 178: independently invented small payments with exact whole-HUF rounding.
+test('2011 mixed EKHO accepts exact rounded contributions even outside relative aggregate tolerance',()=>{
+  const l=mixedEkho2011Career();
+  Object.assign(l.earnings.find(r=>r.serial===304),{contributionBase:10003,paidPensionContribution:1500});
+  Object.assign(l.earnings.find(r=>r.serial===305),{contributionBase:10011,paidPensionContribution:390});
+  const r=get(l),probe=blockedYearProbe(r).years.find(y=>y.year===2011);
+  assert.equal(probe.ekho2011ScenarioCheck,'available');
+  assert.equal(probe.ekhoScenarioAvailable,true);
+  assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
+  const p=prepareSimplifiedPdf(r,[2011]),e=year(p,2011);
+  assert.equal(p.status,'prepared');assert.equal(e.trace.originalBase,20014);
+  assert.equal(e.trace.gross,12209);assert.equal(e.row.days,360);
+  assert.equal(p.input.amountServiceDays,7305);
+  assert.equal(estimatePdfComparison(r,[2011]).status,'calculated');
+});
+test('EKHO small-base rounding does not admit off-rounding amounts outside the aggregate tolerance',()=>{
+  for(const [base,paid] of [[10003,1501],[10011,391],[1000000,150004],[1000000,39004]]) {
+    const l=mixedEkho2011Career();
+    Object.assign(l.earnings.find(r=>r.serial===304),{contributionBase:base,paidPensionContribution:paid});
+    const r=get(l),probe=blockedYearProbe(r).years.find(y=>y.year===2011);
+    assert.equal(probe.ekho2011ScenarioCheck,'ekho-fields-or-ratio');
+    assert.equal(probe.ekhoScenarioAvailable,false);
+    assert.equal(year(prepareSimplifiedPdf(r,[2011]),2011).status,'unavailable');
+  }
+});

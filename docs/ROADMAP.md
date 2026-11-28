@@ -342,3 +342,9 @@ above remain in force.
   annual tax, reduced original-base ceiling check and amount-free failure
   diagnostic. Preserve recognised service and default blocks; independent
   legal and official amount validation and all public release gates remain.
+
+
+- [x] Phase 178: correct conditional EKHO ratio corroboration for exact
+  whole-forint rounding on small bases; retain bounded aggregate tolerance,
+  unambiguous rate match, all other guards and existing release gates.
+  See [EKHO](EKHO.md).

@@ -277,3 +277,17 @@ No extra service, verified regime, statutory rate or public release approval.
 Default blocks remain; MÁK prefill remains unavailable for EKHO. The private
 amount-free probe adds `ekho2011ScenarioCheck` with the first failed guard.
 Regression tests use invented amounts only.
+
+
+### Phase 178: exact whole-forint rounding versus aggregate tolerance
+
+Accept an unambiguous exact nearest-forint match to 15% or 3.9% independently
+of the aggregate tolerance. On a small base, even a correctly rounded
+contribution may differ by more than 0.001 percentage points. For example,
+a synthetic base of 10,003 HUF at 15% yields 1,500 HUF after rounding, despite
+an unrounded difference of 0.45 HUF. Otherwise retain both existing limits
+(3 HUF and 0.001 percentage points), require exactly one matching rate and
+reject inconsistent monetary fields. This is a correction to corroboration
+of reported bases, not a change to the legal rates, netting hypothesis,
+ceilings, default blocks, prefill restrictions or public release gates.
+Independent validation remains outstanding. Regression records are synthetic.
