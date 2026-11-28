@@ -155,3 +155,16 @@ applicant records.
 Automated renderer structure tests use a minimal element double, not a real
 browser. Local Chromium navigation was blocked by the environment
 (`ERR_BLOCKED_BY_ADMINISTRATOR`), so interactive smoke checks remain pending.
+
+
+## Phase 155: actionable conditional test
+
+The blocked overview offers a single explicit confirmation for all remaining
+individually supported conditional scenarios only if their combined test
+passes the existing engine gates. No automatic selection, generic omission,
+manual-data requirement or public release approval. Individual developer
+controls remain available. Show the reported service and document coverage
+(including an uncovered tail) even if no amount is available. The overview
+separates blockers, bidirectional uncertainty, and possible favourable
+benefit inclusion; favourable-only messages do not certify the ordinary
+calculation or claim a lower bound for the entire estimate.

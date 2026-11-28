@@ -111,11 +111,17 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
   const eyebrow=el('p','TESZTEREDMÉNY · NEM NYUGDÍJBECSLÉS');eyebrow.className='eyebrow';
   const heading=el('h3','2. Számítás eredménye');heading.tabIndex=-1;
   section.append(eyebrow,heading);
-  if(review.coverage) section.append(el('p',`A PDF időszaka: ${review.coverage.start} – ${review.coverage.end}.`));
-  section.append(el('p','A PDF és a megadott kezdőnap alapján számolunk, a dokumentumon kívüli kereset és szolgálati idő pótlása, valamint a jövőbeli előrejelzés nélkül.'));
+  if(review.coverage) {
+    section.append(el('p',`A PDF időszaka: ${review.coverage.start} – ${review.coverage.end}.`),
+      el('p',`A dokumentumban elismert szolgálati idő: ${review.coverage.years} év ${review.coverage.days} nap.`));
+    const end=validStart(review.start)?new Date(Date.parse(review.start)-86400000).toISOString().slice(0,10):undefined;
+    if(end&&review.coverage.end<end) section.append(el('p',`A PDF vége és a nyugdíj kezdőnapja közötti időszak nincs figyelembe véve (${review.coverage.end} után, ${end}-ig). A további kereset és szolgálati idő megadása még nem támogatott.`));
+  }
+  section.append(el('p','Csak a PDF-ben szereplő adatokkal számolunk, jövőbeli előrejelzés nélkül.'));
   const scenarioTools=el('details');scenarioTools.className='pdf-scenario-tools';
   scenarioTools.append(el('summary','Feltételes fejlesztői tesztek'),el('p','Nem szükséges hiányzó történeti adatokat megadni. Ezek a tesztek csak külön megerősített feltételezésekkel futnak; az eredmény magasabb vagy alacsonyabb is lehet.'));
   const scenarioActions=el('div');scenarioActions.className='pdf-scenario-actions';
+  const availableScenarios=new Map<number,string>();
   function showScenario(years:readonly number[]) {
     const next=renderBaseline(review,years);section.replaceWith(next);next.querySelector('h3')?.focus();
   }
@@ -127,18 +133,21 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     const source=review.years.find(y=>y.year===entry.year);
     const sequential=source?sequential1996Scenario(review,source):undefined;
     if(sequential) {
+      availableScenarios.set(entry.year,'A közölt JENYI és JEL kereseteket főfoglalkozású jövedelemnek tekintjük; a keresettel nem lefedett napok összege ismeretlen, arra nincs számított kereset vagy osztónap.');
       scenarioActions.append(button('1996: JENYI / JEL – feltételes teszt',()=>{
         if(window.confirm('Feltételes teszt: a két külön közölt keresetet beszámítható főfoglalkozású jövedelemnek, a közölt kereseti időszakokat osztónapoknak tekintjük. A járulékalappal nem lefedett elismert napok keresete ismeretlen, arra nem számolunk összeget vagy osztónapot. Ez nem igazolt hiánytalan kereset és nem hivatalos számítás. Folytatja a tesztet?'))
           showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b));
       }));
     }
     if(source&&mixed1998Scenario(review,source)) {
+      availableScenarios.set(entry.year,'A megbízási alapot beszámíthatónak feltételezzük, a munkabérrel közös plafonnal; a GYES-t és napjait kihagyjuk az átlagból, az elismert szolgálati időt megtartjuk.');
       scenarioActions.append(button('1998: munkabér / megbízás / GYES – feltételes teszt',()=>{
         if(window.confirm('Feltételes teszt: a közölt megbízási alapot beszámíthatónak feltételezzük, a GYES-t és napjait kihagyjuk, a munkabér és a megbízás összegére együtt alkalmazzuk a munkabéres napok szerinti plafont. A szolgálati idő változatlan. A tényleges biztosítás és plafonelszámolás nem igazolt. Folytatja a tesztet?'))
           showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b));
       }));
     }
     if(!missingEarningsScenarioDays(review,entry.year))continue;
+    availableScenarios.set(entry.year,'A hiányzó kereset összege ismeretlen; csak az ismert keresetekkel és osztónapokkal számolunk. Az elismert szolgálati idő megmarad.');
     scenarioActions.append(button(`${entry.year}: igazolhatatlan kereset – feltételes teszt`,()=>{
       if(window.confirm(`${entry.year}: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet.`))
         showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b));
@@ -157,7 +166,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     const reduction=estimate.years.reduce((sum,y)=>sum+(y.proportionalService?y.proportionalService.insuredDays-y.proportionalService.amountDays:0)+(y.sequentialService?y.sequentialService.insuredDays-y.sequentialService.amountDays:0),0);
     const amountDays=review.recognisedDays!-reduction;
     section.append(el('p',`Kezdőnap: ${review.start}; osztónap: ${number.format(result.days)}; az összeghez becsült szolgálati idő: ${Math.floor(amountDays/365)} év ${amountDays%365} nap.`));
-    section.append(el('p',`Jogosultsághoz elismert szolgálati idő: ${review.coverage!.years} év ${review.coverage!.days} nap. Feltételezett arányos csökkentés: ${number.format(reduction)} nap.`));
+    section.append(el('p',`Feltételezett arányos szolgálatiidő-csökkentés: ${number.format(reduction)} nap.`));
     const audit=el('details');audit.append(el('summary','Az egyszerűsített számítás pontos bemenete és éves eredményei'));
     const end=new Date(Date.parse(review.start)-86400000).toISOString().slice(0,10);
     audit.append(el('p',`Kereseti időszak vége: ${end}; az összeghez figyelembe vett teljes szolgálati évek: ${result.serviceYears}; szorzó: ${number.format(result.percent)}%.`),
@@ -319,14 +328,33 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       calculationDetails.append(details);
     } else if(detailed.status==='favourable-unavailable') detailedPanel.append(el('p',`${detailed.reason} Az egyszerűsített eredmény érvényben marad.`));
     else detailedPanel.append(el('p',detailed.status==='unavailable'?'A részletes tesztszámítás nem áll rendelkezésre; az egyszerűsített eredmény érvényben marad.':'Ehhez a PDF-hez még nincs alkalmazható részletes finomítás.'));
+    if(detailed.status==='favourable-unavailable'||(detailed.status==='conditional-calculated'&&detailed.deferredBenefitYears.length)) {
+      const favourable=el('div');favourable.className='pdf-favourable-notice';
+      favourable.append(el('h4','Lehetséges kedvezőbb számítás'),el('p','A jelenlegi változatban kihagyott, feltételesen beszámítható ellátások vizsgálata még nem teljes. A kedvezőbb beszámítás növelheti az összeget, de ez nem igazolt. Az egyéb kereseti és szolgálatiidő-bizonytalanságok ettől függetlenek.'));
+      section.append(favourable);
+    }
   } else {
-    section.append(el('p','Az automatikus tesztszámítás nem áll rendelkezésre. Nem szükséges hiányzó történeti adatokat megadni.'));
+    const blocked=el('h4','Az automatikus számítás nem végezhető el');blocked.className='pdf-blocked-heading';section.append(blocked,el('p','Nem szükséges hiányzó történeti adatokat megadni.'));
     const list=el('ul');for(const code of estimate.blockers)list.append(el('li',baselineBlockers[code]));section.append(list);
     const unavailable=estimate.years.filter(year=>year.status==='unavailable').map(year=>year.year);
     if(unavailable.length)section.append(el('p',`Nem előkészíthető évek: ${unavailable.join(', ')}. A részletek az alábbi részletes nézetben olvashatók.`));
+    // Offer only the existing narrowly supported scenarios, and only if their
+    // combination actually passes every preparation and calculation gate.
+    if(unavailable.length&&unavailable.every(y=>availableScenarios.has(y))&&estimate.blockers.every(b=>b==='unresolved-years')) {
+      const years=[...new Set([...confirmedScenarioYears,...unavailable])].sort((a,b)=>a-b);
+      if(estimatePdfComparison(review,years).status==='calculated') {
+        const offer=el('div');offer.className='pdf-scenario-offer';
+        offer.append(el('h4','Feltételes tesztszámítás elérhető'),el('p','Az alábbi feltételezések együttes elfogadásával folytatható a teszt, történeti adatok kézi megadása nélkül. Az összeg magasabb vagy alacsonyabb lehet.'));
+        const items=el('ul');for(const y of unavailable)items.append(el('li',`${y}: ${availableScenarios.get(y)}`));offer.append(items);
+        const action=button('Feltételes tesztszámítás indítása',()=>{
+          const missing=unavailable.some(y=>missingEarningsScenarioDays(review,y)!==undefined);
+          if(window.confirm(`Elfogadja a felsorolt feltételezéseket? ${missing?'A hiányzó kereseti adatok nem állnak rendelkezésre és nem beszerezhetők? ':''}Ez nem teljes nyugdíjszámítás, a hiányzó kereset nem nulla és az összeg mindkét irányban eltérhet.`))showScenario(years);
+        });action.className='pdf-scenario-primary';offer.append(action);section.append(offer);
+      }
+    }
   }
-  if(estimate.assumptions.length) {
-    const warning=el('p','A számítás feltételezéseket tartalmaz. Ezek és a hiányzó adatok befolyásolhatják az összeget. A két számítás azonos eredménye sem igazolja a teljes körű számítást.');warning.className='notice';section.append(warning);
+  if(estimate.status==='calculated'&&estimate.assumptions.length) {
+    const warning=el('p','Számítási bizonytalanság: a keresetekre és a szolgálati időre vonatkozó feltételezések, illetve a hiányzó adatok mindkét irányban befolyásolhatják az összeget. A két számítás egyezése nem igazolja a teljes körű számítást.');warning.className='notice';section.append(warning);
   }
   if(scenarioActions.childElementCount) {
     scenarioTools.append(scenarioActions);

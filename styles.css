@@ -636,3 +636,11 @@ button.help-button:hover { background: #dcece2; }
 .pdf-scenario-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .pdf-scenario-actions button { max-width: 100%; white-space: normal; }
 .pdf-calculation-details .table-scroll { max-width: 100%; }
+
+/* Phase 155: actionable blockers and separate conditional benefit notice. */
+.pdf-blocked-heading { color: #962e2b; }
+.pdf-scenario-offer, .pdf-favourable-notice { border: 1px solid var(--line); border-left: 4px solid #176450; padding: 1rem; border-radius: .4rem; margin-block: 1rem; background: #f3f6f3; }
+.pdf-favourable-notice { border-left-color: #376e9a; background: #eef5fb; color: #234a69; }
+.pdf-scenario-offer h4, .pdf-favourable-notice h4 { margin-top: 0; }
+.pdf-favourable-notice p { margin-bottom: 0; }
+.pdf-scenario-primary { max-width: 100%; white-space: normal; }

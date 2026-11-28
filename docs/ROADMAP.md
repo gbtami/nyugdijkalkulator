@@ -239,8 +239,9 @@ above remain in force.
 - [x] Phase 154: overview-first PDF test results, collapsed calculation details,
   separate expert diagnostics and conditional scenario actions; preserve both
   estimates, explicit blockers and assumptions. No calculation changes.
-- [ ] Phase 155: concise import summary and distinguish blocking errors,
-  bidirectional uncertainty and potential favourable benefit adjustments.
+- [x] Phase 155: concise import coverage/service summary, visible supported
+  combined conditional test with explicit confirmation, separate blocking,
+  bidirectional and potential favourable benefit messages. No rule changes.
 - [ ] Phase 156: supplement document coverage with explicit recent earnings and
   employment intervals; validate dates, overlaps, service and annual aggregation.
 - [ ] Phase 157: future employment/unemployment and planned retirement scenarios.

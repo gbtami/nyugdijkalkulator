@@ -2908,7 +2908,10 @@ class PreviewElement {
   constructor(tag){this.tag=tag;this.children=[];this.textContent='';this.className='';this.open=false;}
   append(...children){this.children.push(...children);}
   get childElementCount(){return this.children.length;}
-  addEventListener(){}
+  addEventListener(event,action){if(event==='click')this.click=action;}
+  replaceWith(next){this.replacement=next;}
+  querySelector(tag){return previewFind(this,n=>n.tag===tag);}
+  focus(){this.focused=true;}
 }
 const previewText=node=>[node.textContent,...node.children.map(previewText)].join(' ');
 const previewFind=(node,predicate)=>predicate(node)?node:node.children.map(n=>previewFind(n,predicate)).find(Boolean);
@@ -2947,4 +2950,45 @@ test('conditional result keeps selected years, reset and deferred benefits visib
   const expert=view.children.find(n=>n.className==='pdf-expert-details');
   assert.equal(expert.open,false);assert.match(previewText(expert),/matematikai felső korlát/);
   assert.match(previewText(expert),/Történeti GYES/);
+});
+
+// Phase 155: grouped consent uses the same narrow per-year scenarios and
+// existing calculation gates. Synthetic fixtures only.
+test('blocked overview offers all supported scenarios together with explicit consent',async()=>{
+  const l=sequentialHistory(),mix=mixed1998History();l.earnings.push(...mix.earnings.slice(-4));l.insurance.push(mix.insurance.at(-1),insurance(wage(1994,{serial:99})));
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{start:'1994-01-01',years:Math.floor(total/365),days:total%365});
+  const r=get(l),before=structuredClone(r),view=await renderPreview(r);
+  const offer=view.children.find(n=>n.className==='pdf-scenario-offer');assert.ok(offer);
+  assert.match(previewText(offer),/1994:.*1996:.*1998:/);
+  assert.ok(view.children.some(n=>n.className==='pdf-blocked-heading'));
+  assert.ok(!view.children.some(n=>n.className==='pdf-estimate-comparison'));
+  const action=previewFind(offer,n=>n.tag==='button'),previousDocument=globalThis.document,previousWindow=globalThis.window;
+  let confirm=false;globalThis.document={createElement:tag=>new PreviewElement(tag)};globalThis.window={confirm:()=>confirm};
+  try {
+    action.click();assert.equal(view.replacement,undefined);
+    confirm=true;action.click();const next=view.replacement;assert.ok(next);
+    assert.ok(next.children.some(n=>n.className==='pdf-estimate-comparison'));
+    assert.match(previewText(next),/Feltételes teszt, külön kiválasztott kereseti feltételezésekkel: 1994, 1996, 1998/);
+    assert.ok(next.children.some(n=>n.className==='pdf-favourable-notice'));
+    assert.ok(next.children.some(n=>n.className==='notice'&&n.textContent.includes('Számítási bizonytalanság')));
+    next.children.find(n=>n.tag==='button'&&n.textContent.includes('Vissza')).click();
+    assert.ok(next.replacement.children.some(n=>n.className==='pdf-scenario-offer'));
+  } finally {
+    if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument;
+    if(previousWindow===undefined)delete globalThis.window;else globalThis.window=previousWindow;
+  }
+  assert.deepEqual(r,before);
+});
+test('grouped offer cannot bypass unsupported years or structural problems',async()=>{
+  for(const modify of [l=>l.earnings.at(-1).regular=null,l=>l.issues.push({page:1,code:'invalid-row'})]) {
+    const l=missingWageHistory();modify(l);const view=await renderPreview(get(l));
+    assert.ok(!view.children.some(n=>n.className==='pdf-scenario-offer'));
+    assert.ok(!view.children.some(n=>n.className==='pdf-estimate-comparison'));
+  }
+});
+test('overview distinguishes reported service and uncovered tail before any result',async()=>{
+  const view=await renderPreview(get(missingWageHistory()));
+  assert.match(previewText(view),/A dokumentumban elismert szolgálati idő:/);
+  const full=await renderPreview(normal());
+  assert.ok(full.children.some(n=>n.tag==='p'&&n.textContent.includes('A PDF vége és a nyugdíj kezdőnapja közötti időszak')));
 });
