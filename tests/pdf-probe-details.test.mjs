@@ -82,12 +82,13 @@ test('EKHO ratio probe exposes only arithmetic categories and preserves blockers
   const insurance=[{...i,start,end,category:'employee',benefitKind:undefined,recognisedDays:span}];
   const regular={...e,start,end,category:'employee',benefitKind:undefined,regular:3200000,contributionBase:0};
   const ekho={...regular,category:'ekho',ekhoEvidence:true,regular:null,contributionBase:100019,paidPensionContribution:3901};
-  const earnings=[regular,ekho,{...ekho,serial:2,paidPensionContribution:3900},{...ekho,serial:3,paidPensionContribution:3800},{...ekho,serial:4,paidPensionContribution:null}].map((r,index)=>({...r,serial:index+1}));
+  const earnings=[regular,ekho,{...ekho,serial:2,paidPensionContribution:3900},{...ekho,serial:3,paidPensionContribution:3800},{...ekho,serial:4,paidPensionContribution:null},{...ekho,paidPensionContribution:15003},{...ekho,paidPensionContribution:15002}].map((r,index)=>({...r,serial:index+1}));
   const review=reviewRegistry({insurance,earnings,issues:[],requiresReview:true,serviceStatements:[{start,end,years:1,days:span-365}]},'2026-12-01');
   const result=blockedYearProbe(review),y=result.years.find(y=>y.year===year);
   assert.ok(y.issues.includes('ekho-unresolved'));
   assert.equal(result.preparationStatus,'unavailable');
-  assert.deepEqual(y.earnings.map(r=>r.ekhoRatioCheck),year===2022?[undefined,'unavailable','unavailable','unavailable','unavailable']:[undefined,'rounded-match','within-one-forint','different','unavailable']);
-  for(const value of ['100019','3901','3900','3800','3200000'])assert.ok(!JSON.stringify(y).includes(value));
+  assert.deepEqual(y.earnings.map(r=>r.ekhoRatioCheck),year===2022?[undefined,...Array(6).fill('unavailable')]:[undefined,'rounded-match','within-one-forint','different','unavailable','different','different']);
+  assert.deepEqual(y.earnings.map(r=>r.ekhoFullRateCheck),year===2022?[undefined,...Array(6).fill('unavailable')]:[undefined,'different','different','different','unavailable','rounded-match','within-one-forint']);
+  for(const value of ['100019','3901','3900','3800','3200000','15003','15002'])assert.ok(!JSON.stringify(y).includes(value));
  }
 });

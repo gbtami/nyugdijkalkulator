@@ -73,12 +73,12 @@ function dailyAggregateCheck(e:EarningsRow,year:number) {
 // Arithmetic corroboration only, not a finding of eligibility, field meaning,
 // payment dates or the pension-specific deduction rate. A reported aggregate
 // may differ because individual payments were rounded separately.
-function ekhoRatioCheck(e:EarningsRow,year:number) {
+function ekhoRatioCheck(e:EarningsRow,year:number,rate:39n|150n=39n) {
   if(e.category!=='ekho'&&!e.ekhoEvidence)return;
   const base=e.contributionBase,paid=e.paidPensionContribution;
   if(year<2011||year>2021||!e.start.startsWith(`${year}-`)||!e.end.startsWith(`${year}-`)||
     base===null||paid===null||!Number.isSafeInteger(base)||!Number.isSafeInteger(paid)||base<=0||paid<=0)return 'unavailable';
-  const expected=BigInt(base)*39n,reported=BigInt(paid)*1000n;
+  const expected=BigInt(base)*rate,reported=BigInt(paid)*1000n;
   if(BigInt(paid)===(expected+500n)/1000n)return 'rounded-match';
   const difference=reported-expected;
   return difference>=-1000n&&difference<=1000n?'within-one-forint':'different';
@@ -114,6 +114,6 @@ export function blockedYearProbe(review:RegistryReview) {
         earnings:earnings.map(e=>({...describe(e,y.year),fields:Object.fromEntries(fields.map(f=>[f,presence(e[f])])),
           // Array order corresponds to the insurance array, not PDF serials.
           relationToInsurance:insurance.map(i=>relation(e,i)),
-          ...(ekhoRatioCheck(e,y.year)!==undefined?{ekhoRatioCheck:ekhoRatioCheck(e,y.year)}:{})}))};
+          ...(ekhoRatioCheck(e,y.year)!==undefined?{ekhoRatioCheck:ekhoRatioCheck(e,y.year),ekhoFullRateCheck:ekhoRatioCheck(e,y.year,150n)}:{})}))};
     })};
 }

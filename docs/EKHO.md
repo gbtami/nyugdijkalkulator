@@ -49,3 +49,21 @@ notional annual PIT, but does not supply an independently verified numerical
 checkpoint or unambiguously specify the contribution deduction base/rate for
 all historical EKHO components. These remain open. No automatic mapping is
 approved on the strength of ratio matches alone.
+
+## Phase 163 — separate full-payment comparison
+
+The full individual EKHO payment (15%) and pension component (3.9%)
+are distinct statutory quantities: see Ekho tv. §4(2), §9 and §11 in
+the historical versions linked above. Private inspection suggests both
+ratios can occur in the generic contribution column; a change in export
+semantics is a hypothesis, not a verified reporting rule or a change to
+the statutory pension contribution rate.
+
+The same 2011–2021 opt-in diagnostic now provides a separate
+`ekhoFullRateCheck` comparing 15% of the reported base. It uses the same
+status vocabulary, rounding and input guards as `ekhoRatioCheck` (3.9%).
+The checks are independent: for very small amounts both can match within
+the tolerance. Neither proves eligibility, actual payment date, field
+semantics or statutory pension netting. No amounts, dates or exact
+ratios are emitted; the output is still private. No change to calculation,
+preparation or release gates. Synthetic tests only.

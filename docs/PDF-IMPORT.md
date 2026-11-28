@@ -178,3 +178,5 @@ Phase 102: the optional blocked-year probe also reports `soleProprietorChecks` f
 Phase 104 adds `preparedRowsMeetHalfCoverage`, per-insurance calendar coverage and pairwise earnings interval relations, plus a descriptive daily aggregate ceiling check to the optional blocked-year probe. None is a finding of legal coverage or an override of a blocker. See [MISSING-EARNINGS](MISSING-EARNINGS.md).
 
 Phase 162: explicit EKHO earnings in blocked years also report `ekhoRatioCheck`, an amount-free comparison with 3.9% of the reported base for 2011–2021. See [EKHO](EKHO.md) for status meanings and limitations. No preparation changes.
+
+Phase 163: `ekhoFullRateCheck` separately compares the full 15% individual EKHO payment, with the same statuses and scope as the existing 3.9% diagnostic. Neither match proves field semantics. See [EKHO](EKHO.md).

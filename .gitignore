@@ -15,3 +15,6 @@ private/
 
 # Local Python tooling bytecode.
 __pycache__/
+
+# Private local PDF probe output (even amount-free diagnostics).
+/blocked-years*.json
