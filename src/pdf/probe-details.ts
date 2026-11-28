@@ -1,3 +1,4 @@
+import {concurrentMandateScenario} from './concurrent-mandate-scenario.js';
 import {overlappingWageScenario} from './overlapping-wage-scenario.js';
 import {ekhoScenario} from './ekho-scenario.js';
 import {mixed1998Scenario} from './mixed-1998.js';
@@ -108,7 +109,7 @@ export function blockedYearProbe(review:RegistryReview) {
       const entry=review.years.find(e=>e.year===y.year);
       const sequential=y.year===1996&&entry?!!sequential1996Scenario(review,entry):undefined;
       const mixed=y.year===1998&&entry?mixed1998Scenario(review,entry):undefined;
-      return {year:y.year,...(entry?.issues.includes('overlapping-earnings')?{overlappingWageScenarioAvailable:!!overlappingWageScenario(review,entry)}:{}),...(entry?.issues.includes('ekho-unresolved')?{ekhoScenarioAvailable:!!ekhoScenario(review,entry)}:{}),...(y.year===1998?{mixed1998ScenarioAvailable:!!mixed,...(mixed?{mixed1998CombinedWithinLimit:mixed.trace.excludedByCeiling===0}:{})}:{}),insuranceCalendarCoverage:insurance.map(i=>intervalCoverage(i,earnings,y.year)),
+      return {year:y.year,...(entry?.issues.includes('contractual-coverage-unconfirmed')?{concurrentMandateScenarioAvailable:!!concurrentMandateScenario(review,entry)}:{}),...(entry?.issues.includes('overlapping-earnings')?{overlappingWageScenarioAvailable:!!overlappingWageScenario(review,entry)}:{}),...(entry?.issues.includes('ekho-unresolved')?{ekhoScenarioAvailable:!!ekhoScenario(review,entry)}:{}),...(y.year===1998?{mixed1998ScenarioAvailable:!!mixed,...(mixed?{mixed1998CombinedWithinLimit:mixed.trace.excludedByCeiling===0}:{})}:{}),insuranceCalendarCoverage:insurance.map(i=>intervalCoverage(i,earnings,y.year)),
         earningsIntervalRelations:earnings.map(e=>earnings.map(other=>relation(e,other))),
         ...(sequential!==undefined?{sequential1996ScenarioAvailable:sequential,insuranceIntervalRelations:insurance.map(i=>insurance.map(other=>relation(i,other)))}:{}),
         earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),issues:y.status==='unavailable'?y.issues:[],

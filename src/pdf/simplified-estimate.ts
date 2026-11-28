@@ -1,3 +1,4 @@
+import {concurrentMandateScenario,type ConcurrentMandateTrace} from './concurrent-mandate-scenario.js';
 import {overlappingWageScenario,type OverlappingWageTrace} from './overlapping-wage-scenario.js';
 import {ekhoScenario,type EkhoScenarioTrace} from './ekho-scenario.js';
 import {forecast2027,forecastSensitivityRates,type ForecastScenario,type ForecastAnnual} from './retirement-forecast.js';
@@ -39,6 +40,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'mixed-passive-sickness'; trace:PassiveSicknessTrace; row:PensionRow}
   | {status:'full-year-sickness'; trace:FullYearSicknessTrace}
   | {status:'missing-earnings-scenario'; recognisedDays:number}
+  | {status:'concurrent-mandate-scenario'; row:PensionRow; trace:ConcurrentMandateTrace}
   | {status:'overlapping-wage-scenario'; row:PensionRow; trace:OverlappingWageTrace}
   | {status:'ekho-scenario'; row:PensionRow; trace:EkhoScenarioTrace}
   | {status:'mixed-1998-scenario'; row:PensionRow; trace:Mixed1998Trace}
@@ -47,7 +49,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-ekho-scenario'|'confirmed-overlapping-wage-scenario';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-ekho-scenario'|'confirmed-overlapping-wage-scenario'|'confirmed-concurrent-mandate-scenario';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -104,6 +106,8 @@ export function prepareSimplifiedPdf(review:RegistryReview,confirmedScenarioYear
     if(ekho) {years.push({year,status:'ekho-scenario',...ekho});continue;}
     const overlap=confirmedScenarioYears.includes(year)?overlappingWageScenario(review,entry):undefined;
     if(overlap) {years.push({year,status:'overlapping-wage-scenario',...overlap});continue;}
+    const mandate=confirmedScenarioYears.includes(year)?concurrentMandateScenario(review,entry):undefined;
+    if(mandate) {years.push({year,status:'concurrent-mandate-scenario',...mandate});continue;}
     // Never pass unresolved same-family earnings, EKHO or profit-share evidence to a preparer.
     if(issues.includes('overlapping-earnings')||issues.includes('ekho-unresolved')||issues.includes('kata-unresolved')||issues.includes('agricultural-producer-unresolved')||issues.includes('casual-employment-unresolved')||issues.includes('sole-proprietor-regime-unresolved')||issues.includes('paid-sick-leave-unresolved')||issues.includes('profit-share')) {
       years.push({year,status:'unavailable',issues:[...issues]});continue;
@@ -186,6 +190,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,confirmedScenarioYear
   if(years.some(y=>y.status==='early-ceiling-baseline'||y.status==='jenyi-baseline'&&y.trace.earlyLimit)) assumptions.push('early-aggregate-ceilings');
   if(years.some(y=>y.status==='passive-sickness'||y.status==='mixed-passive-sickness')) assumptions.push('passive-sickness');
   if(years.some(y=>y.status==='full-year-sickness')) assumptions.push('full-year-sickness');
+  if(years.some(y=>y.status==='concurrent-mandate-scenario'))assumptions.push('confirmed-concurrent-mandate-scenario');
   if(years.some(y=>y.status==='overlapping-wage-scenario'))assumptions.push('confirmed-overlapping-wage-scenario');
   if(years.some(y=>y.status==='ekho-scenario'))assumptions.push('confirmed-ekho-scenario');
   if(years.some(y=>y.status==='missing-earnings-scenario'))assumptions.push('confirmed-missing-earnings-scenario');
@@ -302,7 +307,7 @@ export function baselineAuditRows(estimate:PdfEstimate) {
   });
 }
 function hasConfirmedScenario(years:readonly BaselineYear[]):boolean {
-  return years.some(y=>y.status==='overlapping-wage-scenario'||y.status==='ekho-scenario'||y.status==='missing-earnings-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario');
+  return years.some(y=>y.status==='concurrent-mandate-scenario'||y.status==='overlapping-wage-scenario'||y.status==='ekho-scenario'||y.status==='missing-earnings-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario');
 }
 function estimatePdf(review:RegistryReview,compare:boolean,confirmedScenarioYears:readonly number[]=[]):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review,confirmedScenarioYears);
@@ -395,6 +400,7 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
           reason:'Feltételezés: a közölt vállalkozói alapra a szokásos 10%-os levonást (6% nyugdíj- és 4% egészségbiztosítási járulék) alkalmazzuk 11,5% helyett. A főfoglalkozás, azonos járulékalap és a közölt időszak szerinti kifizetés feltételezett; a tényleges kifizetési időpont és az eltérő szabályok nem igazoltak.'+(entry.year===1995?' Az 1995. évi képzett adókedvezmény egyszerűsített szabálya változatlan.':'')}];
       }
     }
+    if(entry.status==='concurrent-mandate-scenario')return [{year:entry.year,status:'estimated',row:{...entry.row,assumedMandateBase:entry.trace.mandateBase,assumedMandatePeriod:entry.year===2006?'2005-2009-concurrent-standard':'1997-2004-concurrent-standard'},reason:'A megbízási alapra a szokásos megbízási levonást alkalmazzuk. A biztosítás, a kifizetés éve, az azonos járulékalap és a heti 36 órás mentesség hiánya feltételezett; a közös plafon nem csökkentette az összeget.'}];
     if(entry.status==='mixed-1998-scenario') {
       const {salary,mandateBase,excludedByCeiling}=entry.trace;
       if(entry.year===1998&&excludedByCeiling===0&&salary>0&&mandateBase>0&&salary+mandateBase===entry.row.regular&&entry.row.capAlreadyApplied===true) {

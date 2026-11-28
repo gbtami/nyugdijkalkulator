@@ -3292,3 +3292,45 @@ test('overlap scenario is not available in other years and can be activated alon
     previewFind(next,n=>n.tag==='button'&&n.textContent==='EKHO feltételes számítása').click();assert.match(previewText(next.replacement),/Feltételes számítás: 2002, 2021/);assert.match(previewText(next.replacement),/Átfedő munkabér \(feltételes\)/);
   } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 167: full-year ordinary employment plus distinct base-only mandates.
+function concurrentMandateCareer(y=1998) {
+  const l=career();
+  let w=l.earnings.find(r=>r.start===`${y}-01-01`);
+  if(!w) {
+    w=wage(y,{serial:80});l.earnings.push(w);l.insurance.push(insurance(w));
+    l.serviceStatements[0].start=w.start;l.serviceStatements[0].years++;
+  }
+  Object.assign(w,{regular:600000,paidPensionContribution:42000});
+  l.earnings.push(wage(y,{serial:81,category:'contractor',start:`${y}-02-01`,end:`${y}-04-30`,regular:null,contributionBase:60000,paidPensionContribution:4200}),
+    wage(y,{serial:82,category:'contractor',start:`${y}-03-01`,end:`${y}-05-31`,regular:null,contributionBase:90000,paidPensionContribution:6300}));
+  return l;
+}
+test('conditional concurrent mandates preserve annual days, use both reported bases and separate standard rates',()=>{
+  for(const y of [1997,1998,2006]) {
+    const r=get(concurrentMandateCareer(y)),original=structuredClone(r);
+    assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+    assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).concurrentMandateScenarioAvailable,true);
+    const p=prepareSimplifiedPdf(r,[y]);assert.equal(p.status,'prepared');const e=year(p,y);
+    assert.equal(e.status,'concurrent-mandate-scenario');assert.equal(e.row.regular,750000);assert.equal(e.row.days,365);
+    assert.equal(e.trace.mandateBase,150000);assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+    assert.ok(p.assumptions.includes('confirmed-concurrent-mandate-scenario'));
+    const plan=prepareDetailedPlan(p.years,true,true).find(e=>e.year===y);assert.equal(plan.status,'estimated');assert.equal(plan.row.assumedMandateBase,150000);
+    const n=netEarnings(plan.row);assert.equal(n.net>0,true);assert.equal(n.assumedMandateContribution.rate,y===2006?13.1:10);assert.equal(n.assumedMandateContribution.afterContributions,y===2006?130350:135000);
+    const result=estimatePdfComparison(r,[y]);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+    assert.throws(()=>privateMakFill(r,[y]),/Concurrent mandate scenario/);assert.deepEqual(r,original);
+  }
+});
+test('conditional mandates reject ambiguous duplicate, unsupported fields, incomplete insurance and excessive shared cap',()=>{
+  for(const modify of [l=>Object.assign(l.earnings.at(-1),{start:l.earnings.at(-2).start,end:l.earnings.at(-2).end,contributionBase:l.earnings.at(-2).contributionBase}),l=>l.earnings.at(-1).paidPensionContribution=null,l=>l.earnings.at(-1).regular=1,l=>l.earnings.at(-1).category='other-work',l=>l.earnings.at(-1).ekhoEvidence=true,l=>l.earnings.at(-1).unpaidDays=1,l=>l.insurance.at(-1).recognisedDays--,l=>l.earnings.find(r=>r.start==='1998-01-01').regular=1415851,l=>l.earnings.at(-1).start='1997-12-01']) {
+    const l=concurrentMandateCareer();modify(l);assert.equal(year(prepareSimplifiedPdf(get(l),[1998]),1998).status,'unavailable');
+  }
+  assert.equal(year(prepareSimplifiedPdf(get(concurrentMandateCareer(1999)),[1999]),1999).status,'unavailable');
+});
+test('conditional mandate batch action remains available alongside other unresolved years',async()=>{
+  const l=concurrentMandateCareer();l.earnings.find(r=>r.start==='2010-01-01').category='other';
+  const view=await renderPreview(get(l)),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='Megbízási jövedelem feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/Feltételes számítás: 1998/);assert.match(previewText(view.replacement),/Nem előkészíthető évek: 2010/);assert.match(previewText(view.replacement),/Megbízás \(feltételes\)/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

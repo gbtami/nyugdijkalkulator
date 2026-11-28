@@ -283,3 +283,11 @@ above remain in force.
   unique paid days and unchanged aggregate below the existing cap. Default guard
   and release restrictions unchanged; see [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).
   Actual payment identity, allocation and independent validation outstanding.
+
+- [x] Phase 166: privacy-safe PDF probe failure stages; no calculation changes.
+- [x] Phase 167: conditional 1997/1998/2006 concurrent mandate bases under
+  full-year recognised ordinary employment, separate standard rate in the
+  detailed scenario, unchanged shared cap and unique days. Default guard
+  and private MÁK export restriction retained. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
+  Actual eligibility, exemptions, payment identity and cap allocation remain
+  unverified; independent validation and public release gates unchanged.

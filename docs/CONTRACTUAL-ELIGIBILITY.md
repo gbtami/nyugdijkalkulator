@@ -28,3 +28,42 @@ The narrative of a decision may explicitly explain an excluded payment. That can
 Evidence status: D for the diagnostic, U for new automatic eligibility/exclusion; full independent validation and release gates unchanged.
 
 Phase 92: for the narrow already recognised 2013–2019 single ordinary mandate, use the complete reported pension base for the proportional amount-service assumption under Tny §39 and Vhr §56 (SRV-13, [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md)). The conservative aggregate 30% plausibility guard is not a reconstruction of monthly eligibility; do not alter recognised entitlement, reported earnings or divisor, or infer non-insurance from a low base. Other mandate scenarios retain the explicitly unresolved service assumption, not new eligibility rules.
+
+## Phase 167 — conditional concurrent mandate income
+
+Development-only opt-in for 1997, 1998 and 2006, for 2026 awards. This
+is not an automatic insurance eligibility decision. The legal evidence above,
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) (standard mandate
+windows, 1997–2004 and 2005–2009), and [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md)
+(1997-01-01–1997-12-31, 1998-01-01–2005-12-31, 2006 transitions) remain
+applicable; no new rate or effective date is introduced. Tny §22(1)(b),
+§22(6)–(7), Vhr §§15–16, old T. (1996 LXXXVII amendments) and old Tbj
+§§5, 19, 24, 31–32 are the existing source chains. The 2006 standard
+mandate pension deduction uses the statutory 4.6% health component, not
+an inferred actual payroll rate.
+
+Require one fully recognised full-calendar-year employee insurance interval,
+exactly matching positive ordinary wage record, positive separately reported
+mandate bases and pension contributions, all in the same year, and no
+special regimes, absences, ambiguous extra monetary fields, or other
+unresolved issues. Distinct-looking mandate rows are assumed additive,
+not replacements. The same dates and base are rejected as ambiguous.
+Each mandate base must fit its own interval's aggregate daily limit; the
+combined gross must fit one annual cap without clipping. These are
+conservative plausibility checks, not proof of actual cap allocation.
+The ordinary wage interval supplies the days once; recognised service
+and amount-service fallback are unchanged. No threshold reconstruction,
+no payer or weekly-hours inference, and no missing earnings substitution.
+
+The simplified comparison applies ordinary employee deductions to the
+combined gross; the detailed scenario reuses existing explicit
+`1997-2004-concurrent-standard` and `2005-2009-concurrent-standard`
+markers for the mandate subset (10% in 1997/1998, 13.1% in 2006), then
+one annual notional tax. Assumes qualifying insured mandates, matching
+bases, payment year, no 36-hour exemption or other exceptions. The
+actual exemption and combined cap allocation are unresolved. The default
+preparer remains fail-closed; the local probe reports availability only,
+not personal values. Private MÁK prefill rejects this scenario. Synthetic
+regressions exercise the three years, rejection, detailed netting and UI.
+Independent authority validation remains outstanding (evidence D/U),
+public release restrictions unchanged.
