@@ -150,7 +150,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     }
     if(source&&concurrentMandateScenario(review,source)) {
       mandateYears.push(entry.year);
-      availableScenarios.set(entry.year,'A közölt megbízási alapot beszámíthatónak, a sorokat külön kifizetésnek feltételezzük. A munkabér napjait egyszer számoljuk.');
+      availableScenarios.set(entry.year,'A közölt megbízási alapot beszámíthatónak, a sorokat külön kifizetésnek feltételezzük. A munkabér napjait egyszer számoljuk.'+(entry.year===2004?' A nem azonosított kereset nélküli időszakot nem elismert távollétnek feltételezzük, napjait az osztó- és plafonnapokból kivonjuk.':''));
     }
     if((entry.year===2007||entry.year===2009)&&source&&partialInsuranceBaseline(review,source,true)) {
       availableScenarios.set(entry.year,(entry.year===2007?'A nem azonosított kereset nélküli időszakot nem elismert távollétnek feltételezzük. ':'')+'A fizetés nélküli napokat az osztó- és plafonnapokból kivonjuk; az elismert szolgálati idő változatlan.');
@@ -188,7 +188,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       button('Átfedő munkabérek feltételes számítása',()=>showScenario([...new Set([...confirmedScenarioYears,...overlapYears])].sort((a,b)=>a-b))));
   }
   if(mandateYears.length) {
-    scenarioActions.append(el('p',`Megbízás (${mandateYears.join(', ')}): a közölt alap beszámíthatósága és a levonások feltételezettek. A szolgálati idő nem változik.`),
+    scenarioActions.append(el('p',`Megbízás (${mandateYears.join(', ')}): a közölt alap beszámíthatósága és a levonások feltételezettek. A szolgálati idő nem változik.${mandateYears.includes(2004)?" 2004: a nem azonosított kereset nélküli időszakot nem elismert távollétnek feltételezzük; az osztó- és plafonnapokat csökkentjük.":""}`),
       button('Megbízási jövedelem feltételes számítása',()=>showScenario([...new Set([...confirmedScenarioYears,...mandateYears])].sort((a,b)=>a-b))));
   }
   const calculationDetails=el('details');calculationDetails.className='pdf-calculation-details';calculationDetails.append(el('summary','Részletes számítás – éves adatok és feltételezések'));
@@ -420,7 +420,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       text=`Külön megerősített hiányzó kereseti adat: ${year.recognisedDays} elismert nap megmarad. A feltételes teszt nem használ erre az évre kereseti összeget vagy osztónapot; a tényleges kereset ismeretlen.`;
     } else if(year.status==='concurrent-mandate-scenario') {
       const t=year.trace;
-      text=`Megbízás (feltételes): ${number.format(t.salary)} Ft munkabér és ${number.format(t.mandateBase)} Ft közölt alap; ${t.days} osztónap. A szolgálati idő változatlan.`;
+      text=`Megbízás (feltételes): ${number.format(t.salary)} Ft munkabér és ${number.format(t.mandateBase)} Ft közölt alap; ${t.days} osztónap.${t.assumedUnidentifiedAbsenceDays!==undefined?` ${t.assumedUnidentifiedAbsenceDays} nap nem azonosított távollét feltételezetten kizárva; csökkentett plafon: ${number.format(t.annualLimit)} Ft.`:""} A szolgálati idő változatlan.`;
     } else if(year.status==='overlapping-wage-scenario') {
       const t=year.trace;
       text=`Átfedő munkabér (feltételes): ${t.records} külön kifizetésnek tekintett sor, ${number.format(t.regular)} Ft kereset; ${t.days} osztónap, ebből ${t.overlapDays} átfedő nap egyszer számolva. Éves közös plafon: ${number.format(t.annualLimit)} Ft. A szolgálati idő változatlan.`;

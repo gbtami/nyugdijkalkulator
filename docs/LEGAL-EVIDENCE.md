@@ -307,3 +307,12 @@ non-contributory-day exclusion hypothesis, but exact 2007 effective text
 and exceptions remain outstanding. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
 No classification or eligibility claim from matching counts alone; explicit
 opt-in, guarded preparation and synthetic tests only.
+
+Phase 171 **ORD-42 / SRV (D, conditional)**: 2004 full-year ordinary wage,
+concurrent mandate and exactly reconciled unidentified non-earning absence,
+2026 award preview. 2003 CXVI §51(1) establishes the daily cap; original
+old Tbj §24(3) supports the conditional non-contributory-day exclusion,
+with exact 2004 effective text/amendments and exceptions outstanding.
+Reuse phase 133/167 standard deductions and phase 170's explicit absence
+hypothesis without parser reclassification. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md),
+phase 171. Synthetic tests only; independent official validation pending.

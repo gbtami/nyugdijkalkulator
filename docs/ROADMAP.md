@@ -305,3 +305,9 @@ above remain in force.
   guard, private prefill restriction and release gates unchanged. See
   [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md). Actual absence type and independent
   legal/numerical validation remain outstanding.
+- [x] Phase 171: conditional 2004 mandate with exactly reconciled unidentified
+  non-earning absence, no mandate overlap with absence, reduced shared cap,
+  preserved recognised service and existing separate standard deductions.
+  See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md). Default guards,
+  private export restriction and release gates unchanged; legal classification,
+  actual eligibility and independent validation outstanding.

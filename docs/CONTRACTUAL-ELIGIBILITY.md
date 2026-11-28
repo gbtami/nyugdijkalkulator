@@ -67,3 +67,37 @@ not personal values. Private MÁK prefill rejects this scenario. Synthetic
 regressions exercise the three years, rejection, detailed netting and UI.
 Independent authority validation remains outstanding (evidence D/U),
 public release restrictions unchanged.
+
+## Phase 171 — conditional 2004 mandate plus unidentified absence
+
+For income in 2004-01-01–2004-12-31 and 2026 awards only, extend phase
+167's opt-in to a partially recognised full-year employee interval with
+one matching ordinary regular-only wage, at least one separately reported
+mandate base and exactly one unidentified `other` absence. The source
+classification is unchanged. The absence must have no monetary evidence
+or special flags, be inside the wage interval, have an exact positive
+calendar-day count, and exactly explain the recognised-day deficit. Every
+mandate interval must be disjoint from the absence; no inferred income,
+coverage or additional days. Require the wage alone to meet the existing
+paid-period minimum; no historical low-pay proportional-service inference.
+
+[2003 CXVI §51(1)](https://njt.jog.gov.hu/jogszabaly/2003-116-00-00)
+sets the 2004 daily ceiling at 14,500 HUF (366 days before reductions).
+Original old Tbj §24(3) supports excluding non-contributory periods; the
+exact effective 2004 version, amendments and exceptions remain unaudited.
+Use the reconciled paid days as divisor and assumed cap days only in this
+scenario. Keep both gross components unchanged below the reduced shared
+cap, preserve recognised service and reject clipping or allocation.
+Reuse ORD-42's 2004 standard mandate deduction (12.5%, versus 13.5%
+ordinary wage) and annual notional tax, with the phase 167 assumptions
+and unresolved exemption/eligibility/payment provenance. The simplified
+comparison applies ordinary deductions to the combined gross. No new
+statutory rate or engine rule. The opt-in UI discloses the unidentified
+absence hypothesis and reduced ceiling, and the existing amount-free
+`concurrentMandateScenarioAvailable` covers 2004. MÁK prefill remains
+blocked for this conditional path. Synthetic tests only: exact and
+excess cap, leap year, reconciled absence, service, separate rates,
+conflicting absence evidence, duplicates, low wage, overlapping mandate,
+UI and export rejection. No independent authority or legal validation
+of the absence classification, actual eligibility or cap settlement;
+release gates unchanged.

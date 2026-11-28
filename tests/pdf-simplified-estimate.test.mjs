@@ -3459,3 +3459,46 @@ test('2007 unknown absence action and trace disclose the assumption',async()=>{
   try {action.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2007/);assert.match(previewText(view.replacement),/5 nap nem azonosított távollét/);assert.match(previewText(view.replacement),/18\s490 Ft/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 171: independent synthetic wages, mandate and unidentified absence.
+function partialMandateCareer(gross=1200000) {
+  const w=wage(2004,{serial:70,regular:gross,paidPensionContribution:102000});
+  const l=career();l.earnings.push(w,
+    wage(2004,{serial:71,category:'other',start:'2004-02-01',end:'2004-02-10',regular:null,unpaidDays:10}),
+    wage(2004,{serial:72,category:'contractor',start:'2004-05-01',end:'2004-06-30',regular:null,contributionBase:100000,paidPensionContribution:8500}));
+  l.insurance.push(insurance(w,{recognisedDays:356}));
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  Object.assign(l.serviceStatements[0],{start:w.start,years:Math.floor(total/365),days:total%365});
+  return l;
+}
+test('2004 conditional mandate and absence use reduced shared cap, unique days and separate rates',()=>{
+  const r=get(partialMandateCareer()),original=structuredClone(r);
+  assert.equal(year(prepareSimplifiedPdf(r),2004).status,'unavailable');
+  assert.equal(blockedYearProbe(r).years.find(y=>y.year===2004).concurrentMandateScenarioAvailable,true);
+  const p=prepareSimplifiedPdf(r,[2004]),e=year(p,2004);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'concurrent-mandate-scenario');
+  assert.deepEqual(e.row,{year:2004,regular:1300000,bonus:0,exempt:0,days:356,capAlreadyApplied:true});
+  assert.equal(e.trace.annualLimit,5162000);assert.equal(e.trace.assumedUnidentifiedAbsenceDays,10);
+  assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  const plan=prepareDetailedPlan(p.years,true,true).find(y=>y.year===2004);
+  assert.equal(plan.status,'estimated');assert.equal(plan.row.assumedMandateBase,100000);
+  const n=netEarnings(plan.row);assert.equal(n.assumedMandateContribution.rate,12.5);assert.equal(n.regularAfterContributions,1125500);
+  const comparison=estimatePdfComparison(r,[2004]);assert.equal(comparison.status,'calculated');assert.equal(comparison.result.detailed.status,'conditional-calculated');
+  assert.throws(()=>privateMakFill(r,[2004]),/Concurrent mandate scenario/);assert.deepEqual(r,original);
+});
+test('2004 conditional combined scenario rejects ambiguity, unpaid overlap, low wage and above-cap income',()=>{
+  for(const modify of [l=>l.earnings.at(-2).unpaidDays--,l=>l.earnings.at(-2).paidPensionContribution=1,l=>l.earnings.at(-2).sicknessBenefit=true,l=>l.earnings.at(-2).regular=1,l=>l.earnings.at(-1).start='2004-02-01',l=>l.earnings.at(-1).category='other-work',l=>l.earnings.push({...l.earnings.at(-2),serial:73}),l=>{l.insurance.at(-1).recognisedDays++;l.serviceStatements[0].days++;}]) {
+    const l=partialMandateCareer();modify(l);assert.equal(year(prepareSimplifiedPdf(get(l),[2004]),2004).status,'unavailable');
+  }
+  for(const [gross,accepted] of [[5062000,true],[5062001,false],[100000,false]]) {
+    const r=get(partialMandateCareer(gross));assert.equal(blockedYearProbe(r).years.find(y=>y.year===2004).concurrentMandateScenarioAvailable,accepted);
+  }
+});
+test('2004 mandate action explains unidentified absence before and after acceptance',async()=>{
+  const l=partialMandateCareer();l.earnings.find(r=>r.start==='2010-01-01').category='other';
+  const view=await renderPreview(get(l)),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='Megbízási jövedelem feltételes számítása');assert.ok(action);
+  assert.match(previewText(view),/2004: a nem azonosított kereset nélküli időszakot nem elismert távollétnek feltételezzük/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2004/);assert.match(previewText(view.replacement),/10 nap nem azonosított távollét/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
