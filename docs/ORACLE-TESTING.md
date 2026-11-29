@@ -107,3 +107,29 @@ case. The comparison still exits 1 because the minimum-pension differences
 remain. This corroborates the tested ordinary arithmetic, not PDF classification,
 EKHO, contractual deductions or unobserved intermediate results. No real
 records, amounts or screenshots are stored. No release-gate change.
+
+## Phase 215 — Isolated zero-day payment research (pending)
+
+These synthetic boundary probes deliberately include inputs rejected by the
+local statutory engine. They are separate from the normal comparison ledger.
+No runtime code, actual records, submission automation or expected results.
+
+Run `node scripts/oracle-zero-days.mjs list` to enumerate probes, `show ID`
+for the exact rows or `fill ID` for the established guarded browser-console
+helper. Use a fresh empty official form for each probe and manually select
+2026.11.30, 40 service years; verify all fields and click Számol yourself.
+Report any validation text or actual amount, including whether the zero-day
+row retained both its earnings and day count after submission. Do not record
+an error as zero or reuse a result with a different period end.
+
+| ID | Control | Difference |
+| --- | --- | --- |
+| award-bonus | Existing service-40 (414,320 HUF) | 2026: 1,200,000 HUF bonus, 0 days |
+| award-regular | Existing service-40 | 2026: 1,200,000 HUF regular, 0 days |
+| prior-control | Independent synthetic history | 2005: 1,200,000 HUF, 365 days replaces 2025 wage row |
+| prior-bonus | prior-control | 2025: 1,200,000 HUF bonus, 0 days |
+
+All histories retain 7,305 earning days. A rejected row, ignored payment,
+accepted payment, or other error are different outcomes. A matching total
+alone does not establish a general legal rule, especially for progressive
+historical PIT or contribution ceilings. No observations yet.

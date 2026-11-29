@@ -430,3 +430,8 @@ above remain in force.
   attribution and the separate pension-year/earning-day question. Add
   regression coverage for unmatched payments and zero-day annual netting;
   retain all calculation and release guards.
+
+- [x] Phase 215: trace the historical bonus-only award-year exception and
+  current divisor guidance; add isolated synthetic official-form probes
+  outside the supported calculation ledger. Keep zero-day guards intact;
+  independent results pending.

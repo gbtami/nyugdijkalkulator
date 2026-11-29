@@ -476,3 +476,10 @@ D for these primary-law checkpoints; U for intermediate historical versions,
 modern mapping, pension-year allocation and zero-day annual tax calculation.
 See MISSING-EARNINGS phase 214. Regression tests preserve existing rejection;
 no new numerical rule or release change.
+
+Phase 215: R. §97(3) original and 1992/1993 checkpoints document the
+historical bonus-only retirement-year exception and its removal; MÁK
+zero-day and annual-input guidance does not establish the corresponding
+2026 tax formula. D for the inspected provisions, U for modern zero-day
+positive-income netting. Separate synthetic oracle probes pending; see
+MISSING-EARNINGS and ORACLE-TESTING. No numerical rule or release change.

@@ -165,3 +165,31 @@ including explicit scenario selection, and zero-day annual netting rejection
 (with and without a separate synthetic minimum-wage supplement). They
 preserve existing fail-closed behaviour rather than adjudicating payments.
 No independent authority calculation or public release approval.
+
+## Phase 215 — Zero divisor days: historical exception and oracle probes
+
+Checked 2026-11-29. The original [89/1990 MT R. §97(3)](https://njt.jog.gov.hu/jogszabaly/1990-89-20-65)
+excludes a bonus-only retirement-year fragment from the ordinary partial-year
+calculation. [48/1992 Korm. §23](https://njt.jog.gov.hu/jogszabaly/1992-48-20-22)
+retains this exception and extends it to year-end profit distributions.
+[39/1993 Korm. §18](https://njt.jog.gov.hu/jogszabaly/1993-39-20-22) amends
+§97 and its new (3) no longer contains that exception, as also confirmed in the
+archived 1996-12-31 consolidation, p. 24. This is a historical award-rule
+checkpoint, not a basis for calculating a 2026 award. Even the original
+exception does not itself specify the alternative numerical tax treatment.
+
+The [MÁK divisor-day guide, p. 1](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=%2Fnyugdij%2Fjogszabalyi-hivatkozasok%2Futmutato-az-osztonapok-kiszamitasahoz-es-rogzitesehez)
+explicitly permits zero divisor days when an entire calendar year has no
+insurance, or certain full-year absences/benefits. The [calculator user guide,
+p. 2](https://kalkulator.onyf.hu/resources/docs/nyugdijkalkulator-hasznalati-utmutato.pdf)
+separates regular, irregular and exempt earnings from divisor days. Neither
+provides a worked positive-earnings/zero-day annual tax example. The 2026
+Vhr §15(3)(a)–(e) still has the division by earning days. No alternative
+formula established. Do not infer a pension netting rule from the historical
+exception or the official form accepting a zero day count alone.
+
+Research-only synthetic probes use a long ordinary-earnings history with
+7,305 divisor days and 40 completed service years; no real records. See
+[ORACLE-TESTING](ORACLE-TESTING.md). The normal engine and oracle ledger
+remain unchanged. A live result is supporting implementation evidence, not
+an authoritative rule for these inputs or for historical award years.
