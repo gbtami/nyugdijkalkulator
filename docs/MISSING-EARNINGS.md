@@ -193,3 +193,20 @@ Research-only synthetic probes use a long ordinary-earnings history with
 [ORACLE-TESTING](ORACLE-TESTING.md). The normal engine and oracle ledger
 remain unchanged. A live result is supporting implementation evidence, not
 an authoritative rule for these inputs or for historical award years.
+
+## Phase 216 — Live zero-day form observations
+
+The Phase 215 probes returned unchanged pension totals for a 1,200,000 HUF
+bonus with zero days in either 2025 or 2026, while the 2026 regular-income
+probe with zero days was rejected. See ORACLE-TESTING for the exact results
+and screenshot-supported observation limits. These are 2026 award calculator
+observations, not a primary-law interpretation of Vhr §15(3), and they do
+not establish behaviour for older contribution or progressive-tax years.
+The local controls match; the statutory engine continues to reject all
+positive zero-day inputs. Do not silently drop an eligible payment to
+match the external form, even in the simplified PDF preparation path.
+The next useful restricted case is a verified post-termination payment in
+an otherwise supported year with positive earning days; confirm its legal
+income classification, payment-year attribution, ceiling allocation and
+absence of duplication without adding days. A separate authoritative rule
+or worked example is still needed for a genuinely zero-day year.

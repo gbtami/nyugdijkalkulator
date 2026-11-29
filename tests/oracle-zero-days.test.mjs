@@ -36,3 +36,22 @@ test('research probes do not enter normal oracle cases or support recording an a
     assert.notEqual(p.status,0);
   }
 });
+
+test('phase 216 live controls match locally without treating zero-day payments as eligible', async()=>{
+  const {calculatePension}=await import('../dist/pension.js');
+  const base=cases.find(c=>c.id==='service-40').input;
+  const inputFor=id=>{
+    const [rows]=probe(id);
+    return {...base,earnings:rows.map(({period,...row})=>({year:Number(period.slice(0,4)),...row}))};
+  };
+  // The omitted-row controls are intentionally separate from statutory
+  // preparation; these are not instructions to discard actual earnings.
+  for(const [input,expected] of [[base,414320],[inputFor('prior-control'),419710]]) {
+    const result=calculatePension(input);
+    assert.equal(result.final,expected);
+    assert.equal(result.days,7305);
+  }
+  for(const id of ['award-bonus','award-regular','prior-bonus']) {
+    assert.throws(()=>calculatePension(inputFor(id)),/Invalid integer input/);
+  }
+});

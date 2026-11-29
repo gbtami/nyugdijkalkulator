@@ -435,3 +435,7 @@ above remain in force.
   current divisor guidance; add isolated synthetic official-form probes
   outside the supported calculation ledger. Keep zero-day guards intact;
   independent results pending.
+
+- [x] Phase 216: record four screenshot-supported synthetic zero-day oracle
+  outcomes; independently reproduce both controls and preserve statutory
+  rejection of positive zero-day rows. No runtime or release-gate changes.

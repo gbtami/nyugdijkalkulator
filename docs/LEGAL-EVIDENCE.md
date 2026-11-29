@@ -483,3 +483,10 @@ zero-day and annual-input guidance does not establish the corresponding
 2026 tax formula. D for the inspected provisions, U for modern zero-day
 positive-income netting. Separate synthetic oracle probes pending; see
 MISSING-EARNINGS and ORACLE-TESTING. No numerical rule or release change.
+
+Phase 216: screenshot-supported user-reported MÁK synthetic observations
+for 2025/2026 zero-day bonus rows and a 2026 zero-day regular row (2026 award).
+Both bonus cases match their no-bonus controls; the regular case is rejected.
+See ORACLE-TESTING and MISSING-EARNINGS. This is separate implementation
+comparison evidence, not a new legal rule. U remains for positive zero-day
+statutory netting; no numerical or release-gate change.

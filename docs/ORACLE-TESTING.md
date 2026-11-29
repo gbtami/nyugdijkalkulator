@@ -108,7 +108,7 @@ remain. This corroborates the tested ordinary arithmetic, not PDF classification
 EKHO, contractual deductions or unobserved intermediate results. No real
 records, amounts or screenshots are stored. No release-gate change.
 
-## Phase 215 — Isolated zero-day payment research (pending)
+## Phase 215 — Isolated zero-day payment research
 
 These synthetic boundary probes deliberately include inputs rejected by the
 local statutory engine. They are separate from the normal comparison ledger.
@@ -132,4 +132,32 @@ an error as zero or reuse a result with a different period end.
 All histories retain 7,305 earning days. A rejected row, ignored payment,
 accepted payment, or other error are different outcomes. A matching total
 alone does not establish a general legal rule, especially for progressive
-historical PIT or contribution ceilings. No observations yet.
+historical PIT or contribution ceilings. Observations recorded in Phase 216 below.
+
+## Phase 216 — Observed zero-day payment probes
+
+User-reported live MÁK results on 2026-11-29, supported by screenshots of
+all four synthetic probes. The screenshots show the relevant input row(s),
+40 service years and the result or validation error. Earlier rows and the
+server-side calculation were not independently inspected. The intended award
+start is 2026-12-01 (period end 2026-11-30).
+
+| Probe | Observed outcome | Local control (HUF) |
+| --- | --- | ---: |
+| award-bonus | 414,320 HUF; bonus remains 1,200,000, days 0 | 414,320 |
+| award-regular | Validation error for 2026; regular 1,200,000, days 0 | 414,320 |
+| prior-control | 419,710 HUF | 419,710 |
+| prior-bonus | 419,710 HUF; bonus remains 1,200,000, days 0 | 419,710 |
+
+The validation error says annual income and divisor days must both be
+provided if either is provided. In these two tested bonus-only cases the
+visible result is indistinguishable from omitting the bonus, despite the
+amount remaining in the form. This supports an observed form behaviour,
+not a claim about its internal implementation or all years/income types.
+The two controls reproduce exactly in the local engine (7,305 days each).
+Regression tests compare those controls and verify that the raw positive
+zero-day inputs remain rejected by the statutory engine. The comparison
+controls are synthetic, deliberately not a preprocessing fallback for
+actual documents. No new entries in the ordinary oracle ledger; the
+separate observations above preserve the validation failure as an error,
+not a numeric result. No change to release gates.
