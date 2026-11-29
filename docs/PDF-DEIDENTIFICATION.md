@@ -69,10 +69,11 @@ current project policy. See PRIVACY.md for conditions before any collection.
   Within the table band accept simple axis-aligned stroked grid lines and
   single, opaque black filled rectangles with the parser’s thin-rule size
   limits (at most 1.8 and at least 8 PDF points, scaled by page width).
-  Also retain a single opaque white, unstroked background rectangle, whether
-  encoded as a rectangle operator or four connected axis-aligned edges that
-  visit each corner exactly once. It may extend beyond the table band; its
-  original geometry and paint order are preserved by the drawing comparison.
+  Also retain a single opaque white, unstroked background rectangle, which
+  may extend beyond the table band. Both kinds of rectangle can use a rectangle
+  operator or a closed loop of four connected axis-aligned edges that visits
+  each corner exactly once. The drawing comparison verifies original geometry
+  and paint order.
   Other filled shapes remain unsupported; these restrictions intentionally
   limit support for authentic layouts.
 - Copy no source annotations, links or widgets; scrub attachments, metadata,
@@ -114,7 +115,9 @@ number, table kind, one-based semantic column, rounded PDF-point coordinates
 selected numeric token fails the format check; `identifier-match` means it
 matches a detected header identifier. Neither reason prints the token itself.
 Vector-validation failures also report the original page, drawing type, path
-operator counts, bounding box, stroke width and table band.
+operator counts, bounding box, stroke width and table band. For fill-only
+paths, they identify the fill as black, white or other, whether it is opaque
+and whether the path forms a single axis-aligned rectangle.
 Raw exception messages, subprocess stdout/stderr, paths and PDF values are
 not forwarded. Debug does not bypass any validation or save on failure.
 Inspect the reported location locally; do not share raw PDF content.

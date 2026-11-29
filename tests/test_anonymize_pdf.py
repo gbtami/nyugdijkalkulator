@@ -118,6 +118,50 @@ class AnonymizeTests(unittest.TestCase):
                 self.assertTrue(all(d['type'] == 'f' for d in original))
                 self.assertEqual(original, [{k: v for k, v in d.items() if k != 'seqno'} for d in b.get_drawings()])
 
+    def test_four_edge_filled_grid_rules_are_preserved(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            page = doc[1]
+            page.insert_text((40, 20), f'Név: {SECRET} TAJ: 987654321', fontsize=7)
+            # Synthetic horizontal and vertical segments along the existing grid.
+            for box in (fitz.Rect(40, 100, 90, 100.75), fitz.Rect(40, 146, 40.75, 174)):
+                shape = page.new_shape()
+                shape.draw_polyline([box.tl, box.bl, box.br, box.tr, box.tl])
+                shape.finish(color=None, fill=(0, 0, 0), closePath=False)
+                shape.commit()
+            doc.saveIncr()
+            original = [{k: v for k, v in d.items() if k != 'seqno'} for d in page.get_drawings()]
+            for drawing in original[-2:]:
+                self.assertEqual(drawing['type'], 'f')
+                self.assertEqual([item[0] for item in drawing['items']], ['l'] * 4)
+
+        self.assert_verified(self.run_tool('JÓVÁHAGYOM', debug=True))
+        with fitz.open(self.output) as doc:
+            page = doc[1]
+            self.assertEqual(original, [{k: v for k, v in d.items() if k != 'seqno'} for d in page.get_drawings()])
+            self.assertNotIn(SECRET, page.get_text())
+            self.assertNotIn('Minta A', page.get_text())
+
+    def test_unsupported_thin_filled_paths_are_rejected(self):
+        rectangle = [(210, 170), (210, 171), (240, 171), (240, 170), (210, 170)]
+        for points, fill, opacity in (
+            ([(210, 170), (211, 171), *rectangle[2:]], (0, 0, 0), 1),
+            (rectangle, (0.2, 0.2, 0.2), 1),
+            (rectangle, (0, 0, 0), 0.5),
+        ):
+            with self.subTest(points=points, fill=fill, opacity=opacity):
+                self.generate()
+                with fitz.open(self.source) as doc:
+                    shape = doc[1].new_shape()
+                    shape.draw_polyline(points)
+                    shape.finish(color=None, fill=fill, fill_opacity=opacity, closePath=False)
+                    shape.commit()
+                    doc.saveIncr()
+                r = self.run_tool('JÓVÁHAGYOM', debug=True)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn('[non-table vector content]', r.stdout)
+                self.assertFalse(self.output.exists())
+
     def test_white_table_backgrounds_are_preserved(self):
         self.generate()
         with fitz.open(self.source) as doc:
