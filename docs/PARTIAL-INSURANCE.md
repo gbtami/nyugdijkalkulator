@@ -104,3 +104,39 @@ actual daily ceiling for the selected year. The amount-free probe emits
 HUF ceiling, exact boundary and one-forint excess, conflicting flags, duplicate,
 overlap, mismatched days, low wages, default blocking, UI and export. No
 independent award validation or public release change.
+
+## Phase 222 — conditional 2000 wage and bonus with exact unpaid leave
+
+Scope: 2000-01-01–2000-12-31 ordinary employee income, 2026 commencement.
+[1999 CXXV §48(1)](https://njt.jog.gov.hu/jogszabaly/1999-125-00-00)
+sets the daily contribution ceiling to 5,520 HUF. Original
+[1997 LXXX §24(3)](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0)
+explicitly excludes unpaid periods from ceiling days; later versions retain
+that exclusion. The exact consolidated 2000 Tbj text could not be opened;
+use the reduced ceiling as a conditional conservative sufficiency check, not
+as a newly verified general historical ceiling allocation rule. The existing
+2000 ordinary rate evidence (including 1999 XCIX §100(2)), SRV-01/05,
+ORD-08 and MW-01 apply. No new rates or entitlement rule.
+
+Reuse the full-year exact-leave and recognised-service reconciliation from
+phase 168, including disjoint dated unpaid leave, positive reported pension
+contribution, single matched employee insurance and wage, no sickness or
+other income/regime, no unexplained deficit, no clipping. In 2000 only,
+permit a nonnegative separately reported contribution-liable taxable bonus
+in the same wage row. Preserve regular and bonus separately, require the
+combined gross to fit the reduced daily aggregate ceiling and the regular
+wage alone to meet the paid-period minimum (no low-pay historical service
+inference). Do not require bonus payment dates or reconstruct monthly pay.
+The ordinary pension-specific netting retains the distinct bonus component.
+Require explicit opt-in; preserve the conditional label and private MÁK
+prefill rejection. The actual wage/base identity, payment attribution,
+full historical amendment chain and exceptions are unverified. No service
+reduction twice, no change to other years or release gates.
+
+Independent synthetic fixture: 7 days of leave in leap year 2000, 359 divisor
+and recognised days, 1,981,680 HUF reduced ceiling; 600,000 HUF regular and
+25,000 HUF bonus retained. Tests cover exact combined cap, excess, low
+regular wage, negative bonus, inconsistent leave and monetary evidence,
+service mismatch and private export refusal. A de-identified developer
+sample motivates the scenario; no real records are committed and no
+independent award validation is claimed.

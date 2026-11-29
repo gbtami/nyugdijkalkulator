@@ -469,3 +469,10 @@ above remain in force.
   anonymised documents have unchanged extraction and coverage in Phase 221.
   Original-document verification of the generalised boundary remains pending.
   No calculation or release changes.
+
+### Phase 222 — exact unpaid leave with 2000 wage and bonus
+
+Extend the existing conditional historical unpaid-leave preparer to the
+2000 full-year shape, retaining a distinct taxable bonus and checking the
+combined amount against the reduced daily ceiling. See PARTIAL-INSURANCE
+and LEGAL-EVIDENCE. No new statutory engine rules or release gate changes.

@@ -4095,3 +4095,40 @@ test('coverage audit retains service blockers rather than treating zero blocked 
  assert.ok(audit.automatic.blockers.includes('service-unavailable'));
  assert.equal(audit.allExistingScenarios.status,'unavailable');
 });
+
+// Phase 222: an invented leap-year ordinary wage, bonus and exact unpaid leave.
+function leave2000Career(regular=600000,bonus=25000) {
+  const l=career(Array.from({length:20},(_,i)=>wage(2000+i,{serial:i+1})));
+  Object.assign(l.earnings[0],{regular,bonus,paidPensionContribution:50000});
+  l.insurance[0].recognisedDays-=7;
+  l.earnings.push(wage(2000,{serial:50,category:'unpaid',unpaidLeave:true,start:'2000-06-11',end:'2000-06-17',regular:null,unpaidDays:7}));
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  Object.assign(l.serviceStatements[0],{start:'2000-01-01',end:'2019-12-31',years:Math.floor(total/365),days:total%365});
+  // Ordinary capped wages must fit the applicable limits in the synthetic history.
+  for(const w of l.earnings.slice(1,13))w.regular=1200000;
+  return l;
+}
+test('2000 exact unpaid leave opt-in preserves separate bonus, recognised service and reduced cap',()=>{
+  const r=get(leave2000Career()),copy=structuredClone(r);
+  assert.equal(year(prepareSimplifiedPdf(r),2000).status,'unavailable');
+  assert.equal(blockedYearProbe(r).years.find(y=>y.year===2000).historicalUnpaidLeaveScenarioAvailable,true);
+  const p=prepareSimplifiedPdf(r,[2000]),e=year(p,2000);
+  assert.equal(p.status,'prepared');assert.deepEqual(e.row,{year:2000,regular:600000,bonus:25000,exempt:0,days:359,capAlreadyApplied:true});
+  assert.equal(e.trace.historicalCeiling,1981680);assert.equal(e.trace.recognisedDays,359);
+  assert.equal(p.input.serviceDays,7298);assert.equal(p.input.amountServiceDays,7298);
+  assert.ok(p.assumptions.includes('confirmed-historical-unpaid-leave'));
+  const result=estimatePdfComparison(r,[2000]);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  assert.throws(()=>privateMakFill(r,[2000]),/Historical unpaid leave scenario/);
+  assert.deepEqual(r,copy);
+});
+test('2000 unpaid leave checks combined cap and minimum using regular wage alone',()=>{
+  for(const [regular,bonus,accepted] of [[1900000,81680,true],[1900000,81681,false],[100000,500000,false],[600000,-1,false],[600000,0,true]]) {
+    const r=get(leave2000Career(regular,bonus));
+    assert.equal(year(prepareSimplifiedPdf(r,[2000]),2000).status,accepted?'partial-insurance-baseline':'unavailable');
+  }
+});
+test('2000 unpaid leave rejects inconsistent absences or other monetary components',()=>{
+  for(const modify of [l=>l.earnings.at(-1).unpaidDays--,l=>l.earnings.at(-1).bonus=1,l=>delete l.earnings.at(-1).unpaidLeave,l=>l.earnings[0].profitShare=1,l=>l.earnings[0].contributionBase=1,l=>l.earnings[0].paidPensionContribution=null,l=>l.earnings.push({...l.earnings.at(-1),serial:51}),l=>l.serviceStatements[0].days--]) {
+    const l=leave2000Career();modify(l);assert.equal(year(prepareSimplifiedPdf(get(l),[2000]),2000).status,'unavailable');
+  }
+});

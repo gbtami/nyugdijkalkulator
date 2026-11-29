@@ -24,7 +24,8 @@ export interface PartialInsuranceTrace {
 export function partialInsuranceBaseline(review:RegistryReview,entry:AnnualReview,confirmedHistorical=false):{row:PensionRow;trace:PartialInsuranceTrace;proportionalService?:ProportionalServiceTrace}|undefined {
   const {year,issues}=entry;
   const ambiguousHistorical=year===2007&&confirmedHistorical;
-  const historical=(year===2009&&confirmedHistorical)||ambiguousHistorical;
+  const historical2000=year===2000&&confirmedHistorical;
+  const historical=(year===2009&&confirmedHistorical)||ambiguousHistorical||historical2000;
   const allowedAmbiguousIssues=['unrecognised-category','missing-regular','missing-earnings','unpaid-ambiguous'];
   if((!historical&&(year<2013||year>2019))||!issues.includes('partially-recognised-insurance')||
     issues.some(i=>i!=='partially-recognised-insurance'&&i!=='insurance-coverage'&&i!=='partial-document-year'&&!(ambiguousHistorical&&allowedAmbiguousIssues.includes(i)))||
@@ -49,7 +50,10 @@ export function partialInsuranceBaseline(review:RegistryReview,entry:AnnualRevie
   if(i.category!=='employee'||i.start!==w.start||i.end!==w.end||w.start<`${year}-01-01`||w.end>`${year}-12-31`||w.end>=review.start||
     !Number.isSafeInteger(i.recognisedDays)||i.recognisedDays<=0||i.recognisedDays>=calendarDays||
     w.regular===null||!Number.isSafeInteger(w.regular)||w.regular<=0||w.regular>1e12||
-    [w.bonus,w.profitShare,w.exemptRegular,w.exemptBonus,w.contributionBase,w.unpaidDays].some(v=>v!==null&&v!==0))return;
+    [w.profitShare,w.exemptRegular,w.exemptBonus,w.contributionBase,w.unpaidDays].some(v=>v!==null&&v!==0)||
+    (!historical2000&&w.bonus!==null&&w.bonus!==0))return;
+  const bonus=w.bonus??0;
+  if(!Number.isSafeInteger(bonus)||bonus<0||bonus>1e12)return;
   let unpaidLeaveDays=0,sicknessDays=0,last='';
   for(const a of [...absences].sort((a,b)=>a.start.localeCompare(b.start))) {
     if(a.start<w.start||a.end>w.end||a.start<=last||!Number.isSafeInteger(span(a))||span(a)<=0||a.unpaidDays!==span(a)||
@@ -70,8 +74,8 @@ export function partialInsuranceBaseline(review:RegistryReview,entry:AnnualRevie
   // allocation of above-cap earnings. No low-pay historical service inference.
   const limit=historical?dailyCeiling(year):null;
   const historicalCeiling=limit===null?undefined:limit*days;
-  if(historical&&(historicalCeiling===undefined||w.regular>historicalCeiling||w.regular<service.minimumWageTotal||service.amountDays!==service.insuredDays))return;
-  return {row:{year,regular:w.regular,bonus:0,exempt:0,days,...(historical?{capAlreadyApplied:true}:{})},
+  if(historical&&(historicalCeiling===undefined||w.regular+bonus>historicalCeiling||w.regular<service.minimumWageTotal||service.amountDays!==service.insuredDays))return;
+  return {row:{year,regular:w.regular,bonus,exempt:0,days,...(historical?{capAlreadyApplied:true}:{})},
     trace:{calendarDays,recognisedDays:i.recognisedDays,unpaidLeaveDays,sicknessDays,paidPeriodMinimum:service.minimumWageTotal,...(historicalCeiling!==undefined?{historicalCeiling}:{}),...(assumedAbsence?{assumedUnidentifiedAbsenceDays:span(assumedAbsence)}:{})},
     ...(service.amountDays<service.insuredDays?{proportionalService:service}:{})};
 }

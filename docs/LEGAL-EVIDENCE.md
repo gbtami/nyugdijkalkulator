@@ -498,3 +498,11 @@ attribution from payment timing. D for the inspected provisions/reporting
 instructions; U for modern extract payment identity and year mapping.
 See MISSING-EARNINGS phase 217. Narrow 2021–25 amount-free source-shape
 screen and synthetic regressions only; no new preparation, rate or release rule.
+
+Phase 222 **SRV (D, conditional)**: 2000 full-year single ordinary wage and
+separately reported bonus with exact unpaid leave, 2026 award preview.
+1999 CXXV §48(1) establishes the daily cap; original 1997 LXXX §24(3)
+supports the reduced-cap hypothesis; exact 2000 effective consolidation
+unavailable. Existing ORD-08/MW-01/SRV-05 apply. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
+Explicit opt-in and combined cap check; no new rate, no unverified general
+allocation, no release approval or independent award validation.
