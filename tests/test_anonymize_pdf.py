@@ -85,6 +85,23 @@ class AnonymizeTests(unittest.TestCase):
             self.assertIn('Munkaviszony', text)
         self.assertNotIn(SECRET.encode(), self.output.read_bytes())
 
+    def test_alternative_service_statement_introduction(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            doc.delete_page(0)
+            page = doc.new_page(pno=0, width=842, height=595)
+            page.insert_font(fontname='Fixture', fontbuffer=fitz.Font('cjk').buffer)
+            for i, line in enumerate([
+                    'A kimutatáson szereplő adatok alapján a(z) 2006.01.01 és 2025.12.31',
+                    'közötti időszakra vonatkozóan Ön összesen',
+                    '20 év 5 nap nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel',
+                    'rendelkezik.']):
+                page.insert_text((40, 100 + i * 18), line, fontname='Fixture', fontsize=9)
+            doc.saveIncr()
+        self.assert_verified(self.run_tool('JÓVÁHAGYOM'))
+        with fitz.open(self.output) as doc:
+            self.assertIn('20 év 5 nap', doc[0].get_text())
+
     def test_original_table_layout_is_retained(self):
         self.generate()
         self.assert_verified(self.run_tool('JÓVÁHAGYOM'))

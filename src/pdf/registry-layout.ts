@@ -143,7 +143,9 @@ function categoryHint(label:string, ambiguous=false): CategoryHint {
 export function serviceStatements(page: TextPage): ServiceStatement[] {
   const text = page.runs.map(r=>r.text).join(' ').normalize('NFC').replace(/\s+/gu,' ');
   const result: ServiceStatement[] = [];
-  const pattern = /(?:A|a) (\d{4}\.\d{2}\.\d{2}\.?) és (\d{4}\.\d{2}\.\d{2}\.?) (?:dátum közötti )?időszakra vonatkozóan (?:Ön )?összesen (\d+) év (\d+) nap nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel/gu;
+  // Match the explicit date range and entitlement label, not the authority preamble.
+  // Do not skip arbitrary intervening prose or associate unrelated dates.
+  const pattern = /(?<![\p{L}\p{N}.])(\d{4}\.\d{2}\.\d{2}\.?) és (\d{4}\.\d{2}\.\d{2}\.?) (?:(?:dátum )?közötti )?időszakra vonatkozóan (?:Ön )?összesen (\d+) év (\d+) nap nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel(?![\p{L}\p{N}])/giu;
   for (const match of text.matchAll(pattern)) {
     const start=day(match[1]!), end=day(match[2]!);
     const years=Number(match[3]), days=Number(match[4]);

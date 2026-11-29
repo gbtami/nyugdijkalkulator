@@ -64,7 +64,9 @@ current project policy. See PRIVACY.md for conditions before any collection.
   in the rewritten file; this is a best-effort check, not an identity detector.
 - The administrative pages are omitted. A new clearly labelled summary page
   contains only recognised service statement(s), if any were found before the
-  first table. No statement is invented when recognition fails.
+  first table. The shared narrative parser recognises the explicit entitlement
+  label and date range without depending on the authority introduction. No
+  statement is invented when recognition fails.
 - Print distinct words outside the previous redactor's header vocabulary,
   with original PDF page numbers, using only physical header regions. This
   local diagnostic does not change redaction or calculation. An unfamiliar

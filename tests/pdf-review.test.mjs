@@ -324,3 +324,31 @@ test('separate amount-service statement cannot override entitlement narrative',(
  const result=extractRegistryLayout([narrativePage(serviceNarrative('nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel')+' '+serviceNarrative('nyugdíj összegének megállapításához figyelembe vehető szolgálati idővel',3,20))]);
  assert.deepEqual(result.serviceStatements,[{start:'2002-01-01',end:'2006-12-31',years:4,days:12}]);
 });
+
+// Invented dates and counts; only the narrative wording varies.
+const entitlementLabel='nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel';
+const expectedService={start:'2002-01-01',end:'2006-12-31',years:4,days:12};
+for(const prefix of ['A', 'A kimutatáson szereplő adatok alapján a(z)', 'A nyilvántartás szerint']) {
+ for(const range of ['dátum közötti','közötti']) {
+  test(`service statement with ${prefix} and ${range}`,()=>{
+   const lines=[`${prefix} 2002.01.01 és 2006.12.31 ${range} időszakra vonatkozóan Ön`, 'összesen',`4 év 12 nap ${entitlementLabel}`, 'rendelkezik.'];
+   const p={page:1,width:842,runs:lines.map((text,i)=>({text,x:20,y:80+i*14,width:600}))};
+   assert.deepEqual(extractRegistryLayout([p]).serviceStatements,[expectedService]);
+  });
+ }
+}
+test('different introductions deduplicate identical entitlement statements',()=>{
+ const a=serviceNarrative(entitlementLabel);
+ const b=`A kimutatáson szereplő adatok alapján a(z) 2002.01.01 és 2006.12.31 közötti időszakra vonatkozóan Ön összesen 4 év 12 nap ${entitlementLabel}`;
+ assert.deepEqual(extractRegistryLayout([narrativePage(a),narrativePage(b,2)]).serviceStatements,[expectedService]);
+});
+for(const [name,text] of [
+ ['invalid date',`2002.02.30 és 2006.12.31 közötti időszakra vonatkozóan Ön összesen 4 év 12 nap ${entitlementLabel}`],
+ ['reversed dates',`2006.12.31 és 2002.01.01 közötti időszakra vonatkozóan Ön összesen 4 év 12 nap ${entitlementLabel}`],
+ ['impossible duration',`2002.01.01 és 2006.12.31 közötti időszakra vonatkozóan Ön összesen 6 év 12 nap ${entitlementLabel}`],
+ ['invalid residual days',`2002.01.01 és 2006.12.31 közötti időszakra vonatkozóan Ön összesen 4 év 365 nap ${entitlementLabel}`],
+ ['unrelated narrative',`2002.01.01 és 2006.12.31 között született döntés. Ön összesen 4 év 12 nap ${entitlementLabel}`],
+ ['different service type','2002.01.01 és 2006.12.31 közötti időszakra vonatkozóan Ön összesen 4 év 12 nap nyugdíj összegének megállapításához figyelembe vehető szolgálati idővel'],
+]) test(`variant service statement rejects ${name}`,()=>{
+ assert.deepEqual(extractRegistryLayout([narrativePage(text)]).serviceStatements,[]);
+});
