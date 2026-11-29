@@ -1,7 +1,7 @@
 # Experimental local PDF de-identification
 
-This optional developer tool uses PyMuPDF and the existing PDF.js layout
-parser. It does not modify the source. It is not a general PDF sanitizer or
+This optional developer tool uses PyMuPDF and PDF.js physical drawing
+geometry. The existing income parser is used separately for comparison. It does not modify the source. It is not a general PDF sanitizer or
 an anonymity guarantee. Original dates, amounts and relationship descriptions
 can permit re-identification. Even after review the result is sensitive.
 
@@ -41,28 +41,32 @@ current project policy. See PRIVACY.md for conditions before any collection.
 
 ## What is actually preserved
 
-- Retain only recognised table pages, copied from the original PDF; retain
-  original glyphs, fonts, baseline coordinates, page dimensions and ruled grid.
-  No table re-typesetting or rasterisation. Nonessential text, including
-  unrecognised header labels and non-calculation columns, can be removed.
+- Copy the original ruled table pages and preserve **all** table headings and
+  non-employer cells, including columns the calculation does not interpret.
+  No table re-typesetting, vocabulary-based text selection or rasterisation.
+- Detect the physical table boundaries and employer column independently of
+  earnings rows, using the printed `Sorszám` (or `Sorsz.`) and `Foglalkoztató`
+  anchors and continuous physical column borders. Derive the header/body
+  boundary from a full-width horizontal rule. A headerless continuation needs
+  a matching physical grid on the immediately following page. Missing or
+  ambiguous anchors/borders are still unsupported. This is not a universal
+  table recogniser; a novel layout may require more work.
+- Remove employer-column body glyphs and text outside the detected tables.
+  Determine text ownership from the actual MuPDF glyph geometry, not estimated
+  PDF.js token widths. Reject text crossing the employer boundary or an
+  ambiguous table boundary. Preserve even unfamiliar role labels, numeric
+  formats and extra columns: review those cells for identifying information
+  in the local preview. Independently check for known source header identifiers
+  in the rewritten file; this is a best-effort check, not an identity detector.
 - The administrative pages are omitted. A new clearly labelled summary page
-  contains only the recognised service statement(s) needed by the parser.
-- Redact all non-selected glyphs including employer-column contents and page
-  headers. Select semantic header vocabulary, numeric cells and role tokens
-  through the parser's local geometry callback; refuse ambiguous mappings.
-  A recognised wrapped heading in the ruled header is selected only once,
-  even if its baseline is below the date headings. The same word in a
-  numeric data cell remains invalid.
-  For a role run, validate every token in the original PDF.js text item and
-  match the complete item at its original origin. PyMuPDF must find a unique
-  sequence with every glyph inside the physical role cell. This avoids
-  estimating individual word positions from total width in proportional fonts.
-  The existing closed-row merged-insurance-date parser exception is also
-  carried through the private geometry callback. Only those two date tokens
-  may bypass proportional token-width boundaries; PyMuPDF must independently
-  locate a unique matching sequence of original glyphs fully inside each
-  physical date cell. Employer text is never selected by this exception.
-  All other boundary checks and post-redaction equivalence checks remain.
+  contains only recognised service statement(s), if any were found before the
+  first table. No statement is invented when recognition fails.
+- Print distinct words outside the previous redactor's header vocabulary,
+  with original PDF page numbers, using only physical header regions. This
+  local diagnostic does not change redaction or calculation. An unfamiliar
+  word is not necessarily a missing semantic parser rule; it may be a harmless
+  label, punctuation or a previously ignored column. Inspect before sharing
+  any diagnostic text; headings themselves could contain identifying details.
 - Remove whole image and decorative vector objects confined above or below
   the ruled table band, including logos and header/footer separator lines.
   Bound each margin redaction by the paint bounds (including stroke width)
@@ -97,11 +101,16 @@ current project policy. See PRIVACY.md for conditions before any collection.
   opaque stroke when the two paints are consecutive and use identical glyphs
   and colour. Compare complete parsed records and service statements
   (normalising page indices), structural counters, annual review, default and
-  all-year conditional preparation and calculation for 2026-12-01.
-  Comparison means equivalence, not legal correctness. Reject on any mismatch.
+  all-year conditional preparation and calculation for 2026-12-01 when the
+  original parser recognises the source without structural issues and finds a
+  service statement. Reject a mismatch for such a source. If the original is
+  not fully understood, the geometry-based preview can still be approved, but
+  the tool explicitly reports that calculation equivalence was not verified.
+  Geometry verification remains mandatory. Comparison means equivalence, not
+  legal correctness.
 - The private helper's plan and comparison inputs stay in captured subprocess
   memory. Never invoke `pdf-deidentify.mjs plan` directly on a real document;
-  it emits sensitive financial and role data. Fixed diagnostic codes by default.
+  it emits sensitive service data and document geometry. Fixed diagnostic codes by default.
 
 ## Local troubleshooting
 
@@ -115,28 +124,19 @@ For local development when the sanitized diagnostic is insufficient, use:
 uv run --offline --no-sync python scripts/anonymize-pdf.py --debug-raw original.pdf test-copy.pdf
 ```
 
-This explicit opt-in prints the original Python traceback, helper stderr
-(including the JavaScript stack), and the offending cell token when available.
-It can expose private text and file paths; inspect it locally, do not capture
-or share the raw output. Helper stdout (the sensitive redaction plan) is
-still captured, never dumped. The default and `--debug` modes remain sanitized.
-Neither debug mode bypasses validation.
+This explicit opt-in prints the original Python traceback and helper stderr
+(including the JavaScript stack). It can expose private text and file paths;
+inspect it locally, do not capture or share the raw output. Helper stdout
+(the sensitive redaction plan) is still captured, never dumped. Ordinary error
+messages and `--debug` stack frames remain sanitized. The local header summary
+can include unfamiliar text, so inspect it before sharing. Neither debug mode
+bypasses validation.
 
-Safe debug mode writes progress stages and sanitized Python/JavaScript stack
-locations to stderr. Cell-validation failures include the original PDF page
-number, table kind, one-based semantic column, rounded PDF-point coordinates
-(top-left origin), and a fixed reason code. `numeric-format` means that a
-selected numeric token fails the format check; `identifier-match` means it
-matches a detected header identifier. Neither reason prints the token itself.
-Glyph-mapping failures report the original page, PDF-point coordinates and
-whether no match, multiple matches or an overlapping selection was found.
 Vector-validation failures also report the original page, drawing type, path
 operator counts, bounding box, stroke width and table band. For fill-only
 paths, they identify the fill as black, white or other, whether it is opaque
-and whether the path forms a single axis-aligned rectangle.
-Raw exception messages, subprocess stdout/stderr, paths and PDF values are
-not forwarded. Debug does not bypass any validation or save on failure.
-Inspect the reported location locally; do not share raw PDF content.
+and whether the path forms a single axis-aligned rectangle. Inspect the
+reported location locally.
 
 ## Validation
 

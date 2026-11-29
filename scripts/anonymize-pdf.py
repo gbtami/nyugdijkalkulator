@@ -29,53 +29,65 @@ def helper(mode, *paths, debug=False, raw_debug=False):
 
 
 def glyphs(page):
-    # Use original glyph positions, not replacement text boxes. The two PDF
-    # engines must agree on every selected token before anything can be saved.
+    # Use original glyph positions, not replacement text boxes.
     return [{**c, 'font': span['font'], 'size': span['size']} for block in page.get_text('rawdict', clip=fitz.INFINITE_RECT(), flags=fitz.TEXTFLAGS_RAWDICT & ~fitz.TEXT_PRESERVE_IMAGES)['blocks']
             if block['type'] == 0 for line in block['lines'] for span in line['spans']
             for c in span['chars'] if not c['c'].isspace()]
 
 
-class GlyphMappingError(ValueError):
-    def __init__(self, source_page, run, reason):
-        super().__init__('glyph mapping')
-        self.details = (f'page={source_page} x={run["x"]:.2f} y={run["y"]:.2f} '
-                        f'reason={reason}')
+def geometric_glyphs(page, tables, vocabulary):
+    """Keep every glyph in a physical table except employer body glyphs.
 
-
-def selected_glyphs(page, runs, source_page=None):
+    Use MuPDF's actual glyph bounds, not PDF.js proportional token offsets.
+    A glyph crossing a redaction boundary is ambiguous and stops the tool.
+    """
     chars = glyphs(page)
     selected = set()
-    for r in runs:
-        cell = r.get('dateCell', r.get('roleCell'))
-        line = sorted((i for i, c in enumerate(chars) if abs(c['origin'][1] - r['y']) < .8),
-                      key=lambda i: chars[i]['origin'][0])
-        expected = unicodedata.normalize('NFC', ''.join(r['text'].split()))
-        matches = []
-        for start, i in enumerate(line):
-            if 'dateCell' not in r and abs(chars[i]['origin'][0] - r['x']) > 5:
+    unknown = set()
+    words = page.get_text('words', clip=fitz.INFINITE_RECT())
+    # The geometry must independently agree with the physical employer heading.
+    # Do not silently redact an adjacent column because of token approximation.
+    for t in tables:
+        left, right = t['edges'][t['employer']:t['employer']+2]
+        if t['header']:
+            anchors = [w for w in words if t['top'] < w[3] <= t['bodyTop']+.5
+                       and left <= w[0] <= w[2] <= right
+                       and unicodedata.normalize('NFC', w[4]).casefold() == 'foglalkoztató']
+            if len(anchors) != 1:
+                raise ValueError('uncertain employer column')
+            for w in words:
+                if (t['left'] <= (w[0]+w[2])/2 <= t['right'] and
+                        t['top'] < (w[1]+w[3])/2 < t['bodyTop']):
+                    if re.fullmatch(r'\d{4}\.\d{2}\.\d{2}\.?', w[4]):
+                        raise ValueError('uncertain table geometry')
+                    for token in unicodedata.normalize('NFC', w[4]).casefold().split():
+                        if token not in vocabulary:
+                            unknown.add(token)
+        for w in words:
+            x0,y0,x1,y1,*_ = w
+            if t['top'] < (y0+y1)/2 < t['bottom'] and any(x0+.5 < x < x1-.5 for x in (t['left'], t['right'])):
+                raise ValueError('uncertain table geometry')
+            if t['bodyTop'] < (y0+y1)/2 < t['bottom'] and any(x0+.1 < x < x1-.1 for x in (left,right)):
+                raise ValueError('uncertain employer boundary')
+    for i,c in enumerate(chars):
+        x0,y0,x1,y1 = c['bbox']
+        x,y = (x0+x1)/2, c['origin'][1]
+        for t in tables:
+            if not (t['left'] <= x <= t['right'] and t['top'] < y < t['bottom']):
                 continue
-            indices = line[start:start+len(expected)]
-            actual = unicodedata.normalize('NFC', ''.join(chars[j]['c'] for j in indices))
-            if actual != expected:
-                continue
-            if cell is not None:
-                # PDF.js may merge the two dates and employer into one run.
-                # Check physical cell ownership for those dates and for the
-                # complete role-only runs matched at their original origin.
-                left, right = cell
-                if not all(left <= chars[j]['bbox'][0] and chars[j]['bbox'][2] <= right
-                           for j in indices):
-                    continue
-            matches.append(indices)
-        if len(matches) != 1:
-            reason = 'ambiguous-match' if matches else 'no-match'
-            raise GlyphMappingError(source_page or page.number + 1, r, reason)
-        indices = matches[0]
-        if selected.intersection(indices):
-            raise GlyphMappingError(source_page or page.number + 1, r, 'overlapping-match')
-        selected.update(indices)
-    return chars, selected
+            if y0<t['top']-.5 or y1>t['bottom']+.5 or x0<t['left']-.5 or x1>t['right']+.5:
+                raise ValueError('uncertain table geometry')
+            left,right=t['edges'][t['employer']:t['employer']+2]
+            if y>t['bodyTop']:
+                if y0<t['bodyTop']-.5 or any(x0+.1<edge<x1-.1 for edge in (left,right)):
+                    raise ValueError('uncertain employer boundary')
+                if left<=x<=right:
+                    break
+            elif y1>t['bodyTop']+.5:
+                raise ValueError('uncertain table geometry')
+            selected.add(i)
+            break
+    return chars, selected, unknown
 
 
 def fingerprint(chars):
@@ -315,14 +327,34 @@ def remove_margin_graphics(page, top, bottom, source_page):
     return grid
 
 
+def known_identifiers(document):
+    """Best-effort cross-check; not a general identity detector."""
+    values = set()
+    for page in document:
+        text = ' '.join(page.get_text().split())
+        for pattern in (
+                r'\bTAJ(?:\s+száma)?\s*:\s*(\d{3}[ -]?\d{3}[ -]?\d{3})(?!\d)',
+                r'\bÜgyszám\s*:\s*([\w/.-]+)',
+                r'\bNév\s*:\s*([^:]{1,160}?)(?=\s+(?:TAJ|Ügyszám)\b)'):
+            for m in re.finditer(pattern, text, re.IGNORECASE):
+                value = m[1].strip().casefold()
+                if len(value) >= 5:
+                    values.add(value)
+                    if re.fullmatch(r'\d[\d -]+', value):
+                        values.add(re.sub(r'\D', '', value))
+    return values
+
+
 def redact(source, plan, target):
     # Copy only table pages; do not copy document-level objects, annotations,
     # links or widgets. Remove graphics confined to the page margins; reject
     # unsupported graphics within the table band.
     expected = []
+    unknown_headers = {}
     with fitz.open(source) as original, fitz.open() as doc:
         if original.needs_pass or original.is_repaired:
             raise ValueError('unsupported PDF')
+        identifiers = known_identifiers(original)
         summary = doc.new_page(width=842, height=595)
         font = fitz.Font('cjk')
         summary.insert_font(fontname='LocalFont', fontbuffer=font.buffer)
@@ -347,14 +379,14 @@ def redact(source, plan, target):
             # Only ordinary table rules and plain white backgrounds are accepted.
             # Extra insurance columns
             # may extend past the parser's semantic columns; preserve their grid.
-            if not data['horizontal'] or not data['vertical']:
-                raise ValueError('missing grid')
-            top = min(r['top'] for r in data['vertical'])
-            bottom = max(r['bottom'] for r in data['vertical'])
-            chars, keep = selected_glyphs(page, data['runs'], data['page'])
+            top = min(t['top'] for t in data['tables'])
+            bottom = max(t['bottom'] for t in data['tables'])
+            chars, keep, unknown = geometric_glyphs(page, data['tables'], set(plan['headerWords']))
+            for word in unknown:
+                unknown_headers.setdefault(word, set()).add(data['page'])
             text_before = fingerprint(chars[i] for i in keep)
             grid = remove_margin_graphics(page, top, bottom, data['page'])
-            chars, keep = selected_glyphs(page, data['runs'], data['page'])
+            chars, keep, _ = geometric_glyphs(page, data['tables'], set(plan['headerWords']))
             if not glyph_layout_matches(text_before, (chars[i] for i in keep)):
                 raise ValueError('layout changed')
             expected.append((text_before, grid))
@@ -383,14 +415,19 @@ def redact(source, plan, target):
                 or any(doc.xref_get_key(xref, 'Subtype') == ('name', '/Image')
                        for xref in range(1, doc.xref_length()))):
             raise ValueError('unexpected document content')
+        for page in doc:
+            text = ' '.join(page.get_text().casefold().split())
+            if any(re.search(r'(?<!\w)' + re.escape(value) + r'(?!\w)', text) for value in identifiers):
+                raise ValueError('identifier remains')
         for page, data, (text_before, grid_before) in zip(list(doc)[1:], plan['pages'], expected, strict=True):
-            chars, keep = selected_glyphs(page, data['runs'], data['page'])
+            chars, keep, _ = geometric_glyphs(page, data['tables'], set(plan['headerWords']))
             if len(chars) != len(keep) or page.get_images() or page.get_image_info() or page.get_xobjects() or page.get_oc_items() or list(page.annots() or []) or page.get_links():
                 raise ValueError('unexpected retained content')
             if not glyph_layout_matches(text_before, chars) or drawing_fingerprint(page) != grid_before:
                 raise ValueError('layout changed')
             if not standard_text(page):
                 raise ValueError('nonstandard text')
+    return unknown_headers
 
 
 def debug_trace(error):
@@ -407,22 +444,6 @@ def debug_helper(stderr):
         frame = re.fullmatch(r'Private PDF debug frame (\d{1,5}):(\d{1,5})', line)
         if frame:
             print(f'[debug]   pdf-deidentify.mjs:{frame[1]}:{frame[2]}', file=sys.stderr)
-        if not line.startswith('Private PDF debug cell '):
-            continue
-        try:
-            cell = json.loads(line.removeprefix('Private PDF debug cell '))
-            if not isinstance(cell, dict) or set(cell) != {'page', 'table', 'column', 'x', 'y', 'reason'}:
-                continue
-            if (cell['table'] not in ('insurance', 'earnings') or
-                    cell['reason'] not in ('boundary', 'source-boundary', 'role-format', 'numeric-format', 'identifier-match')):
-                continue
-            if not all(type(cell[k]) is int and lo <= cell[k] <= hi
-                       for k, lo, hi in (('page', 1, 100), ('column', 0, 12), ('x', -2000, 2000), ('y', -2000, 2000))):
-                continue
-            print(f'[debug] page={cell["page"]} table={cell["table"]} column={cell["column"] + 1} '
-                  f'x={cell["x"]} y={cell["y"]} reason={cell["reason"]}', file=sys.stderr)
-        except (ValueError, TypeError):
-            continue
 
 
 def main():
@@ -437,8 +458,6 @@ def main():
         print('[debug] Raw local diagnostics may contain private PDF text and paths. Do not share.', file=sys.stderr)
 
     def report_error(error):
-        if args.debug and isinstance(error, GlyphMappingError):
-            print(f'[debug] glyph {error.details}', file=sys.stderr)
         if args.debug and isinstance(error, VectorContentError):
             print(f'[debug] vector {error.details}', file=sys.stderr)
         if args.debug_raw:
@@ -470,18 +489,28 @@ def main():
         with tempfile.TemporaryDirectory(prefix='nyugdij-preview-') as tmp:
             preview = Path(tmp) / 'preview.pdf'
             stage = progress('végleges kitakarás')
-            redact(source, plan, preview)
+            unknown_headers = redact(source, plan, preview)
             del plan
             stage = progress('számítási adatok összehasonlítása')
-            if helper('verify', source, preview, debug=args.debug, raw_debug=args.debug_raw).strip() != b'OK':
+            comparison = helper('verify', source, preview, debug=args.debug, raw_debug=args.debug_raw).strip()
+            if comparison not in (b'OK', b'UNAVAILABLE'):
                 raise ValueError('verification')
             checked = preview.read_bytes()
             digest = hashlib.sha256(checked).digest()
-            print('A felismert adatok és a 2026.12.01-i számítási ellenőrzések egyeznek.')
+            if comparison == b'OK':
+                print('A felismert adatok és a 2026.12.01-i számítási ellenőrzések egyeznek.')
+            else:
+                print('A parser nem tudta mindkét dokumentumot teljesen értelmezni; számítási egyezés nem igazolt.')
+            print(f'A korábbi fejlécszótárban nem szereplő szavak (megtartva, {len(unknown_headers)} különböző):')
+            if not unknown_headers:
+                print('  Nincs.')
+            for word, pages in sorted(unknown_headers.items()):
+                # Local informational output, never interpret control characters.
+                print(f'  {json.dumps(word, ensure_ascii=False)} – eredeti oldal: {", ".join(map(str, sorted(pages)))}')
             print('A megtartott táblázatszöveg betűtípusa, helye és a vonalrajz egyezik.')
             print('Nyissa meg ezt az ELŐNÉZETET helyi, offline PDF-olvasóban:')
             print(preview)
-            print('Ellenőrizze MINDEN oldalt: név, TAJ, ügyszám, munkáltató, egyéb azonosítók.')
+            print('Ellenőrizze MINDEN oldalt és oszlopot: név, TAJ, ügyszám, munkáltató, egyéb azonosítók.')
             print('A helyi előnézet átmeneti fájl; ellenőrzés után zárja be az olvasót.')
             print('A dátumok és keresetek megmaradnak; az irat továbbra is azonosítható lehet.')
             print('Ne töltse fel GitHubra vagy külső szolgáltatásba. Zárja be az előnézetet.')
@@ -507,20 +536,20 @@ def main():
         # stderr (e.g. dependency failures) can include private paths.
         message = re.search(rb'^Private PDF redaction check failed \(([a-z ]{1,60})\)\. No records printed\.$', e.stderr or b'', re.M)
         codes = {'limits', 'rotation or page dimensions', 'unsupported layout',
-                 'reconstruction requires ruled columns', 'reconstruction table bounds',
-                 'cell boundary', 'role source crosses cell', 'unexpected role text',
-                 'unexpected numeric text', 'employer text overlaps role', 'records differ',
-                 'review differs', 'estimate differs', 'arguments', 'PDF or dependency error'}
+                 'records differ',
+                 'review differs', 'estimate differs', 'arguments', 'PDF or dependency error',
+                 'uncertain table geometry', 'uncertain employer column', 'uncertain continuation grid'}
         code = message.group(1).decode('ascii') if message else ''
         print(f'A művelet nem fejeződött be ({stage}).' + (f' [{code}]' if code in codes else ''))
         report_error(e)
         return 1
     except ValueError as e:
         codes = {'destination', 'unsupported PDF', 'too many statements', 'complex graphics',
-                 'page geometry', 'missing grid', 'non-table vector content', 'glyph mapping',
+                 'page geometry', 'non-table vector content',
                  'graphics intersects table', 'unsupported form or layer', 'unexpected retained graphics',
                  'invalid glyph geometry', 'unexpected document content', 'unexpected retained content',
-                 'layout changed', 'nonstandard text', 'verification', 'preview changed'}
+                 'layout changed', 'nonstandard text', 'verification', 'preview changed',
+                 'uncertain table geometry', 'uncertain employer column', 'uncertain employer boundary', 'identifier remains'}
         code = str(e) if str(e) in codes else 'invalid input'
         print(f'A művelet nem fejeződött be ({stage}). [{code}]')
         report_error(e)

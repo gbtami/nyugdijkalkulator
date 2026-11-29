@@ -378,18 +378,6 @@ class AnonymizeTests(unittest.TestCase):
             self.assertEqual(original, after[1].search_for(label))
             self.assertNotIn('Minta A', after[1].get_text())
 
-    def test_role_run_must_fit_physical_cell(self):
-        module = load_anonymizer()
-        with fitz.open() as doc:
-            page = doc.new_page()
-            page.insert_text((40, 80), 'Fictional role', fontsize=8)
-            role = {'text': 'Fictional role', 'x': 40, 'y': 80, 'roleCell': [39, 95]}
-            _, selected = module.selected_glyphs(page, [role])
-            self.assertEqual(len(selected), len('Fictionalrole'))
-            with self.assertRaisesRegex(module.GlyphMappingError, 'glyph mapping') as error:
-                module.selected_glyphs(page, [{**role, 'roleCell': [39, 70]}], source_page=4)
-            self.assertEqual(error.exception.details, 'page=4 x=40.00 y=80.00 reason=no-match')
-
     def test_glyph_layout_tolerates_only_sub_millipoint_drift(self):
         module = load_anonymizer()
         glyph = {'c': 'W', 'font': 'Synthetic', 'size': 8,
@@ -403,84 +391,81 @@ class AnonymizeTests(unittest.TestCase):
 
     def test_merged_insurance_dates_preserve_original_glyphs(self):
         self.generate('--merged-insurance-dates')
-        # Only synthetic input: inspect the plan to prove this actually
-        # exercises PDF.js merging rather than the ordinary separate cells.
-        plan = json.loads(subprocess.check_output(
-            ['node', 'scripts/pdf-deidentify.mjs', 'plan', str(self.source)], cwd=ROOT, timeout=30))
-        dates = [r for p in plan['pages'] for r in p['runs'] if 'dateCell' in r]
-        self.assertEqual(len(dates), 2)
-        self.assertTrue(all(r['x'] + r['width'] > r['dateCell'][1] + 2 for r in dates))
         self.assert_verified(self.run_tool('JÓVÁHAGYOM'))
         with fitz.open(self.source) as before, fitz.open(self.output) as after:
-            for r in dates:
-                self.assertEqual(before[1].search_for(r['text']), after[1].search_for(r['text']))
+            for date in ('2006.01.01.', '2006.12.31.'):
+                self.assertEqual(before[1].search_for(date), after[1].search_for(date))
             self.assertNotIn('WWWWWW', after[1].get_text())
 
-    def test_merged_date_physical_boundary_is_required(self):
-        self.generate('--merged-insurance-dates')
-        module = load_anonymizer()
-        with fitz.open(self.source) as doc:
-            date = {'text': '2006.01.01.', 'x': 91.5, 'y': 164, 'width': 64, 'dateCell': [90, 145]}
-            _, selected = module.selected_glyphs(doc[1], [date])
-            self.assertEqual(len(selected), len(date['text']))
-            # Even a correct date string must not survive if the actual glyphs
-            # cross the selected cell edge.
-            with self.assertRaisesRegex(ValueError, 'glyph mapping'):
-                module.selected_glyphs(doc[1], [{**date, 'dateCell': [90, 140]}])
-
-    def test_header_word_in_numeric_body_is_still_rejected(self):
+    def test_unknown_headers_and_noncalculation_columns_are_preserved(self):
         self.generate()
         with fitz.open(self.source) as doc:
-            doc[1].insert_text((410, 173), 'száma', fontsize=3)
+            doc[1].insert_text((470, 140), 'Ismeretlen', fontsize=5)
+            doc[1].insert_text((565, 170), 'Peldaszoveg', fontsize=5)
             doc.saveIncr()
-        r = self.run_tool('JÓVÁHAGYOM', debug=True)
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn('reason=numeric-format', r.stderr)
-        self.assertFalse(self.output.exists())
+        result = self.run_tool('JÓVÁHAGYOM')
+        self.assert_verified(result)
+        self.assertIn('ismeretlen', result.stdout)
+        self.assertNotIn('peldaszoveg', result.stdout.casefold())
+        with fitz.open(self.source) as before, fitz.open(self.output) as after:
+            for word in ('Ismeretlen', 'Peldaszoveg', 'Keszonos'):
+                self.assertTrue(before[1].search_for(word))
+                self.assertEqual(before[1].search_for(word), after[1].search_for(word))
+            self.assertEqual([w[:5] for w in before[1].get_text('words') if w[4] in ('N', '0')],
+                             [w[:5] for w in after[1].get_text('words') if w[4] in ('N', '0')])
+            self.assertNotIn('Minta A', after[1].get_text())
 
-    def test_debug_numeric_format_reports_location_without_text(self):
+    def test_unrecognised_semantic_header_does_not_prevent_redaction(self):
         self.generate()
         with fitz.open(self.source) as doc:
-            # Additional text in a recognised-days cell, on a separate baseline.
-            doc[1].insert_text((410, 173), SECRET, fontsize=3)
+            page = doc[1]
+            for rect in page.search_for('Figyelembe'):
+                page.add_redact_annot(rect, fill=False)
+            page.apply_redactions(images=0, graphics=0)
+            page.insert_text((397, 120), 'Másik', fontsize=7)
             doc.saveIncr()
-        normal = self.run_tool('JÓVÁHAGYOM')
-        self.assertIn('[unexpected numeric text]', normal.stdout)
-        self.assertNotIn('[debug]', normal.stderr)
-        r = self.run_tool('JÓVÁHAGYOM', debug=True)
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn('page=2 table=insurance column=6 x=410 y=173 reason=numeric-format', r.stderr)
-        self.assertIn('pdf-deidentify.mjs:', r.stderr)
-        self.assertIn('anonymize-pdf.py:', r.stderr)
-        self.assertNotIn(SECRET, r.stdout + r.stderr)
-        self.assertNotIn(str(self.source), r.stdout + r.stderr)
-        self.assertFalse(self.output.exists())
+        r = self.run_tool('JÓVÁHAGYOM')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('számítási egyezés nem igazolt', r.stdout)
+        self.assertIn('másik', r.stdout)
+        with fitz.open(self.output) as doc:
+            self.assertIn('Másik', doc[1].get_text())
+            self.assertNotIn('Minta A', doc[1].get_text())
 
-    def test_raw_debug_prints_full_tracebacks_and_offending_token(self):
+    def test_employer_boundary_crossing_is_rejected(self):
         self.generate()
         with fitz.open(self.source) as doc:
-            doc[1].insert_text((410, 173), SECRET, fontsize=3)
+            doc[1].insert_text((290, 173), SECRET, fontsize=7)
             doc.saveIncr()
         r = self.run_tool('JÓVÁHAGYOM', raw_debug=True)
         self.assertNotEqual(r.returncode, 0)
+        self.assertIn('[uncertain employer boundary]', r.stdout)
         self.assertIn('Traceback (most recent call last):', r.stderr)
-        self.assertIn('subprocess.CalledProcessError', r.stderr)
-        self.assertIn('Error: unexpected numeric text', r.stderr)
-        self.assertIn('Private PDF debug token "'+SECRET+'"', r.stderr)
-        self.assertIn('numeric-format', r.stderr)
         self.assertFalse(self.output.exists())
 
-    def test_debug_identifier_match_is_distinct_and_value_free(self):
+    def test_missing_header_separator_is_rejected(self):
         self.generate()
         with fitz.open(self.source) as doc:
-            # Synthetic header case number coincides with a synthetic wage.
+            page = doc[1]
+            xref, = page.get_contents()
+            stream = doc.xref_stream(xref)
+            rule = b'n 40 449 m 815 449 l S'
+            self.assertIn(rule, stream)
+            doc.update_stream(xref, stream.replace(rule, b'', 1))
+            doc.saveIncr()
+        r = self.run_tool('JÓVÁHAGYOM', debug=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('[uncertain table geometry]', r.stdout)
+        self.assertFalse(self.output.exists())
+
+    def test_known_header_identifier_in_retained_cell_is_rejected(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
             doc[3].insert_text((40, 20), 'Ügyszám: 3600000', fontsize=7)
             doc.saveIncr()
         r = self.run_tool('JÓVÁHAGYOM', debug=True)
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn('[unexpected numeric text]', r.stdout)
-        self.assertIn('table=earnings column=7', r.stderr)
-        self.assertIn('reason=identifier-match', r.stderr)
+        self.assertIn('[identifier remains]', r.stdout)
         self.assertNotIn('3600000', r.stdout + r.stderr)
         self.assertFalse(self.output.exists())
 

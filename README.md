@@ -46,7 +46,9 @@ A biztonsági és adatvédelmi ellenőrzés még nem zárult le. Saját, valódi
 ## PDF-adatmentesítés (kísérleti fejlesztői eszköz)
 
 Az opcionális helyi Python-eszköz eltávolítja a felismert azonosítókat és a
-munkáltatók nevét, miközben megtartja a számításhoz szükséges eredeti táblázatokat.
+munkáltatói oszlop adatait, miközben megtartja az eredeti táblázatok minden
+fejlécét és a többi oszlop adatait. A korábbi fejlécszótárban nem szereplő
+szavakat külön felsorolja; ezeket nem törli.
 A mentés előtt kötelező a helyi előnézet ellenőrzése és jóváhagyása. A keresetek
 és dátumok továbbra is személyes adatnak minősülhetnek; az eredmény nem garantáltan
 anonim, és egyelőre nem küldhető be a projektnek. Az eszköz futtatásához az
