@@ -459,3 +459,11 @@ format, U for modern extract column migration and actual deductions. See
 [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md), phase 212. The local
 blocked-year probe now separates legacy remuneration and base comparisons;
 no calculation or independent validation changes.
+
+Phase 213: 8892 original manual §§2.3.1, 2.4.1, 2.5.1 and 3.1.6–12
+confirms distinct annual wages/bonus/distribution fields, separate annual
+mandate amount and intervals, payment-only code 99 and dated/count-only
+absence reporting. D for the inspected format, U for modern mapping and
+individual pension eligibility. See ORDINARY-INSURED-INCOME and
+MISSING-EARNINGS phase 213; reverse calendar coverage is diagnostic only.
+No executable statutory rule or independent validation change.

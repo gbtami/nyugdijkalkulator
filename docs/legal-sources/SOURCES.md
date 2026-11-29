@@ -95,7 +95,7 @@ legislation or independently verified pension award calculations.
 
 | Local file | Cabinet member | Pages | Relevant evidence |
 |---|---|---:|---|
-| `reporting/8892-felhasznaloi.pdf` | F8892FELHPDF | 21 | §§2.3.2.2, 3.1.6, 3.1.8, pp. 8, 13–14; historical membership and family member codes, earnings and ten-hour units |
+| `reporting/8892-felhasznaloi.pdf` | F8892FELHPDF | 21 | §§2.3.1, 2.4.1, 2.5.1, 3.1.6–12, pp. 7–10, 13–16; membership and family member codes, annual earnings, ten-hour units, payment-only code 99, mandate and absence records |
 | `reporting/TBJAR96-felhasznaloi.pdf` | TBFELHPDF | 23 | §2.3.1, p. 11; two relationship groups |
 | `reporting/TBJAR96-rekordleiras.pdf` | TBIMPREKPDF | 7 | Records 24–29, pp. 3–5; JEL/JENYI and contribution fields |
 | `reporting/NYENYI97-felhasznaloi.pdf` | NYFELHPDF | 25 | §8, p. 25; explicit 1997 program scope; §9, proprietary data integrity constraints |

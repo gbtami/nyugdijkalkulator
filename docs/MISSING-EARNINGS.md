@@ -69,3 +69,38 @@ inputs. Only matched historical traces are included; mixed or blocked years
 are not comprehensively listed. No network request, persistence, CLI export,
 new personal data fixture, pension formula or release change. Synthetic tests
 check the interval boundaries, coverage reconciliation, gaps and reason codes.
+
+## Phase 213 — 8892 payment-only and absence evidence
+
+Original ONYF `reporting/8892-felhasznaloi.pdf` (private verified archive,
+PDF pp. 7–10, 13–16, especially §§2.3.1, 2.4.1, 2.5.1 and 3.1.6–12)
+documents retrospective earnings reporting from 1988-01-01 through
+1992-02-29. This is a reporting-format interval, not a universal statutory
+contribution-ceiling boundary (company-member rules differ).
+
+The manual explicitly permits application-quality code 99 for a fictitious
+relationship recording wage-like payments after insurance terminated, e.g.
+a payment in March 1988 relating to employment that ended in 1987. Only
+income records are permitted for that code, not absence or sick-leave
+records. It also permits absence records containing just a count and reason
+rather than an exact date interval. The two forms are alternatives; do not
+invent dates or assume that a missing date means no absence.
+
+A payment record without matching calendar insurance is thus not necessarily
+a corrupted record, nor evidence of additional recognised service or divisor
+days. This does not establish modern registry mapping, eligibility of any
+particular payment under Tny §22, or its proper allocation. See
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) phase 213 for the
+remaining reporting distinctions.
+
+The amount-free blocked-year probe now reports
+`earningsInsuranceCalendarCoverage`, the reverse of
+`insuranceCalendarCoverage`: for each earnings row, the union of insurance
+row intervals covers none, part or all of its calendar-year slice. This is
+calendar coverage irrespective of relationship identity or recognised day
+counts, not proof of insurance, paid days, payment eligibility, code 99 or
+any specific cause of a gap. It never changes preparation or makes an
+unmatched payment calculable. Synthetic tests cover adjacent intervals,
+partial and absent coverage, cross-year clipping, partial recognition,
+privacy and unchanged input. No independent authority result, calculation,
+parser, default probe or release-gate change.

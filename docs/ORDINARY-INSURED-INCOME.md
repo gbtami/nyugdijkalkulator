@@ -1136,3 +1136,46 @@ newly verified field mappings. Tests in `pdf-probe-details.test.mjs` cover
 both labels, equal and differing fields, early ceilings, zero/negative
 contributions, exemption presence, transition boundaries, post-1996 exclusion,
 privacy and unchanged review input. No independent authority result.
+
+## Phase 213 — Original 8892 record semantics
+
+Original ONYF `reporting/8892-felhasznaloi.pdf`, SHA256 verified against the
+private catalogue; PDF pp. 7–10, 13–16, with record tables pp. 13–14 visually
+checked. §§2.3.1, 2.4.1, 2.5.1 and 3.1.6–12 document retrospective reporting
+for 1988-01-01–1992-02-29, not all of calendar 1992. This manual is technical
+source evidence, not a new tax or contribution enactment.
+
+| Record | Original field semantics |
+| --- | --- |
+| 44 | Relationship serial and separate application-quality code |
+| 45 | Reference year, start/end, wages received that year, taxable bonus, tax-exempt bonus, profit distribution received that year, accepted ten-hour workday units |
+| 46 / 47 | Mandate (code 41): amount received in the reference year and at least one separate dated interval; split across calendar years |
+| 48 | Paid sick-leave dates and average earnings; only 1992, limited relationship codes |
+| 49 / 50 | Absence dates and reason, or absence day count and reason, depending on employer records |
+| 51 | Relationship-level textual remarks |
+
+Record 45 has no distinct contribution-base, paid pension-contribution or
+separate tax-exempt regular-wage field. Its distribution field does not
+separately mark the tax treatment of the distribution. This supports the
+existence of distinct wage, bonus and profit-distribution source amounts
+but cannot verify modern PDF column mapping, historical pension eligibility
+or actual tax treatment of every distribution. The assumptions and narrow
+cutoffs in EXEMPT-BONUSES and PROFIT-SHARING remain unchanged. No rate or
+ceiling can be reconstructed from this record layout; JEL and later JENYI
+have different fields (phase 212). In particular, do not treat all early
+positive contribution cells as additional earnings or missing contributions
+as zero. The manual's codes 10, 52 and 54 are limited to Jan–Jun 1989.
+
+Codes 11 and 12 require accepted ten-hour workday units; code 12 is a
+working family member, not the member. Cooperative absence reason codes
+33, 66, 81–83 are conditional on no credited workday. Calendar membership,
+credited units, absence counts, service and divisor are not interchangeable.
+The original absence records may only supply day counts, not dates. Code
+41 has a separate annual amount record, not an amount for each linked
+interval; do not duplicate or proportionally allocate that amount from
+modern interval rows without a verified mapping. The existence of code 99
+also explains a possible payment-only relationship without insured days
+(see MISSING-EARNINGS phase 213).
+
+No new source mapping, legal formula, deduction schedule, automatic or
+conditional calculation, independent validation or release-gate change.

@@ -52,6 +52,7 @@ test('blocked-year diagnostics report calendar coverage and pairwise relations, 
  const review=reviewRegistry({insurance,earnings:wages,issues:[],requiresReview:true,serviceStatements:[{start:'1996-01-01',end:'1996-12-31',years:1,days:1}]},'2026-12-01');
  const y=blockedYearProbe(review).years.find(y=>y.year===1996);
  assert.deepEqual(y.insuranceCalendarCoverage,['full','partial']);
+ assert.deepEqual(y.earningsInsuranceCalendarCoverage,['full','full']);
  assert.deepEqual(y.earningsIntervalRelations,[['exact','disjoint'],['disjoint','exact']]);
  assert.deepEqual(y.earningsDailyAggregateWithinLimit,[true,true]);
  assert.deepEqual(y.insuranceIntervalRelations,[['exact','disjoint'],['disjoint','exact']]);
@@ -159,4 +160,29 @@ test('legacy reporting probe marks unverified source boundaries and does not ext
  assert.equal(legacyProbe(1992,'mixed-insured',{start:'1992-02-01'}).earnings[0].legacyReportingChecks.status,'interval-unverified');
  assert.equal(legacyProbe(1996,'primary-company-member',{end:'1997-01-01'}).earnings[0].legacyReportingChecks.status,'interval-unverified');
  assert.equal(legacyProbe(1997,'mixed-insured').earnings[0].legacyReportingChecks,undefined);
+});
+
+
+test('early payment-only and partially covered earnings remain blocked without invented insured days',()=>{
+ const insurance=[{...i,start:'1988-01-01',end:'1988-01-31',recognisedDays:31,category:'employee',benefitKind:undefined},
+  {...i,serial:8,start:'1988-02-01',end:'1988-02-29',recognisedDays:29,category:'employee',benefitKind:undefined}];
+ const wages=[{...e,start:'1988-01-01',end:'1988-02-29',category:'other',benefitKind:undefined,regular:23456,contributionBase:0},
+  {...e,serial:9,start:'1988-02-15',end:'1988-03-15',category:'other',benefitKind:undefined,regular:34567,contributionBase:0},
+  {...e,serial:10,start:'1988-04-01',end:'1988-04-30',category:'other',benefitKind:undefined,regular:45678,contributionBase:0}];
+ const review=reviewRegistry({insurance,earnings:wages,issues:[],requiresReview:true,serviceStatements:[{start:'1988-01-01',end:'1988-12-31',years:0,days:60}]},'2026-12-01');
+ const before=structuredClone(review),result=blockedYearProbe(review),y=result.years.find(y=>y.year===1988);
+ assert.equal(result.preparationStatus,'unavailable');
+ assert.deepEqual(y.earningsInsuranceCalendarCoverage,['full','partial','none']);
+ assert.deepEqual(y.insuranceCalendarCoverage,['full','full']);
+ assert.deepEqual(review,before);
+ for(const forbidden of ['23456','34567','45678','1988-04-01','1988-02-15','"page"','"serial"'])assert.ok(!JSON.stringify(y).includes(forbidden));
+});
+test('reverse calendar coverage clips cross-year earnings and does not infer actual paid days',()=>{
+ const insurance=[{...i,start:'1991-12-01',end:'1992-01-31',recognisedDays:10,category:'other',benefitKind:undefined}];
+ const wages=[{...e,start:'1991-12-01',end:'1992-02-29',category:'other',benefitKind:undefined,regular:67891,contributionBase:0}];
+ const review=reviewRegistry({insurance,earnings:wages,issues:[],requiresReview:true,serviceStatements:[{start:'1991-01-01',end:'1992-12-31',years:0,days:10}]},'2026-12-01');
+ const result=blockedYearProbe(review);
+ assert.equal(result.preparationStatus,'unavailable');
+ assert.deepEqual(result.years.find(y=>y.year===1991).earningsInsuranceCalendarCoverage,['full']);
+ assert.deepEqual(result.years.find(y=>y.year===1992).earningsInsuranceCalendarCoverage,['partial']);
 });

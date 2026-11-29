@@ -419,3 +419,9 @@ above remain in force.
   contributions from actual pension income. Separate legacy JEL/JENYI
   column-group checks in the amount-free blocked-year probe, retain all
   preparation and release guards.
+
+- [x] Phase 213: inspect original 8892 record definitions and actual reporting
+  interval; document annual earnings, mandate intervals, payment-only code
+  99 and dated/count-only absences. Add reverse earnings-to-insurance
+  calendar coverage to the local blocked-year diagnostic, without changing
+  calculation or release gates.

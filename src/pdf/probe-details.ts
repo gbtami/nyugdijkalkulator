@@ -93,12 +93,12 @@ function cooperativeChecks(review:RegistryReview,year:number,insurance:Insurance
 }
 
 // Calendar coverage only, not a finding of insured earnings or payable days.
-function intervalCoverage(row:InsuranceRow,earnings:EarningsRow[],year:number) {
+function intervalCoverage(row:SourceRow,counterparts:readonly SourceRow[],year:number) {
   const from=Math.max(Date.parse(row.start),Date.UTC(year,0,1));
   const until=Math.min(Date.parse(row.end)+DAY,Date.UTC(year+1,0,1));
   if(!Number.isFinite(from)||!Number.isFinite(until)||until<=from)return 'unknown';
   let covered=0;
-  for(let d=from;d<until;d+=DAY)if(earnings.some(e=>Date.parse(e.start)<=d&&d<=Date.parse(e.end)))covered++;
+  for(let d=from;d<until;d+=DAY)if(counterparts.some(e=>Date.parse(e.start)<=d&&d<=Date.parse(e.end)))covered++;
   return covered===0?'none':covered===(until-from)/DAY?'full':'partial';
 }
 
@@ -182,6 +182,9 @@ export function blockedYearProbe(review:RegistryReview) {
       let jenyiCheck='available';
       const jenyi=y.year===1993&&entry?jenyi1993SicknessScenario(review,entry,reason=>{jenyiCheck=reason;}):undefined;
       return {year:y.year,...(y.year===1993?{jenyi1993ScenarioAvailable:!!jenyi,jenyi1993ScenarioCheck:jenyiCheck}:{}),...(y.year===2012&&entry?.issues.includes('ekho-unresolved')?{ekho2012ScenarioCheck:ekhoCheck}:{}),...(y.year===2011&&entry?.issues.includes('ekho-unresolved')?{ekho2011ScenarioCheck:ekhoCheck}:{}),...(y.year===2010&&earnings.some(e=>e.category==='other-work')?{mandate2010SourceAfterJan10:earnings.filter(e=>e.category==='other-work').every(e=>e.start>='2010-01-11'&&e.end<='2010-12-31'),...(entry?{mandate2010ScenarioCheck:mandate2010ScenarioCheck(review,entry)}:{})}:{}),...((y.year===2007||y.year===2009)&&entry?.issues.includes('partially-recognised-insurance')?{historicalUnpaidLeaveScenarioAvailable:!!partialInsuranceBaseline(review,entry,true)}:{}),...(entry?.issues.includes('contractual-coverage-unconfirmed')?{concurrentMandateScenarioAvailable:!!concurrentMandateScenario(review,entry)}:{}),...(entry?.issues.includes('overlapping-earnings')?{overlappingWageScenarioAvailable:!!overlappingWageScenario(review,entry)}:{}),...(entry?.issues.includes('ekho-unresolved')?{ekhoScenarioAvailable:!!ekho}:{}),...(y.year===1998?{mixed1998ScenarioAvailable:!!mixed,...(mixed?{mixed1998CombinedWithinLimit:mixed.trace.excludedByCeiling===0}:{})}:{}),insuranceCalendarCoverage:insurance.map(i=>intervalCoverage(i,earnings,y.year)),
+        // Reverse calendar coverage: historical payment-only rows may have no
+        // insurance interval. This is not a decision on earnings eligibility.
+        earningsInsuranceCalendarCoverage:earnings.map(e=>intervalCoverage(e,insurance,y.year)),
         earningsIntervalRelations:earnings.map(e=>earnings.map(other=>relation(e,other))),
         ...(sequential!==undefined?{sequential1996ScenarioAvailable:sequential,insuranceIntervalRelations:insurance.map(i=>insurance.map(other=>relation(i,other)))}:{}),
         earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),...(entry?.issues.includes('agricultural-cooperative-unresolved')?{cooperativeChecks:cooperativeChecks(review,y.year,insurance,earnings),cooperativeScenarioAvailable:!!cooperativeScenario(review,entry)}:{}),issues:y.status==='unavailable'?y.issues:[],
