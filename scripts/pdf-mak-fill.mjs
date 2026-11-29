@@ -8,6 +8,7 @@ export function privateMakFill(review, confirmedYears=[]) {
   const p=prepareSimplifiedPdf(review,confirmedYears);
   if(p.status!=='prepared')throw Error('Preparation unavailable');
   if(p.input.earnings.some(r=>r.assumedEkhoBase!==undefined))throw Error('EKHO scenario not representable on official form');
+  if(p.years.some(y=>y.status==='cooperative-scenario'))throw Error('Cooperative scenario not independently verified for official form');
   if(p.years.some(y=>y.status==='concurrent-mandate-scenario'))throw Error('Concurrent mandate scenario not independently verified for official form');
   if(p.years.some(y=>y.status==='overlapping-wage-scenario'))throw Error('Overlapping wage scenario not independently verified for official form');
   if(p.years.some(y=>y.status==='partial-insurance-baseline'&&y.trace.historicalCeiling!==undefined))throw Error('Historical unpaid leave scenario not independently verified for official form');

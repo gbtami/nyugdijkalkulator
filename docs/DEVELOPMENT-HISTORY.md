@@ -383,3 +383,7 @@ above remain in force.
 - [x] Phase 204: add amount-free post-1992 cooperative source-shape screen,
   compare reported salary and contribution base without summing them, retain
   all calculation blocks. See AGRICULTURAL-COOPERATIVE.
+
+- [x] Phase 205: restricted opt-in 1994–96 cooperative regular-income
+  scenario, arithmetic corroboration, explicit simplified deduction fallback,
+  amount-free availability flag and official-form export guard.

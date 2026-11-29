@@ -400,3 +400,12 @@ R. §99(7), original 1997 LXXX §5(1)(b), and 2019 CXXII .42 §6(1)(b)
 identify different underlying work relationships. See AGRICULTURAL-COOPERATIVE
 for scope, provenance, cap-screen limitations and remaining U items.
 Independent validation and release gates unchanged.
+
+Phase 205: restricted conditional 1994–1996 cooperative regular-income
+scenario (D for the opt-in assumption, U for precise payroll regime).
+See [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md). Matched positive
+regular/base columns and 6% rounded paid-contribution corroboration,
+full matched recognised intervals and aggregate cap screening; no clipping
+or double counting. Keep 11.5% simplified netting explicitly in both modes,
+not an assertion of employee levy. No automatic import or release change;
+private official-form export refused. Independent validation pending.

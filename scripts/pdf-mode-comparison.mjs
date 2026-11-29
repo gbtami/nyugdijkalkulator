@@ -3,7 +3,7 @@ import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
 import {privateMakFill} from './pdf-mak-fill.mjs';
 
 function confirmed(entry) {
-  return ['missing-earnings-scenario','sequential-1996-scenario','mixed-1998-scenario','ekho-scenario','overlapping-wage-scenario','concurrent-mandate-scenario'].includes(entry.status)||
+  return ['cooperative-scenario','missing-earnings-scenario','sequential-1996-scenario','mixed-1998-scenario','ekho-scenario','overlapping-wage-scenario','concurrent-mandate-scenario'].includes(entry.status)||
     entry.status==='partial-insurance-baseline'&&entry.trace.historicalCeiling!==undefined||
     entry.status==='jenyi-baseline'&&entry.trace.assumedSicknessDays!==undefined;
 }

@@ -1,3 +1,4 @@
+import {cooperativeScenario,type CooperativeScenarioTrace} from './cooperative-scenario.js';
 import {concurrentMandateScenario,type ConcurrentMandateTrace} from './concurrent-mandate-scenario.js';
 import {overlappingWageScenario,type OverlappingWageTrace} from './overlapping-wage-scenario.js';
 import {ekhoScenario,type EkhoScenarioTrace} from './ekho-scenario.js';
@@ -44,12 +45,13 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'overlapping-wage-scenario'; row:PensionRow; trace:OverlappingWageTrace}
   | {status:'ekho-scenario'; row:PensionRow; trace:EkhoScenarioTrace}
   | {status:'mixed-1998-scenario'; row:PensionRow; trace:Mixed1998Trace}
+  | {status:'cooperative-scenario'; row:PensionRow; trace:CooperativeScenarioTrace}
   | {status:'sequential-1996-scenario'; row:PensionRow; trace:Sequential1996Trace}
   | {status:'no-records'|'outside-document'}
   | {status:'unavailable'; issues:readonly ReviewCode[]}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-ekho-scenario'|'confirmed-overlapping-wage-scenario'|'confirmed-concurrent-mandate-scenario'|'confirmed-historical-unpaid-leave'|'confirmed-1993-jenyi-sickness';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-cooperative-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-ekho-scenario'|'confirmed-overlapping-wage-scenario'|'confirmed-concurrent-mandate-scenario'|'confirmed-historical-unpaid-leave'|'confirmed-1993-jenyi-sickness';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -108,6 +110,8 @@ export function prepareSimplifiedPdf(review:RegistryReview,confirmedScenarioYear
     if(overlap) {years.push({year,status:'overlapping-wage-scenario',...overlap});continue;}
     const mandate=confirmedScenarioYears.includes(year)?concurrentMandateScenario(review,entry):undefined;
     if(mandate) {years.push({year,status:'concurrent-mandate-scenario',...mandate});continue;}
+    const cooperative=confirmedScenarioYears.includes(year)?cooperativeScenario(review,entry):undefined;
+    if(cooperative) {years.push({year,status:'cooperative-scenario',...cooperative});continue;}
     // Never pass unresolved same-family earnings, EKHO or profit-share evidence to a preparer.
     if(issues.includes('overlapping-earnings')||issues.includes('ekho-unresolved')||issues.includes('kata-unresolved')||issues.includes('agricultural-producer-unresolved')||issues.includes('agricultural-cooperative-unresolved')||issues.includes('casual-employment-unresolved')||issues.includes('sole-proprietor-regime-unresolved')||issues.includes('paid-sick-leave-unresolved')||issues.includes('profit-share')) {
       years.push({year,status:'unavailable',issues:[...issues]});continue;
@@ -197,6 +201,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,confirmedScenarioYear
   if(years.some(y=>y.status==='ekho-scenario'))assumptions.push('confirmed-ekho-scenario');
   if(years.some(y=>y.status==='missing-earnings-scenario'))assumptions.push('confirmed-missing-earnings-scenario');
   if(years.some(y=>y.status==='mixed-1998-scenario'))assumptions.push('confirmed-mixed-1998-scenario');
+  if(years.some(y=>y.status==='cooperative-scenario'))assumptions.push('confirmed-cooperative-scenario');
   if(years.some(y=>y.status==='sequential-1996-scenario'))assumptions.push('confirmed-sequential-1996-scenario');
   if(years.some(y=>y.status==='no-records')) assumptions.push('blank-years-no-reported-earnings');
   if(reconciled&&review.concurrentService!.overlapYears.some(y=>!years.some(e=>e.year===y&&e.status==='concurrent-baseline')))blockers.push('service-unavailable');
@@ -309,7 +314,7 @@ export function baselineAuditRows(estimate:PdfEstimate) {
   });
 }
 function hasConfirmedScenario(years:readonly BaselineYear[]):boolean {
-  return years.some(y=>(y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined)||(y.status==='partial-insurance-baseline'&&y.trace.historicalCeiling!==undefined)||y.status==='concurrent-mandate-scenario'||y.status==='overlapping-wage-scenario'||y.status==='ekho-scenario'||y.status==='missing-earnings-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario');
+  return years.some(y=>(y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined)||(y.status==='partial-insurance-baseline'&&y.trace.historicalCeiling!==undefined)||y.status==='concurrent-mandate-scenario'||y.status==='overlapping-wage-scenario'||y.status==='ekho-scenario'||y.status==='missing-earnings-scenario'||y.status==='cooperative-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario');
 }
 function estimatePdf(review:RegistryReview,compare:boolean,confirmedScenarioYears:readonly number[]=[]):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review,confirmedScenarioYears);
@@ -389,6 +394,7 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
   const plan:DetailedYearPlan[]=years.flatMap((entry):DetailedYearPlan[]=>{
     if(!('row' in entry))return [];
     const fallback:DetailedYearPlan={year:entry.year,status:'simplified',reason:'Nincs további alkalmazott részletes szabály; az egyszerűsített éves adatokat megtartjuk.'};
+    if(entry.status==='cooperative-scenario')return [{year:entry.year,status:'simplified',reason:'Feltételes szövetkezeti kereset: a munkaviszony vagy vállalkozási jellegű jogviszony nem azonosítható. A 11,5%-os egyszerűsített levonást megtartjuk, a munkavállalói járulék tényleges alkalmazhatósága nem igazolt.'}];
     if(entry.status==='sequential-1996-scenario')return [{year:entry.year,status:'estimated',row:{...entry.row,assumedEarlyEntrepreneurBase:entry.trace.reportedBase},
       reason:'Feltételezés: az 1996. évi külön közölt JEL alapra 10% levonás (6% nyugdíj- és 4% egészségbiztosítási járulék), a JENYI keresetre és jutalomra változatlanul 11,5%. A főfoglalkozás és a kifizetés éve feltételezett; a feltételes alap, plafon, osztónap és szolgálati idő nem változik.'}];
     if(entry.status==='reported-base-baseline'&&(entry.year===1995||entry.year===1996)) {

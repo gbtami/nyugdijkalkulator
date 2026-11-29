@@ -3919,3 +3919,48 @@ test('cooperative probe preserves ambiguous label and positive workday evidence 
  e=year(blockedYearProbe(get(l)),2006);
  assert.equal(e.insurance[0].cooperativeSourcePeriods,undefined);assert.deepEqual(e.earnings[0].cooperativeSourcePeriods,['1993-onward']);
 });
+
+// Phase 205: only an explicit opt-in can use the corroborated cooperative
+// income. The source remains a cooperative record, not an employee record.
+function cooperativeCareer(y,overrides={},iOverrides={}) {
+ const w=wage(y,{serial:90,category:'agricultural-cooperative',regular:240000,contributionBase:240000,paidPensionContribution:14400,...overrides});
+ const wages=[w,...career().earnings],l=career(wages,{insurance:[insurance(w,{category:'agricultural-cooperative',...iOverrides}),...career().insurance]});
+ l.serviceStatements[0].start=`${y}-01-01`;
+ return l;
+}
+for(const y of [1994,1995,1996])test(`conditional cooperative ordinary baseline ${y}`,()=>{
+ const r=get(cooperativeCareer(y)),before=structuredClone(r),p=prepareSimplifiedPdf(r,[y]);
+ withheld(r,'unresolved-years');
+ assert.equal(year(blockedYearProbe(r),y).cooperativeScenarioAvailable,true);
+ assert.equal(p.status,'prepared');assert.equal(year(p,y).status,'cooperative-scenario');
+ assert.deepEqual(year(p,y).row,{year:y,regular:240000,bonus:0,exempt:0,days:days(`${y}-01-01`,`${y}-12-31`),capAlreadyApplied:true});
+ assert.equal(p.input.amountServiceDays,r.recognisedDays);assert.ok(p.assumptions.includes('confirmed-cooperative-scenario'));
+ const result=estimatePdfComparison(r,[y]);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+ assert.equal(year({years:result.result.detailed.years},y).status,'simplified');
+ const audit=privateModeComparison(r,[y]);assert.deepEqual(audit.makForm.unverifiedScenarioYears,[y]);assert.equal(audit.makForm.status,'not-supported-by-private-helper');
+ assert.throws(()=>privateMakFill(r,[y]),/Cooperative scenario not independently verified/);
+ assert.deepEqual(r,before);
+});
+test('cooperative scenario partial interval and exact daily ceiling',()=>{
+ const from='1996-02-01',to='1996-02-29',base=72500;
+ const r=get(cooperativeCareer(1996,{start:from,end:to,regular:base,contributionBase:base,paidPensionContribution:4350}));
+ const p=prepareSimplifiedPdf(r,[1996]);assert.equal(p.status,'prepared');assert.equal(year(p,1996).row.days,29);assert.equal(year(p,1996).trace.ceiling,base);
+ const over=get(cooperativeCareer(1996,{start:from,end:to,regular:base+1,contributionBase:base+1,paidPensionContribution:4350}));
+ assert.equal(prepareSimplifiedPdf(over,[1996]).status,'unavailable');
+});
+for(const [y,e,i] of [
+ [1993,{},{}],[1997,{},{}],[1996,{contributionBase:239999},{}],[1996,{paidPensionContribution:null},{}],
+ [1996,{paidPensionContribution:14399},{}],[1996,{bonus:100},{}],[1996,{profitShare:100},{}],
+ [1996,{regular:null},{}],[1996,{unpaidDays:1},{}],[1996,{paidSickLeaveEvidence:true},{}],
+ [1996,{}, {tenHourWorkdays:100}],[1996,{}, {recognisedDays:365}],[1996,{}, {category:'employee',agriculturalCooperativeEvidence:true}],
+ [1996,{}, {start:'1996-01-02',recognisedDays:365}],
+])test(`cooperative scenario rejects ${y} ${JSON.stringify(e)} ${JSON.stringify(i)}`,()=>{
+ const r=get(cooperativeCareer(y,e,i));assert.equal(prepareSimplifiedPdf(r,[y]).status,'unavailable');
+ assert.equal(year(blockedYearProbe(r),y).cooperativeScenarioAvailable,false);
+});
+test('cooperative scenario rejects a second relationship even if disjoint',()=>{
+ const l=cooperativeCareer(1996,{start:'1996-01-01',end:'1996-06-30'});
+ const w=wage(1996,{serial:91,start:'1996-07-01',regular:90000});l.earnings.push(w);l.insurance.push(insurance(w));
+ const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
+ const r=get(l);assert.equal(prepareSimplifiedPdf(r,[1996]).status,'unavailable');assert.equal(year(blockedYearProbe(r),1996).cooperativeScenarioAvailable,false);
+});

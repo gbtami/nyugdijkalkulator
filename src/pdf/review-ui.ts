@@ -1,3 +1,4 @@
+import {cooperativeScenario} from './cooperative-scenario.js';
 import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
 import {partialInsuranceBaseline} from './partial-insurance-baseline.js';
 import {concurrentMandateScenario} from './concurrent-mandate-scenario.js';
@@ -69,6 +70,7 @@ const baselineAssumptions:Record<BaselineAssumption,string>={
   'confirmed-overlapping-wage-scenario':'Az átfedő munkabérsorokat külön kifizetésnek feltételezzük, nem helyesbítésnek. A napokat egyszer számoljuk, a szolgálati idő változatlan. Az éves közös plafon és a szokásos levonások feltételezettek; a tényleges plafonelszámolás és arányos szolgálati idő nem igazolt.',
   'confirmed-ekho-scenario':'EKHO: a közölt alap 61%-ával, azon feltételezett 5,5%-os levonással számolunk. 2011-ben a külön közölt egyéb munkavégzési alapot biztosított megbízásnak, az átfedő sorokat külön kifizetésnek tekintjük; a fizetés nélküli napokat minden keresetből kizártnak feltételezzük. A teljes eredeti EKHO- és megbízási alapot a csökkentett plafonhoz mérjük. 2012-ben a nem azonosított, közölt kereset nélküli napokat is kizárjuk az osztószámból, a részben elismert jogviszony napjait egyeztetjük, a teljes eredeti EKHO-alapot is a csökkentett plafonhoz mérjük; a 2012-es rendes fizetési szabályokat feltételezzük. 2014-ben az átfedő munkabérsorokat külön kifizetésnek tekintjük, nem helyesbítésnek. 2013-ban is külön kifizetéseket feltételezünk; a közölt fizetés nélküli szabadság napjait minden párhuzamos keresetből kizártnak feltételezzük az osztószámhoz, a közölt szolgálati időt megtartjuk. A kétféle közölt járulék csak támpont. A munkabérrel közös az adószámítás; nincs többlet osztónap vagy szolgálati idő. A hatósági nettósítás és az arányos szolgálati idő nem igazolt.',
   'confirmed-mixed-1998-scenario':'1998: feltételes teszt. A közölt megbízási alapot külön biztosítási sor hiányában is beszámítható rendszeres keresetnek feltételezzük. A GYES összegét és napjait kihagyjuk az átlagból, a munkabér napjait egyszer számoljuk. A két keresetre együtt a munkabéres napok szerinti napi plafont és az egyszerűsített levonást alkalmazzuk. A tényleges járulékalap, plafonelszámolás és arányos szolgálati idő nem igazolt.',
+  'confirmed-cooperative-scenario':'1994–1996: feltételes szövetkezeti teszt. Az egyező rendszeres keresetet és járulékalapot egyszer vesszük figyelembe, az elismert napokat kereseti napoknak tekintjük. A kifizetés éve, beszámíthatóság és a 11,5%-os levonás feltételezett; a jogviszony pontos típusa és a tényleges plafonelszámolás nem igazolt. A szolgálati idő változatlan.',
   'confirmed-sequential-1996-scenario':'1996: feltételes teszt. A külön JENYI és JEL kereseti sorokat főfoglalkozású, beszámítható keresetnek és járulékalapnak feltételezzük, az egyszerűsített éves levonással. Csak a közölt kereseti időszakok napjai osztónapok. A nem lefedett elismert szolgálati napokra nincs feltételezett nulla kereset; az összeg és az osztónapok hatósági kezelése nem igazolt.',
   'confirmed-missing-earnings-scenario':'Külön megerősített, hiányzó történeti kereseti adat: csak az ismert keresetekkel és azok osztónapjaival végzett feltételes teszt. Az elismert szolgálati idő megmarad. A hiányzó kereset nem nulla és nem jogszerűen kizárt jövedelem; az eredmény magasabb vagy alacsonyabb lehet. A hatósági kezelés nem igazolt.',
   'reported-history-only':'Csak a határozatban szereplő időszak adataival számolunk. Feltételezés: a dokumentum előtti és utáni, nem közölt időszakokban nincs további figyelembe veendő kereset vagy szolgálati idő. Nincs jövőbeli kereseti előrejelzés.',
@@ -172,6 +174,11 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       const explanation='A JENYI keresetet és jutalmat főfoglalkozású munkabérnek, a táppénzes napokat kereset nélkülinek tekintjük. Az elismert szolgálati idő nem változik; a csökkentett történeti plafon feltételezett. Részleges januári vagy februári hónapnál szigorúbb összesített plafonellenőrzést használunk; a havi elszámolás nem ismert.';
       availableScenarios.set(entry.year,explanation);
       scenarioActions.append(el('p',`1993: ${explanation}`),button('1993: JENYI és táppénz feltételes számítása',()=>showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b))));
+    }
+    if(source&&cooperativeScenario(review,source)) {
+      const explanation='Az egyező szövetkezeti keresetet és járulékalapot egyszer számoljuk, a közölt napokat osztónapnak feltételezzük. A 11,5%-os egyszerűsített levonás és a beszámíthatóság feltételezett; a jogviszony pontos típusa ismeretlen.';
+      availableScenarios.set(entry.year,explanation);
+      scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: szövetkezeti kereset – feltételes teszt`,()=>showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b))));
     }
     const sequential=source?sequential1996Scenario(review,source):undefined;
     if(sequential) {
@@ -446,6 +453,8 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     } else if(year.status==='mixed-1998-scenario') {
       const t=year.trace;
       text=`Feltételes munkabér / megbízás: ${number.format(t.salary)} + ${number.format(t.mandateBase)} Ft közölt kereset; közös plafon ${number.format(t.combinedLimit)} Ft, feltételezetten kizárt ${number.format(t.excludedByCeiling)} Ft; ${number.format(year.row.regular)} Ft beszámított kereset, ${year.row.days} osztónap (ebből ${t.mandateDays} megbízási nap). GYES: ${number.format(t.benefitBase)} Ft és ${t.benefitDays} nap kizárva az átlagból; ${t.recognisedDays} elismert nap megmarad. Nem igazolt plafonelszámolás.`;
+    } else if(year.status==='cooperative-scenario') {
+      text=`Szövetkezeti kereset (feltételes): ${number.format(year.row.regular)} Ft egyező kereset és járulékalap egyszer számolva, ${year.row.days} osztónap; összesített határ ${number.format(year.trace.ceiling)} Ft. Egyszerűsített levonás: ${year.trace.rate}%; a tényleges jogviszonyt és levonást nem igazoljuk. A szolgálati idő változatlan.`;
     } else if(year.status==='sequential-1996-scenario') {
       const t=year.trace;
       text=`Feltételes JENYI / JEL: ${number.format(t.salary)} Ft kereset, ${number.format(t.bonus)} Ft jutalom, ${number.format(t.reportedBase)} Ft járulékalap; ${t.salaryDays} + ${t.baseDays} = ${year.row.days} osztónap; ${t.recognisedDays} elismert nap megmarad, ebből ${t.uncoveredDays} naphoz nincs közölt kereset. Nem igazolt nulla kereset.`;

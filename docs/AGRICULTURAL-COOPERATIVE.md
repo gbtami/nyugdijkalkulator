@@ -278,3 +278,70 @@ not for pension preparation. No dates, counts, amounts, or identifiers are
 added to the probe. No automatic estimate, netting, or service formula is
 introduced; both modes and the release gates remain guarded. D for the
 source-shape screen; U for its legal mapping and independent validation.
+
+## Phase 205 — restricted 1994–1996 conditional ordinary scenario
+
+For the 2026 award research preview only, a corroborated, isolated regular
+income row can now be used in an explicitly selected conditional calculation.
+This does not change automatic preparation or certify the underlying relationship.
+
+Primary sources rechecked 2026-11-29:
+
+- [1992 I §§63–65](https://mkogy.jogtar.hu/jogszabaly?docid=99200001.TV)
+  distinguishes employment-like and enterprise-like cooperative relationships.
+  [48/1992 Korm. §§24,71(16)–(18)](https://njt.jog.gov.hu/jogszabaly/1992-48-20-22)
+  distinguishes their insurance treatment at the March 1992 transition and
+  selects the income on which pension contributions were paid.
+- [1993 VIII §29](https://mkogy.jogtar.hu/jogszabaly?docid=99300008.TV)
+  replaces T. §103/B with the general personal contribution base for
+  T. §10(1)(a)–(b) insured workers, daily 2,500 HUF annualised ceiling,
+  income-free days and concurrency/exemption rules. §103/B(7)–(9)
+  references 4% health and 6% pension contributions. The 1996 year-end
+  snapshot and [1995 CXVIII §11](https://njt.jog.gov.hu/jogszabaly/1995-118-00-00)
+  confirm the 4%/6% rates for 1996. See ORDINARY-INSURED-INCOME for the
+  existing rate and ceiling research; this phase does not independently audit
+  every intervening amendment, exception or payment-date rule.
+- [1993 CXI §62(2)](https://mkogy.jogtar.hu/jogszabaly?docid=99300111.TV)
+  sets the 1.5% Flt §41 employee levy on primary employment earnings from
+  1994; [1995 CXXIV §§13,30](https://mkogy.jogtar.hu/jogszabaly?docid=99500124.TV)
+  changes this from 1996-01-01 to earnings from employment relationship(s),
+  with pensioner exceptions. Neither the generic cooperative category nor
+  the reported pension contribution identifies the applicable employment
+  subtype or establishes the employee levy. The precise historical Flt §58
+  definition and its intervening amendments remain to be checked. The
+  existing 11.5% simplified deduction is an assumption, not a finding that
+  the employee levy applied. Do not select a 10% detailed rate just because
+  the pension contribution is consistent with 6%.
+
+`cooperativeScenario` requires 1994–1996, a single explicitly cooperative
+insurance row and a single explicitly cooperative earnings row, identical
+same-year intervals within document coverage and before commencement,
+full calendar-day recognition, no other special category/absence flags,
+no nonzero historical workday units, no bonus/profit share/exempt income
+or unpaid days. Positive integer regular income must equal the reported
+contribution base and fit the daily aggregate limit unchanged. Reported
+pension contribution must match 6% rounded at aggregate level, solely as
+an arithmetic corroboration screen; legitimate payment-level rounding
+may cause rejection. It does not establish actual payment dates, absence
+of exceptions or the employee levy. No amounts are derived from that ratio.
+
+Only after explicit opt-in, use the regular amount once with the matching
+calendar days, under the assumption that all were eligible earnings days
+and that the reported year is the payment year. Apply existing simplified
+11.5% deductions and annual notional PIT. Do not reconstruct missing
+income or infer cap allocation. The detailed year explicitly retains the
+same simplified assumption because the underlying subtype is unresolved.
+Recognised service time is unchanged; no proportional service rule is
+introduced for these pre-1997 periods. All other cases remain blocked.
+
+`--blocked-years` emits only `cooperativeScenarioAvailable` (boolean) in
+addition to the existing cooperative diagnostics. The UI labels the
+conditional scenario and its annual fallback. The private comparison
+accepts explicit confirmations; the private MÁK export rejects this
+unverified scenario. No change to ordinary import candidates, automatic
+estimates, statutory engine, or public release gates. Synthetic tests cover
+both year boundaries, exact and excessive daily cap, a partial leap-year
+interval, inconsistent or missing fields, special evidence, competing
+relationships, conditional fallback and export refusal. D for the
+conditional development assumption and its source checks; U for exact
+relationship classification, actual payroll and independent award validation.
