@@ -6,7 +6,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [dependency-groups]
-redact = ["PyMuPDF==1.26.7"]
+redact = ["PyMuPDF==1.26.7", "tqdm==4.70.1"]
 fixtures = ["reportlab==4.4.9"]
 
 [tool.uv]

@@ -1,6 +1,8 @@
 """Optional integration tests; all records and identifiers are invented."""
+from contextlib import redirect_stderr, redirect_stdout
 import hashlib
 import importlib.util
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -8,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import pymupdf as fitz
 
@@ -453,10 +456,41 @@ class AnonymizeTests(unittest.TestCase):
         r = self.run_tool('NEM')
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn('ELŐNÉZET', r.stdout)
+        self.assertEqual(r.stderr, '')
         self.assertFalse(self.output.exists())
         self.output.write_bytes(b'keep')
         self.assertNotEqual(self.run_tool('JÓVÁHAGYOM').returncode, 0)
         self.assertEqual(self.output.read_bytes(), b'keep')
+
+    def test_terminal_progress_precedes_review(self):
+        self.generate(sensitive=True)
+        anonymizer = load_anonymizer()
+        terminal = StringIO()
+        output = StringIO()
+        with (
+            patch.object(sys, 'argv', ['anonymize-pdf.py', str(self.source), str(self.output)]),
+            patch.object(terminal, 'isatty', return_value=True),
+            patch('builtins.input', return_value='NEM'),
+            redirect_stderr(terminal),
+            redirect_stdout(output),
+        ):
+            self.assertEqual(anonymizer.main(), 0, output.getvalue() + terminal.getvalue())
+        progress = terminal.getvalue()
+        stages = [
+            'Táblázatok ellenőrzése',
+            'Táblázatoldalak kitakarása',
+            'Előnézet összeállítása',
+            'Előnézet ellenőrzése',
+            'Számítási adatok összehasonlítása',
+        ]
+        positions = [progress.index(stage) for stage in stages]
+        self.assertEqual(positions, sorted(positions))
+        self.assertRegex(progress, r'Táblázatoldalak kitakarása:\s+100%')
+        self.assertRegex(progress, r'Előnézet ellenőrzése:\s+100%')
+        self.assertNotIn(SECRET, progress)
+        self.assertNotIn(self.source.name, progress)
+        self.assertIn('ELŐNÉZET', output.getvalue())
+        self.assertFalse(self.output.exists())
 
     def test_wrapped_header_below_date_heading_is_not_a_body_cell(self):
         self.generate()

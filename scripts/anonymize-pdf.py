@@ -15,6 +15,7 @@ import traceback
 
 try:
     import pymupdf as fitz
+    from tqdm import tqdm
 except ImportError:
     fitz = None
 
@@ -392,13 +393,18 @@ def known_identifiers(document):
     return values
 
 
-def redact(source, plan, target):
+def redact(source, plan, target, *, show_progress=False):
     # Copy only table pages; do not copy document-level objects, annotations,
     # links or widgets. Remove graphics confined to the page margins; reject
     # unsupported graphics within the table band.
     expected = []
     unknown_headers = {}
-    with fitz.open(source) as original, fitz.open() as doc:
+    with (
+        fitz.open(source) as original,
+        fitz.open() as doc,
+        tqdm(plan['pages'], desc='Táblázatoldalak kitakarása', unit='oldal',
+             disable=not show_progress, dynamic_ncols=True) as pages,
+    ):
         if original.needs_pass or original.is_repaired:
             raise ValueError('unsupported PDF')
         identifiers = known_identifiers(original)
@@ -415,7 +421,7 @@ def redact(source, plan, target):
                                 f'A {a} és {b} dátum közötti időszakra vonatkozóan Ön összesen '
                                 f'{s["years"]} év {s["days"]} nap nyugdíjjogosultság elbírálásához '
                                 'figyelembe vehető szolgálati idővel', fontsize=8, fontname='LocalFont')
-        for data in plan['pages']:
+        for data in pages:
             n = data['page'] - 1
             doc.insert_pdf(original, from_page=n, to_page=n, links=False, annots=False, widgets=False)
             page = doc[-1]
@@ -448,6 +454,8 @@ def redact(source, plan, target):
                 redact_glyph(page, c)
             page.apply_redactions(images=0, graphics=0, text=0)
             page.clean_contents(sanitize=True)
+        if show_progress:
+            print('Előnézet összeállítása…', file=sys.stderr, flush=True)
         doc.scrub(attached_files=True, embedded_files=True, hidden_text=True,
                   javascript=True, metadata=True, remove_links=True, thumbnails=True, xml_metadata=True)
         doc.set_metadata({})
@@ -455,7 +463,11 @@ def redact(source, plan, target):
         doc.save(target, garbage=4, deflate=True, clean=True, incremental=False)
     # Reopen the rewritten PDF. Verify all remaining non-space glyphs, not just
     # parser fields, and fail if redaction removed or moved any selected text.
-    with fitz.open(target) as doc:
+    with (
+        fitz.open(target) as doc,
+        tqdm(total=len(doc) + len(expected), desc='Előnézet ellenőrzése', unit='lépés',
+             disable=not show_progress, dynamic_ncols=True) as verification,
+    ):
         if (doc.embfile_names() or doc.get_toc() or doc.get_xml_metadata()
                 or any(doc.xref_get_key(xref, 'Subtype') == ('name', '/Image')
                        for xref in range(1, doc.xref_length()))):
@@ -466,6 +478,7 @@ def redact(source, plan, target):
             text = ' '.join(page.get_text().casefold().split())
             if any(re.search(r'(?<!\w)' + re.escape(value) + r'(?!\w)', text) for value in identifiers):
                 raise ValueError('identifier remains')
+            verification.update()
         for page, data, (text_before, grid_before) in zip(list(doc)[1:], plan['pages'], expected, strict=True):
             chars, keep, _ = geometric_glyphs(page, data['tables'], set(plan['headerWords']))
             if len(chars) != len(keep) or page.get_images() or page.get_image_info() or page.get_xobjects() or page.get_oc_items() or list(page.annots() or []) or page.get_links():
@@ -474,6 +487,7 @@ def redact(source, plan, target):
                 raise ValueError('layout changed')
             if not standard_text(page):
                 raise ValueError('nonstandard text')
+            verification.update()
     return unknown_headers
 
 
@@ -500,6 +514,7 @@ def main():
     parser.add_argument('--debug', action='store_true', help='Show local stages and sanitized stack frames (no PDF text).')
     parser.add_argument('--debug-raw', action='store_true', help='Show full local tracebacks, helper stderr and offending PDF text. Do not share output.')
     args = parser.parse_args()
+    show_progress = sys.stderr.isatty()
     if args.debug_raw:
         args.debug = True
         print('[debug] Raw local diagnostics may contain private PDF text and paths. Do not share.', file=sys.stderr)
@@ -516,9 +531,11 @@ def main():
             if isinstance(error, subprocess.CalledProcessError):
                 debug_helper(error.stderr)
 
-    def progress(label):
+    def progress(label, *, announce=False):
         if args.debug:
             print(f'[debug] {label}', file=sys.stderr, flush=True)
+        elif show_progress and announce:
+            print(f'{label.capitalize()}…', file=sys.stderr, flush=True)
         return label
     stage = progress('előkészítés')
     if fitz is None:
@@ -531,14 +548,14 @@ def main():
         if not (ROOT / 'dist/pdf/registry-layout.js').is_file():
             print('Előbb futtassa: npm run build')
             return 1
-        stage = progress('táblázatok ellenőrzése')
+        stage = progress('táblázatok ellenőrzése', announce=True)
         plan = json.loads(helper('plan', source, debug=args.debug, raw_debug=args.debug_raw))
         with tempfile.TemporaryDirectory(prefix='nyugdij-preview-') as tmp:
             preview = Path(tmp) / 'preview.pdf'
             stage = progress('végleges kitakarás')
-            unknown_headers = redact(source, plan, preview)
+            unknown_headers = redact(source, plan, preview, show_progress=show_progress)
             del plan
-            stage = progress('számítási adatok összehasonlítása')
+            stage = progress('számítási adatok összehasonlítása', announce=True)
             comparison = helper('verify', source, preview, debug=args.debug, raw_debug=args.debug_raw).strip()
             if comparison not in (b'OK', b'UNAVAILABLE'):
                 raise ValueError('verification')

@@ -29,6 +29,11 @@ uv run --offline --no-sync python scripts/anonymize-pdf.py /path/to/original.pdf
 The Python package is optional and separately licensed; PyMuPDF is distributed
 under AGPL or a commercial license. It is not included in the browser app.
 
+In an interactive terminal, the anonymizer reports layout detection, shows
+progress for redaction and preview verification, and announces the calculation
+comparison before prompting for approval. The progress display uses standard
+error and is enabled only for terminals.
+
 Open the printed temporary preview path in a trusted **local offline** PDF
 reader while the command is waiting. Review every page at readable zoom,
 including wrapped cells and continuation rows. Check names, case numbers, TAJ,
