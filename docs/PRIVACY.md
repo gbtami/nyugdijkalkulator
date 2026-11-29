@@ -25,3 +25,5 @@ redacted financial histories must not be sent to the project or posted publicly
 under the current policy. Any future voluntary private data collection needs a
 separate privacy review, lawful basis, retention and deletion policy, secure
 transfer and informed agreement. Prefer the amount-free blocked-year probe.
+
+The optional standalone Go launcher embeds only the static browser build and license notices, uses a dynamically allocated IPv4 loopback port, and serves files with restrictive response CSP (including workers), no-store, no-referrer and nosniff headers. It rejects foreign hosts, cross-site requests, query strings, request bodies and non-GET/HEAD methods; it has no upload route, file-system serving or request logging. It does not read the user's PDF. These safeguards do not replace the real-browser privacy audit, protect against browser extensions or establish secure erasure. See [launcher documentation](../release_make/README.md). The existing release gates remain in force.

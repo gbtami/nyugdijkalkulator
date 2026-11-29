@@ -68,3 +68,12 @@ implemented 2027 statutory rule pack.
 Use `npm ci`, `npm test` and `npm run build`. The optional synthetic PDF integration
 scripts and legal-source tools remain useful for future rule packs; see
 [PDF-IMPORT](PDF-IMPORT.md) and [the source archive guide](legal-sources/README.md).
+
+## Standalone packaging preview
+
+The dependency-free Go launcher is a packaging aid for local development trials,
+not approval to distribute a validated pension estimator. Tagged builds prepare
+a **draft prerelease** only; inspect the binaries and applicable release gates
+before publication. Verify Windows browser launch and shutdown, real-browser
+PDF worker/network behavior, the supported Go toolchain and unsigned executable
+trust warnings. See [launcher documentation](../release_make/README.md).

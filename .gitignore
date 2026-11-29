@@ -22,3 +22,6 @@ __pycache__/
 # Optional local Python tooling environments.
 .venv/
 .venv-redact/
+
+# Generated standalone launchers and embedded assets.
+/release_make/out/

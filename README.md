@@ -6,7 +6,21 @@ Független, magyar nyelvű, helyben futó öregségi nyugdíjkalkulátor. A nyug
 
 **Fejlesztői tesztverzió, nem hivatalos nyugdíjbecslés.** A számítás a 2026-os szabályokra épül. A 2027-es előrejelzés feltételezett bérnövekedéssel és a 2026-os szabályokkal számol; a végleges 2027-es szabályok és valorizációs szorzók még nincsenek beépítve. A program egyes történeti jogviszonyoknál feltételezéseket alkalmaz, más esetekben nem tud eredményt adni.
 
-## Futtatás saját számítógépen
+## Futtatás saját számítógépen – Windows
+
+A letölthető, önálló fejlesztői tesztverzió elkészítése támogatott. Ha a
+[kiadások között](https://github.com/gbtami/nyugdijkalkulator/releases) már elérhető ellenőrzött tesztkiadás:
+
+1. Töltse le a `Nyugdijkalkulator-windows-x64.exe` fájlt (a legtöbb Windows géphez; ARM-alapú géphez az `arm64` változatot).
+2. Kattintson kétszer a letöltött fájlra. A program megnyitja az alapértelmezett böngészőt.
+3. Válassza ki a PDF-et a helyi alkalmazásban.
+4. Használat után zárja be a böngészőlapot és a program kis parancsablakát.
+
+Nem kell telepíteni Git, Node.js, npm vagy Python programot, és nincs szükség rendszergazdai jogosultságra. A böngészőben megjelenő `127.0.0.1` cím (a portszám indulásonként változhat) a saját számítógépét jelöli, nem internetes szolgáltatást. A számításhoz nincs szükség internetkapcsolatra.
+
+A tesztprogram nincs digitálisan aláírva; a Windows biztonsági figyelmeztetést jeleníthet meg. Ne kapcsolja ki a biztonsági védelmet. Csak a projekt hivatalos kiadásaiból töltsön le fájlt. A letöltési lehetőség még nem jelent hivatalos nyugdíjbecslést vagy lezárt biztonsági ellenőrzést. Az új változatot külön kell letölteni; nincs automatikus frissítés.
+
+## Futtatás forráskódból (fejlesztőknek)
 
 Szükséges: Git, Node.js (legalább 22.13; a 24-es LTS ajánlott), npm és Python 3.
 
@@ -36,7 +50,7 @@ A szerver leállítása: `Ctrl+C` a terminálban. Frissítéshez a tároló kön
 
 A program elsődleges célja a saját nyugdíjbiztosítási adategyeztetési kimutatás feldolgozása. A jelenlegi fejlesztői változat magáncélú, helyi kipróbálásra alkalmas, nem ellenőrzött nyilvános nyugdíjbecslő szolgáltatás.
 
-1. Indítsa el a programot a fenti módon, és nyissa meg a helyi oldalt a böngészőben.
+1. Indítsa el a letöltött programot, vagy kövesse a forráskódból való futtatás lépéseit.
 2. Válassza ki a nyugdíj 2026-os tervezett kezdőnapját.
 3. Válassza ki a hatóságtól kapott, szolgálati időt és kereseti adatokat tartalmazó PDF-kimutatást. Nem kell feltölteni semmilyen internetes szolgáltatásba.
 4. Ha elérhető, tekintse meg az automatikus tesztszámítás eredményét. A **Feltételes tesztszámítás indítása** gomb olyan esetekben jelenik meg, amikor dokumentált feltételezésekkel elvégezhető a számítás. A **Részletes összehasonlítás** további információkat mutathat.
@@ -81,3 +95,5 @@ További tudnivalók és korlátozások:
 Plain TypeScript, HTML and CSS; local PDF.js assets. No backend. Run `npm test` and `npm run build` before submitting changes. To generate synthetic PDFs, see [PDF import](docs/PDF-IMPORT.md) (optional `uv` dependency group `fixtures`).
 
 Start with the [maintenance roadmap](docs/ROADMAP.md), [legal evidence](docs/LEGAL-EVIDENCE.md), [algorithm](docs/ALGORITHM.md), [estimation modes](docs/ESTIMATION-MODES.md), [privacy](docs/PRIVACY.md) and [MÁK comparison tests](docs/ORACLE-TESTING.md). See [2027 changes](docs/2027-CHANGES.md) for future-year gates. Detailed development documentation is in English.
+
+Standalone development preview builds: see [launcher documentation](release_make/README.md).

@@ -1,0 +1,73 @@
+name: Standalone preview
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'release_make/**'
+      - '.github/workflows/standalone.yml'
+      - 'src/**'
+      - 'scripts/build.mjs'
+      - 'package*.json'
+      - 'index.html'
+      - 'styles.css'
+      - 'tsconfig.json'
+      - 'LICENSE'
+permissions:
+  contents: read
+jobs:
+  windows-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: npm ci
+      - run: npm run build
+      - run: node release_make/stage.mjs
+      - run: go test ./...
+        working-directory: release_make
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: npm ci
+      - run: npm test
+      - run: bash release_make/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: standalone-preview
+          path: release_make/out/
+          if-no-files-found: error
+  draft-release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [build, windows-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: standalone-preview
+          path: out
+      - name: Prepare draft prerelease for manual review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* --verify-tag --draft --prerelease \
+            --title "Nyugdíjkalkulátor $GITHUB_REF_NAME – fejlesztői előnézet" \
+            --notes 'Kísérleti helyi tesztverzió. Nem hivatalos nyugdíjbecslés. Nyilvános vagy megosztott teszteléshez csak kitalált adatokat használjon. A binárisok nincsenek digitálisan aláírva. A 2027-es végleges szabályok még nem szerepelnek a programban.'
