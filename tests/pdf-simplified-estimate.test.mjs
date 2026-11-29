@@ -4132,3 +4132,51 @@ test('2000 unpaid leave rejects inconsistent absences or other monetary componen
     const l=leave2000Career();modify(l);assert.equal(year(prepareSimplifiedPdf(get(l),[2000]),2000).status,'unavailable');
   }
 });
+
+function concurrentEfoFixture(y=2021) {
+  const layout=career();
+  const efo={...wage(y,{serial:70,start:`${y}-03-01`,end:`${y}-03-02`,category:'casual-employment',casualEmploymentEvidence:true,
+    regular:null,contributionBase:5480,paidPensionContribution:548})};
+  Object.assign(layout.earnings.find(w=>w.start===`${y}-01-01`),{bonus:40000,paidPensionContribution:364000});
+  layout.earnings.push(efo);
+  return {layout,efo};
+}
+for(const y of [2017,2021,2022])test(`EFO pension base and ordinary wage use the same calendar days in ${y} only by explicit confirmation`,()=>{
+  const {layout}=concurrentEfoFixture(y),r=get(layout);
+  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+  assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).concurrentEfoScenarioAvailable,true);
+  const p=prepareSimplifiedPdf(r,[y]),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'concurrent-efo-scenario');
+  assert.deepEqual(e.row,{year:y,regular:3605480,bonus:40000,exempt:0,days:365});
+  assert.equal(e.trace.efoBase,5480);assert.equal(e.trace.efoDays,2);
+  assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
+  assert.ok(p.assumptions.includes('confirmed-concurrent-efo-scenario'));
+  const estimate=estimatePdfComparison(r,[y]);assert.equal(estimate.status,'calculated');
+  assert.equal(estimate.result.detailed.status,'conditional-calculated');
+  assert.equal(estimate.result.detailed.years.find(e=>e.year===y).status,'simplified');
+  assert.throws(()=>privateMakFill(r,[y]),/EFO scenario/);
+});
+test('EFO accepts the 1370 daily base and checks inclusive dates separately from contributions',()=>{
+  const {layout,efo}=concurrentEfoFixture(2022);
+  Object.assign(efo,{start:'2022-06-29',end:'2022-06-30',contributionBase:2740,paidPensionContribution:274});
+  const e=year(prepareSimplifiedPdf(get(layout),[2022]),2022);
+  assert.equal(e.status,'concurrent-efo-scenario');assert.equal(e.trace.efoBase,2740);assert.equal(e.trace.efoDays,2);
+});
+for(const [name,mutate] of [
+  ['July transition',({efo})=>Object.assign(efo,{start:'2022-06-30',end:'2022-07-01'})],
+  ['nonstatutory base',({efo})=>Object.assign(efo,{contributionBase:5000,paidPensionContribution:500})],
+  ['unreconciled contribution',({efo})=>efo.paidPensionContribution=549],
+  ['extra remuneration',({efo})=>efo.regular=1000],
+  ['ambiguous label',({efo})=>efo.category='ambiguous'],
+  ['duplicate EFO row',({layout,efo})=>layout.earnings.push({...efo,serial:71})],
+  ['sickness',({layout})=>layout.earnings.push(wage(2022,{serial:72,category:'unpaid',sicknessBenefit:true,start:'2022-04-01',end:'2022-04-01',regular:null,unpaidDays:1}))],
+  ['uncovered EFO days',({layout})=>{layout.insurance.find(i=>i.start==='2022-01-01').start='2022-04-01';}],
+  ['low ordinary wage',({layout})=>layout.earnings.find(w=>w.start==='2022-01-01').regular=1000000],
+])test(`EFO conditional scenario rejects ${name}`,()=>{
+  const f=concurrentEfoFixture(2022);mutate(f);
+  assert.equal(year(prepareSimplifiedPdf(get(f.layout),[2022]),2022).status,'unavailable');
+});
+test('2020 EFO remains unsupported by the narrow concurrent annual-wage scenario',()=>{
+  const {layout}=concurrentEfoFixture(2020);
+  assert.equal(year(prepareSimplifiedPdf(get(layout),[2020]),2020).status,'unavailable');
+});

@@ -1,3 +1,4 @@
+import {concurrentEfoScenario} from './concurrent-efo-scenario.js';
 import {cooperativeScenario} from './cooperative-scenario.js';
 import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
 import {partialInsuranceBaseline} from './partial-insurance-baseline.js';
@@ -67,6 +68,7 @@ const observedPercent=new Intl.NumberFormat('hu-HU',{style:'percent',maximumFrac
 
 const baselineAssumptions:Record<BaselineAssumption,string>={
   'confirmed-concurrent-mandate-scenario':'A közölt megbízási alapot beszámíthatónak, a sorokat külön kifizetésnek tekintjük. A munkabér napjait egyszer számoljuk. A biztosítás, a közös plafon és a levonások feltételezettek; a heti 36 órás mentességet nem alkalmazzuk.',
+  'confirmed-concurrent-efo-scenario':'2017/2021/2022 első félévi EFO: a munkabérhez hozzáadjuk a közölt, napi törvényi alappal egyező EFO-alapot, külön kifizetéseket feltételezve. A teljes éves munkaviszony napjait egyszer számoljuk. Az EFO-ra is az egyszerűsített éves levonást alkalmazzuk; a külön nettósítás nem igazolt.',
   'confirmed-overlapping-wage-scenario':'Az átfedő munkabérsorokat külön kifizetésnek feltételezzük, nem helyesbítésnek. A napokat egyszer számoljuk, a szolgálati idő változatlan. Az éves közös plafon és a szokásos levonások feltételezettek; a tényleges plafonelszámolás és arányos szolgálati idő nem igazolt.',
   'confirmed-ekho-scenario':'EKHO: a közölt alap 61%-ával, azon feltételezett 5,5%-os levonással számolunk. 2011-ben a külön közölt egyéb munkavégzési alapot biztosított megbízásnak, az átfedő sorokat külön kifizetésnek tekintjük; a fizetés nélküli napokat minden keresetből kizártnak feltételezzük. A teljes eredeti EKHO- és megbízási alapot a csökkentett plafonhoz mérjük. 2012-ben a nem azonosított, közölt kereset nélküli napokat is kizárjuk az osztószámból, a részben elismert jogviszony napjait egyeztetjük, a teljes eredeti EKHO-alapot is a csökkentett plafonhoz mérjük; a 2012-es rendes fizetési szabályokat feltételezzük. 2014-ben az átfedő munkabérsorokat külön kifizetésnek tekintjük, nem helyesbítésnek. 2013-ban is külön kifizetéseket feltételezünk; a közölt fizetés nélküli szabadság napjait minden párhuzamos keresetből kizártnak feltételezzük az osztószámhoz, a közölt szolgálati időt megtartjuk. A kétféle közölt járulék csak támpont. A munkabérrel közös az adószámítás; nincs többlet osztónap vagy szolgálati idő. A hatósági nettósítás és az arányos szolgálati idő nem igazolt.',
   'confirmed-mixed-1998-scenario':'1998: feltételes teszt. A közölt megbízási alapot külön biztosítási sor hiányában is beszámítható rendszeres keresetnek feltételezzük. A GYES összegét és napjait kihagyjuk az átlagból, a munkabér napjait egyszer számoljuk. A két keresetre együtt a munkabéres napok szerinti napi plafont és az egyszerűsített levonást alkalmazzuk. A tényleges járulékalap, plafonelszámolás és arányos szolgálati idő nem igazolt.',
@@ -154,6 +156,11 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     if(source&&ekhoScenario(review,source)) {
       ekhoYears.push(entry.year);
       availableScenarios.set(entry.year,'Az EKHO-alap 61%-ával, feltételezett 5,5%-os levonással számolunk; a munkabér napjait egyszer vesszük figyelembe.'+(entry.year===2011?' A megbízási alapot külön kifizetésnek, a távollétet minden jogviszonyban kereset nélkülinek tekintjük; a teljes eredeti alapokat a csökkentett plafonhoz mérjük.':'')+(entry.year===2013||entry.year===2014?' Az átfedő munkabérsorokat külön kifizetésnek tekintjük, nem helyesbítésnek.':'')+(entry.year===2013?' A fizetés nélküli szabadság napjait minden párhuzamos keresetnél kereset nélkülinek feltételezzük, a szolgálati idő változatlan.':''));
+    }
+    if(source&&concurrentEfoScenario(review,source)) {
+      const explanation='A közölt EFO-alapot a munkabérhez adjuk; az átfedő napokat egyszer számoljuk. Az EFO külön nettósítása nem igazolt, ezért az egyszerűsített éves levonást használjuk.';
+      availableScenarios.set(entry.year,explanation);
+      scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: EFO feltételes számítása`,()=>showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b))));
     }
     if(source&&overlappingWageScenario(review,source)) {
       overlapYears.push(entry.year);
@@ -444,6 +451,9 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     } else if(year.status==='concurrent-mandate-scenario') {
       const t=year.trace;
       text=`Megbízás (feltételes): ${number.format(t.salary)} Ft munkabér és ${number.format(t.mandateBase)} Ft közölt alap; ${t.days} osztónap.${t.assumedUnidentifiedAbsenceDays!==undefined?` ${t.assumedUnidentifiedAbsenceDays} nap nem azonosított távollét feltételezetten kizárva; csökkentett plafon: ${number.format(t.annualLimit)} Ft.`:""}${t.unpaidLeaveDays!==undefined?` ${t.unpaidLeaveDays} nap fizetés nélküli szabadság kizárva; ${number.format(t.salaryBonus??0)} Ft jutalom, csökkentett plafon: ${number.format(t.annualLimit)} Ft. A megbízás nem ad további osztónapot, a kifizetést január 10. utáninak feltételezzük.`:""}${(t.unexplainedExcludedDays??0)>0?` ${t.unexplainedExcludedDays} további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek. Az osztó- és plafonnapokat ennek megfelelően csökkentjük.`:""} A szolgálati idő változatlan.`;
+    } else if(year.status==='concurrent-efo-scenario') {
+      const t=year.trace;
+      text=`EFO (feltételes): ${number.format(t.salary)} Ft munkabér, ${number.format(t.bonus)} Ft jutalom, ${number.format(t.efoBase)} Ft EFO-alap (${t.efoDays} nap). Összesen ${t.days} osztónap; az elismert szolgálati idő nem változik. Az EFO külön nettósítása nem igazolt.`;
     } else if(year.status==='overlapping-wage-scenario') {
       const t=year.trace;
       text=`Átfedő munkabér (feltételes): ${t.records} külön kifizetésnek tekintett sor, ${number.format(t.regular)} Ft kereset; ${t.days} osztónap, ebből ${t.overlapDays} átfedő nap egyszer számolva. Éves közös plafon: ${number.format(t.annualLimit)} Ft. A szolgálati idő változatlan.`;
