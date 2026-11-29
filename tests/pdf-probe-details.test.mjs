@@ -92,3 +92,40 @@ test('EKHO ratio probe exposes only arithmetic categories and preserves blockers
   for(const value of ['100019','3901','3900','3800','3200000','15003','15002'])assert.ok(!JSON.stringify(y).includes(value));
  }
 });
+
+function cooperativeProbe(year,insuranceOverride={},earningsOverride={},extraInsurance=[],extraEarnings=[],layoutIssues=[]) {
+ const start=`${year}-02-01`,end=`${year}-03-31`,days=(Date.parse(end)-Date.parse(start))/86400000+1;
+ const insurance={page:13,serial:21,start,end,category:'agricultural-cooperative',recognisedDays:days,...insuranceOverride};
+ const earnings={...e,page:14,serial:31,start,end,category:'agricultural-cooperative',benefitKind:undefined,regular:67891,bonus:12345,contributionBase:80236,paidPensionContribution:6789,...earningsOverride};
+ const rows=[insurance,...extraInsurance],total=rows.reduce((n,r)=>n+r.recognisedDays,0);
+ const review=reviewRegistry({insurance:rows,earnings:[earnings,...extraEarnings],issues:layoutIssues,requiresReview:true,serviceStatements:[{start:`${year}-01-01`,end:`${year}-12-31`,years:Math.floor(total/365),days:total%365}]},'2026-12-01');
+ const result=blockedYearProbe(review),y=result.years.find(y=>y.year===year);
+ assert.equal(result.preparationStatus,'unavailable');
+ assert.ok(y.issues.includes('agricultural-cooperative-unresolved'));
+ for(const forbidden of [start,end,'67891','12345','80236','6789','"page"','"serial"'])assert.ok(!JSON.stringify(y).includes(forbidden));
+ return y.cooperativeChecks;
+}
+
+test('cooperative probe separates historical averaging from later source shapes',()=>{
+ assert.deepEqual(cooperativeProbe(1992),{status:'historical-averaging'});
+ assert.deepEqual(cooperativeProbe(1993),{status:'isolated-source',incomeShape:'matching-columns',regularPresent:true,paidContributionPresent:true,salaryWithinDailyAggregate:null,baseWithinDailyAggregate:null});
+ assert.deepEqual(cooperativeProbe(1994),{status:'isolated-source',incomeShape:'matching-columns',regularPresent:true,paidContributionPresent:true,salaryWithinDailyAggregate:true,baseWithinDailyAggregate:true});
+ assert.equal(cooperativeProbe(1996,{}, {contributionBase:200000}).incomeShape,'different-columns');
+ assert.equal(cooperativeProbe(1996,{}, {contributionBase:200000}).baseWithinDailyAggregate,false);
+ assert.equal(cooperativeProbe(1996,{}, {contributionBase:0}).incomeShape,'salary-only');
+ assert.equal(cooperativeProbe(1996,{}, {regular:null,bonus:null}).incomeShape,'base-only');
+ assert.equal(cooperativeProbe(1996,{}, {regular:null,bonus:0,contributionBase:0}).incomeShape,'no-positive-income');
+ assert.equal(cooperativeProbe(1996,{}, {paidPensionContribution:null}).paidContributionPresent,false);
+ assert.equal(cooperativeProbe(2021).baseWithinDailyAggregate,null);
+});
+test('cooperative probe refuses ambiguous, multiple, partial and special source records',()=>{
+ assert.equal(cooperativeProbe(1996,{category:'ambiguous',agriculturalCooperativeEvidence:true}).status,'ambiguous-category');
+ assert.equal(cooperativeProbe(1996,{recognisedDays:10}).status,'interval-or-recognition');
+ assert.equal(cooperativeProbe(1996,{}, {end:'1996-03-30'}).status,'interval-or-recognition');
+ assert.equal(cooperativeProbe(1996,{tenHourWorkdays:20}).status,'special-evidence');
+ assert.equal(cooperativeProbe(1996,{}, {paidSickLeaveEvidence:true}).status,'special-evidence');
+ assert.equal(cooperativeProbe(1996,{}, {profitShare:100}).status,'special-fields');
+ assert.equal(cooperativeProbe(1996,{}, {regular:-1}).status,'special-fields');
+ assert.equal(cooperativeProbe(1996,{}, {},[],[{...e,start:'1996-05-01',end:'1996-05-31'}]).status,'not-isolated');
+ assert.equal(cooperativeProbe(1996,{}, {},[],[],[{page:1,code:'invalid-row'}]).status,'review-issues');
+});

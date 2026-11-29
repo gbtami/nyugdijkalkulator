@@ -244,3 +244,37 @@ averaging, but still needs verified income and relationship mapping.
 D for snapshot provenance and rule text, U for PDF mapping and executable
 cooperative earnings preparation. No calculation, runtime, independent
 validation or release-gate change.
+
+## Phase 204 — Post-1992 source-shape screen
+
+The special modern Vhr §17 averaging period ends with 1992. The remaining
+cooperative label is not a payroll regime. The verified 1996 year-end T.
+§10(1)(b), §103/B and R. §99(7) cover personal work under employment-like or
+enterprise-like relationships. The original [1997 LXXX §5(1)(b)](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0)
+likewise covers personal participation in employment or enterprise-like work;
+§§19–24 describe the general insured contribution system, with exceptions.
+Its general entry into force is 1998-01-01. The original is not an audited
+schedule for subsequent years. [2019 CXXII §6(1)(b), version .42](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00.42)
+explicitly refers to the underlying personal-work relationship and lists
+excluded cooperative categories. These are source-mapping checkpoints
+(checked 2026-11-29), not proof of uniform rates or of an executable regime;
+intervening amendments and payment-date application remain unaudited.
+
+The local amount-free blocked-year probe now adds `cooperativeChecks`.
+Pre-1993 years are kept separate. Later years require a single explicitly
+classified insurance and earnings row, exact same-year intervals within
+verified document coverage, full recognised calendar days, and no competing
+special evidence, positive ten-hour units, or special earnings/absence
+fields. Other rows receive descriptive rejection categories. For isolated
+sources the probe distinguishes salary-only, base-only, matching/different
+columns and no positive income. It reports positive regular earnings and
+paid-contribution presence and checks the salary and base independently
+against the existing daily aggregate reference, never adding them together.
+The 1993 hybrid ceiling and years with no daily cap return null for this
+screen. Neither column equality nor an aggregate comparison proves actual
+eligibility, payment dates, primary occupation, or cap allocation. Missing
+bonus/regular cells are treated as zero only for this descriptive comparison,
+not for pension preparation. No dates, counts, amounts, or identifiers are
+added to the probe. No automatic estimate, netting, or service formula is
+introduced; both modes and the release gates remain guarded. D for the
+source-shape screen; U for its legal mapping and independent validation.

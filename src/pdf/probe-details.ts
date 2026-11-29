@@ -64,6 +64,33 @@ function soleProprietorChecks(year:number,insurance:InsuranceRow[],earnings:Earn
     dailyAggregateWithinLimit:limit===null?null:e.contributionBase<=limit*(until-from)/DAY};
 }
 
+// A descriptive screen, never a scenario approval. A cooperative label does
+// not identify the personal-work regime, even if the two bases agree.
+function cooperativeChecks(review:RegistryReview,year:number,insurance:InsuranceRow[],earnings:EarningsRow[]) {
+  if(year<1993)return {status:'historical-averaging'};
+  if(review.layoutIssues.length||!review.coverage||review.serviceIssues.length)return {status:'review-issues'};
+  const [i]=insurance,[e]=earnings;
+  if(insurance.length!==1||earnings.length!==1||!i||!e)return {status:'not-isolated'};
+  if(i.category!=='agricultural-cooperative'||e.category!=='agricultural-cooperative')return {status:'ambiguous-category'};
+  const valid=(d:string)=>Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d;
+  if(![i.start,i.end,e.start,e.end].every(valid)||i.start>i.end||relation(i,e)!=='exact'||
+    !i.start.startsWith(`${year}-`)||!i.end.startsWith(`${year}-`)||i.start<review.coverage.start||i.end>review.coverage.end||i.end>=review.start||recognition(i)!=='full')return {status:'interval-or-recognition'};
+  if([i,e].some(r=>r.benefitKind||flags.some(f=>f!=='agriculturalCooperativeEvidence'&&r[f]))||
+    (i.tenHourWorkdays!==undefined&&i.tenHourWorkdays!==null&&i.tenHourWorkdays!==0))return {status:'special-evidence'};
+  const zero=(v:number|null)=>v===null||v===0;
+  const amount=(v:number|null)=>v===null||(Number.isSafeInteger(v)&&v>=0&&v<=1e12);
+  if(!fields.every(f=>amount(e[f]))||![e.profitShare,e.exemptRegular,e.exemptBonus,e.unpaidDays].every(zero))return {status:'special-fields'};
+  const salary=(e.regular??0)+(e.bonus??0),base=e.contributionBase??0;
+  const shape=salary>0&&base>0?(salary===base?'matching-columns':'different-columns'):salary>0?'salary-only':base>0?'base-only':'no-positive-income';
+  // Separate comparisons: adding both columns would double-count if they
+  // represent the same earnings. Jan–Feb 1993 needs separate ceiling logic.
+  const cap=year===1993?null:dailyCeiling(year);
+  const screen=(n:number)=>cap===null||n<=0?null:n<=cap*i.recognisedDays;
+  return {status:'isolated-source',incomeShape:shape,regularPresent:(e.regular??0)>0,
+    paidContributionPresent:(e.paidPensionContribution??0)>0,
+    salaryWithinDailyAggregate:screen(salary),baseWithinDailyAggregate:screen(base)};
+}
+
 // Calendar coverage only, not a finding of insured earnings or payable days.
 function intervalCoverage(row:InsuranceRow,earnings:EarningsRow[],year:number) {
   const from=Math.max(Date.parse(row.start),Date.UTC(year,0,1));
@@ -129,7 +156,7 @@ export function blockedYearProbe(review:RegistryReview) {
       return {year:y.year,...(y.year===1993?{jenyi1993ScenarioAvailable:!!jenyi,jenyi1993ScenarioCheck:jenyiCheck}:{}),...(y.year===2012&&entry?.issues.includes('ekho-unresolved')?{ekho2012ScenarioCheck:ekhoCheck}:{}),...(y.year===2011&&entry?.issues.includes('ekho-unresolved')?{ekho2011ScenarioCheck:ekhoCheck}:{}),...(y.year===2010&&earnings.some(e=>e.category==='other-work')?{mandate2010SourceAfterJan10:earnings.filter(e=>e.category==='other-work').every(e=>e.start>='2010-01-11'&&e.end<='2010-12-31'),...(entry?{mandate2010ScenarioCheck:mandate2010ScenarioCheck(review,entry)}:{})}:{}),...((y.year===2007||y.year===2009)&&entry?.issues.includes('partially-recognised-insurance')?{historicalUnpaidLeaveScenarioAvailable:!!partialInsuranceBaseline(review,entry,true)}:{}),...(entry?.issues.includes('contractual-coverage-unconfirmed')?{concurrentMandateScenarioAvailable:!!concurrentMandateScenario(review,entry)}:{}),...(entry?.issues.includes('overlapping-earnings')?{overlappingWageScenarioAvailable:!!overlappingWageScenario(review,entry)}:{}),...(entry?.issues.includes('ekho-unresolved')?{ekhoScenarioAvailable:!!ekho}:{}),...(y.year===1998?{mixed1998ScenarioAvailable:!!mixed,...(mixed?{mixed1998CombinedWithinLimit:mixed.trace.excludedByCeiling===0}:{})}:{}),insuranceCalendarCoverage:insurance.map(i=>intervalCoverage(i,earnings,y.year)),
         earningsIntervalRelations:earnings.map(e=>earnings.map(other=>relation(e,other))),
         ...(sequential!==undefined?{sequential1996ScenarioAvailable:sequential,insuranceIntervalRelations:insurance.map(i=>insurance.map(other=>relation(i,other)))}:{}),
-        earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),issues:y.status==='unavailable'?y.issues:[],
+        earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),...(entry?.issues.includes('agricultural-cooperative-unresolved')?{cooperativeChecks:cooperativeChecks(review,y.year,insurance,earnings)}:{}),issues:y.status==='unavailable'?y.issues:[],
         insurance:insurance.map(i=>({...describe(i,y.year),recognition:recognition(i),...cooperativePeriods(i,i.tenHourWorkdays),...(i.tenHourWorkdays!==undefined?{tenHourWorkdays:presence(i.tenHourWorkdays)}:{})})),
         earnings:earnings.map(e=>({...describe(e,y.year),...cooperativePeriods(e),fields:Object.fromEntries(fields.map(f=>[f,presence(e[f])])),
           // Array order corresponds to the insurance array, not PDF serials.

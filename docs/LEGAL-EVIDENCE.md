@@ -393,3 +393,10 @@ T. §44, R. §§93–99,151, T. §103/B. End-of-1996 snapshot gap closed;
 D for rule text, U for cooperative PDF mapping and modern preparation.
 See AGRICULTURAL-COOPERATIVE and PRIMARY-OCCUPATION. No executable rule,
 independent validation or release-gate change.
+
+Phase 204: post-1992 cooperative source-shape diagnostic (D), not an
+executable earnings-selection rule. 1996 snapshot T. §10(1)(b), §103/B,
+R. §99(7), original 1997 LXXX §5(1)(b), and 2019 CXXII .42 §6(1)(b)
+identify different underlying work relationships. See AGRICULTURAL-COOPERATIVE
+for scope, provenance, cap-screen limitations and remaining U items.
+Independent validation and release gates unchanged.

@@ -379,3 +379,7 @@ above remain in force.
   confirm reconstructed R. §99 and primary-occupation rules, distinguish
   recognised service, coverage, divisor and tax period. Documentation
   only; calculation guards and public release gates unchanged.
+
+- [x] Phase 204: add amount-free post-1992 cooperative source-shape screen,
+  compare reported salary and contribution base without summing them, retain
+  all calculation blocks. See AGRICULTURAL-COOPERATIVE.
