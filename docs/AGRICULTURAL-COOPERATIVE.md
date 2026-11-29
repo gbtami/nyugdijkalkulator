@@ -345,3 +345,58 @@ interval, inconsistent or missing fields, special evidence, competing
 relationships, conditional fallback and export refusal. D for the
 conditional development assumption and its source checks; U for exact
 relationship classification, actual payroll and independent award validation.
+
+## Phase 206 — historical employee levy and employment definition
+
+Research rechecked 2026-11-29, for the existing 2026 award research preview.
+The following promulgated amendments establish the origin of the distinction;
+not all intervening consolidated Flt versions have yet been inspected.
+
+- [Original 1991 IV §58(5)(a)–(b)](https://mkogy.jogtar.hu/jogszabaly?docid=99100004.TV)
+  initially included cooperative membership involving an obligation to work.
+  [1991 LXXXIX §§27(1),28](https://mkogy.jogtar.hu/jogszabaly?docid=99100089.TV)
+  replaced point (a) on promulgation, 1991-12-29, with the narrower
+  employment-like cooperative work relationship. Its commencement provision
+  separately addresses benefits determined after commencement. Do not apply
+  the original broad definition to the 1994–96 scenario.
+- [1992 LXXX §78](https://mkogy.jogtar.hu/jogszabaly?docid=99200080.TV)
+  adds Flt §58(6), not a new cooperative definition in §58(5)(a).
+  [1994 XLVII §§2–5](https://mkogy.jogtar.hu/jogszabaly?docid=99400047.TV)
+  changes the employer levy and adds §58(5)(f), but does not replace
+  §41 or §58(5)(a). [1994 CV §§6–9](https://mkogy.jogtar.hu/jogszabaly?docid=99400105.TV)
+  changes the financing/employer levy and §58(3), not these two provisions.
+  [1995 LII §§18–19](https://mkogy.jogtar.hu/jogszabaly?docid=99500052.TV)
+  changes other definition points and §58(6) from 1995-07-01; it does not
+  replace §58(5)(a).
+- [1993 CXI §62(2)](https://mkogy.jogtar.hu/jogszabaly?docid=99300111.TV)
+  establishes the 1.5% levy on primary employment remuneration for 1994.
+  [1995 CXXIV §§13,30](https://mkogy.jogtar.hu/jogszabaly?docid=99500124.TV)
+  applies the same percentage to employment relationship(s) from 1996-01-01,
+  exempting persons receiving or entitled to the specified old-age or
+  disability pensions. Employer levy percentages are not personal deductions.
+- [1996 CVII §§36(1),37(1)](https://mkogy.jogtar.hu/jogszabaly?docid=99600107.TV)
+  again explicitly includes employment-like cooperative work, but the
+  replacement takes effect on **1997-01-01**, not on its November 1996
+  promulgation date. It cannot alone establish the earlier consolidated text.
+
+These sources support the distinction between ordinary employment-like
+cooperative work (standard 11.5% under the existing rate model if the levy
+applies) and enterprise-like cooperative work (potential 10% if no employee
+levy applies), subject to actual applicable bases, exceptions, primary status
+and payment dates. The reported pension contribution can agree with 6% in
+both cases. Neither identical regular/base columns nor an isolated insured
+interval proves the employment subtype, primary occupation, or exemption
+status. Do not infer the 10% rate or choose it to maximise the result.
+
+Obtain the authenticated Flt consolidated versions covering 1994-01-01,
+1995-12-31 and 1996-12-31, using `scripts/njt/njt.py resolve 1991-4-00-00`
+with these dates and inspecting §§41 and 58(5)(a)–(b), their footnotes and any
+intervening amendments identified by those footnotes. If the date index is
+unavailable locally, export/import it with the existing NJT utility. Retain
+only distinct required versions. Even a complete legal chain cannot identify
+an ambiguous generic PDF category; independent evidence of the underlying
+relationship or pension-specific authority calculation is still needed.
+
+No change to the phase 205 scenario, fallback, export guard or public gates.
+D for the documented amendment evidence; U for the complete effective-date
+chain, exact PDF classification and independent award validation.

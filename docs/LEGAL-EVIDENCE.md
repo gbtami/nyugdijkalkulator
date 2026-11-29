@@ -409,3 +409,12 @@ full matched recognised intervals and aggregate cap screening; no clipping
 or double counting. Keep 11.5% simplified netting explicitly in both modes,
 not an assertion of employee levy. No automatic import or release change;
 private official-form export refused. Independent validation pending.
+
+Phase 206: Flt employment definition amendment evidence (D), including
+1991 LXXXIX §§27–28 and 1996 CVII §§36–37 (effective 1997-01-01), and
+1993 CXI §62(2)/1995 CXXIV §13 employee levy distinction. See
+[AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md). Earlier broad
+membership wording is not a basis for treating every cooperative member as
+an employee. Exact 1994–96 consolidated versions and subtype mapping remain
+open (U). No new executable rule or change to the conditional fallback,
+independent validation, export guard or release gates.

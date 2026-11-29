@@ -387,3 +387,6 @@ above remain in force.
 - [x] Phase 205: restricted opt-in 1994–96 cooperative regular-income
   scenario, arithmetic corroboration, explicit simplified deduction fallback,
   amount-free availability flag and official-form export guard.
+- [x] Phase 206: trace historical Flt employment definition and employee levy
+  amendments; retain phase 205 assumption pending consolidated 1994–96 texts
+  and independent subtype evidence. Documentation only.
