@@ -9,7 +9,7 @@ const DAY=86400000;
 const allowed:readonly ReviewCode[]=['ekho-unresolved','unrecognised-category','contribution-base','missing-regular'];
 const zero=(v:number|null)=>v===null||v===0;
 const positive=(v:number|null):v is number=>v!==null&&Number.isSafeInteger(v)&&v>0&&v<=1e12;
-const special=(r:SourceRow,allowLeave=false)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||(!allowLeave&&r.unpaidLeave)||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
+const special=(r:SourceRow,allowLeave=false)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||(!allowLeave&&r.unpaidLeave)||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
 const span=(r:SourceRow)=>(Date.parse(r.end)-Date.parse(r.start))/DAY+1;
 const valid=(r:SourceRow,year:number)=>[r.start,r.end].every(d=>d.startsWith(`${year}-`)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d)&&span(r)>0;
 

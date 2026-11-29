@@ -15,7 +15,7 @@ import {FIRST_YEAR} from '../form-data.js';
 import {reconciledConcurrentService} from './concurrent-baseline.js';
 
 const DAY=86400000;
-const flags=['sicknessBenefit','accidentSicknessBenefit','childCareSicknessBenefit','passiveSicknessBenefit','unpaidLeave','ekhoEvidence','kataEvidence','agriculturalProducerEvidence','agriculturalCooperativeEvidence','casualEmploymentEvidence','paidSickLeaveEvidence'] as const;
+const flags=['sicknessBenefit','accidentSicknessBenefit','childCareSicknessBenefit','passiveSicknessBenefit','unpaidLeave','ekhoEvidence','kataEvidence','agriculturalProducerEvidence','agriculturalCooperativeEvidence','cooperativeEvidence','casualEmploymentEvidence','paidSickLeaveEvidence'] as const;
 const fields=['regular','bonus','profitShare','exemptRegular','exemptBonus','contributionBase','paidPensionContribution','unpaidDays'] as const satisfies readonly (keyof EarningsRow)[];
 const presence=(value:number|null)=>value===null?'empty':value===0?'zero':value>0?'positive':'other';
 
@@ -34,7 +34,7 @@ function describe(r:SourceRow,year:number) {
   const first=`${year}-01-01`,last=`${year}-12-31`;
   return {category:r.category??'unknown',benefitKind:r.benefitKind??null,
     span:r.start<first||r.end>last?'cross-year':r.start===first&&r.end===last?'full-year':'within-year',
-    flags:flags.filter(flag=>r[flag]===true)};
+    flags:flags.filter(flag=>r[flag]===true),...(r.cooperativeSubtype?{cooperativeSubtype:r.cooperativeSubtype}:{})};
 }
 function recognition(r:InsuranceRow) {
   const days=(Date.parse(r.end)-Date.parse(r.start))/DAY+1;

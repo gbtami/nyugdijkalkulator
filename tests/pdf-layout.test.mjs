@@ -636,3 +636,54 @@ test('ten-hour workdays preserve positive, printed zero and blank values separat
 test('optional count needs the complete label and local borders; malformed values are unknown',()=>{
  for(const r of [historicalColumn(175,true),historicalColumn(175,false,'8 órás'),historicalColumn('ismeretlen')]) {assert.deepEqual(r.issues,[]);assert.equal(r.insurance[0].tenHourWorkdays,undefined);}
 });
+
+// Phase 211: original ONYF terminology is source evidence, not payroll classification.
+function cooperativeLabels(label,closed=true,year=2004) {
+ const p=basic();
+ for(const [index,pg] of p.entries()) {
+  pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?word(label,w.x+w.width/2,w.y,48):w.text.startsWith('2004.')?{...w,text:w.text.replace('2004',String(year))}:w.text==='366'&&year===1997?{...w,text:'365'}:w);
+  if(closed)p[index]=ruled(pg,[118,160],index===0?ins:earn);
+ }
+ return extractRegistryLayout(p);
+}
+for(const [label,subtype] of [
+ ['Szövetkezeti tag, munkaviszony','employment'],
+ ['Szövetkezeti tag, vállalkozási jellegű jogviszony','enterprise-like'],
+ ['Szöv.tag, mviszony','employment'],
+ ['Szöv.tag, váll.jell.jogv.','enterprise-like'],
+ ['Szöv. tag, munkaviszony','employment'],
+ ['Szöv. tag, váll. jell. jogv.','enterprise-like'],
+ ['Szövetkezeti tag, vállalk. jellegű jogviszony','enterprise-like'],
+ ['Szövetkezeti tag, vállalk. jellegû jogviszony','enterprise-like'],
+])test(`explicit cooperative wording: ${label}`,()=>{
+ const r=cooperativeLabels(label);assert.deepEqual(r.issues,[]);
+ for(const row of [...r.insurance,...r.earnings]) {
+  assert.equal(row.category,'other');assert.equal(row.cooperativeEvidence,true);
+  assert.equal(row.agriculturalCooperativeEvidence,undefined);assert.equal(row.cooperativeSubtype,subtype);
+ }
+});
+test('cooperative subtype hints require exact, closed, post-1996 evidence',()=>{
+ for(const [label,closed,y] of [
+  ['Szövetkezeti tag',true,2004],['Szövetkezeti tag, munkaviszony egyéb',true,2004],
+  ['Szövetkezeti tag, munkaviszony',false,2004],['Szövetkezeti tag, munkaviszony',true,1996],
+  ['Szövetkezeti tag, munkaviszony EKHO',true,2004],['Szövetkezeti tag, munkaviszony GYES',true,2004],
+ ]) {
+  const r=cooperativeLabels(label,closed,y);assert.deepEqual(r.issues,[]);
+  for(const row of [...r.insurance,...r.earnings]){assert.equal(row.cooperativeEvidence,true);assert.equal(row.cooperativeSubtype,undefined);}
+ }
+ for(const row of [...cooperativeLabels('Szövetkezeti tag, munkaviszony',true,1997).insurance,...cooperativeLabels('Szövetkezeti tag, munkaviszony',true,1997).earnings])assert.equal(row.cooperativeSubtype,'employment');
+});
+test('numeric NYENYI-like labels are not interpreted as relationship codes',()=>{
+ for(const label of ['15','16']) {
+  const r=cooperativeLabels(label);assert.equal(r.insurance.length,1);assert.equal(r.earnings.length,1);for(const row of [...r.insurance,...r.earnings]){assert.equal(row.cooperativeEvidence,undefined);assert.equal(row.cooperativeSubtype,undefined);}
+ }
+});
+test('explicit agricultural prefix remains separate from generic cooperative evidence',()=>{
+ const r=cooperativeLabels('Mezőgazdasági szövetkezeti tag, munkaviszony');assert.deepEqual(r.issues,[]);
+ for(const row of [...r.insurance,...r.earnings]){assert.equal(row.agriculturalCooperativeEvidence,true);assert.equal(row.cooperativeEvidence,undefined);assert.equal(row.cooperativeSubtype,'employment');}
+});
+test('ambiguous cross-page generic cooperative evidence blocks both owners without subtype',()=>{
+ const p=basic();p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszony'?word('Szövetkezeti',390,140):w);
+ p.push(page(3,[...head('earnings',100),word('tag, munkaviszony',390,130,48),...erow(2,160)]));
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.ok(r.earnings.every(r=>r.cooperativeEvidence&&!r.cooperativeSubtype));
+});

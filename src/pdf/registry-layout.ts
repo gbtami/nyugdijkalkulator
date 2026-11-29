@@ -15,7 +15,8 @@ function benefitHint(label:string):IsolatedBenefitKind|undefined {
   }
 }
 export const benefitLabels:Record<IsolatedBenefitKind,string>={gyes:'GYES',gyet:'GYET',gyed:'GYED',jobseekerAllowance:'Álláskeresési járadék',unemploymentAllowance:'Munkanélküli járadék',historicalUnemploymentBenefit:'Munkanélküli ellátás (pontos típus nem ismert)'};
-export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true; accidentSicknessBenefit?: true; childCareSicknessBenefit?: true; passiveSicknessBenefit?: true; unpaidLeave?: true; ekhoEvidence?: true; kataEvidence?: true; agriculturalProducerEvidence?: true; agriculturalCooperativeEvidence?: true; casualEmploymentEvidence?: true; paidSickLeaveEvidence?: true }
+export type CooperativeSubtypeHint = 'employment' | 'enterprise-like';
+export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true; accidentSicknessBenefit?: true; childCareSicknessBenefit?: true; passiveSicknessBenefit?: true; unpaidLeave?: true; ekhoEvidence?: true; kataEvidence?: true; agriculturalProducerEvidence?: true; agriculturalCooperativeEvidence?: true; cooperativeEvidence?: true; cooperativeSubtype?: CooperativeSubtypeHint; casualEmploymentEvidence?: true; paidSickLeaveEvidence?: true }
 export interface InsuranceRow extends SourceRow { recognisedDays: number; /** Separate historical workday count, not calendar service or divisor days. */ tenHourWorkdays?: number|null }
 export interface EarningsRow extends SourceRow {
   unpaidDays: number | null; regular: number | null; bonus: number | null;
@@ -115,6 +116,14 @@ const hasEkho=(label:string)=>/(?:^|[^\p{L}\p{N}])(?:ekho|egyszerűsített közt
 const hasKata=(label:string)=>/(?:^|[^\p{L}\p{N}])(?:kata|katás|kisadózó(?:i|ként|nak|k)?)(?=$|[^\p{L}\p{N}])/u.test(label);
 const hasAgriculturalProducer=(label:string)=>/(?:^|[^\p{L}\p{N}])őstermelő(?:i|ként|nek|k)?(?=$|[^\p{L}\p{N}])/u.test(label);
 const hasAgriculturalCooperative=(label:string)=>/(?:^|[^\p{L}\p{N}])mezőgazdasági (?:termelő)?szövetkezeti tag(?=$|[^\p{L}\p{N}])/u.test(label);
+// These are lexical hints from the ONYF manuals, not a numeric registry-code
+// mapping. Generic cooperative wording does not establish agricultural status.
+const hasCooperative=(label:string)=>!hasAgriculturalCooperative(label)&&/(?:^|[^\p{L}\p{N}])(?:szövetkezeti tag|szöv\.\s*tag)(?=$|[^\p{L}\p{N}])/u.test(label);
+function cooperativeSubtypeHint(label:string):CooperativeSubtypeHint|undefined {
+  const name=label.replace(/^mezőgazdasági (?:termelő)?/u,'');
+  if(['szövetkezeti tag, munkaviszony','szöv.tag, mviszony','szöv. tag, munkaviszony'].includes(name))return 'employment';
+  if(['szövetkezeti tag, vállalkozási jellegű jogviszony','szöv.tag, váll.jell.jogv.','szöv. tag, váll. jell. jogv.','szövetkezeti tag, vállalk. jellegű jogviszony','szövetkezeti tag, vállalk. jellegû jogviszony'].includes(name))return 'enterprise-like';
+}
 const hasCasualEmployment=(label:string)=>/(?:^|[^\p{L}\p{N}])(?:alkalmi (?:munka|foglalkoztatás(?:nak|i)?|munkavállaló(?:i|ként|k)?|munkaviszony)|egyszerűsített foglalkoztatás(?:i|ban)?|am[- ]könyv|efo(?:-s)?|(?:mezőgazdasági|turisztikai) idénymunka|filmipari statiszta)(?=$|[^\p{L}\p{N}])/u.test(label);
 const hasPaidSickLeave=(label:string)=>/(?:^|[^\p{L}\p{N}])betegszabadság(?=$|[^\p{L}\p{N}])/u.test(label);
 const hasPassiveSickness=(label:string)=>/passzív táppénz/u.test(label);
@@ -345,6 +354,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       const possibleKata=new Set<Token>();
       const possibleAgriculturalProducer=new Set<Token>();
       const possibleAgriculturalCooperative=new Set<Token>();
+      const possibleCooperative=new Set<Token>();
       const possibleCasualEmployment=new Set<Token>();
       const possiblePassive=new Set<Token>();
       const possiblePaidSickLeave=new Set<Token>();
@@ -466,6 +476,9 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         if(hasKata(joined))previous.row.kataEvidence=true;
         if(hasAgriculturalProducer(joined))previous.row.agriculturalProducerEvidence=true;
         if(hasAgriculturalCooperative(joined))previous.row.agriculturalCooperativeEvidence=true;
+        if(hasCooperative(joined))previous.row.cooperativeEvidence=true;
+        // A continuation revokes any prior exact-label subtype hint.
+        delete previous.row.cooperativeSubtype;
         if(hasCasualEmployment(joined))previous.row.casualEmploymentEvidence=true;
         if(hasPaidSickLeave(joined))previous.row.paidSickLeaveEvidence=true;
         // Positive benefit evidence and prior ambiguity must survive joining.
@@ -491,6 +504,8 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           if(hasKata(joined)||previous.row.kataEvidence) {previous.row.kataEvidence=true;possibleKata.add(first);}
           if(hasAgriculturalProducer(joined)||previous.row.agriculturalProducerEvidence) {previous.row.agriculturalProducerEvidence=true;possibleAgriculturalProducer.add(first);}
           if(hasAgriculturalCooperative(joined)||previous.row.agriculturalCooperativeEvidence) {previous.row.agriculturalCooperativeEvidence=true;possibleAgriculturalCooperative.add(first);}
+          if(hasCooperative(joined)||previous.row.cooperativeEvidence) {previous.row.cooperativeEvidence=true;possibleCooperative.add(first);}
+          delete previous.row.cooperativeSubtype;
           if(hasCasualEmployment(joined)||previous.row.casualEmploymentEvidence) {previous.row.casualEmploymentEvidence=true;possibleCasualEmployment.add(first);}
           if(hasPassiveSickness(joined)||previous.row.category==='passive-sickness')possiblePassive.add(first);
           if(hasPaidSickLeave(joined)) {previous.row.paidSickLeaveEvidence=true;possiblePaidSickLeave.add(first); }
@@ -529,10 +544,14 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           const label=(start===first&&forwardLabel?`${forwardLabel} `:'')+roleLabel(roles.get(start)!,unit);
           const ekho=possibleEkho.has(start)||hasEkho(label);
           const hint=categoryHint(label,uncertain.has(start));
-          const row:SourceRow={page:page.page,serial,start:a,end:b,category:possibleBenefit.has(start)||hint==='conditional-benefit'?'conditional-benefit':ekho?'ekho':possiblePassive.has(start)?'passive-sickness':hint,...(ekho?{ekhoEvidence:true as const}:{}),...(possibleKata.has(start)||hasKata(label)?{kataEvidence:true as const}:{}),...(possibleAgriculturalProducer.has(start)||hasAgriculturalProducer(label)?{agriculturalProducerEvidence:true as const}:{}),...(possibleAgriculturalCooperative.has(start)||hasAgriculturalCooperative(label)?{agriculturalCooperativeEvidence:true as const}:{}),...(possibleCasualEmployment.has(start)||hasCasualEmployment(label)?{casualEmploymentEvidence:true as const}:{}),...(possiblePaidSickLeave.has(start)||hasPaidSickLeave(label)?{paidSickLeaveEvidence:true as const}:{})};
+          const row:SourceRow={page:page.page,serial,start:a,end:b,category:possibleBenefit.has(start)||hint==='conditional-benefit'?'conditional-benefit':ekho?'ekho':possiblePassive.has(start)?'passive-sickness':hint,...(ekho?{ekhoEvidence:true as const}:{}),...(possibleKata.has(start)||hasKata(label)?{kataEvidence:true as const}:{}),...(possibleAgriculturalProducer.has(start)||hasAgriculturalProducer(label)?{agriculturalProducerEvidence:true as const}:{}),...(possibleAgriculturalCooperative.has(start)||hasAgriculturalCooperative(label)?{agriculturalCooperativeEvidence:true as const}:{}),...(possibleCooperative.has(start)||hasCooperative(label)?{cooperativeEvidence:true as const}:{}),...(possibleCasualEmployment.has(start)||hasCasualEmployment(label)?{casualEmploymentEvidence:true as const}:{}),...(possiblePaidSickLeave.has(start)||hasPaidSickLeave(label)?{paidSickLeaveEvidence:true as const}:{})};
           // A narrow lexical hint, not a legal classification. Only a closed,
           // ruled, unambiguous row is eligible; continuation evidence revokes it.
           if(bounds.has(start)&&!uncertain.has(start)&&!possibleBenefit.has(start)&&!possiblePassive.has(start)&&!(openBottom&&start===lastStart)&&!(start===first&&forwardLabel)) {
+            if(row.category==='other'&&a>='1997-01-01'&&(row.cooperativeEvidence||row.agriculturalCooperativeEvidence)&&!possibleCooperative.has(start)&&!possibleAgriculturalCooperative.has(start)) {
+              const subtype=cooperativeSubtypeHint(label);
+              if(subtype)row.cooperativeSubtype=subtype;
+            }
             if(row.category==='conditional-benefit') {
               const hint=benefitHint(label);
               if(hint)row.benefitKind=hint;

@@ -408,3 +408,8 @@ above remain in force.
   framework installer; identify 8892, TBJAR96 and later NYENYI code
   namespaces, verify cooperative subtype codes 15/16 and the limits of
   TBJAR96. Archive selected manuals locally; no runtime or gate changes.
+
+- [x] Phase 211: preserve explicit cooperative employment and enterprise-like
+  wording as bounded source hints, separate generic and agricultural evidence,
+  expose hints in local source inspection and amount-free diagnostics; retain
+  all calculation and release guards.

@@ -139,7 +139,7 @@ export function assumedMandateService(review:RegistryReview,row:PensionRow):Prop
   if(i.category!=='contractor'||w.category!=='contractor'||i.start!==w.start||i.end!==w.end||
     w.start.slice(0,4)!==String(row.year)||w.end>=review.start||
     w.contributionBase!==row.regular||row.bonus!==0||row.exempt!==0||
-    [i,w].some(r=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.casualEmploymentEvidence||
+    [i,w].some(r=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||
       r.paidSickLeaveEvidence||r.passiveSicknessBenefit||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.unpaidLeave)||
     [w.regular,w.bonus,w.profitShare,w.exemptRegular,w.exemptBonus,w.unpaidDays].some(v=>v!==null&&v!==0))return;
   const t=proportionalPeriodService(w.start,w.end,row.regular);
@@ -171,7 +171,7 @@ export function assumedSequentialWageMandateService(review:RegistryReview,row:Pe
     if(ins.length!==1||earn.length!==1)return;
     const i=ins[0]!,e=earn[0]!;
     if(i.start!==e.start||i.end!==e.end||e.start.slice(0,4)!==String(row.year)||e.end>=review.start||
-      [i,e].some(r=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.casualEmploymentEvidence||
+      [i,e].some(r=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||
         r.paidSickLeaveEvidence||r.passiveSicknessBenefit||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.unpaidLeave)||
       [e.bonus,e.profitShare,e.exemptRegular,e.exemptBonus,e.unpaidDays,category==='employee'?e.contributionBase:e.regular].some(v=>v!==null&&v!==0))return;
     const gross=category==='employee'?e.regular:e.contributionBase;

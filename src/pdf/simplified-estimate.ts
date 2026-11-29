@@ -75,7 +75,7 @@ export function missingEarningsScenarioDays(review:RegistryReview,year:number):n
   const recognised=new Set<number>();
   for(const i of insurance) {
     const a=Date.parse(i.start),b=Date.parse(i.end);
-    if(i.category!=='employee'||i.benefitKind||i.passiveSicknessBenefit||i.ekhoEvidence||i.kataEvidence||i.agriculturalProducerEvidence||i.agriculturalCooperativeEvidence||i.casualEmploymentEvidence||i.paidSickLeaveEvidence||
+    if(i.category!=='employee'||i.benefitKind||i.passiveSicknessBenefit||i.ekhoEvidence||i.kataEvidence||i.agriculturalProducerEvidence||i.agriculturalCooperativeEvidence||i.cooperativeEvidence||i.casualEmploymentEvidence||i.paidSickLeaveEvidence||
       !Number.isFinite(a)||!Number.isFinite(b)||b<a||i.recognisedDays!==(b-a)/DAY+1)return;
     for(let d=Math.max(a,from);d<Math.min(b+DAY,until);d+=DAY) {
       if(recognised.has(d))return;

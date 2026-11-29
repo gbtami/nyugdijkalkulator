@@ -17,7 +17,7 @@ export function cooperativeScenario(review:RegistryReview,entry:AnnualReview):{r
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   const [i]=insurance,[e]=earnings;
   if(insurance.length!==1||earnings.length!==1||entry.insuranceSources.length!==1||entry.sources.length!==1||!i||!e)return;
-  const special=(r:SourceRow)=>r.category!=='agricultural-cooperative'||r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
+  const special=(r:SourceRow)=>r.category!=='agricultural-cooperative'||r.cooperativeEvidence||r.cooperativeSubtype||r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
   if(special(i)||special(e)||(i.tenHourWorkdays!=null&&i.tenHourWorkdays!==0))return;
   const valid=(d:string)=>Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d;
   if(![i.start,i.end,e.start,e.end].every(valid)||i.start>i.end||i.start!==e.start||i.end!==e.end||

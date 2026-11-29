@@ -541,3 +541,38 @@ for explicit subtype wording; no automatic 10% or 11.5% deduction for
 export guard and release gates. D for the inspected manual code tables and
 record formats; U for the mapping to modern PDFs and exact historical
 payroll treatment. No runtime change.
+
+## Phase 211 — explicit subtype wording, diagnostic only
+
+The archived NYENYI97 paper guide (p. 6), NYENYI98 record description
+(p. 10), and NYENYI99/05 record descriptions (pp. 10/11) provide the
+full and abbreviated Hungarian labels for cooperative employment and
+enterprise-like work (see phase 210). Recognise those exact lexical forms,
+including the expanded wording and historical `û` glyph in the manuals,
+in closed, unambiguous rows starting in 1997 or later. This is a conservative
+parser boundary based on the earliest inspected subtype instructions, not a
+claim that the same code namespace existed in all later reporting systems.
+No numeric code, NAV serial, employer identity or free text is retained.
+
+`cooperativeEvidence` identifies generic cooperative wording without
+asserting agricultural membership; the existing agricultural flag remains
+separate. `cooperativeSubtype` (`employment` or `enterprise-like`) is only
+an exact wording hint, also shown in the source dialog and amount-free
+probe. Unruled or ambiguous ownership, qualified/conflicting labels and
+pre-1997 periods do not receive a subtype. Page continuations revoke the
+exact hint rather than infer one; possible generic evidence is retained
+for both potential owners. Synthetic agricultural-prefix variants are
+recognised as agricultural evidence with a lexical subtype, not as an
+attested modern registry spelling.
+
+Both kinds of cooperative evidence trigger the existing
+`agricultural-cooperative-unresolved` internal review code (now with a
+broader UI explanation). The generic subtype is not a new ordinary
+employee or company-member category, and cannot activate the phase 205
+fallback. No earnings, divisor or contribution rule has been enabled;
+no change to service time, export guard or public release gates. Synthetic
+regressions cover full/abbreviated wording, the date boundary, numeric
+non-mapping, agricultural distinction, uncertainty and both table types.
+The original manuals do not prove that these exact strings occur in
+modern registry extracts. D for the historical labels; U for modern
+mapping and legal/numeric preparation. Independent validation remains open.

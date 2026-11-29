@@ -199,7 +199,7 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     if([...insurance,...records].some(r=>r.category==='ekho'||r.ekhoEvidence)) issues.add('ekho-unresolved');
     if([...insurance,...records].some(r=>r.kataEvidence)) issues.add('kata-unresolved');
     if([...insurance,...records].some(r=>r.agriculturalProducerEvidence||r.category==='agricultural-producer')) issues.add('agricultural-producer-unresolved');
-    if([...insurance,...records].some(r=>r.agriculturalCooperativeEvidence||r.category==='agricultural-cooperative')||insurance.some(r=>(r.tenHourWorkdays??0)>0)) issues.add('agricultural-cooperative-unresolved');
+    if([...insurance,...records].some(r=>r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.category==='agricultural-cooperative')||insurance.some(r=>(r.tenHourWorkdays??0)>0)) issues.add('agricultural-cooperative-unresolved');
     if([...insurance,...records].some(r=>r.casualEmploymentEvidence||r.category==='casual-employment')) issues.add('casual-employment-unresolved');
     if([...insurance,...records].some(r=>r.category==='self-employed')) {
       issues.add('self-employed');

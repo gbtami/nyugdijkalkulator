@@ -3964,3 +3964,13 @@ test('cooperative scenario rejects a second relationship even if disjoint',()=>{
  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
  const r=get(l);assert.equal(prepareSimplifiedPdf(r,[1996]).status,'unavailable');assert.equal(year(blockedYearProbe(r),1996).cooperativeScenarioAvailable,false);
 });
+
+// Phase 211: generic cooperative evidence cannot be used as ordinary salary
+// even when a competing layout hint says employee.
+for(const table of ['insurance','earnings'])for(const subtype of ['employment','enterprise-like',undefined])test(`generic cooperative evidence blocks ${table} ${subtype}`,()=>{
+ const l=career();Object.assign(l[table][0],{cooperativeEvidence:true,...(subtype?{cooperativeSubtype:subtype}:{})});
+ const r=get(l),entry=year(r,2006);assert.ok(entry.issues.includes('agricultural-cooperative-unresolved'));assert.equal(entry.candidate,null);assert.equal(entry.partialCandidate,undefined);
+ assert.equal(r.sourceRecords[table][0].cooperativeEvidence,true);assert.equal(r.sourceRecords[table][0].cooperativeSubtype,subtype);
+ const probe=year(blockedYearProbe(r),2006);assert.equal(probe[table][0].cooperativeSubtype,subtype);assert.ok(probe[table][0].flags.includes('cooperativeEvidence'));assert.equal(probe.cooperativeScenarioAvailable,false);
+ withheld(r,'unresolved-years');assert.equal(prepareSimplifiedPdf(r,[2006]).status,'unavailable');
+});

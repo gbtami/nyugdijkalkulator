@@ -443,3 +443,11 @@ enterprise-like work (16). D for the inspected format definitions, U for
 pre-1997 subtype recovery and modern registry mapping. See
 [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md) and the private
 reporting source catalogue. No executable rule or validation change.
+
+Phase 211: original ONYF 1997 paper and 1998/99/05 record specifications
+support conservative lexical cooperative subtype hints (D for wording,
+U for modern mapping). See AGRICULTURAL-COOPERATIVE phase 211 for the
+parser boundaries and synthetic tests. Generic cooperative evidence is
+not agricultural membership; neither subtype establishes an applicable
+payroll regime. No new calculation rule, independent validation or release
+change.

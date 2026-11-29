@@ -26,6 +26,8 @@ function record(row:SourceRow,expanded:boolean) {
   field(list,'Felismert jogcím (nem jogi minősítés)',row.childCareSicknessBenefit?'Gyermekápolási táppénz':row.accidentSicknessBenefit?'Baleseti táppénz – bér nélküli időszak':row.sicknessBenefit?'Táppénz – bér nélküli időszak':row.unpaidLeave?'Fizetés nélküli szabadság':row.benefitKind?`${benefitLabels[row.benefitKind]} – feltételesen beszámítható ellátás`:categories[row.category??'ambiguous']);
   if(row.paidSickLeaveEvidence)field(list,'További megjelölés','Betegszabadság – fizetett időszak, nem táppénz');
   if(row.casualEmploymentEvidence)field(list,'További megjelölés','Alkalmi / egyszerűsített foglalkoztatás – nem igazolt ellátási alap');
+  if(row.cooperativeEvidence)field(list,'További megjelölés','Szövetkezeti tag – külön ellenőrzendő');
+  if(row.cooperativeSubtype)field(list,'Jogviszony megnevezése',row.cooperativeSubtype==='employment'?'Munkaviszony jellegű':'Vállalkozási jellegű');
   if(row.agriculturalCooperativeEvidence&&row.category!=='agricultural-cooperative')field(list,'További megjelölés','Mezőgazdasági szövetkezeti tag – külön ellenőrzendő');
   if(row.agriculturalProducerEvidence)field(list,'További megjelölés','Őstermelő – nem igazolt számítási alap');
   if(row.kataEvidence)field(list,'További megjelölés','KATA – nem igazolt ellátási alap');
