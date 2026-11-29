@@ -433,3 +433,13 @@ for occupation/hours and grouped remuneration/contribution fields. These
 instructions do not resolve the cooperative subtype or Flt levy. See
 [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md) for the official
 legacy software research lead. No new executable rule or validation status.
+
+Phase 210: static extraction of the official NYENYI framework supplied
+original ONYF reporting manuals. 8892 distinguishes agricultural membership
+from working family members; TBJAR96 groups employment and other insured
+relationships in its JENYI code 2 and has no dedicated employee-levy field.
+Later NYENYI record tables distinguish cooperative employment (15) and
+enterprise-like work (16). D for the inspected format definitions, U for
+pre-1997 subtype recovery and modern registry mapping. See
+[AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md) and the private
+reporting source catalogue. No executable rule or validation change.

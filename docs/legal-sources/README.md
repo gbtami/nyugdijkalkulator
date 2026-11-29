@@ -25,3 +25,10 @@ The command returns nonzero for missing or altered files. A reprinted PDF may co
 See [the NJT research utility](../../scripts/njt/README.md) for a manual browser
 selector export, offline date-to-version resolution and private PDF staging.
 It makes no automated requests and does not change curated source checksums.
+
+The optional `local/reporting/` subdirectory contains original ONYF
+reporting manuals recovered from the official NYENYI framework installer.
+The catalogue distinguishes these specifications from the legislative PDFs.
+Extract the private reporting archive from the repository root and verify
+its hashes with the same script. Do not install or run the historical
+programs merely to inspect their documentation; do not publish the archive.

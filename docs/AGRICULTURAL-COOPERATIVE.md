@@ -483,3 +483,61 @@ TENYI/JENYI classification. Retain the phase 205 conditional fallback and
 all existing guards. D for the inspected reporting rules; U for subtype
 codes, mapping, precise deductions and independent award validation. No
 runtime change or public release change.
+
+## Phase 210 — original ONYF software and record layouts
+
+Static extraction of the supplied official MÁK `NyenyiKeretrendszer.exe`
+(NSIS 2.46, SHA256
+`ea364cb271207409ae757058bd4940a8f0d790db2d7fdca24cf079d2ffef67eb`)
+recovered `NYNYFRMW.cab`, including the DOS programs and original PDF
+manuals. No installer or contained executable was run. See the
+[reporting archive catalogue](legal-sources/SOURCES.md#legacy-reporting-manuals).
+
+The reporting formats have different code namespaces:
+
+| Format | Field | Verified meaning |
+|---|---|---|
+| 8892 earnings reporting | Record 44, application quality (two digits) | 11 agricultural cooperative member; 12 family member working under a work agreement; 51 family member working without such an agreement. Codes 13, 14 and 17 concern other cooperative categories. |
+| TBJAR96 retrospective reporting, 1992–96 | Record 24, field 24.03 (one digit) | 1 primary insured company member (JEL); 2 employment and other insurance (JENYI). Neither establishes the cooperative employment subtype. |
+| 1997 register paper instructions | Alkalmazás minősége | Separate labels `szöv.tag, mviszony` and `szöv.tag, váll.jell.jogv.` |
+| NYENYI record specification dated 1998-12-18; NYENYI98, 99 and 05 annual specifications | Record 06, application quality code | 15 cooperative member in employment; 16 cooperative member in an enterprise-like relationship. |
+
+8892 user manual §§2.3.2.2, 3.1.6.2 and 3.1.8 (PDF pp. 8, 13–14)
+confirms that the annual earnings record 45 includes accepted ten-hour
+workday units; its day field is required for codes 11 and 12 only. It also
+separates regular wages, taxable and tax-free bonuses, and year-end
+profit distributions. Do not equate code 12 with membership, or the workday
+units with calendar days. These are constraints of this particular data
+format, not a universal interpretation of every modern registry field.
+
+TBJAR96 user manual §2.3.1 (p. 11) and record specification pp. 3–5
+confirm that the retrospective relationship field does not distinguish
+employment-like from enterprise-like cooperative work. Record 27 groups
+wages, fees and premiums; it includes a maximum health/pension contribution
+base and combined payable health/pension contributions, but no dedicated
+Flt employee levy field. Record 25 is a separate JEL company-member income
+record. The manual prefers annual totals rather than monthly breakdowns;
+its record 24 serial number is assigned by the employer, not a subtype
+identifier. This is positive evidence of a lossy reporting path, not proof
+that every original TENYI record or authority database has lost the subtype.
+Do not treat a maximum contribution-base field as an actual contribution
+base without establishing its mapping to the modern extract.
+
+The 1997 paper guide (p. 6) distinguishes both cooperative subtypes.
+NYIMPREK (dated 1998-12-18, pp. 4–5, 7) specifies separate relationship
+serial, application-quality code, service days, regular/nonregular earnings,
+health and pension amounts. Same-serial periods cannot overlap and must
+retain the same quality code; different serials may overlap and are not
+checked by that import program. The record instructions explicitly require
+separate GYES and ordinary earnings periods when both occur in one year.
+NYENYI98/99/05 code tables independently confirm 15/16 (pp. 10/10/11).
+Do not extrapolate these codes to 1994–96 or modern NAV serial numbers.
+
+Next: look for explicit subtype labels in authentic *anonymised* post-1996
+registry extracts and verify their mapping, including non-agricultural
+cooperatives. Consider a separate conservative source-category diagnostic
+for explicit subtype wording; no automatic 10% or 11.5% deduction for
+1994–96. Retain the phase 205 conditional fallback, recognised service time,
+export guard and release gates. D for the inspected manual code tables and
+record formats; U for the mapping to modern PDFs and exact historical
+payroll treatment. No runtime change.

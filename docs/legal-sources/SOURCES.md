@@ -80,3 +80,32 @@ NJT-19/20 confirm the general April 1991 wage and specified 1992 industrial coop
 NJT-21 confirms the end-of-1996 text for historical earnings selection and cooperative special averaging; it does not establish modern PDF field semantics or replace the modern award-date rules. See phase 203 in AGRICULTURAL-COOPERATIVE and PRIMARY-OCCUPATION.
 
 NJT-22/23/24 confirm Flt §41 and §58(5)(a)–(b) at the requested historical checkpoints, consistent with the phase 206 amendment chain. They do not identify the cooperative work subtype, levy base or exemption status of an individual registry row. See phase 208 in AGRICULTURAL-COOPERATIVE.
+
+## Legacy reporting manuals
+
+These are original documentation files recovered on 2026-11-29 from the
+[Treasury's downloadable NYENYI framework](https://www.allamkincstar.gov.hu/nyugdij/nyugdijbiztositasi-nyilvantartas/nyugdijbiztositasi-nyilvantartas/adatszolgaltatasi-kotelezettseg-teljesitese-a-nyugdijbiztositasi-igazgatasi-szervek-reszere)
+provided by the user. Source installer `NyenyiKeretrendszer.exe` (SHA256
+`ea364cb271207409ae757058bd4940a8f0d790db2d7fdca24cf079d2ffef67eb`),
+embedded MSI cabinet `NYNYFRMW.cab`. Extracted statically; no binary executed.
+Cabinet member identifiers are MSI internal names, not necessarily the
+installed filenames. Paths here are relative to the Git-ignored `local/`.
+Page numbers refer to PDF pages. These are reporting specifications, not
+legislation or independently verified pension award calculations.
+
+| Local file | Cabinet member | Pages | Relevant evidence |
+|---|---|---:|---|
+| `reporting/8892-felhasznaloi.pdf` | F8892FELHPDF | 21 | §§2.3.2.2, 3.1.6, 3.1.8, pp. 8, 13–14; historical membership and family member codes, earnings and ten-hour units |
+| `reporting/TBJAR96-felhasznaloi.pdf` | TBFELHPDF | 23 | §2.3.1, p. 11; two relationship groups |
+| `reporting/TBJAR96-rekordleiras.pdf` | TBIMPREKPDF | 7 | Records 24–29, pp. 3–5; JEL/JENYI and contribution fields |
+| `reporting/NYENYI97-felhasznaloi.pdf` | NYFELHPDF | 25 | §8, p. 25; explicit 1997 program scope; §9, proprietary data integrity constraints |
+| `reporting/NYENYI-rekordleiras-1998-12-18.pdf` | NYIMPREKPDF | 9 | Dated 1998-12-18; record 06, pp. 4–5; code table p. 7 |
+| `reporting/NYENYI97-utmutato.pdf` | UTMUTATOPDF | 24 | Guide under R. §437(3), p. 6; distinct cooperative paper labels |
+| `reporting/NYENYI98-rekordleiras.pdf` | NYEREK98PDF | 13 | Record 06 code table p. 10 |
+| `reporting/NYENYI99-rekordleiras.pdf` | NYEREK99PDF | 13 | Record 06 code table p. 10 |
+| `reporting/NYENYI05-rekordleiras.pdf` | NYEREK05PDF | 13 | Record 06 code table p. 11 |
+
+Keep these original manuals privately; do not redistribute the installer,
+extracted programs or manuals with the public calculator. No genuine
+insured-person records were used. The separate archive contains only these
+nine manuals, not executable files or database contents.

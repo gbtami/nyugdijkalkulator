@@ -403,3 +403,8 @@ above remain in force.
   the 1997 register transition; identify the official legacy reporting
   software as a potential source of subtype metadata. Keep the cooperative
   conditional scenario and release guards unchanged.
+
+- [x] Phase 210: statically extract original ONYF manuals from the official
+  framework installer; identify 8892, TBJAR96 and later NYENYI code
+  namespaces, verify cooperative subtype codes 15/16 and the limits of
+  TBJAR96. Archive selected manuals locally; no runtime or gate changes.
