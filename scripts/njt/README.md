@@ -39,6 +39,26 @@ An unknown end date permits lookup from the known start onward, but the result
 is only a candidate: the cached index cannot prove continuing or future
 validity. Confirm the displayed interval and refresh the index when needed.
 
+### Version-specific PDF filenames in Firefox
+
+Firefox's Save to PDF normally uses the page title, which NJT shares across
+historical versions of the same law. Create a bookmark named `NJT PDF name`
+and paste the following single line into its URL (Location) field:
+
+```js
+javascript:(()=>{const m=location.pathname.match(/^\/jogszabaly\/(\d{4}-\d+-\d+-\d+\.[1-9]\d*)\/?$/);if(location.origin!=="https://njt.jog.gov.hu"||!m){alert("Open an explicit NJT consolidated version first.");return;}document.title=m[1];})();
+```
+
+Open the resolved URL while signed in, verify the displayed validity interval,
+click the bookmark, then press Ctrl+P and choose Firefox's Save to PDF printer.
+For example, version `1975-2-00-00.45` should suggest
+`1975-2-00-00.45.pdf`. Keep page headers enabled so that `stage` can verify the
+printed URL. If the browser does not use the updated title, enter the version
+identifier manually in the save dialog. The bookmarklet changes only the local
+page title, performs no network requests and never saves or prints automatically.
+It refuses URLs without an explicit nonzero version; check the visible validity
+interval even when the URL is versioned.
+
 ## 3. Stage a printed document
 
 Install Ubuntu's `poppler-utils` if `pdftotext` and `pdfinfo` are not available:
