@@ -24,6 +24,14 @@ function mergedHorizontal(rules,unit) {
   });
 }
 const near=(a,b,u)=>Math.abs(a-b)<=2*u;
+function isEmployerProse(page,words,employer,unit) {
+  const text=page.runs.map(r=>r.text).join(' ');
+  const reportHeading=/(?:^|\s)KIMUTATÁS(?=\s|$)/u;
+  const numericDate=/\b\d{4}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{1,2}\b/u;
+  if(reportHeading.test(text)||numericDate.test(text))return false;
+  const wordsOnLine=words.filter(w=>Math.abs(w.y-employer.y)<2.5*unit&&/\p{L}/u.test(w.text));
+  return wordsOnLine.length>=6;
+}
 function region(bands,topLine,bodyTop,employerX,unit,prior) {
   const {left,right,y:top}=topLine;
   const interval=b=>b.intervals.find(i=>i.top<=top+2*unit&&i.bottom>bodyTop+4*unit);
@@ -43,9 +51,15 @@ export function physicalTables(pages) {
   const result=[];
   let prior;
   for(const page of pages) {
-    const unit=page.width/842,ws=words(page.runs),lines=mergedHorizontal(page.horizontalRules??[],unit),bands=verticalBands(page.verticalRules??[],unit);
+    const unit=page.width/842,ws=words(page.runs),lines=mergedHorizontal(page.horizontalRules??[],unit);
+    const verticalRules=page.verticalRules??[],bands=verticalBands(verticalRules,unit);
     const employers=ws.filter(w=>w.text==='foglalkoztató');
     const serials=ws.filter(w=>['sorszám','sorsz.'].includes(w.text));
+    // Allow a single employer mention in leading prose, including a boxed
+    // notice. Keep validating pages with any indication of a data table.
+    const hasAtMostTwoBorders=verticalRules.length===0||(bands.length>0&&bands.length<=2);
+    if(!result.length&&employers.length===1&&!serials.length&&hasAtMostTwoBorders&&
+       isEmployerProse(page,ws,employers[0],unit))continue;
     const tables=[];
     for(const employer of employers) {
       const ss=serials.filter(s=>s.x<employer.x&&Math.abs(s.y-employer.y)<=43*unit);

@@ -50,7 +50,11 @@ current project policy. See PRIVACY.md for conditions before any collection.
   boundary from a full-width horizontal rule. A headerless continuation needs
   a matching physical grid on the immediately following page. Missing or
   ambiguous anchors/borders are still unsupported. This is not a universal
-  table recogniser; a novel layout may require more work.
+  table recogniser; a novel layout may require more work. Before the first
+  table, a single employer label within a line of prose can appear in an
+  administrative notice. Omit that page only if it has no serial heading,
+  `KIMUTATÁS` heading or numeric dates and no more than two distinct vertical
+  borders.
 - Remove employer-column body glyphs and text outside the detected tables.
   Determine text ownership from the actual MuPDF glyph geometry, not estimated
   PDF.js token widths. Reject text crossing the employer boundary or an

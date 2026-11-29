@@ -22,6 +22,16 @@ def load_anonymizer():
     return module
 
 
+def add_employer_notice(page, explanation=''):
+    for x in (40, 775):
+        page.draw_line((x, 275), (x, 345))
+    for y in (275, 345):
+        page.draw_line((40, y), (775, y))
+    page.insert_text((60, 300), 'Foglalkoztató', fontname='hebo', fontsize=9)
+    if explanation:
+        page.insert_text((140, 300), explanation, fontsize=9)
+
+
 class AnonymizeTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -341,6 +351,39 @@ class AnonymizeTests(unittest.TestCase):
                 self.generate(variant)
                 self.assert_verified(self.run_tool('JÓVÁHAGYOM'))
                 self.output.unlink()
+
+    def test_leading_employer_prose_is_omitted(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            page = doc.new_page(pno=1, width=842, height=595)
+            add_employer_notice(page, f'adatainak megjelenítése a kérelem alapján történik. {SECRET}')
+            doc.saveIncr()
+        self.assert_verified(self.run_tool('JÓVÁHAGYOM'))
+        with fitz.open(self.source) as original, fitz.open(self.output) as redacted:
+            self.assertEqual(len(original) - 1, len(redacted))
+            self.assertFalse(any(SECRET in page.get_text() for page in redacted))
+            self.assertIn('figyelembe vehető szolgálati idővel', redacted[0].get_text())
+
+    def test_ambiguous_employer_mentions_are_rejected(self):
+        for evidence in ('date', 'report heading', 'column rule', 'isolated heading', 'following page'):
+            with self.subTest(evidence=evidence):
+                self.generate()
+                with fitz.open(self.source) as doc:
+                    page_number = -1 if evidence == 'following page' else 1
+                    page = doc.new_page(pno=page_number, width=842, height=595)
+                    explanation = '' if evidence == 'isolated heading' else 'adatait a kérelem alapján jelenítjük meg.'
+                    add_employer_notice(page, explanation)
+                    if evidence == 'date':
+                        page.insert_text((60, 325), '2001.02.03.', fontsize=9)
+                    elif evidence == 'report heading':
+                        page.insert_text((60, 260), 'KIMUTATÁS', fontsize=9)
+                    elif evidence == 'column rule':
+                        page.draw_line((400, 275), (400, 345))
+                    doc.saveIncr()
+                result = self.run_tool('JÓVÁHAGYOM')
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn('[uncertain employer column]', result.stdout)
+                self.assertFalse(self.output.exists())
 
     def test_cancel_and_no_overwrite(self):
         self.generate()
