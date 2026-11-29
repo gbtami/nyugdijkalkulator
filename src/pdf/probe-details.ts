@@ -102,6 +102,24 @@ function intervalCoverage(row:SourceRow,counterparts:readonly SourceRow[],year:n
   return covered===0?'none':covered===(until-from)/DAY?'full':'partial';
 }
 
+// Narrow research screen only: a later bonus-shaped row is not evidence
+// of its payment date, legal title, distinctness or original relationship.
+function lateBonusShape(review:RegistryReview,year:number,insurance:InsuranceRow[],earnings:EarningsRow[]) {
+  if(year<2021||year>2025||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||insurance.length!==1||earnings.length!==2)return;
+  const [i]=insurance;
+  if(!i)return;
+  const valid=(r:SourceRow)=>[r.start,r.end].every(d=>d.startsWith(`${year}-`)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d)&&r.start<=r.end&&r.start>=review.coverage!.start&&r.end<=review.coverage!.end&&r.end<review.start;
+  if(![i,...earnings].every(r=>valid(r)&&r.category==='employee'&&!r.benefitKind&&!r.cooperativeSubtype&&!flags.some(f=>r[f]))||recognition(i)!=='full'||(i.tenHourWorkdays??0)!==0)return;
+  const [w]=earnings.filter(e=>relation(e,i)==='exact');
+  const [b]=earnings.filter(e=>e.start>i.end);
+  if(!w||!b)return;
+  const zero=(v:number|null)=>v===null||v===0;
+  const positive=(v:number|null)=>v!==null&&Number.isSafeInteger(v)&&v>0&&v<=1e12;
+  if(![w,b].every(e=>fields.every(f=>zero(e[f])||positive(e[f]))&&[e.profitShare,e.exemptRegular,e.exemptBonus,e.contributionBase,e.unpaidDays].every(zero)))return;
+  if(!positive(w.regular)||!zero(w.bonus)||!zero(b.regular)||!positive(b.bonus))return;
+  return 'isolated-later-bonus-shape-unverified';
+}
+
 // TBJAR96 records 25 and 27 distinguish remuneration, maximum base and
 // combined payable contributions. A modern extract's column mapping is
 // unverified. Compare modern column groups separately; never infer a rate.
@@ -174,6 +192,7 @@ export function blockedYearProbe(review:RegistryReview) {
     years:preparation.years.filter(y=>y.status==='unavailable').map(y=>{
       const {insurance,earnings}=sourceRecordsForYear(review,y.year);
       const checks=soleProprietorChecks(y.year,insurance,earnings);
+      const lateBonus=lateBonusShape(review,y.year,insurance,earnings);
       const entry=review.years.find(e=>e.year===y.year);
       const sequential=y.year===1996&&entry?!!sequential1996Scenario(review,entry):undefined;
       const mixed=y.year===1998&&entry?mixed1998Scenario(review,entry):undefined;
@@ -185,6 +204,7 @@ export function blockedYearProbe(review:RegistryReview) {
         // Reverse calendar coverage: historical payment-only rows may have no
         // insurance interval. This is not a decision on earnings eligibility.
         earningsInsuranceCalendarCoverage:earnings.map(e=>intervalCoverage(e,insurance,y.year)),
+        ...(lateBonus?{lateBonusSourceShape:lateBonus}:{}),
         earningsIntervalRelations:earnings.map(e=>earnings.map(other=>relation(e,other))),
         ...(sequential!==undefined?{sequential1996ScenarioAvailable:sequential,insuranceIntervalRelations:insurance.map(i=>insurance.map(other=>relation(i,other)))}:{}),
         earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),...(entry?.issues.includes('agricultural-cooperative-unresolved')?{cooperativeChecks:cooperativeChecks(review,y.year,insurance,earnings),cooperativeScenarioAvailable:!!cooperativeScenario(review,entry)}:{}),issues:y.status==='unavailable'?y.issues:[],

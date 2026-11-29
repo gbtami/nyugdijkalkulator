@@ -210,3 +210,45 @@ an otherwise supported year with positive earning days; confirm its legal
 income classification, payment-year attribution, ceiling allocation and
 absence of duplication without adding days. A separate authoritative rule
 or worked example is still needed for a genuinely zero-day year.
+
+## Phase 217 — Same-year irregular payment with existing earning days
+
+Checked 2026-11-29 for a domestic 2026 award: [Tny §22(1), (6), (9), (10),
+2026-09-27 checkpoint](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+and [Vhr §15(3)(a)–(f), 2026-07-01 checkpoint](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101).
+The existing engine already supports independently established eligible
+irregular payments in annual rows with positive earning days. Outside
+2010–12, the specified bonus-like components enter the annualised tax
+base without annualising those components. The tax is prorated to the
+actual earning days. Neither the payment nor the annual tax base creates
+additional insured days. Not every late wage is an irregular payment.
+
+The [released NAV 2508 instructions, p. 121](https://nav.gov.hu/pfile/file?path=%2Fnyomtatvanyok%2Fletoltesek%2Fnyomtatvanykitolto_programok%2Fnyomtatvanykitolto_programok_nav%2F2508%2F2508-kitoltesi-utmutato)
+confirm the separate contribution treatment of arrears, retroactive pay
+increases, post-termination payments and payments during suspension, citing
+Tbj §§29–31. This is reporting guidance for 2025, not a pension-year rule.
+It does not establish how the original contribution period or payment date
+is projected into the pension PDF. The current [Tbj §27(5), §§29–32,
+2026-10-01 checkpoint](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00)
+likewise distinguishes liability, attribution and exclusions; do not
+extrapolate that checkpoint to an unverified historical effective interval.
+
+The local amount-free blocked-year probe now flags a narrow research shape:
+`lateBonusSourceShape: isolated-later-bonus-shape-unverified`. Restrict it
+to completed 2021–25 calendar years, after the 2020 contribution transition
+and the historical ceiling period. Require one fully recognised employee
+insurance interval, an exact ordinary wage row, and a second disjoint
+employee bonus-only row later in that calendar year, all within the document
+and award scope. Exclude other rows, special regimes, absences, invalid
+fields and separate positive contribution bases. A paid contribution field
+is not proof of distinctness. This is not a new calculation scenario:
+calendar ordering is not proof of actual payment ordering, relationship
+identity, eligible income, absence of duplicate/corrected reporting or
+pension-year attribution. The historical zero-day and automatic preparation
+guards remain unchanged. No new rates or effective-date assumptions.
+
+Synthetic tests verify the diagnostic and exclusions, source immutability,
+privacy and continued preparation refusal, plus the already supported
+annual netting of a verified irregular payment with 181 earning days.
+Independent amount or authentic source-mapping validation remains open.
+Do not ask applicants to reconstruct payment dates or historical payroll.

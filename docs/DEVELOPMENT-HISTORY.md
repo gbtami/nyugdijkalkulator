@@ -439,3 +439,8 @@ above remain in force.
 - [x] Phase 216: record four screenshot-supported synthetic zero-day oracle
   outcomes; independently reproduce both controls and preserve statutory
   rejection of positive zero-day rows. No runtime or release-gate changes.
+
+- [x] Phase 217: verify existing positive-day irregular-payment netting,
+  compare NAV 2508 reporting guidance and add a narrow later bonus source
+  shape diagnostic for 2021–25. Preserve unmatched-payment preparation and
+  zero-day guards; no calculation or release-gate changes.

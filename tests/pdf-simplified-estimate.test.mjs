@@ -4014,3 +4014,33 @@ test('payment-only later year is not treated as an empty year or a new insurance
  }
  assert.deepEqual(r,before);
 });
+
+// A source-shape match is not an entitlement to merge two payments.
+function lateBonusCareer() {
+ const wages=career().earnings;
+ wages.at(-1).end='2025-06-30';
+ const l=career(wages);
+ l.earnings.push(wage(2025,{serial:80,start:'2025-08-01',end:'2025-08-01',regular:0,bonus:600000}));
+ return l;
+}
+test('isolated later bonus shape is diagnostic only and never adds service or divisor days',()=>{
+ const r=get(lateBonusCareer()),before=structuredClone(r);
+ const probe=blockedYearProbe(r),entry=year(probe,2025);
+ assert.equal(entry.lateBonusSourceShape,'isolated-later-bonus-shape-unverified');
+ assert.deepEqual(entry.earningsInsuranceCalendarCoverage,['full','none']);
+ for(const selected of [[],[2025]])assert.equal(prepareSimplifiedPdf(r,selected).status,'unavailable');
+ assert.deepEqual(r,before);
+ for(const value of ['600000','2025-08-01','"serial"','"page"'])assert.ok(!JSON.stringify(entry).includes(value));
+});
+for(const [label,mutate] of [
+ ['regular payment',l=>{l.earnings.at(-1).regular=1;}],
+ ['overlap',l=>{l.earnings.at(-1).start='2025-06-30';}],
+ ['cross year',l=>{l.earnings.at(-1).end='2026-01-01';}],
+ ['other regime',l=>{l.earnings.at(-1).category='contractor';}],
+ ['competing base',l=>{l.earnings.at(-1).contributionBase=600000;}],
+ ['extra row',l=>{l.earnings.push({...l.earnings.at(-1),serial:81});}],
+ ['special evidence',l=>{l.earnings.at(-1).ekhoEvidence=true;}],
+])test(`later bonus diagnostic excludes ${label}`,()=>{
+ const l=lateBonusCareer();mutate(l);const r=get(l);
+ assert.equal(year(blockedYearProbe(r),2025)?.lateBonusSourceShape,undefined);
+});

@@ -97,3 +97,16 @@ test('payment-only calendar years cannot manufacture divisor days or borrow synt
   }
  }
 });
+
+test('verified 2025 irregular payment increases earnings without increasing existing divisor',()=>{
+ const control={year:2025,days:181,regular:1800000,bonus:0,exempt:0};
+ const base=netEarnings(control),extra=netEarnings({...control,bonus:600000});
+ // 18.5% deduction, then 15% notional PIT on the annualised regular
+ // amount plus the irregular amount, prorated back to 181 days.
+ assert.equal(extra.days,181);assert.equal(extra.actualDays,181);
+ assert.equal(extra.bonusAfterContributions,489000);
+ assert.equal(extra.annualised-base.annualised,489000);
+ assert.equal(extra.net-base.net,489000-(extra.tax-base.tax));
+ assert.ok(extra.net>base.net);
+ assert.throws(()=>netEarnings({...control,days:0,regular:0,bonus:600000}),RangeError);
+});

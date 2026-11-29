@@ -490,3 +490,11 @@ Both bonus cases match their no-bonus controls; the regular case is rejected.
 See ORACLE-TESTING and MISSING-EARNINGS. This is separate implementation
 comparison evidence, not a new legal rule. U remains for positive zero-day
 statutory netting; no numerical or release-gate change.
+
+Phase 217: Tny §22 and Vhr §15(3), same 2026 award checkpoints, establish
+annual netting of independently verified irregular payments with positive
+earning days. NAV 2508 instructions p. 121 distinguish contribution-period
+attribution from payment timing. D for the inspected provisions/reporting
+instructions; U for modern extract payment identity and year mapping.
+See MISSING-EARNINGS phase 217. Narrow 2021–25 amount-free source-shape
+screen and synthetic regressions only; no new preparation, rate or release rule.
