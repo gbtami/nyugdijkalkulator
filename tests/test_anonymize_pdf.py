@@ -142,10 +142,37 @@ class AnonymizeTests(unittest.TestCase):
             self.assertNotIn(SECRET, page.get_text())
             self.assertNotIn('Minta A', page.get_text())
 
+    def test_mitered_filled_grid_rules_are_preserved(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            page = doc[1]
+            # One horizontal rule at the top of the table and a vertical
+            # segment with the first edge being an end cap.
+            for points in (
+                [(40, 100), (90, 100), (89.25, 100.75), (40.75, 100.75)],
+                [(40, 146.75), (40.75, 146), (40.75, 174), (40, 173.25)],
+            ):
+                shape = page.new_shape()
+                shape.draw_polyline([*points, points[0]])
+                shape.finish(color=None, fill=(0, 0, 0), closePath=False)
+                shape.commit()
+            doc.saveIncr()
+            original = [{k: v for k, v in d.items() if k != 'seqno'} for d in page.get_drawings()]
+            for drawing in original[-2:]:
+                self.assertEqual(drawing['type'], 'f')
+                self.assertEqual([item[0] for item in drawing['items']], ['l'] * 4)
+
+        self.assert_verified(self.run_tool('JÓVÁHAGYOM', debug=True))
+        with fitz.open(self.output) as doc:
+            self.assertEqual(original, [{k: v for k, v in d.items() if k != 'seqno'}
+                                        for d in doc[1].get_drawings()])
+
     def test_unsupported_thin_filled_paths_are_rejected(self):
         rectangle = [(210, 170), (210, 171), (240, 171), (240, 170), (210, 170)]
         for points, fill, opacity in (
-            ([(210, 170), (211, 171), *rectangle[2:]], (0, 0, 0), 1),
+            ([(210, 170), (215, 171), *rectangle[2:]], (0, 0, 0), 1),
+            ([(210, 170), (240, 171), (210, 171), (240, 170), (210, 170)], (0, 0, 0), 1),
+            ([(210, 170), (210.5, 171), (240, 170.9), *rectangle[3:]], (0, 0, 0), 1),
             (rectangle, (0.2, 0.2, 0.2), 1),
             (rectangle, (0, 0, 0), 0.5),
         ):
@@ -162,6 +189,71 @@ class AnonymizeTests(unittest.TestCase):
                 self.assertIn('[non-table vector content]', r.stdout)
                 self.assertFalse(self.output.exists())
 
+    def test_crossing_filled_grid_rules_require_rectangular_clips(self):
+        for rectangular, inner_clip in (
+            (True, b'37 169 m 37 490 l 800 490 l 800 169 l 37 169 l W n\n'),
+            (False, b'37 169 m 37 490 l 800 169 l 37 169 l W n\n'),
+        ):
+            with self.subTest(rectangular=rectangular):
+                self.generate()
+                with fitz.open(self.source) as doc:
+                    page = doc[1]
+                    # The table ends at y=426, while the source path extends below it.
+                    shape = page.new_shape()
+                    shape.draw_rect(fitz.Rect(40, 400, 40.6, 455))
+                    shape.finish(color=None, fill=(0, 0, 0))
+                    shape.commit()
+                    xref = page.get_contents()[-1]
+                    # Clip operators below use PDF bottom-left coordinates.
+                    doc.update_stream(xref, b'q\n35 150 780 355 re W n\n'
+                                      + inner_clip + doc.xref_stream(xref) + b'\nQ\n')
+                    doc.saveIncr()
+                    original = [{k: v for k, v in d.items() if k != 'seqno'}
+                                for d in page.get_drawings(extended=True)]
+                    self.assertEqual([d['type'] for d in original[-3:]], ['clip', 'clip', 'f'])
+                    self.assertEqual(original[-1]['rect'].y1, 455)
+
+                r = self.run_tool('JÓVÁHAGYOM', debug=True)
+                if rectangular:
+                    self.assert_verified(r)
+                    with fitz.open(self.output) as doc:
+                        self.assertEqual(original, [{k: v for k, v in d.items() if k != 'seqno'}
+                                                    for d in doc[1].get_drawings(extended=True)])
+                    self.output.unlink()
+                else:
+                    self.assertNotEqual(r.returncode, 0)
+                    self.assertIn('[complex graphics]', r.stdout)
+                    self.assertFalse(self.output.exists())
+
+    def test_stroked_text_requires_matching_opaque_fill(self):
+        for render_mode in (2, 1):
+            with self.subTest(render_mode=render_mode):
+                self.generate()
+                with fitz.open(self.source) as doc:
+                    page = doc[1]
+                    xref, = page.get_contents()
+                    stream = doc.xref_stream(xref)
+                    role = b'(Munkaviszonyban) Tj'
+                    self.assertIn(role, stream)
+                    painted_role = f'{render_mode} Tr '.encode() + role + b' 0 Tr'
+                    doc.update_stream(xref, stream.replace(role, painted_role, 1))
+                    doc.saveIncr()
+                    original_strokes = [{k: v for k, v in s.items() if k != 'seqno'}
+                                        for s in page.get_texttrace() if s['type'] == 1]
+                    self.assertEqual(len(original_strokes), 1)
+                r = self.run_tool('JÓVÁHAGYOM', debug=True)
+                if render_mode == 2:
+                    self.assert_verified(r)
+                    with fitz.open(self.output) as doc:
+                        self.assertEqual(original_strokes, [
+                            {k: v for k, v in s.items() if k != 'seqno'}
+                            for s in doc[1].get_texttrace() if s['type'] == 1])
+                    self.output.unlink()
+                else:
+                    self.assertNotEqual(r.returncode, 0)
+                    self.assertIn('[nonstandard text]', r.stdout)
+                    self.assertFalse(self.output.exists())
+
     def test_white_table_backgrounds_are_preserved(self):
         self.generate()
         with fitz.open(self.source) as doc:
@@ -176,12 +268,14 @@ class AnonymizeTests(unittest.TestCase):
                     shape.draw_polyline([box.tl, box.bl, box.br, box.tr, box.tl])
                     shape.finish(color=None, fill=(1, 1, 1), closePath=False)
                     shape.commit(overlay=False)
+                # This margin decoration overlaps the retained background.
+                page.draw_rect(fitz.Rect(60, 86, 74, 94), color=None, fill=(0, 0, 0))
             doc.saveIncr()
         self.assert_verified(self.run_tool('JÓVÁHAGYOM', raw_debug=True))
         with fitz.open(self.source) as before, fitz.open(self.output) as after:
             for a, b in zip(list(before)[1:], list(after)[1:], strict=True):
                 original = [{k: v for k, v in d.items() if k != 'seqno'}
-                            for d in a.get_drawings()]
+                            for d in a.get_drawings()[:-1]]
                 self.assertEqual(original, [{k: v for k, v in d.items() if k != 'seqno'}
                                             for d in b.get_drawings()])
                 self.assertNotIn('Minta A', b.get_text())

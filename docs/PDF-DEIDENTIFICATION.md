@@ -61,19 +61,25 @@ current project policy. See PRIVACY.md for conditions before any collection.
   All other boundary checks and post-redaction equivalence checks remain.
 - Remove whole image and decorative vector objects confined above or below
   the ruled table band, including logos and header/footer separator lines.
-  Use the rendered paint bounds (including stroke width) with clearance from
-  the grid. Check the original selected glyphs and retained grid before and
-  after graphics removal; the rewritten PDF must contain no remaining images.
+  Bound each margin redaction by the paint bounds (including stroke width)
+  with clearance from the grid. Remove vector paths fully covered by a
+  margin redaction so it can overlap a retained background. Check the original
+  selected glyphs and retained grid before and after graphics removal.
+  The rewritten PDF must contain no images.
   Refuse repaired/encrypted PDFs, unsupported geometry, form XObjects,
   optional-content layers, shading and images intersecting the table band.
   Within the table band accept simple axis-aligned stroked grid lines and
-  single, opaque black filled rectangles with the parser’s thin-rule size
-  limits (at most 1.8 and at least 8 PDF points, scaled by page width).
+  single, opaque black filled rules with the parser’s thin-rule size limits
+  (at most 1.8 PDF points thick and at least 8 PDF points long, scaled by
+  page width). A filled rule can be rectangular or have two parallel
+  axis-aligned sides with end offsets no larger than its thickness.
+  A filled rule may cross the band boundary when an original rectangular
+  clip confines the visible path to the band. The drawing comparison
+  verifies the original paths, clips and paint order.
   Also retain a single opaque white, unstroked background rectangle, which
   may extend beyond the table band. Both kinds of rectangle can use a rectangle
   operator or a closed loop of four connected axis-aligned edges that visits
-  each corner exactly once. The drawing comparison verifies original geometry
-  and paint order.
+  each corner exactly once.
   Other filled shapes remain unsupported; these restrictions intentionally
   limit support for authentic layouts.
 - Copy no source annotations, links or widgets; scrub attachments, metadata,
@@ -81,9 +87,11 @@ current project policy. See PRIVACY.md for conditions before any collection.
   garbage collection. PDF redaction and scrubbing are not a forensic guarantee
   against malicious content or identifiers encoded in fonts or other objects.
 - Reopen the output and compare selected glyph coordinates, font names, sizes,
-  bounding boxes and grid drawings. Compare complete parsed records and service
-  statements (normalising page indices), structural counters, annual review,
-  default and all-year conditional preparation and calculation for 2026-12-01.
+  bounding boxes and grid drawings. Retain opaque filled text and its matching
+  opaque stroke when the two paints are consecutive and use identical glyphs
+  and colour. Compare complete parsed records and service statements
+  (normalising page indices), structural counters, annual review, default and
+  all-year conditional preparation and calculation for 2026-12-01.
   Comparison means equivalence, not legal correctness. Reject on any mismatch.
 - The private helper's plan and comparison inputs stay in captured subprocess
   memory. Never invoke `pdf-deidentify.mjs plan` directly on a real document;

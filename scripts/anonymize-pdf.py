@@ -72,8 +72,41 @@ def fingerprint(chars):
                     tuple(round(n, 2) for n in c['bbox'])) for c in chars)
 
 
+def standard_text(page):
+    # Bold appearance can be produced by filling and then stroking the same
+    # glyphs. Allow that consecutive pair of paints with identical glyphs.
+    fills = set()
+    for span in page.get_texttrace():
+        if span['opacity'] != 1:
+            return False
+        glyphs = (span['font'], span['size'], span['color'], span['chars'])
+        seq = span['seqno']
+        if span['type'] == 0:
+            fills.add((seq, glyphs))
+        elif span['type'] != 1 or (seq - 1, glyphs) not in fills:
+            return False
+    return True
+
+
+def drawings_with_context(page):
+    # The extended API reports each clip/group before its descendants.
+    context = []
+    for drawing in page.get_drawings(extended=True):
+        while context and context[-1]['level'] >= drawing['level']:
+            context.pop()
+        if drawing['type'] in ('clip', 'group'):
+            context.append(drawing)
+        else:
+            yield drawing, tuple(context)
+
+
+def drawing_state(drawing, context):
+    return tuple({k: v for k, v in item.items() if k not in ('seqno', 'level')}
+                 for item in (*context, drawing))
+
+
 def drawing_fingerprint(page):
-    return [{k: v for k, v in d.items() if k != 'seqno'} for d in page.get_drawings()]
+    return [drawing_state(drawing, context) for drawing, context in drawings_with_context(page)]
 
 
 class VectorContentError(ValueError):
@@ -88,26 +121,56 @@ class VectorContentError(ValueError):
         if drawing['type'] == 'f':
             fill = {(0.0, 0.0, 0.0): 'black', (1.0, 1.0, 1.0): 'white'}.get(drawing.get('fill'), 'other')
             self.details += (f' fill={fill} opaque={drawing.get("fill_opacity") == 1}'
-                             f' rectangle={rectangle_path(drawing)}')
+                             f' rectangle={rectangle_path(drawing["items"]) == box}')
 
 
-def rectangle_path(drawing):
-    # An axis-aligned rectangle can be emitted as one rectangle operator
-    # or as one closed loop of four straight edges.
-    rect = drawing['rect']
-    if rect.is_empty or rect.is_infinite or not rect.is_valid:
-        return False
-    items = drawing['items']
-    if len(items) == 1 and items[0][0] == 're':
-        return items[0][1] == rect
+def four_edge_loop(items):
     if len(items) != 4 or any(item[0] != 'l' for item in items):
+        return None
+    if any(item[2] != items[(i + 1) % 4][1] for i, item in enumerate(items)):
+        return None
+    return [item[1] for item in items]
+
+
+def rectangle_path(items):
+    # PDF producers can encode a rectangle as a single operator or as edges.
+    if len(items) == 1 and items[0][0] == 're':
+        rect = items[0][1]
+    else:
+        if len(items) == 1 and items[0][0] == 'qu':
+            quad = items[0][1]
+            points = [quad.ul, quad.ur, quad.lr, quad.ll]
+        else:
+            points = four_edge_loop(items)
+        if points is None:
+            return None
+        xs, ys = zip(*(tuple(p) for p in points))
+        rect = fitz.Rect(min(xs), min(ys), max(xs), max(ys))
+        corners = {tuple(p) for p in (rect.tl, rect.tr, rect.bl, rect.br)}
+        if {tuple(p) for p in points} != corners or any(
+                (a.x == b.x) == (a.y == b.y) for a, b in zip(points, points[1:] + points[:1])):
+            return None
+    return rect if rect.is_valid and not rect.is_empty and not rect.is_infinite else None
+
+
+def mitered_rule_path(drawing):
+    points = four_edge_loop(drawing['items'])
+    if points is None:
         return False
-    corners = {tuple(p) for p in (rect.tl, rect.tr, rect.bl, rect.br)}
-    starts = {tuple(item[1]) for item in items}
-    return starts == corners and all(
-        item[2] == items[(i + 1) % 4][1]
-        and ((item[1].x == item[2].x) != (item[1].y == item[2].y))
-        for i, item in enumerate(items))
+    box = drawing['rect']
+    # Express each point as (across the rule, along the rule).
+    sides = [(p.y, p.x) for p in points] if box.width > box.height else [(p.x, p.y) for p in points]
+    for offset in (0, 1):
+        a, b, c, d = sides[offset:] + sides[:offset]
+        if a[0] != b[0] or c[0] != d[0] or a[0] == c[0]:
+            continue
+        # Opposite sides run in opposite directions around a simple loop.
+        # At each end the axial offset can be at most the rule thickness.
+        # Allow sub-millipoint rounding in the PDF coordinate conversion.
+        thickness = abs(a[0] - c[0])
+        return ((b[1] - a[1]) * (c[1] - d[1]) > 0
+                and max(abs(a[1] - d[1]), abs(b[1] - c[1])) <= thickness + .001)
+    return False
 
 
 def table_rule(drawing, unit):
@@ -118,12 +181,13 @@ def table_rule(drawing, unit):
                                       or abs(item[1].y-item[2].y) <= .05)
                    for item in drawing['items'])
     if (drawing['type'] != 'f' or drawing.get('fill_opacity') != 1
-            or drawing.get('fill') != (0.0, 0.0, 0.0)
-            or not rectangle_path(drawing)):
+            or drawing.get('fill') != (0.0, 0.0, 0.0)):
         return False
     rect = drawing['rect']
-    return (0 < min(rect.width, rect.height) <= 1.8 * unit
-            and max(rect.width, rect.height) >= 8 * unit)
+    return (rect.is_valid and not rect.is_infinite
+            and 0 < min(rect.width, rect.height) <= 1.8 * unit
+            and max(rect.width, rect.height) >= 8 * unit
+            and (rectangle_path(drawing['items']) == rect or mitered_rule_path(drawing)))
 
 
 def white_background_rectangle(drawing):
@@ -131,7 +195,17 @@ def white_background_rectangle(drawing):
     # opaque white rectangle, even across a header/continuation boundary.
     return (drawing['type'] == 'f' and drawing.get('fill') == (1.0, 1.0, 1.0)
             and drawing.get('fill_opacity') == 1 and drawing.get('color') is None
-            and rectangle_path(drawing))
+            and rectangle_path(drawing['items']) == drawing['rect'])
+
+
+def rectangular_clip(context):
+    clip = fitz.INFINITE_RECT()
+    for item in context:
+        rect = rectangle_path(item['items']) if item['type'] == 'clip' else None
+        if rect is None:
+            raise ValueError('complex graphics')
+        clip &= rect
+    return clip
 
 
 def remove_margin_graphics(page, top, bottom, source_page):
@@ -139,27 +213,38 @@ def remove_margin_graphics(page, top, bottom, source_page):
     if page.get_xobjects() or page.get_oc_items():
         raise ValueError('unsupported form or layer')
     boxes = page.get_bboxlog()
-    regions = []
+    regions = [fitz.Rect(), fitz.Rect()]
     grid = []
 
     def outside(box):
         return (box.y1 < top - 2 or box.y0 > bottom + 2)
 
-    def remove(box):
+    def remove(box, padding=.1):
         # Paint bounds include the stroke width, unlike a bare path rect.
         # Never let a graphics redaction touch the protected table band.
-        box = fitz.Rect(box) + (-.1, -.1, .1, .1)
+        box = fitz.Rect(box) + (-padding, -padding, padding, padding)
         if box.is_empty or box.is_infinite or not outside(box):
             raise ValueError('graphics intersects table')
-        regions.append(box)
+        margin = 0 if box.y1 < top else 1
+        regions[margin] |= box
 
     for kind, bbox in boxes:
         if kind == 'fill-image':
             remove(fitz.Rect(bbox))
         elif kind not in ('fill-text', 'stroke-text', 'ignore-text', 'fill-path', 'stroke-path'):
             raise ValueError('complex graphics')
-    for drawing in page.get_drawings():
+    for drawing, context in drawings_with_context(page):
         box = drawing['rect']
+        rule = table_rule(drawing, page.rect.width / 842)
+        if not outside(box) and context and rule and drawing['type'] == 'f':
+            # A generator may draw the full ruled grid and crop it at a page
+            # break. Keep the original paths and rectangular clip together.
+            clip = rectangular_clip(context)
+            visible = box & clip
+            if not outside(clip) and (visible.is_empty or
+                                      top - 2 <= visible.y0 <= visible.y1 <= bottom + 2):
+                grid.append(drawing_state(drawing, context))
+                continue
         if outside(box):
             # For a filled-and-stroked path, include both paint operations.
             seq = drawing['seqno']
@@ -174,20 +259,25 @@ def remove_margin_graphics(page, top, bottom, source_page):
                 paint |= fitz.Rect(boxes[other][1])
             elif kind != {'s': 'stroke-path', 'f': 'fill-path'}.get(drawing['type']):
                 raise ValueError('complex graphics')
-            remove(paint | box)
+            # Leave clearance around the paint bounds for the coverage test.
+            remove(paint | box, padding=1)
             continue
         if not white_background_rectangle(drawing) and (
                 box.y0 < top-2 or box.y1 > bottom+2
-                or not table_rule(drawing, page.rect.width / 842)):
+                or not rule):
             raise VectorContentError(source_page, drawing, top, bottom)
-        grid.append({k: v for k, v in drawing.items() if k != 'seqno'})
+        rectangular_clip(context)
+        grid.append(drawing_state(drawing, context))
+    regions = [box for box in regions if not box.is_empty]
     if regions:
         for box in regions:
             page.add_redact_annot(box, fill=False, cross_out=False)
-        # Delete whole image/path objects, not just pixels. Text redaction is
-        # separate so even overlapping header glyphs keep their original metrics
-        # until the allowlist pass removes them.
-        page.apply_redactions(images=1, graphics=2, text=1)
+        # Each target path has a region covering its full paint bounds.
+        # Require coverage so a region can overlap a retained background
+        # without deleting it. Leave glyphs for the separate text pass.
+        page.apply_redactions(images=fitz.PDF_REDACT_IMAGE_REMOVE,
+                              graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED,
+                              text=fitz.PDF_REDACT_TEXT_NONE)
         page.clean_contents(sanitize=True)
     if (page.get_images(full=True) or page.get_image_info() or page.get_xobjects()
             or page.get_oc_items() or any(kind in ('fill-image', 'fill-shade') for kind, _ in page.get_bboxlog())):
@@ -271,7 +361,7 @@ def redact(source, plan, target):
                 raise ValueError('unexpected retained content')
             if fingerprint(chars) != text_before or drawing_fingerprint(page) != grid_before:
                 raise ValueError('layout changed')
-            if any(s['type'] != 0 or s['opacity'] != 1 for s in page.get_texttrace()):
+            if not standard_text(page):
                 raise ValueError('nonstandard text')
 
 
