@@ -3,6 +3,7 @@ import { cpSync, copyFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { copyGoNotices } from './go-notices.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const build = join(root, 'dist');
 const staged = join(root, 'release_make', 'dist');
@@ -24,5 +25,4 @@ for (const name of ['index.html', 'styles.css', 'main.js', 'pdf/vendor/pdf.min.m
 rmSync(staged, {recursive: true, force: true});
 cpSync(build, staged, {recursive: true});
 copyFileSync(join(root, 'LICENSE'), join(staged, 'LICENSE-project'));
-copyFileSync(join(goroot, 'LICENSE'), join(staged, 'LICENSE-go'));
-copyFileSync(join(goroot, 'PATENTS'), join(staged, 'PATENTS-go'));
+copyGoNotices(goroot, staged);

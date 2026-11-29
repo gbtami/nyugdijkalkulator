@@ -38,7 +38,15 @@ For native Windows developer tests, run `npm run build`,
 
 The executable is self-contained; `SHA256SUMS.txt` records the release file
 hashes, and `LICENSES.txt` includes the bundled project, PDF.js and Go notices.
-The individual notices are also embedded in the binary. The hashes provide an
+The individual notices are also embedded in the binary. Official Go archives
+provide `LICENSE` and `PATENTS` in GOROOT. Debian/Ubuntu packages may instead
+provide copyright notices in `/usr/share/doc/golang-<version>-src/copyright`.
+The staging step prefers the installed notices, then the distribution copyright
+file for the license, then the checked-in upstream notices as an offline
+fallback. The fallback files are from
+[Go 1.26.0 LICENSE](https://github.com/golang/go/blob/go1.26.0/LICENSE) and
+[Go 1.26.0 PATENTS](https://github.com/golang/go/blob/go1.26.0/PATENTS);
+review these and any toolchain-specific notices when updating release toolchains. The hashes provide an
 integrity check, not code signing or independent provenance.
 
 ## GitHub Actions

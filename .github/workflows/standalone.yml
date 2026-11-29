@@ -30,6 +30,7 @@ jobs:
           cache: false
       - run: npm ci
       - run: npm run build
+      - run: node --test release_make/go-notices.test.mjs
       - run: node release_make/stage.mjs
       - run: go test ./...
         working-directory: release_make

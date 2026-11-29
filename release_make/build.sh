@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 # dist is generated; ensure stale assets cannot enter a release.
 rm -rf dist
 npm run build
+node --test release_make/go-notices.test.mjs
 node release_make/stage.mjs
 cd release_make
 export CGO_ENABLED=0
