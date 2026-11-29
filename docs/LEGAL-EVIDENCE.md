@@ -426,3 +426,10 @@ confirm the phase 206 legal distinction. See AGRICULTURAL-COOPERATIVE.
 Intervening versions are not all independently inspected; subtype mapping,
 actual deduction and independent validation remain U. The phase 205
 conditional fallback, export guard and public release gates are unchanged.
+
+Phase 209: distinguish the pre-1997 TENYI/JENYI/JEL records from the new
+annual register (203/1996 Korm. §72(4), (8)); inspect 39/1993 annexes 2 and 4
+for occupation/hours and grouped remuneration/contribution fields. These
+instructions do not resolve the cooperative subtype or Flt levy. See
+[AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md) for the official
+legacy software research lead. No new executable rule or validation status.

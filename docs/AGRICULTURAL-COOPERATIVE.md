@@ -438,3 +438,48 @@ Do not require applicants to reconstruct missing payroll evidence. D for the
 verified historical texts and existing assumption; U for subtype mapping,
 exact detailed preparation and independent award validation. No runtime,
 export-guard or public-release change.
+
+## Phase 209 — historical reporting systems and subtype evidence
+
+Research rechecked 2026-11-29. For the 1994–96 conditional scenario the
+contemporaneous records were TENYI (service) and JENYI/JEL (earnings), not
+NYENYI. [203/1996 Korm. §72(4), (8)](https://njt.jog.gov.hu/jogszabaly/1996-203-20-22)
+requires closing the old annex IV–VI records and their collection in
+1997–98, and provides for the new annual register in 1997. The historical
+reporting account linked in PRIMARY-OCCUPATION confirms this distinction.
+
+[39/1993 Korm. annex 2 (old R. annex IV), I.4, 6–9](https://njt.jog.gov.hu/jogszabaly/1993-39-20-22)
+records the actual occupation and FEOR, part-time weekly hours below 36,
+insurance intervals and interruptions. Cooperative members' interruptions of
+personal work exceeding 30 days are recorded under point 9. FEOR identifies
+an occupation, not a payroll/legal subtype. Missing hours in a modern PDF
+are not evidence of full-time or primary employment.
+
+Annex 4 (old R. annex VI), points 5–11, gives the JENYI instructions:
+monthly absence intervals, remuneration grouped by payment type, cumulative
+contribution bases, ceilings, health/pension contributions and certain tax-free
+or sick-leave information. Regular remuneration groups wages and work fees
+in the same field. The recorded 4% health and 6% pension deductions do not
+include the Flt employee levy. These instructions do not establish a distinct
+cooperative employment-like versus enterprise-like subtype code. This is a
+finding about the inspected instructions, not proof that no source form,
+internal registry code or original contract ever contained the distinction.
+Annex 4's historic ceiling must not be extrapolated to all later years.
+
+Further source lead: the [Treasury retrospective reporting guide](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=%2Fnyugdij%2Fnyugdijbiztositasi-nyilvantartas%2Fnyugdijbiztositasi-nyilvantartas%2Fadatszolgaltatasi-kotelezettseg-teljesitese-a-nyugdijbiztositasi-igazgatasi-szervek-reszere%2Fjobb%2Fkapcsolodo-anyagok%2Ftajekoztato-a-visszamenoleges-adatszolgaltatas-papiralapon-vagy-szamitastechnikai-adathordozon-torteno-teljesiteserol)
+identifies the legacy DOS programs 8892, TBJAR96 and NYENYI97–05 in the
+NYENYI Keretrendszer. The [Treasury download page](https://www.allamkincstar.gov.hu/nyugdij/nyugdijbiztositasi-nyilvantartas/nyugdijbiztositasi-nyilvantartas/adatszolgaltatasi-kotelezettseg-teljesitese-a-nyugdijbiztositasi-igazgatasi-szervek-reszere)
+provides that package. Inspect its documentation and static lookup data
+(TBJAR96 first, then NYENYI97), without running the installer or using actual
+records. The executable download could not be inspected with the web reader.
+Even a code in a retrospective reporting tool would need a verified date
+range and mapping to the labels in the modern registry PDF before use.
+
+The current `categoryHint` recognises two generic agricultural cooperative
+labels; `hasAgriculturalCooperative` retains special evidence for longer
+labels. No numeric relationship-code mapping is verified. Do not equate
+modern NAV codes, FEOR or a NAV relationship serial number with historical
+TENYI/JENYI classification. Retain the phase 205 conditional fallback and
+all existing guards. D for the inspected reporting rules; U for subtype
+codes, mapping, precise deductions and independent award validation. No
+runtime change or public release change.

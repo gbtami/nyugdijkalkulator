@@ -398,3 +398,8 @@ above remain in force.
   validity screenshots; verify §§41 and 58 and relevant amendment notes.
   Retain the conditional cooperative fallback and all release gates;
   investigate historical reporting subtype evidence next.
+
+- [x] Phase 209: inspect historical TENYI/JENYI reporting instructions and
+  the 1997 register transition; identify the official legacy reporting
+  software as a potential source of subtype metadata. Keep the cooperative
+  conditional scenario and release guards unchanged.
