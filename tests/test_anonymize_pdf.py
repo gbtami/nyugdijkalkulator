@@ -85,6 +85,52 @@ class AnonymizeTests(unittest.TestCase):
             self.assertIn('Munkaviszony', text)
         self.assertNotIn(SECRET.encode(), self.output.read_bytes())
 
+    def test_clipped_text_is_removed_from_content_stream(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            page = doc[1]
+            # Simulate a continuation page carrying text from a preceding
+            # employer cell outside the producer's clipping rectangle.
+            page.insert_text((250, 50), SECRET, fontsize=9)
+            xref = page.get_contents()[-1]
+            stream = doc.xref_stream(xref)
+            doc.update_stream(xref, b'q 0 0 10 10 re W n\n' + stream + b'\nQ')
+            doc.saveIncr()
+        with fitz.open(self.source) as doc:
+            page = doc[1]
+            self.assertNotIn(SECRET, page.get_text(clip=fitz.INFINITE_RECT()))
+            trace = ''.join(chr(c[0]) for span in page.get_texttrace() for c in span['chars'])
+            self.assertIn(SECRET, trace)
+            module = load_anonymizer()
+            self.assertEqual(len(module.unmatched_trace_glyphs(page, module.glyphs(page))), len(SECRET))
+        # Independently exercise the browser's extraction engine: the source
+        # must contain the clipped text, the rewritten copy must not.
+        def pdfjs_has_secret(path):
+            result = subprocess.run(['node', '--input-type=module', '-e', """
+                import {readFile} from 'node:fs/promises';
+                import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+                const task = pdfjs.getDocument({data: new Uint8Array(await readFile(process.argv[1])),
+                    verbosity: 0, disableFontFace: true, useSystemFonts: false, isEvalSupported: false});
+                try {
+                    const doc = await task.promise;
+                    let found = false;
+                    for (let i=1; i<=doc.numPages; i++) {
+                        const content = await (await doc.getPage(i)).getTextContent();
+                        found ||= content.items.some(item => item.str?.includes(process.argv[2]));
+                    }
+                    console.log(found ? 'present' : 'absent');
+                } finally { await task.destroy(); }
+                """, str(path), SECRET], cwd=ROOT, capture_output=True, text=True, check=True, timeout=30)
+            return result.stdout.strip()
+        self.assertEqual(pdfjs_has_secret(self.source), 'present')
+        self.assert_verified(self.run_tool('JÓVÁHAGYOM', debug=True))
+        self.assertEqual(pdfjs_has_secret(self.output), 'absent')
+        with fitz.open(self.output) as doc:
+            for page in doc:
+                trace = ''.join(chr(c[0]) for span in page.get_texttrace() for c in span['chars'])
+                self.assertNotIn(SECRET, trace)
+                self.assertFalse(module.unmatched_trace_glyphs(page, module.glyphs(page)))
+
     def test_alternative_service_statement_introduction(self):
         self.generate()
         with fitz.open(self.source) as doc:

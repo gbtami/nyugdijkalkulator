@@ -35,6 +35,53 @@ def glyphs(page):
             for c in span['chars'] if not c['c'].isspace()]
 
 
+def unmatched_trace_glyphs(page, chars):
+    """Find painted glyphs omitted by structured extraction (e.g. clipping).
+
+    Compare character and baseline origin, not bounding boxes or font names:
+    the two MuPDF APIs report different font metrics and names. Count each
+    occurrence, allowing only the existing consecutive fill/stroke pair.
+    """
+    remaining = Counter((c['c'], *c['origin']) for c in chars)
+    fills = set()
+    extra = []
+    for span in page.get_texttrace():
+        paint = (span['font'], span['size'], span['color'], span['chars'])
+        seq = span['seqno']
+        if span['type'] == 0:
+            fills.add((seq, paint))
+        elif span['type'] == 1 and (seq - 1, paint) in fills:
+            continue
+        for code, _, origin, bbox in span['chars']:
+            char = chr(code)
+            if char.isspace():
+                continue
+            key = (char, *origin)
+            if not remaining[key]:
+                # Minor differences between extraction devices are possible.
+                matches = [k for k in remaining if k[0] == char and
+                           all(abs(a - b) <= .001 for a, b in zip(k[1:], origin))]
+                if len(matches) == 1:
+                    key = matches[0]
+            if remaining[key]:
+                remaining[key] -= 1
+                if not remaining[key]:
+                    del remaining[key]
+            else:
+                extra.append({'c': char, 'origin': origin, 'bbox': bbox})
+    return extra
+
+
+def redact_glyph(page, glyph):
+    rect = fitz.Rect(glyph['bbox'])
+    if rect.is_empty or rect.is_infinite:
+        raise ValueError('invalid glyph geometry')
+    # Use a small interior region, leaving adjacent glyphs and rules alone.
+    x = (rect.x0 + rect.x1) / 2
+    y = min(rect.y1-.1, max(rect.y0+.1, glyph['origin'][1] - .5))
+    page.add_redact_annot(fitz.Rect(x-.05, y-.05, x+.05, y+.05), fill=False, cross_out=False)
+
+
 def geometric_glyphs(page, tables, vocabulary):
     """Keep every glyph in a physical table except employer body glyphs.
 
@@ -391,16 +438,14 @@ def redact(source, plan, target):
                 raise ValueError('layout changed')
             expected.append((text_before, grid))
             for i, c in enumerate(chars):
-                if i in keep:
-                    continue
-                rect = fitz.Rect(c['bbox'])
-                if rect.is_empty or rect.is_infinite:
-                    raise ValueError('invalid glyph geometry')
-                # Small interior rectangle removes the entire glyph without
-                # touching neighbouring glyphs or any table rules.
-                x = (rect.x0 + rect.x1) / 2
-                y = min(rect.y1-.1, max(rect.y0+.1, c['origin'][1] - .5))
-                page.add_redact_annot(fitz.Rect(x-.05, y-.05, x+.05, y+.05), fill=False, cross_out=False)
+                if i not in keep:
+                    redact_glyph(page, c)
+            # Clipped text can be extractable by PDF.js while absent from
+            # rawdict, even if it is completely invisible in the preview.
+            # Remove it regardless of the apparent table region. The layout
+            # check below prevents removal of any intended visible glyph.
+            for c in unmatched_trace_glyphs(page, chars):
+                redact_glyph(page, c)
             page.apply_redactions(images=0, graphics=0, text=0)
             page.clean_contents(sanitize=True)
         doc.scrub(attached_files=True, embedded_files=True, hidden_text=True,
@@ -416,6 +461,8 @@ def redact(source, plan, target):
                        for xref in range(1, doc.xref_length()))):
             raise ValueError('unexpected document content')
         for page in doc:
+            if unmatched_trace_glyphs(page, glyphs(page)):
+                raise ValueError('unaccounted text trace')
             text = ' '.join(page.get_text().casefold().split())
             if any(re.search(r'(?<!\w)' + re.escape(value) + r'(?!\w)', text) for value in identifiers):
                 raise ValueError('identifier remains')
@@ -548,7 +595,7 @@ def main():
                  'page geometry', 'non-table vector content',
                  'graphics intersects table', 'unsupported form or layer', 'unexpected retained graphics',
                  'invalid glyph geometry', 'unexpected document content', 'unexpected retained content',
-                 'layout changed', 'nonstandard text', 'verification', 'preview changed',
+                 'layout changed', 'nonstandard text', 'unaccounted text trace', 'verification', 'preview changed',
                  'uncertain table geometry', 'uncertain employer column', 'uncertain employer boundary', 'identifier remains'}
         code = str(e) if str(e) in codes else 'invalid input'
         print(f'A művelet nem fejeződött be ({stage}). [{code}]')

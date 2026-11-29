@@ -58,7 +58,12 @@ current project policy. See PRIVACY.md for conditions before any collection.
 - Remove employer-column body glyphs and text outside the detected tables.
   Determine text ownership from the actual MuPDF glyph geometry, not estimated
   PDF.js token widths. Reject text crossing the employer boundary or an
-  ambiguous table boundary. Preserve even unfamiliar role labels, numeric
+  ambiguous table boundary. Cross-check structured glyph extraction against
+  the lower-level text paint trace. A producer can leave clipped text in a
+  page content stream, invisible in the preview and missing from normal
+  extraction but still extractable by PDF.js. Permanently redact unmatched
+  non-space trace glyphs, including those outside visible table boundaries.
+  Preserve even unfamiliar role labels, numeric
   formats and extra columns: review those cells for identifying information
   in the local preview. Independently check for known source header identifiers
   in the rewritten file; this is a best-effort check, not an identity detector.
@@ -102,7 +107,11 @@ current project policy. See PRIVACY.md for conditions before any collection.
   against malicious content or identifiers encoded in fonts or other objects.
 - Reopen the output and compare selected glyph coordinates, font names, sizes,
   bounding boxes and grid drawings. Text geometry is compared within 0.001 PDF
-  point to allow arithmetic drift when rewriting streams. Glyphs and font
+  point to allow arithmetic drift when rewriting streams. Independently
+  require every remaining non-space trace glyph to match an extracted glyph
+  by character and baseline origin (counting occurrences, except matching
+  consecutive fill/stroke pairs). If clipped text cannot be removed without
+  changing the retained layout, refuse the output. Glyphs and font
   names must match exactly. Retain opaque filled text and its matching
   opaque stroke when the two paints are consecutive and use identical glyphs
   and colour. Compare complete parsed records and service statements
@@ -156,7 +165,7 @@ uv run --offline --no-sync python tests/test_anonymize_pdf.py -v
 ```
 
 The tests use invented records, including header identifiers, employer names, attachments, hidden text and
-split/headerless rows. No real input or resulting PDF belongs in the repository.
+split/headerless rows and clipped text that is absent from ordinary extraction. No real input or resulting PDF belongs in the repository.
 First evaluate the tool privately against trusted authentic layouts; a failure
 is useful feedback via its non-sensitive stage/code only. No release or
 collection approval follows from successful synthetic tests.
