@@ -127,3 +127,62 @@ imputed-income exception. Then investigate a single unambiguous membership
 row with recognised service and qualifying earnings, keeping the tax-period
 and divisor inputs separate. Do not require the applicant to reconstruct
 historical cooperative payroll or absence details.
+
+## Phase 202 — Reconstruction of R. §99 and award-date distinction
+
+Primary texts inspected 2026-11-29:
+
+- [106/1992 (VI. 26.) Korm. §§4,17(1)](https://njt.jog.gov.hu/jogszabaly/1992-106-20-22),
+  effective 1992-07-01, inserts R. §99(2): paid sick leave days counted in
+  the historical divisor, with earnings defined by old T. §44(1). It
+  renumbers former §99(2)–(6) to (3)–(7); in particular the post-February
+  1992 contribution-basis rule from 48/1992 §24 is now §99(7).
+- [39/1993 (II. 27.) Korm. §§19,26,50(1)](https://njt.jog.gov.hu/jogszabaly/1993-39-20-22),
+  effective 1993-03-01, replaces R. §99(1) and (3), expressly confines
+  special averaging to pre-1993 calendar years and the special income-tax
+  period to 1988–92, adds GYES and unpaid sickness without sickness benefit
+  to the specified exclusions, and refers to §151(6). Section 99(3) also
+  cross-refers to the ordinary partial-period computation when §99(1)
+  determines the divisor. Section 26 inserts R. §151(9), recognising insured
+  membership from 1992-03-01. The 1993 enactment date is distinct from the
+  earnings and service periods named by the provisions.
+- The [annotated later consolidation](https://www.kodb.hu/jsz/1990_89_mt_rendelet_4824856),
+  §99(1)–(7) and notes 205–211, corroborates the above amendment sequence,
+  with no later §99 replacement indicated in these notes. It is not the
+  requested authoritative 1996-12-31 snapshot; it also contains 1997 rules.
+  Treat the reconstructed §99 as a research lead rather than a certified
+  end-of-1996 earnings-selection schedule. Old T. §44 and R. §§93–97,
+  151 and the contribution definitions still need checking in that snapshot.
+- [48/1992 §71(19)](https://njt.jog.gov.hu/jogszabaly/1992-48-20-22)
+  expressly excludes notional PIT on specified statutory deemed earnings and
+  income bases under the pre-March-1992 T. chapter X, independently of
+  the historic award date. This is not a general exemption for actual
+  cooperative distributions. Its continued relevance under new Tny §22
+  and the mapping of individual PDF amounts to those categories remain open.
+- [Vhr §§17,40(6)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101),
+  version effective 2026-07-01: modern pre-1993 cooperative averaging refers
+  to §40(6), including paid sick leave. Do not copy the historical R.
+  §99(2) sick-leave divisor exception into the modern award calculation.
+  [248/2003 (XII. 23.) Korm. §§6,25(1),(3)](https://njt.jog.gov.hu/jogszabaly/2003-248-20-22)
+  replaces Vhr §17(2) for awards from 2004-01-01, with the cap on service,
+  divisor and required coverage days by membership duration. The cap is
+  not proof that all three day counts are equal.
+
+### Exact snapshot still required
+
+The public NJT link for the historical consolidated 1975 II text was not
+retrievable. The local catalogue records .46 for 1997-01-01–1997-01-24;
+resolve 1996-12-31 using the authenticated local version index rather than
+assuming that version .45 covers the date (suffixes need not be consecutive).
+The NJT combined historical T./R. export is preferable to the original
+89/1990 publication alone. Capture the displayed validity interval and
+retain the PDF locally; do not commit it. The original 1993 and 1992
+amendments above are independently available without the consolidated export.
+
+No new runtime code or formula in this phase: the existing guarded import,
+recognised-service input, both estimation blocks and release gates are
+unchanged. Evidence remains D for the documented amendments and U for the
+unverified source mapping, notional PIT and divisor preparation. Independent
+validation is still pending. Do not assume annual ten-hour units can be
+converted into earnings days or allocate an unidentified statutory deemed
+amount across a transition.

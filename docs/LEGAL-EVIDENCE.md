@@ -380,3 +380,10 @@ source-period diagnostic, U for modern PDF mapping, earnings selection,
 netting and divisor. See [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md)
 for exact sources, scope and remaining audit. No calculation or release-gate
 change; independent validation pending.
+
+Phase 202: R. §99 amendment reconstruction from 106/1992 §§4,17 and
+39/1993 §§19,26,50; old paid-sick-leave rule differs from modern Vhr
+§§17,40(6). Modern cap provenance: 248/2003 §§6,25. See
+[AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md). Exact 1996-12-31
+consolidation, deemed-income mapping and modern calculation remain open.
+Documentation only; no calculation, evidence-status or release-gate change.

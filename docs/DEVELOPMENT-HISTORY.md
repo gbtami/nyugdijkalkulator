@@ -369,3 +369,8 @@ above remain in force.
   boundaries; amount-free source-period diagnostic, retaining category evidence,
   recognised service and calculation blocks. See AGRICULTURAL-COOPERATIVE.
   Modern PDF mapping, earnings selection, netting and divisor remain unresolved.
+
+- [x] Phase 202: reconstruct intervening R. §99 amendments and document
+  historical versus modern paid-sick-leave and tax-period rules. Exact
+  1996-12-31 consolidation remains to be obtained; no runtime changes.
+  See AGRICULTURAL-COOPERATIVE.
