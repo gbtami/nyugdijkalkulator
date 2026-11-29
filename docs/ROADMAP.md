@@ -56,10 +56,10 @@ implemented 2027 statutory rule pack.
   malicious-PDF and security tests; verify restrictive response headers and
   review dependencies. See [PRIVACY](PRIVACY.md), [PDF-REVIEW](PDF-REVIEW.md)
   and [UI-PREVIEW](UI-PREVIEW.md).
-- Establish the privacy notice and hosting policy before public use, and select
-  a repository license before licensing the publicly visible source as open source.
+- Establish the privacy notice and hosting policy before public use, and maintain
+  the repository’s MIT license.
 - Retain the synthetic-only preview gate until all applicable gates, including
-  those in the historical backlog, are satisfied. Private, self-directed offline trials on a trusted device are documented in the
+  those in the historical backlog, are satisfied. Private, self-directed local trials on a trusted device are documented in the
   README as experimental use only. Local installation does not constitute
   approval for a public real-document service or validated estimates.
 

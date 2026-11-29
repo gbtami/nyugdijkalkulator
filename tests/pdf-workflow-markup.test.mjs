@@ -28,10 +28,13 @@ test('manual review, editable form and result remain inside developer tools',()=
   assert.match(developer,/<section id="result"[^>]* hidden>/);
 });
 
-test('overview distinguishes private offline trials from public synthetic testing and retains 2026 date gate',()=>{
-  assert.match(primary,/Csak tesztelésre!/);
-  assert.match(primary,/Saját PDF-et csak magáncélú, helyi, internet nélküli kipróbáláskor/);
-  assert.match(primary,/Nyilvános vagy megosztott teszteléskor: Kizárólag kitalált adatokat adjon meg/);
+test('overview explains local privacy, distinguishes private trials from public synthetic testing and retains 2026 date gate',()=>{
+  assert.match(primary,/A nyugdíjkalkulátor használatához senkivel sem kell megosztania a kereseti adatait/);
+  assert.match(primary,/A PDF feldolgozása és a teljes számítás az Ön saját számítógépén történik/);
+  assert.match(primary,/Az eredmény eltérhet a tényleges nyugdíjtól, és nem igazolja a jogosultságot/);
+  assert.match(primary,/Saját PDF-et csak saját gépén, helyi kipróbálásra használjon/);
+  assert.match(primary,/Nyilvános vagy megosztott teszteléshez kizárólag kitalált adatokat használjon/);
+  assert.doesNotMatch(primary,/internet nélküli kipróbálás/);
   assert.match(developer,/Kizárólag kitalált tesztadatokat adtam meg/);
   assert.match(primary,/id="start"[^>]*min="2026-01-01" max="2026-12-31"/);
   assert.match(primary,/Nyugdíjbiztosítási adatok betöltése/);

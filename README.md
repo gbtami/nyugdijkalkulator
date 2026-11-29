@@ -2,6 +2,8 @@
 
 Független, magyar nyelvű, helyben futó öregségi nyugdíjkalkulátor. A nyugdíjbiztosítási adategyeztetési kimutatás (PDF) adataiból automatikusan készít számítást, így nem kell évenként kézzel begépelni a kereseteket és az osztónapokat. Nincs szükség regisztrációra vagy külön alkalmazásszerverre.
 
+**A nyugdíjkalkulátor használatához senkivel sem kell megosztania a kereseti adatait. A PDF feldolgozása és a teljes számítás az Ön saját számítógépén történik.**
+
 **Fejlesztői tesztverzió, nem hivatalos nyugdíjbecslés.** A számítás a 2026-os szabályokra épül. A 2027-es előrejelzés feltételezett bérnövekedéssel és a 2026-os szabályokkal számol; a végleges 2027-es szabályok és valorizációs szorzók még nincsenek beépítve. A program egyes történeti jogviszonyoknál feltételezéseket alkalmaz, más esetekben nem tud eredményt adni.
 
 ## Futtatás saját számítógépen
@@ -17,7 +19,11 @@ npm ci
 npm run dev
 ```
 
-Nyissa meg a böngészőben: <http://127.0.0.1:8000>. Ha Windows alatt a `python3` parancs nem érhető el, a `npm run dev` helyett a következő két parancs használható:
+Nyissa meg a böngészőben: <http://127.0.0.1:8000/>.
+
+**Ez nem egy internetes weboldal címe.** A `127.0.0.1` cím mindig a saját számítógépét jelöli. Bár a program a böngészőben jelenik meg, helyben fut, és az adatai feldolgozásához nem használja az internetet. A telepítéshez és a frissítéshez szükség van internetkapcsolatra, a számításhoz nem.
+
+Ha Windows alatt a `python3` parancs nem érhető el, a `npm run dev` helyett a következő két parancs használható:
 
 ```sh
 npm run build
@@ -30,7 +36,7 @@ A szerver leállítása: `Ctrl+C` a terminálban. Frissítéshez a tároló kön
 
 A program elsődleges célja a saját nyugdíjbiztosítási adategyeztetési kimutatás feldolgozása. A jelenlegi fejlesztői változat magáncélú, helyi kipróbálásra alkalmas, nem ellenőrzött nyilvános nyugdíjbecslő szolgáltatás.
 
-1. A telepítés után indítsa el a programot a fenti módon, nyissa meg a helyi oldalt, és a saját PDF kiválasztása előtt bontsa az internetkapcsolatot. A helyi szerver internet nélkül is működik.
+1. Indítsa el a programot a fenti módon, és nyissa meg a helyi oldalt a böngészőben.
 2. Válassza ki a nyugdíj 2026-os tervezett kezdőnapját.
 3. Válassza ki a hatóságtól kapott, szolgálati időt és kereseti adatokat tartalmazó PDF-kimutatást. Nem kell feltölteni semmilyen internetes szolgáltatásba.
 4. Ha elérhető, tekintse meg az automatikus tesztszámítás eredményét. A **Feltételes tesztszámítás indítása** gomb olyan esetekben jelenik meg, amikor dokumentált feltételezésekkel elvégezhető a számítás. A **Részletes összehasonlítás** további információkat mutathat.
@@ -39,9 +45,9 @@ A PDF időszaka utáni, támogatott munkabérek külön megadhatók. A 2027-es e
 
 ## Adatvédelem
 
-A PDF feldolgozása és a számítás a böngészőben történik. Az alkalmazásnak nincs adatfeltöltési végpontja, külső számítási szolgáltatása vagy tartós adattárolása. A helyi szerver csak a saját gépről érhető el. A függőségek telepítéséhez internetkapcsolat kell, a futtatáshoz nem.
+A program nem küldi el a PDF-et vagy a kereseti adatokat, nem használ külső számítási szolgáltatást, és nem tárolja tartósan a bevitt adatokat. A helyi szerver csak a saját gépről érhető el.
 
-A biztonsági és adatvédelmi ellenőrzés még nem zárult le. Saját, valódi PDF-et csak magáncélú kísérletként, saját megbízható eszközön, internetkapcsolat nélkül használjon; az eredmény nem hivatalos nyugdíjbecslés. Használat után törölje a PDF-adatokat, zárja be az oldalt és állítsa le a szervert. Nyilvános vagy megosztott teszteléshez kizárólag kitalált adatokat használjon. Ne küldjön személyes PDF-et, jövedelmi adatot vagy ilyen adatokat tartalmazó naplót a fejlesztőknek, és ne tegye fel a GitHubra.
+A biztonsági és adatvédelmi ellenőrzés még nem zárult le. Saját PDF-et a jelenlegi fejlesztői változatban csak magáncélú, helyi kipróbálásra, saját megbízható eszközén használjon. Használat után törölje a PDF-adatokat, zárja be az oldalt és állítsa le a szervert. Nyilvános vagy megosztott teszteléshez kizárólag kitalált adatokat használjon. Ne küldjön személyes PDF-et, jövedelmi adatot vagy ilyen adatokat tartalmazó naplót a fejlesztőknek, és ne tegye fel a GitHubra.
 
 ## PDF-adatmentesítés (kísérleti fejlesztői eszköz)
 
@@ -53,7 +59,7 @@ A mentés előtt kötelező a helyi előnézet ellenőrzése és jóváhagyása.
 és dátumok továbbra is személyes adatnak minősülhetnek; az eredmény nem garantáltan
 anonim, és egyelőre nem küldhető be a projektnek. Az eszköz futtatásához az
 opcionális [uv](https://docs.astral.sh/uv/) szükséges.
-Telepítés (a projekt könyvtárában, internetkapcsolattal):
+Telepítés (a projekt könyvtárában):
 
 ```sh
 uv sync --group redact
@@ -61,7 +67,7 @@ npm ci
 npm run build
 ```
 
-Ezután internetkapcsolat nélkül:
+Futtatás helyben (a parancs nem tölt le függőségeket):
 
 ```sh
 uv run --offline --no-sync python scripts/anonymize-pdf.py eredeti.pdf adatmentesitett.pdf
