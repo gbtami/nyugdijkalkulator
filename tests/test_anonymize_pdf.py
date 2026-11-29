@@ -118,6 +118,44 @@ class AnonymizeTests(unittest.TestCase):
                 self.assertTrue(all(d['type'] == 'f' for d in original))
                 self.assertEqual(original, [{k: v for k, v in d.items() if k != 'seqno'} for d in b.get_drawings()])
 
+    def test_white_table_backgrounds_are_preserved(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            # Invented geometry: the background spans the area above the grid
+            # and the grid itself. Exercise both PDF representations.
+            for i, page in enumerate(list(doc)[1:]):
+                box = fitz.Rect(30, 85, 810, 535)
+                if i % 2:
+                    page.draw_rect(box, color=None, fill=(1, 1, 1), overlay=False)
+                else:
+                    shape = page.new_shape()
+                    shape.draw_polyline([box.tl, box.bl, box.br, box.tr, box.tl])
+                    shape.finish(color=None, fill=(1, 1, 1), closePath=False)
+                    shape.commit(overlay=False)
+            doc.saveIncr()
+        self.assert_verified(self.run_tool('JÓVÁHAGYOM', raw_debug=True))
+        with fitz.open(self.source) as before, fitz.open(self.output) as after:
+            for a, b in zip(list(before)[1:], list(after)[1:], strict=True):
+                original = [{k: v for k, v in d.items() if k != 'seqno'}
+                            for d in a.get_drawings()]
+                self.assertEqual(original, [{k: v for k, v in d.items() if k != 'seqno'}
+                                            for d in b.get_drawings()])
+                self.assertNotIn('Minta A', b.get_text())
+                self.assertEqual(a.search_for('Munkaviszony'), b.search_for('Munkaviszony'))
+
+    def test_white_nonrectangular_path_is_rejected(self):
+        self.generate()
+        with fitz.open(self.source) as doc:
+            shape = doc[1].new_shape()
+            shape.draw_polyline([(30, 85), (30, 535), (810, 500), (810, 85), (30, 85)])
+            shape.finish(color=None, fill=(1, 1, 1), closePath=False)
+            shape.commit(overlay=False)
+            doc.saveIncr()
+        r = self.run_tool('JÓVÁHAGYOM', debug=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('[non-table vector content]', r.stdout)
+        self.assertFalse(self.output.exists())
+
     def test_filled_block_inside_table_is_rejected(self):
         self.generate()
         with fitz.open(self.source) as doc:

@@ -69,6 +69,10 @@ current project policy. See PRIVACY.md for conditions before any collection.
   Within the table band accept simple axis-aligned stroked grid lines and
   single, opaque black filled rectangles with the parser’s thin-rule size
   limits (at most 1.8 and at least 8 PDF points, scaled by page width).
+  Also retain a single opaque white, unstroked background rectangle, whether
+  encoded as a rectangle operator or four connected axis-aligned edges that
+  visit each corner exactly once. It may extend beyond the table band; its
+  original geometry and paint order are preserved by the drawing comparison.
   Other filled shapes remain unsupported; these restrictions intentionally
   limit support for authentic layouts.
 - Copy no source annotations, links or widgets; scrub attachments, metadata,

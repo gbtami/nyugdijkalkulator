@@ -104,6 +104,29 @@ def table_rule(drawing, unit):
             and max(rect.width, rect.height) >= 8 * unit)
 
 
+def white_background_rectangle(drawing):
+    # Some report generators paint the complete table background as an
+    # opaque white rectangle, even across a header/continuation boundary.
+    # Accept only a single literal rectangle, not arbitrary white paths.
+    if (drawing['type'] != 'f' or drawing.get('fill') != (1.0, 1.0, 1.0)
+            or drawing.get('fill_opacity') != 1 or drawing.get('color') is not None):
+        return False
+    rect = drawing['rect']
+    if rect.is_empty or rect.is_infinite or not rect.is_valid:
+        return False
+    items = drawing['items']
+    if len(items) == 1 and items[0][0] == 're':
+        return items[0][1] == rect
+    if len(items) != 4 or any(item[0] != 'l' for item in items):
+        return False
+    corners = {tuple(p) for p in (rect.tl, rect.tr, rect.bl, rect.br)}
+    starts = {tuple(item[1]) for item in items}
+    return starts == corners and all(
+        item[2] == items[(i + 1) % 4][1]
+        and ((item[1].x == item[2].x) != (item[1].y == item[2].y))
+        for i, item in enumerate(items))
+
+
 def remove_margin_graphics(page, top, bottom, source_page):
     """Remove complete decorations outside the ruled table band only."""
     if page.get_xobjects() or page.get_oc_items():
@@ -146,7 +169,8 @@ def remove_margin_graphics(page, top, bottom, source_page):
                 raise ValueError('complex graphics')
             remove(paint | box)
             continue
-        if (box.y0 < top-2 or box.y1 > bottom+2
+        if not white_background_rectangle(drawing) and (
+                box.y0 < top-2 or box.y1 > bottom+2
                 or not table_rule(drawing, page.rect.width / 842)):
             raise VectorContentError(source_page, drawing, top, bottom)
         grid.append({k: v for k, v in drawing.items() if k != 'seqno'})
@@ -195,7 +219,8 @@ def redact(source, plan, target):
                 raise ValueError('complex graphics')
             if abs(page.rect.width-data['width']) > .1 or abs(page.rect.height-data['height']) > .1:
                 raise ValueError('page geometry')
-            # Only ordinary table rules are accepted. Extra insurance columns
+            # Only ordinary table rules and plain white backgrounds are accepted.
+            # Extra insurance columns
             # may extend past the parser's semantic columns; preserve their grid.
             if not data['horizontal'] or not data['vertical']:
                 raise ValueError('missing grid')
