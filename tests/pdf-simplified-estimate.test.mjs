@@ -4180,3 +4180,39 @@ test('2020 EFO remains unsupported by the narrow concurrent annual-wage scenario
   const {layout}=concurrentEfoFixture(2020);
   assert.equal(year(prepareSimplifiedPdf(get(layout),[2020]),2020).status,'unavailable');
 });
+
+// Phase 224: invented values, nested uncapped wage record and two exact anchors.
+function nested2019Career() {
+  const l=career();
+  l.earnings=l.earnings.filter(r=>!r.start.startsWith('2019'));
+  l.insurance=l.insurance.filter(r=>!r.start.startsWith('2019'));
+  const a=wage(2019,{serial:80,end:'2019-04-30',regular:800000,paidPensionContribution:80000});
+  const b=wage(2019,{serial:81,start:'2019-05-01',regular:2400000,paidPensionContribution:240000});
+  const extra=wage(2019,{serial:82,end:'2019-02-28',regular:400000,paidPensionContribution:40000});
+  l.earnings.push(a,b,extra);l.insurance.push(insurance(a),insurance(b));return l;
+}
+test('2019 nested wage is conditional only, uncapped and has no additional divisor or service days',()=>{
+  const r=get(nested2019Career()),original=structuredClone(r);
+  assert.deepEqual(year(r,2019).issues,['overlapping-earnings']);
+  assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
+  assert.equal(blockedYearProbe(r).years.find(e=>e.year===2019).overlappingWageScenarioAvailable,true);
+  const p=prepareSimplifiedPdf(r,[2019]);assert.equal(p.status,'prepared');
+  const e=year(p,2019);assert.equal(e.status,'overlapping-wage-scenario');
+  assert.deepEqual(e.row,{year:2019,regular:3600000,bonus:0,exempt:0,days:365});
+  assert.deepEqual(e.trace,{regular:3600000,records:3,days:365,overlapDays:59,dailyLimit:null,annualLimit:null});
+  assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
+  assert.equal(estimatePdfComparison(r,[2019]).result.detailed.status,'conditional-calculated');
+  assert.throws(()=>privateMakFill(r,[2019]),/Overlapping wage scenario/);assert.deepEqual(r,original);
+});
+test('2019 nested wage refuses partial months, inadequate anchor wages, straddling or extra rows',()=>{
+  for(const modify of [
+    l=>{l.earnings.at(-1).end='2019-05-01';},
+    l=>{l.earnings.at(-3).regular=500000;},
+    l=>{l.earnings.at(-1).end='2019-04-30';},
+    l=>{l.earnings.push({...l.earnings.at(-1),serial:83,regular:12345});},
+    l=>{l.earnings.at(-1).bonus=100;},
+    l=>{l.earnings.at(-1).paidPensionContribution=null;},
+    l=>{l.insurance.at(-1).start='2019-05-02';},
+    l=>{l.earnings.at(-3).end=l.insurance.at(-2).end='2019-04-29';l.earnings.at(-2).start=l.insurance.at(-1).start='2019-04-30';l.insurance.at(-2).recognisedDays--;l.insurance.at(-1).recognisedDays++;}
+  ]) {const l=nested2019Career();modify(l);assert.equal(year(prepareSimplifiedPdf(get(l),[2019]),2019).status,'unavailable');}
+});

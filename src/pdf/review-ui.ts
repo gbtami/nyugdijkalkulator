@@ -69,7 +69,7 @@ const observedPercent=new Intl.NumberFormat('hu-HU',{style:'percent',maximumFrac
 const baselineAssumptions:Record<BaselineAssumption,string>={
   'confirmed-concurrent-mandate-scenario':'A közölt megbízási alapot beszámíthatónak, a sorokat külön kifizetésnek tekintjük. A munkabér napjait egyszer számoljuk. A biztosítás, a közös plafon és a levonások feltételezettek; a heti 36 órás mentességet nem alkalmazzuk.',
   'confirmed-concurrent-efo-scenario':'2017/2021/2022 első félévi EFO: a munkabérhez hozzáadjuk a közölt, napi törvényi alappal egyező EFO-alapot, külön kifizetéseket feltételezve. A teljes éves munkaviszony napjait egyszer számoljuk. Az EFO-ra is az egyszerűsített éves levonást alkalmazzuk; a külön nettósítás nem igazolt.',
-  'confirmed-overlapping-wage-scenario':'Az átfedő munkabérsorokat külön kifizetésnek feltételezzük, nem helyesbítésnek. A napokat egyszer számoljuk, a szolgálati idő változatlan. Az éves közös plafon és a szokásos levonások feltételezettek; a tényleges plafonelszámolás és arányos szolgálati idő nem igazolt.',
+  'confirmed-overlapping-wage-scenario':'Az átfedő munkabérsorokat külön kifizetésnek feltételezzük, nem helyesbítésnek. A napokat egyszer számoljuk, a szolgálati idő változatlan. A szokásos levonások és a plafonos évek közös plafonelszámolása feltételezettek; az arányos szolgálati idő nem igazolt.',
   'confirmed-ekho-scenario':'EKHO: a közölt alap 61%-ával, azon feltételezett 5,5%-os levonással számolunk. 2011-ben a külön közölt egyéb munkavégzési alapot biztosított megbízásnak, az átfedő sorokat külön kifizetésnek tekintjük; a fizetés nélküli napokat minden keresetből kizártnak feltételezzük. A teljes eredeti EKHO- és megbízási alapot a csökkentett plafonhoz mérjük. 2012-ben a nem azonosított, közölt kereset nélküli napokat is kizárjuk az osztószámból, a részben elismert jogviszony napjait egyeztetjük, a teljes eredeti EKHO-alapot is a csökkentett plafonhoz mérjük; a 2012-es rendes fizetési szabályokat feltételezzük. 2014-ben az átfedő munkabérsorokat külön kifizetésnek tekintjük, nem helyesbítésnek. 2013-ban is külön kifizetéseket feltételezünk; a közölt fizetés nélküli szabadság napjait minden párhuzamos keresetből kizártnak feltételezzük az osztószámhoz, a közölt szolgálati időt megtartjuk. A kétféle közölt járulék csak támpont. A munkabérrel közös az adószámítás; nincs többlet osztónap vagy szolgálati idő. A hatósági nettósítás és az arányos szolgálati idő nem igazolt.',
   'confirmed-mixed-1998-scenario':'1998: feltételes teszt. A közölt megbízási alapot külön biztosítási sor hiányában is beszámítható rendszeres keresetnek feltételezzük. A GYES összegét és napjait kihagyjuk az átlagból, a munkabér napjait egyszer számoljuk. A két keresetre együtt a munkabéres napok szerinti napi plafont és az egyszerűsített levonást alkalmazzuk. A tényleges járulékalap, plafonelszámolás és arányos szolgálati idő nem igazolt.',
   'confirmed-cooperative-scenario':'1994–1996: feltételes szövetkezeti teszt. Az egyező rendszeres keresetet és járulékalapot egyszer vesszük figyelembe, az elismert napokat kereseti napoknak tekintjük. A kifizetés éve, beszámíthatóság és a 11,5%-os levonás feltételezett; a jogviszony pontos típusa és a tényleges plafonelszámolás nem igazolt. A szolgálati idő változatlan.',
@@ -164,7 +164,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     }
     if(source&&overlappingWageScenario(review,source)) {
       overlapYears.push(entry.year);
-      availableScenarios.set(entry.year,'Az átfedő munkabérsorokat külön kifizetésnek tekintjük, a napokat egyszer számoljuk. A plafon és a levonások feltételezettek.');
+      availableScenarios.set(entry.year,'Az átfedő munkabérsorokat külön kifizetésnek tekintjük, a napokat egyszer számoljuk. A levonások és a plafonos évek plafonelszámolása feltételezettek.');
     }
     const mandate=source?concurrentMandateScenario(review,source):undefined;
     if(mandate) {
@@ -214,7 +214,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       button('EKHO feltételes számítása',()=>showScenario([...new Set([...confirmedScenarioYears,...ekhoYears])].sort((a,b)=>a-b))));
   }
   if(overlapYears.length) {
-    scenarioActions.append(el('p',`Átfedő munkabér (${overlapYears.join(', ')}): a sorokat külön kifizetésnek tekintjük, a napokat egyszer számoljuk. A plafon és a levonások feltételezettek.`),
+    scenarioActions.append(el('p',`Átfedő munkabér (${overlapYears.join(', ')}): a sorokat külön kifizetésnek tekintjük, a napokat egyszer számoljuk. A levonások és a plafonos évek plafonelszámolása feltételezettek.`),
       button('Átfedő munkabérek feltételes számítása',()=>showScenario([...new Set([...confirmedScenarioYears,...overlapYears])].sort((a,b)=>a-b))));
   }
   if(mandateYears.length) {
@@ -456,7 +456,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       text=`EFO (feltételes): ${number.format(t.salary)} Ft munkabér, ${number.format(t.bonus)} Ft jutalom, ${number.format(t.efoBase)} Ft EFO-alap (${t.efoDays} nap). Összesen ${t.days} osztónap; az elismert szolgálati idő nem változik. Az EFO külön nettósítása nem igazolt.`;
     } else if(year.status==='overlapping-wage-scenario') {
       const t=year.trace;
-      text=`Átfedő munkabér (feltételes): ${t.records} külön kifizetésnek tekintett sor, ${number.format(t.regular)} Ft kereset; ${t.days} osztónap, ebből ${t.overlapDays} átfedő nap egyszer számolva. Éves közös plafon: ${number.format(t.annualLimit)} Ft. A szolgálati idő változatlan.`;
+      text=`Átfedő munkabér (feltételes): ${t.records} külön kifizetésnek tekintett sor, ${number.format(t.regular)} Ft kereset; ${t.days} osztónap, ebből ${t.overlapDays} átfedő nap egyszer számolva. ${t.annualLimit===null?"Nincs járulékfizetési felső határ.":`Éves közös plafon: ${number.format(t.annualLimit)} Ft.`} A szolgálati idő változatlan.`;
     } else if(year.status==='ekho-scenario') {
       const t=year.trace;
       text=`EKHO (feltételes): ${number.format(t.originalBase)} Ft alap, ${number.format(t.gross)} Ft beszámított bruttó, ${number.format(t.afterContributions)} Ft járuléktalanított kereset; ${t.days} osztónap a munkabérrel együtt.${t.overlapDays?` Ebből ${t.overlapDays} átfedő munkabérnap egyszer számolva, a sorok külön kifizetésnek tekintve.`:""}${t.unpaidLeaveDays!==undefined?` ${t.unpaidLeaveDays} nap fizetés nélküli szabadságot az osztószámból kizárunk, feltételezve, hogy ezekre más jogviszonyban sem volt figyelembe vehető kereset.`:""}${t.unidentifiedAbsenceDays!==undefined?` ${t.unidentifiedAbsenceDays} további, nem azonosított távolléti napot is kereset nélkülinek tekintünk. Elismert biztosítási napok: ${t.recognisedInsuranceDays}; csökkentett közös plafon: ${number.format(t.historicalCeiling!)} Ft (az eredeti EKHO-alappal ellenőrizve).`:""}${t.mandateBase!==undefined?` ${number.format(t.mandateBase)} Ft külön közölt megbízási alapot is beszámítunk; a biztosítás és a levonások feltételezettek.`:""} A szolgálati idő változatlan.`;

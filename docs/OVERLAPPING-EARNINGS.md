@@ -67,3 +67,37 @@ The archived ONYF manuals (see [source catalogue](legal-sources/SOURCES.md#legac
 - `NYENYI05-rekordleiras.pdf`, PDF pp. 2–5: the same full-group replacement model and employer-assigned relationship serials apply. Record 03 must stand alone for the person within the employer's group; deletion of a manually entered, changed or exported person requires confirmation. Record 04 cannot overwrite manually changed/exported data by ordinary reimport; use manual modification or first delete the person before importing a replacement.
 
 These are observed software/version checkpoints, not a continuous legal effective-date audit. They show three distinct operations: replacement of a local person's data, deletion, and repeated delivery of an earlier export. They do not prove that the receiving authority retained, superseded or duplicated any particular submission, nor how the modern extract selects or orders its rows. No mapping from the historical relationship serial to the displayed PDF serial is established. A larger serial, later page, equal serial, different amount or identical amount cannot identify the authoritative version. Do not select first/last, subtract the earlier amount, sum both, or deduplicate by serial. Preserve all extracted source rows and the existing overlap/late-payment blocks; no new rule, rate, source field or release approval. Regression tests verify same-serial records on different pages and reversed serial/page order with differing amounts; no independent award validation. Evidence remains D for the guard and U for correction/payment identity.
+
+## Phase 224 — conditional nested 2019 wages
+
+For income in 2019-01-01–2019-12-31, for the existing 2026 award
+preview only, reuse the distinct-payment assumption of Phase 165, but
+without the pre-2013 pension contribution ceiling. No new historical rate
+or tax formula: see ORD-05/06/12, NET-EARNINGS and the existing old Tbj
+§§19,24 evidence in ORDINARY-INSURED-INCOME (including the 2019-07-10
+version, and the 2013 ceiling transition). Tny §§22(1)(b),22(6),(10),43(1)
+and Vhr §16 (award-date sources above) remain the earnings/divisor/service
+references. No new full historical amendment audit is claimed.
+
+Require exactly two fully recognised, adjacent, whole-month employee
+insurance periods covering the entire calendar year, each with a unique
+exact wage anchor at or above the existing general minimum wage for its
+months, and exactly one strictly shorter wage record contained in one
+anchor. Retain the positive wage/contribution, no other financial fields,
+no absence, special-regime, layout or service issues, sole overlap issue,
+complete union coverage and explicit opt-in guards. The minimum-wage
+check is a plausibility screen, not proof of monthly wages or amount-service
+eligibility. Assume all three rows are distinct eligible regular wages;
+use standard annual netting, 365 unique earning days, no cap and no change
+to service. Actual payment identity is not established by the anonymised
+PDF, which deliberately lacks employer names. Do not infer identity or
+correction status from the dates, serials or contributions. The 2002–03
+cap guards remain unchanged, and the MÁK prefill guard still applies.
+
+Local validation on the anonymised applicant history: the only remaining
+unresolved year (2019) becomes conditionally prepared, and both estimates
+are reachable when all existing scenarios are enabled. Automatic status
+remains unavailable. No applicant amounts in fixtures; no independent
+final pension validation. Evidence D for preparation, U for payment
+identity, actual netting/amount-service and independent amount verification.
+Release gates unchanged.

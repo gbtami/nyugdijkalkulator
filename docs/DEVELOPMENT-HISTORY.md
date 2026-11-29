@@ -476,3 +476,14 @@ Extend the existing conditional historical unpaid-leave preparer to the
 2000 full-year shape, retaining a distinct taxable bonus and checking the
 combined amount against the reduced daily ceiling. See PARTIAL-INSURANCE
 and LEGAL-EVIDENCE. No new statutory engine rules or release gate changes.
+
+### Phase 224 — conditional nested 2019 wages
+
+Extend the existing overlapping-wage scenario to the observed uncapped
+2019 structure with two fully recognised adjacent wage anchors and a
+strictly nested third wage row. Preserve the explicit additive-payment
+assumption, unique earning days, service and export guards. Local
+anonymised coverage improves from one to zero remaining blockers with all
+scenarios enabled; automatic preparation remains blocked. See
+OVERLAPPING-EARNINGS and ORD-27. No new statutory engine rule or release
+approval.
