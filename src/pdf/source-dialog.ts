@@ -7,6 +7,7 @@ const categories:Record<CategoryHint,string>={
   'passive-sickness':'Passzív táppénz – önálló szolgálati idő lehet', employee:'Munkaviszony / munkaviszony jellegű jogviszony', unpaid:'Bér nélküli időszak', 'conditional-benefit':'Feltételesen beszámítható ellátás lehet',
   'casual-employment':'Alkalmi / egyszerűsített foglalkoztatás',
   'agricultural-producer':'Mezőgazdasági őstermelő',
+  'agricultural-cooperative':'Mezőgazdasági szövetkezeti tag',
   'self-employed':'Egyéni vállalkozó', 'company-member':'Társas vállalkozó / Kft. tag',
   'primary-company-member':'Társas vállalkozás biztosított (főfoglalkozású) tagja (JEL)',
   'mixed-insured':'Munkaviszony és egyéb biztosítási jogviszony (JENYI)', contractor:'Megbízási jogviszony', 'other-work':'Munkavégzésre irányuló egyéb jogviszony (nem igazolt járulékrendszer)', ekho:'EKHO megjelölés (nem igazolt számítási alap)', other:'Egyéb jogcím', ambiguous:'Nem egyértelmű jogcím',
@@ -25,6 +26,7 @@ function record(row:SourceRow,expanded:boolean) {
   field(list,'Felismert jogcím (nem jogi minősítés)',row.childCareSicknessBenefit?'Gyermekápolási táppénz':row.accidentSicknessBenefit?'Baleseti táppénz – bér nélküli időszak':row.sicknessBenefit?'Táppénz – bér nélküli időszak':row.unpaidLeave?'Fizetés nélküli szabadság':row.benefitKind?`${benefitLabels[row.benefitKind]} – feltételesen beszámítható ellátás`:categories[row.category??'ambiguous']);
   if(row.paidSickLeaveEvidence)field(list,'További megjelölés','Betegszabadság – fizetett időszak, nem táppénz');
   if(row.casualEmploymentEvidence)field(list,'További megjelölés','Alkalmi / egyszerűsített foglalkoztatás – nem igazolt ellátási alap');
+  if(row.agriculturalCooperativeEvidence&&row.category!=='agricultural-cooperative')field(list,'További megjelölés','Mezőgazdasági szövetkezeti tag – külön ellenőrzendő');
   if(row.agriculturalProducerEvidence)field(list,'További megjelölés','Őstermelő – nem igazolt számítási alap');
   if(row.kataEvidence)field(list,'További megjelölés','KATA – nem igazolt ellátási alap');
   if(row.ekhoEvidence&&row.category!=='ekho')field(list,'További megjelölés',categories.ekho);
@@ -33,6 +35,7 @@ function record(row:SourceRow,expanded:boolean) {
 function insuranceRecord(row:InsuranceRow,expanded:boolean) {
   const {detail,list}=record(row,expanded);
   field(list,'Figyelembe vehető napok száma',sourceNumber(row.recognisedDays,'nap'));
+  if(row.tenHourWorkdays!==undefined)field(list,'10 órás munkanapok száma',sourceNumber(row.tenHourWorkdays,'nap'));
   return detail;
 }
 function earningsRecord(row:EarningsRow,expanded:boolean) {

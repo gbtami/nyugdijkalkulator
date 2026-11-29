@@ -14,7 +14,7 @@ import {FIRST_YEAR} from '../form-data.js';
 import {reconciledConcurrentService} from './concurrent-baseline.js';
 
 const DAY=86400000;
-const flags=['sicknessBenefit','accidentSicknessBenefit','childCareSicknessBenefit','passiveSicknessBenefit','unpaidLeave','ekhoEvidence','kataEvidence','agriculturalProducerEvidence','casualEmploymentEvidence','paidSickLeaveEvidence'] as const;
+const flags=['sicknessBenefit','accidentSicknessBenefit','childCareSicknessBenefit','passiveSicknessBenefit','unpaidLeave','ekhoEvidence','kataEvidence','agriculturalProducerEvidence','agriculturalCooperativeEvidence','casualEmploymentEvidence','paidSickLeaveEvidence'] as const;
 const fields=['regular','bonus','profitShare','exemptRegular','exemptBonus','contributionBase','paidPensionContribution','unpaidDays'] as const satisfies readonly (keyof EarningsRow)[];
 const presence=(value:number|null)=>value===null?'empty':value===0?'zero':value>0?'positive':'other';
 
@@ -119,7 +119,7 @@ export function blockedYearProbe(review:RegistryReview) {
         earningsIntervalRelations:earnings.map(e=>earnings.map(other=>relation(e,other))),
         ...(sequential!==undefined?{sequential1996ScenarioAvailable:sequential,insuranceIntervalRelations:insurance.map(i=>insurance.map(other=>relation(i,other)))}:{}),
         earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),issues:y.status==='unavailable'?y.issues:[],
-        insurance:insurance.map(i=>({...describe(i,y.year),recognition:recognition(i)})),
+        insurance:insurance.map(i=>({...describe(i,y.year),recognition:recognition(i),...(i.tenHourWorkdays!==undefined?{tenHourWorkdays:presence(i.tenHourWorkdays)}:{})})),
         earnings:earnings.map(e=>({...describe(e,y.year),fields:Object.fromEntries(fields.map(f=>[f,presence(e[f])])),
           // Array order corresponds to the insurance array, not PDF serials.
           relationToInsurance:insurance.map(i=>relation(e,i)),

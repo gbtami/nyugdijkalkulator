@@ -11,7 +11,7 @@ const valid=(r:SourceRow)=>[r.start,r.end].every(d=>d.startsWith('1998-')&&Numbe
 const contains=(a:SourceRow,b:SourceRow)=>a.start<=b.start&&a.end>=b.end;
 const zero=(v:number|null)=>v===null||v===0;
 const positive=(v:number|null):v is number=>v!==null&&Number.isSafeInteger(v)&&v>0&&v<=1e12;
-const special=(r:SourceRow)=>r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
+const special=(r:SourceRow)=>r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
 export interface Mixed1998Trace {
   salary:number;mandateBase:number;benefitBase:number;benefitDays:number;mandateDays:number;recognisedDays:number;dailyLimit:number;combinedLimit:number;excludedByCeiling:number;
 }

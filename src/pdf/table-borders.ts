@@ -109,10 +109,11 @@ export function verticalBands(rules:readonly VerticalRule[],unit:number):Vertica
 }
 
 /** Require a complete, unambiguous grid bracketing the semantic header anchors.
- * Extra columns to the right (insurance table) are intentionally not interpreted.
+ * Extra columns to the right are not part of the core insurance grid; a
+ * single independently recognised optional header can be checked separately.
  * Each selected border must cover the requested vertical extent. */
 export function columnGrid(bands:readonly VerticalBand[],columns:readonly number[],top:number,bottom:number,unit:number):number[]|undefined {
-  if(columns.length<2)return;
+  if(columns.length<1)return;
   const active=bands.filter(b=>{
     // Binary search the last interval beginning at or before top.
     let lo=0,hi=b.intervals.length;

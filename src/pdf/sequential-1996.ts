@@ -11,7 +11,7 @@ const valid=(r:SourceRow)=>r.start.startsWith('1996-')&&r.end.startsWith('1996-'
 const disjoint=(a:SourceRow,b:SourceRow)=>a.end<b.start||b.end<a.start;
 const zero=(v:number|null)=>v===null||v===0;
 const positive=(v:number|null):v is number=>v!==null&&Number.isSafeInteger(v)&&v>0&&v<=1e12;
-const special=(r:SourceRow)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
+const special=(r:SourceRow)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
 export interface Sequential1996Trace {
   salary:number;bonus:number;reportedBase:number;salaryDays:number;baseDays:number;recognisedDays:number;uncoveredDays:number;dailyLimit:number;
 }

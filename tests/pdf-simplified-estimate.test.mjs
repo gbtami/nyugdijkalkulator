@@ -3874,3 +3874,17 @@ test('private mode audit rejects absent, duplicate or unused confirmations and p
   assert.throws(()=>privateMakFill(r,[2011]),/EKHO scenario not representable/);
   assert.throws(()=>privateModeComparison(normal()),/detailed comparison unavailable/);
 });
+
+for(const table of ['insurance','earnings'])test(`cooperative hint in ${table} blocks calculation, partial preparation and confirmation`,()=>{
+ const l=career();l[table][0].agriculturalCooperativeEvidence=true;
+ const r=get(l),entry=year(r,2006);assert.ok(entry.issues.includes('agricultural-cooperative-unresolved'));assert.equal(entry.candidate,null);assert.equal(entry.partialCandidate,undefined);
+ assert.equal(r.sourceRecords[table][0].agriculturalCooperativeEvidence,true);
+ withheld(r,'unresolved-years');assert.equal(estimatePdfComparison(r).status,'unavailable');assert.equal(prepareSimplifiedPdf(r,[2006]).status,'unavailable');
+});
+test('positive historical workdays are not a service-day or divisor replacement',()=>{
+ const l=career();l.insurance[0].tenHourWorkdays=175;
+ const r=get(l),entry=year(r,2006);assert.equal(r.recognisedDays,7305);assert.equal(r.sourceRecords.insurance[0].recognisedDays,365);assert.equal(r.sourceRecords.insurance[0].tenHourWorkdays,175);
+ assert.ok(entry.issues.includes('agricultural-cooperative-unresolved'));assert.equal(entry.candidate,null);assert.equal(entry.partialCandidate,undefined);withheld(r,'unresolved-years');
+ const probe=blockedYearProbe(r).years.find(y=>y.year===2006);assert.equal(probe.insurance[0].tenHourWorkdays,'positive');
+ for(const v of [0,null]) {l.insurance[0].tenHourWorkdays=v;assert.equal(prepareSimplifiedPdf(get(l)).status,'prepared');}
+});

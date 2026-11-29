@@ -11,7 +11,7 @@ const zero=(v:number|null)=>v===null||v===0;
 const positive=(v:number|null):v is number=>v!==null&&Number.isSafeInteger(v)&&v>0&&v<=1e12;
 const span=(r:SourceRow)=>(Date.parse(r.end)-Date.parse(r.start))/DAY+1;
 const valid=(r:SourceRow,year:number)=>[r.start,r.end].every(d=>d.startsWith(`${year}-`)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d)&&span(r)>0;
-const special=(r:SourceRow,allowUnpaidLeave=false)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||(r.unpaidLeave&&!allowUnpaidLeave)||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
+const special=(r:SourceRow,allowUnpaidLeave=false)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||(r.unpaidLeave&&!allowUnpaidLeave)||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
 export interface ConcurrentMandateTrace {salary:number;mandateBase:number;records:number;days:number;dailyLimit:number;annualLimit:number; assumedUnidentifiedAbsenceDays?:number; unpaidLeaveDays?:number; salaryBonus?:number; mandateOverlapsLeave?:boolean; unexplainedExcludedDays?:number}
 
 /** Opt-in inclusion of reported mandate bases without separate insurance rows.

@@ -613,3 +613,26 @@ test('2026 long-term mandate label remains unsupported in both tables',()=>{
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);
  assert.equal(r.insurance[0].category,'other');assert.equal(r.earnings[0].category,'other');
 });
+
+// Phase 200: independent historical cooperative hint and optional workday column.
+for(const label of ['Mezőgazdasági szövetkezeti tag','Mezőgazdasági termelőszövetkezeti tag'])test(`cooperative category in both tables: ${label}`,()=>{
+ const p=basic();for(const pg of p)pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?word(label,w.x+w.width/2,w.y,40):w);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);for(const row of [...r.insurance,...r.earnings]){assert.equal(row.category,'agricultural-cooperative');assert.equal(row.agriculturalCooperativeEvidence,true);assert.equal(row.agriculturalProducerEvidence,undefined);}
+});
+test('ambiguous cross-page cooperative label preserves possible ownership',()=>{
+ const p=basic();p[1].runs=p[1].runs.map(w=>w.text==='Munkaviszony'?word('Mezőgazdasági',390,140):w);
+ p.push(page(3,[...head('earnings',100),word('szövetkezeti tag',390,130),...erow(2,160)]));
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.ok(r.earnings.every(r=>r.agriculturalCooperativeEvidence));
+});
+function historicalColumn(value,missingBorder=false,header='10 órás') {
+ const p=basic();p[0].runs.push(word(header,730,95),word('munkanapok',730,105),word('száma',730,115));
+ if(value!==null)p[0].runs.push(word(value,730,140));
+ p[0].verticalRules=[45,90,145,205,295,380,450,700,...(missingBorder?[]:[760])].map(x=>({x,top:80,bottom:160}));
+ return extractRegistryLayout(p);
+}
+test('ten-hour workdays preserve positive, printed zero and blank values separately',()=>{
+ for(const v of [175,0,null]) {const r=historicalColumn(v);assert.deepEqual(r.issues,[]);assert.equal(r.insurance[0].tenHourWorkdays,v);assert.equal(r.insurance[0].recognisedDays,366);}
+});
+test('optional count needs the complete label and local borders; malformed values are unknown',()=>{
+ for(const r of [historicalColumn(175,true),historicalColumn(175,false,'8 órás'),historicalColumn('ismeretlen')]) {assert.deepEqual(r.issues,[]);assert.equal(r.insurance[0].tenHourWorkdays,undefined);}
+});

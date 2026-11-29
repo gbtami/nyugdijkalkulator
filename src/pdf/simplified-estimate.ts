@@ -73,7 +73,7 @@ export function missingEarningsScenarioDays(review:RegistryReview,year:number):n
   const recognised=new Set<number>();
   for(const i of insurance) {
     const a=Date.parse(i.start),b=Date.parse(i.end);
-    if(i.category!=='employee'||i.benefitKind||i.passiveSicknessBenefit||i.ekhoEvidence||i.kataEvidence||i.agriculturalProducerEvidence||i.casualEmploymentEvidence||i.paidSickLeaveEvidence||
+    if(i.category!=='employee'||i.benefitKind||i.passiveSicknessBenefit||i.ekhoEvidence||i.kataEvidence||i.agriculturalProducerEvidence||i.agriculturalCooperativeEvidence||i.casualEmploymentEvidence||i.paidSickLeaveEvidence||
       !Number.isFinite(a)||!Number.isFinite(b)||b<a||i.recognisedDays!==(b-a)/DAY+1)return;
     for(let d=Math.max(a,from);d<Math.min(b+DAY,until);d+=DAY) {
       if(recognised.has(d))return;
@@ -109,7 +109,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,confirmedScenarioYear
     const mandate=confirmedScenarioYears.includes(year)?concurrentMandateScenario(review,entry):undefined;
     if(mandate) {years.push({year,status:'concurrent-mandate-scenario',...mandate});continue;}
     // Never pass unresolved same-family earnings, EKHO or profit-share evidence to a preparer.
-    if(issues.includes('overlapping-earnings')||issues.includes('ekho-unresolved')||issues.includes('kata-unresolved')||issues.includes('agricultural-producer-unresolved')||issues.includes('casual-employment-unresolved')||issues.includes('sole-proprietor-regime-unresolved')||issues.includes('paid-sick-leave-unresolved')||issues.includes('profit-share')) {
+    if(issues.includes('overlapping-earnings')||issues.includes('ekho-unresolved')||issues.includes('kata-unresolved')||issues.includes('agricultural-producer-unresolved')||issues.includes('agricultural-cooperative-unresolved')||issues.includes('casual-employment-unresolved')||issues.includes('sole-proprietor-regime-unresolved')||issues.includes('paid-sick-leave-unresolved')||issues.includes('profit-share')) {
       years.push({year,status:'unavailable',issues:[...issues]});continue;
     }
     if(issues.includes('passive-sickness-review')) {

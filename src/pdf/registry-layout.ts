@@ -3,7 +3,7 @@ import { tableSeparators, verticalBands, columnGrid, type HorizontalRule, type V
 // Experimental geometry adapter. Not a legal earnings classifier or an importer into the form.
 export interface TextRun { text: string; x: number; y: number; width: number }
 export interface TextPage { page: number; width: number; runs: TextRun[]; horizontalRules?: HorizontalRule[]; verticalRules?: VerticalRule[] }
-export type CategoryHint = 'employee' | 'self-employed' | 'company-member' | 'primary-company-member' | 'mixed-insured' | 'contractor' | 'other-work' | 'agricultural-producer' | 'casual-employment' | 'ekho' | 'unpaid' | 'passive-sickness' | 'conditional-benefit' | 'other' | 'ambiguous';
+export type CategoryHint = 'employee' | 'self-employed' | 'company-member' | 'primary-company-member' | 'mixed-insured' | 'contractor' | 'other-work' | 'agricultural-producer' | 'agricultural-cooperative' | 'casual-employment' | 'ekho' | 'unpaid' | 'passive-sickness' | 'conditional-benefit' | 'other' | 'ambiguous';
 function benefitHint(label:string):IsolatedBenefitKind|undefined {
   switch(label) {
     case 'gyes':case 'gyermekgondozást segítő ellátás':case 'gyermekgondozási segély':case 'gyermekgondozási segély (gyes)':return 'gyes';
@@ -15,8 +15,8 @@ function benefitHint(label:string):IsolatedBenefitKind|undefined {
   }
 }
 export const benefitLabels:Record<IsolatedBenefitKind,string>={gyes:'GYES',gyet:'GYET',gyed:'GYED',jobseekerAllowance:'Álláskeresési járadék',unemploymentAllowance:'Munkanélküli járadék',historicalUnemploymentBenefit:'Munkanélküli ellátás (pontos típus nem ismert)'};
-export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true; accidentSicknessBenefit?: true; childCareSicknessBenefit?: true; passiveSicknessBenefit?: true; unpaidLeave?: true; ekhoEvidence?: true; kataEvidence?: true; agriculturalProducerEvidence?: true; casualEmploymentEvidence?: true; paidSickLeaveEvidence?: true }
-export interface InsuranceRow extends SourceRow { recognisedDays: number }
+export interface SourceRow { page: number; serial: number; start: string; end: string; category?: CategoryHint; benefitKind?: IsolatedBenefitKind; sicknessBenefit?: true; accidentSicknessBenefit?: true; childCareSicknessBenefit?: true; passiveSicknessBenefit?: true; unpaidLeave?: true; ekhoEvidence?: true; kataEvidence?: true; agriculturalProducerEvidence?: true; agriculturalCooperativeEvidence?: true; casualEmploymentEvidence?: true; paidSickLeaveEvidence?: true }
+export interface InsuranceRow extends SourceRow { recognisedDays: number; /** Separate historical workday count, not calendar service or divisor days. */ tenHourWorkdays?: number|null }
 export interface EarningsRow extends SourceRow {
   unpaidDays: number | null; regular: number | null; bonus: number | null;
   profitShare: number | null; exemptRegular: number | null; exemptBonus: number | null;
@@ -34,7 +34,7 @@ export interface LayoutResult {
   headerlessPages?: number;
 }
 type Token = TextRun & { center: number; source: TextRun };
-type Header = { kind: 'insurance' | 'earnings'; top: number; bottom: number; columns: number[]; end?: number };
+type Header = { kind: 'insurance' | 'earnings'; top: number; bottom: number; columns: number[]; end?: number; tenHourHeader?: Token[] };
 const folded = (s:string) => s.normalize('NFC').toLocaleLowerCase('hu-HU');
 const serialHeader = (w:Token) => ['sorszám','sorsz.'].includes(folded(w.text));
 const datePattern = /^\d{4}\.\d{2}\.\d{2}\.?$/;
@@ -70,7 +70,13 @@ function headerAt(words: Token[], serial: Token, unit: number): Header | undefin
     if (role.length !== 1) return;
     const columns = [serial,start,end,employer,role[0]!,recognised].map(w=>w.center);
     if (columns.some((c,i)=> i>0 && c<=columns[i-1]!)) return;
-    return {kind:'insurance',top:serial.y-43*unit,bottom,columns};
+    // The optional historical column lies outside the six calculation columns.
+    // Recognise its complete label; never infer its location from a page ratio.
+    const workdays=one('munkanapok');
+    const tenHourHeader=workdays&&workdays.center>recognised.center?nearby.filter(w=>
+      Math.abs(w.center-workdays.center)<=35*unit&&Math.abs(w.y-workdays.y)<=25*unit&&w.center>recognised.center):[];
+    return {kind:'insurance',top:serial.y-43*unit,bottom,columns,
+      ...(roleLabel(tenHourHeader,unit)==='10 órás munkanapok száma'?{tenHourHeader}:{})};
   }
 }
 function day(s: string): string | undefined {
@@ -108,6 +114,7 @@ function roleLabel(words: Token[], unit:number): string {
 const hasEkho=(label:string)=>/(?:^|[^\p{L}\p{N}])(?:ekho|egyszerűsített közteherviselési hozzájárulás)(?=$|[^\p{L}\p{N}])/u.test(label);
 const hasKata=(label:string)=>/(?:^|[^\p{L}\p{N}])(?:kata|katás|kisadózó(?:i|ként|nak|k)?)(?=$|[^\p{L}\p{N}])/u.test(label);
 const hasAgriculturalProducer=(label:string)=>/(?:^|[^\p{L}\p{N}])őstermelő(?:i|ként|nek|k)?(?=$|[^\p{L}\p{N}])/u.test(label);
+const hasAgriculturalCooperative=(label:string)=>/(?:^|[^\p{L}\p{N}])mezőgazdasági (?:termelő)?szövetkezeti tag(?=$|[^\p{L}\p{N}])/u.test(label);
 const hasCasualEmployment=(label:string)=>/(?:^|[^\p{L}\p{N}])(?:alkalmi (?:munka|foglalkoztatás(?:nak|i)?|munkavállaló(?:i|ként|k)?|munkaviszony)|egyszerűsített foglalkoztatás(?:i|ban)?|am[- ]könyv|efo(?:-s)?|(?:mezőgazdasági|turisztikai) idénymunka|filmipari statiszta)(?=$|[^\p{L}\p{N}])/u.test(label);
 const hasPaidSickLeave=(label:string)=>/(?:^|[^\p{L}\p{N}])betegszabadság(?=$|[^\p{L}\p{N}])/u.test(label);
 const hasPassiveSickness=(label:string)=>/passzív táppénz/u.test(label);
@@ -123,6 +130,7 @@ function categoryHint(label:string, ambiguous=false): CategoryHint {
   if (ambiguous || !label) return 'ambiguous';
   if (['munkaviszony','munkaviszonyban álló dolgozó','közalkalmazott','közalkalmazotti jogviszony',
     'munkaviszony jellegű jogviszony: munkaviszony, országgyűlési képviselő, közalkalmazotti, közszolgálati, bírósági (ügyészségi) szolgálati jogviszony, igazságügyi alkalmazotti szolgálati viszony'].includes(label)) return 'employee';
+  if (['mezőgazdasági szövetkezeti tag','mezőgazdasági termelőszövetkezeti tag'].includes(label)) return 'agricultural-cooperative';
   if (['mezőgazdasági őstermelő','őstermelő','őstermelői jogviszony','mezőgazdasági őstermelői jogviszony'].includes(label)) return 'agricultural-producer';
   if (['alkalmi munka','alkalmi munkaviszony','alkalmi foglalkoztatás','alkalmi munkavállaló','alkalmi munkavállalói könyv','am könyv','am-könyv','egyszerűsített foglalkoztatás','egyszerűsített foglalkoztatási jogviszony','efo','mezőgazdasági idénymunka','turisztikai idénymunka','filmipari statiszta'].includes(label)) return 'casual-employment';
   if (label==='egyéni vállalkozó') return 'self-employed';
@@ -304,6 +312,9 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         if(w.center<grid[0]!||w.center>grid.at(-1)!)return -1;
         return grid.findIndex((x,i)=>i>0&&w.center<=x)-1;
       };
+      const tenHourAnchor=h.tenHourHeader?.find(w=>folded(w.text)==='munkanapok');
+      const tenHourGrid=tenHourAnchor&&h.tenHourHeader?columnGrid(vertical,[tenHourAnchor.center],Math.min(...h.tenHourHeader.map(w=>w.y)),Math.max(...h.tenHourHeader.map(w=>w.y)),unit):undefined;
+      const tenHourCell=tenHourGrid&&h.tenHourHeader?.every(w=>w.x>=tenHourGrid[0]!-unit&&w.x+w.width<=tenHourGrid[1]!+unit)?tenHourGrid:undefined;
       const starts=body.filter(w=>col(w)===1 && datePattern.test(w.text)).sort((a,b)=>a.y-b.y);
       if(!starts.length) issue(page.page,'no-rows');
       result.columnRuledRows!+=starts.filter(s=>gridAt(s.y)).length;
@@ -333,6 +344,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       const possibleEkho=new Set<Token>();
       const possibleKata=new Set<Token>();
       const possibleAgriculturalProducer=new Set<Token>();
+      const possibleAgriculturalCooperative=new Set<Token>();
       const possibleCasualEmployment=new Set<Token>();
       const possiblePassive=new Set<Token>();
       const possiblePaidSickLeave=new Set<Token>();
@@ -453,6 +465,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
         if(hasEkho(joined))previous.row.ekhoEvidence=true;
         if(hasKata(joined))previous.row.kataEvidence=true;
         if(hasAgriculturalProducer(joined))previous.row.agriculturalProducerEvidence=true;
+        if(hasAgriculturalCooperative(joined))previous.row.agriculturalCooperativeEvidence=true;
         if(hasCasualEmployment(joined))previous.row.casualEmploymentEvidence=true;
         if(hasPaidSickLeave(joined))previous.row.paidSickLeaveEvidence=true;
         // Positive benefit evidence and prior ambiguity must survive joining.
@@ -477,6 +490,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           if(hasEkho(joined)) {previous.row.ekhoEvidence=true;possibleEkho.add(first);}
           if(hasKata(joined)||previous.row.kataEvidence) {previous.row.kataEvidence=true;possibleKata.add(first);}
           if(hasAgriculturalProducer(joined)||previous.row.agriculturalProducerEvidence) {previous.row.agriculturalProducerEvidence=true;possibleAgriculturalProducer.add(first);}
+          if(hasAgriculturalCooperative(joined)||previous.row.agriculturalCooperativeEvidence) {previous.row.agriculturalCooperativeEvidence=true;possibleAgriculturalCooperative.add(first);}
           if(hasCasualEmployment(joined)||previous.row.casualEmploymentEvidence) {previous.row.casualEmploymentEvidence=true;possibleCasualEmployment.add(first);}
           if(hasPassiveSickness(joined)||previous.row.category==='passive-sickness')possiblePassive.add(first);
           if(hasPaidSickLeave(joined)) {previous.row.paidSickLeaveEvidence=true;possiblePaidSickLeave.add(first); }
@@ -515,7 +529,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           const label=(start===first&&forwardLabel?`${forwardLabel} `:'')+roleLabel(roles.get(start)!,unit);
           const ekho=possibleEkho.has(start)||hasEkho(label);
           const hint=categoryHint(label,uncertain.has(start));
-          const row:SourceRow={page:page.page,serial,start:a,end:b,category:possibleBenefit.has(start)||hint==='conditional-benefit'?'conditional-benefit':ekho?'ekho':possiblePassive.has(start)?'passive-sickness':hint,...(ekho?{ekhoEvidence:true as const}:{}),...(possibleKata.has(start)||hasKata(label)?{kataEvidence:true as const}:{}),...(possibleAgriculturalProducer.has(start)||hasAgriculturalProducer(label)?{agriculturalProducerEvidence:true as const}:{}),...(possibleCasualEmployment.has(start)||hasCasualEmployment(label)?{casualEmploymentEvidence:true as const}:{}),...(possiblePaidSickLeave.has(start)||hasPaidSickLeave(label)?{paidSickLeaveEvidence:true as const}:{})};
+          const row:SourceRow={page:page.page,serial,start:a,end:b,category:possibleBenefit.has(start)||hint==='conditional-benefit'?'conditional-benefit':ekho?'ekho':possiblePassive.has(start)?'passive-sickness':hint,...(ekho?{ekhoEvidence:true as const}:{}),...(possibleKata.has(start)||hasKata(label)?{kataEvidence:true as const}:{}),...(possibleAgriculturalProducer.has(start)||hasAgriculturalProducer(label)?{agriculturalProducerEvidence:true as const}:{}),...(possibleAgriculturalCooperative.has(start)||hasAgriculturalCooperative(label)?{agriculturalCooperativeEvidence:true as const}:{}),...(possibleCasualEmployment.has(start)||hasCasualEmployment(label)?{casualEmploymentEvidence:true as const}:{}),...(possiblePaidSickLeave.has(start)||hasPaidSickLeave(label)?{paidSickLeaveEvidence:true as const}:{})};
           // A narrow lexical hint, not a legal classification. Only a closed,
           // ruled, unambiguous row is eligible; continuation evidence revokes it.
           if(bounds.has(start)&&!uncertain.has(start)&&!possibleBenefit.has(start)&&!possiblePassive.has(start)&&!(openBottom&&start===lastStart)&&!(start===first&&forwardLabel)) {
@@ -537,7 +551,18 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           if(h.kind==='insurance') {
             const recognisedDays=integer(cell(5));
             if(recognisedDays===null||recognisedDays>span) throw Error('invalid-days');
-            const record={...row,recognisedDays};
+            let tenHourWorkdays:number|null|undefined;
+            if(tenHourCell&&tenHourAnchor) {
+              const grid=columnGrid(vertical,[tenHourAnchor.center],start.y,start.y,unit);
+              if(grid&&grid.every((x,j)=>Math.abs(x-tenHourCell[j]!)<=2*unit)) {
+                const extra=line.filter(w=>w.center>grid[0]!&&w.center<grid[1]!);
+                if(extra.every(w=>w.x>=grid[0]!-unit&&w.x+w.width<=grid[1]!+unit)) {
+                  // An unsupported optional cell is unknown, never a printed zero.
+                  try {tenHourWorkdays=integer(extra);} catch { /* diagnostic only */ }
+                }
+              }
+            }
+            const record={...row,recognisedDays,...(tenHourWorkdays!==undefined?{tenHourWorkdays}:{})};
             result.insurance.push(record);
             tails.set(h.kind,{row:record,label,uncertain:uncertain.has(start)||possibleBenefit.has(start),openBottom:openBottom&&start===lastStart});
           } else {

@@ -43,7 +43,7 @@ export function partialInsuranceBaseline(review:RegistryReview,entry:AnnualRevie
     i.start!==`${year}-01-01`||i.end!==`${year}-12-31`||
     absences.some(a=>(a!==assumedAbsence&&!a.unpaidLeave)||supportedSickness(a))||
     w.paidPensionContribution===null||!Number.isSafeInteger(w.paidPensionContribution)||w.paidPensionContribution<=0||
-    [i,w,...absences].some(r=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit)||
+    [i,w,...absences].some(r=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit)||
     [i,w].some(r=>r.unpaidLeave||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit)))return;
   const calendarDays=span(i);
   if(i.category!=='employee'||i.start!==w.start||i.end!==w.end||w.start<`${year}-01-01`||w.end>`${year}-12-31`||w.end>=review.start||

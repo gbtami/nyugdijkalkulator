@@ -364,3 +364,11 @@ screen, based on 1992 IX §21 (T. §103/B(3)–(5)), 48/1992 §43 and the existi
 1993 VIII transition. See PRIMARY-OCCUPATION phase 180 for assumptions,
 synthetic boundary tests and unresolved actual monthly allocation. No statutory
 engine or release-gate change.
+
+Phase 200: historical agricultural cooperative membership (D for source
+recognition and guarding; U for earnings preparation). Vhr §§17,40,43,
+2026-07-01 consolidated text; historical transition leads and limitations in
+[AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md). Keep recognised service,
+ten-hour workdays and earnings divisor separate. Both modes remain blocked
+for unresolved membership/positive workday evidence. Synthetic tests only;
+no new statutory formula, evidence promotion or release-gate change.
