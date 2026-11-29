@@ -467,3 +467,12 @@ absence reporting. D for the inspected format, U for modern mapping and
 individual pension eligibility. See ORDINARY-INSURED-INCOME and
 MISSING-EARNINGS phase 213; reverse calendar coverage is diagnostic only.
 No executable statutory rule or independent validation change.
+
+Phase 214: T. §103/E(7) at the verified 1996 year-end checkpoint, old Tbj
+§18(5) and §4/A of its implementing regulation, and new Tbj §§24,27(5),29–31,
+99–100 establish distinct contribution treatment/attribution of late income.
+Tny §22 and Vhr §§15–16 separately govern pension earnings and earning days.
+D for these primary-law checkpoints; U for intermediate historical versions,
+modern mapping, pension-year allocation and zero-day annual tax calculation.
+See MISSING-EARNINGS phase 214. Regression tests preserve existing rejection;
+no new numerical rule or release change.

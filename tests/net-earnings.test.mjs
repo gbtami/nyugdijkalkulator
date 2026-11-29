@@ -87,3 +87,13 @@ test('2005–2009 concurrent mandate marker requires a proper unchanged historic
   assert.equal(netEarnings(row).regularAfterContributions,690800);
   for(const invalid of [{year:2004,days:366},{year:2010},{year:2011},{year:2013},{assumedMandatePeriod:undefined},{assumedMandatePeriod:'1997-2004-concurrent-standard'},{assumedMandateBase:undefined},{assumedMandateBase:0},{assumedMandateBase:800000},{capAlreadyApplied:undefined},{capDays:365},{regular:99999999},{bonus:1},{assumedHistoricalRegime:'standard-insured-mandate'},{assumedSequentialHistoricalMandateBase:100}])assert.throws(()=>netEarnings({...row,...invalid}),RangeError);
 });
+
+test('payment-only calendar years cannot manufacture divisor days or borrow synthetic days',()=>{
+ for(const year of [1988,1991,1996,2009,2010,2012,2013,2025]) {
+  for(const [regular,bonus,exempt] of [[10000,0,0],[0,10000,0],...(year===1988?[[0,0,10000]]:[])]) {
+   const row={year,days:0,regular,bonus,exempt};
+   assert.throws(()=>netEarnings(row),/Invalid actual days/);
+   if(year>=2013)assert.throws(()=>netEarnings({...row,minimumWageSupplement:{days:30,gross:100000}}),/Invalid actual days/);
+  }
+ }
+});

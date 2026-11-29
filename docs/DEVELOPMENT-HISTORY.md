@@ -425,3 +425,8 @@ above remain in force.
   99 and dated/count-only absences. Add reverse earnings-to-insurance
   calendar coverage to the local blocked-year diagnostic, without changing
   calculation or release gates.
+
+- [x] Phase 214: document statutory post-termination contribution liability,
+  attribution and the separate pension-year/earning-day question. Add
+  regression coverage for unmatched payments and zero-day annual netting;
+  retain all calculation and release guards.

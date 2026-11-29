@@ -104,3 +104,64 @@ unmatched payment calculable. Synthetic tests cover adjacent intervals,
 partial and absent coverage, cross-year clipping, partial recognition,
 privacy and unchanged input. No independent authority result, calculation,
 parser, default probe or release-gate change.
+
+## Phase 214 — Payments after termination: contribution versus pension dates
+
+Research checked 2026-11-29 for domestic 2026 awards. Primary-law checkpoints:
+
+- Archived [1975. évi II. törvény / 89/1990 MT consolidation,
+  1996-10-22–1996-12-31](https://njt.jog.gov.hu/jogszabaly/1975-2-00-00.45),
+  T. §103/E(2)–(7), PDF p. 61, requires contributions on income distributed
+  after termination of a company member's insurance. This is not a general
+  employee rule for 1988–92; the after-tax profit exclusion in (4) matters.
+  R. §97(2),(4), PDF p. 24, distinguishes annual bonus/distribution from
+  regular earnings and uses earning days in the average.
+- [Old Tbj §18(5)](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00) and
+  [195/1997 Korm. §4/A(2),(4)–(7)](https://njt.jog.gov.hu/jogszabaly/1997-195-20-22),
+  final pre-repeal checkpoints, establish contribution liability and distinct
+  attribution rules for arrears, payments after termination and during
+  suspension. The §4/A amendment chain includes 259/2001 §1, 333/2008
+  §8(2)(a), 334/2010 §2 and 378/2012 §8. Original 259/2001 §1 is not visible
+  in the retrieved later consolidation. Exact intermediate intervals open;
+  do not extend the final rule backwards to 1998 or 1988.
+- [New Tbj, initial 2020-07-01 text](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00.1),
+  §§24, 27(5), 29–31, distinguishes contributory post-termination payments,
+  arrears and suspension. §30 attributes a qualifying payment to the last
+  day of the original relationship for contribution purposes; §100(2)
+  preserves old Tbj for income attributed to a pre-July 2020 period.
+  §99 has a separate June/July transition. These are not blanket rules
+  for the year of pension valorisation or notional PIT.
+
+For the award calculation, [Tny §22(1),(4),(6),(9),(10), version effective
+2026-09-27](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103) and
+[Vhr §§15(2)–(3),(6),16(1), version effective
+2026-07-01](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101) distinguish
+eligible paid income, calendar-year netting/valorisation and insured earning
+calendar days. Outside 2010–12, specified taxable bonus-like amounts
+(including holiday redemption and qualifying severance not generating
+insurance time) are added to the annualised regular tax base rather than
+annualised themselves. In 2010–12 different annualisation and tax-base
+supplement rules apply. Do not apply a contribution attribution fiction
+as a pension-year rule without confirming the interaction with Tny §22.
+
+A payment may therefore belong to the lifetime numerator without creating
+new insured days. However, legal title/eligibility, original relationship,
+actual payment date, contribution-attributed period, pension netting and
+valorisation year, any applicable ceiling, and possible duplication are
+independent questions. Code 99 reporting evidence does not settle them.
+An unmatched row is not proof of code 99; modern mapping remains unverified.
+
+An entire calendar year with positive eligible payments but no earning days
+cannot simply be fed through Vhr §15(3)'s division by the annual earning-day
+count. Do not use D=1, borrow another year's D, discard income, set notional
+tax to zero, or move the payment to another year to avoid this issue.
+Obtain an authoritative example or specific rule for the zero-day annual
+case. Also verify historical employee treatment in 1988–92 and late payments
+across award dates. Earlier 2026 award-version comparison remains open.
+
+No new runtime calculation or mapping is enabled. Synthetic regressions
+exercise unmatched regular/bonus earnings in the same year and a later year,
+including explicit scenario selection, and zero-day annual netting rejection
+(with and without a separate synthetic minimum-wage supplement). They
+preserve existing fail-closed behaviour rather than adjudicating payments.
+No independent authority calculation or public release approval.

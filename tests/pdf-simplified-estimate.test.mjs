@@ -3974,3 +3974,43 @@ for(const table of ['insurance','earnings'])for(const subtype of ['employment','
  const probe=year(blockedYearProbe(r),2006);assert.equal(probe[table][0].cooperativeSubtype,subtype);assert.ok(probe[table][0].flags.includes('cooperativeEvidence'));assert.equal(probe.cooperativeScenarioAvailable,false);
  withheld(r,'unresolved-years');assert.equal(prepareSimplifiedPdf(r,[2006]).status,'unavailable');
 });
+
+test('unmatched payment in the same year cannot create earning days or bypass scenario guards',()=>{
+ for(const [regular,bonus] of [[40000,0],[0,40000]]) {
+  const wages=career().earnings;
+  wages[10]={...wages[10],end:'2016-09-30'};
+  const layout=career(wages);
+  layout.earnings.push(wage(2016,{serial:80,start:'2016-11-01',end:'2016-11-01',regular,bonus}));
+  const r=get(layout),before=structuredClone(r);
+  assert.ok(year(r,2016).issues.includes('insurance-coverage'));
+  assert.equal(year(r,2016).candidate,null);
+  for(const selected of [[],[2016]]) {
+   const p=prepareSimplifiedPdf(r,selected);
+   assert.equal(p.status,'unavailable');
+   assert.equal(year(p,2016).status,'unavailable');
+   assert.ok(!('row' in year(p,2016)));
+  }
+  assert.deepEqual(blockedYearProbe(r).years.find(y=>y.year===2016).earningsInsuranceCalendarCoverage,['full','none']);
+  assert.deepEqual(r,before);
+ }
+});
+
+test('payment-only later year is not treated as an empty year or a new insurance period',()=>{
+ const layout=career();
+ layout.earnings=layout.earnings.filter(w=>!w.start.startsWith('2017'));
+ layout.insurance=layout.insurance.filter(i=>!i.start.startsWith('2017'));
+ const total=layout.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+ Object.assign(layout.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
+ layout.earnings.push(wage(2017,{serial:81,start:'2017-02-01',end:'2017-02-01',regular:0,bonus:60000}));
+ const r=get(layout),before=structuredClone(r);
+ assert.equal(r.recognisedDays,total);
+ assert.equal(year(r,2017).candidate,null);
+ assert.equal(blockedYearProbe(r).preparedRowsMeetHalfCoverage,true);
+ for(const selected of [[],[2017]]) {
+  const p=prepareSimplifiedPdf(r,selected);
+  assert.equal(p.status,'unavailable');
+  assert.equal(year(p,2017).status,'unavailable');
+  assert.ok(!('row' in year(p,2017)));
+ }
+ assert.deepEqual(r,before);
+});
