@@ -418,3 +418,11 @@ membership wording is not a basis for treating every cooperative member as
 an employee. Exact 1994–96 consolidated versions and subtype mapping remain
 open (U). No new executable rule or change to the conditional fallback,
 independent validation, export guard or release gates.
+
+
+Phase 208: the three requested Flt consolidated checkpoints are now verified
+(D; NJT-22–24). §41 and §58(5)(a)–(b), including amendment footnotes,
+confirm the phase 206 legal distinction. See AGRICULTURAL-COOPERATIVE.
+Intervening versions are not all independently inspected; subtype mapping,
+actual deduction and independent validation remain U. The phase 205
+conditional fallback, export guard and public release gates are unchanged.

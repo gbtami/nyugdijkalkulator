@@ -390,3 +390,11 @@ above remain in force.
 - [x] Phase 206: trace historical Flt employment definition and employee levy
   amendments; retain phase 205 assumption pending consolidated 1994–96 texts
   and independent subtype evidence. Documentation only.
+
+
+- [x] Phase 207: document a Firefox bookmarklet for version-specific NJT
+  PDF filenames; no calculator or archive integrity changes.
+- [x] Phase 208: archive three requested Flt consolidated snapshots and
+  validity screenshots; verify §§41 and 58 and relevant amendment notes.
+  Retain the conditional cooperative fallback and all release gates;
+  investigate historical reporting subtype evidence next.

@@ -30,7 +30,11 @@ Local research exports received 2026-11-27. All file paths below are relative to
 
 | NJT-21 | `1975-II-1996-12-31.pdf` | [1975 II, .45](https://njt.jog.gov.hu/jogszabaly/1975-2-00-00.45) | 1996-10-22–1996-12-31, screenshot confirmed; retrieved 2026-11-29 | 89 | T. §44, pp. 22–23; R. §§93–99, pp. 23–25; R. §151, pp. 35–36; T. §103/B, pp. 58–59; phase 203 |
 
-**Total:** twenty-one PDFs, 1094 pages. Checksums are maintained in [SHA256SUMS](SHA256SUMS).
+| NJT-22 | `1991-4-00-00.10.pdf` | [1991 IV, .10](https://njt.jog.gov.hu/jogszabaly/1991-4-00-00.10) | 1994-01-01–1994-01-31, screenshot confirmed; retrieved 2026-11-29 | 14 | §41(1), p. 9; §58(5)(a)–(b), p. 12; notes 42/43, p. 13, and 60, p. 14; phase 208 |
+| NJT-23 | `1991-4-00-00.14.pdf` | [1991 IV, .14](https://njt.jog.gov.hu/jogszabaly/1991-4-00-00.14) | 1995-07-01–1995-12-31, screenshot confirmed; retrieved 2026-11-29 | 17 | §41(1), pp. 10–11; §58(5)(a)–(b), p. 14; notes 77/78, p. 16, and 108, p. 17; phase 208 |
+| NJT-24 | `1991-4-00-00.16.pdf` | [1991 IV, .16](https://njt.jog.gov.hu/jogszabaly/1991-4-00-00.16) | 1996-07-01–1996-12-31, screenshot confirmed; retrieved 2026-11-29 | 19 | §41, p. 12; §58(5)(a)–(b), p. 16; notes 95, p. 18, and 130, p. 19; phase 208 |
+
+**Total:** twenty-four PDFs, 1144 pages. Checksums are maintained in [SHA256SUMS](SHA256SUMS).
 
 ## Local validity screenshots
 
@@ -57,6 +61,10 @@ Local research exports received 2026-11-27. All file paths below are relative to
 | NJT-20 | `5-1992-MuM-idoallapot.png` | 1992-03-25–1993-01-31 |
 | NJT-21 | `1975-II-1996-12-31-idoallapot.png` | 1996-10-22–1996-12-31 |
 
+| NJT-22 | `1991-4-00-00.10-idoallapot.png` | 1994-01-01–1994-01-31 |
+| NJT-23 | `1991-4-00-00.14-idoallapot.png` | 1995-07-01–1995-12-31 |
+| NJT-24 | `1991-4-00-00.16-idoallapot.png` | 1996-07-01–1996-12-31 |
+
 ## Interpretation limits
 
 The early unemployment texts support the 5% special allowance rate and 10% training rate, but not a universal payment-date window or the meaning of recorded legacy contribution fields. The April 1996 text supplies a 2,500 HUF sickness-benefit base limit and the 65/75% GYED formula, not yet proof that every preserved GYED award is limited to 1,875 HUF/day. The historical PIT text distinguishes taxable social insurance income from GYES/GYET special tax reductions; a complete pension-specific netting model is not established by that fact alone. See [HISTORICAL-BENEFITS](../HISTORICAL-BENEFITS.md), [PRIMARY-SOURCE-AUDIT](../PRIMARY-SOURCE-AUDIT.md) and [LEGAL-EVIDENCE](../LEGAL-EVIDENCE.md). No source status is promoted to V by this catalogue.
@@ -70,3 +78,5 @@ NJT-16/17/18 supply ordinary unemployment benefit formulas and exceptions, not u
 NJT-19/20 confirm the general April 1991 wage and specified 1992 industrial cooperative transition dates, not the pension-specific reference or the agriculture/forestry transition. See MINIMUM-WAGE-EVIDENCE phase 152.
 
 NJT-21 confirms the end-of-1996 text for historical earnings selection and cooperative special averaging; it does not establish modern PDF field semantics or replace the modern award-date rules. See phase 203 in AGRICULTURAL-COOPERATIVE and PRIMARY-OCCUPATION.
+
+NJT-22/23/24 confirm Flt §41 and §58(5)(a)–(b) at the requested historical checkpoints, consistent with the phase 206 amendment chain. They do not identify the cooperative work subtype, levy base or exemption status of an individual registry row. See phase 208 in AGRICULTURAL-COOPERATIVE.

@@ -400,3 +400,41 @@ relationship or pension-specific authority calculation is still needed.
 No change to the phase 205 scenario, fallback, export guard or public gates.
 D for the documented amendment evidence; U for the complete effective-date
 chain, exact PDF classification and independent award validation.
+
+
+## Phase 208 — consolidated Flt checkpoint audit
+
+The three NJT print exports and validity screenshots were reviewed on
+2026-11-29. See [local catalogue NJT-22–24](legal-sources/SOURCES.md).
+These directly confirm the phase 206 amendment evidence at the requested
+checkpoints:
+
+| Version and displayed interval | Employee levy provision | Employment definition |
+|---|---|---|
+| [`.10`](https://njt.jog.gov.hu/jogszabaly/1991-4-00-00.10), 1994-01-01–1994-01-31 | §41(1), p. 9: 1.5% of gross primary employment earnings; note 42, p. 13 | §58(5)(a)–(b), p. 12; note 60, p. 14 |
+| [`.14`](https://njt.jog.gov.hu/jogszabaly/1991-4-00-00.14), 1995-07-01–1995-12-31 | §41(1), pp. 10–11: same; note 77, p. 16 | §58(5)(a)–(b), p. 14; note 108, p. 17 |
+| [`.16`](https://njt.jog.gov.hu/jogszabaly/1991-4-00-00.16), 1996-07-01–1996-12-31 | §41, p. 12: 1.5% of gross wages/salary from employment relationship(s); note 95, p. 18 | §58(5)(a)–(b), p. 16; note 130, p. 19 |
+
+All three exclude persons receiving or entitled to the specified old-age,
+disability or accident-disability pensions from the employee levy. In all
+three snapshots §58(5)(a) includes employment-like cooperative work, not
+cooperative membership alone; (b) ties employee status to that definition.
+The footnotes identify 1991 LXXXIX §27(1) as the source of the definition in
+all three versions. Notes 42/77 identify 1993 CXI §62(2) as the source of
+§41(1)'s first sentence, and note 95 identifies 1995 CXXIV §13 as the source
+of the replacement §41. These agree with the previously traced commencement
+of that amendment on 1996-01-01. The screenshots establish the stated
+intervals, not a continuous inspection of every intermediate version.
+
+For phase 205's 2026 award research scenario the 11.5% simplified deduction
+remains an explicitly conditional assumption; no automatic inference of
+10% or 11.5% from the pension contribution or generic cooperative label.
+The snapshot evidence resolves the requested legal-text checkpoints, not the
+actual payroll subtype, primary status, levy base, exemptions or modern
+pension-specific treatment. Next investigate contemporaneous reporting codes
+and descriptions that distinguish employment-like from enterprise-like
+cooperative work and whether those distinctions survive in the modern PDF.
+Do not require applicants to reconstruct missing payroll evidence. D for the
+verified historical texts and existing assumption; U for subtype mapping,
+exact detailed preparation and independent award validation. No runtime,
+export-guard or public-release change.
