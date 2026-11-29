@@ -460,3 +460,12 @@ above remain in force.
   page variant after a closed ruled earnings table. Synthetic positive and
   negative regressions; fresh local anonymised documents remain parseable.
   Original-document verification pending; no calculation or release changes.
+
+- [x] Phase 221: replace exact closing-page wording with a closed earnings
+  table boundary and continuation-aware trailing-page checks. Support footer
+  text below the table or spanning adjacent administrative pages. Keep structural
+  review for possible additional data and incomplete table geometry. Phase 220
+  confirmed by the applicant on the original 20-page layout; both fresh local
+  anonymised documents have unchanged extraction and coverage in Phase 221.
+  Original-document verification of the generalised boundary remains pending.
+  No calculation or release changes.

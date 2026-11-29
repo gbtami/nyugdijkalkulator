@@ -392,43 +392,52 @@ function closingFixture(){
  p.push(page(3,[word('Minta Vármegyei Kormányhivatal',420,50),word('Név: Fiktív Minta TAJ:000000000 Ügyszám: TESZT/0',420,80),word('Kelt: Mintaváros, 2005.01.01',180,120),word('3',790,560)]));
  return p;
 }
-test('strict final administrative closing page is not treated as a missing table',()=>{
+test('final administrative suffix is not treated as a missing table',()=>{
  const r=extractRegistryLayout(closingFixture());assert.deepEqual(r.issues,[]);assert.equal(r.earnings.length,1);assert.equal(r.requiresReview,true);
  assert.ok(!JSON.stringify(r).includes('Fiktív'));
 });
-test('administrative page exception rejects extra records, unknown text, wrong page and nonfinal pages',()=>{
- for(const change of [p=>p[2].runs.push(...erow(2,180)),p=>p[2].runs.push(word('Ismeretlen',300,180)),p=>p[2].runs.push(word(12345,450,180)),p=>{p[2].runs=p[2].runs.map(w=>w.text==='3'?{...w,text:'4'}:w);},p=>p.push(page(4,[word('Minta',300,100)])),p=>{p[1].verticalRules=[];},p=>{p[1].horizontalRules.pop();}]){
+test('closed earnings table does not require specific footer text or identity fields',()=>{
+ const p=closingFixture(),expected=extractRegistryLayout(p.slice(0,2));
+ p[2].runs=[word('Tetszőleges megjegyzés 10 nappal',300,120)];
+ assert.deepEqual(extractRegistryLayout(p),expected);
+});
+test('administrative suffix can span multiple pages with arbitrary prose',()=>{
+ const p=closingFixture(),expected=extractRegistryLayout(p.slice(0,2));
+ p[2].runs=[word('Első megjegyzés',300,120),word('3',790,560)];
+ p.push(page(4,[word('Második megjegyzés',300,120),word('Kelt: Mintaváros, 2005.01.01',180,150),word('4',790,560)]));
+ assert.deepEqual(extractRegistryLayout(p),expected);
+});
+test('footer below the final closed earnings row is outside the data body',()=>{
+ const p=closingFixture().slice(0,2),expected=extractRegistryLayout(p);
+ p[1].runs.push(word('GYED',390,195),word('Kelt: Mintaváros,',260,220),word('2005.01.01',120,220),word('2',65,560));
+ assert.deepEqual(extractRegistryLayout(p),expected);
+});
+test('footer can start below the earnings table and finish on another page',()=>{
+ const p=closingFixture(),expected=extractRegistryLayout(p.slice(0,2));
+ p[1].runs.push(word('* Egy magyarázat',300,200),word('** Munkabérrel ellátatlan napok száma',390,220));
+ p[2].runs=[word('Kelt: Mintaváros, 2005.01.01',180,120),word('3',790,560)];
+ assert.deepEqual(extractRegistryLayout(p),expected);
+});
+test('suffix exception rejects potential extra records, numeric fragments, unknown grids and open tables',()=>{
+ for(const change of [p=>p[2].runs.push(...erow(2,180)),p=>p[2].runs.push(word(12345,450,180)),p=>{p[2].runs=p[2].runs.map(w=>w.text==='3'?{...w,text:'4'}:w);},p=>{p[2].runs=[];},p=>{p[2].horizontalRules=[{y:180,left:40,right:775}];},p=>{p[2].verticalRules=splitEdges.map(x=>({x,top:118,bottom:160}));},p=>{p[1].verticalRules=[];},p=>{p[1].horizontalRules.pop();},p=>{p[1].verticalRules=splitEdges.map(x=>({x,top:118,bottom:190}));}]){
   const p=closingFixture();change(p);assert.ok(extractRegistryLayout(p).issues.some(i=>i.code==='unrecognised-page'));
  }
 });
-
-function footnoteClosingFixture(){
- const p=closingFixture();
- p[2].runs=p[2].runs.map(w=>w.text.startsWith('Kelt:')?{...w,y:260}:w);
- p[2].runs.push(
-  word('* A biztosítási jogviszony kezdete és vége közt eltelt időszakban',360,120),
-  word('biztosítási időnek tekinthető napok száma.',240,134),
-  word('** A korkedvezményre való jogosultság kizárólag külön vizsgálat alapján fogadható el.',400,160),
-  word('*** Munkabérrel ellátatlan napok száma',220,195));
- return p;
-}
-test('final closing page may contain the three exact table footnotes',()=>{
- const p=footnoteClosingFixture();const r=extractRegistryLayout(p);
- assert.deepEqual(r,extractRegistryLayout(closingFixture()));
- assert.deepEqual(r.issues,[]);assert.equal(r.requiresReview,true);
+test('unruled date pair below a closed earnings grid is not ignored',()=>{
+ const p=closingFixture().slice(0,2);p[1].runs.push(...erow(2,200));
+ assert.ok(extractRegistryLayout(p).issues.some(i=>i.code==='unrecognised-page'));
 });
-test('footnote closing page rejects incomplete, altered or additional material and open tables',()=>{
- for(const change of [
-  p=>{p[2].runs.pop();},
-  p=>{p[2].runs.at(-1).text+=' 10';},
-  p=>p[2].runs.push(word('Ismeretlen megjegyzés',300,225)),
-  p=>p[2].runs.push(...erow(2,225)),
-  p=>{p[1].horizontalRules.pop();},
-  p=>{p[2].runs=p[2].runs.map(w=>w.text==='3'?{...w,text:'4'}:w);},
-  p=>p.push(page(4,[word('Minta',300,100)]))]){
-  const p=footnoteClosingFixture();change(p);
-  assert.ok(extractRegistryLayout(p).issues.some(i=>i.code==='unrecognised-page'));
+test('a closed earnings page followed by another earnings page keeps all records',()=>{
+ for(const explicit of [true,false]){
+  const p=closingFixture().slice(0,2);
+  p.push({...ruled(page(3,[...(explicit?head('earnings',100):[]),...erow(2,140)]),[118,160]),verticalRules:splitEdges.map(x=>({x,top:118,bottom:160}))});
+  p.push(page(4,[word('Kelt: Mintaváros, 2005.01.01',180,120)]));
+  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.deepEqual(r.earnings.map(r=>r.serial),[1,2]);
  }
+});
+test('unrecognised intervening page before further table records is not a footer',()=>{
+ const p=closingFixture();p.push(page(4,[...head('earnings',100),...erow(2,140)]));
+ const r=extractRegistryLayout(p);assert.ok(r.issues.some(i=>i.code==='unrecognised-page'));assert.equal(r.earnings.length,2);
 });
 
 test('exact public employee aliases are ordinary employment hints in both tables',()=>{

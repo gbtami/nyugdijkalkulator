@@ -174,7 +174,7 @@ export function serviceStatements(page: TextPage): ServiceStatement[] {
 // A missing header is not permission to guess a schema. Inherit only the
 // immediately preceding table with a complete local grid, and require a
 // single contiguous, fully ruled band sequence with consecutive serials.
-type PriorGrid = {page:number; width:number; kind:Header['kind']; edges:number[]; serial:number; openBottom:boolean};
+type PriorGrid = {page:number; width:number; kind:Header['kind']; edges:number[]; serial:number; openBottom:boolean; closedEnd?:boolean};
 function inheritedHeader(page:TextPage,words:Token[],prior:PriorGrid,unit:number):Header|undefined {
   if(page.page!==prior.page+1 || Math.abs(page.width-prior.width)>unit)return;
   const columns=prior.edges.slice(1).map((x,i)=>(x+prior.edges[i]!)/2);
@@ -242,32 +242,42 @@ function mergedInsuranceDates(line:Token[],grid:number[],col:(w:Token)=>number,u
   return new Set(dates);
 }
 
-// A final administrative closing page is not a missing earnings table.
-// Recognise only the complete known text shape, after a closed ruled table;
-// arbitrary prose, additional numbers/dates or intervening pages still fail.
-function closingPage(page:TextPage,words:Token[],prior:PriorGrid|undefined,unit:number):boolean {
-  if(!prior||prior.kind!=='earnings'||prior.openBottom||prior.page!==page.page-1||Math.abs(prior.width-page.width)>unit)return false;
-  const lines:Token[][]=[];
-  for(const w of [...words].sort((a,b)=>a.y-b.y||a.x-b.x)) {
-    const last=lines.at(-1);
-    if(last&&Math.abs(last[0]!.y-w.y)<=2.5*unit)last.push(w);
-    else lines.push([w]);
-  }
-  const textLines=lines.map(line=>line.sort((a,b)=>a.x-b.x).map(w=>w.text).join(' '));
-  const [office,identity,...body]=textLines;
-  const footer=body.pop();
-  const closing=body.pop();
-  // Some authority layouts move all three table footnotes to a separate
-  // closing page. Match their complete ordered text, allowing line wrapping
-  // but no additional prose, date anchors or numbers.
-  const footnotes=body.join(' ');
-  const knownFootnotes='* A biztosítási jogviszony kezdete és vége közt eltelt időszakban biztosítási időnek tekinthető napok száma. ** A korkedvezményre való jogosultság kizárólag külön vizsgálat alapján fogadható el. *** Munkabérrel ellátatlan napok száma';
-  if(footnotes!==''&&footnotes!==knownFootnotes)return false;
-  return !!office&&/^\p{L}[\p{L} -]* Kormányhivatal$/u.test(office)&&
-    !!identity&&/^Név: [\p{L} .-]+ TAJ:\s*\d{9} Ügyszám:\s*[\p{L}\d/.-]+$/u.test(identity)&&
-    !!closing&&/^Kelt: [\p{L} -]+, \d{4}\.\d{2}\.\d{2}\.?$/u.test(closing)&&
-    !!day(closing.split(' ').at(-1)!)&&footer===String(page.page)&&
-    words.filter(w=>datePattern.test(w.text)).length===1;
+// A closed row alone is not the end of a table: vertical borders may
+// continue into an anchor-free fragment. Require a fully closed grid band.
+function closedEarningsEnd(body:Token[],columns:number[],vertical:ReturnType<typeof verticalBands>,separators:number[],unit:number):{bottom:number;edges:number[]}|undefined {
+  const bottom=separators.at(-1),top=separators.at(-2);
+  if(bottom===undefined||top===undefined)return;
+  const grid=columnGrid(vertical,columns,top,bottom,unit);
+  if(!grid)return;
+  const anchors=body.filter(w=>w.y>top+unit&&w.y<bottom-unit&&datePattern.test(w.text)&&w.center>grid[1]!&&w.center<grid[2]!);
+  if(anchors.length!==1)return;
+  if(vertical.some(b=>grid.some(x=>Math.abs(x-b.x)<=unit)&&b.intervals.some(r=>r.bottom>bottom+unit)))return;
+  return {bottom,edges:grid};
+}
+
+// No knowledge of the administrative wording is needed. Retain the guard
+// for possible unparsed data: headers, date pairs, bare numeric fragments
+// (apart from the page number), or a table-sized ruled grid.
+function possibleTableText(words:Token[],page:number,unit:number):boolean {
+  if(words.some(w=>serialHeader(w)||w.text==='KIMUTATÁS'))return true;
+  const dates=words.filter(w=>datePattern.test(w.text));
+  if(dates.some(w=>dates.some(v=>v.center>w.center&&Math.abs(v.y-w.y)<=2.5*unit)))return true;
+  if(dates.some(w=>words.some(v=>v!==w&&/^\d+$/.test(v.text)&&Math.abs(v.y-w.y)<=2.5*unit)))return true;
+  return words.some(w=>/^[-+−(]?\d[\d.]*\)?$/u.test(w.text)&&w.text!==String(page)&&!datePattern.test(w.text)&&
+    !words.some(v=>v!==w&&Math.abs(v.y-w.y)<=2.5*unit&&/\p{L}/u.test(v.text)));
+}
+function administrativeSuffix(pages:TextPage[],prior:Pick<PriorGrid,'page'|'width'|'edges'>):boolean {
+  return pages.every((page,i)=>{
+    const unit=page.width/842;
+    if(!Number.isFinite(unit)||unit<=0||page.page!==prior.page+i+1||Math.abs(page.width-prior.width)>unit)return false;
+    const columns=prior.edges.slice(1).map((x,j)=>(x+prior.edges[j]!)/2);
+    // Even a malformed or headerless table must not be discarded. A wide
+    // separator or several vertical borders are sufficient to veto skipping.
+    const words=tokens(page.runs);
+    return words.length>0&&!possibleTableText(words,page.page,unit)&&
+      !tableSeparators(page.horizontalRules??[],columns,unit).length&&
+      verticalBands(page.verticalRules??[],unit).length<3;
+  });
 }
 
 export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
@@ -279,7 +289,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
   // A row can begin with a descriptive cell before its serial/date anchor
   // appears on the next page. Keep only transient role text and grid evidence.
   let pendingPrefix:{page:number;width:number;kind:Header['kind'];serial:number;edges:number[];label:string}|undefined;
-  for(const page of pages) {
+  for(const [pageIndex,page] of pages.entries()) {
     const previousGrid=prior;
     const prefix=pendingPrefix;
     pendingPrefix=undefined;
@@ -302,14 +312,14 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       if(inferred) {headers.push(inferred);result.headerlessPages!++;}
     }
     if(!headers.length) {
-      if(!prefix&&!headings.length&&page===pages.at(-1)&&closingPage(page,words,previousGrid,unit))continue;
+      if(!prefix&&!headings.length&&previousGrid?.kind==='earnings'&&previousGrid.closedEnd&&administrativeSuffix(pages.slice(pageIndex),previousGrid))break;
       if(prefix)issue(prefix.page,'unowned-continuation');
       if(words.some(w=>w.text==='KIMUTATÁS') || words.length===0 || (result.insurance.length>0 || result.earnings.length>0)) issue(page.page,'unrecognised-page');
       continue;
     }
     const vertical=verticalBands(page.verticalRules??[],unit);
     for(const [i,h] of headers.entries()) {
-      const body=words.filter(w=>w.y>h.bottom+2*unit && w.y<(h.end??headers[i+1]?.top??Infinity));
+      let body=words.filter(w=>w.y>h.bottom+2*unit && w.y<(h.end??headers[i+1]?.top??Infinity));
       // A preceding headerless table followed by a new explicit header on
       // the same page is not yet supported. Preserve a structural warning.
       if(i===0&&headings.length&&previousGrid?.page===page.page-1) {
@@ -332,14 +342,22 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       const tenHourAnchor=h.tenHourHeader?.find(w=>folded(w.text)==='munkanapok');
       const tenHourGrid=tenHourAnchor&&h.tenHourHeader?columnGrid(vertical,[tenHourAnchor.center],Math.min(...h.tenHourHeader.map(w=>w.y)),Math.max(...h.tenHourHeader.map(w=>w.y)),unit):undefined;
       const tenHourCell=tenHourGrid&&h.tenHourHeader?.every(w=>w.x>=tenHourGrid[0]!-unit&&w.x+w.width<=tenHourGrid[1]!+unit)?tenHourGrid:undefined;
+      const separators=tableSeparators(page.horizontalRules??[],h.columns,unit)
+        .filter(y=>y>=h.bottom && (h.end===undefined?y<(headers[i+1]?.top??Infinity):y<=h.end));
+      const closedEnd=h.kind==='earnings'&&i===headers.length-1?closedEarningsEnd(body,h.columns,vertical,separators,unit):undefined;
+      if(closedEnd!==undefined) {
+        const after=words.filter(w=>w.y>closedEnd.bottom+unit);
+        if(possibleTableText(after,page.page,unit))issue(page.page,'unrecognised-page');
+        else if(administrativeSuffix(pages.slice(pageIndex+1),{page:page.page,width:page.width,edges:closedEnd.edges})) {
+          body=body.filter(w=>w.y<=closedEnd.bottom+unit);
+        }
+      }
       const starts=body.filter(w=>col(w)===1 && datePattern.test(w.text)).sort((a,b)=>a.y-b.y);
       if(!starts.length) issue(page.page,'no-rows');
       result.columnRuledRows!+=starts.filter(s=>gridAt(s.y)).length;
       // A closed band spanning the semantic columns and containing exactly one
       // date anchor can establish ownership of wrapped role text. Missing borders
       // (including split rows at page ends) retain the previous heuristic.
-      const separators=tableSeparators(page.horizontalRules??[],h.columns,unit)
-        .filter(y=>y>=h.bottom && (h.end===undefined?y<(headers[i+1]?.top??Infinity):y<=h.end));
       const bounds=new Map<Token,{top:number;bottom:number}>();
       for(const start of starts) {
         const top=separators.filter(y=>y<start.y-unit).at(-1);
@@ -604,7 +622,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       const tail=tails.get(h.kind);
       const lastGrid=lastStart&&gridAt(lastStart.y);
       if(i===headers.length-1&&lastGrid&&tail?.row.page===page.page&&result.issues.length===issuesBefore) {
-        prior={page:page.page,width:page.width,kind:h.kind,edges:lastGrid,serial:tail.row.serial,openBottom:tail.openBottom};
+        prior={page:page.page,width:page.width,kind:h.kind,edges:lastGrid,serial:tail.row.serial,openBottom:tail.openBottom,closedEnd:closedEnd!==undefined&&!pendingPrefix&&!tail.openBottom&&bounds.get(lastStart!)?.bottom===closedEnd.bottom};
       }
       // A numbered row without a date anchor must not vanish silently. Ignore footer page numbers
       // outside the serial column; any ambiguous numbers within the column require review.
