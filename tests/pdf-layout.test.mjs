@@ -402,6 +402,35 @@ test('administrative page exception rejects extra records, unknown text, wrong p
  }
 });
 
+function footnoteClosingFixture(){
+ const p=closingFixture();
+ p[2].runs=p[2].runs.map(w=>w.text.startsWith('Kelt:')?{...w,y:260}:w);
+ p[2].runs.push(
+  word('* A biztosítási jogviszony kezdete és vége közt eltelt időszakban',360,120),
+  word('biztosítási időnek tekinthető napok száma.',240,134),
+  word('** A korkedvezményre való jogosultság kizárólag külön vizsgálat alapján fogadható el.',400,160),
+  word('*** Munkabérrel ellátatlan napok száma',220,195));
+ return p;
+}
+test('final closing page may contain the three exact table footnotes',()=>{
+ const p=footnoteClosingFixture();const r=extractRegistryLayout(p);
+ assert.deepEqual(r,extractRegistryLayout(closingFixture()));
+ assert.deepEqual(r.issues,[]);assert.equal(r.requiresReview,true);
+});
+test('footnote closing page rejects incomplete, altered or additional material and open tables',()=>{
+ for(const change of [
+  p=>{p[2].runs.pop();},
+  p=>{p[2].runs.at(-1).text+=' 10';},
+  p=>p[2].runs.push(word('Ismeretlen megjegyzés',300,225)),
+  p=>p[2].runs.push(...erow(2,225)),
+  p=>{p[1].horizontalRules.pop();},
+  p=>{p[2].runs=p[2].runs.map(w=>w.text==='3'?{...w,text:'4'}:w);},
+  p=>p.push(page(4,[word('Minta',300,100)]))]){
+  const p=footnoteClosingFixture();change(p);
+  assert.ok(extractRegistryLayout(p).issues.some(i=>i.code==='unrecognised-page'));
+ }
+});
+
 test('exact public employee aliases are ordinary employment hints in both tables',()=>{
  for(const label of ['Közalkalmazott','közalkalmazotti jogviszony','KÖZALKALMAZOTT']) {
   const p=basic();

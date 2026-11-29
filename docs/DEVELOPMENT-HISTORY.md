@@ -455,3 +455,8 @@ above remain in force.
   comparing default and all existing conditional engine paths, including
   incomplete wage scenarios and deferred benefits. No rule or gate changes.
   Authentic-document coverage has not been measured at this checkpoint.
+
+- [x] Phase 220: recognise the exact three-footnote administrative closing
+  page variant after a closed ruled earnings table. Synthetic positive and
+  negative regressions; fresh local anonymised documents remain parseable.
+  Original-document verification pending; no calculation or release changes.

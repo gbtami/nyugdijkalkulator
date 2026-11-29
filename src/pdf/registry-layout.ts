@@ -253,8 +253,16 @@ function closingPage(page:TextPage,words:Token[],prior:PriorGrid|undefined,unit:
     if(last&&Math.abs(last[0]!.y-w.y)<=2.5*unit)last.push(w);
     else lines.push([w]);
   }
-  if(lines.length!==4)return false;
-  const [office,identity,closing,footer]=lines.map(line=>line.sort((a,b)=>a.x-b.x).map(w=>w.text).join(' '));
+  const textLines=lines.map(line=>line.sort((a,b)=>a.x-b.x).map(w=>w.text).join(' '));
+  const [office,identity,...body]=textLines;
+  const footer=body.pop();
+  const closing=body.pop();
+  // Some authority layouts move all three table footnotes to a separate
+  // closing page. Match their complete ordered text, allowing line wrapping
+  // but no additional prose, date anchors or numbers.
+  const footnotes=body.join(' ');
+  const knownFootnotes='* A biztosítási jogviszony kezdete és vége közt eltelt időszakban biztosítási időnek tekinthető napok száma. ** A korkedvezményre való jogosultság kizárólag külön vizsgálat alapján fogadható el. *** Munkabérrel ellátatlan napok száma';
+  if(footnotes!==''&&footnotes!==knownFootnotes)return false;
   return !!office&&/^\p{L}[\p{L} -]* Kormányhivatal$/u.test(office)&&
     !!identity&&/^Név: [\p{L} .-]+ TAJ:\s*\d{9} Ügyszám:\s*[\p{L}\d/.-]+$/u.test(identity)&&
     !!closing&&/^Kelt: [\p{L} -]+, \d{4}\.\d{2}\.\d{2}\.?$/u.test(closing)&&
