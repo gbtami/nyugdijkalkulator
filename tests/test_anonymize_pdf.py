@@ -15,6 +15,13 @@ ROOT = Path(__file__).resolve().parents[1]
 SECRET = 'FICTIONALIDENTIFIER'
 
 
+def load_anonymizer():
+    spec = importlib.util.spec_from_file_location('anonymize_pdf', ROOT / 'scripts/anonymize-pdf.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 class AnonymizeTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -356,6 +363,44 @@ class AnonymizeTests(unittest.TestCase):
         with fitz.open(self.source) as before, fitz.open(self.output) as after:
             self.assertEqual(before[1].search_for('száma'), after[1].search_for('száma'))
 
+    def test_proportional_role_run_preserves_original_glyphs(self):
+        self.generate()
+        label = 'WWWW ( iiiiiiiiii)'
+        with fitz.open(self.source) as doc:
+            # Uneven letter widths put the middle token far from the
+            # position estimated by splitting the run by character count.
+            doc[1].insert_text((305, 172), label, fontsize=7)
+            doc.saveIncr()
+        self.assert_verified(self.run_tool('JÓVÁHAGYOM', debug=True))
+        with fitz.open(self.source) as before, fitz.open(self.output) as after:
+            original = before[1].search_for(label)
+            self.assertTrue(original)
+            self.assertEqual(original, after[1].search_for(label))
+            self.assertNotIn('Minta A', after[1].get_text())
+
+    def test_role_run_must_fit_physical_cell(self):
+        module = load_anonymizer()
+        with fitz.open() as doc:
+            page = doc.new_page()
+            page.insert_text((40, 80), 'Fictional role', fontsize=8)
+            role = {'text': 'Fictional role', 'x': 40, 'y': 80, 'roleCell': [39, 95]}
+            _, selected = module.selected_glyphs(page, [role])
+            self.assertEqual(len(selected), len('Fictionalrole'))
+            with self.assertRaisesRegex(module.GlyphMappingError, 'glyph mapping') as error:
+                module.selected_glyphs(page, [{**role, 'roleCell': [39, 70]}], source_page=4)
+            self.assertEqual(error.exception.details, 'page=4 x=40.00 y=80.00 reason=no-match')
+
+    def test_glyph_layout_tolerates_only_sub_millipoint_drift(self):
+        module = load_anonymizer()
+        glyph = {'c': 'W', 'font': 'Synthetic', 'size': 8,
+                 'origin': (100.00499, 80), 'bbox': (100.00499, 72, 108, 82)}
+        expected = module.fingerprint([glyph])
+        rewritten = {**glyph, 'origin': (100.00502, 80), 'bbox': (100.00502, 72, 108, 82)}
+        self.assertTrue(module.glyph_layout_matches(expected, [rewritten]))
+        self.assertFalse(module.glyph_layout_matches(expected, [{**rewritten, 'origin': (100.007, 80)}]))
+        self.assertFalse(module.glyph_layout_matches(expected, [{**rewritten, 'font': 'Different'}]))
+        self.assertFalse(module.glyph_layout_matches(expected, [rewritten, rewritten]))
+
     def test_merged_insurance_dates_preserve_original_glyphs(self):
         self.generate('--merged-insurance-dates')
         # Only synthetic input: inspect the plan to prove this actually
@@ -373,9 +418,7 @@ class AnonymizeTests(unittest.TestCase):
 
     def test_merged_date_physical_boundary_is_required(self):
         self.generate('--merged-insurance-dates')
-        spec = importlib.util.spec_from_file_location('anonymize_pdf', ROOT / 'scripts/anonymize-pdf.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_anonymizer()
         with fitz.open(self.source) as doc:
             date = {'text': '2006.01.01.', 'x': 91.5, 'y': 164, 'width': 64, 'dateCell': [90, 145]}
             _, selected = module.selected_glyphs(doc[1], [date])

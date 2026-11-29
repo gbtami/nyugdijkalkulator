@@ -59,8 +59,9 @@ async function read(path,plan=false) {
     for(const t of tables) {
       const p=result.get(t.page)??{page:t.page,...sizes.get(t.page),runs:[],horizontal:[],vertical:[]};
       const employer=t.kind==='insurance'?3:4,role=employer+1;
+      const roleRuns=new Map();
       p.runs.push(...t.labels);
-      for(const {run,column,edges,sourceLeft,sourceRight,mergedInsuranceDate} of t.body) {
+      for(const {run,column,edges,source,mergedInsuranceDate} of t.body) {
         if(column===employer) {for(const word of lexical(run.text))employerWords.add(word);continue;}
         // Never transfer text from outside its selected cell, especially a
         // token straddling an employer boundary. Do not copy free-form prose.
@@ -71,15 +72,26 @@ async function read(path,plan=false) {
         if(!mergedInsuranceDate&&(run.x<edges[column]-tolerance||run.x+run.width>edges[column+1]+tolerance))rejectCell('cell boundary',t,column,run,'boundary');
         if(column===role) {
           for(const word of lexical(run.text))roleWords.add(word);
-          if(sourceLeft<edges[role]||sourceRight>edges[role+1])rejectCell('role source crosses cell',t,column,run,'source-boundary');
+          if(source.x<edges[role]||source.x+source.width>edges[role+1])rejectCell('role source crosses cell',t,column,run,'source-boundary');
           if(!/^[\p{L}\p{M}(),.:;/'’–—-]+$/u.test(run.text))rejectCell('unexpected role text',t,column,run,'role-format');
+          const entry=roleRuns.get(source)??{tokens:[],cell:[edges[role],edges[role+1]]};
+          entry.tokens.push(run.text);
+          roleRuns.set(source,entry);
         } else {
           if(!/^\d+(?:\.\d+)*\.?$/u.test(run.text))
             rejectCell('unexpected numeric text',t,column,run,'numeric-format');
           if(identityNumbers.has(run.text.replace(/\D/g,'')))
             rejectCell('unexpected numeric text',t,column,run,'identifier-match');
+          p.runs.push(mergedInsuranceDate?{...run,dateCell:[edges[column],edges[column+1]]}:run);
         }
-        p.runs.push(mergedInsuranceDate?{...run,dateCell:[edges[column],edges[column+1]]}:run);
+      }
+      for(const [source,{tokens,cell}] of roleRuns) {
+        // Map a complete role-only item at its original origin. PDF.js does
+        // not give reliable individual word offsets in a proportional font.
+        if(!isDeepStrictEqual(source.text.normalize('NFC').match(/\S+/gu),tokens)) {
+          rejectCell('role source crosses cell',t,role,source,'source-boundary');
+        }
+        p.runs.push({...source,roleCell:cell});
       }
       p.horizontal.push(...t.horizontalRules);p.vertical.push(...t.verticalRules);
       result.set(t.page,p);

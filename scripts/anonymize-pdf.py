@@ -36,10 +36,18 @@ def glyphs(page):
             for c in span['chars'] if not c['c'].isspace()]
 
 
-def selected_glyphs(page, runs):
+class GlyphMappingError(ValueError):
+    def __init__(self, source_page, run, reason):
+        super().__init__('glyph mapping')
+        self.details = (f'page={source_page} x={run["x"]:.2f} y={run["y"]:.2f} '
+                        f'reason={reason}')
+
+
+def selected_glyphs(page, runs, source_page=None):
     chars = glyphs(page)
     selected = set()
     for r in runs:
+        cell = r.get('dateCell', r.get('roleCell'))
         line = sorted((i for i, c in enumerate(chars) if abs(c['origin'][1] - r['y']) < .8),
                       key=lambda i: chars[i]['origin'][0])
         expected = unicodedata.normalize('NFC', ''.join(r['text'].split()))
@@ -51,25 +59,45 @@ def selected_glyphs(page, runs):
             actual = unicodedata.normalize('NFC', ''.join(chars[j]['c'] for j in indices))
             if actual != expected:
                 continue
-            if 'dateCell' in r:
+            if cell is not None:
                 # PDF.js may merge the two dates and employer into one run.
-                # Use real glyph boxes, never its estimated word coordinates.
-                left, right = r['dateCell']
+                # Check physical cell ownership for those dates and for the
+                # complete role-only runs matched at their original origin.
+                left, right = cell
                 if not all(left <= chars[j]['bbox'][0] and chars[j]['bbox'][2] <= right
                            for j in indices):
                     continue
             matches.append(indices)
-        if len(matches) != 1 or selected.intersection(matches[0]):
-            raise ValueError('glyph mapping')
+        if len(matches) != 1:
+            reason = 'ambiguous-match' if matches else 'no-match'
+            raise GlyphMappingError(source_page or page.number + 1, r, reason)
         indices = matches[0]
+        if selected.intersection(indices):
+            raise GlyphMappingError(source_page or page.number + 1, r, 'overlapping-match')
         selected.update(indices)
     return chars, selected
 
 
 def fingerprint(chars):
-    return Counter((c['c'], c['font'], round(c['size'], 2),
-                    tuple(round(n, 2) for n in c['origin']),
-                    tuple(round(n, 2) for n in c['bbox'])) for c in chars)
+    return Counter((c['c'], c['font'], c['size'], *c['origin'], *c['bbox']) for c in chars)
+
+
+def glyph_layout_matches(expected, chars):
+    actual = fingerprint(chars)
+    unmatched = actual - expected
+    for glyph in (expected - actual).elements():
+        # Rewriting a content stream can introduce sub-millipoint differences
+        # in text positions. Compare distances so crossing a rounding boundary
+        # cannot turn insignificant drift into a layout change.
+        matches = [other for other in unmatched if other[:2] == glyph[:2]
+                   and all(abs(a - b) <= .001 for a, b in zip(glyph[2:], other[2:]))]
+        if len(matches) != 1:
+            return False
+        match = matches[0]
+        unmatched[match] -= 1
+        if not unmatched[match]:
+            del unmatched[match]
+    return not unmatched
 
 
 def standard_text(page):
@@ -323,11 +351,11 @@ def redact(source, plan, target):
                 raise ValueError('missing grid')
             top = min(r['top'] for r in data['vertical'])
             bottom = max(r['bottom'] for r in data['vertical'])
-            chars, keep = selected_glyphs(page, data['runs'])
+            chars, keep = selected_glyphs(page, data['runs'], data['page'])
             text_before = fingerprint(chars[i] for i in keep)
             grid = remove_margin_graphics(page, top, bottom, data['page'])
-            chars, keep = selected_glyphs(page, data['runs'])
-            if fingerprint(chars[i] for i in keep) != text_before:
+            chars, keep = selected_glyphs(page, data['runs'], data['page'])
+            if not glyph_layout_matches(text_before, (chars[i] for i in keep)):
                 raise ValueError('layout changed')
             expected.append((text_before, grid))
             for i, c in enumerate(chars):
@@ -356,10 +384,10 @@ def redact(source, plan, target):
                        for xref in range(1, doc.xref_length()))):
             raise ValueError('unexpected document content')
         for page, data, (text_before, grid_before) in zip(list(doc)[1:], plan['pages'], expected, strict=True):
-            chars, keep = selected_glyphs(page, data['runs'])
+            chars, keep = selected_glyphs(page, data['runs'], data['page'])
             if len(chars) != len(keep) or page.get_images() or page.get_image_info() or page.get_xobjects() or page.get_oc_items() or list(page.annots() or []) or page.get_links():
                 raise ValueError('unexpected retained content')
-            if fingerprint(chars) != text_before or drawing_fingerprint(page) != grid_before:
+            if not glyph_layout_matches(text_before, chars) or drawing_fingerprint(page) != grid_before:
                 raise ValueError('layout changed')
             if not standard_text(page):
                 raise ValueError('nonstandard text')
@@ -409,6 +437,8 @@ def main():
         print('[debug] Raw local diagnostics may contain private PDF text and paths. Do not share.', file=sys.stderr)
 
     def report_error(error):
+        if args.debug and isinstance(error, GlyphMappingError):
+            print(f'[debug] glyph {error.details}', file=sys.stderr)
         if args.debug and isinstance(error, VectorContentError):
             print(f'[debug] vector {error.details}', file=sys.stderr)
         if args.debug_raw:

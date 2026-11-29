@@ -53,6 +53,10 @@ current project policy. See PRIVACY.md for conditions before any collection.
   A recognised wrapped heading in the ruled header is selected only once,
   even if its baseline is below the date headings. The same word in a
   numeric data cell remains invalid.
+  For a role run, validate every token in the original PDF.js text item and
+  match the complete item at its original origin. PyMuPDF must find a unique
+  sequence with every glyph inside the physical role cell. This avoids
+  estimating individual word positions from total width in proportional fonts.
   The existing closed-row merged-insurance-date parser exception is also
   carried through the private geometry callback. Only those two date tokens
   may bypass proportional token-width boundaries; PyMuPDF must independently
@@ -87,7 +91,9 @@ current project policy. See PRIVACY.md for conditions before any collection.
   garbage collection. PDF redaction and scrubbing are not a forensic guarantee
   against malicious content or identifiers encoded in fonts or other objects.
 - Reopen the output and compare selected glyph coordinates, font names, sizes,
-  bounding boxes and grid drawings. Retain opaque filled text and its matching
+  bounding boxes and grid drawings. Text geometry is compared within 0.001 PDF
+  point to allow arithmetic drift when rewriting streams. Glyphs and font
+  names must match exactly. Retain opaque filled text and its matching
   opaque stroke when the two paints are consecutive and use identical glyphs
   and colour. Compare complete parsed records and service statements
   (normalising page indices), structural counters, annual review, default and
@@ -122,6 +128,8 @@ number, table kind, one-based semantic column, rounded PDF-point coordinates
 (top-left origin), and a fixed reason code. `numeric-format` means that a
 selected numeric token fails the format check; `identifier-match` means it
 matches a detected header identifier. Neither reason prints the token itself.
+Glyph-mapping failures report the original page, PDF-point coordinates and
+whether no match, multiple matches or an overlapping selection was found.
 Vector-validation failures also report the original page, drawing type, path
 operator counts, bounding box, stroke width and table band. For fill-only
 paths, they identify the fill as black, white or other, whether it is opaque
