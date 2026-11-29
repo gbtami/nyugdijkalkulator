@@ -28,7 +28,9 @@ Local research exports received 2026-11-27. All file paths below are relative to
 | NJT-19 | `3-1991-MuM.pdf` | [3/1991 (III. 27.) MüM](https://njt.jog.gov.hu/jogszabaly/1991-3-20-39) | 1991-04-01–1991-12-31, screenshot confirmed; retrieved 2026-11-28 | 1 | §§1–2, p. 1; general minimum wage, phase 152 |
 | NJT-20 | `5-1992-MuM.pdf` | [5/1992 (III. 25.) MüM](https://njt.jog.gov.hu/jogszabaly/1992-5-20-39) | 1992-03-25–1993-01-31, screenshot confirmed; retrieved 2026-11-28 | 1 | §§1–2, p. 1; specified industrial cooperatives, phase 152 |
 
-**Total:** twenty PDFs, 1005 pages. Checksums are maintained in [SHA256SUMS](SHA256SUMS).
+| NJT-21 | `1975-II-1996-12-31.pdf` | [1975 II, .45](https://njt.jog.gov.hu/jogszabaly/1975-2-00-00.45) | 1996-10-22–1996-12-31, screenshot confirmed; retrieved 2026-11-29 | 89 | T. §44, pp. 22–23; R. §§93–99, pp. 23–25; R. §151, pp. 35–36; T. §103/B, pp. 58–59; phase 203 |
+
+**Total:** twenty-one PDFs, 1094 pages. Checksums are maintained in [SHA256SUMS](SHA256SUMS).
 
 ## Local validity screenshots
 
@@ -53,6 +55,7 @@ Local research exports received 2026-11-27. All file paths below are relative to
 
 | NJT-19 | `3-1991-MuM-idoallapot.png` | 1991-04-01–1991-12-31 |
 | NJT-20 | `5-1992-MuM-idoallapot.png` | 1992-03-25–1993-01-31 |
+| NJT-21 | `1975-II-1996-12-31-idoallapot.png` | 1996-10-22–1996-12-31 |
 
 ## Interpretation limits
 
@@ -65,3 +68,5 @@ NJT-10/11 confirm the 1991 tax table and old-category monthly credit, not an exp
 NJT-16/17/18 supply ordinary unemployment benefit formulas and exceptions, not universal upper bounds. NJT-18 is the final consolidated text, not the requested October 1990 snapshot; the relevant January amendment is separately accessible. See phase 151.
 
 NJT-19/20 confirm the general April 1991 wage and specified 1992 industrial cooperative transition dates, not the pension-specific reference or the agriculture/forestry transition. See MINIMUM-WAGE-EVIDENCE phase 152.
+
+NJT-21 confirms the end-of-1996 text for historical earnings selection and cooperative special averaging; it does not establish modern PDF field semantics or replace the modern award-date rules. See phase 203 in AGRICULTURAL-COOPERATIVE and PRIMARY-OCCUPATION.

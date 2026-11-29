@@ -168,7 +168,7 @@ Primary texts inspected 2026-11-29:
   divisor and required coverage days by membership duration. The cap is
   not proof that all three day counts are equal.
 
-### Exact snapshot still required
+### Exact snapshot request (resolved in phase 203 below)
 
 The public NJT link for the historical consolidated 1975 II text was not
 retrievable. The local catalogue records .46 for 1997-01-01–1997-01-24;
@@ -186,3 +186,61 @@ unverified source mapping, notional PIT and divisor preparation. Independent
 validation is still pending. Do not assume annual ten-hour units can be
 converted into earnings days or allocate an unidentified statutory deemed
 amount across a transition.
+
+
+## Phase 203 — Authoritative 1996-12-31 selection snapshot
+
+[NJT-21, 1975 II with 89/1990 MT, version .45](https://njt.jog.gov.hu/jogszabaly/1975-2-00-00.45)
+was supplied as an 89-page export on 2026-11-29. The separate NJT validity
+capture confirms 1996-10-22–1996-12-31. See the local source catalogue and
+checksums. This closes the missing snapshot identified in phase 202; it
+is not an audit of every historical payment-date contribution rule.
+
+- T. §44(1), p. 22: primary occupation earnings, contribution-liable earnings
+  under the payment-date rules, and statutory deemed bases when contributions
+  were payable on such bases. Its old sickness/unemployment substitutions,
+  award-date valorisation and coverage provisions are not automatically modern
+  rules. Tny §22 and applicable Vhr determine the new award.
+- R. §§93–95, p. 23: primary/secondary occupation rules confirmed; see
+  PRIMARY-OCCUPATION. Do not equate employment-like and enterprise-like
+  cooperative work or assume all concurrent income is primary.
+- R. §§96–97, pp. 23–24: historical deemed income, tax exemptions, annual
+  and partial-year notional tax, separate taxable rewards and non-taxable
+  contribution-liable earnings. These were rules for historical awards;
+  compare against modern Vhr §§14–17 before implementing netting.
+- R. §99(1)–(7), pp. 24–25: the phase 202 reconstruction is confirmed.
+  Paragraph (4) includes eligible other insured earnings and their calendar
+  days, (5) covers specified dual membership/joint specialist employment,
+  (6) treats profit-dependent distributions as year-end distributions, and
+  (7) selects pension-contribution-paid personal-work income after February
+  1992 for employment-like or enterprise-like cooperative relationships.
+  Neither the PDF label nor a positive generic contribution base proves the
+  qualifying income or relationship subtype.
+- R. §99(3) literally refers to R. §151(4), which in this snapshot defines
+  ten-hour workday units, not the actual recognised-day formula. R. §151(7)
+  provides the whole-year thresholds (150/100 units) and 30-day blocks
+  (13/8 units), with a membership-duration cap for part-year membership;
+  §151(9) recognises insured membership after 1992-02-29. T. §44(7) separately
+  sets historical coverage rules. Do not silently repair the cross-reference
+  or equate coverage, tax, divisor and service days. For modern awards Vhr
+  §17(2) expressly refers to service time, with a separate cap on all three
+  day counts; Vhr §40(7),(9) provides the service rules. R. §151, pp. 35–36.
+- T. §§10(1)(b),103/A–B, pp. 1–2,56–59: by year-end 1996 a personally
+  working cooperative member falls under the general insured category, with
+  specified exceptions, base definitions and daily ceiling (2,500 HUF in
+  T. §103/B(2)). This does not certify the basis or paid days of a modern
+  legacy PDF row. R. §305 no longer appears as an operative provision in
+  this consolidation; use the historical payment-date rules when needed.
+
+Modern comparison: [Vhr .101 §§17,40,43](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101)
+rechecked 2026-11-29. A restricted pre-1993 scenario would require separately
+established eligible income, actual cooperative service within the year,
+excluded days/crediting evidence, absence of ambiguous concurrent income,
+and the correct modern tax period. A total service statement alone or a
+positive workday count cannot supply those quantities. A later-year
+cooperative scenario can be investigated independently of special pre-1993
+averaging, but still needs verified income and relationship mapping.
+
+D for snapshot provenance and rule text, U for PDF mapping and executable
+cooperative earnings preparation. No calculation, runtime, independent
+validation or release-gate change.

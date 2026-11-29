@@ -25,6 +25,20 @@ precise scope of the rules must be audited before implementing any such
 selection or proration. In particular, do not choose the highest annual
 PDF row or apply a blanket exclusion of all concurrent income.
 
+### Phase 203: end-of-1996 confirmation
+
+The authoritative [1996-12-31 consolidation, .45](https://njt.jog.gov.hu/jogszabaly/1975-2-00-00.45)
+(NJT-21, effective 1996-10-22–1996-12-31, p. 23) confirms R. §§93–95:
+primary occupation is the higher-earning occupation in the specified
+employment cases; secondary income supplements part-time primary work
+subject to the applicable statutory hours; second jobs are excluded;
+different statutory hours require proportional adjustment, and substitution
+of at most 30 consecutive days is treated separately. R. §95 has special
+limits for occupations without prescribed hours. T. §44(1), p. 22, confirms
+payment-date contribution-liable earnings as the historical selection basis.
+This resolves the end-of-1996 text gap, not the source-data gap or all
+historical payment-date exceptions. Existing guards and scenarios unchanged.
+
 ## Historical reporting and available fields
 
 [48/1992 Korm. §62, replacing old R. §442(1–3)](https://njt.jog.gov.hu/jogszabaly/1992-48-20-22)

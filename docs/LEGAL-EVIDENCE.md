@@ -387,3 +387,9 @@ Phase 202: R. §99 amendment reconstruction from 106/1992 §§4,17 and
 [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md). Exact 1996-12-31
 consolidation, deemed-income mapping and modern calculation remain open.
 Documentation only; no calculation, evidence-status or release-gate change.
+
+Phase 203: NJT-21 confirms authoritative .45 text (1996-10-22–1996-12-31),
+T. §44, R. §§93–99,151, T. §103/B. End-of-1996 snapshot gap closed;
+D for rule text, U for cooperative PDF mapping and modern preparation.
+See AGRICULTURAL-COOPERATIVE and PRIMARY-OCCUPATION. No executable rule,
+independent validation or release-gate change.

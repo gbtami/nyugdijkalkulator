@@ -374,3 +374,8 @@ above remain in force.
   historical versus modern paid-sick-leave and tax-period rules. Exact
   1996-12-31 consolidation remains to be obtained; no runtime changes.
   See AGRICULTURAL-COOPERATIVE.
+
+- [x] Phase 203: archive and audit the exact 1996-12-31 consolidation;
+  confirm reconstructed R. §99 and primary-occupation rules, distinguish
+  recognised service, coverage, divisor and tax period. Documentation
+  only; calculation guards and public release gates unchanged.
