@@ -352,3 +352,26 @@ for(const [name,text] of [
 ]) test(`variant service statement rejects ${name}`,()=>{
  assert.deepEqual(extractRegistryLayout([narrativePage(text)]).serviceStatements,[]);
 });
+
+// Phase 218: employer-side replacement semantics do not establish which
+// modern extract row is authoritative. PDF serials are source references.
+test('same serial on different pages is not proof of a replacement or duplicate',()=>{
+ const a=wage({page:2,serial:4}),b=wage({page:3,serial:4});
+ const r=reviewRegistry(layout([a,b]),start),y=r.years.find(y=>y.year===2022);
+ assert.ok(y.issues.includes('overlapping-earnings'));
+ assert.ok(y.issues.includes('identical-looking-earnings'));
+ assert.equal(y.candidate,null);assert.equal(y.partialCandidate,undefined);
+ assert.deepEqual(r.sourceRecords.earnings,[a,b]);assert.equal(r.recognisedDays,365);
+ assert.throws(()=>acceptedRows(r,[2022],true));
+});
+test('different amounts cannot establish a replacement by source order or serial',()=>{
+ const a=wage({page:2,serial:9,regular:3200000}),b=wage({page:3,serial:1,regular:4100000});
+ for(const rows of [[a,b],[b,a]]){
+  const r=reviewRegistry(layout(rows),start),y=r.years.find(y=>y.year===2022);
+  assert.ok(y.issues.includes('overlapping-earnings'));
+  assert.ok(!y.issues.includes('identical-looking-earnings'));
+  assert.equal(y.candidate,null);assert.equal(y.partialCandidate,undefined);
+  assert.deepEqual(r.sourceRecords.earnings,rows);assert.equal(r.recognisedDays,365);
+  assert.throws(()=>acceptedRows(r,[2022],true));
+ }
+});

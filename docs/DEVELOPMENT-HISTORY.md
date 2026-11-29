@@ -444,3 +444,8 @@ above remain in force.
   compare NAV 2508 reporting guidance and add a narrow later bonus source
   shape diagnostic for 2021–25. Preserve unmatched-payment preparation and
   zero-day guards; no calculation or release-gate changes.
+
+- [x] Phase 218: inspect original TBJAR96 and NYENYI import replacement,
+  deletion and repeated export workflows; document the limits of historical
+  relationship serials and add source-order/serial regression tests. Retain
+  overlap and unmatched-payment guards and all release gates.
