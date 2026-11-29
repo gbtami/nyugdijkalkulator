@@ -413,3 +413,9 @@ above remain in force.
   wording as bounded source hints, separate generic and agricultural evidence,
   expose hints in local source inspection and amount-free diagnostics; retain
   all calculation and release guards.
+
+- [x] Phase 212: inspect original TBJAR96 earnings and contribution field
+  semantics; distinguish maximum/minimum bases and combined payable
+  contributions from actual pension income. Separate legacy JEL/JENYI
+  column-group checks in the amount-free blocked-year probe, retain all
+  preparation and release guards.

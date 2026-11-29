@@ -129,3 +129,34 @@ test('cooperative probe refuses ambiguous, multiple, partial and special source 
  assert.equal(cooperativeProbe(1996,{}, {},[],[{...e,start:'1996-05-01',end:'1996-05-31'}]).status,'not-isolated');
  assert.equal(cooperativeProbe(1996,{}, {},[],[],[{page:1,code:'invalid-row'}]).status,'review-issues');
 });
+
+function legacyProbe(year,category,overrides={}) {
+ const start=`${year}-04-01`,end=`${year}-04-30`;
+ const row={...e,start,end,category,benefitKind:undefined,regular:61001,bonus:0,profitShare:0,contributionBase:61001,paidPensionContribution:6100,...overrides};
+ const insurance={...i,start,end,category,benefitKind:undefined,recognisedDays:30};
+ const review=reviewRegistry({insurance:[insurance],earnings:[row],issues:[],requiresReview:true,serviceStatements:[{start:`${year}-01-01`,end:`${year}-12-31`,years:0,days:30}]},'2026-12-01');
+ const before=structuredClone(review),result=blockedYearProbe(review),y=result.years.find(y=>y.year===year);
+ assert.ok(y);assert.equal(result.preparationStatus,'unavailable');assert.deepEqual(review,before);
+ for(const forbidden of ['61001','6100',start,end,'"page"','"serial"'])assert.ok(!JSON.stringify(y).includes(forbidden));
+ return y;
+}
+test('legacy reporting probe separates remuneration and base for both historical form labels',()=>{
+ for(const [category,form] of [['mixed-insured','JENYI'],['primary-company-member','JEL']]) {
+  const y=legacyProbe(1996,category);
+  assert.deepEqual(y.earningsDailyAggregateWithinLimit,[null]);
+  assert.deepEqual(y.earnings[0].legacyReportingChecks,{form,status:'modern-mapping-unverified',incomeShape:'matching-columns',remunerationWithinDailyAggregate:true,baseWithinDailyAggregate:true,contributionPresent:true,separateExemptFieldsPresent:false});
+  const different=legacyProbe(1996,category,{contributionBase:90001}).earnings[0].legacyReportingChecks;
+  assert.equal(different.incomeShape,'different-columns');assert.equal(different.baseWithinDailyAggregate,false);assert.equal(different.remunerationWithinDailyAggregate,true);
+ }
+});
+test('legacy reporting probe does not reinterpret contribution fields or apply a hybrid early ceiling',()=>{
+ const early=legacyProbe(1993,'mixed-insured',{paidPensionContribution:0,exemptBonus:100}).earnings[0].legacyReportingChecks;
+ assert.equal(early.remunerationWithinDailyAggregate,null);assert.equal(early.baseWithinDailyAggregate,null);assert.equal(early.contributionPresent,false);assert.equal(early.separateExemptFieldsPresent,true);
+ assert.equal(legacyProbe(1996,'mixed-insured',{paidPensionContribution:-1}).earnings[0].legacyReportingChecks.status,'invalid-fields-or-interval');
+ assert.equal(legacyProbe(1996,'primary-company-member',{regular:null,bonus:null,contributionBase:0}).earnings[0].legacyReportingChecks.incomeShape,'no-positive-income');
+});
+test('legacy reporting probe marks unverified source boundaries and does not extrapolate to later years',()=>{
+ assert.equal(legacyProbe(1992,'mixed-insured',{start:'1992-02-01'}).earnings[0].legacyReportingChecks.status,'interval-unverified');
+ assert.equal(legacyProbe(1996,'primary-company-member',{end:'1997-01-01'}).earnings[0].legacyReportingChecks.status,'interval-unverified');
+ assert.equal(legacyProbe(1997,'mixed-insured').earnings[0].legacyReportingChecks,undefined);
+});

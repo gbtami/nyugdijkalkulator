@@ -234,7 +234,9 @@ through 1996-12-31. Both the PDF text and page image were checked on
 2026-11-26. [Adó Online, A nyugdíjbiztosítási adatszolgáltatás](https://ado.hu/tb-nyugdij/a-nyugdijbiztositasi-adatszolgaltatas/)
 corroborates the historical form types and points to R. §§441–442 and
 annexes V–VI, and 203/1996 (XII. 23.) Korm. rendelet §72(4). The original
-forms and their complete instructions have not yet been recovered. This
+39/1993 reporting instructions and retrospective TBJAR96 technical
+specification were subsequently inspected (phases 209–212); a complete
+modern registry field-migration specification is still missing. This
 establishes provenance, not a universal employment or deduction regime.
 
 For 1994–96 (the 1992–93 ceiling-specific UI is deliberately excluded),
@@ -1066,3 +1068,71 @@ sources, overlap, mixed sole proprietor, reversed/repeated records and the
 remain unchanged. Common bases, historical exemptions, cap settlement,
 intermediate rounding and independent legal/award validation remain open.
 No release gate change.
+
+## Phase 212 — JEL/JENYI historical field semantics (D for format, U for mapping)
+
+Original ONYF `reporting/TBJAR96-rekordleiras.pdf` (private archive,
+verified source catalogue, pp. 1–7; record pages 4–5 visually checked) and
+`reporting/TBJAR96-felhasznaloi.pdf` §2.4–2.4.1 (pp. 12–13) document
+retrospective reporting for 1992–96. The historical JEL form predates the
+program (from 1989-07-01; see above); do not assume the same electronic
+layout was used before 1992.
+
+| Record/field | Historical meaning |
+| --- | --- |
+| 25.06 (JEL) | Distributed income for the accounting period |
+| 25.07 (JEL) | Aggregate minimum social insurance, health and pension contribution base |
+| 25.08 (JEL) | Maximum health and pension contribution base |
+| 25.09 / 25.10 (JEL) | Payable social insurance contribution / combined payable health and pension contribution |
+| 27.06–08 (JENYI) | Social-insurance-base remuneration (wage, fee, premium etc.), bonus, and paid year-end profit distribution, separately |
+| 27.09 (JENYI) | Aggregate maximum health and pension contribution base |
+| 27.10 (JENYI) | Combined payable health and pension contribution |
+| 26 (both) | Dated absence intervals, with form-specific reason code tables (p. 7) |
+| 28 (JENYI) | Dated PIT-exempt payment, amount and textual legal title |
+| 29 (JENYI) | Paid sick-leave interval, full average earnings and actual reduced payment separately |
+| 30 (JENYI) | Voluntary 6% pension contribution election intervals for pension recipients |
+
+Implications:
+
+- A maximum base is not an additional income amount, nor necessarily the
+  actual capped base. A minimum base is distinct from distributed income.
+  The old combined payable contribution is not the employee levy, not a
+  pension-only contribution and not necessarily a record of payment.
+- Today's extract names `Járulékalapot képező összeg` and `Befizetett
+  nyugdíjcélú járulék` do not establish which original fields were migrated,
+  transformed or split. Never reverse-engineer a pension or health rate
+  from their ratio on this evidence alone. The paper TENYI/JENYI/JEL or
+  subsequent database may contain additional evidence.
+- Annual totals were preferred, but arbitrary within-year periods were
+  permitted. The employer-assigned relationship serial is not a subtype
+  code; the specification p. 2 describes replacement of existing records
+  sharing that serial (even different periods), rather than append-only
+  accumulation. Do not equate that serial with a modern extract row number.
+- Required numeric fields permitted zero. The manual also describes negative
+  contribution entries in the interactive editor; the TXT numeric format
+  specifies digits only. Neither implies a modern missing cell is zero or
+  that negative modern entries can be automatically netted.
+- The original sick-leave and tax-exempt records contained distinctions the
+  modern aggregate table may not expose. Do not add full and reduced sick
+  pay or assume the absent legal title is irrelevant.
+
+`blockedYearProbe` now adds `legacyReportingChecks` for historical explicit
+JENYI/JEL labels in unavailable years. The descriptor uses the documented
+form intervals, not a claim that the record came from TBJAR96. It reports
+matching/different/remuneration-only/base-only/no-positive-income shapes,
+contribution and separate exempt-field presence and separate descriptive
+calendar-span daily-ceiling comparisons for 1994–96 only. It returns an
+unverified-interval status for cross-year/out-of-window rows, invalid-field
+status for malformed/negative amounts, and never derives a rate. Where
+legacy remuneration/exempt fields and a base are both positive, the old
+combined `earningsDailyAggregateWithinLimit` becomes null rather than
+adding potentially redundant fields. Separate comparisons do not prove
+cap eligibility or payment dates; they omit separate exempt amounts.
+
+No change to the actual calculation, `reportedBaseBaseline`, `jenyiBaseline`,
+conditional scenarios, default probe, official export or public release
+gates. Existing simplified JEL-base assumptions remain assumptions, not
+newly verified field mappings. Tests in `pdf-probe-details.test.mjs` cover
+both labels, equal and differing fields, early ceilings, zero/negative
+contributions, exemption presence, transition boundaries, post-1996 exclusion,
+privacy and unchanged review input. No independent authority result.

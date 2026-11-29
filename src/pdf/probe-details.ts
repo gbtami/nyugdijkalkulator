@@ -102,11 +102,38 @@ function intervalCoverage(row:InsuranceRow,earnings:EarningsRow[],year:number) {
   return covered===0?'none':covered===(until-from)/DAY?'full':'partial';
 }
 
+// TBJAR96 records 25 and 27 distinguish remuneration, maximum base and
+// combined payable contributions. A modern extract's column mapping is
+// unverified. Compare modern column groups separately; never infer a rate.
+function legacyReportingChecks(e:EarningsRow,year:number) {
+  const form=e.category==='mixed-insured'?'JENYI':e.category==='primary-company-member'?'JEL':undefined;
+  if(!form||year<1989||year>1996)return;
+  const first=form==='JENYI'?'1992-03-01':'1989-07-01';
+  if(e.start<first||e.end>'1996-12-31'||!e.start.startsWith(`${year}-`)||!e.end.startsWith(`${year}-`))return {form,status:'interval-unverified'};
+  const days=(Date.parse(e.end)-Date.parse(e.start))/DAY+1;
+  const valid=(d:string)=>Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d;
+  const values=[e.regular,e.bonus,e.profitShare,e.contributionBase,e.paidPensionContribution,e.exemptRegular,e.exemptBonus];
+  if(!valid(e.start)||!valid(e.end)||!Number.isSafeInteger(days)||days<=0||values.some(v=>v!==null&&(!Number.isSafeInteger(v)||v<0||v>1e12)))return {form,status:'invalid-fields-or-interval'};
+  const gross=(e.regular??0)+(e.bonus??0)+(e.profitShare??0),base=e.contributionBase??0;
+  const shape=gross>0&&base>0?(gross===base?'matching-columns':'different-columns'):gross>0?'remuneration-only':base>0?'base-only':'no-positive-income';
+  // Earlier monthly/hybrid ceilings and exempt payments need distinct rules.
+  const limit=year>=1994?dailyCeiling(year):null;
+  const screen=(v:number)=>limit===null||v<=0?null:v<=limit*days;
+  return {form,status:'modern-mapping-unverified',incomeShape:shape,
+    remunerationWithinDailyAggregate:screen(gross),baseWithinDailyAggregate:screen(base),
+    contributionPresent:(e.paidPensionContribution??0)>0,
+    separateExemptFieldsPresent:(e.exemptRegular??0)>0||(e.exemptBonus??0)>0};
+}
+
 function dailyAggregateCheck(e:EarningsRow,year:number) {
   const limit=dailyCeiling(year);
   if(limit===null||!e.start.startsWith(`${year}-`)||!e.end.startsWith(`${year}-`))return null;
   const values=[e.regular,e.bonus,e.profitShare,e.exemptRegular,e.exemptBonus,e.contributionBase];
   if(values.some(v=>v!==null&&(!Number.isSafeInteger(v)||v<0)))return null;
+  // Legacy remuneration and base columns may describe the same earnings
+  // or a historic maximum rather than another payment. A sum is misleading.
+  if((e.category==='mixed-insured'||e.category==='primary-company-member')&&year<=1996&&
+    (e.contributionBase??0)>0&&values.slice(0,5).some(v=>(v??0)>0))return null;
   const sum=values.reduce<number>((n,v)=>n+(v??0),0),days=(Date.parse(e.end)-Date.parse(e.start))/DAY+1;
   if(!Number.isSafeInteger(sum)||sum<=0||!Number.isSafeInteger(days)||days<=0)return null;
   // Purely descriptive check; mixed columns may not be additive and this is
@@ -159,9 +186,11 @@ export function blockedYearProbe(review:RegistryReview) {
         ...(sequential!==undefined?{sequential1996ScenarioAvailable:sequential,insuranceIntervalRelations:insurance.map(i=>insurance.map(other=>relation(i,other)))}:{}),
         earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),...(entry?.issues.includes('agricultural-cooperative-unresolved')?{cooperativeChecks:cooperativeChecks(review,y.year,insurance,earnings),cooperativeScenarioAvailable:!!cooperativeScenario(review,entry)}:{}),issues:y.status==='unavailable'?y.issues:[],
         insurance:insurance.map(i=>({...describe(i,y.year),recognition:recognition(i),...cooperativePeriods(i,i.tenHourWorkdays),...(i.tenHourWorkdays!==undefined?{tenHourWorkdays:presence(i.tenHourWorkdays)}:{})})),
-        earnings:earnings.map(e=>({...describe(e,y.year),...cooperativePeriods(e),fields:Object.fromEntries(fields.map(f=>[f,presence(e[f])])),
+        earnings:earnings.map(e=>{
+          const legacy=legacyReportingChecks(e,y.year);
+          return {...describe(e,y.year),...cooperativePeriods(e),...(legacy?{legacyReportingChecks:legacy}:{}),fields:Object.fromEntries(fields.map(f=>[f,presence(e[f])])),
           // Array order corresponds to the insurance array, not PDF serials.
           relationToInsurance:insurance.map(i=>relation(e,i)),
-          ...(ekhoRatioCheck(e,y.year)!==undefined?{ekhoRatioCheck:ekhoRatioCheck(e,y.year),ekhoFullRateCheck:ekhoRatioCheck(e,y.year,150n)}:{})}))};
+          ...(ekhoRatioCheck(e,y.year)!==undefined?{ekhoRatioCheck:ekhoRatioCheck(e,y.year),ekhoFullRateCheck:ekhoRatioCheck(e,y.year,150n)}:{})};})};
     })};
 }

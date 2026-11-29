@@ -451,3 +451,11 @@ parser boundaries and synthetic tests. Generic cooperative evidence is
 not agricultural membership; neither subtype establishes an applicable
 payroll regime. No new calculation rule, independent validation or release
 change.
+
+Phase 212: TBJAR96 records 25–30 and user manual §2.4 confirm distinct
+income/minimum/maximum bases, combined payable health/pension contributions,
+and separate absence, exempt payment and sick-pay records. D for original
+format, U for modern extract column migration and actual deductions. See
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md), phase 212. The local
+blocked-year probe now separates legacy remuneration and base comparisons;
+no calculation or independent validation changes.
