@@ -3888,3 +3888,34 @@ test('positive historical workdays are not a service-day or divisor replacement'
  const probe=blockedYearProbe(r).years.find(y=>y.year===2006);assert.equal(probe.insurance[0].tenHourWorkdays,'positive');
  for(const v of [0,null]) {l.insurance[0].tenHourWorkdays=v;assert.equal(prepareSimplifiedPdf(get(l)).status,'prepared');}
 });
+
+// Phase 201: date buckets are source geometry, never a legal eligibility or
+// monetary split. In particular, 1992 has two different historical boundaries.
+for(const [from,to,periods] of [
+ ['1992-01-01','1992-02-29',['before-march-1992']],
+ ['1992-03-01','1992-12-31',['march-december-1992']],
+ ['1992-02-29','1992-03-01',['before-march-1992','march-december-1992']],
+ ['1992-12-31','1993-01-01',['march-december-1992','1993-onward']],
+ ['1991-01-01','1993-12-31',['before-march-1992','march-december-1992','1993-onward']],
+ ['1993-01-01','1993-12-31',['1993-onward']],
+]) test(`cooperative probe identifies source interval regimes ${from} to ${to}`,()=>{
+ const w=wage(1992,{serial:50,start:from,end:to,category:'agricultural-cooperative',regular:123456});
+ const l=career([w,...career().earnings]);l.insurance[0].category='agricultural-cooperative';l.insurance[0].tenHourWorkdays=150;
+ l.serviceStatements[0].start=from;
+ const r=get(l),before=structuredClone(r),probe=blockedYearProbe(r),entry=year(probe,Number(from.slice(0,4)));
+ assert.deepEqual(entry.insurance[0].cooperativeSourcePeriods,periods);
+ assert.deepEqual(entry.earnings[0].cooperativeSourcePeriods,periods);
+ assert.equal(entry.insurance[0].tenHourWorkdays,'positive');
+ assert.ok(entry.issues.includes('agricultural-cooperative-unresolved'));
+ assert.ok(!JSON.stringify(probe).includes(from));assert.ok(!JSON.stringify(probe).includes(to));
+ assert.ok(!JSON.stringify(probe).includes('123456'));assert.deepEqual(r,before);withheld(r,'unresolved-years');
+});
+test('cooperative probe preserves ambiguous label and positive workday evidence independently',()=>{
+ const l=career();l.insurance[0].tenHourWorkdays=175;
+ let e=year(blockedYearProbe(get(l)),2006);
+ assert.deepEqual(e.insurance[0].cooperativeSourcePeriods,['1993-onward']);assert.equal(e.insurance[0].category,'employee');
+ assert.equal(e.earnings[0].cooperativeSourcePeriods,undefined);
+ l.insurance[0].tenHourWorkdays=0;l.earnings[0].agriculturalCooperativeEvidence=true;
+ e=year(blockedYearProbe(get(l)),2006);
+ assert.equal(e.insurance[0].cooperativeSourcePeriods,undefined);assert.deepEqual(e.earnings[0].cooperativeSourcePeriods,['1993-onward']);
+});

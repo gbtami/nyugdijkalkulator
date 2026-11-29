@@ -18,6 +18,17 @@ const flags=['sicknessBenefit','accidentSicknessBenefit','childCareSicknessBenef
 const fields=['regular','bonus','profitShare','exemptRegular','exemptBonus','contributionBase','paidPensionContribution','unpaidDays'] as const satisfies readonly (keyof EarningsRow)[];
 const presence=(value:number|null)=>value===null?'empty':value===0?'zero':value>0?'positive':'other';
 
+// Source interval only: no apportionment of money or credited workdays, and
+// no inference of legal status from the presence of the historical column.
+function cooperativePeriods(r:SourceRow,workdays?:number|null) {
+  if(r.category!=='agricultural-cooperative'&&!r.agriculturalCooperativeEvidence&&!(typeof workdays==='number'&&workdays>0))return {};
+  const periods=[];
+  if(r.start<'1992-03-01')periods.push('before-march-1992');
+  if(r.start<'1993-01-01'&&r.end>='1992-03-01')periods.push('march-december-1992');
+  if(r.end>='1993-01-01')periods.push('1993-onward');
+  return {cooperativeSourcePeriods:periods};
+}
+
 function describe(r:SourceRow,year:number) {
   const first=`${year}-01-01`,last=`${year}-12-31`;
   return {category:r.category??'unknown',benefitKind:r.benefitKind??null,
@@ -119,8 +130,8 @@ export function blockedYearProbe(review:RegistryReview) {
         earningsIntervalRelations:earnings.map(e=>earnings.map(other=>relation(e,other))),
         ...(sequential!==undefined?{sequential1996ScenarioAvailable:sequential,insuranceIntervalRelations:insurance.map(i=>insurance.map(other=>relation(i,other)))}:{}),
         earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),issues:y.status==='unavailable'?y.issues:[],
-        insurance:insurance.map(i=>({...describe(i,y.year),recognition:recognition(i),...(i.tenHourWorkdays!==undefined?{tenHourWorkdays:presence(i.tenHourWorkdays)}:{})})),
-        earnings:earnings.map(e=>({...describe(e,y.year),fields:Object.fromEntries(fields.map(f=>[f,presence(e[f])])),
+        insurance:insurance.map(i=>({...describe(i,y.year),recognition:recognition(i),...cooperativePeriods(i,i.tenHourWorkdays),...(i.tenHourWorkdays!==undefined?{tenHourWorkdays:presence(i.tenHourWorkdays)}:{})})),
+        earnings:earnings.map(e=>({...describe(e,y.year),...cooperativePeriods(e),fields:Object.fromEntries(fields.map(f=>[f,presence(e[f])])),
           // Array order corresponds to the insurance array, not PDF serials.
           relationToInsurance:insurance.map(i=>relation(e,i)),
           ...(ekhoRatioCheck(e,y.year)!==undefined?{ekhoRatioCheck:ekhoRatioCheck(e,y.year),ekhoFullRateCheck:ekhoRatioCheck(e,y.year,150n)}:{})}))};

@@ -372,3 +372,11 @@ recognition and guarding; U for earnings preparation). Vhr §§17,40,43,
 ten-hour workdays and earnings divisor separate. Both modes remain blocked
 for unresolved membership/positive workday evidence. Synthetic tests only;
 no new statutory formula, evidence promotion or release-gate change.
+
+Phase 201: original 89/1990 MT §§99,305, 48/1992 §§24,29,30,40,71 and
+Annex IV I.9–10; Vhr §§17,40(9),43 (2026-07-01). Confirmed separate March
+1992 and January 1993 boundaries and historical reporting semantics. D for
+source-period diagnostic, U for modern PDF mapping, earnings selection,
+netting and divisor. See [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md)
+for exact sources, scope and remaining audit. No calculation or release-gate
+change; independent validation pending.

@@ -56,3 +56,74 @@ geometry, positive/zero/blank distinctions and fail-closed preparation.
 Evidence is D for documented source recognition/guarding, U for unresolved
 historical source semantics, netting and divisor treatment. Independent
 authority calculation validation is pending. No authentic data in fixtures.
+
+## Phase 201 — Historical reporting semantics and two date boundaries
+
+Primary sources inspected 2026-11-29:
+
+- [89/1990 MT original (.0)](https://njt.jog.gov.hu/jogszabaly/1990-89-20-65.0),
+  user-exported 70-page PDF, pp. 14 (§99) and 40 (§305), original text
+  effective 1990-05-01 (see NJT-01 in the local archive for a separate export).
+  §99 describes the then-applicable averaging/divisor and 30-day tax-period
+  rules; §305(1)–(2) includes monetary and nonmonetary distributions and
+  imputed earnings for credited workdays, using the cooperative's previous
+  year's average distribution per workday. §305(3)–(5) contains exclusions,
+  family-member and optional-contribution rules. The original does not prove
+  the effective text for all of 1988–92; the intervening versions are not
+  audited here. Do not reconstruct the imputed earnings from a national wage.
+- [48/1992 (III. 13.) Korm.](https://njt.jog.gov.hu/jogszabaly/1992-48-20-22),
+  original 1992-03-13 text: §71(1) provides promulgation-day entry into force
+  with application from 1992-03-01 and repeals §§304–314 of the old regulation.
+  §24 changes §99(1)'s reference and adds §99(6): for post-February 1992
+  personal work in an employment-like or enterprise-like cooperative
+  relationship, the earnings basis is the amount on which pension contributions
+  were paid. §40 relocates the credited-workday imputation rule to §291.
+  §29 retains the ten-hour unit through 1992-12-31; §30 and §71(8) preserve
+  certain paid-contribution leave periods through that date. §71(16)–(18)
+  differentiates employment-like and enterprise-like insurance; §71(19)
+  contains a specific historical deemed-income tax exclusion, not a blanket
+  exemption for all cooperative earnings. §71(5) has a distinct award-date
+  transition for §§96–97. Later amendments and modern award applicability
+  of the historic tax exception require separate review.
+- The same amendment's Annex IV, I.9, describes the annual aggregate of
+  ten-hour workday units (worked **and** credited), including §151(5)–(6)
+  equivalents. The field also applies to specified family members and workers
+  under share-work or livestock-care agreements. A positive value therefore
+  cannot identify membership or actual work dates on its own. Annex IV, I.10
+  records some suspensions and absences but excludes several benefit periods
+  from the absence column; missing absence entries do not establish that
+  none occurred. Modern PDF field mapping to these original records remains
+  to be verified; do not assume the annual workday count belongs to a single
+  payment period or split it proportionately.
+- For a new award under [Vhr .101](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101)
+  (2026-07-01 version, subsequent boundary not audited), §40(9) recognises
+  insured cooperative time from 1992-03-01, whereas §17(1)–(2) retains special
+  averaging and tax-period rules for pre-1993 years. §17(2) caps the recognised
+  calendar service days, divisor and coverage days at membership duration.
+  §40(7) uses different qualifying workday thresholds for men and women;
+  §42 covers a distinct subtype. Do not apply a threshold to an unidentified
+  subtype or recalculate the authority's recognised service statement.
+  [Tny §22(1)(a)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00) refers
+  pre-1997 earnings selection to the 1996-12-31 rules: the original 1990 text
+  and 1992 amendment alone are insufficient to complete that selection audit.
+
+### Diagnostic, not calculation
+
+The amount-free blocked-year probe adds `cooperativeSourcePeriods` to
+explicit cooperative evidence rows (and insurance rows with positive workday
+units). It reports the entire source interval's intersected coarse regimes:
+`before-march-1992`, `march-december-1992`, `1993-onward`. A cross-boundary
+row lists multiple regimes; no allocation of annual sums, days or tax is
+implied. Ambiguous categories are preserved. No new raw dates, counts or
+amounts are exported. Synthetic tests cover both boundary dates, multi-year
+rows, positive workday evidence and separate ambiguous earnings evidence.
+The existing calculation guards and all release gates remain unchanged.
+Evidence D for the documented diagnostic, U for source-to-earnings mapping,
+netting and divisor; independent authority validation remains outstanding.
+
+Next audit: the 1996-12-31 consolidated 1975 II and R. text for §99 and the
+applicable pension earnings definitions, including the scope of the historical
+imputed-income exception. Then investigate a single unambiguous membership
+row with recognised service and qualifying earnings, keeping the tax-period
+and divisor inputs separate. Do not require the applicant to reconstruct
+historical cooperative payroll or absence details.

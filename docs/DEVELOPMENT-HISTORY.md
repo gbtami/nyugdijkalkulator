@@ -364,3 +364,8 @@ above remain in force.
 - [ ] Obtain independent EKHO pension-specific netting evidence and validate the conditional combined histories against authority calculations; an ordinary-form control cannot establish special-regime correctness.
 
 - [x] Phase 182: record the observed synthetic ordinary-control match; document competing EKHO netting interpretations and a synthetic discriminating question. Independent EKHO numerical evidence still outstanding. No release-gate changes. See ORACLE-TESTING and EKHO.
+
+- [x] Phase 201: agricultural cooperative historical reporting and two date
+  boundaries; amount-free source-period diagnostic, retaining category evidence,
+  recognised service and calculation blocks. See AGRICULTURAL-COOPERATIVE.
+  Modern PDF mapping, earnings selection, netting and divisor remain unresolved.
