@@ -34,3 +34,8 @@ test('private comparison CLI rejects malformed confirmations and missing files w
   failure(['--compare-modes','--confirm-years=invalid','FICTIONAL_PRIVATE.pdf'],'arguments');
   failure(['--compare-modes','--confirm-years=2011','FICTIONAL_PRIVATE_missing.pdf'],'file lookup');
 });
+
+test('coverage audit CLI rejects missing and excess paths without printing private values',()=>{
+  failure(['--coverage-audit','FICTIONAL_PRIVATE_missing.pdf'],'file lookup');
+  failure(['--coverage-audit','FICTIONAL_PRIVATE_one.pdf','FICTIONAL_PRIVATE_two.pdf'],'arguments');
+});

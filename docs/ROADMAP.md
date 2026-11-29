@@ -1,6 +1,6 @@
 # Maintenance roadmap
 
-The 2026 engine is at a maintenance checkpoint (phase 182). Keep existing
+The 2026 engine is at an applicant-focused maintenance checkpoint (phase 219). Keep existing
 calculation paths, regression tests and independent observations intact. Do not
 expand historical assumptions merely to cover more cases. Resume research when
 new primary evidence, an independent calculation or a reproducible defect
@@ -19,7 +19,7 @@ synthetic test success are not release approval.
   ordinary-form comparison checkpoint records 26 exact matches, two documented
   minimum-pension discrepancies and three pending KATA comparisons.
 - Keep PDF preparation assumptions visible and fail closed on unsupported or
-  missing data. Two locally tested authentic histories demonstrate feasibility,
+  missing data. Previously locally tested authentic histories demonstrate feasibility,
   not general PDF coverage or legal correctness. Do not commit private inputs,
   outputs, screenshots or document-derived fixtures.
 - Preserve the [legal evidence register](LEGAL-EVIDENCE.md) and unresolved
@@ -28,6 +28,40 @@ synthetic test success are not release approval.
   remain conditional. See [EKHO](EKHO.md) and the historical backlog for details.
 - Do not require reconstruction of unavailable payroll history. Defer speculative
   feature work until better evidence becomes available.
+
+## Phase 219 — Prioritise actual applicant coverage
+
+Resume calculation work on the basis of applicable legislation, information
+actually available in the authority PDF and an observable benefit to the
+applicant. Original reporting manuals are historical context only, not legal
+authority or proof of the modern PDF mapping. Defer further investigation of
+NYENYI internals unless a specific real PDF issue can be resolved with it and
+applicable law. Keep all existing evidence and guards.
+
+First establish a fresh local coverage checkpoint on the available authentic
+histories using `pdf:probe -- --coverage-audit` (see [PDF-IMPORT](PDF-IMPORT.md)).
+Compare the ordinary automatic path with a hypothetical run of all existing
+conditional scenarios, and separate missing earnings, unprepared years,
+service/coverage failures and deferred favourable calculations. A conditional
+known-earnings-only result is not a complete estimate. Count documents that
+can actually reach a result, not raw parser warnings or synthetic test counts.
+The authentic histories are not in the repository; no measured coverage or
+personal pension impact is claimed in this checkpoint.
+
+| Priority | Work item | Exit criterion |
+|---|---|---|
+| First | Real layout and remaining annual preparation blockers | Identify the smallest reproducible defect or supported calculation path that improves a real history; verify law and build a synthetic regression. |
+| High | Favourable benefit treatment (FAV-02, BEN-01/04/05) | Verify permitted grouping, complete included/excluded annual inputs and independent coverage for each branch. Prefer complete reported benefit cases; no arbitrary subsets, invented benefit amounts or automatic use of unverified bounds. |
+| High where observed | Ordinary concurrent deductions, EKHO and amount-service | Resolve legal deduction/eligible-base or divisor ambiguity using available source fields and applicable provisions; compare independent amounts where possible. Do not infer missing payment dates, work hours, exemptions or payment identity. |
+| High for near-retirement use | Recent employment and forecast workflow | Verify existing 2025–26 supplements, cutoffs and assumptions; extend only supported missing portions or applicant-supplied future scenarios. Keep 2027 forecast distinct from an enacted rule pack. |
+| Evidence-dependent | Missing historical wages, overlapping corrections, rare regimes | Explain absent evidence and preserve existing conditional-only/unavailable status unless the PDF or a lawful fallback supplies the required information. |
+| Parallel release work | Browser/privacy/security and independent award comparisons | Complete applicable release gates; an exact MÁK form match does not validate preparation or the detailed estimate. |
+
+Select the next code change after local coverage review. If all real histories
+already reach a conditional baseline, prioritise a verified favourable or
+ordinary detailed refinement over enabling another rare category. Do not spend
+multiple phases on a rule whose required inputs are absent; retain the
+explicit limitation and return to it only when usable evidence appears.
 
 ## Next annual rule pack: 2027
 

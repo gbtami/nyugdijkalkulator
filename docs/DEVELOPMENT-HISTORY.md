@@ -449,3 +449,9 @@ above remain in force.
   deletion and repeated export workflows; document the limits of historical
   relationship serials and add source-order/serial regression tests. Retain
   overlap and unmatched-payment guards and all release gates.
+
+- [x] Phase 219: refocus active roadmap on applicant-visible coverage,
+  legislation and available PDF evidence. Add a local aggregate coverage audit
+  comparing default and all existing conditional engine paths, including
+  incomplete wage scenarios and deferred benefits. No rule or gate changes.
+  Authentic-document coverage has not been measured at this checkpoint.

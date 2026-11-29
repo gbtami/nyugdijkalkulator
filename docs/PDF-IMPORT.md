@@ -189,3 +189,32 @@ text or monetary values. In particular, if a wildcard selects several files,
 pass exactly one quoted path. The default probe and `--blocked-years` retain
 their successful JSON format; private export remains opt-in. This is diagnostic
 only and does not change calculation or release gates.
+
+
+### Phase 219 — Local coverage checkpoint
+
+Run `npm run --silent pdf:probe -- --coverage-audit /absolute/path/to/document.pdf`
+for each locally available statement. Uses the same fixed 2026-12-01
+commencement as the existing probe. It calls the existing two-mode calculation
+first without confirmations, then with the unavailable years supplied as
+hypothetical conditional selections. This is a developer experiment, not
+applicant consent, a UI offer or an approval of those assumptions; an
+unavailable year with no supported scenario remains blocked. No user-facing
+calculation, rule, privacy policy or release gate changes.
+
+The report contains aggregate counts and fixed status/issue codes only, not
+calendar years, amounts, service days, identifiers, PDF text, paths or private
+calculation output. `blockedYearIssueCounts` counts occurrences in still
+unavailable years; multiple issues can coexist, so these are not independent
+causes and cannot be summed as blocked years. A zero blocked-year count does
+not imply successful calculation (check `status` and `blockers`). The
+`newlyPreparedYearCount` is not a count of verified years. A nonzero
+`missingWageScenarioCount` identifies an incomplete known-earnings-only
+scenario. `benefitYearCount` counts prepared benefit-bearing years;
+`benefitExclusionOnlyCount` counts those without an established included
+calculation path in that preparation. `deferredBenefitCount` is populated
+when the calculated baseline explicitly leaves the favourable calculation
+unavailable or deferred; null is not evidence that there were no benefits.
+Check `detailedStatus` separately. No document-derived fixtures or amounts
+are emitted or saved. The aggregate categories can still be sensitive;
+review locally and share only voluntarily selected non-identifying summaries.

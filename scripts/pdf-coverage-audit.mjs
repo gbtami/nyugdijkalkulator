@@ -1,0 +1,34 @@
+// Local development coverage audit, not a financial export or approval to
+// accept assumptions. Evaluate the existing engine without changing its inputs.
+import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
+
+function summarize(estimate) {
+  const blocked=estimate.years.filter(y=>y.status==='unavailable');
+  const issues={};
+  for(const year of blocked) for(const code of new Set(year.issues)) issues[code]=(issues[code]??0)+1;
+  const benefitYears=estimate.years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='mixed-1998-scenario');
+  const detailed=estimate.status==='calculated'?estimate.result.detailed:undefined;
+  return {
+    status:estimate.status,
+    blockers:estimate.status==='unavailable'?[...estimate.blockers]:[],
+    blockedYearCount:blocked.length,
+    blockedYearIssueCounts:issues,
+    missingWageScenarioCount:estimate.years.filter(y=>y.status==='missing-earnings-scenario').length,
+    benefitYearCount:benefitYears.length,
+    benefitExclusionOnlyCount:benefitYears.filter(y=>y.trace.exclusionOnly===true||y.status==='mixed-1998-scenario').length,
+    detailedStatus:detailed?.status??'not-reached',
+    deferredBenefitCount:detailed?.status==='conditional-calculated'?detailed.deferredBenefitYears.length:
+      detailed?.status==='favourable-unavailable'?benefitYears.length:null,
+  };
+}
+
+export function coverageAudit(review) {
+  const automatic=estimatePdfComparison(review);
+  const unavailable=automatic.years.filter(y=>y.status==='unavailable').map(y=>y.year);
+  // This is a hypothetical engine run, not acceptance by an applicant. Only
+  // existing guarded scenarios can consume these years; unsupported ones stay
+  // blocked. No results/years are persisted or returned beyond the summary.
+  const conditional=unavailable.length?estimatePdfComparison(review,unavailable):automatic;
+  return {automatic:summarize(automatic),allExistingScenarios:summarize(conditional),
+    newlyPreparedYearCount:unavailable.length-conditional.years.filter(y=>y.status==='unavailable').length};
+}

@@ -1,3 +1,4 @@
+import {coverageAudit} from '../scripts/pdf-coverage-audit.mjs';
 import {privateModeComparison} from '../scripts/pdf-mode-comparison.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -4043,4 +4044,54 @@ for(const [label,mutate] of [
 ])test(`later bonus diagnostic excludes ${label}`,()=>{
  const l=lateBonusCareer();mutate(l);const r=get(l);
  assert.equal(year(blockedYearProbe(r),2025)?.lateBonusSourceShape,undefined);
+});
+
+// Phase 219: compare the actual calculation gates, not raw annual issues.
+test('coverage audit distinguishes normal and conditional calculations without changing input',()=>{
+ const clean=coverageAudit(normal());
+ assert.equal(clean.automatic.status,'calculated');
+ assert.deepEqual(clean.automatic,clean.allExistingScenarios);
+ assert.equal(clean.newlyPreparedYearCount,0);
+ const r=get(missingWageHistory()),before=structuredClone(r),audit=coverageAudit(r);
+ assert.equal(audit.automatic.status,'unavailable');
+ assert.equal(audit.automatic.blockedYearCount,2);
+ assert.equal(audit.allExistingScenarios.status,'calculated');
+ assert.equal(audit.allExistingScenarios.missingWageScenarioCount,2);
+ assert.equal(audit.allExistingScenarios.detailedStatus,'conditional-calculated');
+ assert.equal(audit.newlyPreparedYearCount,2);
+ assert.deepEqual(r,before);
+ assert.equal(estimatePdfComparison(r).status,'unavailable');
+ const json=JSON.stringify(audit);
+ for(const forbidden of ['1994','1995','1994-04-15','3600000','7305','"year"','"final"','"serial"','"row"'])assert.ok(!json.includes(forbidden),forbidden);
+});
+test('coverage audit retains remaining blockers after existing scenarios are tried',()=>{
+ const l=missingWageHistory();
+ l.earnings.find(w=>w.start.startsWith('2016')).regular=null;
+ const audit=coverageAudit(get(l));
+ assert.equal(audit.automatic.blockedYearCount,3);
+ assert.equal(audit.newlyPreparedYearCount,2);
+ assert.equal(audit.allExistingScenarios.status,'unavailable');
+ assert.equal(audit.allExistingScenarios.blockedYearCount,1);
+ assert.equal(audit.allExistingScenarios.blockedYearIssueCounts['missing-regular'],1);
+ assert.equal(audit.allExistingScenarios.detailedStatus,'not-reached');
+});
+test('coverage audit distinguishes completed and deferred favourable comparisons',()=>{
+ const l=gyesCareer();
+ const one=coverageAudit(get(l));
+ assert.equal(one.automatic.detailedStatus,'favourable-calculated');
+ assert.equal(one.automatic.benefitYearCount,1);
+ assert.equal(one.automatic.deferredBenefitCount,null);
+ const other=gyesCareer(2023);l.earnings[17]=other.earnings[17];l.insurance[17]=other.insurance[17];
+ const two=coverageAudit(get(l));
+ assert.equal(two.automatic.status,'calculated');
+ assert.equal(two.automatic.blockedYearCount,0);
+ assert.equal(two.automatic.detailedStatus,'favourable-unavailable');
+ assert.equal(two.automatic.deferredBenefitCount,2);
+});
+test('coverage audit retains service blockers rather than treating zero blocked years as success',()=>{
+ const l=career();l.serviceStatements=[];
+ const audit=coverageAudit(get(l));
+ assert.equal(audit.automatic.status,'unavailable');
+ assert.ok(audit.automatic.blockers.includes('service-unavailable'));
+ assert.equal(audit.allExistingScenarios.status,'unavailable');
 });
