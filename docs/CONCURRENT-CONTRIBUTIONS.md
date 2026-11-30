@@ -428,3 +428,45 @@ cap equality/excess, January 2010 boundary, ordering, count-only absence
 ownership, ledger, UI and engine guards. No independent official result;
 evidence D, release gates unchanged. Independently recognised mandate days,
 pre-1997 income and additional special regimes remain unmigrated.
+
+## Phase 244 — independently recognised ordinary mandate periods, 1997–2026
+
+For the 2026 award preview, rechecked [Tny §39(1), September 2026 text](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+and [Vhr §56(1)–(2)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101).
+The proportional rule reaches post-1996 insurance and compares eligible base
+with the minimum for the relationship/year; a full month uses its monthly
+minimum and a partial month uses thirtieths, with final days rounded upward.
+Reuse SRV-13/23/24/25 and phase 241–243 standard-rate evidence, not new rates.
+The 30% aggregate plausibility screen is not proof of monthly eligibility
+or a statutory 1997 threshold; historical sector exceptions, full effective
+amendment chains, payer/payment identity and exemptions remain unresolved.
+
+Require one exact fully recognised mandate counterpart for each mandate
+outside ordinary paid periods, all insurance envelopes disjoint, no unmatched
+recognition, absence overlap or other special category. Positive reported
+contribution corroborates but does not establish eligibility. Independent
+periods contribute their recognised earning days to the divisor and, through
+2012, the shared ordinary ceiling. Do not add them again to the authority's
+service total. The amount-specific service uses `proportionalPeriodService`
+with the reported contribution base, not pooled wages. One sub-minimum
+independent component per year is supported; multiple full-reference
+components can compose. Shared calendar months and multiple sub-minimum
+components remain deferred because relationship identity, reference and
+rounding aggregation are not established. Ordinary low-pay components and
+crossing/overlapping periods retain earlier guards. January 2010 and July
+2020 payment windows, and explicit long-term mandate exclusion, remain.
+
+Require `composed-mandate-independent-service` scoped to the matched pairs
+in addition to the prior eligibility, ceiling, standard-rate, timing and
+floor assumptions where applicable. Both estimate modes subtract only the
+calculated service deficit from amount service. The detailed netting engine
+accepts the entire regular gross as mandate base for the explicit composed
+regimes; legacy markers retain their previous restrictions. Annual tax is
+unchanged. Existing automatically prepared isolated and sequential mandate
+paths remain available, including if scoped confirmation is not accepted.
+The review and coverage audit continue offering scenarios for blocked years;
+this is not a replacement of all legacy paths. No public release change.
+Synthetic histories for every year, both mandate-only and between jobs,
+full and half minimum, unmatched/partial recognition, cap equality/excess,
+ordering, multiple components, scope and UI. Evidence D; no independent
+award validation or new verified historical rate.

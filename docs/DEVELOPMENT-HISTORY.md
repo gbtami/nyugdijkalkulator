@@ -633,3 +633,11 @@ shared annual ceiling aggregation, standard deduction references and separate
 scoped eligibility, cap and historical-standard assumptions. Do not infer
 36-hour exemptions or allocate above-cap income. January 2010 boundary and
 legacy adapters preserved. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md).
+
+## Phase 244 — independent mandate earning days and amount service
+
+Extend composed mandate preparation to matched disjoint recognised mandate
+periods, including mandate-only years, with independently reconciled divisor,
+cap and proportional-service evidence. Require separate record-scoped service
+acceptance, preserve entitlement and legacy paths. See
+[CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md).

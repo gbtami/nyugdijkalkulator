@@ -5555,3 +5555,66 @@ test('historical composed mandate review discloses standard rate, cap and exempt
   try {action.click();assert.ok(previewFind(view.replacement,n=>n.className==='pdf-estimate-comparison'));}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 244: independent recognised mandate periods supply actual earning days,
+// never additional entitlement. A distinct low-pay mandate cannot be cured by wages.
+function independentMandateCareer(y,only=false) {
+  const l=y<=2012?historicalComposedMandateCareer(y):y>=2020?modernMandateCareer(y):composedMandateCareer(y);
+  l.earnings=l.earnings.filter(r=>!r.start.startsWith(`${y}-`)||(!only&&r.category!=='contractor'));
+  if(only)l.insurance=l.insurance.filter(r=>!r.start.startsWith(`${y}-`));
+  const m=wage(y,{serial:999,category:'contractor',start:`${y}-04-01`,end:`${y}-04-30`,regular:null,contributionBase:100000,paidPensionContribution:10000});
+  // Use 1/2 of the independently established full-month reference.
+  const minimum=proportionalPeriodService(m.start,m.end,1).minimumWageTotal;
+  m.contributionBase=Math.ceil(minimum/2);m.paidPensionContribution=Math.round(m.contributionBase/10);
+  l.earnings.push(m);l.insurance.push(insurance(m,{category:'contractor'}));resetComposedService(l);
+  return l;
+}
+for(let y=1997;y<=2026;y++)for(const only of [false,true])test(`independent mandate ${y}, ${only?'only':'between jobs'}`,()=>{
+  const l=independentMandateCareer(y,only),r=get(l),c=composedMandatePreparation(r,year(r,y));
+  assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.equal(c.trace.independentService.length,1);assert.equal(c.trace.independentService[0].insuredDays,30);
+  assert.equal(c.trace.independentService[0].amountDays,15);
+  assert.equal(c.row.days,30+(only?0:l.earnings.filter(e=>e.category==='employee'&&e.start.startsWith(`${y}-`)).reduce((n,e)=>n+days(e.start,e.end),0)-10));
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(year(p,y).status,'composed-mandate-scenario');
+  assert.equal(p.input.serviceDays,l.insurance.reduce((n,i)=>n+i.recognisedDays,0));assert.equal(p.input.amountServiceDays,p.input.serviceDays-15);
+  assert.ok(p.assumptions.includes('confirmed-mandate-independent-service'));
+  const result=estimatePdfComparison(r,accepted(r,...c.scopes));assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  const detail=prepareDetailedPlan(p.years,true).find(x=>x.year===y);
+  assert.equal(netEarnings(detail.row??c.row).eligibleGross,c.row.regular+c.row.bonus);
+  if(y<=2012)assert.equal(c.row.capDays,c.row.days);
+  const partial=prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s.rule!=='composed-mandate-independent-service')));
+  assert.notEqual(year(partial,y).status,'composed-mandate-scenario');
+});
+for(const [name,mutate] of [
+ ['missing recognition',l=>{l.insurance.pop();resetComposedService(l);}],
+ ['partial recognition',l=>{l.insurance.at(-1).recognisedDays--;resetComposedService(l);}],
+ ['mismatched dates',l=>{l.insurance.at(-1).end='2018-04-29';l.insurance.at(-1).recognisedDays--;resetComposedService(l);}],
+ ['low implausible base',l=>l.earnings.at(-1).contributionBase=1],
+ ['unmatched extra recognition',l=>{l.insurance.push({...l.insurance.at(-1),serial:1003,start:'2018-10-01',end:'2018-10-02',recognisedDays:2});resetComposedService(l);}],
+])test(`independent mandate rejects ${name}`,()=>{
+  const l=independentMandateCareer(2018);mutate(l);const r=get(l);assert.equal(composedMandatePreparation(r,year(r,2018)),undefined);
+});
+test('independent and concurrent mandate components compose with one low-pay period and an additional full-pay period',()=>{
+  const l=independentMandateCareer(2018),m=wage(2018,{serial:1003,category:'contractor',start:'2018-10-01',end:'2018-10-31',regular:null,contributionBase:250000,paidPensionContribution:25000});
+  l.earnings.push(m,wage(2018,{serial:1004,category:'contractor',start:'2018-03-01',end:'2018-03-10',regular:null,contributionBase:100000,paidPensionContribution:10000}));l.insurance.push(insurance(m,{category:'contractor'}));resetComposedService(l);
+  const r=get(l),c=composedMandatePreparation(r,year(r,2018));assert.ok(c);assert.equal(c.trace.independentService.length,2);
+  assert.deepEqual(c.trace.independentService.map(s=>s.amountDays),[15,31]);assert.equal(c.trace.independentService[1].earnings.serial,1003);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,p.input.serviceDays-15);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  l.earnings.reverse();l.insurance.reverse();const reversed=get(l),rc=composedMandatePreparation(reversed,year(reversed,2018));
+  assert.deepEqual(estimatePdfComparison(reversed,accepted(reversed,...rc.scopes)).result,estimatePdfComparison(r,accepted(r,...c.scopes)).result);
+  m.contributionBase=69000;const low=get(l);assert.equal(composedMandatePreparation(low,year(low,2018)),undefined);
+});
+test('independent mandate historical ceiling adds only its own verified days',()=>{
+  const l=independentMandateCareer(2004,true),m=l.earnings.at(-1);m.contributionBase=30*14500;
+  let r=get(l),c=composedMandatePreparation(r,year(r,2004));assert.ok(c);assert.equal(c.row.capDays,30);assert.equal(c.trace.historicalCeiling,435000);
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');m.contributionBase++;r=get(l);assert.equal(composedMandatePreparation(r,year(r,2004)),undefined);
+});
+test('independent mandate review exposes amount-specific service reduction',async()=>{
+  const r=get(independentMandateCareer(2018)),view=await renderPreview(r);
+  assert.match(previewText(view),/minimálbér-arányos szolgálati idejét/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2018: megbízás feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/Feltételezett arányos szolgálatiidő-csökkentés: 15 nap/);assert.match(previewText(view.replacement),/Külön megbízás: 30 osztónap, az összeghez 15 szolgálati nap/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

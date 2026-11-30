@@ -430,3 +430,13 @@ Keep historical standard deduction and shared ceiling scopes distinct
 from mandate eligibility. No inferred 36-hour exemption or payment dates;
 retain January 2010 boundary and existing legacy adapters. See
 [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md).
+
+### Phase 244 — independent ordinary mandate service
+
+Exact fully recognised disjoint mandate pairs now add their own earning days
+and historical ceiling capacity, with relationship-specific amount service
+and a separate scoped assumption. Preserve authority entitlement days;
+reuse existing proportional-service arithmetic and aggregate tax once.
+Multiple full-reference components may compose; multiple low-reference
+components and shared months remain unresolved rather than infer identity
+or rounding. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md).

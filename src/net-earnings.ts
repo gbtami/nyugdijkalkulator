@@ -178,12 +178,13 @@ export function netEarnings(input: AnnualEarnings) {
     const rateTenths=halfYearMandate?assumed2020H1MandateRateTenths:
       (earlyMandate||historicalMixedMandate||(year>=2013&&year<=2019))&&regime?.from===((concurrent2010||composedHistorical&&year===2010)?'2010-01-11':`${year}-01-01`)&&regime.to===`${year}-12-31`?regime.rateTenths:undefined;
     // In capped historical scenarios the preparation layer must establish an unchanged, distinct
-    // mandate subset of the already capped combined regular gross. A cap
+    // mandate subset (possibly all regular gross in composed mandate-only years)
+    // of the already capped combined regular gross. A cap
     // that clipped either component must not be allocated here.
-    const capValid=(earlyMandate||historicalMixedMandate)?daily!==null&&input.capAlreadyApplied===true&&mandateBase<regular:
+    const capValid=(earlyMandate||historicalMixedMandate)?daily!==null&&input.capAlreadyApplied===true&&(composedHistorical?mandateBase<=regular:mandateBase<regular):
       daily===null&&input.capAlreadyApplied===undefined;
     if(rateTenths===undefined||!capValid||(composedHistorical&&(input.assumedEkhoBase!==undefined||input.assumedEarlyEntrepreneurBase!==undefined||input.assumedHistoricalRegime!==undefined||input.assumedHistoricalPartialWindow!==undefined||input.assumedSequentialHistoricalMandateBase!==undefined))||
-      !Number.isSafeInteger(mandateBase)||mandateBase<=0||mandateBase>regular||((composedMandate||composedH1)&&mandateBase===regular)||(bonus&&!concurrent2010&&!composedMandate&&!composedH1&&!composedHistorical)||exempt||insured.length||synthetic||(composedHistorical?input.capDays!==actualDays:input.capDays!==undefined)||(concurrent2010&&days>=Y))
+      !Number.isSafeInteger(mandateBase)||mandateBase<=0||mandateBase>regular||(bonus&&!concurrent2010&&!composedMandate&&!composedH1&&!composedHistorical)||exempt||insured.length||synthetic||(composedHistorical?input.capDays!==actualDays:input.capDays!==undefined)||(concurrent2010&&days>=Y))
       throw new RangeError('Unsupported assumed mandate scenario');
     const afterContributions=roundProduct(mandateBase,1000-rateTenths,1000);
     assumedMandateContribution={gross:mandateBase,rate:rateTenths/10,afterContributions,contributions:mandateBase-afterContributions};
