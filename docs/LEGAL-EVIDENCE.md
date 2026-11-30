@@ -827,3 +827,38 @@ independent official comparison, or monthly exception audit. Reuse the
 existing provisional EFO/EKHO netting; retain scoped acceptance and
 reject overlaps/missing evidence. Synthetic tests only; release/export
 gates unchanged.
+
+Phase 260 **overlapping mixed composition (D/U unchanged)**: for the
+2026 award preview and 2006-01-01–2026-12-31 income years (each category's
+existing effective dates and exclusions still apply), reuse the phase 254
+[Tny §43(1)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103) and
+[Vhr §16(3)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.100)
+audit: count service once, and include post-1996 simultaneous insured
+calendar days in the divisor only if earnings exist in every relationship.
+Do not infer paid days from insurance geometry alone. Exact category/date
+matches and fully recognised, absence-free records support an explicitly
+conditional full-paid-envelope hypothesis, scoped to all annual source
+references (`mixed-regime-overlap-paid`). The authority's unique-day
+statement must reconcile and every overlap year must pass a preparer.
+EFO is non-insured under the qualifying flat levy; its recognised earning
+and amount-service day treatment remains the separate D/U hypothesis from
+phase 258, not an extension of Vhr §16(3) to EFO by statutory finding.
+Use the union of non-EFO paid periods for historical cap capacity; only
+EFO-exclusive days are excluded, not dates also covered by liable income.
+The phase 257 original EKHO base and payment-window ceiling screens remain.
+Tny §39 and Vhr §56 do not resolve overlapping reduced-service allocation
+(see PROPORTIONAL-SERVICE, phase 76 research); require each overlapping
+ordinary wage/mandate to independently reach its period minimum, preserve
+EKHO's downward-rounded converted-gross screen and registered long-term
+mandate floor/full-service hypothesis. One separately reduced mandate is
+still allowed only with no actual overlap and no disjoint shared-month
+allocation. No pooling of sub-minimum bases, reconstruction of pay dates,
+new rates, or change to entitlement service. Same-category overlaps,
+ambiguous payment ownership, partial recognition, absences and unmatched
+special periods outside ordinary paid envelopes remain unsupported. The
+2020 geometry opt-in is limited to mixed categories; the July transition
+and scoped timing hypothesis are unchanged. Implementation:
+`pdf/mixed-regime-composition.ts`, `divisor-days.ts`, global reconciliation
+and UI; synthetic regression tests in `pdf-simplified-estimate.test.mjs`.
+No independent official amount comparison or authentic PDF validation;
+legal evidence and release/export gates unchanged.

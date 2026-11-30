@@ -807,3 +807,19 @@ family combinations, partial/full months, multiple distinct mandates,
 missing evidence, pre-2026 and overlap rejection, dispatcher/UI/audit
 integration. See CONTRACTUAL-ELIGIBILITY and LEGAL-EVIDENCE phase 259.
 Next: overlapping recognised periods in mixed composition.
+
+### Phase 260 — overlapping mixed-regime insurance periods
+
+Generalize phase 258–259 matched recognised periods across distinct
+categories. Reconcile the authority's unique service total, require
+exact paid-envelope matches and separate record-scoped overlap acceptance.
+Reuse the reviewed divisor with two unions (all matched periods and
+non-EFO periods), including historical cap boundaries and triple overlaps.
+Preserve full amount-service screens for overlapping ordinary and EKHO
+relationships, ordinary disjoint reductions, long-term floor treatment,
+2020 timing, and existing EFO hypotheses. Reject ambiguous owners, missing
+matches, same-category overlaps and low overlapping ordinary bases. Add
+annual trace, Hungarian explanation and synthetic integration regressions.
+No new legal values, authentic/official validation, or release permission.
+Next: audit remaining legacy adapters against the component architecture
+before removing any of them (see LEGAL-EVIDENCE phase 260).

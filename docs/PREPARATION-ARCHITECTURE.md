@@ -620,3 +620,30 @@ runs before the long-term-only guard, which still blocks unsupported cases
 from unrelated legacy adapters. Two distinct special families and ordinary
 wages remain required. All overlapping insurance, partial recognition and
 absences remain outside this path. See CONTRACTUAL-ELIGIBILITY phase 259.
+
+### Phase 260 — distinct-category overlapping mixed periods
+
+Keep the phase 258–259 monetary components and matched record requirements.
+Permit distinct categories to overlap (ordinary and explicitly registered
+long-term mandates retain separate preparation categories), with no
+same-category insurance overlap or competing same-category payment.
+Require the reconciled unique service statement and a separate annual
+record-scoped paid-overlap assumption. Each ordinary wage and ordinary
+mandate overlapping another recognised period must independently meet its
+period minimum; a reduced ordinary mandate may only be disjoint, with the
+existing restrictions on shared months and multiple rounded reductions.
+Retain EKHO's individual converted-gross minimum and screen its combined
+union with wages excluding gaps; retain the EFO and long-term floor/service
+hypotheses. `reviewedDivisorDays` consumes the matched paid envelopes; a
+second calculation omits EFO to establish the ordinary ceiling union.
+The annual `overlapDays` trace counts dates with at least two recognised
+periods once; `additionalDays` per special period is incremental after
+wages and earlier family records, not a legal attribution of service.
+Summing additional days plus ordinary days must reproduce the divisor.
+Only EFO-exclusive days decrease `capDays` relative to the divisor. Keep
+separate monetary ledger, amount-service reductions and entitlement days.
+Final preparation requires accepted scopes for all overlapping years;
+2020 mixed geometry is opt-in without changing mandate timing guards.
+See LEGAL-EVIDENCE phase 260. Same-category overlap, partial recognition,
+absences and unresolved reduced-service allocation remain deferred. No
+legacy adapter retirement or change to public release gates.

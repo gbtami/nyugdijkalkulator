@@ -6356,7 +6356,7 @@ test('2020 mixed regime UI describes the timing assumption and split',async()=>{
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
 for(const [name,mutate] of [
-  ['special insurance',l=>l.insurance.push(insurance(l.earnings.at(-1),{category:'casual-employment',casualEmploymentEvidence:true}))],
+  ['unmatched special insurance',l=>l.insurance.push(insurance(l.earnings.at(-1),{category:'casual-employment',casualEmploymentEvidence:true,end:'2021-03-03',recognisedDays:3}))],
   ['partial recognition',l=>l.insurance.find(i=>i.start==='2021-01-01').recognisedDays--],
   ['missing corroboration',l=>l.earnings.at(-1).paidPensionContribution=null],
   ['invalid EFO base',l=>l.earnings.at(-1).contributionBase++],
@@ -6626,4 +6626,116 @@ test('mixed long-term: an independently accepted ordinary mandate scope cannot r
   assert.equal(year(prepareSimplifiedPdf(r,a),2026).status,'unavailable');
   const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.ok(p.assumptions.includes('confirmed-mandate-long-term-reported-base'));
   assert.equal(blockedYearProbe(r).years.find(e=>e.year===2026).mixedRegimeAvailable,true);
+});
+
+// Phase 260: exact relationship owners, unique paid union and distinct cap union.
+function moveMixedPair(l,category,from,to,amount) {
+  const e=l.earnings.find(e=>e.category===category),i=l.insurance.find(i=>i.category===category);
+  Object.assign(e,{start:from,end:to});Object.assign(i,{start:from,end:to,recognisedDays:days(from,to)});
+  if(amount!==undefined) {e.contributionBase=amount;e.paidPensionContribution=category==='ekho'?Math.round(amount*(Number(from.slice(0,4))<=2007?.04:.039)):Math.round(amount*.1);}
+}
+function overlappingMixedCareer(y,fs=y<2010?['contractor','ekho']:['contractor','ekho','casual-employment']) {
+  const l=independentMixedCareer(y,fs);
+  // Ordinary wages January–June. Mandate June–July; EKHO July–August.
+  if(fs.includes('contractor'))moveMixedPair(l,'contractor',`${y}-06-01`,`${y}-07-31`,900000);
+  if(y===2020&&fs.includes('contractor'))moveMixedPair(l,'contractor','2020-06-01','2020-06-30',400000);
+  if(fs.includes('ekho'))moveMixedPair(l,'ekho',`${y}-07-01`,`${y}-08-31`,y>=2008&&y<=2012?1000000:1800000);
+  if(fs.includes('casual-employment'))moveMixedPair(l,'casual-employment',`${y}-08-31`,`${y}-09-01`);
+  resetEkhoUniqueService(l);return l;
+}
+for(const y of [2006,2007,2008,2010,2012,2013,2020,2021,2024,2026])test(`mixed overlap ${y}: union, ledger and separate scoped consent`,()=>{
+  const l=overlappingMixedCareer(y),r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c,JSON.stringify({issues:year(r,y).issues,service:r.serviceIssues}));
+  const union=days(`${y}-01-01`,`${y}-08-31`),efo=y>=2010?1:0;
+  assert.equal(c.row.days,union+efo);assert.equal(c.trace.overlapDays,y===2020?31:61+efo);
+  assert.equal(c.trace.independentPeriods.reduce((n,p)=>n+p.additionalDays,0),union+efo-days(`${y}-01-01`,`${y}-06-30`));
+  assert.equal(c.trace.independentPeriods.reduce((n,p)=>n+p.days-p.amountDays,0),0);
+  assert.equal(c.trace.monetaryCells.length,(y<2010?3:4)*monetaryFields.length);
+  if(y<=2012) {assert.equal(c.row.capDays,union);assert.equal(c.row.assumedMixedIndependentEfoDays,efo||undefined);assert.equal(netEarnings(c.row).ceiling,union*mixedDailyCeiling(y));}
+  const scope=c.scopes.find(s=>s.rule==='mixed-regime-overlap-paid');assert.ok(scope);assert.equal(scope.sources.length,(y<2010?6:8));
+  for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(t=>t!==s))),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared',JSON.stringify(p.blockers));
+  assert.ok(p.assumptions.includes('confirmed-mixed-regime-overlap-paid'));assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.throws(()=>privateMakFill(r,a),/scenario not (representable|independently verified)/);
+});
+test('2020 mixed overlap without EKHO: H1 mandate and EFO inside wages',()=>{
+  const l=independentMixedCareer(2020,['contractor','casual-employment']);
+  moveMixedPair(l,'contractor','2020-06-01','2020-06-30',400000);moveMixedPair(l,'casual-employment','2020-06-15','2020-06-16');resetEkhoUniqueService(l);
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,2020));assert.ok(c);assert.equal(c.row.days,182);assert.equal(c.trace.overlapDays,30);assert.equal(c.trace.oldLawBase,400000);
+  const a=accepted(r,...c.scopes),p=estimatePdfComparison(r,a);assert.equal(p.status,'calculated');assert.equal(p.result.detailed.calculation.annual.find(a=>a.year===2020).assumedMandateContribution.rate,17);
+});
+test('mixed overlap 2012: EFO entirely within ordinary/EKHO union adds no ceiling-day adjustment',()=>{
+  const l=overlappingMixedCareer(2012);moveMixedPair(l,'casual-employment','2012-07-15','2012-07-16');resetEkhoUniqueService(l);
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,2012));assert.ok(c);assert.equal(c.row.days,244);assert.equal(c.row.capDays,244);assert.equal(c.row.assumedMixedIndependentEfoDays,undefined);assert.equal(c.trace.overlapDays,61);
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+test('mixed overlap 2012: EFO-only tail cannot finance earnings above unique ceiling',()=>{
+  const l=overlappingMixedCareer(2012),w=l.earnings.find(e=>e.start==='2012-01-01');w.regular=244*21700-900000-1000000;
+  let r=get(l),c=composedMixedRegimePreparation(r,year(r,2012));assert.ok(c);assert.equal(c.row.days,245);assert.equal(c.row.capDays,244);
+  w.regular++;r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2012)),undefined);
+});
+test('mixed overlap 2026: long-term floor and overlapping days, no proportional reduction',()=>{
+  const l=mixedLongTermCareer(['ekho','casual-employment'],{from:'2026-09-01',to:'2026-10-31',base:193680});resetEkhoUniqueService(l);
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,2026));assert.ok(c,JSON.stringify(year(r,2026).issues));
+  assert.equal(c.row.days,304);assert.equal(c.trace.overlapDays,30);assert.equal(c.trace.longTerm[0].floor,193680);assert.equal(c.trace.longTerm[0].additionalDays,31);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,r.recognisedDays);
+});
+test('mixed overlap 2021: low disjoint mandate remains reduced despite overlap elsewhere',()=>{
+  const l=independentMixedCareer(2021);moveMixedPair(l,'ekho','2021-06-01','2021-06-30',900000);resetEkhoUniqueService(l);
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,2021));assert.ok(c);assert.equal(c.trace.overlapDays,30);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,r.recognisedDays-14);
+});
+for(const [name,mutate] of [
+  ['summed service',l=>resetComposedService(l)],
+  ['partial recognition',l=>l.insurance.find(i=>i.category==='ekho').recognisedDays--],
+  ['low overlapping mandate',l=>l.earnings.find(e=>e.category==='contractor').contributionBase=180000],
+  ['low overlapping EKHO',l=>Object.assign(l.earnings.find(e=>e.category==='ekho'),{contributionBase:200000,paidPensionContribution:7800})],
+  ['unmatched dates',l=>l.earnings.find(e=>e.category==='ekho').start='2021-07-02'],
+  ['same-category overlap',l=>{const e={...l.earnings.find(e=>e.category==='ekho'),serial:98,start:'2021-08-01',end:'2021-09-30'};l.earnings.push(e);l.insurance.push(insurance(e,{category:'ekho',ekhoEvidence:true}));resetEkhoUniqueService(l);}],
+  ['ambiguous second payment',l=>l.earnings.push({...l.earnings.find(e=>e.category==='ekho'),serial:98,contributionBase:900000,paidPensionContribution:35100})],
+  ['unpaid days',l=>l.earnings.find(e=>e.category==='employee'&&e.start==='2021-01-01').unpaidDays=1],
+])test(`mixed overlap rejects ${name}`,()=>{
+  const l=overlappingMixedCareer(2021);mutate(l);const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2021)),undefined);assert.equal(prepareSimplifiedPdf(r,[2021]).status,'unavailable');
+});
+test('mixed overlap 2020: crossing July cannot be resolved by exact match',()=>{
+  const l=overlappingMixedCareer(2020);moveMixedPair(l,'contractor','2020-06-01','2020-07-31',900000);resetEkhoUniqueService(l);
+  const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2020)),undefined);
+});
+test('mixed overlap UI discloses unique extra days and simultaneous paid assumption',async()=>{
+  const r=get(overlappingMixedCareer(2021)),view=await renderPreview(r);assert.match(previewText(view),/mindegyikében keresetet feltételezünk/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2021: vegyes keresetek feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/63 további elismert nap/);assert.match(previewText(view.replacement),/62 átfedő nap egyszer számolva/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('mixed overlap 2026: all five categories, separately recognised, unique days',()=>{
+  const l=overlappingMixedCareer(2026),e=wage(2026,{serial:99,category:'long-term-mandate',start:'2026-07-01',end:'2026-08-31',regular:null,contributionBase:193680,paidPensionContribution:35831});
+  l.earnings.push(e);l.insurance.push(insurance(e,{category:e.category}));resetEkhoUniqueService(l);
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,2026));assert.ok(c);assert.equal(c.row.days,244);assert.equal(c.trace.overlapDays,92);
+  assert.equal(c.trace.mandateBase,1093680);assert.equal(c.trace.longTerm[0].floor,193680);assert.equal(c.trace.independentPeriods.length,4);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+test('mixed overlap: low ordinary wages cannot be cured by special earnings',()=>{
+  const l=overlappingMixedCareer(2021);l.earnings.find(e=>e.category==='employee'&&e.start==='2021-01-01').regular=100000;
+  const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2021)),undefined);
+});
+test('mixed overlap: payment-only record outside ordinary paid envelope remains unsupported',()=>{
+  const l=overlappingMixedCareer(2021);l.insurance=l.insurance.filter(i=>i.category!=='casual-employment');resetEkhoUniqueService(l);
+  const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2021)),undefined);
+});
+test('mixed overlap: no overlap consent transfer from standalone EKHO',()=>{
+  const r=get(overlappingMixedCareer(2021)),c=composedMixedRegimePreparation(r,year(r,2021));assert.ok(c);
+  const scope=c.scopes.find(s=>s.rule==='mixed-regime-overlap-paid');assert.ok(scope);
+  const a=accepted(r,...c.scopes.filter(s=>s!==scope),{...scope,rule:'composed-ekho-overlap-paid'});
+  assert.equal(year(prepareSimplifiedPdf(r,a),2021).status,'unavailable');
+});
+
+test('mixed overlap: matched EFO inside wages adds no divisor days, requires overlap scope',()=>{
+  const l=mixedRegimeCareer(2021);l.insurance.push(insurance(l.earnings.at(-1),{category:'casual-employment',casualEmploymentEvidence:true}));
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,2021));assert.ok(c);assert.equal(c.row.days,365);assert.equal(c.trace.overlapDays,2);
+  assert.equal(c.trace.independentPeriods[0].additionalDays,0);assert.equal(c.trace.monetaryCells.length,4*monetaryFields.length);
+  const scope=c.scopes.find(s=>s.rule==='mixed-regime-overlap-paid');assert.ok(scope);
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),2021).status,'unavailable');
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
 });
