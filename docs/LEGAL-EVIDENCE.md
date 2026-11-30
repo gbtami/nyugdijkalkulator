@@ -782,3 +782,34 @@ No independent special periods, absences, mixed-rate allocation or new
 service days. Synthetic year, transition, exact-cap, above-cap, interval,
 scope, UI, annual subset guard and export tests; no new authentic PDF or
 independent official amount validation. Release/export gates unchanged.
+
+Phase 258 **ORD-14 / ORD-25 / ORD-31 / SRV-13 (D/U, unchanged)**: disjoint
+mixed periods for the 2026 award preview, 2006-01-01–2026-12-31 ordinary
+mandate/EKHO combinations and EFO from 2010-08-01 only; preserve phase 257
+historical and phase 256 transition windows. No new statutory rate or
+eligibility rule. Reuse [CONCURRENT-CONTRIBUTIONS phase 244](CONCURRENT-CONTRIBUTIONS.md#phase-244--independently-recognised-ordinary-mandate-periods-19972026)
+(Tny §39 and Vhr §56, period-specific minimum, standard insured mandate
+base hypothesis), [EKHO phase 253](EKHO.md#phase-253--separately-recognised-ekho-periods-20062026-d)
+(Ekho Act §§3,12,13(7), Tny §§22(1)(g),37,39,43, Vhr §§16,56), and
+[CASUAL-EMPLOYMENT phases 237–238](CASUAL-EMPLOYMENT.md) (Efo Act §§8,10,
+historical Tbj §§24,31, Tny §22(6),(10), Vhr §§15–16). See the dated
+statutory checkpoints there; no new complete amendment or exception audit.
+Each independent period needs fully recognised days and an exact exclusive
+matching earning record with its family's corroboration, plus separately
+scoped paid-days/amount-service acceptance. A low independent ordinary
+mandate may reduce amount-service, not the divisor or entitlement total;
+require the existing 30% plausibility screen, no shared-month allocation,
+no multiple independently rounded low mandates. EKHO requires at least the
+period minimum on downward-rounded converted gross, and shared-month
+minimum screen with ordinary wages (not a verified EKHO-specific formula).
+EFO is non-insured under the qualifying flat levy; its independent earning
+and full amount-service days remain a provisional hypothesis based on the
+reported recognised record. EFO days and base do not increase ordinary
+historical ceiling capacity. `assumedMixedIndependentEfoDays` is an explicit
+conditional annual input, never a new service inference. No overlapping
+insurance, ambiguous payment ownership, partial recognition, absences,
+long-term mandates or all-special years. Existing netting and contribution
+exemptions remain provisional; historical EKHO ambiguous reduced/private
+fund amounts rejected as in standalone preparation. Synthetic regression
+validation only; no new authentic document or official amount comparison.
+Release/export gates unchanged.

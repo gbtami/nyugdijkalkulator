@@ -59,9 +59,11 @@ export interface AnnualEarnings {
    * Outside the ordinary pension contribution ceiling; standard pension
    * netting remains a provisional approximation. Only prepared PDF rows. */
   assumedEfoOutsideCap?: number;
-  /** Conditional 2006–12 composition with fully covered wage days; the
+  /** Conditional 2006–12 composition with separately established paid days; the
    * shared ordinary cap excludes EFO and uses the income-year EKHO fraction. */
   assumedCappedMixedRegime?: true;
+  /** Disjoint recognised EFO days in a capped mixed PDF row: divisor only. */
+  assumedMixedIndependentEfoDays?: number;
   /** Distinct cap days, when verified; defaults to earning days for ordinary employees.
    * Zero is permitted only for an EFO-only historical row. */
   capDays?: number;
@@ -144,7 +146,11 @@ export function netEarnings(input: AnnualEarnings) {
   const efoOutsideCap=input.assumedEfoOutsideCap;
   const cappedMixed=input.assumedCappedMixedRegime===true;
   const mixedHistoricalMandate=input.assumedMandatePeriod==='1997-2012-composed-standard';
-  if(input.assumedCappedMixedRegime!==undefined&&(!cappedMixed||year<2006||year>2012||input.capAlreadyApplied!==true||input.capDays!==actualDays||
+  const independentEfoDays=input.assumedMixedIndependentEfoDays;
+  if(independentEfoDays!==undefined&&(!cappedMixed||!Number.isSafeInteger(independentEfoDays)||independentEfoDays<=0||
+    efoOutsideCap===undefined||independentEfoDays>efoOutsideCap/1370||independentEfoDays>(year===2010?153:Y)||capDays!==actualDays-independentEfoDays||capDays<1))
+    throw new RangeError('Unsupported independent mixed EFO days');
+  if(input.assumedCappedMixedRegime!==undefined&&(!cappedMixed||year<2006||year>2012||input.capAlreadyApplied!==true||input.capDays!==actualDays-(independentEfoDays??0)||
     (efoOutsideCap===undefined&&input.assumedEkhoBase===undefined)||exempt||insured.length||synthetic||
     input.assumedEarlyEntrepreneurBase!==undefined||input.assumedHistoricalRegime!==undefined||input.assumedHistoricalPartialWindow!==undefined||input.assumedSequentialHistoricalMandateBase!==undefined||
     (input.assumedMandatePeriod!==undefined&&!mixedHistoricalMandate)))throw new RangeError('Unsupported assumed capped mixed regime');
@@ -198,7 +204,7 @@ export function netEarnings(input: AnnualEarnings) {
       (earlyMandate||historicalMixedMandate)?daily!==null&&input.capAlreadyApplied===true&&((pre1997Mandate||composedHistorical)?mandateBase<=regular:mandateBase<regular):
       daily===null&&input.capAlreadyApplied===undefined;
     if(rateTenths===undefined||!capValid||((pre1997Mandate||composedHistorical)&&((!cappedMixed&&input.assumedEkhoBase!==undefined)||input.assumedEarlyEntrepreneurBase!==undefined||input.assumedHistoricalRegime!==undefined||input.assumedHistoricalPartialWindow!==undefined||input.assumedSequentialHistoricalMandateBase!==undefined))||
-      !Number.isSafeInteger(mandateBase)||mandateBase<=0||mandateBase>regular||(bonus&&!concurrent2010&&!composedMandate&&!composedH1&&!composedHistorical&&!pre1997Mandate)||exempt||insured.length||synthetic||(pre1997Mandate&&year<=1993?input.capDays!==undefined:(pre1997Mandate||composedHistorical)?input.capDays!==actualDays:input.capDays!==undefined)||(concurrent2010&&days>=Y))
+      !Number.isSafeInteger(mandateBase)||mandateBase<=0||mandateBase>regular||(bonus&&!concurrent2010&&!composedMandate&&!composedH1&&!composedHistorical&&!pre1997Mandate)||exempt||insured.length||synthetic||(pre1997Mandate&&year<=1993?input.capDays!==undefined:(pre1997Mandate||composedHistorical)?input.capDays!==actualDays-(independentEfoDays??0):input.capDays!==undefined)||(concurrent2010&&days>=Y))
       throw new RangeError('Unsupported assumed mandate scenario');
     const afterContributions=roundProduct(mandateBase,1000-rateTenths,1000);
     assumedMandateContribution={gross:mandateBase,rate:rateTenths/10,afterContributions,contributions:mandateBase-afterContributions};

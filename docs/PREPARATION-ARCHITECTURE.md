@@ -578,3 +578,30 @@ individual family confirmations, and a separate historical ceiling scope.
 Reuse the detailed historical mandate subset and conditional 2010
 post-Jan-10 window. No new rates, separate day paths, clipping or
 release/export permissions. See LEGAL-EVIDENCE phase 257.
+
+### Phase 258 — separately recognised mixed-regime periods
+
+Extend the phase 257 orchestrator with disjoint, fully recognised special
+periods, each with a single exact category/date match and no competing
+payment envelope. Keep at least one prepared ordinary wage period and two
+special families. Payment-only special records still require ordinary paid
+coverage. Reuse the phase 244 mandate period service screen and reduction,
+phase 253 converted EKHO minimum screen and shared-month wage/EKHO check,
+and phase 237–238 EFO independent-day hypothesis. Never infer recognition
+from a payment. Reject independent mandate periods sharing a month with
+another relationship or more than one low mandate period; do not pool
+income to cure a low mandate. All overlapping insurance, partial recognition,
+absences and long-term mandates stay blocked in this path.
+
+The ledger is unchanged. Record the matched refs, divisor days and amount
+service days for each independent period; require one separate scoped
+confirmation per independent family. The authority's entitlement total
+is not increased. Apply only the separately calculated mandate reduction
+in both estimation modes. For 2006–12, cap days equal total paid days less
+independent EFO days. The annual engine requires the explicit capped mixed
+marker and, when cap days differ, `assumedMixedIndependentEfoDays`, with
+consistent positive days and plausible EFO base. It repeats the same cap
+and subset checks; this is not independently verified source evidence.
+Also carry the historical EKHO reduced/private-rate ambiguity screen into
+the mixed path. No new legal parameters, release/export permissions or
+legacy retirement. See LEGAL-EVIDENCE phase 258.

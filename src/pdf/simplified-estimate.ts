@@ -293,6 +293,10 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     // Tny 43(1) establishes unique service days, not how overlapping
     // sub-minimum bases are combined under Tny 39 and Vhr 56. The
     // concurrent years retain the explicitly disclosed no-reduction fallback.
+    if(entry.status==='mixed-regime-scenario') {
+      reduction+=entry.trace.independentPeriods?.reduce((sum,t)=>sum+t.days-t.amountDays,0)??0;
+      continue;
+    }
     if(entry.status==='composed-mandate-scenario') {
       reduction+=entry.trace.independentService?.reduce((sum,t)=>sum+t.insuredDays-t.amountDays,0)??0;
       continue;
@@ -469,7 +473,7 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
     if(!('row' in entry))return [];
     const fallback:DetailedYearPlan={year:entry.year,status:'simplified',reason:'Nincs további alkalmazott részletes szabály; az egyszerűsített éves adatokat megtartjuk.'};
     if(entry.status==='mixed-regime-scenario') {
-      const reason='Külön közölt alapokat feltételezünk; az EFO-ra az egyszerűsített levonás, az EKHO-ra a feltételezett külön nettósítás, minden keresetre közös adószámítás vonatkozik. A szolgálati idő és az osztónapok változatlanok.';
+      const reason='Külön közölt alapokat feltételezünk; az EFO-ra az egyszerűsített levonás, az EKHO-ra a feltételezett külön nettósítás, minden keresetre közös adószámítás vonatkozik. A két módszer osztónapjai és szolgálati ideje azonosak.';
       if(entry.year<=2012&&entry.trace.mandateBase)return [{year:entry.year,status:'estimated',row:{...entry.row,assumedMandateBase:entry.trace.mandateBase,assumedMandatePeriod:'1997-2012-composed-standard'},reason:reason+' A megbízási alapra feltételezett '+(entry.trace.mandateRateTenths!/10)+'%-os levonást alkalmazunk; a szokásos járulékrend és a közös plafon feltételezett.'}];
       if(entry.year<2020&&entry.trace.mandateBase)return [{year:entry.year,status:'estimated',row:{...entry.row,assumedMandateBase:entry.trace.mandateBase,assumedMandatePeriod:'2013-2019-composed-standard'},reason:reason+' A megbízási alapra feltételezett 17%-os levonást alkalmazunk.'}];
       if(entry.year===2020&&entry.trace.oldLawBase)return [{year:entry.year,status:'estimated',row:{...entry.row,assumedMandateBase:entry.trace.oldLawBase,assumedMandatePeriod:'2020-H1-composed-standard'},reason:reason+' A július 1. előtti külön megbízási alapra feltételezett 17%-os, a későbbi megbízásra 18,5%-os levonást alkalmazunk; a kifizetési időszak és a különleges átmeneti szabályok, kedvezmények hiánya feltételezett.'}];

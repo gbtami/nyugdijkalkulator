@@ -782,3 +782,16 @@ conservative EKHO envelope screens and historical standard mandate rates,
 including the 2010 Jan 11 boundary. Add a scoped cap assumption, explicit
 engine guard, UI explanations and synthetic boundary/combination tests.
 Evidence D/U and release gates unchanged. Next: independent mixed periods.
+
+### Phase 258 — disjoint independent mixed periods
+
+Compose separately recognised mandate, EFO and EKHO periods with ordinary
+wages through the existing ledger. Require exclusive matching full records
+and separate family day assumptions; retain the authority's entitlement
+service total, reduce amount-service only for one eligible low mandate,
+exclude independent EFO days from the ordinary historical cap. Annual
+netting validates the explicit cap-day difference and retains the original
+EKHO base check. Preserve timing, ordinary floor, overlap, absence and
+release/export restrictions. Evidence D/U, no new rates or independent
+validation. Next: long-term mandate integration and remaining overlap cases
+before retiring adapters.
