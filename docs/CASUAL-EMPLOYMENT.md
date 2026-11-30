@@ -32,3 +32,56 @@ Phase 225 factors the fixed interval amount comparison through
 only supplies possible amounts, not legal eligibility or netting. The original
 conditional preparation window remains unchanged pending the dated rule audit
 and component migration in [PREPARATION-ARCHITECTURE](PREPARATION-ARCHITECTURE.md).
+
+## Phase 236 — composed EFO, uncapped ordinary employment
+
+For the 2026 award preview, the new `efoMonetaryComponent` recognises a
+reported positive statutory EFO base and matching theoretical 10% contribution
+in a separate, exact-category row with no other positive monetary fields.
+The date-reference check reuses fixed daily bases (2010-08-01–2022-06-30)
+and the existing percentage helper (2022-07-01–2026-12-31). Rechecked Efo
+§10(2) in historical versions [.1](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.1),
+[.11](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.11), [.15](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.15),
+[.26](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.26), [.28](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.28),
+and [.30](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.30); effective intervals and
+amendments as above. Sum the individually rounded daily bases, including
+minimum-wage changes. For rows starting after 2025-02-01 consider either
+inception regime where possible; a matching total establishes neither
+inception nor subtype. Rows crossing July 2022 and the additional 2026
+agricultural tier without independent eligibility remain unsupported. The
+percentage candidates assume a qualifying relationship in the new regime;
+there is no inference of employer levy, statutory limits or actual wages.
+
+The 2026-09-27 Tny §22(6)(a) requires a deduction calculated from historical
+statutory contribution rates, not actual withholding, followed by notional
+income tax in §22(6)(b). Vhr §15 (2026-07-01 consolidation
+[.101](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101)) governs this
+netting. Efo §§8(3),9,10(1) establish actual flat-levy treatment, actual PIT
+rules and pension eligibility without ordinary Tbj insurance, not an explicit
+pension-specific deduction rate. MÁK individual-account guidance describes
+the contribution as theoretical. Neither a zero deduction nor a 10% nor a
+standard wage deduction is established as the exact EFO-specific legal rule.
+Keep the existing standard annual netting fallback explicitly provisional in
+both modes. Incomplete legal verification is a developer responsibility,
+separate from missing PDF evidence; neither is cured by a user confirmation.
+No legal evidence promotion or public approval.
+
+`composedEfoPreparation` consumes independently prepared, disjoint ordinary
+relationships in the uncapped 2013-01-01–2026-12-31 income regime. No individual
+sample-year gate. Exact ordinary wage/insurance matches, full amount service,
+shared-month minimum guard and sufficient relationship-local floor evidence
+are required. EFO intervals must be disjoint and wholly inside a matched
+ordinary period, away from all absence envelopes; count-only absence ownership
+must not make an EFO date ambiguous. Each source monetary cell participates
+once in a combined ledger: base as regular earnings, theoretical contribution
+as corroboration, no additional divisor/service days. Annual notional tax is
+applied once. No new ordinary floor or low-pay service inference. EFO fallback
+and ordinary monthly no-uplift are separately scoped assumptions; all required
+scopes must be accepted. Legacy year-based scenarios remain unchanged for
+compatibility. UI and coverage audit prefer the migrated path. Historical
+2010–2012 capped interaction, AM stamps, April–July 2010 transitional regime,
+EFO outside ordinary earning days or EFO-only service, overlapping EFO records,
+benefits and other income categories still require independent legal/day rules.
+Synthetic complete careers across 2013–2026, boundary amounts, separate
+confirmations, malformed/overlapping rows, reordered records and legacy amount
+parity are tested. No independent official pension amount or release change.

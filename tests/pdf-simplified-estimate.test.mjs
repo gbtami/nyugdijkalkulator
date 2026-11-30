@@ -1,3 +1,5 @@
+import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
+import {efoIntervalBaseCandidates} from '../dist/pdf/casual-employment-reference.js';
 import {cappedOrdinaryAbsenceScope,ordinaryAbsenceScope,ordinaryAbsencePreparation,reconcileOrdinaryAbsences} from '../dist/pdf/ordinary-absence.js';
 import {ordinaryDailyCeiling,ordinaryModernFloor,ordinaryTransitionCeiling} from "../dist/pdf/ordinary-money.js";
 import {partialInsuranceBaseline} from '../dist/pdf/partial-insurance-baseline.js';
@@ -5113,4 +5115,93 @@ test('transition composition supports daily-only 1993 disjoint periods with unlo
   const r=get(l),p=prepareSimplifiedPdf(r,cappedConfirmation(r,1993)),e=year(p,1993);
   assert.equal(p.status,'prepared');assert.equal(e.row.days,178);assert.equal(e.trace.transitionCeiling.cappedPeriodMonths,0);
   assert.deepEqual(e.trace.transitionCeiling.allocationBuckets,[{period:'1993-03..12',ceiling:445000,possibleGross:393000}]);
+});
+
+// Phase 236: independent ordinary/EFO components; do not use sample-year gates.
+function generalEfoCareer(y,date=`${y}-03-01`,base=5480) {
+  const l=y===2026?modernComposedCareer(y,'exact'):composedOrdinaryCareer(y,'exact');
+  const end=new Date(Date.parse(date)+86400000).toISOString().slice(0,10);
+  l.earnings.push(wage(y,{serial:999,category:'casual-employment',casualEmploymentEvidence:true,start:date,end,regular:null,contributionBase:base,paidPensionContribution:base/10}));
+  return l;
+}
+for(let y=2013;y<=2026;y++)test(`composed EFO and disjoint ordinary absences through annual engine ${y}`,()=>{
+  const date=`${y}-03-01`,base=y>=2023?({2023:13000,2024:15000,2025:24400,2026:27200}[y]):5480;
+  const l=generalEfoCareer(y,date,base),r=get(l),c=composedEfoPreparation(r,year(r,y));
+  assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  const acceptance=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,acceptance),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'concurrent-efo-scenario');
+  assert.deepEqual(e.row,{year:y,regular:5000000+base,bonus:70000,exempt:0,days:l.earnings.slice(0,3).reduce((n,w)=>n+days(w.start,w.end),0)-10});
+  assert.equal(e.trace.monetaryCells.length,42);
+  assert.equal(e.trace.monetaryCells.find(c=>c.source.serial===999&&c.source.field==='paidPensionContribution').role,'corroborating');
+  assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  if(y>=2020) {
+    assert.equal(c.scopes.length,2);
+    for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,s)),y).status,'unavailable');
+  }
+  const estimate=estimatePdfComparison(r,acceptance);assert.equal(estimate.status,'calculated');
+  assert.equal(estimate.result.detailed.status,'conditional-calculated');
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  l.earnings.reverse();l.insurance.reverse();const reversed=get(l),rc=composedEfoPreparation(reversed,year(reversed,y));
+  assert.deepEqual(estimatePdfComparison(reversed,accepted(reversed,...rc.scopes)).result,estimate.result);
+});
+test('new EFO component uses July 2022 and December 2023 rate changes without guessing base from actual pay',()=>{
+  assert.deepEqual(efoIntervalBaseCandidates('2022-06-30','2022-07-01'),[]);
+  assert.deepEqual(efoIntervalBaseCandidates('2022-07-01','2022-07-02'),[5600,11200]);
+  assert.deepEqual(efoIntervalBaseCandidates('2023-11-30','2023-12-01'),[6900,14000]);
+  assert.deepEqual(efoIntervalBaseCandidates('2025-02-02','2025-02-02'),[4100,6100,8100,12200]);
+  assert.deepEqual(efoIntervalBaseCandidates('2026-03-01','2026-03-01'),[6800,13600,27100]);
+  const l=generalEfoCareer(2022,'2022-07-01',11200),r=get(l),c=composedEfoPreparation(r,year(r,2022));
+  assert.ok(c);assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+for(const [name,mutate] of [
+  ['EFO in unpaid leave',l=>Object.assign(l.earnings.at(-1),{start:'2018-02-05',end:'2018-02-06'})],
+  ['EFO outside ordinary pay',l=>Object.assign(l.earnings.at(-1),{start:'2018-04-05',end:'2018-04-06'})],
+  ['duplicate EFO source',l=>l.earnings.push({...l.earnings.at(-1),serial:998})],
+  ['invalid base',l=>l.earnings.at(-1).contributionBase=5481],
+  ['extra earnings',l=>l.earnings.at(-1).regular=100],
+  ['count-only absence with ambiguous paid day',l=>Object.assign(l.earnings[3],{start:'2018-01-01',end:'2018-03-31'})],
+  ['additional overlapping wage',l=>l.earnings.push({...l.earnings[0],serial:998})],
+])test(`composed EFO rejects ${name}`,()=>{
+  const l=generalEfoCareer(2018);mutate(l);const r=get(l);
+  assert.equal(composedEfoPreparation(r,year(r,2018)),undefined);assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+});
+test('migrated full-year EFO preserves legacy pension amount in old scenario years',()=>{
+  for(const y of [2017,2021,2022]) {
+    const r=get(concurrentEfoFixture(y).layout),c=composedEfoPreparation(r,year(r,y));assert.ok(c);
+    const old=estimatePdfComparison(r,[y]),next=estimatePdfComparison(r,accepted(r,...c.scopes));
+    assert.deepEqual(next.result,old.result);
+  }
+});
+
+test('modern EFO with checked monthly floors needs only EFO confirmation',()=>{
+  const l=modernMonthlyComposition('exact');l.earnings.push(wage(2020,{serial:999,category:'casual-employment',casualEmploymentEvidence:true,
+    start:'2020-10-12',end:'2020-10-13',regular:null,contributionBase:5480,paidPensionContribution:548}));
+  const r=get(l),c=composedEfoPreparation(r,year(r,2020));assert.ok(c);assert.equal(c.scopes.length,1);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes)),e=year(p,2020);
+  assert.equal(p.status,'prepared');assert.equal(e.contributionFloorUnresolved,undefined);
+  assert.equal(e.trace.assumedOrdinaryFloor,false);assert.equal(e.row.regular,1005480);assert.equal(e.row.days,113);
+});
+test('composed EFO UI discloses both assumptions and resets confirmations',async()=>{
+  const r=get(generalEfoCareer(2025,'2025-03-01',24400)),view=await renderPreview(r);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2025: EFO feltételes számítása');assert.ok(action);
+  assert.match(previewText(view),/EFO külön nettósítása nem igazolt/);
+  assert.match(previewText(view),/havi járulékalapjának emelését külön feltételezésként kizárjuk/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {
+    action.click();const next=view.replacement;assert.match(previewText(next),/Feltételes számítás: 2025/);
+    assert.ok(previewFind(next,n=>n.className==='pdf-estimate-comparison'));
+    const reset=previewFind(next,n=>n.tag==='button'&&n.textContent==='Vissza az automatikus tesztszámításhoz');assert.ok(reset);reset.click();
+    assert.match(previewText(next.replacement),/Nem előkészíthető évek: 2025/);
+  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('fixed EFO component dates cover August 2010 onward but capped annual composition is not enabled',()=>{
+  assert.deepEqual(efoIntervalBaseCandidates('2010-07-31','2010-07-31'),[]);
+  for(const date of ['2010-08-01','2011-03-01','2012-02-29'])assert.deepEqual(efoIntervalBaseCandidates(date,date),[1370,2740]);
+  for(const y of [2010,2011,2012]) {
+    const {layout}=concurrentEfoFixture(y),r=get(layout);
+    assert.equal(composedEfoPreparation(r,year(r,y)),undefined);
+    assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+  }
 });

@@ -353,3 +353,18 @@ per-relationship complete capped months, count-only regime restrictions and
 record-scoped acceptance. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
 All income years now have supported single and disjoint ordinary absence
 cases; this does not establish general concurrent or mixed-category support.
+
+### Phase 236 — compose ordinary and EFO monetary components
+
+Use the effective-date EFO reference for each independently validated EFO
+record, combine its monetary decisions with the ordinary relationship ledger,
+and reuse the disjoint ordinary minimum and floor checks. In the first
+uncapped 2013–2026 composition, EFO must be wholly covered by established
+ordinary paid days. No additional day inference. Require separate scopes for
+EFO eligibility/netting fallback and any ordinary monthly no-uplift fallback;
+accepting just one is insufficient. New scope paths work without arbitrary
+year lists, legacy adapters remain for compatibility. See [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md).
+Future migrations must resolve the capped interaction and independent EFO
+service/divisor days rather than merely extending the date range. Legal
+uncertainty belongs to developers; missing source facts may warrant clearly
+labelled estimates. Do not equate conditional acceptance with verified law.

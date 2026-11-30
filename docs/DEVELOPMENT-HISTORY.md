@@ -579,3 +579,9 @@ malformed/ambiguous evidence. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
   conditional source attribution. Preserve uncapped amounts, original gross,
   pre-1997 service and single-source behaviour. No partial monthly allocation,
   new rates, independent official result or release-gate change.
+
+- Phase 236: compose independently accounted EFO bases with disjoint ordinary
+  employment components in the uncapped regime (2013–2026). Reuse dated
+  statutory references, shared minimum/floor checks and annual ledger; require
+  separate scoped EFO and monthly-floor assumptions. Retain legacy adapters,
+  explicit unresolved EFO netting and independent EFO-day/ceiling restrictions.

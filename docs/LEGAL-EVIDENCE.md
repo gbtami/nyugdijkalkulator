@@ -560,3 +560,11 @@ Full-service, scope and source-accounting restrictions retained; no floor
 uplift, allocation, exemption or evidence-status expansion. See
 PARTIAL-INSURANCE phase 234. Synthetic end-to-end tests, no new independent
 award observations or public release approval.
+
+Phase 236 **ORD-31 (D)**: Efo §10(2) effective-date base candidates and
+uncapped ordinary/EFO composition 2013–2026 for 2026 awards. Existing fixed
+and percentage references, including 2022/2025/2026 transitions, are reused;
+see [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md) for precise scope and sources.
+Tny §22(6) / Vhr §15 EFO-specific deduction remains unverified (U). Reported
+theoretical contribution corroborates the pension base; it is not a deduction.
+No new service or ceiling interpretation, official validation or release gate.

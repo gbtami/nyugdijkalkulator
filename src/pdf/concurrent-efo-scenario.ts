@@ -6,7 +6,8 @@ import {completeYearSources,emptyOrZero as zero,inclusiveSpan as span,nonnegativ
 import {fixedEfoIntervalBaseCandidates} from './casual-employment-reference.js';
 
 const special=(r:SourceRow)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.paidSickLeaveEvidence;
-export interface ConcurrentEfoTrace {salary:number;bonus:number;efoBase:number;efoDays:number;records:number;days:number}
+import type {AccountedMonetaryCell} from './preparation-contracts.js';
+export interface ConcurrentEfoTrace {salary:number;bonus:number;efoBase:number;efoDays:number;records:number;days:number;monetaryCells?:readonly AccountedMonetaryCell[];assumedOrdinaryFloor?:boolean}
 
 /** Explicit simplified annual-method fallback, not an EFO-specific tax rule.
  * All EFO days are already covered by one full ordinary wage year. No new

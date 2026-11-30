@@ -64,7 +64,7 @@ export type OrdinaryAbsencePreparation={status:'not-applicable'}|{status:'unreso
 };
 const special=(r:SourceRow)=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit;
 const absenceHint=(r:SourceRow)=>r.unpaidLeave||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit;
-const kind=(r:EarningsRow):OrdinaryAbsence['kind']|undefined=>special(r)||r.category!=='unpaid'?undefined:
+export const ordinaryAbsenceKind=(r:EarningsRow):OrdinaryAbsence['kind']|undefined=>special(r)||r.category!=='unpaid'?undefined:
   supportedSickness(r)?'sickness':r.unpaidLeave&&!r.sicknessBenefit&&!r.accidentSicknessBenefit&&!r.childCareSicknessBenefit?'leave':undefined;
 
 /** Ordinary regimes (1988–91, 1992–2012 conditional, 2013–19, 2020–26 conditional), 2026 award.
@@ -89,13 +89,13 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
     insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||wages.length+absences.length!==earnings.length||
     i.category!=='employee'||(i.tenHourWorkdays!==undefined&&!emptyOrZero(i.tenHourWorkdays))||w.start<review.coverage.start||w.end>review.coverage.end||w.end>=review.start||
     [i,w,...absences].some(special)||[i,w].some(absenceHint)||!positiveMoney(w.regular)||!emptyOrZero(w.unpaidDays)||
-    ((capped||transition)&&!positiveMoney(w.paidPensionContribution))||absences.some(a=>!kind(a)))return fail('unsupported-source');
+    ((capped||transition)&&!positiveMoney(w.paidPensionContribution))||absences.some(a=>!ordinaryAbsenceKind(a)))return fail('unsupported-source');
   return prepareOrdinaryRelationship(year,i,w,absences);
 }
 
 /** A matched relationship, independent of how many other relationships the
  * annual caller has established. Never annualise tax at this level. */
-function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferAnnualCeiling=false):OrdinaryAbsencePreparation {
+export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferAnnualCeiling=false):OrdinaryAbsencePreparation {
   const early=year>=1988&&year<=1991,capped=year>=1994&&year<=2012,transition=year===1992||year===1993,modern=year>=2020&&year<=2026;
   // A fully recognised multi-year insurance row can establish the exact
   // annual recognised days by clipping. Never distribute a service deficit
@@ -107,7 +107,7 @@ function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,ab
       w.end!== (i.end>`${year}-12-31`?`${year}-12-31`:i.end))return fail('unsupported-source');
     recognised=inclusiveSpan(w);
   }
-  const d=reconcileOrdinaryAbsences(w,recognised,absences.map(a=>({start:a.start,end:a.end,kind:kind(a)!,days:a.unpaidDays??0})));
+  const d=reconcileOrdinaryAbsences(w,recognised,absences.map(a=>({start:a.start,end:a.end,kind:ordinaryAbsenceKind(a)!,days:a.unpaidDays??0})));
   if(d.status==='unresolved')return d;
   const ledger=ordinaryGrossAccounting(year,w,absences);
   if(!ledger)return fail('unsupported-source');
@@ -153,6 +153,19 @@ function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,ab
     ...(!d.countOnlyAbsenceDays&&service.amountDays<service.insuredDays?{proportionalService:service}:{})};
 }
 
+/** Full-service screen when disjoint relationships share a month. The union
+ * of complete employment envelopes is a minimum-reference upper bound; no
+ * count-only absence dates are invented. Caller establishes disjointness. */
+export function combinedOrdinaryMinimum(year:number,ordered:readonly CalendarInterval[],regular:number):{upperBound?:number}|undefined {
+  if(year<1997||!ordered.some((i,k)=>k>0&&i.start.slice(0,7)===ordered[k-1]!.end.slice(0,7)))return {};
+  const iso=(d:number)=>new Date(d).toISOString().slice(0,10);
+  const gaps=ordered.flatMap((i,k)=>k>0&&Date.parse(i.start)>Date.parse(ordered[k-1]!.end)+DAY_MS?
+    [{start:iso(Date.parse(ordered[k-1]!.end)+DAY_MS),end:iso(Date.parse(i.start)-DAY_MS)}]:[]);
+  const union=proportionalPeriodService(ordered[0]!.start,ordered.at(-1)!.end,regular,[],gaps);
+  if(!union||union.amountDays!==union.insuredDays)return;
+  return {upperBound:union.minimumWageTotal};
+}
+
 /** First composition migration: disjoint, exactly matched employee periods
  * in the existing uncapped, early transition, daily-ceiling and modern floor regimes. Dates establish
  * unambiguous ownership, not employer identity. For capped years defer the
@@ -169,7 +182,7 @@ function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insura
     insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||wages.length+absences.length!==earnings.length||
     [...insurance,...earnings].some(r=>!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start||special(r))||
     insurance.some(i=>i.category!=='employee'||!emptyOrZero(i.tenHourWorkdays??null))||
-    [...insurance,...wages].some(absenceHint)||wages.some(w=>!positiveMoney(w.regular)||!emptyOrZero(w.unpaidDays)||((capped||transition)&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!kind(a)))return fail('unsupported-source');
+    [...insurance,...wages].some(absenceHint)||wages.some(w=>!positiveMoney(w.regular)||!emptyOrZero(w.unpaidDays)||((capped||transition)&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!ordinaryAbsenceKind(a)))return fail('unsupported-source');
   const components:Extract<OrdinaryAbsencePreparation,{status:'prepared'}>[]=[];
   const relationships:NonNullable<OrdinaryAbsenceTrace['relationships']>[number][]=[];
   const used=new Set<EarningsRow>(),transitionComponents:TransitionCeilingComponent[]=[];
@@ -214,15 +227,9 @@ function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insura
   // minima alone might understate a complete February's monthly reference.
   // Also establish full service under the union's full-coverage upper bound,
   // ignoring all absences (not placing count-only days). Gaps are known dates.
-  let combinedMinimumUpperBound:number|undefined;
-  if(year>=1997&&ordered.some((i,k)=>k>0&&i.start.slice(0,7)===ordered[k-1]!.end.slice(0,7))) {
-    const iso=(d:number)=>new Date(d).toISOString().slice(0,10);
-    const gaps=ordered.flatMap((i,k)=>k>0&&Date.parse(i.start)>Date.parse(ordered[k-1]!.end)+DAY_MS?
-      [{start:iso(Date.parse(ordered[k-1]!.end)+DAY_MS),end:iso(Date.parse(i.start)-DAY_MS)}]:[]);
-    const union=proportionalPeriodService(ordered[0]!.start,ordered.at(-1)!.end,regular,[],gaps);
-    if(!union||union.amountDays!==union.insuredDays)return fail('multiple-service-unresolved');
-    combinedMinimumUpperBound=union.minimumWageTotal;
-  }
+  const combinedMinimum=combinedOrdinaryMinimum(year,ordered,regular);
+  if(!combinedMinimum)return fail('multiple-service-unresolved');
+  const combinedMinimumUpperBound=combinedMinimum.upperBound;
   // The monthly floor is relationship-specific. Never let a high wage in
   // another contract cure an unresolved floor. Retain each local screen,
   // and mark the annual fallback if ANY component depends on it.

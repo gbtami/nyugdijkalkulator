@@ -54,3 +54,26 @@ export function efoDailyBaseReference(date:string,relationshipStart:string,kind:
   }
   return Math.round(minimumWage(date.slice(0,7)+'-01')*rate/1_000_000)*100;
 }
+
+/** Candidate amounts, not subtype or inception identification. Refuse a row
+ * crossing the July 2022 introduction. For 2025 consider either inception
+ * regime where possible; preserve the reported total, never reconstruct pay.
+ * The additional agricultural tier needs independent eligibility evidence. */
+export function efoIntervalBaseCandidates(start:string,end:string):number[] {
+  if(!validDay(start)||!validDay(end)||start>end||start.slice(0,4)!==end.slice(0,4))return [];
+  if(end<'2022-07-01')return fixedEfoIntervalBaseCandidates(start,end);
+  if(start<'2022-07-01'||end>'2026-12-31')return [];
+  const inceptions=[start];
+  if(start>='2025-02-02'&&start<'2026-01-01')inceptions.push('2025-02-01');
+  const amounts=new Set<number>();
+  for(const inception of inceptions)for(const kind of ['agricultural-seasonal','tourism-seasonal','casual','film-extra'] as const) {
+    let total=0;
+    for(let d=Date.parse(start);d<=Date.parse(end);d+=86400000) {
+      const base=efoDailyBaseReference(new Date(d).toISOString().slice(0,10),inception,kind);
+      if(base===undefined)return [];
+      total+=base;
+    }
+    amounts.add(total);
+  }
+  return [...amounts].sort((a,b)=>a-b);
+}

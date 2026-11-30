@@ -1,3 +1,4 @@
+import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
 import {ordinaryAbsenceScope} from '../dist/pdf/ordinary-absence.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
 // Local development coverage audit, not a financial export or approval to
@@ -34,7 +35,9 @@ export function coverageAudit(review) {
   for(const year of unavailable) {
     const entry=review.years.find(e=>e.year===year);
     const scope=entry?ordinaryAbsenceScope(review,entry):undefined;
-    if(scope)confirmations.push(confirmPreparationAssumption(review,scope));else legacyYears.push(year);
+    const efo=entry?composedEfoPreparation(review,entry):undefined;
+    if(efo)confirmations.push(...efo.scopes.map(s=>confirmPreparationAssumption(review,s)));
+    else if(scope)confirmations.push(confirmPreparationAssumption(review,scope));else legacyYears.push(year);
   }
   const conditional=unavailable.length?estimatePdfComparison(review,{legacyYears,confirmations}):automatic;
   return {automatic:summarize(automatic),allExistingScenarios:summarize(conditional),

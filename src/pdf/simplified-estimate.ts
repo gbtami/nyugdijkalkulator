@@ -1,3 +1,4 @@
+import {composedEfoPreparation} from './efo-composition.js';
 import {ordinaryAbsenceScope,ordinaryAbsencePreparation,type AbsenceFailure} from './ordinary-absence.js';
 import {legacyAssumptionAccepted,missingPreparationAssumptions,type PreparationAcceptance} from './preparation-contracts.js';
 import {concurrentEfoScenario,type ConcurrentEfoTrace} from './concurrent-efo-scenario.js';
@@ -108,6 +109,10 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     !Number.isSafeInteger(review.recognisedDays)||review.recognisedDays<15*365||review.recognisedDays>30000) blockers.push('service-unavailable');
   for(const entry of review.years) {
     const {year,issues}=entry;
+    const composedEfo='confirmations' in acceptance?composedEfoPreparation(review,entry):undefined;
+    if(composedEfo&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composedEfo.scopes,acceptance).length===0) {
+      const {row,trace}=composedEfo;years.push({year,status:'concurrent-efo-scenario',row,trace});continue;
+    }
     const efo=legacyAssumptionAccepted(review,year,'concurrent-efo',acceptance)?concurrentEfoScenario(review,entry):undefined;
     if(efo) {years.push({year,status:'concurrent-efo-scenario',...efo});continue;}
     const ekho=legacyAssumptionAccepted(review,year,'ekho',acceptance)?ekhoScenario(review,entry):undefined;
@@ -239,7 +244,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     if(floor&&ordinary) {
       entry.contributionFloor=floor;
       entry.row={...entry.row,regular:floor.pensionBase};
-    } else if('row' in entry&&!(entry.status==='partial-insurance-baseline'&&(entry.trace.modernFloor?.mode==='single-month-no-uplift'||entry.trace.modernFloor?.mode==='composed-no-uplift'))&&entry.year>=2020&&sourceRecordsForYear(review,entry.year).earnings.some(e=>e.category==='employee'&&e.end>='2020-09-01')) {
+    } else if('row' in entry&&!(entry.status==='partial-insurance-baseline'&&(entry.trace.modernFloor?.mode==='single-month-no-uplift'||entry.trace.modernFloor?.mode==='composed-no-uplift'))&&!(entry.status==='concurrent-efo-scenario'&&entry.trace.assumedOrdinaryFloor===false)&&entry.year>=2020&&sourceRecordsForYear(review,entry.year).earnings.some(e=>e.category==='employee'&&e.end>='2020-09-01')) {
       entry.contributionFloorUnresolved=true;
     }
     // Tny 43(1) establishes unique service days, not how overlapping
