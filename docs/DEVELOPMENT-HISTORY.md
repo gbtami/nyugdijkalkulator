@@ -660,3 +660,16 @@ capped later 1992 earnings, reject a single crossing mandate envelope,
 and preserve scoped assumptions, full recognised service and annual tax.
 See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md#phase-246--independent-primary-occupation-mandates-1988february-1992-d).
 Concurrent pre-1997 and long-term mandate composition remain open.
+
+## Phase 247 — conditional historical secondary mandate exclusion
+
+Extend mandate composition to the full statutory working-time primary-wage
+hypothesis before 1997, using an explicit excluded monetary-cell decision,
+separately scoped confirmation, and unique service-day reconciliation.
+Retain existing independent components and cap screens; no extra divisor or
+service days and no deductions on excluded income. The UI displays the
+excluded base. See PRIMARY-OCCUPATION and CONCURRENT-CONTRIBUTIONS phase
+247. Part-time supplementation, competing or partially overlapping
+occupations, unverified exemptions and real historical payroll reconstruction
+remain unresolved; do not turn these into mandatory applicant questions.
+Next planned regime: separately registered long-term mandates from 2026.

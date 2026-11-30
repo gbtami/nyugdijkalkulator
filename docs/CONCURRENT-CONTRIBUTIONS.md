@@ -596,3 +596,15 @@ excess, crossing envelopes, competing occupations, missing contribution,
 exempt wages, separate acceptance, full service, and netting. Independent
 validation, authentic source semantics, complete promulgated amendment
 chain and actual payment dates remain open. No public release gate change.
+
+## Phase 247 — pre-1997 secondary mandates (D)
+
+For the 2026 award prototype, [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md)
+phase 247 adds a separately confirmed **exclusion**, not a concurrent
+mandate netting rate: Tny §22(1)(a), Vhr §14(2), end-of-1996 R. §§93–95.
+When an ordinary wage is assumed to be full-statutory-time primary income,
+a wholly covered, separately reported secondary mandate is excluded.
+Its paid contribution is not used as a deduction or evidence of exemption.
+Existing historical contribution and cap rules apply only to included
+components. Part-time primary supplementation and unresolved 36-hour
+exemptions remain blocked. No new historical rate or verified source mapping.

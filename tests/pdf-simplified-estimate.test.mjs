@@ -5713,3 +5713,80 @@ test('early mandate composition refuses competing occupations and exempt wages',
     const l=earlyIndependentMandateCareer(1989);mutate(l);const r=get(l);assert.equal(composedMandatePreparation(r,year(r,1989)),undefined);
   }
 });
+
+// Phase 247: explicitly conditional exclusion of secondary mandates, not
+// inference of historical work hours or an automatic wage-only fallback.
+function historicalSecondaryMandateCareer(y,recognised=true) {
+  const l=earlyIndependentMandateCareer(y),m=l.earnings[0],w=l.earnings[1];
+  Object.assign(w,{start:m.start,end:m.end});
+  l.insurance[1]=insurance(w);
+  m.contributionBase=100000; // excluded base must not consume the assumed wage ceiling
+  if(!recognised) {l.insurance.shift();m.paidPensionContribution=0;}
+  resetComposedService(l);
+  if(recognised) {
+    const n=l.insurance.reduce((s,i)=>s+i.recognisedDays,0)-days(m.start,m.end);
+    Object.assign(l.serviceStatements[0],{years:Math.floor(n/365),days:n%365});
+  }
+  return l;
+}
+for(let y=1988;y<=1996;y++)for(const recognised of [true,false])test(`pre-1997 secondary mandate ${y}, ${recognised?'recognised overlap':'no separate insurance'}`,()=>{
+  const l=historicalSecondaryMandateCareer(y,recognised),r=get(l),before=structuredClone(r),c=composedMandatePreparation(r,year(r,y));
+  assert.ok(c,JSON.stringify({issues:year(r,y).issues,service:r.serviceIssues}));
+  assert.equal(c.trace.excludedSecondaryBase,100000);assert.equal(c.trace.mandateBase,0);
+  assert.equal(c.row.regular,60000);assert.equal(c.row.bonus,1000);assert.equal(c.row.days,30);
+  assert.equal(c.trace.monetaryCells.length,14);
+  assert.equal(c.trace.monetaryCells.find(t=>t.source.serial===901&&t.source.field==='contributionBase').role,'excluded');
+  if(y>=1992)assert.equal(c.trace.historicalCeiling,75000);else assert.equal(c.trace.historicalCeiling,undefined);
+  const scope=c.scopes.find(s=>s.rule==='composed-mandate-pre1997-secondary-exclusion');assert.ok(scope);
+  assert.equal(scope.sources.length,recognised?4:3);
+  assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
+  assert.equal(prepareSimplifiedPdf(r,[y]).status,'unavailable');
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))).status,'unavailable');
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared',JSON.stringify(p.blockers));
+  assert.equal(p.input.serviceDays,7335);assert.equal(p.input.amountServiceDays,7335);
+  assert.ok(p.assumptions.includes('confirmed-mandate-pre1997-secondary-exclusion'));
+  const d=prepareDetailedPlan(p.years,true).find(t=>t.year===y);assert.equal(d.status,'estimated');assert.equal(d.row.assumedMandateBase,undefined);
+  assert.equal(netEarnings(d.row).eligibleGross,61000);
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+  assert.deepEqual(r,before);
+  l.earnings.reverse();l.insurance.reverse();const reversed=get(l),rc=composedMandatePreparation(reversed,year(reversed,y));assert.deepEqual(rc.row,c.row);
+});
+test('pre-1997 secondary exclusion composes with disjoint independent mandate',()=>{
+  const l=historicalSecondaryMandateCareer(1996,true),m={...l.earnings[0],serial:903,start:'1996-08-01',end:'1996-08-31',contributionBase:60000};
+  l.earnings.push(m);l.insurance.push(insurance(m,{category:'contractor'}));
+  const n=l.insurance.reduce((s,i)=>s+i.recognisedDays,0)-30;
+  Object.assign(l.serviceStatements[0],{years:Math.floor(n/365),days:n%365});
+  const r=get(l),c=composedMandatePreparation(r,year(r,1996));assert.ok(c);
+  assert.equal(c.trace.excludedSecondaryBase,100000);assert.equal(c.trace.mandateBase,60000);
+  assert.equal(c.row.days,61);assert.equal(c.row.regular,120000);assert.equal(c.row.capDays,61);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7366);assert.equal(p.input.amountServiceDays,7366);
+  const d=prepareDetailedPlan(p.years,true).find(t=>t.year===1996);assert.equal(netEarnings(d.row).assumedMandateContribution.gross,60000);
+});
+test('secondary exclusion ends in 1996; 1997 covered mandate is not excluded',()=>{
+  const r=get(historicalSecondaryMandateCareer(1997,false));const c=composedMandatePreparation(r,year(r,1997));
+  // The new exclusion must never be available in the later all-relationship regime.
+  assert.equal(c?.trace.excludedSecondaryBase,undefined);
+  const l=historicalSecondaryMandateCareer(1997,false);l.earnings[0].contributionBase=10000;l.earnings[0].paidPensionContribution=1000;
+  const next=get(l),nc=composedMandatePreparation(next,year(next,1997));
+  assert.ok(nc);assert.equal(nc.trace.mandateBase,10000);assert.equal(nc.row.regular,70000);
+});
+for(const [name,mutate] of [
+ ['partial overlap',l=>{l.earnings[0].end=l.insurance[0].end='1996-05-01';l.insurance[0].recognisedDays++;l.serviceStatements[0].days++;}],
+ ['double-counted service',l=>resetComposedService(l)],
+ ['unmatched overlapping insurance',l=>{l.insurance[0].start='1996-04-02';l.insurance[0].recognisedDays--;}],
+ ['partially recognised mandate',l=>{l.insurance[0].recognisedDays--;}],
+ ['unexplained bonus in mandate',l=>{l.earnings[0].bonus=1;}],
+ ['unverified wage above ceiling',l=>{l.earnings[1].regular=75000;}],
+ ['missing mandate base',l=>{l.earnings[0].contributionBase=null;}],
+])test(`historical secondary mandate blocks ${name}`,()=>{
+  const l=historicalSecondaryMandateCareer(1996,true);mutate(l);const r=get(l);assert.equal(composedMandatePreparation(r,year(r,1996)),undefined);
+  assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
+});
+test('historical secondary mandate review displays explicit exclusion',async()=>{
+  const r=get(historicalSecondaryMandateCareer(1996,true)),view=await renderPreview(r);
+  assert.match(previewText(view),/teljes törvényes munkaidős főfoglalkozásnak feltételezzük/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='1996: megbízás feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/Kizárt mellékfoglalkozás/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

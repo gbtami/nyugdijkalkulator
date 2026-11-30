@@ -1155,3 +1155,15 @@ award boundary, conditional and favourable branches, and no mutation. No
 independent authority calculation of the supplemented scenario or public
 release approval. Future award years, future unemployment, multiple distinct
 relationships, partial months and same-year merging remain deferred.
+
+### Phase 247: historical secondary mandate exclusion (conditional)
+
+A fully covered pre-1997 secondary mandate can be explicitly excluded in
+both methods under the unverified hypothesis that the ordinary wage
+relationship is the primary occupation at full statutory working time.
+The reported base remains visible in the ledger and is not zeroed; only
+eligible earnings are netted. Recognised service is unchanged, and the
+covered mandate adds no divisor days. The scenario is neither automatic
+nor proof of historical work hours or contribution exemption. See
+[PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md) phase 247. All release gates
+and unresolved part-time/competing-occupation cases remain unchanged.

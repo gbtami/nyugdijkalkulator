@@ -372,3 +372,57 @@ Synthetic Jan/Feb five/three sickness days: 357 divisor days, 125,000 HUF
 partial-month screen plus 765,000 HUF March–December, 890,000 HUF aggregate;
 exact/one-forint excess tested. Actual monthly settlement and independent
 validation remain unresolved; no evidence or release-gate promotion.
+
+## Phase 247 — conditional secondary-mandate exclusion (D)
+
+For **1988-01-01–1996-12-31 earnings, 2026 commencement only**, Tny
+[§22(1)(a)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103) and Vhr
+[§14(2)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.93) distinguish
+primary earnings from the part-time-primary exception. Rechecked 2026-11-30;
+1996 LXXXVII and the archived phase 203 NJT-21 end-of-1996 R. §§93–95
+remain the historical basis. The .45 consolidation could not be reopened
+online in this pass; the original 89/1990 MT text is not a substitute.
+The 36-hour contribution exemption is a distinct question. This phase
+introduces **no** exemption rate, payment-date inference, primary-occupation
+selection algorithm or historical working-hours reconstruction.
+
+Add a conditional alternative to `composedMandatePreparation`: for a fully
+recognised, exactly matched ordinary wage interval, a separately reported
+base-only mandate wholly inside that interval may be excluded if the wage
+relationship is assumed to be the primary occupation at its full statutory
+working time and the mandate is assumed ineligible secondary income. This
+is not established by overlap, wage amount, contribution fields or service
+recognition. A positive paid contribution may indicate a different historic
+regime; neither that amount nor zero/missing paid contribution proves this
+hypothesis. Require a separate `composed-mandate-pre1997-secondary-exclusion`
+confirmation covering the exact affected earnings and insurance records.
+No automatic preference for wage-only earnings and no maximisation.
+
+The mandate base must be positive and separately reported, with no other
+nonzero earnings fields or special/absence hints. Mandate insurance, if
+present, must match exactly and be fully recognised. No unmatched or
+partly covered interval, overlapping wage records, same-family mandate
+overlap, partially recognised service, ambiguous amounts or absences. A
+missing separate insurance row does not establish insurance or add days.
+For overlapping recognised insurance, require the authority's reported
+service to equal the unique full-interval day union; every overlapping year
+must pass its applicable preparation rule before releasing a result.
+
+Account for excluded base explicitly in the monetary ledger. Neither its
+amount nor its dates enter the eligible gross, cap calculation or additional
+divisor days. Reuse existing ordinary wage cap/deduction assumptions, and
+independent mandate components where disjoint and otherwise eligible. No
+assertion that actual historical cap allocation is known; no clipping or
+allocation from excluded money. Included disjoint mandates retain the
+phase 245/246 rate, transition and service rules; the detailed method does
+not deduct a mandate contribution on excluded income. No proportional
+service reduction before 1997. Partial overlap and part-time supplementation
+remain unresolved; even a full recognition record does not establish full
+statutory working time. The UI discloses the hypothesis and excluded sum.
+
+Synthetic regression coverage: all nine years, separate insurance present
+or absent, exact scoped acceptance, mixed independent/secondary mandates,
+1996/1997 boundary, cap and service mismatch, partial coverage/recognition,
+missing/ambiguous money, reversed row order and review UI. Independent
+historical authority calculation, export-field validation and complete
+historical amendment audit remain outstanding. No release-gate change.

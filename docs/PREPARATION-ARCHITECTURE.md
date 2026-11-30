@@ -440,3 +440,13 @@ reuse existing proportional-service arithmetic and aggregate tax once.
 Multiple full-reference components may compose; multiple low-reference
 components and shared months remain unresolved rather than infer identity
 or rounding. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md).
+
+### Phase 247: compose a legally conditional exclusion
+
+The historical secondary mandate component now demonstrates explicit
+whole-cell exclusion alongside included wages and independent mandates.
+The record-scoped primary/full-working-time hypothesis is separate from
+monetary accounting and unique recognised-day reconciliation. No excluded
+money is allocated to a ceiling or taxed. Part-time supplements require
+additional legal and source evidence; they are not approximated by a
+fraction or selected by maximisation. See PRIMARY-OCCUPATION phase 247.

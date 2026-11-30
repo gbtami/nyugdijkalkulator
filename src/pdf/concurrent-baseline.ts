@@ -22,14 +22,15 @@ export interface ConcurrentBaselineTrace {
 }
 
 /** This verifies the service statement, not amount-specific service time.
- * Every overlapping year must separately pass concurrentBaseline before
- * the automatic result is released. Manual review keeps its original flags. */
-export function reconciledConcurrentService(review:RegistryReview):boolean {
+ * Every overlapping year must separately pass its applicable preparation rule
+ * before a result is released. Historical geometry is opt-in and does not
+ * establish earnings eligibility. Manual review keeps its original flags. */
+export function reconciledConcurrentService(review:RegistryReview,allowHistoricalMandate=false):boolean {
   const proof=review.concurrentService;
   return !!proof&&!!review.coverage&&!review.layoutIssues.length&&
     review.serviceIssues.includes('overlapping-insurance')&&
     review.serviceIssues.every(i=>i==='overlapping-insurance'||i==='service-mismatch')&&
-    proof.uniqueDays===review.recognisedDays&&proof.overlapYears.length>0&&proof.overlapYears.every(supported);
+    proof.uniqueDays===review.recognisedDays&&proof.overlapYears.length>0&&proof.overlapYears.every(y=>supported(y)||(allowHistoricalMandate&&y>=1988&&y<=1996));
 }
 
 /** Distinct category relationships only, all money accounted for.

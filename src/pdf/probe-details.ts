@@ -186,7 +186,7 @@ export function blockedYearProbe(review:RegistryReview) {
   const period=(Date.parse(review.start)-Date.UTC(FIRST_YEAR,0,1))/DAY;
   const service=review.recognisedDays;
   const coverageKnown=review.coverage!==null&&!review.layoutIssues.length&&
-    (!review.serviceIssues.length||reconciledConcurrentService(review))&&service!==null&&
+    (!review.serviceIssues.length||reconciledConcurrentService(review,true))&&service!==null&&
     Number.isSafeInteger(service)&&service>0&&Number.isSafeInteger(period)&&period>0&&
     !(preparation.status==='unavailable'&&preparation.blockers.includes('invalid-review'));
   return {preparationStatus:preparation.status,

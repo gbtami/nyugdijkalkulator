@@ -637,3 +637,11 @@ mandates to 1988-01-01–1992-02-29, 2026 award preview. 56/1987 MT §§26,28;
 phase 246 for effective dates, source limitations, the uncapped/capped
 boundary, separate standard-rate acceptance and synthetic tests. No new
 reviewed regime, V promotion, independent award validation or release change.
+
+Phase 247 (D, conditional only): 1988-01-01–1996-12-31 secondary mandate
+exclusion hypothesis, 2026 award preview. Tny §22(1)(a), Vhr §14(2),
+end-of-1996 R. §§93–95 (NJT-21, phase 203). See PRIMARY-OCCUPATION phase
+247 for exact record and service reconciliation requirements, source
+limitations, exclusions, confirmation scope and synthetic validation.
+No actual working-time or contribution-exemption inference, no automatic
+eligibility selection, independent award validation or release change.
