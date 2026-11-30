@@ -278,3 +278,18 @@ calendar reconciliation are shared; no new year-specific whole-year scenario,
 no replacement of the legacy no-absence/JENYI paths, and no legal evidence
 promotion. The remaining modern transition, ordinary multiple-source
 aggregation and above-cap allocation are separate migrations.
+
+### Phase 231 — modern ordinary absence monetary component
+
+The shared absence/ordinary monetary path now has supported conditional
+cases through 2026. `ordinaryModernFloor` identifies pre-floor periods,
+one-month no-uplift cases and an explicitly assumed absence of monthly
+uplifts for high aggregate earnings. The 2020 ordinary deduction is unchanged
+across July; the September floor boundary is independent. The multi-month
+screen is not a proof of monthly payment allocation. New cases require
+`modern-ordinary-absence` confirmation; low-pay missing allocation and new
+absence-specific floor uplifts remain outside the migration. See
+[PARTIAL-INSURANCE](PARTIAL-INSURANCE.md). Ordinary absence now has components
+in all income regimes, not complete support for every record combination.
+Keep legacy paths and release gates; composable multiple-source preparation
+and independent component acceptance remain the next architectural task.

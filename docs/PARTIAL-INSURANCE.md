@@ -333,3 +333,54 @@ Synthetic complete careers cover both March boundaries, full-month absences,
 partial daily/uncapped intervals, leave versus sickness, exact/count parity,
 unknown allocations below the aggregate cap, malformed dates and wrong
 scoped confirmation. No independent new MÁK observation or public release change.
+
+### Phase 231 — modern ordinary absence (2020–2026 income, 2026 award)
+
+Rechecked 2026-11-30: [old Tbj, 2020-01-01 text, §19(2)–(3)](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.100)
+and [new Tbj §§25(1), 27(2)–(3), 77(1), 104(7)](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00.8),
+with the [original](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00.0)
+and [2026 text](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00).
+Ordinary non-exempt employee deductions total 18.5% both through June
+2020 (10% + 7% + 1.5%) and from July 2020 (unified contribution). No
+allocation across July is needed under that standard assumption. The
+floor difference is waived for July/August 2020 (§104(7)); from September
+2020, §27(2) uses 30% of the monthly general minimum, with thirtieths
+for partial months and statutory exclusions for suspended insurance and
+sickness benefits. §27(3) contains exceptions. [Tny §22(1)(h), §39(1)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+links the floor to pension income and amount-service rules; reuse the
+existing Vhr §56 reference and MW-01 wage table. See PROPORTIONAL-SERVICE
+phase 73 for the existing no-absence complete-month uplift adapter.
+Full historical amendment, exemption, payment-attribution and field
+semantics audits remain open; evidence D, no independent award validation.
+
+`ordinaryModernFloor` separates pre-floor periods (through August 2020),
+ordinary single-month periods with no uplift needed (regular earnings alone
+at least the full/reduced 30% floor), and multi-month periods under the
+explicit no-monthly-uplift assumption. The latter requires regular earnings
+alone to reach the paid-period minimum (the full-period upper bound for
+count-only absence). This is only an aggregate plausibility screen, not proof
+that each month's minimum contribution was met. Example: two months of
+20,000 and 100,000 HUF are not equivalent to two months of 60,000 HUF; do
+not infer equal monthly earnings or a floor top-up from annual totals.
+No new uplift calculation for absence cases, no inferred exemptions, and
+no inference from the reported paid contribution. A single-month regular
+amount below the reference and multi-month low-pay histories remain blocked
+in the migrated path; the existing clean/legacy paths and their explicit
+fallbacks are not changed. Count-only low pay needing precise placement
+remains blocked. For a single-month exact absence above/equal to the floor,
+regular-only low pay may use the existing proportional-service assumption.
+A low-pay bonus combination stays unresolved.
+
+Require one matched ordinary relationship, labelled non-contributory
+absence(s), reconciled recognised days, the existing complete monetary
+ledger and exact record-scoped `modern-ordinary-absence` confirmation.
+No double deduction of recognised leave or extra divisor days. Preserve all
+regular/bonus source amounts and the 18.5% annual standard deduction.
+The UI and amount-free audit use the scoped confirmation; the multi-month
+fallback is explicitly marked unresolved for the floor even after acceptance.
+Independent synthetic end-to-end cases cover all seven years, a 2026 partial
+award year, exact/count-only parity, June/July/August/September 2020,
+January/February 2021 and December 2023 wage changes, reduced floor equality
+and one-forint shortfall, proportional service, malformed and ambiguous
+sources, scoped confirmation rejection/reset. No new rates, no public
+release permission, no verified independent final pension amounts.

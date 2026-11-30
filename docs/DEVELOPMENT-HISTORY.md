@@ -546,3 +546,10 @@ cap boundaries, multiple exact absences, independent acceptance and
 malformed/ambiguous evidence. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
 
 - Phase 230: general ordinary absence transition-ceiling component for 1992–93; preserves money under a conservative per-bucket bound, count-only handling within homogeneous uncapped/daily periods, scoped confirmation, source ledger and local diagnostics. No new historical rates or independent official results; existing adapters and release gates retained.
+
+- Phase 231: modern ordinary absence preparation (2020–2026 income, 2026
+  award), using the existing monetary ledger and a reusable monthly-floor
+  screen. Distinguish the July contribution transition and September floor;
+  no inferred monthly allocation or uplift. Explicit scoped confirmation,
+  trace and UI support, synthetic generalisation and negative tests. No
+  independent official results or release-gate change.

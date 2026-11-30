@@ -1,5 +1,5 @@
-import {cappedOrdinaryAbsenceScope,ordinaryAbsencePreparation,reconcileOrdinaryAbsences} from '../dist/pdf/ordinary-absence.js';
-import {ordinaryDailyCeiling,ordinaryTransitionCeiling} from "../dist/pdf/ordinary-money.js";
+import {cappedOrdinaryAbsenceScope,ordinaryAbsenceScope,ordinaryAbsencePreparation,reconcileOrdinaryAbsences} from '../dist/pdf/ordinary-absence.js';
+import {ordinaryDailyCeiling,ordinaryModernFloor,ordinaryTransitionCeiling} from "../dist/pdf/ordinary-money.js";
 import {partialInsuranceBaseline} from '../dist/pdf/partial-insurance-baseline.js';
 import {annualSourceRefs,confirmPreparationAssumption,missingPreparationAssumptions,accountMonetaryCells,monetaryFields} from '../dist/pdf/preparation-contracts.js';
 import {sourceRecordsForYear} from '../dist/pdf/source-records.js';
@@ -4650,4 +4650,93 @@ test('transition component rejects malformed dates and wrong scoped assumption',
   const r=get(transitionAbsenceCareer(1993,'1993-03-01','1993-12-31','1993-04-01','1993-04-07',7)),scope=cappedOrdinaryAbsenceScope(r,year(r,1993));assert.ok(scope);
   const wrong=confirmPreparationAssumption(r,{...scope,rule:'capped-ordinary-absence'});
   assert.equal(year(prepareSimplifiedPdf(r,{confirmations:[wrong],legacyYears:[1993]}),1993).status,'unavailable');
+});
+
+// Phase 231: independently invented modern histories; preserve the distinction
+// between exact one-month evidence and an explicit aggregate no-uplift assumption.
+function modernAbsenceCareer(y,kind,mode,{regular=4800000,bonus=25000,from=`${y}-02-01`,to=`${y}-10-31`,absenceStart=`${y}-03-05`,absenceEnd=`${y}-03-11`}={}) {
+  const l=career();
+  l.earnings=l.earnings.filter(w=>!w.start.startsWith(String(y)));
+  l.insurance=l.insurance.filter(i=>!i.start.startsWith(String(y)));
+  const w=wage(y,{start:from,end:to,regular,bonus,paidPensionContribution:123456});
+  const absent=days(absenceStart,absenceEnd);
+  l.earnings.push(w,wage(y,{serial:999,category:'unpaid',regular:null,
+    ...(kind==='leave'?{unpaidLeave:true}:{sicknessBenefit:true}),
+    start:mode==='count'?from:absenceStart,end:mode==='count'?to:absenceEnd,unpaidDays:absent}));
+  l.insurance.push(insurance(w,{recognisedDays:days(from,to)-(kind==='leave'?absent:0)}));
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  Object.assign(l.serviceStatements[0],{end:y===2026?to:'2025-12-31',years:Math.floor(total/365),days:total%365});
+  return l;
+}
+for(let y=2020;y<=2026;y++)for(const kind of ['leave','sickness'])test(`modern ${kind} ${y}: scoped exact and count-only histories agree`,()=>{
+  const r=get(modernAbsenceCareer(y,kind,'count')),entry=year(r,y),scope=ordinaryAbsenceScope(r,entry);
+  assert.ok(scope,JSON.stringify({issues:entry.issues,preparation:ordinaryAbsencePreparation(r,entry)}));assert.equal(scope.rule,'modern-ordinary-absence');
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  const acceptance={confirmations:[confirmPreparationAssumption(r,scope)]};
+  const p=prepareSimplifiedPdf(r,acceptance);assert.equal(p.status,'prepared');const e=year(p,y);
+  assert.equal(e.row.regular,4800000);assert.equal(e.row.bonus,25000);assert.equal(e.row.days,days(`${y}-02-01`,`${y}-10-31`)-7);
+  assert.equal(e.trace.modernFloor.mode,'assumed-no-monthly-uplift');assert.equal(e.trace.monetaryCells.length,14);
+  assert.equal(e.trace.recognisedDays,days(`${y}-02-01`,`${y}-10-31`)-(kind==='leave'?7:0));
+  assert.equal(p.input.amountServiceDays,p.input.serviceDays);assert.ok(p.assumptions.includes('confirmed-modern-ordinary-absence'));
+  const exact=get(modernAbsenceCareer(y,kind,'exact')),exactScope=ordinaryAbsenceScope(exact,year(exact,y));
+  const exactResult=estimatePdfComparison(exact,exactScope?{confirmations:[confirmPreparationAssumption(exact,exactScope)]}:[]);
+  const result=estimatePdfComparison(r,acceptance);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  assert.equal(exactResult.status,'calculated');assert.deepEqual(result.result.simplified,exactResult.result.simplified);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+});
+test('modern floor component distinguishes July and September 2020 boundaries and monthly wage changes',()=>{
+  for(const [month,min,mode] of [['2020-06',161000,'pre-floor'],['2020-07',161000,'pre-floor'],['2020-08',161000,'pre-floor'],['2020-09',161000,'single-month-no-uplift'],['2021-01',161000,'single-month-no-uplift'],['2021-02',167400,'single-month-no-uplift'],['2023-12',266800,'single-month-no-uplift'],['2026-02',322800,'single-month-no-uplift']]) {
+    const period={start:month+'-01',end:month+'-20'},paidDays=13,floor=min*13/100;
+    assert.equal(ordinaryModernFloor(period,paidDays,floor,false).mode,mode);
+    if(mode!=='pre-floor') {assert.equal(ordinaryModernFloor(period,paidDays,floor,false).floor,floor);assert.equal(ordinaryModernFloor(period,paidDays,floor-1,false),undefined);}
+  }
+  assert.equal(ordinaryModernFloor({start:'2020-08-01',end:'2020-09-30'},53,100000,false),undefined);
+});
+test('modern single-month exact leave at the reduced floor supports proportional service under scoped assumption',()=>{
+  const r=get(modernAbsenceCareer(2021,'leave','exact',{from:'2021-02-01',to:'2021-02-28',absenceStart:'2021-02-05',absenceEnd:'2021-02-11',regular:35154,bonus:0}));
+  const entry=year(r,2021),scope=ordinaryAbsenceScope(r,entry);assert.ok(scope,JSON.stringify(ordinaryAbsencePreparation(r,entry)));
+  const p=prepareSimplifiedPdf(r,{confirmations:[confirmPreparationAssumption(r,scope)]});assert.equal(p.status,'prepared');const e=year(p,2021);
+  assert.deepEqual(e.trace.modernFloor,{mode:'single-month-no-uplift',floor:35154});assert.equal(e.row.days,21);assert.equal(e.proportionalService.amountDays,7);assert.equal(p.input.serviceDays-p.input.amountServiceDays,14);
+});
+test('modern low earnings below known floor and multi-month low earnings remain unresolved',()=>{
+  for(const opts of [{from:'2021-02-01',to:'2021-02-28',absenceStart:'2021-02-05',absenceEnd:'2021-02-11',regular:35153,bonus:0},{regular:200000,bonus:0}]) {
+    const r=get(modernAbsenceCareer(2021,'leave','exact',opts)),entry=year(r,2021);
+    assert.equal(ordinaryAbsencePreparation(r,entry).reason,'monthly-floor-unresolved');assert.equal(ordinaryAbsenceScope(r,entry),undefined);assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+  }
+});
+test('modern pre-floor absence retains the full ordinary standard rate across July',()=>{
+  const r=get(modernAbsenceCareer(2020,'leave','exact',{from:'2020-06-01',to:'2020-08-31',absenceStart:'2020-07-05',absenceEnd:'2020-07-11',regular:600000,bonus:25000}));
+  const entry=year(r,2020),scope=ordinaryAbsenceScope(r,entry);assert.ok(scope);
+  const p=prepareSimplifiedPdf(r,{confirmations:[confirmPreparationAssumption(r,scope)]});assert.equal(p.status,'prepared');assert.equal(year(p,2020).trace.modernFloor.mode,'pre-floor');
+  assert.equal(year(p,2020).row.days,85);assert.equal(year(p,2020).contributionFloorUnresolved,undefined);
+  assert.equal(netEarnings(year(p,2020).row).regularAfterContributions,489000);
+});
+test('modern scoped assumption cannot be substituted by another rule or a previous review',()=>{
+  const r=get(modernAbsenceCareer(2022,'leave','count')),scope=ordinaryAbsenceScope(r,year(r,2022));assert.ok(scope);
+  for(const confirmation of [confirmPreparationAssumption(r,{...scope,rule:'capped-ordinary-absence'}),confirmPreparationAssumption(r,scope)]) {
+    const other=confirmation.rule===scope.rule?get(modernAbsenceCareer(2022,'leave','count')):r;
+    assert.equal(prepareSimplifiedPdf(other,{confirmations:[confirmation]}).status,'unavailable');
+  }
+});
+
+test('modern component review UI explains the monthly fallback and can reset acceptance',async()=>{
+  const r=get(modernAbsenceCareer(2025,'leave','count')),view=await renderPreview(r);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2025: távollét és járulékalap – feltételes számítás');assert.ok(action);
+  assert.match(previewText(view),/havi elszámolás nem igazolt/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {
+    action.click();const accepted=view.replacement;assert.match(previewText(accepted),/Feltételes számítás: 2025/);
+    assert.ok(previewFind(accepted,n=>n.className==='pdf-estimate-comparison'));
+    assert.match(previewText(accepted),/havi alsó határ miatti többletalap hiánya feltételezett/);
+    const reset=previewFind(accepted,n=>n.tag==='button'&&n.textContent==='Vissza az automatikus tesztszámításhoz');assert.ok(reset);reset.click();
+    assert.match(previewText(accepted.replacement),/Nem előkészíthető évek: 2025/);
+  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('modern absence does not compose an ambiguous concurrent relationship or invalid count',()=>{
+  for(const mutate of [l=>l.earnings.at(-1).unpaidDays=1000,l=>{
+    const w=wage(2024,{serial:1001,start:'2024-03-01',end:'2024-03-31',regular:600000});l.earnings.push(w);l.insurance.push(insurance(w));
+  }]) {
+    const l=modernAbsenceCareer(2024,'leave','count');mutate(l);const r=get(l);
+    assert.equal(ordinaryAbsenceScope(r,year(r,2024)),undefined);assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+  }
 });

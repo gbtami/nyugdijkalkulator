@@ -1,4 +1,4 @@
-import {cappedOrdinaryAbsenceScope} from '../dist/pdf/ordinary-absence.js';
+import {ordinaryAbsenceScope} from '../dist/pdf/ordinary-absence.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
 // Local development coverage audit, not a financial export or approval to
 // accept assumptions. Evaluate the existing engine without changing its inputs.
@@ -33,7 +33,7 @@ export function coverageAudit(review) {
   const confirmations=[],legacyYears=[];
   for(const year of unavailable) {
     const entry=review.years.find(e=>e.year===year);
-    const scope=entry?cappedOrdinaryAbsenceScope(review,entry):undefined;
+    const scope=entry?ordinaryAbsenceScope(review,entry):undefined;
     if(scope)confirmations.push(confirmPreparationAssumption(review,scope));else legacyYears.push(year);
   }
   const conditional=unavailable.length?estimatePdfComparison(review,{legacyYears,confirmations}):automatic;

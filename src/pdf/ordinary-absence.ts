@@ -3,7 +3,7 @@ import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
 import {emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear,validDay} from './preparation-evidence.js';
 import {annualSourceRefs,preparationScopeValid,type AccountedMonetaryCell,type AssumptionScope} from './preparation-contracts.js';
-import {ordinaryDailyCeiling,ordinaryGrossAccounting,ordinaryTransitionCeiling} from './ordinary-money.js';
+import {ordinaryDailyCeiling,ordinaryGrossAccounting,ordinaryTransitionCeiling,ordinaryModernFloor} from './ordinary-money.js';
 import {proportionalPeriodService,type ProportionalServiceTrace} from './proportional-service.js';
 import {supportedSickness} from './sickness-evidence.js';
 import {sourceRecordsForYear} from './source-records.js';
@@ -13,7 +13,7 @@ export interface OrdinaryAbsence extends CalendarInterval {
   kind:'leave'|'sickness';
   days:number;
 }
-export type AbsenceFailure = 'ambiguous-owner'|'invalid-interval-or-count'|'overlapping-absences'|'service-deficit'|'missing-date-for-minimum'|'bonus-service-base-unresolved'|'unsupported-source'|'above-daily-ceiling'|'historical-low-pay'|'early-ceiling-allocation'|'early-ceiling-period-unresolved';
+export type AbsenceFailure = 'ambiguous-owner'|'invalid-interval-or-count'|'overlapping-absences'|'service-deficit'|'missing-date-for-minimum'|'bonus-service-base-unresolved'|'unsupported-source'|'above-daily-ceiling'|'historical-low-pay'|'early-ceiling-allocation'|'early-ceiling-period-unresolved'|'monthly-floor-unresolved';
 export type AbsenceReconciliation = {status:'unresolved';reason:AbsenceFailure}|{
   status:'reconciled';calendarDays:number;recognisedDays:number;unpaidLeaveDays:number;sicknessDays:number;divisorDays:number;
   countOnlyAbsenceDays:number;exactLeave:CalendarInterval[];exactSickness:CalendarInterval[];
@@ -54,6 +54,7 @@ export interface OrdinaryAbsenceTrace {
   transitionCeiling?:{ceiling:number|null;cappedPeriodMonths:number;dailyPeriodDays:number;allocationSafeCeiling:number|null};
   countOnlyAbsenceDays?:number;
   minimumIsUpperBound?:true;
+  modernFloor?:NonNullable<ReturnType<typeof ordinaryModernFloor>>;
   monetaryCells:readonly AccountedMonetaryCell[];
 }
 export type OrdinaryAbsencePreparation={status:'not-applicable'}|{status:'unresolved';reason:AbsenceFailure}|{
@@ -64,15 +65,16 @@ const absenceHint=(r:SourceRow)=>r.unpaidLeave||r.sicknessBenefit||r.accidentSic
 const kind=(r:EarningsRow):OrdinaryAbsence['kind']|undefined=>special(r)||r.category!=='unpaid'?undefined:
   supportedSickness(r)?'sickness':r.unpaidLeave&&!r.sicknessBenefit&&!r.accidentSicknessBenefit&&!r.childCareSicknessBenefit?'leave':undefined;
 
-/** Ordinary regimes (1988–91, 1992–2012 conditional, 2013–19), 2026 award.
+/** Ordinary regimes (1988–91, 1992–2012 conditional, 2013–19, 2020–26 conditional), 2026 award.
  * These are implementation intervals, not statutory absence cutoffs.
  * Pre-1997 service is preserved; later exact paid dates use Vhr 56;
  * count-only dates can establish full amount service when regular pay alone
  * exceeds the full-interval minimum (a sufficient upper bound). */
 export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualReview):OrdinaryAbsencePreparation {
   const {year,issues}=entry;
+  const modern=year>=2020&&year<=2026;
   const early=year>=1988&&year<=1991,capped=year>=1994&&year<=2012,transition=year===1992||year===1993;
-  if((!early&&!transition&&!capped&&(year<2013||year>2019))||!review.start.startsWith('2026-')||!issues.some(i=>i==='partially-recognised-insurance'||i==='unpaid-ambiguous'||transition&&i==='early-ceiling'))return {status:'not-applicable'};
+  if((!early&&!transition&&!capped&&(year<2013||year>2026))||!review.start.startsWith('2026-')||!issues.some(i=>i==='partially-recognised-insurance'||i==='unpaid-ambiguous'||transition&&i==='early-ceiling'))return {status:'not-applicable'};
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   const absences=earnings.filter(r=>r.category==='unpaid'),wages=earnings.filter(r=>r.category==='employee');
   if(!absences.some(a=>absenceHint(a)))return {status:'not-applicable'};
@@ -131,7 +133,10 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
   // exact dates until the wage-as-base and proportional-service exceptions
   // have been audited for the capped regimes.
   if(capped&&service.amountDays!==service.insuredDays)return fail('historical-low-pay');
+  const modernFloor=modern?ordinaryModernFloor(w,d.divisorDays,regular,service.amountDays===service.insuredDays):undefined;
+  if(modern&&!modernFloor)return fail('monthly-floor-unresolved');
   return {status:'prepared',row:{year,regular,bonus,exempt,days:d.divisorDays,...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:{})},trace:{...trace,paidPeriodMinimum:service.minimumWageTotal,
+    ...(modernFloor?{modernFloor}:{}),
     ...(d.countOnlyAbsenceDays?{minimumIsUpperBound:true as const}:{})},
     ...(!d.countOnlyAbsenceDays&&service.amountDays<service.insuredDays?{proportionalService:service}:{})};
 }
@@ -143,6 +148,16 @@ export function cappedOrdinaryAbsenceScope(review:RegistryReview,entry:AnnualRev
   const prepared=ordinaryAbsencePreparation(review,entry);
   if(prepared.status==='prepared'&&(prepared.trace.ceilingDays!==undefined||prepared.trace.transitionCeiling)) {
     const scope={year:entry.year,rule:prepared.trace.transitionCeiling?'transition-ordinary-absence':'capped-ordinary-absence',sources:annualSourceRefs(review,entry.year)};
+    if(preparationScopeValid(review,scope))return scope;
+  }
+}
+
+/** New modern cases require a separate confirmation; no year-wide acceptance. */
+export function ordinaryAbsenceScope(review:RegistryReview,entry:AnnualReview):AssumptionScope|undefined {
+  if(entry.year<2020)return cappedOrdinaryAbsenceScope(review,entry);
+  const prepared=ordinaryAbsencePreparation(review,entry);
+  if(prepared.status==='prepared'&&prepared.trace.modernFloor) {
+    const scope={year:entry.year,rule:'modern-ordinary-absence',sources:annualSourceRefs(review,entry.year)};
     if(preparationScopeValid(review,scope))return scope;
   }
 }

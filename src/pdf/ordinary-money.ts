@@ -1,6 +1,6 @@
 import type {CalendarInterval} from '../divisor-days.js';
 import {earlyAggregateCeiling} from './early-baseline.js';
-import {dailyCeiling,yearDays} from '../historical.js';
+import {dailyCeiling,minimumWage,yearDays} from '../historical.js';
 import type {EarningsRow} from './registry-layout.js';
 import {emptyOrZero,positiveMoney,withinCalendarYear} from './preparation-evidence.js';
 import {accountMonetaryCells,monetaryFields,type MonetaryDecision} from './preparation-contracts.js';
@@ -25,7 +25,7 @@ export const bonusGross=(year:number,r:EarningsRow)=>(r.bonus??0)+(supportedProf
  * and eligible dates. The daily-ceiling regime consumes the same gross
  * components; the ceiling check is independent of the ledger. */
 export function ordinaryGrossAccounting(year:number,wage:EarningsRow,absences:readonly EarningsRow[]) {
-  const early=year>=1988&&year<=1991,ordinaryLater=year>=1992&&year<=2019;
+  const early=year>=1988&&year<=1991,ordinaryLater=year>=1992&&year<=2026;
   if((!early&&!ordinaryLater)||wage.category!=='employee'||!positiveMoney(wage.regular)||!emptyOrZero(wage.contributionBase)||
     unresolvedProfitShare(year,wage)||unresolvedExemptBonus(year,wage)||
     (year>1990&&!emptyOrZero(wage.exemptRegular))||absences.some(a=>monetaryFields.some(f=>!emptyOrZero(a[f]))))return;
@@ -83,4 +83,26 @@ export function ordinaryTransitionCeiling(year:1992|1993,period:CalendarInterval
   const buckets=[...(limit.cappedPeriodMonths?[75000]:[]),...(limit.dailyPeriodDays?[2500*limit.dailyPeriodDays]:[])];
   const allocationSafeCeiling=buckets.length?Math.min(...buckets):null;
   return {...limit,allocationSafeCeiling,withinCeiling:allocationSafeCeiling===null||gross<=allocationSafeCeiling};
+}
+
+/** The September 2020 floor is monthly, not annual. For one month the
+ * reconciled non-contributory day count establishes the ordinary reference
+ * (Tbj 27(2)); regular pay alone can establish that no uplift is needed.
+ * Across months, do not allocate aggregate money or calculate a floor.
+ * A high aggregate is only a plausibility screen for an explicit no-uplift
+ * assumption, not evidence that every month's floor was met. */
+export function ordinaryModernFloor(period:CalendarInterval,paidDays:number,regular:number,fullService:boolean) {
+  const year=Number(period.start.slice(0,4));
+  if(year<2020||year>2026||!withinCalendarYear(period,year)||!positiveMoney(regular)||
+    !Number.isSafeInteger(paidDays)||paidDays<1||paidDays>(Date.parse(period.end)-Date.parse(period.start))/86400000+1)return;
+  if(period.end<'2020-09-01')return {mode:'pre-floor' as const};
+  if(period.start.slice(0,7)===period.end.slice(0,7)) {
+    // The full-month branch also makes this reusable outside absence preparation.
+    const monthStart=period.start.slice(0,7)+'-01';
+    const monthDays=new Date(Date.UTC(year,Number(period.start.slice(5,7)),0)).getUTCDate();
+    const floor=minimumWage(monthStart)*(paidDays===monthDays?30:paidDays)/100;
+    if(regular<floor)return;
+    return {mode:'single-month-no-uplift' as const,floor};
+  }
+  if(fullService)return {mode:'assumed-no-monthly-uplift' as const};
 }
