@@ -4815,3 +4815,71 @@ test('two independently reconciled periods are sufficient; no fixed component co
   assert.equal(e.trace.relationships.length,2);assert.equal(e.row.regular,4100000);assert.equal(e.row.bonus,70000);
   assert.equal(e.row.days,days('2018-01-01','2018-03-31')+days('2018-05-15','2018-09-30')-10);
 });
+
+// Phase 233: use the same synthetic composition shape across every daily
+// ceiling year, with independent literal cap expectations. One period may
+// exceed its own notional share; the cap is an annual shared reference.
+function cappedComposedCareer(y,mode='count') {
+  const l=composedOrdinaryCareer(y,mode),limit=dailyLimits229[y-1994];
+  if(y<2006)l.serviceStatements[0].start=`${y}-01-01`;
+  const [a,b,c]=l.earnings;
+  a.regular=Math.floor(limit*(days(a.start,a.end)-4)*1.2);a.bonus=2000;
+  b.regular=Math.floor(limit*(days(b.start,b.end)-6)*0.45);b.bonus=3000;
+  c.regular=Math.floor(limit*days(c.start,c.end)*0.6);c.bonus=0;
+  return l;
+}
+for(let y=1994;y<=2012;y++)test(`shared daily ceiling composes disjoint ordinary periods in ${y}`,()=>{
+  const l=cappedComposedCareer(y),r=get(l),scope=cappedOrdinaryAbsenceScope(r,year(r,y));
+  assert.ok(scope,JSON.stringify({issues:year(r,y).issues,decision:ordinaryAbsencePreparation(r,year(r,y))}));
+  const [a,b,c]=l.earnings,limit=dailyLimits229[y-1994];
+  const calendar=days(a.start,a.end)+days(b.start,b.end)+days(c.start,c.end),capDays=calendar-10;
+  const regular=a.regular+b.regular+c.regular;
+  assert.ok(a.regular>limit*(days(a.start,a.end)-4));
+  assert.ok(regular+5000<limit*capDays);
+  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  const accepted=cappedConfirmation(r,y),p=prepareSimplifiedPdf(r,accepted),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.deepEqual(e.row,{year:y,regular,bonus:5000,exempt:0,days:capDays,capAlreadyApplied:true,capDays});
+  assert.equal(e.trace.historicalCeiling,limit*capDays);assert.equal(e.trace.recognisedDays,calendar-4);
+  assert.equal(e.trace.relationships.length,3);assert.equal(e.trace.monetaryCells.length,35);
+  assert.equal(e.trace.monetaryCells.filter(c=>c.role==='corroborating').length,3);
+  const recognised=l.insurance.reduce((n,i)=>n+i.recognisedDays,0);
+  assert.equal(p.input.serviceDays,recognised);assert.equal(p.input.amountServiceDays,recognised);
+  const result=estimatePdfComparison(r,accepted);assert.equal(result.status,'calculated');
+  assert.equal(result.result.detailed.status,'conditional-calculated');
+  assert.equal(result.result.simplified.annual.find(a=>a.year===y).net,netEarnings(e.row).net);
+  const exact=get(cappedComposedCareer(y,'exact'));
+  const exactResult=estimatePdfComparison(exact,cappedConfirmation(exact,y));assert.equal(exactResult.status,'calculated');
+  assert.deepEqual(result.result,exactResult.result);
+  l.earnings.reverse();l.insurance.reverse();const reversed=get(l);
+  assert.deepEqual(estimatePdfComparison(reversed,cappedConfirmation(reversed,y)).result,result.result);
+});
+test('shared ceiling accepts equality and refuses one forint excess without clipping',()=>{
+  const y=2004;
+  for(const delta of [0,1]) {
+    const l=cappedComposedCareer(y),[a,b,c]=l.earnings;
+    const cap=dailyLimits229[y-1994]*(days(a.start,a.end)+days(b.start,b.end)+days(c.start,c.end)-10);
+    a.regular=cap-b.regular-c.regular-5000+delta;
+    const r=get(l),d=ordinaryAbsencePreparation(r,year(r,y));
+    if(delta) {assert.equal(d.reason,'above-daily-ceiling');assert.equal(cappedOrdinaryAbsenceScope(r,year(r,y)),undefined);assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');}
+    else {assert.equal(d.status,'prepared');assert.equal(d.row.regular+d.row.bonus,cap);assert.equal(d.trace.historicalCeiling,cap);}
+  }
+});
+for(const [label,mutate] of [
+  ['missing contribution',l=>l.earnings[2].paidPensionContribution=null],
+  ['low pay',l=>l.earnings[2].regular=100],
+  ['overlapping employment',l=>l.insurance[1].start='2004-03-31'],
+  ['unowned absence',l=>l.earnings[3].end='2004-05-20'],
+  ['unexplained service deficit',l=>l.insurance[2].recognisedDays--],
+  ['positive absence money',l=>l.earnings[4].bonus=1],
+])test(`shared capped preparation rejects ${label}`,()=>{
+  const l=cappedComposedCareer(2004);mutate(l);const r=get(l);
+  assert.equal(cappedOrdinaryAbsenceScope(r,year(r,2004)),undefined);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+});
+test('shared cap confirmation must include every relationship and absence source',()=>{
+  const r=get(cappedComposedCareer(2012)),scope=cappedOrdinaryAbsenceScope(r,year(r,2012));assert.ok(scope);
+  const subset={...scope,sources:scope.sources.filter(s=>s.serial!==903)};
+  assert.equal(year(prepareSimplifiedPdf(r,{confirmations:[confirmPreparationAssumption(r,subset)],legacyYears:[2012]}),2012).status,'unavailable');
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+});

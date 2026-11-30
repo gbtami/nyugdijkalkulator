@@ -316,3 +316,16 @@ clean no-absence annual paths and single-relationship legacy fallbacks are
 unchanged. Capped, transition and modern-floor multiple relationships require
 separate shared monetary and assumption logic, not independently applied
 caps or implicit confirmations. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
+
+### Phase 233 — annual shared daily ceiling
+
+Extend disjoint ordinary relationship composition to 1994–2012 under the
+existing conditional daily-ceiling regime. Component preparation defers the
+cap; the annual orchestrator revalidates the full monetary ledger, sums
+nonoverlapping contribution-day evidence and checks one annual ceiling before
+emitting the annual row. No individual component clips or applies a full
+annual cap. Preserve scoped acceptance over all affected records, the
+post-1996 full-service guards and no above-cap allocation. See
+[PARTIAL-INSURANCE](PARTIAL-INSURANCE.md) for the legal/evidence boundary.
+Concurrent relationships, early hybrid ceilings and modern monthly floors
+remain separate composition migrations.

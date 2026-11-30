@@ -44,7 +44,7 @@ export function ordinaryGrossAccounting(year:number,wage:EarningsRow,absences:re
 }
 
 /** Conditional ordinary annual ceiling check, not an allocation of gross above
- * a cap. The caller must establish one ordinary relationship, all earnings and
+ * a cap. The caller must establish disjoint ordinary coverage, all earnings and
  * non-contributory days. Under that assumption, use the number of contributing
  * calendar days independently of divisor and service computations. */
 export function ordinaryDailyCeiling(year:number,calendarDays:number,nonContributoryDays:number,gross:number) {

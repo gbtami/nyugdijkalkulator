@@ -560,3 +560,10 @@ malformed/ambiguous evidence. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
   recognised service, and reject unresolved ownership or low-pay aggregation.
   Shared-month minimum bound and complete synthetic estimation tests; legacy
   clean paths, shared caps/floors, concurrent rules and release gates unchanged.
+
+- Phase 233: extend disjoint ordinary absence preparation to the 1994–2012
+  daily ceiling regime. Reuse matched relationship evidence and the full
+  annual ledger; defer the cap to annual aggregation, preserve gross below
+  or at the combined ceiling and reject excess without allocation. Retain
+  record-scoped acceptance, historical evidence restrictions, service guards
+  and legacy paths; synthetic complete careers across all 19 years.

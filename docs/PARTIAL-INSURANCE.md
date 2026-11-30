@@ -422,3 +422,45 @@ pay. Multiple periods in capped or modern regimes, same-family concurrency,
 multiple unmatched earnings within one insurance period, and low-pay service
 aggregation remain outside this migration. Public gates remain unchanged;
 no independent new MÁK award amount.
+
+### Phase 233 — shared daily ceiling for disjoint ordinary components
+
+Income interval 1994-01-01–2012-12-31, 2026 award preview. Reuse the
+conditional Phase 229 evidence and existing ORD-08 daily references. Rechecked
+[1993 VIII §29](https://njt.jog.gov.hu/jogszabaly/1993-8-00-00) (old T. 103/B),
+[1996 LXXXVII §12](https://njt.jog.gov.hu/jogszabaly/1996-87-00-00), and
+[original old Tbj §§24,31](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0)
+plus [2012-07-26 text §§24,31](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.62).
+The references concern an annual daily ceiling reduced for non-contributory
+periods; the multi-relationship provisions provide context but do not by
+themselves resolve all sequential employer withholding, refund and payment
+attribution questions. No new historical rate or full amendment-chain audit.
+Pre-1997 primary/secondary occupation rules are not extrapolated to concurrent
+employment; this migration requires disjoint employment.
+
+Require the same exact one-to-one same-year ownership and complete annual
+ledger as Phase 232, a positive reported pension contribution on each wage
+row (corroborating only), and the Phase 229 absence and gross field guards.
+Every component establishes calendar/recognised/divisor days, regular and
+bonus gross and, from 1997, sufficient regular pay for full amount service.
+Keep the combined shared-month minimum upper-bound check. The conditional
+ordinary assumption is that all reported gross is eligible contribution-liable
+income in the recorded year and all reconciled absence days are non-contributory.
+Defer the daily cap until all components have been reconciled. Since these
+periods are disjoint, sum calendar and non-contributory days separately and
+apply `ordinaryDailyCeiling` once to annual gross. One period may exceed its
+notional prorated share under this assumption; do not impose an independent
+per-employer clipping rule. This is not proof of actual withholding or refund
+allocation. If combined gross exceeds the cap, withhold this path rather than
+allocate excess to any wage or bonus. Only emit `capAlreadyApplied` and
+`capDays` on the checked annual row. The annual tax stage is unchanged.
+
+Use the existing `capped-ordinary-absence` scoped assumption with ALL annual
+sources; no year-only or partial-record confirmation. UI discloses the shared
+annual ceiling. Synthetic complete careers exercise every year in the interval,
+including a component above its notional share, exact/count-only parity,
+source reordering, cap equality/excess, scope completeness, and rejected
+missing contribution, low pay, overlap, unowned absence and conflicting
+service. Legacy single-source and clean no-absence paths remain. No concurrent
+or mixed-regime cap allocation, no evidence promotion or public release change,
+and no independent award amount.

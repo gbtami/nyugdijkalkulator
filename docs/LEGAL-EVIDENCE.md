@@ -540,3 +540,12 @@ assumptions, UI and synthetic end-to-end tests across the full interval.
 No independent new MÁK result or public release approval.
 
 Phase 230 **ORD-02 / ORD-08 (D, conditional only)**: rechecked 1992 IX §§21,49(1),(3) and 1993 VIII §§29,39(1); ordinary 1992–93 transition absence preparation under the existing full-month/daily ceiling reference, narrower allocation-independent sufficient screen, no partial capped-month inference, no new netting or amendment-chain verification. See PARTIAL-INSURANCE phase 230; synthetic end-to-end cases only, independent amounts and historical exceptions remain open.
+
+Phase 233 **ORD-08 / SRV-05/06/08/10/11 (D, conditional)**: extend the Phase
+229 ordinary daily ceiling reference to disjoint, matched ordinary periods
+(1994–2012 income, 2026 award). Reuse old T. 103/B as amended by 1993 VIII §29,
+1996 LXXXVII §12, and old Tbj §§24,31 (original and 2012-07-26 text).
+Shared annual cap under explicit source/payment/non-contributory-day
+assumptions; no independent employer allocation, refund reconstruction or
+above-cap clipping. See PARTIAL-INSURANCE phase 233 for exclusions and tests.
+No new rates, completed amendment audit, independent amount or release approval.
