@@ -470,3 +470,12 @@ monthly floor assumption. Existing legacy adapters remain available for their
 previously supported shapes. The 2013–2021 interval is a first migration;
 capped years, later years and cross-special-regime composition are pending.
 See [EKHO](EKHO.md#phase-249--uncapped-ekho-monetary-composition-20132021-d).
+
+### Phase 250 — extend the uncapped EKHO component
+
+The same original-base ledger and conditional netting now span 2013–2026
+income before the supported award, including partial 2026 years. The 2022
+payer-side change needs no separate individual monetary regime. Keep the
+legacy adapter's interval, source scopes, ordinary floor checks and all
+other regime exclusions; extend the arithmetic-only local diagnostic as
+well. See [EKHO](EKHO.md#phase-250--later-uncapped-ekho-income-20222026-d).

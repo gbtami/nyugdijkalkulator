@@ -3246,7 +3246,7 @@ test('EKHO fails closed on unknown ratio, unsupported year, missing contribution
 });
 test('EKHO engine refuses invalid or conflicting assumptions',()=>{
   const row={year:2021,regular:4210000,days:365,bonus:0,exempt:0,assumedEkhoBase:1000000};
-  for(const change of [{year:2012},{year:2022},{assumedEkhoBase:0},{assumedEkhoBase:10000000},{assumedEkhoBase:1.5},{capAlreadyApplied:true},{assumedMandateBase:10000},{minimumWageSupplement:{gross:1000,days:1},days:364}])assert.throws(()=>netEarnings({...row,...change}),RangeError);
+  for(const change of [{year:2012},{year:2027},{assumedEkhoBase:0},{assumedEkhoBase:10000000},{assumedEkhoBase:1.5},{capAlreadyApplied:true},{assumedMandateBase:10000},{minimumWageSupplement:{gross:1000,days:1},days:364}])assert.throws(()=>netEarnings({...row,...change}),RangeError);
 });
 test('EKHO batch action is available even while an unrelated year remains unresolved',async()=>{
   const l=ekhoCareer();l.earnings.find(r=>r.start==='2010-01-01').category='other';
@@ -5945,7 +5945,7 @@ for(const [name,mutate] of [
 ])test(`composed EKHO rejects ${name}`,()=>{
   const l=ekhoCareer(2014);mutate(l);const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2014)),undefined);
 });
-for(const y of [2012,2022])test(`composed EKHO leaves ${y} outside this migration`,()=>{
+for(const y of [2012])test(`composed EKHO leaves ${y} outside this migration`,()=>{
   const r=get(ekhoCareer(y));assert.equal(composedEkhoPreparation(r,year(r,y)),undefined);
 });
 test('new EKHO UI offers scoped action for a previously unsupported year',async()=>{
@@ -5966,4 +5966,62 @@ test('composed EKHO supports a partial ordinary year without manufacturing gap d
   Object.assign(w,{end:'2014-06-30',regular:1800000});Object.assign(i,{end:w.end,recognisedDays:181});e.end='2014-05-31';resetComposedService(l);
   const r=get(l),c=composedEkhoPreparation(r,year(r,2014));assert.ok(c);assert.equal(c.row.days,181);assert.equal(c.row.regular,2410000);
   const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+});
+
+// Phase 250: later uncapped years, retaining the conditional netting hypothesis.
+function modernEkhoCareer(y) {
+  if(y!==2026)return ekhoCareer(y);
+  const l=career(),w=wage(y,{end:'2026-09-30',regular:3600000,paidPensionContribution:666000});
+  l.earnings.push(w,wage(y,{serial:90,category:'ekho',ekhoEvidence:true,start:'2026-02-01',end:'2026-09-30',regular:null,contributionBase:1000000,paidPensionContribution:39000}));
+  l.insurance.push(insurance(w));l.serviceStatements[0].end=w.end;resetComposedService(l);
+  return l;
+}
+for(const y of [2022,2023,2024,2025,2026])for(const paid of [39000,150000])test(`modern EKHO ${y}: corroboration ${paid}, scoped preparation and netting`,()=>{
+  const l=modernEkhoCareer(y);l.earnings.at(-1).paidPensionContribution=paid;
+  const r=get(l),c=composedEkhoPreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
+  assert.equal(prepareSimplifiedPdf(r,[y]).status,'unavailable');
+  assert.deepEqual(c.scopes.map(s=>s.rule),['composed-ekho-netting','composed-ekho-ordinary-floor']);
+  for(const scope of c.scopes)assert.equal(prepareSimplifiedPdf(r,accepted(r,scope)).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');
+  assert.equal(p.input.amountServiceDays,p.input.serviceDays);assert.equal(p.input.serviceDays,7305+(y===2026?273:0));
+  assert.deepEqual(c.row,{year:y,regular:4210000,bonus:0,exempt:0,days:y===2026?273:days(`${y}-01-01`,`${y}-12-31`),assumedEkhoBase:1000000});
+  const n=netEarnings(c.row);assert.equal(n.regularAfterContributions,3510450);assert.equal(n.assumedEkhoContribution.afterContributions,576450);
+  assert.equal(n.net,2983882);assert.equal(c.trace.monetaryCells.length,2*monetaryFields.length);
+  const comparison=estimatePdfComparison(r,a);assert.equal(comparison.status,'calculated');
+  assert.equal(comparison.result.detailed.calculation.annual.find(x=>x.year===y).net,n.net);
+  assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).composedEkhoAvailable,true);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.throws(()=>privateMakFill(r,a),/EKHO scenario not representable/);
+});
+test('2022 payer-side change does not split personal pension netting or add earning days',()=>{
+  const l=modernEkhoCareer(2022),e=l.earnings.at(-1);Object.assign(e,{end:'2022-08-31',contributionBase:600000,paidPensionContribution:23400});
+  l.earnings.push({...e,serial:91,start:'2022-09-01',end:'2022-12-31',contributionBase:400000,paidPensionContribution:60000});
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2022));assert.ok(c);assert.equal(c.trace.records,2);assert.equal(c.trace.originalBase,1000000);assert.equal(c.row.days,365);assert.equal(netEarnings(c.row).net,2983882);
+});
+test('2024 EKHO across adjacent jobs uses one aggregate and 366 wage days',()=>{
+  const l=modernEkhoCareer(2024),w=l.earnings.find(r=>r.start==='2024-01-01'),i=l.insurance.find(r=>r.start===w.start);
+  Object.assign(w,{end:'2024-06-30',regular:1800000,bonus:10000});Object.assign(i,{end:w.end,recognisedDays:182});
+  const w2={...w,serial:91,start:'2024-07-01',end:'2024-12-31',bonus:20000};l.earnings.push(w2);l.insurance.push(insurance(w2));
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2024));assert.ok(c);assert.equal(c.row.days,366);assert.equal(c.row.bonus,30000);assert.equal(c.row.regular,4210000);
+});
+for(const [name,mutate] of [
+  ['lower rate',l=>l.earnings.at(-1).paidPensionContribution=95000],
+  ['missing contribution',l=>l.earnings.at(-1).paidPensionContribution=null],
+  ['duplicate',l=>l.earnings.push({...l.earnings.at(-1),serial:91})],
+  ['mixed earnings fields',l=>l.earnings.at(-1).regular=1],
+  ['separate EKHO insurance',l=>l.insurance.push(insurance(l.earnings.at(-1),{category:'ekho',ekhoEvidence:true}))],
+  ['long-term mandate',l=>{const w=wage(2026,{serial:92,category:'long-term-mandate',start:'2026-02-01',end:'2026-02-28',regular:null,contributionBase:96840,paidPensionContribution:17915});l.earnings.push(w);l.insurance.push(insurance(w,{category:w.category}));}],
+  ['below ordinary minimum',l=>l.earnings.find(r=>r.start==='2026-01-01').regular=10000],
+  ['uncovered days',l=>l.earnings.at(-1).end='2026-10-01'],
+  ['record at award',l=>l.earnings.at(-1).end='2026-12-01'],
+  ['cross-year envelope',l=>l.earnings.at(-1).end='2027-01-01'],
+])test(`modern EKHO rejects ${name}`,()=>{
+  const l=modernEkhoCareer(2026);mutate(l);const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2026)),undefined);assert.equal(year(prepareSimplifiedPdf(r,[2026]),2026).status,'unavailable');
+});
+test('modern EKHO UI offers scoped action for 2026 partial year',async()=>{
+  const r=get(modernEkhoCareer(2026)),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2026: EKHO feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/EKHO \(feltételes\)/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

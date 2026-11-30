@@ -382,3 +382,57 @@ leap years, rounding, scopes, absences, unsupported records and one annual
 netting result. Authentic field semantics, actual eligibility and independent
 netting/amount-service validation remain unresolved. No evidence promotion,
 automatic acceptance, export relaxation or public release-gate change.
+
+## Phase 250 — later uncapped EKHO income (2022–2026, D)
+
+Research date 2026-11-30, supported 2026 awards only. Checked the
+consolidated Ekho Act versions effective
+[2022-01-01](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.28),
+[2022-09-01](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.29),
+[2023-01-01](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.30),
+[2023-08-01](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.31) and
+[2026-02-28](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.32).
+The consecutive versions cover 2022-01-01 through the research date;
+this is not verification of future legislative changes. Sections 4(2),
+9(1), 11 and 12 retain the 15% individual full rate, 5.5% actual
+social-insurance component and 26% pension-fund allocation of the 15%
+payment (=3.9% of the original base). Section 4(2),(5) distinguishes
+lower-rate pensioner and EEA-insured payments; those remain excluded.
+Sections 3 and 3/A impose eligibility and ordinary-income conditions;
+aggregate PDF rows do not establish the underlying election, payment date,
+monthly threshold or annual eligibility limits. The existing conditional
+full-rate, original-base and distinct-payment assumptions remain necessary.
+
+The 2022-09-01 payer-side relief under
+[297/2022 (VIII. 9.) Korm. rendelet §1(2)](https://njt.jog.gov.hu/jogszabaly/2022-297-20-22)
+(with effective date in §3) concerns the payer's 13% EKHO, not the
+individual deduction. The [NAV explanation](https://nav.gov.hu/ado/egyeb/Ekhokonnyitesek)
+corroborates that distinction. The 2023 consolidated versions omit the
+payer rate in §4(3); the complete emergency-decree continuation chain is
+not needed to calculate this individual's full-rate component and is not
+claimed audited here. No payer levy is included in pension netting. The
+September 2022 boundary therefore requires no split of the *personal*
+EKHO gross or deductions. Long-term mandates and other distinct regimes
+remain outside this wage-only composition, including in 2026.
+
+Tny §22(1)(g), (6), (10) (2026-09-27 text linked above and earlier award
+checkpoints in phase 80) continues to support 61% pension-gross conversion.
+It does not independently resolve the provisional deduction of 5.5% on
+that converted gross. Reuse that same explicit phase 249 hypothesis and
+one annual notional PIT, not actual EKHO PIT. No new reviewed deduction
+rate or eligibility determination. Extend the preparation and annual
+netting envelopes to 2026-12-31 (income strictly before a supported 2026
+award; no 2027 award support), with unchanged monetary accounting, unique
+ordinary paid days, absence/minimum/floor checks, source coverage and
+record-scoped acceptance. The 2011–2021 legacy adapter remains unchanged;
+new income years cannot be accepted by a legacy year-only action.
+
+Extend the independent arithmetic ratio diagnostics in `probe-details.ts`
+to 2022–2026 with unchanged strict tolerances and output privacy. Neither
+ratio establishes PDF semantics, and aggregate rounding can cause a mismatch.
+Tests exercise each new year, both corroboration ratios, September 2022,
+2024 leap year and successive jobs, 2026 partial-year income, missing or
+conflicting evidence, scope requirements, export restriction and UI/audit.
+Independent authority worked example, actual PDF field semantics and
+independent EKHO-only service remain unresolved. Evidence D, no release
+or official-form export relaxation.

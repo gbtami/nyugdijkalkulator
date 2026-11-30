@@ -664,3 +664,12 @@ for the exact source checkpoints, original-base conversion, provisional netting,
 ordinary coverage, floor and scope boundaries. Synthetic regression evidence
 only; source semantics and independent statutory netting remain unresolved.
 No automatic treatment, export or public release-gate change.
+
+Phase 250 **ORD-25 (D, unchanged)**: extend conditional uncapped EKHO
+composition to 2022–2026 income strictly before a supported 2026 award.
+2005 CXX §§3,3/A,4(2),(5),9(1),11,12 (five consecutive consolidated
+versions from 2022-01-01 to 2026-02-28); 297/2022 §1(2), §3; Tny
+§22(1)(g),(6),(10). See [EKHO](EKHO.md#phase-250--later-uncapped-ekho-income-20222026-d)
+for exact checkpoints, the payer-side distinction, unchanged provisional
+netting and source assumptions. Synthetic tests only; no independent award
+validation, eligibility determination, export relaxation or release change.

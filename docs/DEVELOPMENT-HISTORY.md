@@ -696,3 +696,12 @@ ordinary monthly-floor fallback. Extend UI and amount-free coverage audit;
 preserve legacy adapters and the official-form restriction. See [EKHO](EKHO.md).
 Next: audit 2022–2026 and earlier capped EKHO windows, then cross-regime
 composition. No independent validation or release-gate change.
+
+### Phase 250 — later uncapped EKHO composition
+
+Audit the 2022–2026 full-rate individual EKHO provisions and distinguish
+payer-side relief. Extend the existing scoped preparation, annual netting
+and amount-free ratio diagnostics through the supported 2026 award year.
+Retain all phase 249 limitations and provisional netting. Synthetic
+regressions for new years, transitions, partial periods and rejection
+boundaries. Next: capped 2008–2012 EKHO. No release-gate change.

@@ -171,7 +171,7 @@ function dailyAggregateCheck(e:EarningsRow,year:number) {
 function ekhoRatioCheck(e:EarningsRow,year:number,rate:39n|150n=39n) {
   if(e.category!=='ekho'&&!e.ekhoEvidence)return;
   const base=e.contributionBase,paid=e.paidPensionContribution;
-  if(year<2011||year>2021||!e.start.startsWith(`${year}-`)||!e.end.startsWith(`${year}-`)||
+  if(year<2011||year>2026||!e.start.startsWith(`${year}-`)||!e.end.startsWith(`${year}-`)||
     base===null||paid===null||!Number.isSafeInteger(base)||!Number.isSafeInteger(paid)||base<=0||paid<=0)return 'unavailable';
   const expected=BigInt(base)*rate,reported=BigInt(paid)*1000n;
   if(BigInt(paid)===(expected+500n)/1000n)return 'rounded-match';

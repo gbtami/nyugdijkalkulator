@@ -25,12 +25,12 @@ export function ekhoMonetaryComponent(r:EarningsRow):MonetaryDecision[]|undefine
     reason:field==='contributionBase'?'Original EKHO base before pension-gross conversion (conditional)':field==='paidPensionContribution'?'Reported EKHO amount corroborates original base, not a pension deduction':'Empty or zero EKHO source field'}));
 }
 
-/** First uncapped composition: established ordinary paid days only, no EKHO
+/** Uncapped composition (2013–2026): established ordinary paid days only, no EKHO
  * service inference. Retain the existing provisional 61%/5.5% interpretation
  * and its audited income-year envelope. No year-specific row counts. */
 export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:EkhoScenarioTrace;scopes:AssumptionScope[]}|undefined {
   const {year,issues}=entry;
-  if(year<2013||year>2021||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+  if(year<2013||year>2026||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
     !issues.includes('ekho-unresolved')||issues.some(i=>!['ekho-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','unpaid-unmatched','partial-document-year','missing-earnings'].includes(i)))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'),ekho=earnings.filter(r=>r.category==='ekho');
   if(!insurance.length||insurance.length!==wages.length||!ekho.length||wages.length+absences.length+ekho.length!==earnings.length||
