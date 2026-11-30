@@ -6292,7 +6292,7 @@ function mixedRegimeCareer(y, families=['contractor','casual-employment','ekho']
   }
   return l;
 }
-for(const y of [2013,2019,2021,2024,2026])for(const fs of [['contractor','ekho'],['contractor','casual-employment'],['ekho','casual-employment'],['contractor','ekho','casual-employment']])test(`mixed regimes ${y} ${fs.join('+')}: complete ledger and one annual tax`,()=>{
+for(const y of [2013,2019,2020,2021,2024,2026])for(const fs of [['contractor','ekho'],['contractor','casual-employment'],['ekho','casual-employment'],['contractor','ekho','casual-employment']])test(`mixed regimes ${y} ${fs.join('+')}: complete ledger and one annual tax`,()=>{
   const l=mixedRegimeCareer(y,fs),r=get(l),c=composedMixedRegimePreparation(r,year(r,y));
   assert.ok(c,JSON.stringify(year(r,y).issues));
   const {salary,mandateBase,efoBase,ekhoGross,ekhoOriginalBase}=c.trace;
@@ -6308,7 +6308,7 @@ for(const y of [2013,2019,2021,2024,2026])for(const fs of [['contractor','ekho']
   assert.ok(p.assumptions.includes('confirmed-mixed-regime-scenario'));assert.equal(year(p,y).status,'mixed-regime-scenario');
   const e=estimatePdfComparison(r,a);assert.equal(e.status,'calculated');assert.notEqual(e.result.detailed.status,'unavailable');
   const n=e.result.detailed.calculation.annual.find(x=>x.year===y);
-  const m=mandateBase&&y<2020?mandateBase:0;
+  const m=mandateBase&&y<=2020?mandateBase:0;
   const rate=0.815;
   const expected=Math.round((salary+mandateBase+efoBase-m)*rate)+Math.round(m*.83)+Math.round(ekhoGross*.945);
   assert.equal(n.regularAfterContributions,expected);
@@ -6316,11 +6316,44 @@ for(const y of [2013,2019,2021,2024,2026])for(const fs of [['contractor','ekho']
   assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).mixedRegimeAvailable,true);
   assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,a),/scenario not (representable|independently verified)/);
 });
-test('mixed regimes allow 2020 EFO plus EKHO but defer mandate timing',()=>{
-  for(const fs of [['ekho','casual-employment'],['contractor','ekho']]){
-    const r=get(mixedRegimeCareer(2020,fs)),c=composedMixedRegimePreparation(r,year(r,2020));assert.equal(!!c,!fs.includes('contractor'));
-    if(c)assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
-  }
+for(const fs of [['contractor','ekho'],['contractor','casual-employment'],['contractor','ekho','casual-employment']])for(const mode of ['H1','H2','split'])test(`2020 mixed regimes ${fs.join('+')} ${mode}: timing scope and rate subtotals`,()=>{
+  const l=mixedRegimeCareer(2020,fs),m=l.earnings.find(e=>e.category==='contractor');
+  Object.assign(m,mode==='H2'?{start:'2020-07-01',end:'2020-07-10'}:{start:'2020-06-21',end:'2020-06-30'});
+  if(mode==='split')l.earnings.push({...m,serial:96,start:'2020-07-01',end:'2020-07-10',contributionBase:100000,paidPensionContribution:10000});
+  l.earnings.find(e=>e.category==='employee'&&e.start==='2020-01-01').bonus=10000;
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,2020));assert.ok(c,JSON.stringify(year(r,2020).issues));
+  const t=c.trace,h1=mode==='H2'?0:250000,h2=mode==='H2'?250000:mode==='split'?100000:0;
+  assert.equal(t.oldLawBase,h1);assert.equal(t.mandateBase,h1+h2);assert.equal(t.days,366);assert.equal(c.row.bonus,10000);
+  assert.equal(c.row.assumedMandateBase,undefined);
+  const timing=c.scopes.find(s=>s.rule==='mixed-regime-2020-timing');assert.ok(timing);
+  assert.deepEqual(timing.sources.map(s=>[s.table,s.serial]),mode==='split'?[['earnings',91],['earnings',96]]:[['earnings',91]]);
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==timing))),2020).status,'unavailable');
+  const a=accepted(r,...c.scopes),e=estimatePdfComparison(r,a);assert.equal(e.status,'calculated');
+  const b=netEarnings(c.row),n=e.result.detailed.calculation.annual.find(x=>x.year===2020);
+  assert.equal(b.assumedMandateContribution,undefined);
+  assert.equal(b.regularAfterContributions,Math.round((t.salary+t.efoBase+h1+h2)*.815)+Math.round(t.ekhoGross*.945));
+  assert.equal(n.regularAfterContributions,Math.round((t.salary+t.efoBase+h2)*.815)+Math.round(h1*.83)+Math.round(t.ekhoGross*.945));
+  assert.equal(n.assumedMandateContribution?.gross,h1||undefined);assert.equal(n.assumedMandateContribution?.rate,h1?17:undefined);
+  assert.equal(n.bonusAfterContributions,8150);assert.equal(n.net,n.regularAfterContributions+8150-n.tax);
+  assert.equal(prepareSimplifiedPdf(r,a).input.amountServiceDays,r.recognisedDays);
+  assert.throws(()=>privateMakFill(r,a),/scenario not (representable|independently verified)/);
+});
+test('2020 EFO plus EKHO does not require a mandate timing scope',()=>{
+  const r=get(mixedRegimeCareer(2020,['ekho','casual-employment'])),c=composedMixedRegimePreparation(r,year(r,2020));assert.ok(c);
+  assert.equal(c.trace.oldLawBase,undefined);assert.ok(!c.scopes.some(s=>s.rule==='mixed-regime-2020-timing'));
+});
+for(const additional of [false,true])test(`2020 mixed regimes reject crossing mandate even with separate H1 record: ${additional}`,()=>{
+  const l=mixedRegimeCareer(2020),m=l.earnings.find(e=>e.category==='contractor');
+  Object.assign(m,{start:'2020-06-30',end:'2020-07-01'});
+  if(additional)l.earnings.push({...m,serial:96,start:'2020-04-01',end:'2020-04-10'});
+  const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2020)),undefined);assert.equal(year(prepareSimplifiedPdf(r,[2020]),2020).status,'unavailable');
+});
+test('2020 mixed regime UI describes the timing assumption and split',async()=>{
+  const r=get(mixedRegimeCareer(2020)),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2020: vegyes keresetek feltételes számítása');assert.ok(action);
+  assert.match(previewText(view),/július 1. előtt 17%, attól kezdve 18,5%/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/július 1. előtti megbízási alap/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
 for(const [name,mutate] of [
   ['special insurance',l=>l.insurance.push(insurance(l.earnings.at(-1),{category:'casual-employment',casualEmploymentEvidence:true}))],
@@ -6368,5 +6401,9 @@ test('annual EKHO and mandate subsets cannot consume all ordinary earnings or ex
   const row={year:2018,regular:610000+250000,bonus:0,exempt:0,days:365,assumedEkhoBase:1000000,assumedMandateBase:250000,assumedMandatePeriod:'2013-2019-composed-standard'};
   assert.throws(()=>netEarnings(row),/Unsupported assumed EKHO scenario/);
   assert.throws(()=>netEarnings({...row,regular:row.regular-1}),/Unsupported assumed EKHO scenario/);
-  assert.throws(()=>netEarnings({...row,year:2020,regular:1000000,assumedMandatePeriod:'2020-H1-composed-standard'}),/Unsupported assumed EKHO scenario/);
+  assert.throws(()=>netEarnings({...row,year:2020,assumedMandatePeriod:'2020-H1-composed-standard'}),/Unsupported assumed EKHO scenario/);
+  assert.throws(()=>netEarnings({...row,year:2020,regular:row.regular-1,assumedMandatePeriod:'2020-H1-composed-standard'}),/Unsupported assumed EKHO scenario/);
+  assert.throws(()=>netEarnings({...row,year:2020,regular:1000000,assumedMandatePeriod:'2020-H1'}),/Unsupported assumed EKHO scenario/);
+  const n=netEarnings({...row,year:2020,regular:1000000,assumedMandatePeriod:'2020-H1-composed-standard'});
+  assert.equal(n.regularAfterContributions,Math.round(140000*.815)+207500+576450);
 });

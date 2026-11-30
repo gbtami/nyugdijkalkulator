@@ -761,3 +761,13 @@ coverage-audit and private export checks. No change to historical caps,
 independent periods or existing adapters. Evidence D/U, release gates
 unchanged. Next: 2020 mandate attribution and capped cross-regime composition,
 then reconcile separately recognised periods before retiring adapters.
+
+### Phase 256 — 2020 cross-regime mandate transition
+
+Extend the phase 255 orchestrator to separately dated ordinary mandate
+records in 2020 with the phase 242 timing hypothesis. Preserve simplified
+18.5% netting; detailed netting applies 17% to the aggregate H1 mandate
+subset, including when EKHO is present. Retain one annual PIT calculation,
+unique wage days, separate record-scoped timing/family/floor confirmations,
+and reject crossing records. Add Hungarian timing explanation and tests.
+Evidence D/U and release gates unchanged. Next: capped cross-regime years.

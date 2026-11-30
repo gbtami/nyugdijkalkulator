@@ -251,7 +251,7 @@ export function netEarnings(input: AnnualEarnings) {
     const cappedEkho=year<=2012&&input.capAlreadyApplied===true&&ceiling!==null&&ekhoBase<=regime.capDivisor*(ceiling-(regular-gross+bonus));
     if(!gross||gross>=regular||exempt||insured.length||synthetic||
       (year<=2012?!cappedEkho:input.capAlreadyApplied!==undefined)||input.capDays!==undefined||
-      (mandateBase!==undefined&&!((year===2011&&input.assumedMandatePeriod==='2011-2012-concurrent-standard'||composedMandate)&&mandateBase+gross<regular))||entrepreneurBase!==undefined||historicalKind!==undefined||sequentialMandateBase!==undefined)
+      (mandateBase!==undefined&&!((year===2011&&input.assumedMandatePeriod==='2011-2012-concurrent-standard'||composedMandate||composedH1)&&mandateBase+gross<regular))||entrepreneurBase!==undefined||historicalKind!==undefined||sequentialMandateBase!==undefined)
       throw new RangeError('Unsupported assumed EKHO scenario');
     const afterContributions=roundProduct(gross,1000-regime.deductionTenths,1000);
     assumedEkhoContribution={originalBase:ekhoBase,gross,rate:regime.deductionTenths/10,afterContributions,contributions:gross-afterContributions};

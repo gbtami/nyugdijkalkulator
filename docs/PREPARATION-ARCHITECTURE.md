@@ -547,3 +547,18 @@ independent periods, 2020 mandate attribution, separately registered
 long-term mandates, capped years or absence reconciliation in this path.
 Keep legacy adapters and all release/export gates. See the phase 255
 entry in [LEGAL-EVIDENCE](LEGAL-EVIDENCE.md) for inherited hypotheses.
+
+### Phase 256 — 2020 cross-regime mandate timing
+
+Extend phase 255 to standard mandates in 2020 only when each reported
+mandate period lies wholly on one side of July 1. Reuse phase 242's
+conditional payment attribution; reject crossing rows rather than
+prorate their bases. `mixed-regime-2020-timing` covers exactly the mandate
+earnings records in both halves. Preserve the 18.5% simplified deduction
+and track the aggregate first-half subset for detailed 17% netting via
+`2020-H1-composed-standard`; the existing annual engine now permits this
+marker with EKHO only if a positive ordinary remainder survives. EFO
+and EKHO assumptions, wage floor scope, unique paid days and one annual
+PIT calculation remain unchanged. No new rates or independently verified
+payment dates; see LEGAL-EVIDENCE phase 256. All existing exclusions and
+release gates remain.

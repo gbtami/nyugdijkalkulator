@@ -17,7 +17,7 @@ type Family=typeof families[number];
 const components={contractor:mandateMonetaryComponent,'casual-employment':efoMonetaryComponent,ekho:ekhoMonetaryComponent};
 const special=(r:SourceRow)=>r.benefitKind||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit;
 const absence=(r:SourceRow)=>r.unpaidLeave||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit;
-export interface MixedRegimeTrace {salary:number;bonus:number;mandateBase:number;efoBase:number;ekhoOriginalBase:number;ekhoGross:number;days:number;assumedOrdinaryFloor:boolean;monetaryCells:readonly AccountedMonetaryCell[]}
+export interface MixedRegimeTrace {salary:number;bonus:number;mandateBase:number;oldLawBase?:number;efoBase:number;ekhoOriginalBase:number;ekhoGross:number;days:number;assumedOrdinaryFloor:boolean;monetaryCells:readonly AccountedMonetaryCell[]}
 
 /** First uncapped cross-family composition. Only payment-only special records
  * wholly contained in fully recognised paid ordinary employment. No new day,
@@ -36,10 +36,9 @@ export function composedMixedRegimePreparation(review:RegistryReview,entry:Annua
     insurance.some(i=>i.category!=='employee'||i.ekhoEvidence||i.casualEmploymentEvidence||!emptyOrZero(i.tenHourWorkdays??null)||i.recognisedDays!==inclusiveSpan(i))||
     wages.some(w=>w.ekhoEvidence||w.casualEmploymentEvidence||!emptyOrZero(w.unpaidDays)||!positiveMoney(w.paidPensionContribution)))return;
   if(active.includes('contractor')) {
-    // Defer the 2020 split to the next migration rather than assume payment dates.
-    if(year===2020||!issues.includes('contractual-coverage-unconfirmed'))return;
+    if(!issues.includes('contractual-coverage-unconfirmed'))return;
     const m=ordinaryRegimeForYear(year,year<2020?'standard-insured-mandate':'standard-unified-insured');
-    if(m?.from!==`${year}-01-01`||m.to!==`${year}-12-31`||m.rateTenths!==(year<2020?170:185))return;
+    if(m?.from!==(year===2020?'2020-07-01':`${year}-01-01`)||m.to!==`${year}-12-31`||m.rateTenths!==(year<2020?170:185))return;
   }
   if(active.includes('ekho')&&!issues.includes('ekho-unresolved')||active.includes('casual-employment')&&!issues.includes('casual-employment-unresolved'))return;
   const ordered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
@@ -57,6 +56,8 @@ export function composedMixedRegimePreparation(review:RegistryReview,entry:Annua
   if(used.size!==wages.length||!combinedOrdinaryMinimum(year,ordered,salary))return;
   const totals:Record<Family,number>={contractor:0,'casual-employment':0,ekho:0};
   const keys=new Set<string>();
+  const timingSources:AssumptionScope['sources'][number][]=[];
+  let oldLawBase=0;
   const refs=annualSourceRefs(review,year),scopes:AssumptionScope[]=[{year,rule:'mixed-regime-distinct-payments',sources:refs}];
   for(const f of active) {
     let last='';
@@ -66,6 +67,13 @@ export function composedMixedRegimePreparation(review:RegistryReview,entry:Annua
       // Same-family restrictions match the existing components; identical
       // envelopes and bases across labels may be duplicate reporting.
       if(!c||keys.has(key)||(f!=='ekho'&&r.start<=last)||!ordered.some(i=>r.start>=i.start&&r.end<=i.end))return;
+      if(year===2020&&f==='contractor') {
+        // Record periods are not verified payment dates. A crossing row
+        // cannot establish either subtotal; require a distinct timing scope.
+        if(r.start<'2020-07-01'&&r.end>='2020-07-01')return;
+        timingSources.push({table:'earnings',page:r.page,serial:r.serial});
+        if(r.end<'2020-07-01')oldLawBase+=r.contributionBase!;
+      }
       keys.add(key);last=r.end;decisions.push(...c);totals[f]+=r.contributionBase!;
     }
     scopes.push({year,rule:`mixed-regime-${f}`,sources:refs.filter(s=>s.table==='insurance'||wages.some(w=>w.page===s.page&&w.serial===s.serial)||rows.some(r=>r.page===s.page&&r.serial===s.serial))});
@@ -74,8 +82,9 @@ export function composedMixedRegimePreparation(review:RegistryReview,entry:Annua
   if(ledger.status!=='complete'||ledger.totals.regular!==salary+mandateBase+efoBase+ekhoOriginalBase||ledger.totals.exempt||!positiveMoney(ledger.totals.regular+ledger.totals.bonus))return;
   const ekhoGross=roundProduct(ekhoOriginalBase,regime.grossPercent,100);
   if(ekhoOriginalBase&&!positiveMoney(ekhoGross))return;
+  if(timingSources.length)scopes.push({year,rule:'mixed-regime-2020-timing',sources:timingSources});
   if(floorSources.length)scopes.push({year,rule:'mixed-regime-ordinary-floor',sources:floorSources});
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:salary+mandateBase+efoBase+ekhoGross,bonus:ledger.totals.bonus,exempt:0,days,...(ekhoOriginalBase?{assumedEkhoBase:ekhoOriginalBase}:{})},
-    trace:{salary,bonus:ledger.totals.bonus,mandateBase,efoBase,ekhoOriginalBase,ekhoGross,days,assumedOrdinaryFloor:floorSources.length>0,monetaryCells:ledger.cells},scopes};
+    trace:{salary,bonus:ledger.totals.bonus,mandateBase,...(timingSources.length?{oldLawBase}:{}),efoBase,ekhoOriginalBase,ekhoGross,days,assumedOrdinaryFloor:floorSources.length>0,monetaryCells:ledger.cells},scopes};
 }

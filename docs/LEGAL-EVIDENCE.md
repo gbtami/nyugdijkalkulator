@@ -734,3 +734,22 @@ regressions cover all pair/triple combinations, aggregate rounding,
 multiple relationships, scope binding and rejection, annual subset guard,
 UI and audit. No independent authority or authentic field validation;
 public and official-form export gates remain unchanged.
+
+Phase 256 **ORD-13 / ORD-14 / ORD-25 / ORD-31 (D/U, unchanged)**: extend
+phase 255 to 2020 ordinary mandates for 2026 awards. Reuse phase 242
+([CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md)) and
+[ESTIMATION-MODES](ESTIMATION-MODES.md): old Tbj §§19(2)–(3),25/A(a)
+(2020-01-01–2020-06-30, 17% standard mandate); new Tbj §§25(1),99–100
+(2020-07-01–2020-12-31, 18.5% standard unified, with transitional
+exceptions). The January 2020 old Tbj and July 2020 new Tbj consolidations
+were reopened; no fresh amendment-chain or exception validation. Record
+periods are not actual payment dates; require a separate exact mandate
+record timing scope, assume no special transition/relief (including
+pandemic relief), and reject any crossing record. Aggregate H1 separately
+for detailed netting only; H2 and ordinary/EFO gross retain standard
+18.5%, EKHO retains provisional 5.5% on converted gross. No new days,
+no independent periods, absences or caps; wage floor requirements and
+annual tax aggregation unchanged. Synthetic H1/H2/split tests for all
+three mandate-containing combinations, June 30/July 1 rejection, scope,
+bonus, annual subset guard, UI and export checks. No independent official
+amount or authentic PDF validation. Release/export gates unchanged.
