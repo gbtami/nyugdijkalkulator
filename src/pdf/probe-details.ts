@@ -1,3 +1,4 @@
+import {ekhoRegime} from '../ekho-regime.js';
 import {composedEkhoPreparation} from './ekho-composition.js';
 import {composedMandatePreparation} from './mandate-composition.js';
 import {efoReferenceRegime} from './casual-employment-reference.js';
@@ -168,12 +169,13 @@ function dailyAggregateCheck(e:EarningsRow,year:number) {
 // Arithmetic corroboration only, not a finding of eligibility, field meaning,
 // payment dates or the pension-specific deduction rate. A reported aggregate
 // may differ because individual payments were rounded separately.
-function ekhoRatioCheck(e:EarningsRow,year:number,rate:39n|150n=39n) {
+function ekhoRatioCheck(e:EarningsRow,year:number,rate?:150n) {
   if(e.category!=='ekho'&&!e.ekhoEvidence)return;
   const base=e.contributionBase,paid=e.paidPensionContribution;
-  if(year<2008||year>2026||!e.start.startsWith(`${year}-`)||!e.end.startsWith(`${year}-`)||
+  const regime=ekhoRegime(year);
+  if(!regime||!e.start.startsWith(`${year}-`)||!e.end.startsWith(`${year}-`)||
     base===null||paid===null||!Number.isSafeInteger(base)||!Number.isSafeInteger(paid)||base<=0||paid<=0)return 'unavailable';
-  const expected=BigInt(base)*rate,reported=BigInt(paid)*1000n;
+  const expected=BigInt(base)*(rate??BigInt(regime.pensionTenths)),reported=BigInt(paid)*1000n;
   if(BigInt(paid)===(expected+500n)/1000n)return 'rounded-match';
   const difference=reported-expected;
   return difference>=-1000n&&difference<=1000n?'within-one-forint':'different';

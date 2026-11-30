@@ -5945,7 +5945,7 @@ for(const [name,mutate] of [
 ])test(`composed EKHO rejects ${name}`,()=>{
   const l=ekhoCareer(2014);mutate(l);const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2014)),undefined);
 });
-for(const y of [2007])test(`composed EKHO leaves ${y} outside this migration`,()=>{
+for(const y of [2007])test(`composed EKHO rejects ${y} with the later 3.9% ratio`,()=>{
   const r=get(ekhoCareer(y));assert.equal(composedEkhoPreparation(r,year(r,y)),undefined);
 });
 test('new EKHO UI offers scoped action for a previously unsupported year',async()=>{
@@ -6051,7 +6051,7 @@ test('capped EKHO accepts the exact original-base annual ceiling and refuses one
   w.bonus=1;const bad=get(l);assert.equal(composedEkhoPreparation(bad,year(bad,2008)),undefined);
   assert.throws(()=>netEarnings({...c.row,bonus:1}),RangeError);
   assert.throws(()=>netEarnings({...c.row,capAlreadyApplied:undefined}),RangeError);
-  assert.throws(()=>netEarnings({...c.row,year:2007}),RangeError);
+  assert.throws(()=>netEarnings({...c.row,year:2005}),RangeError);
 });
 test('capped EKHO checks original period base at the exact daily ceiling',()=>{
   const l=ekhoCareer(2009),e=l.earnings.at(-1);Object.assign(e,{start:'2009-02-01',end:'2009-02-28',contributionBase:20400*28,paidPensionContribution:22277});
@@ -6097,5 +6097,57 @@ test('capped EKHO UI exposes the historical assumption before acceptance',async(
   assert.match(previewText(view),/magánnyugdíjpénztári megoszlás/);
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/Közös járulékplafon:/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Phase 252: original full-rate EKHO regime, distinct statutory cap fraction.
+for(const [y,limit,wageNet] of [[2006,17330,3088800],[2007,18490,2988000]])test(`original EKHO ${y}: 50% conversion, scoped cap, provisional 4% netting`,()=>{
+  const l=ekhoCareer(y);l.earnings.at(-1).paidPensionContribution=40000;
+  const r=get(l),c=composedEkhoPreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.deepEqual(c.row,{year:y,regular:4100000,bonus:0,exempt:0,days:365,assumedEkhoBase:1000000,capAlreadyApplied:true});
+  assert.equal(c.trace.historicalCeiling,limit*365);assert.equal(c.trace.afterContributions,480000);
+  assert.deepEqual(c.scopes.map(s=>s.rule),['composed-ekho-netting','composed-ekho-historical-ceiling']);
+  assert.equal(prepareSimplifiedPdf(r,[y]).status,'unavailable');
+  for(const scope of c.scopes)assert.equal(prepareSimplifiedPdf(r,accepted(r,scope)).status,'unavailable');
+  const acceptance=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,acceptance);assert.equal(p.status,'prepared');
+  assert.equal(p.input.amountServiceDays,p.input.serviceDays);assert.equal(p.input.serviceDays,7305);
+  const n=netEarnings(c.row);assert.deepEqual(n.assumedEkhoContribution,{originalBase:1000000,gross:500000,rate:4,afterContributions:480000,contributions:20000});
+  assert.equal(n.regularAfterContributions,wageNet+480000);
+  const result=estimatePdfComparison(r,acceptance);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.calculation.annual.find(a=>a.year===y).net,n.net);
+  assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).composedEkhoAvailable,true);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,acceptance),/EKHO scenario not representable/);
+});
+test('original EKHO cap uses half the original base, unlike 2008, including odd-forint excess',()=>{
+  const l=ekhoCareer(2007),w=l.earnings.find(r=>r.start==='2007-01-01'),e=l.earnings.at(-1);
+  w.regular=18490*365-500000;e.paidPensionContribution=150000;
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2007));assert.ok(c);assert.equal(c.row.regular,6748850);
+  assert.ok(netEarnings(c.row));assert.throws(()=>netEarnings({...c.row,bonus:1}),RangeError);
+  assert.throws(()=>netEarnings({...c.row,capAlreadyApplied:undefined}),RangeError);
+  e.contributionBase++;const bad=get(l);assert.equal(composedEkhoPreparation(bad,year(bad,2007)),undefined);
+});
+test('original EKHO retains conservative half-base envelope and grouped-payment screens',()=>{
+  const l=ekhoCareer(2006),e=l.earnings.at(-1);Object.assign(e,{start:'2006-02-01',end:'2006-02-10',contributionBase:346600,paidPensionContribution:51990});
+  const r=get(l);assert.ok(composedEkhoPreparation(r,year(r,2006)));
+  l.earnings.push({...e,serial:91,contributionBase:10000,paidPensionContribution:1500});
+  const bad=get(l);assert.equal(composedEkhoPreparation(bad,year(bad,2006)),undefined);
+});
+for(const paid of [1000,39000,110000,111000,55000])test(`original EKHO rejects alternative reported contribution ${paid}`,()=>{
+  const l=ekhoCareer(2007);l.earnings.at(-1).paidPensionContribution=paid;const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2007)),undefined);
+});
+test('original EKHO aggregates odd original bases once and supports successive wages',()=>{
+  const l=ekhoCareer(2007),w=l.earnings.find(r=>r.start==='2007-01-01'),i=l.insurance.find(r=>r.start===w.start),e=l.earnings.at(-1);
+  Object.assign(w,{end:'2007-06-30',regular:1800000,bonus:10000});Object.assign(i,{end:w.end,recognisedDays:181});
+  const w2={...w,serial:91,start:'2007-07-01',end:'2007-12-31',bonus:20000};l.earnings.push(w2);l.insurance.push(insurance(w2));
+  Object.assign(e,{contributionBase:1000001,paidPensionContribution:40000});l.earnings.push({...e,serial:92,start:'2007-04-01',end:'2007-11-30',contributionBase:200001,paidPensionContribution:30000});
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2007));assert.ok(c);assert.equal(c.row.regular,4200001);assert.equal(c.row.bonus,30000);assert.equal(c.trace.gross,600001);assert.equal(c.row.days,365);
+});
+test('EKHO component rejects pre-2006 and the original 4% ratio from 2008',()=>{
+  for(const y of [2005,2008])assert.equal(ekhoMonetaryComponent(wage(y,{category:'ekho',ekhoEvidence:true,regular:null,contributionBase:1000000,paidPensionContribution:40000})),undefined);
+});
+test('original EKHO UI identifies the 50% conversion and provisional 4% before acceptance',async()=>{
+  const l=ekhoCareer(2007);l.earnings.at(-1).paidPensionContribution=40000;const r=get(l),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2007: EKHO feltételes számítása');assert.ok(action);
+  assert.match(previewText(view),/50%-át számítjuk be, feltételezett 4%-os/);assert.match(previewText(view),/közölt eredeti alap felét/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/az eredeti EKHO-alap 50%-ával/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

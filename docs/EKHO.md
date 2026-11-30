@@ -501,3 +501,64 @@ original versus converted base, overlapping payment groups, disjoint wages,
 bonuses, leave, scoped confirmation, alternate ratios and the 2007 cutoff.
 Independent official amount validation and complete payment-date/eligibility
 amendment audit remain outstanding; evidence D and release gates unchanged.
+
+## Phase 252 — original EKHO regime (2006–2007, D)
+
+2026 award preview only; income acquired 2006-01-01–2007-12-31. The
+[original 2005 CXX Act](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.0)
+§§4(2),7,9(1),14(1),(3) establishes commencement on 2006-01-01, the
+15% individual rate (11% PIT and 4% pension contribution), the reduced
+11% rate and the **50%** original-base fraction for both the pension
+calculation and the combined pension contribution ceiling test. The
+private-fund split of the 4% pension contribution was 0.1% state and
+3.9% fund; actual allocation and payment reporting are distinct from the
+statutory contribution rate. [2006 CXXXI §§17–19,129](https://mkogy.jogtar.hu/jogszabaly?docid=a0600131.TV)
+changes eligibility and payer-side allocations/reporting in 2007, not
+§4(2) or §9(1). The monthly minimum-wage rule in §3(7) has a separate
+effective-date clause and exceptions; this scenario does not adjudicate
+monthly EKHO eligibility. The intermediate 2006–2007 NJT consolidated
+versions .1–.6 could not be opened; the original and the amending text
+are evidence checkpoints, not a complete amendment/eligibility audit.
+The [2007 CXXVI amendment](https://njt.jog.gov.hu/jogszabaly/2007-126-00-00)
+§§55,57,58,419(2),471 and [2026-09-27 Tny §22(1)(g), (6), (10)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+confirm the 2008-01-01 conversion boundary and annual deduction order.
+
+The 2006 and 2007 daily pension limits are 17,330 and 18,490 HUF
+respectively, from 2005 CLIII §58(1) and 2006 CXXVII §55(1), as
+identified in the [old Tbj §24 footnote](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.46).
+Reuse the established historical ceiling values and conditional reduced
+paid-day ceiling model, but screen wages + bonus + **half** the original
+EKHO base; from 2008 the screen remains wages + bonus + the entire
+original EKHO base. No clipping or lower-rate allocation. Retain the
+conservative envelope/union/interval-group screens at the same half-base
+fraction for 2006–07: these extra screens are engineering restrictions,
+not a claim that the later explicit per-relationship cap already applied.
+Use exact aggregate half-base comparisons (round up for the integer cap
+threshold) and independently repeat the annual check in net earnings.
+
+`ekhoRegime` centralizes the income-year conversion, cap fraction and
+conditional contribution deduction. For 2006–07, round 50% of aggregated
+original bases and provisionally deduct 4% **on the converted gross**
+(96% retained); this follows the phase 249 hypothesis structure, but is
+not a verified pension-specific deduction base or rate. For example,
+1,000,000 HUF original base yields 500,000 gross and 480,000 after the
+hypothetical deduction, before shared annual notional PIT. Actual 4% on
+the original base would be 40,000; do not confuse that with the hypothetical
+20,000 pension deduction. From 2008, the existing 61%/5.5% path remains
+unchanged. All ordinary components use existing historical netting tables.
+
+Require explicit EKHO evidence and a distinct original base; corroboration
+is 4% or 15% for 2006–07 rather than 3.9% or 15%. Reject ambiguous rounded
+matches to 0.1%, 3.9%, 11% or 11.1% in this early regime. Do not infer
+private-fund membership or settlement. The amount-free probe uses 4%
+in the original years and 3.9% thereafter; full-payment ratio remains 15%.
+Require the same two record-scoped netting and historical ceiling
+confirmations. Preserve ordinary wage coverage/absence/minimum checks,
+full recognised amount-service, all monetary cells, one annual PIT and
+no new EKHO service or divisor days. Preserve legacy paths and export
+restrictions. Synthetic tests only: year boundary, both ratios, full-rate
+and alternate reporting, half-base annual and group cap, odd rounding,
+multiple wages and payments, scoped acceptance, detailed/UI/probe/audit.
+Independent EKHO service, mixed special regimes, authentic PDF semantics,
+private-fund-specific handling, full legal amendment and official netting
+validation remain open. Evidence D; no public release-gate change.

@@ -489,3 +489,11 @@ Only emit the explicit non-clipped cap marker after the screen and require
 a separate historical assumption scope; no allocation of above-cap amounts.
 Retain legacy adapters and the provisional netting interpretation. See
 [EKHO](EKHO.md#phase-251--historical-capped-ekho-composition-20082012-d).
+
+### Phase 252 — original EKHO regime
+
+Share income-year conversion and provisional deduction parameters between
+preparation and annual netting. In 2006–07 the combined ceiling uses half
+of the original base, unlike 2008–12. Preserve the original amount in the
+ledger; convert once after aggregation. No independent EKHO days or
+new cross-regime coverage. See [EKHO](EKHO.md#phase-252--original-ekho-regime-20062007-d).

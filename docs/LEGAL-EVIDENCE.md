@@ -682,3 +682,12 @@ Tbj §24 and annual budget ceiling provisions. See
 for effective-date evidence, unavailable intermediate consolidations,
 private-fund distinctions, separate scoped original-base cap screen,
 provisional netting, and synthetic-only validation. No release change.
+
+Phase 252 **ORD-25 (D, unchanged)**: conditional original EKHO regime,
+2006–2007 income for 2026 awards. 2005 CXX §§4(2),7,9(1),14; 2006 CXXXI
+§§17–19,129; 2007 CXXVI §§55,57,58,419(2),471; Tny §22(1)(g),(6),(10);
+2005 CLIII §58(1), 2006 CXXVII §55(1). See [EKHO](EKHO.md#phase-252--original-ekho-regime-20062007-d)
+for unavailable intermediate consolidations, half-base cap, 50% gross,
+provisional 4% deduction on converted gross, ratio and scope restrictions.
+Synthetic validation only; source semantics and independent statutory
+netting unresolved. No export or release change.

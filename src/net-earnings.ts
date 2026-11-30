@@ -1,3 +1,4 @@
+import {ekhoRegime} from './ekho-regime.js';
 import {dailyCeiling, employeeRate, taxBrackets, yearDays} from './historical.js';
 import {factorThousandths} from './valorisation-2026.js';
 import {roundProduct, roundRatio} from './rounding.js';
@@ -13,8 +14,9 @@ export interface AnnualEarnings {
   regular: number;
   bonus: number;
   exempt: number;
-  /** Original full-rate EKHO base, only in the explicitly assumed 2008–26 PDF
-   * scenario. Regular includes its rounded 61% gross; 5.5% deduction is hypothetical. */
+  /** Original full-rate EKHO base, only in the explicitly assumed 2006–26 PDF
+   * scenario. Regular includes its rounded 50%/61% gross; the 4%/5.5%
+   * deduction on converted gross is hypothetical. */
   assumedEkhoBase?: number;
   /** Subset of regular gross treated as standard insured mandate income in
    * the explicit non-clipped 1998 mixed, 1997–2009 / 2011–12 concurrent or sequential wage/mandate
@@ -243,14 +245,16 @@ export function netEarnings(input: AnnualEarnings) {
   let assumedEkhoContribution: {originalBase:number;gross:number;rate:number;afterContributions:number;contributions:number}|undefined;
   if(ekhoBase!==undefined) {
     money(ekhoBase);
-    const gross=roundProduct(ekhoBase,61,100);
-    const cappedEkho=year>=2008&&year<=2012&&input.capAlreadyApplied===true&&ceiling!==null&&regular-gross+bonus+ekhoBase<=ceiling;
-    if(year<2008||year>2026||!gross||gross>=regular||exempt||insured.length||synthetic||
+    const regime=ekhoRegime(year);
+    if(!regime)throw new RangeError('Unsupported assumed EKHO scenario');
+    const gross=roundProduct(ekhoBase,regime.grossPercent,100);
+    const cappedEkho=year<=2012&&input.capAlreadyApplied===true&&ceiling!==null&&ekhoBase<=regime.capDivisor*(ceiling-(regular-gross+bonus));
+    if(!gross||gross>=regular||exempt||insured.length||synthetic||
       (year<=2012?!cappedEkho:input.capAlreadyApplied!==undefined)||input.capDays!==undefined||
       (mandateBase!==undefined&&!(year===2011&&input.assumedMandatePeriod==='2011-2012-concurrent-standard'&&mandateBase+gross<regular))||entrepreneurBase!==undefined||historicalKind!==undefined||sequentialMandateBase!==undefined)
       throw new RangeError('Unsupported assumed EKHO scenario');
-    const afterContributions=roundProduct(gross,945,1000);
-    assumedEkhoContribution={originalBase:ekhoBase,gross,rate:5.5,afterContributions,contributions:gross-afterContributions};
+    const afterContributions=roundProduct(gross,1000-regime.deductionTenths,1000);
+    assumedEkhoContribution={originalBase:ekhoBase,gross,rate:regime.deductionTenths/10,afterContributions,contributions:gross-afterContributions};
   }
   const supplementAfterContributions=reduced(synthetic?.gross??0);
   const R=(assumedSequentialHistoricalContributions?.reduce((sum,c)=>sum+c.afterContributions,0)??assumedHistoricalContribution?.afterContributions??reduced(regular-(mandateBase??0)-(entrepreneurBase??0)-(assumedEkhoContribution?.gross??0)))+(assumedEkhoContribution?.afterContributions??0)+(assumedMandateContribution?.afterContributions??0)+(assumedEarlyEntrepreneurContribution?.afterContributions??0)+supplementAfterContributions+insured.reduce((sum,c)=>sum+c.afterContributions,0), B=reduced(bonus), E=reduced(exempt);

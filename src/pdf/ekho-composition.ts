@@ -1,3 +1,4 @@
+import {ekhoRegime} from '../ekho-regime.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
 import type {PensionRow} from '../pension.js';
@@ -19,41 +20,46 @@ const overlaps=(a:SourceRow,b:SourceRow)=>a.start<=b.end&&b.start<=a.end;
  * The annual caller converts the aggregate exactly once. The reported
  * contribution only corroborates the provisional original-base hypothesis. */
 export function ekhoMonetaryComponent(r:EarningsRow):MonetaryDecision[]|undefined {
-  if(r.category!=='ekho'||!r.ekhoEvidence||special(r)||absenceHint(r)||
+  const regime=ekhoRegime(Number(r.start.slice(0,4)));
+  if(!regime||r.category!=='ekho'||!r.ekhoEvidence||special(r)||absenceHint(r)||
     ![r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.unpaidDays].every(emptyOrZero)||
-    !positiveMoney(r.contributionBase)||!positiveMoney(r.paidPensionContribution)||!plausibleFullRate(r.contributionBase,r.paidPensionContribution))return;
+    !positiveMoney(r.contributionBase)||!positiveMoney(r.paidPensionContribution)||!plausibleFullRate(r.contributionBase,r.paidPensionContribution,regime.pensionTenths))return;
   return monetaryFields.map(field=>({source:{table:'earnings',page:r.page,serial:r.serial,field},
     role:r[field]===null?'absent':r[field]===0?'zero':field==='contributionBase'?'regular':'corroborating',
     reason:field==='contributionBase'?'Original EKHO base before pension-gross conversion (conditional)':field==='paidPensionContribution'?'Reported EKHO amount corroborates original base, not a pension deduction':'Empty or zero EKHO source field'}));
 }
 
-/** Conservative original-base cap screen. Each source envelope must fit,
+/** Conservative historical cap screen. In 2006–07 use half the original
+ * base; from 2008 use the full base. Each source envelope must fit,
  * and every group constrained to the same date window must fit even if all
  * payments belong to one relationship. The union check handles disjoint gaps.
  * This is not a reconstruction of payment dates or legal relationship IDs. */
 function historicalEkhoCeiling(year:number,days:number,ordinaryGross:number,originalBase:number,rows:readonly EarningsRow[]) {
-  const cap=ordinaryDailyCeiling(year,days,0,ordinaryGross+originalBase),limit=dailyCeiling(year);
+  const regime=ekhoRegime(year);
+  if(!regime)return;
+  // Ceil the aggregate fraction for the integer annual threshold.
+  const cap=ordinaryDailyCeiling(year,days,0,ordinaryGross+Math.ceil(originalBase/regime.capDivisor)),limit=dailyCeiling(year);
   if(!cap?.withinCeiling||limit===null)return;
   const union=new Set<number>();
   for(const r of rows)for(let d=Date.parse(r.start);d<=Date.parse(r.end);d+=DAY_MS)union.add(d);
-  if(originalBase>limit*union.size)return;
+  if(originalBase>regime.capDivisor*limit*union.size)return;
   const ordered=[...rows].sort((a,b)=>a.end.localeCompare(b.end));
   for(const start of new Set(rows.map(r=>r.start))) {
     let total=0;
     for(const r of ordered)if(r.start>=start) {
       total+=r.contributionBase!;
-      if(total>limit*((Date.parse(r.end)-Date.parse(start))/DAY_MS+1))return;
+      if(total>regime.capDivisor*limit*((Date.parse(r.end)-Date.parse(start))/DAY_MS+1))return;
     }
   }
   return cap.ceiling;
 }
 
-/** Composition (2008–2026): established ordinary paid days only, no EKHO
- * service inference. Retain the provisional 61%/5.5% interpretation. The
+/** Composition (2006–2026): established ordinary paid days only, no EKHO
+ * service inference. Use the income-year conversion and provisional deduction. The
  * capped period requires a distinct historical full-rate/ceiling assumption. */
 export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:EkhoScenarioTrace;scopes:AssumptionScope[]}|undefined {
-  const {year,issues}=entry,capped=year<=2012;
-  if(year<2008||year>2026||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+  const {year,issues}=entry,capped=year<=2012,regime=ekhoRegime(year);
+  if(!regime||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
     !issues.includes('ekho-unresolved')||issues.some(i=>!['ekho-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','unpaid-unmatched','partial-document-year','missing-earnings',...(capped?['mixed-ceiling']:[])].includes(i)))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'),ekho=earnings.filter(r=>r.category==='ekho');
   if(!insurance.length||insurance.length!==wages.length||!ekho.length||wages.length+absences.length+ekho.length!==earnings.length||
@@ -83,7 +89,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   for(const r of ekho) {
     const component=ekhoMonetaryComponent(r),key=[r.start,r.end,r.contributionBase].join('/');
     if(!component||keys.has(key))return;
-    if(capped&&[1,38,95,111].some(rate=>roundProduct(r.contributionBase!,rate,1000)===r.paidPensionContribution))return;
+    if(capped&&(year<=2007?[1,39,110,111]:[1,38,95,111]).some(rate=>roundProduct(r.contributionBase!,rate,1000)===r.paidPensionContribution))return;
     for(let d=Date.parse(r.start);d<=Date.parse(r.end);d+=DAY_MS)if(!covered.has(d))return;
     keys.add(key);decisions.push(...component);originalBase+=r.contributionBase!;
   }
@@ -91,12 +97,12 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(ledger.status!=='complete'||ledger.totals.regular!==salary+originalBase||!positiveMoney(originalBase)||!positiveMoney(salary+originalBase+ledger.totals.bonus))return;
   const historicalCeiling=capped?historicalEkhoCeiling(year,days,salary+ledger.totals.bonus,originalBase,ekho):undefined;
   if(capped&&historicalCeiling===undefined)return;
-  const gross=roundProduct(originalBase,61,100);
+  const gross=roundProduct(originalBase,regime.grossPercent,100);
   if(!positiveMoney(gross))return;
   const scopes:AssumptionScope[]=[{year,rule:'composed-ekho-netting',sources:annualSourceRefs(review,year)}];
   if(capped)scopes.push({year,rule:'composed-ekho-historical-ceiling',sources:annualSourceRefs(review,year)});
   if(floorSources.length)scopes.push({year,rule:'composed-ekho-ordinary-floor',sources:floorSources});
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:salary+gross,bonus:ledger.totals.bonus,exempt:0,days,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})},
-    trace:{salary,bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,945,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0},scopes};
+    trace:{salary,bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0},scopes};
 }

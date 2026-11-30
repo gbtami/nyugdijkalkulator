@@ -714,3 +714,14 @@ assumption scope, and defensive alternate-rate rejection. Preserve the
 legacy 2011–2012 shapes and the 61%/5.5% provisional calculation. Extend
 arithmetic-only diagnostics and regressions. See [EKHO](EKHO.md). Next:
 original 2006–2007 regime. No independent validation or release-gate change.
+
+### Phase 252 — original EKHO regime
+
+Extend conditional wage-plus-EKHO composition to 2006–2007 with 50% gross
+conversion, half-original-base ceiling screening, 4%/15% corroboration
+and explicitly provisional 4% deduction on converted gross. Share regime
+parameters with annual netting; retain later results, scoped confirmations,
+conservative evidence guards and private export restriction. Update the
+amount-free diagnostics, Hungarian explanations and synthetic boundary tests.
+Evidence D and release gates unchanged. Independent EKHO service and mixed
+special regimes remain pending.

@@ -218,3 +218,7 @@ unavailable or deferred; null is not evidence that there were no benefits.
 Check `detailedStatus` separately. No document-derived fixtures or amounts
 are emitted or saved. The aggregate categories can still be sensitive;
 review locally and share only voluntarily selected non-identifying summaries.
+
+Phase 252: `ekhoRatioCheck` now covers 2006–2026, using 4% for 2006–07
+and 3.9% from 2008; `ekhoFullRateCheck` retains 15%. These are amount-free
+corroboration categories, not a mapping of actual contribution semantics.
