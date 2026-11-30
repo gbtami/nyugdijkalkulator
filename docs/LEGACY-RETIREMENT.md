@@ -1,0 +1,94 @@
+# Legacy preparation retirement audit — phase 261
+
+Scope: all ten `LegacyAssumptionRule` IDs in
+[preparation-contracts.ts](../src/pdf/preparation-contracts.ts), at phase 260.
+These are synthetic comparisons and a source audit, not an exhaustive proof
+of equivalence, authentic-document coverage, legal validation or MÁK parity.
+
+## Retirement criteria
+
+Compare accepted and rejected inputs, monetary ownership, both prepared
+branches, divisor and both service totals, annual netting and final pension,
+assumption meaning and exact scope, cap/payment-window restrictions,
+diagnostics, UI, local CLI and export restrictions. Numerical parity is not
+assumption parity. Never translate a legacy year confirmation into component
+tokens silently or create a missing component confirmation for the caller.
+A compatibility API is a separate migration.
+
+| Legacy rule | Candidate replacement | Observed common cases | Reason to retain |
+|---|---|---|---|
+| `concurrent-efo` | `composedEfoPreparation` | 2017, 2021, 2022 full-year wage and payment-only EFO; same rows and calculations | Modern ordinary-floor scope, ledger/relationship evidence, legacy acceptance API; prove full old domain or explicitly deprecate the old assumption |
+| `ekho` | `composedEkhoPreparation`, mixed path | 2015–2021 standard wage plus EKHO; same rows and calculations | 2011 mixed overlapping wages, leave and `other-work`; 2012 partial recognition and unidentified absence; 2013 overlapping wage and leave; 2014 overlapping wage payments. All four existing fixtures are legacy-only |
+| `concurrent-mandate` | `composedMandatePreparation`, mixed path | 1997, 1998, 2006 distinct disjoint payment envelopes and adequate ordinary wages; same calculations | Overlapping payment-only mandates in 1997/98/2006; 2004 unidentified absence; 2010 overlapping wage, leave and other-work; low ordinary wages; different cap screens |
+| `historical-unpaid-leave` | `ordinaryAbsencePreparation` | 2000, 2009 exact leave: same cap, days, netting and pension | 2007 unidentified non-earning interval hypothesis; legacy acceptance API |
+| `overlapping-wages` | none for additive same-relationship wage reports | none claimed | Distinct-payment versus replacement hypothesis, not distinct-category insurance overlap; existing 2002/03/2019 paths |
+| `cooperative` | none | none claimed | Agricultural cooperative reported-base meaning and eligibility |
+| `sequential-1996` | none | none claimed | JENYI + primary JEL, including recognised days without earnings; not a wage/mandate combination |
+| `mixed-1998` | none | none claimed | Historical GYES/earnings and service with benefit exclusion |
+| `jenyi-sickness` | none | none claimed | JENYI salary hypothesis and hybrid 1993 cap with sickness; ordinary employee absence does not establish JENYI classification |
+| `missing-earnings` | none | none claimed | Explicit incomplete-history scenario; absence of earnings cannot become a complete zero-money ledger |
+
+Automatic baseline paths (including clean JENYI, early/ordinary ceilings,
+reported bases, concurrent and sequential recognised relationships, benefit
+selection and passive/full-year sickness) are outside this ten-rule audit.
+The legacy partial-insurance implementation also has an automatic 2013–19
+branch; this audit compares the historical opt-in branch only.
+
+## Numerical parity versus evidence parity
+
+The new regressions issue exact legacy and separate component tokens against
+the same review and compare prepared rows, service totals, netting and final
+results. Historical mandate plans have different deduction markers and
+explanations, and explicit `capDays` on the composed row. These differences
+are not erased by comparing only final amounts. The new EFO and EKHO paths
+account for all monetary cells. The 2021/22 EFO and 2020/21 EKHO cases require
+an additional ordinary-floor confirmation. Removing any required component
+scope withholds the year. No new tokens are inferred from old ones.
+
+## Guard discrepancies
+
+- Legacy 1997/98/2006 mandates check each base against its reporting span
+  times the daily ceiling; general post-1996 payment-only mandate composition
+  instead checks the aggregate shared cap. In `concurrentMandateCareer(1998)`,
+  change the final 90,000 HUF mandate to May 1–May 1. The legacy adapter
+  rejects it (daily reference 4,290 HUF); the current composed adapter accepts
+  750,000 HUF total gross, 365 days and capDays 365. The annual ceiling is
+  1,565,850 HUF. This is a reproduced guard difference, not an independently
+  established legal error or endorsement of the broader path. Determine
+  whether the individual screen is justified by payment-envelope semantics,
+  then align the relevant standalone and mixed paths if warranted. Do not
+  remove a restriction merely by deleting the legacy adapter.
+- The disjoint-payment version of `concurrentMandateCareer(2006)` with its
+  original 600,000 HUF ordinary annual wage is accepted by the legacy path
+  but blocked by the composed minimum-wage screen (12 × 62,500 = 750,000).
+  The comparable case instead uses 900,000 HUF. Do not weaken the newer
+  minimum screen or assume the old path established full amount-service.
+- The exact historical leave components do not classify the 2007 `other`
+  absence as unpaid leave. Preserve that separate hypothesis until a scoped
+  classification component can express it without modifying source records.
+
+## Recommended migration sequence
+
+1. EFO compatibility boundary first: prove or deliberately deprecate its old
+   narrow acceptance contract, with a separate floor confirmation. Compare
+   edge cases beyond the common fixtures and preserve diagnostics/exports.
+   The UI already prefers general EFO when available; the legacy entry point
+   still has callers.
+2. Reconcile historical mandate cap/minimum screens. Investigate payment-only
+   overlap identity, distinct from overlapping recognised insurance. Do not
+   reclassify other-work or unidentified absences solely to obtain a result.
+3. Extract a reusable scoped distinct-wage-payment component before migrating
+   the 2011–14 EKHO and 2010 mandate cases that depend on it. Separately
+   reconcile exact/unidentified absences and historical cap capacity.
+4. Migrate the 2007 absence hypothesis, historical JENYI/JEL and cooperative
+   cases and benefit/missing-earnings decisions only when their evidence is
+   represented in the component contracts. Missing wages remain incomplete.
+5. After behavioural and evidence parity, remove adapter dispatch, legacy
+   assumptions, UI/diagnostic/CLI callers and dead trace fields in small steps;
+   retain synthetic regressions and historical documentation.
+
+Phase 261 adds comparison and gap regressions, not calculation changes.
+Existing tests continue to exercise other accepted/rejected shapes. Do not
+remove any adapter on the strength of the sampled parity alone. Evidence
+classifications, provisional EFO/EKHO netting and public release and official
+calculator export gates are unchanged.

@@ -6739,3 +6739,152 @@ test('mixed overlap: matched EFO inside wages adds no divisor days, requires ove
   assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),2021).status,'unavailable');
   assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
 });
+
+// Phase 261: explicit legacy/composed path comparisons on synthetic fixtures.
+import {concurrentEfoScenario} from '../dist/pdf/concurrent-efo-scenario.js';
+import {ekhoScenario} from '../dist/pdf/ekho-scenario.js';
+import {concurrentMandateScenario} from '../dist/pdf/concurrent-mandate-scenario.js';
+const legacyAuditScope=(r,y,rule)=>({year:y,rule,sources:annualSourceRefs(r,y)});
+function auditComparable(r,y,rule,legacy,composed) {
+  const entry=year(r,y),old=legacy(r,entry),next=composed(r,entry);
+  assert.ok(old,'legacy path');assert.ok(next,'composed path');
+  const legacyAcceptance=accepted(r,legacyAuditScope(r,y,rule));
+  const componentAcceptance=accepted(r,...next.scopes);
+  const p=prepareSimplifiedPdf(r,legacyAcceptance),q=prepareSimplifiedPdf(r,componentAcceptance);
+  assert.equal(p.status,'prepared');assert.equal(q.status,'prepared');
+  assert.deepEqual(year(p,y).row,old.row);assert.deepEqual(year(q,y).row,next.row);
+  assert.equal(p.input.serviceDays,q.input.serviceDays);assert.equal(p.input.amountServiceDays,q.input.amountServiceDays);
+  assert.equal(old.row.days,next.row.days);
+  assert.deepEqual(netEarnings(old.row),netEarnings(next.row));
+  const a=estimatePdfComparison(r,legacyAcceptance),b=estimatePdfComparison(r,componentAcceptance);
+  assert.equal(a.status,'calculated');assert.equal(b.status,'calculated');
+  assert.equal(a.result.detailed.status,'conditional-calculated');assert.equal(b.result.detailed.status,'conditional-calculated');
+  assert.deepEqual(a.result.simplified,b.result.simplified);
+  assert.deepEqual(a.result.detailed.calculation,b.result.detailed.calculation);
+  if(rule==='concurrent-mandate') {
+    // The historical composition explicitly carries cap days and a distinct
+    // deduction marker. Compare the actual detailed outputs above, and retain
+    // both markers and explanations rather than claiming identical contracts.
+    const oldPlan=year(a.result.detailed,y),newPlan=year(b.result.detailed,y);
+    assert.equal(oldPlan.status,newPlan.status);
+    assert.equal(oldPlan.row.assumedMandateBase,newPlan.row.assumedMandateBase);
+    assert.equal(newPlan.row.capDays,oldPlan.row.days);
+    assert.equal(newPlan.row.assumedMandatePeriod,'1997-2012-composed-standard');
+    assert.notEqual(newPlan.row.assumedMandatePeriod,oldPlan.row.assumedMandatePeriod);
+    assert.notEqual(newPlan.reason,oldPlan.reason);
+    assert.deepEqual(a.result.detailed.years.filter(e=>e.year!==y),b.result.detailed.years.filter(e=>e.year!==y));
+  } else assert.deepEqual(a.result.detailed.years,b.result.detailed.years);
+  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+  // Neither the old annual token nor a partial set of component confirmations
+  // authorises the new preparation path. The historical adapter still works.
+  for(const scope of next.scopes) {
+    const incomplete=accepted(r,...next.scopes.filter(s=>s!==scope));
+    assert.equal(year(prepareSimplifiedPdf(r,incomplete),y).status,'unavailable',scope.rule);
+  }
+  assert.equal(next.trace.monetaryCells.length,sourceRecordsForYear(r,y).earnings.length*monetaryFields.length);
+  return {old,next,p,q};
+}
+for(const y of [2017,2021,2022])test(`legacy retirement audit: EFO common case ${y}`,()=>{
+  const r=get(concurrentEfoFixture(y).layout),{old,next}=auditComparable(r,y,'concurrent-efo',concurrentEfoScenario,composedEfoPreparation);
+  assert.deepEqual(old.row,next.row);
+  assert.equal(old.trace.efoBase,next.trace.efoBase);
+  assert.equal(old.trace.efoDays,next.trace.efoDays);
+  assert.equal(old.trace.days,next.trace.days);
+  assert.equal(next.trace.assumedOrdinaryFloor,y>=2020);
+});
+for(const y of [2015,2016,2017,2018,2019,2020,2021])test(`legacy retirement audit: EKHO common case ${y}`,()=>{
+  const r=get(ekhoCareer(y)),{old,next}=auditComparable(r,y,'ekho',ekhoScenario,composedEkhoPreparation);
+  assert.deepEqual(old.row,next.row);
+  for(const field of ['salary','bonus','originalBase','gross','afterContributions','days'])assert.equal(old.trace[field],next.trace[field],field);
+  assert.equal(next.trace.assumedOrdinaryFloor,y>=2020);
+});
+for(const y of [1997,1998,2006])test(`legacy retirement audit: mandate common disjoint payments ${y}`,()=>{
+  const l=concurrentMandateCareer(y);l.earnings.at(-1).start=`${y}-05-01`;
+  if(y===2006)l.earnings.find(w=>w.start===`${y}-01-01`).regular=900000;
+  const r=get(l),{old,next}=auditComparable(r,y,'concurrent-mandate',concurrentMandateScenario,composedMandatePreparation);
+  assert.equal(old.trace.mandateBase,next.trace.mandateBase);
+  assert.equal(old.trace.annualLimit,next.trace.historicalCeiling);
+});
+for(const [y,rule,fixture,legacy,composed] of [
+  ...[1997,1998,2006].map(y=>[y,'concurrent-mandate',()=>concurrentMandateCareer(y),concurrentMandateScenario,composedMandatePreparation]),
+  [2004,'concurrent-mandate',partialMandateCareer,concurrentMandateScenario,composedMandatePreparation],
+  [2010,'concurrent-mandate',mixed2010Career,concurrentMandateScenario,composedMandatePreparation],
+  [2011,'ekho',mixedEkho2011Career,ekhoScenario,composedEkhoPreparation],
+  [2012,'ekho',cappedEkhoCareer,ekhoScenario,composedEkhoPreparation],
+  [2013,'ekho',ekhoLeaveCareer,ekhoScenario,composedEkhoPreparation],
+  [2014,'ekho',overlappingEkhoCareer,ekhoScenario,composedEkhoPreparation],
+])test(`legacy retirement audit: retain unmatched ${rule} case ${y}`,()=>{
+  const r=get(fixture()),entry=year(r,y),old=legacy(r,entry);
+  assert.ok(old);assert.equal(composed(r,entry),undefined);assert.equal(composedMixedRegimePreparation(r,entry),undefined);
+  const p=prepareSimplifiedPdf(r,accepted(r,legacyAuditScope(r,y,rule)));
+  assert.equal(p.status,'prepared');assert.deepEqual(year(p,y).row,old.row);
+  assert.equal(estimatePdfComparison(r,accepted(r,legacyAuditScope(r,y,rule))).status,'calculated');
+  assert.equal(year(prepareSimplifiedPdf(r,{confirmations:[]}),y).status,'unavailable');
+});
+
+for(const [y,fixture] of [[2000,leave2000Career],[2009,historicalLeaveCareer]])test(`legacy retirement audit: exact historical leave ${y}`,()=>{
+  const r=get(fixture()),entry=year(r,y),old=partialInsuranceBaseline(r,entry,true),next=ordinaryAbsencePreparation(r,entry),scope=ordinaryAbsenceScope(r,entry);
+  assert.ok(old);assert.equal(next.status,'prepared');assert.ok(scope);
+  const a=accepted(r,legacyAuditScope(r,y,'historical-unpaid-leave')),b=accepted(r,scope);
+  const p=prepareSimplifiedPdf(r,a),q=prepareSimplifiedPdf(r,b);
+  assert.equal(p.status,'prepared');assert.equal(q.status,'prepared');
+  assert.deepEqual(year(p,y).row,old.row);assert.deepEqual(year(q,y).row,next.row);
+  assert.equal(p.input.serviceDays,q.input.serviceDays);assert.equal(p.input.amountServiceDays,q.input.amountServiceDays);
+  assert.equal(old.trace.historicalCeiling,next.trace.historicalCeiling);
+  assert.deepEqual(netEarnings(old.row),netEarnings(next.row));
+  const x=estimatePdfComparison(r,a),z=estimatePdfComparison(r,b);
+  assert.equal(x.status,'calculated');assert.equal(z.status,'calculated');
+  assert.deepEqual(x.result.simplified,z.result.simplified);
+  assert.equal(x.result.detailed.status,'conditional-calculated');assert.equal(z.result.detailed.status,'conditional-calculated');
+  assert.deepEqual(x.result.detailed.calculation,z.result.detailed.calculation);
+  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+});
+// These families are outside the current general components. Check all
+// remaining LegacyAssumptionRule values, not just the monetary families.
+for(const [y,rule,fixture,status] of [
+  [2007,'historical-unpaid-leave',unidentifiedAbsenceCareer,'partial-insurance-baseline'],
+  [2002,'overlapping-wages',()=>overlapWageCareer(2002),'overlapping-wage-scenario'],
+  [1995,'cooperative',()=>cooperativeCareer(1995),'cooperative-scenario'],
+  [1996,'sequential-1996',sequentialHistory,'sequential-1996-scenario'],
+  [1998,'mixed-1998',mixed1998History,'mixed-1998-scenario'],
+  [1993,'jenyi-sickness',jenyiSickness1993Career,'jenyi-baseline'],
+])test(`legacy retirement audit: preserve ${rule} ${y}`,()=>{
+  const r=get(fixture()),entry=year(r,y),scope=legacyAuditScope(r,y,rule);
+  for(const prepare of [composedEfoPreparation,composedEkhoPreparation,composedMandatePreparation,composedMixedRegimePreparation])assert.equal(prepare(r,entry),undefined);
+  assert.notEqual(ordinaryAbsencePreparation(r,entry).status,'prepared');
+  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+  const p=prepareSimplifiedPdf(r,accepted(r,scope));
+  assert.equal(p.status,'prepared');assert.equal(year(p,y).status,status);
+  assert.equal(estimatePdfComparison(r,accepted(r,scope)).status,'calculated');
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,{...scope,rule:'composed-efo-netting'})),y).status,'unavailable');
+});
+test('legacy retirement audit: missing earnings is not an empty monetary ledger',()=>{
+  const r=get(missingWageHistory()),ys=[1994,1995];
+  for(const y of ys) {
+    const entry=year(r,y);
+    for(const prepare of [composedEfoPreparation,composedEkhoPreparation,composedMandatePreparation,composedMixedRegimePreparation])assert.equal(prepare(r,entry),undefined);
+    assert.notEqual(ordinaryAbsencePreparation(r,entry).status,'prepared');
+  }
+  const p=prepareSimplifiedPdf(r,accepted(r,...ys.map(y=>legacyAuditScope(r,y,'missing-earnings'))));
+  assert.equal(p.status,'prepared');assert.ok(p.assumptions.includes('confirmed-missing-earnings-scenario'));
+  for(const y of ys) {
+    assert.equal(year(p,y).status,'missing-earnings-scenario');assert.ok(!p.input.earnings.some(e=>e.year===y));
+    assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+  }
+});
+test('legacy retirement audit: 2006 below ordinary wage screen still requires legacy decision',()=>{
+  const l=concurrentMandateCareer(2006);l.earnings.at(-1).start='2006-05-01';
+  const r=get(l),entry=year(r,2006);
+  assert.ok(concurrentMandateScenario(r,entry));assert.equal(composedMandatePreparation(r,entry),undefined);
+});
+
+test('legacy retirement audit: common EFO and EKHO rejection cases',()=>{
+  for(const [y,rule,fixture,legacy,composed] of [
+    [2021,'concurrent-efo',()=>concurrentEfoFixture(2021).layout,concurrentEfoScenario,composedEfoPreparation],
+    [2021,'ekho',()=>ekhoCareer(2021),ekhoScenario,composedEkhoPreparation],
+  ])for(const mutate of [l=>l.earnings.at(-1).paidPensionContribution=null,l=>l.earnings.at(-1).regular=1,l=>l.earnings.push({...l.earnings.at(-1),serial:999})]) {
+    const l=fixture();mutate(l);const r=get(l),entry=year(r,y);
+    assert.equal(legacy(r,entry),undefined);assert.equal(composed(r,entry),undefined);
+    assert.equal(year(prepareSimplifiedPdf(r,accepted(r,legacyAuditScope(r,y,rule))),y).status,'unavailable');
+  }
+});

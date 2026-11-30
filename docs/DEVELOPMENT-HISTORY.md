@@ -823,3 +823,14 @@ annual trace, Hungarian explanation and synthetic integration regressions.
 No new legal values, authentic/official validation, or release permission.
 Next: audit remaining legacy adapters against the component architecture
 before removing any of them (see LEGAL-EVIDENCE phase 260).
+
+### Phase 261 — legacy retirement readiness
+
+Add explicit synthetic legacy-versus-component comparisons and preserve
+legacy-only cases across all ten conditional assumption families. Common EFO,
+EKHO, historical mandate and exact leave fixtures produce equal calculations,
+not necessarily equivalent evidence. Document legacy-only payment/absence
+shapes, the mandate cap-screen discrepancy and the stricter ordinary-wage
+minimum screen. No production calculation changes, adapter deletion, new
+legal rule or evidence promotion. See [LEGACY-RETIREMENT](LEGACY-RETIREMENT.md)
+for the audit and staged retirement plan.

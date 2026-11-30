@@ -647,3 +647,12 @@ Final preparation requires accepted scopes for all overlapping years;
 See LEGAL-EVIDENCE phase 260. Same-category overlap, partial recognition,
 absences and unresolved reduced-service allocation remain deferred. No
 legacy adapter retirement or change to public release gates.
+
+### Phase 261 — legacy retirement audit
+
+The ten conditional legacy assumption families have been inventoried and
+compared on representative synthetic cases. See [LEGACY-RETIREMENT](LEGACY-RETIREMENT.md)
+for common numerical results, non-equivalent assumption scopes, preserved
+legacy-only cases and a historical mandate payment-window guard discrepancy.
+Keep all legacy dispatch and calculation paths until each retirement criterion
+is satisfied; the automatic baseline paths require a separate audit.
