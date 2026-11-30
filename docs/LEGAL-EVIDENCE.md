@@ -645,3 +645,14 @@ end-of-1996 R. §§93–95 (NJT-21, phase 203). See PRIMARY-OCCUPATION phase
 limitations, exclusions, confirmation scope and synthetic validation.
 No actual working-time or contribution-exemption inference, no automatic
 eligibility selection, independent award validation or release change.
+
+Phase 248 **long-term mandate composition (D)**: 2026-01-01 through
+2026 income before a supported 2026 award; Tbj §§4(23), 6(1)(f),(l),
+23(3), 25(1), 27(1)–(5), 77(1); Tny §§22(1),(6),(10), 37–39, 43(1);
+426/2025 §2(1). See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md#phase-248--separately-registered-long-term-mandates-2026-conditional-d)
+for effective versions, assumptions and unresolved boundaries. Exact label,
+reported statutory base with per-period aggregate floor screen, scoped
+acceptance, full recognised amount service, absence-free unique-day wage
+composition; synthetic boundary, mixed-regime, negative, netting and UI
+tests. No monthly allocation, no inference of registration or floor uplift,
+no independent authority validation. Release gates unchanged.

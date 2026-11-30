@@ -645,11 +645,11 @@ test('broad unemployment hint requires exact complete ruled evidence',()=>{
 });
 
 // A separately registered long-term mandate must not become an ordinary alias.
-test('2026 long-term mandate label remains unsupported in both tables',()=>{
+test('long-term mandate label is distinct in both tables',()=>{
  const p=basic();
  for(const pg of p) pg.runs=pg.runs.map(w=>w.text==='Munkaviszony'?word('Tartós megbízási jogviszony',w.x+w.width/2,w.y,60):w);
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);
- assert.equal(r.insurance[0].category,'other');assert.equal(r.earnings[0].category,'other');
+ assert.equal(r.insurance[0].category,'long-term-mandate');assert.equal(r.earnings[0].category,'long-term-mandate');
 });
 
 // Phase 200: independent historical cooperative hint and optional workday column.

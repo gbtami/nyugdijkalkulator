@@ -673,3 +673,15 @@ excluded base. See PRIMARY-OCCUPATION and CONCURRENT-CONTRIBUTIONS phase
 occupations, unverified exemptions and real historical payroll reconstruction
 remain unresolved; do not turn these into mandatory applicant questions.
 Next planned regime: separately registered long-term mandates from 2026.
+
+### Phase 248 — Long-term mandates from 2026
+
+Add a distinct exact label and conditional reported-base component with
+standard unified netting, full recognised amount-service, aggregate
+floor screening and separate scoped acceptance. Compose with absence-free
+fully recognised wages (including overlap) and disjoint ordinary mandates;
+keep unverified monthly uplifts, exceptions, missing bases, ambiguous
+registration and overlapping mandate records unresolved. See
+[CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md#phase-248--separately-registered-long-term-mandates-2026-conditional-d).
+Synthetic tests only; no release-gate change. Next planned regime: general
+EKHO composition.

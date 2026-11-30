@@ -205,3 +205,14 @@ For 2026 income before the supported 2026 award date, rechecked [Tbj 2026-01-01]
 Extend only the exactly matched isolated `contractor` assumption to 2026. The parser's exact `megbízási jogviszony` label is treated conditionally as ordinary; authentic 2026 registry labelling has not been validated. Explicit `tartós megbízási jogviszony` remains `other`/unsupported, not an ordinary alias. Do not infer separate registration from duration or income. Retain the complete reported-base/general reference assumptions, 30% aggregate plausibility check (not monthly eligibility adjudication), and all existing guards. No floor adjustment for ordinary mandates. Jan–Mar 2026 reference 968,400 HUF, base 484,200, 90 recognised days -> 45 amount-days. Both modes/export use revised amount-service; earnings, divisor, coverage, entitlement and netting unchanged.
 
 Long-term: Tny §§37(1),(3),38 govern recognised service; §39(1) does not enumerate (l), providing strong textual support for full amount-service for already recognised long-term periods, not a confirmed authority determination. Tny §22(1)(b),(c),(h) includes statutory pension bases and the §27(2) floor via cross-reference, which now also reaches (l); actual payment/floor attribution and reporting must be distinguished. [MÁK Nők 40 guidance](https://www.allamkincstar.gov.hu/nyugdij/sajat-jogu-ellatasok/oregsegi-nyugdij/nok-kedvezmenyes-oregsegi-nyugdija) separately lists long-term mandate as qualifying work but its illustrative proportional list omits ordinary mandates as well, so it is not decisive on §39. No direct official worked pension amount or confirmation of legislative intent found. No automatic long-term support, floor synthesis, or inference from generic other-work labels. Further authentic source semantics, floor exceptions, divisor rules (including no-payment months), independent legal/amount validation and release gates remain open.
+
+### Phase 248 — Conditional long-term mandate service
+
+The previously unresolved 2026 category now has a separate reported-base
+component. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md#phase-248--separately-registered-long-term-mandates-2026-conditional-d)
+for the effective legal texts, floor screening, exact matched record
+requirements and exclusions. Tny §39(1) does not enumerate Tbj §6(1)(l);
+retain recognised amount-service days for this category, not the ordinary
+mandate ratio. No new recognised service is inferred; overlapping days
+are reconciled once. Ordinary 2026 mandates retain their existing ratio.
+Authentic registry semantics and authority comparison remain open (D).

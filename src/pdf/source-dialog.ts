@@ -10,7 +10,7 @@ const categories:Record<CategoryHint,string>={
   'agricultural-cooperative':'Mezőgazdasági szövetkezeti tag',
   'self-employed':'Egyéni vállalkozó', 'company-member':'Társas vállalkozó / Kft. tag',
   'primary-company-member':'Társas vállalkozás biztosított (főfoglalkozású) tagja (JEL)',
-  'mixed-insured':'Munkaviszony és egyéb biztosítási jogviszony (JENYI)', contractor:'Megbízási jogviszony', 'other-work':'Munkavégzésre irányuló egyéb jogviszony (nem igazolt járulékrendszer)', ekho:'EKHO megjelölés (nem igazolt számítási alap)', other:'Egyéb jogcím', ambiguous:'Nem egyértelmű jogcím',
+  'mixed-insured':'Munkaviszony és egyéb biztosítási jogviszony (JENYI)', contractor:'Megbízási jogviszony', 'long-term-mandate':'Tartós megbízási jogviszony (2026-tól)', 'other-work':'Munkavégzésre irányuló egyéb jogviszony (nem igazolt járulékrendszer)', ekho:'EKHO megjelölés (nem igazolt számítási alap)', other:'Egyéb jogcím', ambiguous:'Nem egyértelmű jogcím',
 };
 function el<K extends keyof HTMLElementTagNameMap>(tag:K,text=''):HTMLElementTagNameMap[K] {
   const node=document.createElement(tag);node.textContent=text;return node;

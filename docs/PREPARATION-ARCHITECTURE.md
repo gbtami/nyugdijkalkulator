@@ -450,3 +450,11 @@ monetary accounting and unique recognised-day reconciliation. No excluded
 money is allocated to a ceiling or taxed. Part-time supplements require
 additional legal and source evidence; they are not approximated by a
 fraction or selected by maximisation. See PRIMARY-OCCUPATION phase 247.
+
+Phase 248 reuses the mandate monetary ledger and existing annual netting for
+explicit 2026 long-term mandates. The long-term trace records the reported
+base, aggregate floor reference, fully recognised days and uncovered
+additional divisor days separately. It never uses the ordinary mandate
+proportional-service result. The separate scoped acceptance is required even
+when another component's annual scope has already been accepted. See
+[CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md#phase-248--separately-registered-long-term-mandates-2026-conditional-d).

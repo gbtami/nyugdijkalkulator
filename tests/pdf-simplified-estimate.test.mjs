@@ -5790,3 +5790,96 @@ test('historical secondary mandate review displays explicit exclusion',async()=>
   try {action.click();assert.match(previewText(view.replacement),/Kizárt mellékfoglalkozás/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 248: separately registered long-term mandates, reported statutory base only.
+function longTermCareer({base=96840,from='2026-02-01',to='2026-02-28',concurrent=false}={}) {
+  const l=career(),m=wage(2026,{serial:901,category:'long-term-mandate',start:from,end:to,regular:null,contributionBase:base,paidPensionContribution:Math.round(base*0.185)});
+  l.earnings.push(m);l.insurance.push(insurance(m,{category:m.category}));
+  if(concurrent) {
+    const w=wage(2026,{serial:902,start:'2026-01-01',end:'2026-03-31',regular:1200000});
+    l.earnings.push(w);l.insurance.push(insurance(w));
+  }
+  l.serviceStatements[0].end=concurrent?'2026-03-31':to;
+  resetComposedService(l);
+  if(concurrent) {
+    const s=l.serviceStatements[0],n=s.years*365+s.days-days(from,to);
+    Object.assign(s,{years:Math.floor(n/365),days:n%365});
+  }
+  return l;
+}
+for(const [from,to,base,floor] of [
+  ['2026-01-01','2026-01-31',96840,96840],
+  ['2026-02-01','2026-02-28',96840,96840],
+  ['2026-02-11','2026-02-25',48420,48420],
+  ['2026-01-01','2026-03-31',290520,290520],
+  ['2026-06-30','2026-07-01',6456,6456],
+  ['2026-11-30','2026-11-30',3228,3228],
+  ['2026-02-01','2026-02-28',120000,96840],
+])test(`long-term mandate full service and reported floor ${from} ${to} ${base}`,()=>{
+  const l=longTermCareer({from,to,base}),r=get(l),c=composedMandatePreparation(r,year(r,2026));assert.ok(c,JSON.stringify(year(r,2026).issues));
+  assert.equal(c.trace.longTerm[0].floor,floor);assert.equal(c.trace.longTerm[0].additionalDays,days(from,to));
+  assert.deepEqual(c.row,{year:2026,regular:base,bonus:0,exempt:0,days:days(from,to)});
+  assert.equal(c.trace.independentService,undefined);assert.equal(c.trace.monetaryCells.length,7);
+  assert.equal(year(prepareSimplifiedPdf(r,[2026]),2026).status,'unavailable');
+  for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(x=>x!==s))),2026).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  assert.ok(p.assumptions.includes('confirmed-mandate-long-term-reported-base'));
+  assert.equal(prepareDetailedPlan(p.years,true).find(x=>x.year===2026).status,'simplified');
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+});
+test('long-term mandate alongside fully recognised wage: unique days and combined money',()=>{
+  const r=get(longTermCareer({concurrent:true})),c=composedMandatePreparation(r,year(r,2026));assert.ok(c,JSON.stringify(year(r,2026).issues));
+  assert.equal(c.trace.longTerm[0].additionalDays,0);assert.equal(c.row.days,90);assert.equal(c.row.regular,1296840);assert.equal(c.trace.monetaryCells.length,14);
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,p.input.amountServiceDays);assert.equal(estimatePdfComparison(r,a).status,'calculated');
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+});
+test('long-term and ordinary mandate compose without applying ordinary reduction to long-term days',()=>{
+  const l=longTermCareer(),m=wage(2026,{serial:903,category:'contractor',start:'2026-04-01',end:'2026-04-30',regular:null,contributionBase:161400,paidPensionContribution:29859});
+  l.earnings.push(m);l.insurance.push(insurance(m,{category:m.category}));l.serviceStatements[0].end=m.end;resetComposedService(l);
+  const r=get(l),c=composedMandatePreparation(r,year(r,2026));assert.ok(c);assert.equal(c.row.days,58);assert.equal(c.trace.independentService[0].amountDays,15);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,p.input.serviceDays-15);
+});
+for(const [name,mutate] of [
+  ['below monthly floor',l=>l.earnings.at(-1).contributionBase=96839],
+  ['missing contribution',l=>l.earnings.at(-1).paidPensionContribution=null],
+  ['zero base',l=>l.earnings.at(-1).contributionBase=0],
+  ['fee plus base',l=>l.earnings.at(-1).regular=10000],
+  ['unmatched insurance category',l=>l.insurance.at(-1).category='contractor'],
+  ['unmatched insurance dates',l=>{l.insurance.at(-1).start='2026-02-02';l.insurance.at(-1).recognisedDays--;resetComposedService(l);}],
+  ['partly recognised',l=>{l.insurance.at(-1).recognisedDays--;resetComposedService(l);}],
+  ['absence',l=>l.earnings.at(-1).sicknessBenefit=true],
+  ['benefit',l=>l.earnings.at(-1).benefitKind='historicalUnemploymentBenefit'],
+  ['pre-2026',l=>{for(const r of [l.insurance.at(-1),l.earnings.at(-1)]){r.start='2025-02-01';r.end='2025-02-28';}l.serviceStatements[0].end='2025-12-31';}],
+])test(`long-term mandate rejects ${name}`,()=>{
+  const l=longTermCareer();mutate(l);const r=get(l);const y=name==='pre-2026'?2025:2026;
+  assert.equal(composedMandatePreparation(r,year(r,y)),undefined);assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+});
+test('long-term mandate UI describes full base and no proportional reduction',async()=>{
+  const r=get(longTermCareer()),view=await renderPreview(r);assert.match(previewText(view),/tartós megbízás közölt alapját teljes nyugdíjalapnak/);assert.match(previewText(view),/elismert kereseti napjait nem arányosítjuk/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2026: megbízás feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(previewFind(view.replacement,n=>n.className==='pdf-estimate-comparison'));assert.match(previewText(view.replacement),/Tartós megbízás:/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('long-term mandate with partially overlapping wage periods uses the unique paid-day union',()=>{
+  const l=longTermCareer({concurrent:true,from:'2026-02-01',to:'2026-02-28'}),w=l.earnings.at(-1),i=l.insurance.at(-1);
+  Object.assign(w,{start:'2026-02-15',end:'2026-03-31',regular:700000});Object.assign(i,{start:w.start,end:w.end,recognisedDays:45});resetComposedService(l);
+  const s=l.serviceStatements[0],n=s.years*365+s.days-14;Object.assign(s,{years:Math.floor(n/365),days:n%365});
+  const r=get(l),c=composedMandatePreparation(r,year(r,2026));assert.ok(c);assert.equal(c.row.days,59);assert.equal(c.trace.longTerm[0].additionalDays,14);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+});
+test('long-term mandates do not silently accept contradictory concurrent service totals',()=>{
+  const l=longTermCareer({concurrent:true});resetComposedService(l);const r=get(l);
+  assert.equal(composedMandatePreparation(r,year(r,2026)),undefined);
+});
+test('long-term mandate rejects a second overlapping mandate envelope',()=>{
+  const l=longTermCareer(),m={...l.earnings.at(-1),serial:903};l.earnings.push(m);l.insurance.push(insurance(m,{category:m.category}));
+  const r=get(l);assert.equal(composedMandatePreparation(r,year(r,2026)),undefined);
+});
+test('long-term mandate netting uses the included reported base once',()=>{
+  const r=get(longTermCareer({base:120000})),c=composedMandatePreparation(r,year(r,2026)),result=estimatePdfComparison(r,accepted(r,...c.scopes));
+  assert.equal(result.status,'calculated');
+  for(const a of [result.result.simplified,result.result.detailed.calculation]) {
+    const n=a.annual.find(x=>x.year===2026);assert.equal(n.eligibleGross,120000);assert.equal(n.regularAfterContributions,97800);
+  }
+});

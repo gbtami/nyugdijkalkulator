@@ -15,7 +15,7 @@ const moneyFields=(r:EarningsRow)=>[r.regular,r.bonus,r.profitShare,r.exemptRegu
 const hasMoney=(r:EarningsRow)=>moneyFields(r).some(positive);
 // These are recognition hints for potentially ordinary insured income, not
 // evidence that employee deductions or even an insured regime apply.
-const otherOrdinary=(category:CategoryHint|undefined)=>category==='self-employed'||category==='company-member'||category==='primary-company-member'||category==='mixed-insured'||category==='contractor';
+const otherOrdinary=(category:CategoryHint|undefined)=>category==='self-employed'||category==='company-member'||category==='primary-company-member'||category==='mixed-insured'||category==='contractor'||category==='long-term-mandate';
 const ordinary=(category:CategoryHint|undefined)=>category==='employee'||otherOrdinary(category);
 
 // Category families are recognition hints, not relationship identifiers.
@@ -230,7 +230,7 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     // Date/category evidence is necessary, not sufficient to establish identity
     // or insurance eligibility. Neither ordinary wages nor a paid-contribution
     // field can establish insurance for a distinct contractual relationship.
-    for(const category of ['contractor','other-work'] as const) {
+    for(const category of ['contractor','other-work','long-term-mandate'] as const) {
       const contractual=records.filter(r=>r.category===category);
       if(contractual.length&&!coveredByInsurance(contractual,insurance,range,category)) issues.add('contractual-coverage-unconfirmed');
     }

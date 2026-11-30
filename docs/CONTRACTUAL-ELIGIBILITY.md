@@ -196,3 +196,58 @@ preparation status/guard code, without exact day counts or dates. The default
 path, private MÁK prefill refusal, reported service, statutory engine and
 public release gates remain unchanged. Synthetic regression coverage only;
 no independent official validation of the unexplained days or cap allocation.
+
+## Phase 248 — Separately registered long-term mandates (2026, conditional D)
+
+Rechecked [2025 LXXXIII §§64–65, 71, 119(3)](https://njt.jog.gov.hu/jogszabaly/2025-83-00-00.5),
+[Tbj effective 2026-01-01](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00.37)
+and [2026-10-01](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00): §§4(23),
+6(1)(f),(l), 23(3), 25(1), 27(1)–(5), 77(1). Effective from 2026-01-01;
+registered long-term mandates are insured without the ordinary mandate's
+income eligibility threshold. The contribution rate is 18.5%. The monthly
+floor applies separately to the relationship, subject to §27(2) partial-month
+adjustments and §27(3) benefit/student exceptions. The payer is liable for
+any floor shortfall; §23(3) treats that contribution as paid by the insured
+for benefit calculation. Under [426/2025 (XII.23.) Korm. rendelet §2(1)](https://njt.jog.gov.hu/jogszabaly/2025-426-20-22),
+the 2026 general minimum is HUF 322,800, so a full month's floor is HUF
+96,840 and a partial month's daily reference HUF 3,228 (not the wage
+regulation's separate daily wage figure).
+
+[Tny effective 2026-01-01](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.102)
+and [2026-09-27](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103): §§22(1)(b),(c),(h),
+22(6),(10), 37–39, 43(1). The §27(2) floor cross-reference includes the new
+category; §39(1) enumerates Tbj §6(1)(a)–(b),(f) and §6(2), not (l).
+Consequently already recognised long-term days receive no proportional
+reduction in this conditional model. §22(10) still requires pensionable
+income days for the divisor; insurance alone is insufficient. NAV's
+[2026 self-employment income guidance](https://nav.gov.hu/pfile/file?path=%2Fugyfeliranytu%2Fnezzen-utana%2Finf_fuz%2F2026%2F02.-az-onallo-tevekenysegbol-szarmazo-jovedelem-es-adozasa-2026.-01.-09)
+is supporting guidance, not the statutory authority. No authentic 2026
+registry-label/base mapping or independent pension award comparison is known.
+
+Implementation: `long-term-mandate` is a distinct exact label hint, never
+an alias of `contractor`. Only 2026 income ending before a supported 2026
+award date is eligible for the new component. Require exactly matched,
+fully recognised insurance/earnings periods, positive reported contribution
+base and paid contribution, no competing monetary fields or special regime.
+Assume the reported base is the complete pensionable amount (including any
+applicable statutory floor already reported), attributable to the stated
+period and paid under standard rules; every recognised day is assumed to
+have pensionable income. Do not reconstruct a fee, missing monthly earnings,
+actual deductions, exceptions or employer-funded uplifts. Screen each period
+against the aggregate of its full and partial monthly floors using the
+existing general-minimum reference; this is a plausibility screen, not proof
+of monthly compliance. Below-reference periods remain unresolved rather
+than inventing an uplift or inferring an exception. The 18.5% pension-specific
+standard deduction and annual PIT follow the existing common engine.
+
+`composedMandatePreparation` accounts for every monetary cell, uses a
+separate record-scoped `composed-mandate-long-term-reported-base` acceptance,
+and keeps independent long-term service full. Absence-free fully recognised
+ordinary wages may be disjoint or overlap; count only the uncovered
+long-term days in the divisor, and reconcile the authority's unique service
+total before accepting overlaps. Disjoint ordinary mandates retain their own
+service assumptions; no pooling to cure low bases. Overlapping mandate
+payment envelopes, absences, low-pay employee components, unverified
+registration, incomplete or contradictory reporting and special regimes
+remain unresolved. Legacy year-only confirmation cannot enable this path
+or bypass missing scoped acceptance. No automatic release expansion.
