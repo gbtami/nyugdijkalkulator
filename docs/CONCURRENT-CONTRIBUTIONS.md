@@ -470,3 +470,63 @@ Synthetic histories for every year, both mandate-only and between jobs,
 full and half minimum, unmatched/partial recognition, cap equality/excess,
 ordering, multiple components, scope and UI. Evidence D; no independent
 award validation or new verified historical rate.
+
+## Phase 245 — independent primary-occupation mandates, March 1992–1996 (D)
+
+2026 award prototype; conditional development comparison only. Rechecked
+2026-11-30: [1992 IX §§19–21,49](https://njt.jog.gov.hu/jogszabaly/1992-9-00-00)
+sets standard personal healthcare (4%) and pension (6%) contributions from
+1992-03-01, with T. §103/B and its transitional ceilings. [1993 VIII §§29,39](https://njt.jog.gov.hu/jogszabaly/1993-8-00-00)
+sets the daily 2,500 HUF annualised ceiling from 1993-03-01, removes
+non-earning days, and exempts secondary relationships from both personal
+contributions where another relationship reaches 36 hours/week. The
+[45/1995 AB decision, II](https://njt.jog.gov.hu/jogszabaly/1995-45-30-75)
+corroborates the 4% + 6% standard insured rate, distinct mandate insurance
+threshold (then 60% of the January minimum wage), and special intellectual
+property/performance exceptions. [1995 CXVIII §§11,27](https://njt.jog.gov.hu/jogszabaly/1995-118-00-00)
+restates the standard rate effective 1996-01-01. The original
+[1991 IV §§41,58](https://njt.jog.gov.hu/jogszabaly/1991-4-00-00.0) and
+[1995 CXXIV §13](https://mkogy.jogtar.hu/jogszabaly?docid=99500124.TV)
+restrict the employee levy to employment, not an ordinary independent
+mandate. These are standard-rule checkpoints, not a complete amendment or
+exception audit. Assume the reported pension base is the same eligible
+health/PIT base, no special regime, and payment within the indicated window.
+No inference of actual liability from the paid pension contribution.
+
+Tny §22(1)(a) requires pre-1997 main-occupation earnings under the
+1996-12-31 social insurance rules; §39(1) limits proportional amount-service
+reduction to post-1996 periods ([2026-09-27 checkpoint](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)).
+See PRIMARY-OCCUPATION phase 203 for the previously inspected end-of-1996
+consolidation; direct retrieval failed on this recheck. Do not select among
+concurrent occupations, infer hours or apply the post-1996 minimum-wage
+ratio. A mandate must be exactly paired to a fully recognised insurance
+record. Every ordinary interval must be independently matched, recognised,
+and disjoint, with no absence, special hint, additional or ambiguous money,
+or shared-month allocation. Treat recognised mandate days as earning days
+only under the separate record-scoped acceptance. Additional annual
+`composed-mandate-pre1997-primary` confirmation explicitly assumes that all
+these disjoint occupations were the eligible primary occupations. The
+recognised entitlement and amount-service days remain identical for them.
+
+For 1992 mandate envelopes beginning on or after March 1 and 1993, reuse
+`ordinaryTransitionComposition` (phase 235) with the existing monthly/daily
+convention. Check each component individually and all components together;
+require complete capped months and the conservative possible-gross bounds.
+From 1994 through 1996 screen each gross and the combined amount against
+2,500 HUF per contributing day; do not move cap headroom or clip sources.
+The monetary ledger consumes each source cell once. Preserve ordinary wages,
+bonuses, mandate gross and divisor days in the simplified estimate. In the
+detailed plan `1992-1996-independent-standard` applies the explicit assumed
+10% mandate deduction, using `pre1997StandardMandateWindow`, followed by the
+existing annual notional PIT (including the existing provisional 1995 credit).
+The marker is not a new manually reviewed regime. No change to legacy
+adapters, public release, or independent validation status.
+
+Still blocked: 1988–1991 and January–February 1992 mandate payment windows
+(older contribution/base rules and exceptions require further audit),
+concurrent pre-1997 occupations, unpaid intervals, shared-month allocation,
+ambiguous payment identity and unproven report semantics. Tests exercise
+mandate-only and disjoint wage careers in all five years, cap boundaries,
+1992 and 1993 transitions, missing or partial insurance, source ordering,
+separate scoped acceptance, unchanged service, and netting. No authentic
+PDF or independent authority award for this shape was validated.

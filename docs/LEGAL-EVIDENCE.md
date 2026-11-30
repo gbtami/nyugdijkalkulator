@@ -621,3 +621,11 @@ inferred 36-hour exemption or above-cap allocation. Separate scoped
 confirmations. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md)
 for effective boundaries, sources, tests and unresolved questions. No new
 independent observation or release approval.
+
+Phase 245 (D, conditional only): independent primary-occupation mandate
+preparation from 1992-03-01 through 1996-12-31 for the 2026 award prototype;
+1992 IX §§19–21,49; 1993 VIII §§29,39; 1995 CXVIII §§11,27; Flt §41;
+Tny §§22(1)(a),39(1). See CONCURRENT-CONTRIBUTIONS phase 245 for the
+standard-rate checkpoints, exact source assumptions, historical cap screens,
+remaining early/concurrent boundaries and synthetic tests. No V promotion,
+full historical amendment audit, independent authority award or release change.

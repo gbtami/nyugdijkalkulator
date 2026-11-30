@@ -641,3 +641,12 @@ periods, including mandate-only years, with independently reconciled divisor,
 cap and proportional-service evidence. Require separate record-scoped service
 acceptance, preserve entitlement and legacy paths. See
 [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md).
+
+## Phase 245 — independent pre-1997 mandate preparation
+
+Extend composed preparation to disjoint fully recognised ordinary mandates
+from March 1992 through 1996, with a separate main-occupation assumption,
+conservative per-source/annual cap checks, no proportional service reduction,
+and an explicitly assumed standard 10% mandate deduction. Earlier and
+concurrent historical mandate cases remain blocked. See
+[CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md#phase-245--independent-primary-occupation-mandates-march-19921996-d).

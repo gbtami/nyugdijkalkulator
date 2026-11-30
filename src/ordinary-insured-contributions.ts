@@ -50,6 +50,14 @@ const windows: readonly RegimeWindow[] = [
 /** Standard old-law mandate rate for the explicit 2020 H1 PDF scenario.
  * Not a verified payment window; the reviewed regime allowlist stays unchanged. */
 export const assumed2020H1MandateRateTenths=170;
+/** Explicit independent primary-mandate preparation only, not a reviewed
+ * regime or a finding of actual payment dates. See CONCURRENT-CONTRIBUTIONS,
+ * phase 245. The earlier contribution-law window remains unsupported. */
+export function pre1997StandardMandateWindow(year:number):RegimeWindow|undefined {
+  if(!Number.isInteger(year)||year<1992||year>1996)return;
+  return {kind:'standard-insured-mandate',from:year===1992?'1992-03-01':`${year}-01-01`,to:`${year}-12-31`,rateTenths:100};
+}
+
 /** All documented options for a year. Never choose between regimes by rate. */
 export function ordinaryRegimesForYear(year:number): RegimeWindow[] {
   if(!Number.isInteger(year))return [];

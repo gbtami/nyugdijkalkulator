@@ -1,5 +1,5 @@
-import {assumed2020H1MandateRateTenths,ordinaryRegimeForYear} from '../ordinary-insured-contributions.js';
-import {ordinaryDailyCeiling} from './ordinary-money.js';
+import {assumed2020H1MandateRateTenths,ordinaryRegimeForYear,pre1997StandardMandateWindow} from '../ordinary-insured-contributions.js';
+import {ordinaryDailyCeiling,ordinaryTransitionComposition,type TransitionCeilingComponent} from './ordinary-money.js';
 import type {PensionRow} from '../pension.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
@@ -23,27 +23,32 @@ export function mandateMonetaryComponent(r:EarningsRow):MonetaryDecision[]|undef
     role:r[field]===null?'absent':r[field]===0?'zero':field==='contributionBase'?'regular':'corroborating',
     reason:field==='contributionBase'?'Reported mandate base, assumed eligible and distinct':field==='paidPensionContribution'?'Reported contribution corroborates the record, not proof of eligibility or a deduction':'Empty or zero mandate source field'}));
 }
-export interface IndependentMandateService extends ProportionalServiceTrace {start:string;end:string;insurance:{page:number;serial:number};earnings:{page:number;serial:number}}
-export interface ComposedMandateTrace {salary:number;bonus:number;mandateBase:number;days:number;records:number;rateTenths:number;oldLawBase?:number;oldLawRateTenths?:number;assumedOrdinaryFloor?:boolean;historicalCeiling?:number;independentService?:readonly IndependentMandateService[];monetaryCells:readonly AccountedMonetaryCell[]}
+export interface IndependentMandateService extends Pick<ProportionalServiceTrace,'gross'|'insuredDays'|'amountDays'>, Partial<Pick<ProportionalServiceTrace,'minimumWageTotal'|'months'|'paidPeriod'>> {start:string;end:string;insurance:{page:number;serial:number};earnings:{page:number;serial:number}}
+export interface ComposedMandateTrace {salary:number;bonus:number;mandateBase:number;days:number;records:number;rateTenths:number;oldLawBase?:number;oldLawRateTenths?:number;assumedOrdinaryFloor?:boolean;historicalCeiling?:number;pre1997Primary?:true;independentService?:readonly IndependentMandateService[];monetaryCells:readonly AccountedMonetaryCell[]}
 
 /** Standard mandate windows; capped years require a shared annual check, with separately dated 2020 subsets.
  * Independent periods require an exactly matching fully recognised mandate record.
  * No threshold inference, payer identity or additional recognised service from earnings alone. Separately dated 2020
  * envelopes support only an explicitly assumed attribution, not proof of payment dates. */
 export function composedMandatePreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ComposedMandateTrace;scopes:AssumptionScope[]}|undefined {
-  const {year,issues}=entry,modern=year>=2020,capped=year>=1997&&year<=2012,regime=ordinaryRegimeForYear(year,modern?'standard-unified-insured':'standard-insured-mandate');
-  if(year<1997||year>2026||regime?.from!==(year===2020?'2020-07-01':year===2010?'2010-01-11':`${year}-01-01`)||regime.to!==`${year}-12-31`||(!capped&&regime.rateTenths!==(modern?185:170))||
+  const {year,issues}=entry,pre1997=year>=1992&&year<=1996,transition=year===1992||year===1993,modern=year>=2020,capped=year>=1994&&year<=2012;
+  const regime=pre1997?pre1997StandardMandateWindow(year):ordinaryRegimeForYear(year,modern?'standard-unified-insured':'standard-insured-mandate');
+  if(year<1992||year>2026||regime?.from!==(year===1992?'1992-03-01':year===2020?'2020-07-01':year===2010?'2010-01-11':`${year}-01-01`)||regime.to!==`${year}-12-31`||(!pre1997&&!capped&&regime.rateTenths!==(modern?185:170))||
     !review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
-    issues.some(i=>!['contractual-coverage-unconfirmed','insured-income-regime','contribution-base','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','partial-document-year','missing-earnings','overlapping-earnings',...(capped?['mixed-ceiling']:[])].includes(i)))return;
+    issues.some(i=>!['contractual-coverage-unconfirmed','insured-income-regime','contribution-base','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','partial-document-year','missing-earnings','overlapping-earnings',...(capped?['mixed-ceiling']:[]),...(transition?['early-ceiling']:[])].includes(i)))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'),mandates=earnings.filter(r=>r.category==='contractor');
   const ordinaryInsurance=insurance.filter(i=>i.category==='employee'),mandateInsurance=insurance.filter(i=>i.category==='contractor');
   if(!mandates.length||ordinaryInsurance.length!==wages.length||ordinaryInsurance.length+mandateInsurance.length!==insurance.length||(!mandateInsurance.length&&!issues.includes('contractual-coverage-unconfirmed'))||wages.length+absences.length+mandates.length!==earnings.length||
     insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
     [...insurance,...earnings].some(r=>special(r)||!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start)||
     insurance.some(i=>absenceHint(i)||!emptyOrZero(i.tenHourWorkdays??null)||(i.category==='contractor'&&i.recognisedDays!==inclusiveSpan(i)))||
-    wages.some(w=>absenceHint(w)||!emptyOrZero(w.unpaidDays)||(capped&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!ordinaryAbsenceKind(a)))return;
+    wages.some(w=>absenceHint(w)||!emptyOrZero(w.unpaidDays)||((capped||transition)&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!ordinaryAbsenceKind(a)))return;
   const allOrdered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
   if(allOrdered.some((i,k)=>k>0&&i.start<=allOrdered[k-1]!.end))return;
+  // Pre-1997: only disjoint, fully recognised main occupations. Do not select
+  // among concurrent occupations or reconstruct historical working hours.
+  if(pre1997&&(!mandateInsurance.length||absences.length||insurance.some(i=>i.recognisedDays!==inclusiveSpan(i))))return;
+  const transitionComponents:TransitionCeilingComponent[]=[];
   const ordered=allOrdered.filter(i=>i.category==='employee');
   const independentService:IndependentMandateService[]=[],independentSources:AssumptionScope['sources'][number][]=[],usedMandateInsurance=new Set<SourceRow>();
   const used=new Set<EarningsRow>(),decisions:MonetaryDecision[]=[];
@@ -52,9 +57,18 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
   for(const i of ordered) {
     const matching=wages.filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(matching.length!==1||[...matching,...owned].some(r=>used.has(r)))return;
-    const w=matching[0]!,component=prepareOrdinaryRelationship(year,i,w,owned,capped);
+    const w=matching[0]!,component=prepareOrdinaryRelationship(year,i,w,owned,capped||transition);
     if(component.status!=='prepared'||component.proportionalService||owned.some(a=>mandates.some(m=>overlaps(a,m))))return;
     [w,...owned].forEach(r=>used.add(r));decisions.push(...component.trace.monetaryCells);
+    if(pre1997) {
+      const gross=component.row.regular+component.row.bonus+component.row.exempt;
+      if(capped&&!ordinaryDailyCeiling(year,component.trace.calendarDays,0,gross)?.withinCeiling)return;
+      if(transition) {
+        const candidate={period:w,exactAbsences:[],countOnlyDays:0,gross};
+        if(!ordinaryTransitionComposition(year as 1992|1993,[candidate])?.withinCeiling)return;
+        transitionComponents.push(candidate);
+      }
+    }
     salary+=component.row.regular;days+=component.row.days;calendarDays+=component.trace.calendarDays;
     if(component.trace.modernFloor?.mode==='assumed-no-monthly-uplift')floorSources.push({table:'insurance',page:i.page,serial:i.serial},...[w,...owned].map(({page,serial})=>({table:'earnings' as const,page,serial})));
   }
@@ -62,13 +76,22 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
   let last='';
   for(const m of [...mandates].sort((a,b)=>a.start.localeCompare(b.start))) {
     const component=mandateMonetaryComponent(m);
-    if(!component||(capped&&m.start<regime.from)||m.start<=last)return;
+    if(!component||((capped||pre1997)&&m.start<regime.from)||m.start<=last)return;
+    if(pre1997&&ordered.some(i=>overlaps(i,m)))return;
     if(!ordered.some(i=>m.start>=i.start&&m.end<=i.end)) {
       if(ordered.some(i=>overlaps(i,m)))return;
       const matching=mandateInsurance.filter(i=>i.start===m.start&&i.end===m.end);
       if(matching.length!==1||usedMandateInsurance.has(matching[0]!))return;
-      const i=matching[0]!,service=proportionalPeriodService(m.start,m.end,m.contributionBase!);
-      if(!service||service.insuredDays!==i.recognisedDays||m.contributionBase!*100<Math.round(service.minimumWageTotal*30))return;
+      const i=matching[0]!;
+      const proportional=pre1997?undefined:proportionalPeriodService(m.start,m.end,m.contributionBase!);
+      if(!pre1997&&(!proportional||proportional.insuredDays!==i.recognisedDays||m.contributionBase!*100<Math.round(proportional.minimumWageTotal*30)))return;
+      const service=pre1997?{gross:m.contributionBase!,insuredDays:i.recognisedDays,amountDays:i.recognisedDays}:proportional!;
+      if(pre1997&&capped&&!ordinaryDailyCeiling(year,service.insuredDays,0,m.contributionBase!)?.withinCeiling)return;
+      if(transition) {
+        const candidate={period:m,exactAbsences:[],countOnlyDays:0,gross:m.contributionBase!};
+        if(!ordinaryTransitionComposition(year as 1992|1993,[candidate])?.withinCeiling)return;
+        transitionComponents.push(candidate);
+      }
       usedMandateInsurance.add(i);independentService.push({...service,start:m.start,end:m.end,insurance:{page:i.page,serial:i.serial},earnings:{page:m.page,serial:m.serial}});
       independentSources.push({table:'insurance',page:i.page,serial:i.serial},{table:'earnings',page:m.page,serial:m.serial});
       days+=service.insuredDays;calendarDays+=service.insuredDays;
@@ -90,12 +113,15 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
   if(ledger.status!=='complete'||ledger.totals.regular+ledger.totals.bonus>1e12)return;
   const cap=capped?ordinaryDailyCeiling(year,calendarDays,calendarDays-days,ledger.totals.regular+ledger.totals.bonus):undefined;
   if(capped&&!cap?.withinCeiling)return;
+  const hybrid=transition?ordinaryTransitionComposition(year as 1992|1993,transitionComponents):undefined;
+  if(transition&&(!hybrid?.withinCeiling||hybrid.ceiling===null))return;
   const scopes:AssumptionScope[]=[{year,rule:'composed-mandate-eligibility',sources:annualSourceRefs(review,year)}];
   if(independentSources.length)scopes.push({year,rule:'composed-mandate-independent-service',sources:independentSources});
-  if(capped)scopes.push({year,rule:'composed-mandate-historical-ceiling',sources:annualSourceRefs(review,year)},{year,rule:'composed-mandate-historical-standard',sources:annualSourceRefs(review,year)});
+  if(pre1997)scopes.push({year,rule:'composed-mandate-pre1997-primary',sources:annualSourceRefs(review,year)});
+  if(capped||transition)scopes.push({year,rule:'composed-mandate-historical-ceiling',sources:annualSourceRefs(review,year)},{year,rule:'composed-mandate-historical-standard',sources:annualSourceRefs(review,year)});
   if(timingSources.length)scopes.push({year,rule:'composed-mandate-2020-timing',sources:timingSources});
   if(floorSources.length)scopes.push({year,rule:'composed-mandate-ordinary-floor',sources:floorSources});
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
-  return {row:{year,regular:ledger.totals.regular,bonus:ledger.totals.bonus,exempt:ledger.totals.exempt,days,...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:{})},
-    trace:{salary,bonus:ledger.totals.bonus,mandateBase,days,records:mandates.length,rateTenths:regime.rateTenths,...(cap?{historicalCeiling:cap.ceiling}:{}),...(year===2020?{oldLawBase,oldLawRateTenths:assumed2020H1MandateRateTenths}:{}),...(modern?{assumedOrdinaryFloor:floorSources.length>0}:{}),...(independentService.length?{independentService}:{}),monetaryCells:ledger.cells},scopes};
+  return {row:{year,regular:ledger.totals.regular,bonus:ledger.totals.bonus,exempt:ledger.totals.exempt,days,...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:hybrid?{capAlreadyApplied:true}:{})},
+    trace:{salary,bonus:ledger.totals.bonus,mandateBase,days,records:mandates.length,rateTenths:regime.rateTenths,...(cap?{historicalCeiling:cap.ceiling}:hybrid?.ceiling!=null?{historicalCeiling:hybrid.ceiling}:{}),...(pre1997?{pre1997Primary:true as const}:{}),...(year===2020?{oldLawBase,oldLawRateTenths:assumed2020H1MandateRateTenths}:{}),...(modern?{assumedOrdinaryFloor:floorSources.length>0}:{}),...(independentService.length?{independentService}:{}),monetaryCells:ledger.cells},scopes};
 }

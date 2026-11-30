@@ -5618,3 +5618,57 @@ test('independent mandate review exposes amount-specific service reduction',asyn
   try {action.click();assert.match(previewText(view.replacement),/Feltételezett arányos szolgálatiidő-csökkentés: 15 nap/);assert.match(previewText(view.replacement),/Külön megbízás: 30 osztónap, az összeghez 15 szolgálati nap/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 245: pre-1997 disjoint main-occupation hypothesis, no proportional service.
+function earlyIndependentMandateCareer(y,only=false) {
+  const m=wage(y,{serial:901,category:'contractor',start:`${y}-04-01`,end:`${y}-04-30`,regular:null,contributionBase:60000,paidPensionContribution:3600});
+  const w=wage(y,{serial:902,start:`${y}-08-01`,end:`${y}-08-31`,regular:60000,bonus:1000,paidPensionContribution:3600});
+  const base=career();
+  const l=career([m,...(only?[]:[w]),...base.earnings],{insurance:[insurance(m,{category:'contractor'}),...(only?[]:[insurance(w)]),...base.insurance]});
+  l.serviceStatements[0].start=`${y}-04-01`;
+  return l;
+}
+for(let y=1992;y<=1996;y++)for(const only of [true,false])test(`pre-1997 independent mandate ${y}, ${only?'only':'disjoint wage'}`,()=>{
+  const l=earlyIndependentMandateCareer(y,only),r=get(l),c=composedMandatePreparation(r,year(r,y));
+  assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.equal(c.trace.pre1997Primary,true);assert.equal(c.trace.rateTenths,100);
+  assert.equal(c.trace.independentService[0].insuredDays,30);assert.equal(c.trace.independentService[0].amountDays,30);
+  assert.equal(c.trace.independentService[0].minimumWageTotal,undefined);
+  assert.equal(c.row.days,only?30:61);assert.equal(c.row.regular,only?60000:120000);
+  assert.equal(c.row.bonus,only?0:1000);assert.equal(c.trace.monetaryCells.length,only?7:14);
+  assert.equal(c.trace.historicalCeiling,only?75000:y===1992?150000:152500);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(year(p,y).status,'composed-mandate-scenario');
+  assert.equal(p.input.amountServiceDays,p.input.serviceDays);assert.ok(p.assumptions.includes('confirmed-mandate-pre1997-primary'));
+  const detail=prepareDetailedPlan(p.years,true).find(x=>x.year===y);assert.equal(detail.status,'estimated');
+  const n=netEarnings(detail.row);assert.equal(n.assumedMandateContribution.rate,10);assert.equal(n.assumedMandateContribution.afterContributions,54000);
+  assert.equal(n.eligibleGross,c.row.regular+c.row.bonus);
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+  assert.notEqual(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s.rule!=='composed-mandate-pre1997-primary'))),y).status,'composed-mandate-scenario');
+  assert.notEqual(year(prepareSimplifiedPdf(r,[y]),y).status,'composed-mandate-scenario');
+  l.earnings.reverse();l.insurance.reverse();const reversed=get(l),rc=composedMandatePreparation(reversed,year(reversed,y));assert.deepEqual(rc.row,c.row);
+});
+test('pre-1997 mandate cap boundary and no transfer of headroom',()=>{
+  for(const y of [1992,1993,1994,1995,1996]) {
+    const l=earlyIndependentMandateCareer(y);l.earnings[0].contributionBase=75000;
+    let r=get(l);assert.ok(composedMandatePreparation(r,year(r,y)));
+    l.earnings[0].contributionBase++;r=get(l);assert.equal(composedMandatePreparation(r,year(r,y)),undefined);
+  }
+});
+for(const [name,y,mutate] of [
+ ['unverified early year',1991,()=>{}],
+ ['pre-March 1992 payment envelope',1992,l=>{Object.assign(l.earnings[0],{start:'1992-02-01',end:'1992-02-29'});Object.assign(l.insurance[0],{start:'1992-02-01',end:'1992-02-29',recognisedDays:29});l.serviceStatements[0].start='1992-02-01';resetComposedService(l);}],
+ ['partial capped month',1992,l=>{l.earnings[0].end=l.insurance[0].end='1992-04-29';l.insurance[0].recognisedDays=29;resetComposedService(l);}],
+ ['competing primary occupation',1996,l=>{l.earnings[1].start=l.insurance[1].start='1996-04-01';l.insurance[1].recognisedDays=days(l.insurance[1].start,l.insurance[1].end);resetComposedService(l);}],
+ ['unmatched recognition',1996,l=>{l.insurance.shift();resetComposedService(l);}],
+ ['partial recognition',1996,l=>{l.insurance[0].recognisedDays--;resetComposedService(l);}],
+ ['missing reported contribution',1996,l=>{l.earnings[0].paidPensionContribution=null;}],
+])test(`pre-1997 mandate rejects ${name}`,()=>{
+  const l=earlyIndependentMandateCareer(y);mutate(l);const r=get(l);assert.equal(composedMandatePreparation(r,year(r,y)),undefined);
+});
+test('pre-1997 mandate February/March 1993 ceiling boundary',()=>{
+  const l=earlyIndependentMandateCareer(1993,true);const m=l.earnings[0],i=l.insurance[0];
+  Object.assign(m,{start:'1993-02-01',end:'1993-02-28',contributionBase:75000});Object.assign(i,{start:m.start,end:m.end,recognisedDays:28});l.serviceStatements[0].start=m.start;resetComposedService(l);
+  let r=get(l),c=composedMandatePreparation(r,year(r,1993));assert.ok(c);assert.equal(c.trace.historicalCeiling,75000);assert.equal(c.row.days,28);
+  Object.assign(m,{start:'1993-03-01',end:'1993-03-28'});Object.assign(i,{start:m.start,end:m.end});l.serviceStatements[0].start=m.start;
+  r=get(l);assert.equal(composedMandatePreparation(r,year(r,1993)),undefined);m.contributionBase=70000;r=get(l);c=composedMandatePreparation(r,year(r,1993));assert.ok(c);assert.equal(c.trace.historicalCeiling,70000);
+});
