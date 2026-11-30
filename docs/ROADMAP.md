@@ -1,6 +1,6 @@
 # Maintenance roadmap
 
-The 2026 engine is at an applicant-focused maintenance checkpoint (phase 219). Keep existing
+The 2026 engine is at a preparation-generalisation checkpoint (phase 225). Keep existing
 calculation paths, regression tests and independent observations intact. Do not
 expand historical assumptions merely to cover more cases. Resume research when
 new primary evidence, an independent calculation or a reproducible defect
@@ -62,6 +62,18 @@ already reach a conditional baseline, prioritise a verified favourable or
 ordinary detailed refinement over enabling another rare category. Do not spend
 multiple phases on a rule whose required inputs are absent; retain the
 explicit limitation and return to it only when usable evidence appears.
+
+## Phase 225 — Generalise PDF preparation
+
+Follow the [preparation architecture audit and migration plan](PREPARATION-ARCHITECTURE.md)
+before adding further applicant-year scenarios. Phase 219's applicant relevance
+and available-evidence priorities remain, but a real PDF discovers a missing
+rule, not the rule's date or record-shape boundary. Separate true legislative
+transitions, insufficient evidence and unimplemented combinations. Migrate
+reusable components, compare legacy outputs and fail closed until a rule's
+applicability is verified. Next: general ordinary absence evidence and divisor
+reconciliation, then shared wage and special-income components. Keep all
+existing legal, numerical, privacy and release gates.
 
 ## Next annual rule pack: 2027
 

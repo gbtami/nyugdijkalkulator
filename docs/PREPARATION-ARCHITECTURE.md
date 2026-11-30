@@ -1,0 +1,151 @@
+# PDF preparation: generalisation and migration (phase 225)
+
+## Problem and scope
+
+The statutory annual/final calculation is shared, but `prepareSimplifiedPdf`
+currently chooses a single whole-year preparation branch. Several branches
+encode the combinations and calendar years encountered during development.
+`prepareDetailedPlan` then switches on the selected annual status and sometimes
+on its year again. An accepted salary, EFO record, mandate and sickness record
+cannot necessarily be combined even if each independently passes a supported
+rule. Fixing another sample-specific annual branch will not solve that problem.
+
+Authentic PDFs are discovery and regression inputs, not specifications of legal
+applicability. The phase 219 coverage metric remains useful, but a conditional
+result on the existing corpus does not measure generalisation. Do not equate
+conditional preparation, exact MÁK baseline parity and a verified legal result.
+All existing source/evidence limitations and public release gates remain.
+
+## Inventory of annual preparation and date restrictions
+
+The following is a code audit, **not an audit of every effective legal version**.
+A date in this table describes the current implementation, not a finding that
+other dates are legally excluded. Where both genuine transitions and incomplete
+research influence a restriction, keep them distinct; a gap may remain until
+verified. Consult the linked evidence documents before widening any window.
+
+| Current branch or rule family | Implemented date/shape policy | Nature of restriction and migration target |
+|---|---|---|
+| `annual-review`, `ordinary-draft`, `divisor-draft` | Ordinary wage candidates, 1988–commencement; early-ceiling branch 1992–93; pre-1997 primary-occupation guard; exempt bonus 1988–90 and profit-share 1988–91; drafts from 1997 or 1994–96 | Some genuine transitions; review categories and candidate shapes are not statutory rules. Separate lexical/structural evidence from earnings eligibility; preserve exact known transitions and incomplete audit windows. [DIVISOR-DAYS](DIVISOR-DAYS.md), [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md), [EXEMPT-BONUSES](EXEMPT-BONUSES.md), [PROFIT-SHARING](PROFIT-SHARING.md). |
+| `early-baseline`, `daily-baseline` | 1992–93 early monthly/daily ceilings; 1994–2012 mixed daily cap | Genuine ceiling regime changes; current nonoverlap and absence restrictions are sufficient evidence conditions, not general legal limits. Make shared cap calculation consume eligible components and independently established ceiling days. [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md). |
+| `jenyi-baseline`, `jenyi1993SicknessScenario` | 1992–96 matched salary, split March 1992; opt-in 1993 sickness-only extension | Historical primary-occupation and cap changes are real; isolated sickness year is an evidence/implementation restriction. Reuse annual absence reconciliation and period-cap rules; retain unidentified JENYI income uncertainty. [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md), [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md). |
+| `reported-base-baseline` | 1989–2026 category-dependent branches; July 1989, 1992, 1993 and 2020 cutoffs; some post-2013 cases full-year only; sole proprietors restricted to historical periods | Real contribution regime transitions coexist with incomplete partial-period and eligibility evidence. Resolve category and statutory base by effective period; a supported contribution rate alone does not establish a usable PDF base. [ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md). |
+| `concurrent-baseline`, `sequentialWageMandateBaseline` | 1997–2026 except 2020 concurrent; 1997–2012 except 2010 sequential | Tny pre/post-1997 earnings distinction, ceilings and contribution changes are legal; whole-year exclusions reflect missing mixed-rate/transition support. Reuse reviewed relationship-level divisor and common cap; don't infer relationship identity. [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md). |
+| `concurrent-mandate-scenario` | 1997, 1998, 2004, 2006, special 2010; partial recognition hard-coded to 2004/2010 | Sample-shaped implementation; 2010 payment-date transition genuine, historical exemption and cap allocation still unresolved. Separate wage/mandate contributions, identified vs unidentified absence, relationship coverage and distinct-payment assumptions. [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md). |
+| `partial-insurance-baseline` | 2013–19 standard; opt-in 2000, 2007, 2009; bonus only 2000; unidentified absence only 2007 | Cap end and contribution floor transition genuine; single historical years and bonus gates implementation/evidence limits. Reconcile exact leave and annual counts independently of wages/bonuses; apply cap and service rules afterward. [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md). |
+| `full-year-sickness`, `passive-sickness`, `sickness-evidence` | Full-year 2013–19; passive 1999–2011; ordinary sickness hint broad, accident/child-care hints 2013–19 | Distinct absence types and historical passive-sickness law; support windows also reflect incomplete evidence. Separate category, exclusion, interval/count and recognition; never infer exact dates of annual totals. [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md), [PASSIVE-SICKNESS](PASSIVE-SICKNESS.md). |
+| `overlapping-wage-scenario` | 2002–03 capped; 2019 uncapped with exactly two full-month anchors and nested third wage | The cap transition is real; exact years and row counts sample-shaped. Separate coverage/duplicate detection, distinct-payment hypothesis and cap. Distinct dates/amounts cannot establish whether a record is a correction. [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md). |
+| `concurrent-efo-scenario` | 2017, 2021, first half of 2022; one full ordinary wage row and disjoint EFO intervals | Explicitly narrower than existing date references; fixed/percentage transition July 2022 is real; gaps 2018–20 etc are implementation/audit limits. Separate reported statutory base, theoretical contribution, date-based references, coverage and fallback netting. [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md). |
+| `ekho-scenario` | 2011–21; 2011 mixed mandate, 2012 partial recognition, leave 2011–13, overlapping wages 2011–14 | Sample combinations superimposed on real EKHO and cap transitions. Reuse leave, payment identity, cap and contribution components; do not infer subtype or settle disputed netting. [EKHO](EKHO.md). |
+| `cooperative-scenario` | 1994–96 isolated matching base/wages, standard annual fallback | Pre-1993 special averaging and 1992 insurance transition real; narrow isolated shape and start year evidence limits. Keep unresolved subtype and ten-hour workday issues; use legal averaging only once inputs suffice. [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md). |
+| `benefit-baseline`, `historicalBenefitOnly`, `sequential-1996`, `mixed-1998` | Mixed benefit windows 1998–2000 and 2021–25, subtype exclusions; older exclusion-only unemployment 1990–92, GYES/GYED 1997–2000; named single-year branches | Actual benefit eligibility and tax changes are real; composite branch years are implementation restrictions. Normalize each benefit into a legally defined inclusion/exclusion group, retain missing benefit records and jointly recalculate tax/days. No arbitrary maximisation or invented inclusion amounts. [HISTORICAL-BENEFITS](HISTORICAL-BENEFITS.md), [FAVOURABLE](FAVOURABLE.md). |
+| `proportional-service`, `assumedContributionFloor`, `recent-employment`, `retirement-forecast` | 1997–2026 amount-service reference; mandate/sequential and floor subwindows; 2025–26 supplements; hypothetical 2027 | Separate service from divisor and cap; check statutory regime applicability, minimum-wage dates and award pack. Forecast is not historical reconstruction or enacted 2027 rules. [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md), [2027-CHANGES](2027-CHANGES.md). |
+| `missingEarningsScenarioDays`, reference-only AM/EFO, KATA, agricultural-producer and benefit upper bounds | Explicit hypothetical missing earnings; wider date-based research helpers than production preparation | Data insufficiency or unverified legal treatment, not a date to remove. A research reference is not preparation permission. [MISSING-EARNINGS](MISSING-EARNINGS.md), [KATA](KATA.md), [AGRICULTURAL-PRODUCER](AGRICULTURAL-PRODUCER.md). |
+
+## Target interfaces and rule contract
+
+Keep parser, evidence interpretation, legal rules, aggregation and final
+engine separate. Build the new path incrementally behind the existing public
+interfaces; do not create a second pension engine. A future intermediate model
+should express the following, rather than a single mutually exclusive annual
+status:
+
+1. Source evidence: immutable table-specific row references, category hints,
+   exact intervals or count-only absences, monetary cells with missing values
+   preserved, recognition counts, and document coverage. No inferred employer
+   identity from dates/serials. Never split aggregate money across transitions
+   without adequate evidence.
+2. Eligibility and dated rule selection: each rule has stable identity, exact
+   income-date effective intervals, separate commencement applicability,
+   required source facts, exclusions, evidence reference/status and supported
+   fallback. Distinguish legal exclusion, unverified law, missing source fact,
+   and unimplemented combination. Known legal windows are contiguous where the
+   law is; unsupported gaps are named, not implicit year allowlists. Do not use
+   tests or authentic samples as evidence of a legal effective interval.
+3. Component decisions: regular/bonus/exempt/benefit/statutory special base,
+   verified or explicitly assumed eligible gross, contribution treatment and
+   ceiling group, relationship coverage, source ownership and reasons. Every
+   relevant record is consumed exactly once, explicitly excluded on legal
+   grounds, or remains unresolved. No duplicated or omitted monetary inputs.
+4. Day and service decisions: exact interval geometry separate from legal
+   earning days, ceiling days and recognised/amount service. For concurrent
+   insured relationships use `reviewedDivisorDays` (Vhr 16(3)) only after
+   relationship evidence is established. Count-only absences are usable when
+   the aggregate is identifiable; do not place them on invented dates or use
+   union minus total when overlap cannot be determined. Do not deduct an
+   absence twice from service already reduced by the authority.
+5. Aggregation: combine compatible components; allocate shared caps only once,
+   apply verified pension-specific deductions then perform annual notional tax
+   once (not per row). Construct legally allowed favourable inclusion/exclusion
+   branches before annual tax; preserve whole-history coverage and service
+   constraints. Report each unresolved component rather than choose an
+   incomplete annual subset. Reuse `PensionRow`, `PensionInput`, `netEarnings`
+   and `calculateEstimates` where sufficient; extend contracts explicitly if
+   they cannot represent the rule.
+6. Produce both estimates and component/year traces; no silent approximation.
+   Explicit development confirmations are not proof, nor a future requirement
+   to reconstruct missing payroll. Keep legacy adapters until migrated paths
+   reproduce existing validated outputs and unsupported cases, then retire them.
+
+## Migration sequence and acceptance criteria
+
+| Step | Work | Exit criterion |
+|---|---|---|
+| 225 | Inventory; extract common source/date/money checks and calendar geometry; use existing fixed EFO reference | Existing behavior preserved on regression suite; new date/geometry tests independent of sample years. No new legal eligibility. |
+| Next | Ordinary absence/divisor and service reconciliation | Generic exact vs count-only absence evidence; single unambiguous owner; independently supported effective periods, leap/partial/cross-year and concurrent rejection/handling tests. 1988–89 are regression inputs, not rules. Reuse existing ceiling and wage/bonus paths. |
+| Next | Ordinary wage eligibility and cap/deduction assembly | Reuse the same rule across supported periods, ordinary and overlapping distinct-payment hypotheses separated; compare legacy paths on independent synthetic records, new combinations and boundary dates. |
+| Next | EFO component | Audit full dated EFO windows and netting; use reference tables rather than selected sample years. Support all identifiable cases within verified periods, including distinct/covered days as law allows. Handle cross-transition and unknown subtype without fabricating a rate. |
+| Next | Mandate, EKHO and other reported bases | Remove sample-specific composition of absences, overlapping wages and special income when reusable rules and evidence permit. Retain independently unresolved caps, exemption and identity constraints. |
+| Next | Favourable benefit branches | Generate complete, legally grouped alternatives from components; compare entire netted annual rows and aggregate pension inputs. Keep missing inclusion data unresolved; avoid arbitrary subsets. |
+| Throughout | Shadow comparisons and adapter retirement | Compare prepared rows, service, assumptions, final amounts and failure reasons; no unintended expansion, narrowing or silent legacy fallback. Remove a legacy branch only when its legal and negative cases are covered. |
+
+These are staged migration targets, not claims that the new pipeline exists.
+Legal verification is per rule family and effective period, not per encountered
+applicant-year. Do not add a new hand-picked year branch as a shortcut. If a
+rule cannot be migrated safely yet, record why and keep the existing boundary.
+
+## Test strategy
+
+- Retain all independent MÁK observations and synthetic regressions. Use
+  local authentic-document coverage audits as a separate integration check,
+  never commit authentic inputs or applicant-derived fixtures.
+- For every migrated rule, generate cases from independently invented inputs
+  in each supported effective interval, including unobserved years, both sides
+  of transition dates, leap years, partial periods and unsupported neighbours.
+  Test combinations independently of sample years (e.g. salary + bonus + leave;
+  salary + EFO + benefit; multiple periods; capped/uncapped as applicable).
+- Test invariants: order independence where records have no ordering semantics;
+  no double-counted calendar days, duplicated earnings or missing amount silently
+  becoming zero; no duplicate reduction of recognised service; single annual
+  tax computation; no unverified extrapolation. Geometry alone is not a legal
+  divisor, especially when an active job has no earnings on covered days.
+- Include negative cases for conflicting categories, unknown identity,
+  missing fields, overlaps, insufficient coverage and incomplete effective law.
+  Assert *why* preparation is blocked. Do not freeze known implementation
+  gaps as statements of legal exclusion.
+- Measure coverage over independent synthetic combinations per rule period,
+  plus local applicant counts and automatic/conditional status. Passing test
+  count alone does not establish generalisation or correctness. Independent
+  legal and official numerical validation remains separate.
+
+## Implemented phase 225 foundation
+
+`preparation-evidence.ts` separates calendar interval validity, numeric field
+checks, complete-year structural preconditions and aggregate geometry from legal
+classification. The overlap adapter consumes coverage counts instead of its own
+sets; EFO shares the complete-year source guard, and mandate/EKHO share the
+basic date/money helpers. The legacy shape predicates and consent are retained.
+`calendarCoverage` is bounded to 10,000 intervals to keep processing bounded;
+it rejects malformed or cross-year intervals rather than splitting them. Its
+counts are not eligible earning days. `fixedEfoIntervalBaseCandidates` consumes
+the existing fixed daily reference for a contiguous interval instead of a
+second hardcoded set of rates. It provides possible amounts only, not a proof
+of entitlement, payment identity or deduction. See [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md)
+for the incomplete amendment audit. The existing EFO year gate and all other
+eligibility restrictions intentionally remain pending their migrations.
+
+Tests exercise aggregate geometry across 1988–2026 and fixed EFO reference
+amounts across 2010–June 2022, including years not yet supported by preparation.
+They explicitly distinguish aggregate coverage from reviewed legal divisor days.
+No legal evidence level, scenario acceptance, detailed fallback, release gate
+or annual calculation formula is promoted by this extraction.

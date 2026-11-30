@@ -20,6 +20,11 @@ Read [LEGAL](docs/LEGAL.md), [ALGORITHM](docs/ALGORITHM.md), [PRIVACY](docs/PRIV
 - Add regression tests for both sides of each known transition, partial periods, exceptions and unsupported inputs. Keep independent observations immutable unless correcting a documented error. Investigate discrepancies against the law; an official calculator match is evidence for the tested scenario, not proof of universal correctness.
 - Preserve older award-year rule packs and fixtures when adding new years. Review final promulgated legislation and official coefficients before enabling a new award date. Do not use a draft or an announced future change as an enacted rule.
 
+## Preparation architecture
+
+- Follow [PREPARATION-ARCHITECTURE](docs/PREPARATION-ARCHITECTURE.md). A real PDF discovers missing rules; do not encode the applicant's particular year, row count or combination as a statutory restriction. Prefer reusable component rules with evidence-backed effective intervals and explicit missing-evidence/implementation boundaries. Do not remove historical guards merely to broaden coverage.
+- For each migrated rule, test unseen years and combinations, transition boundaries, partial periods and negative cases, and compare legacy prepared rows, assumptions and results. Calendar geometry is not itself a legal divisor or service calculation. Preserve source ownership, amount/days separation and annual tax/cap aggregation. Retire legacy adapters only after their cases are covered.
+
 ## Engineering and privacy
 
 - Keep pure calculation independent from browser, PDF layout extraction and UI. Keep Hungarian UI and English development documentation.

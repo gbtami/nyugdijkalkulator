@@ -24,6 +24,19 @@ export function fixedEfoBaseReference(date:string,levy:number):number|undefined 
   if(levy===1000)return 2740;
 }
 
+/** Possible aggregate bases for a contiguous interval under the two supported
+ * fixed daily reference amounts. A matching amount is not proof of qualifying
+ * days, levy/subtype, payment identity or eligibility for a PDF estimate. */
+export function fixedEfoIntervalBaseCandidates(start:string,end:string):number[] {
+  if(!validDay(start)||!validDay(end)||start>end)return [];
+  const days=(Date.parse(end)-Date.parse(start))/86_400_000+1;
+  return [500,1000].flatMap(levy=>{
+    const a=fixedEfoBaseReference(start,levy),b=fixedEfoBaseReference(end,levy);
+    // The fixed reference has a single continuous effective interval.
+    return a!==undefined&&a===b?[a*days]:[];
+  });
+}
+
 /** Percentage-based EFO. The relationship start is independent of the work
  * date (2022 and 2025 transitions). Reject crossing the 2022 introduction
  * instead of guessing the applicable legacy levy. The additional agricultural

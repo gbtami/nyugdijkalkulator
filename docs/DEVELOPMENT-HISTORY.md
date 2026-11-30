@@ -487,3 +487,13 @@ anonymised coverage improves from one to zero remaining blockers with all
 scenarios enabled; automatic preparation remains blocked. See
 OVERLAPPING-EARNINGS and ORD-27. No new statutory engine rule or release
 approval.
+
+### Phase 225 — preparation architecture generalisation
+
+Audit the whole-year preparation branches and their date/shape restrictions.
+Extract common structural source checks, calendar geometry and date/money
+validation; consume the existing fixed EFO reference rather than duplicate its
+rates. Test unobserved years without broadening legal eligibility. See
+[PREPARATION-ARCHITECTURE](PREPARATION-ARCHITECTURE.md) for the incremental
+migration and test plan. Existing calculations, consent and release gates
+remain; composable component decisions are the target, not yet implemented.
