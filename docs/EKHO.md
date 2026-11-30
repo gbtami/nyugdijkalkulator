@@ -333,3 +333,52 @@ deduction and notional tax, and its legal basis. Repeat with a pre-July-2020
 year and a 2011/2012 tax-supplement example if possible. No private records
 are necessary. Do not select a rule by fitting the ordinary MÁK oracle.
 No formula, preparation, evidence status or release-gate change.
+
+## Phase 249 — uncapped EKHO monetary composition (2013–2021, D)
+
+Research date 2026-11-30; 2026 award preview only. The new interval is an
+implementation boundary, not a change in statutory eligibility. For 2013-01-01
+through 2021-12-31, reuse the existing conditional interpretation of qualifying
+15% EKHO: Tny §22(1)(g), (6), (10) (2026-09-27 text linked above),
+2005 CXX §§3–4, 9; see the phase 182 audit for the 2015 and July 2020
+checkpoints and the unresolved deduction-base question. The 2026 consolidated
+[Ekho Act §9(1)](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.32)
+continues to identify a 5.5% actual social-insurance share, but does not
+establish the pension-specific deduction base. No new rate is verified by
+this migration. The existing provisional 61% conversion and 5.5% deduction
+on converted gross are retained, followed by one ordinary annual notional
+PIT calculation. Neither actual rate, ratio corroboration, nor passing tests
+proves the pension deduction interpretation. Later income years require their
+own effective-date and source-field review before expanding the engine.
+
+`ekho-reference.ts` shares the legacy full-rate corroboration rule;
+`ekho-composition.ts` accounts for each original-base cell once and marks the
+reported contribution as corroboration, not another earning or deduction.
+Aggregate original bases before whole-forint 61% conversion; the raw ledger
+regular total is therefore not the pension row regular total. The annual
+engine and official form export guard are unchanged. Require an explicit EKHO
+category and label evidence, distinct base/date records, compatible positive
+reported contribution, and no competing monetary or regime fields. Overlapping
+EKHO payment envelopes are allowed under the distinct-payment assumption;
+identical dates/base are rejected regardless of the reported contribution.
+
+Reuse exact, disjoint matched ordinary wage/insurance relationships and
+ordinary absence reconciliation; ordinary regular earnings must establish
+full amount service, with the combined minimum screen where needed. Each EKHO
+interval must be wholly covered by the union of ordinary wage periods and must
+not overlap an absence envelope, even a count-only envelope. No extra service
+or divisor days, no invented gaps or payment dates. Wage overlaps, separate
+EKHO insurance, EKHO-only days, reduced ordinary service, mixed mandates/EFO,
+2006–2012 capped treatment and post-2021 income remain outside this component.
+The legacy adapters, including 2011–2014 special shapes, remain unchanged.
+
+Require `composed-ekho-netting` scoped to the year's actual source refs and,
+where the ordinary monthly floor is not independently screened, a separate
+`composed-ekho-ordinary-floor` confirmation for the affected relationships.
+Year-only legacy acceptance cannot unlock newly covered shapes. UI, blocked
+probe and hypothetical coverage audit use the same component. Synthetic tests
+compare known legacy rows, new years and payment combinations, partial and
+leap years, rounding, scopes, absences, unsupported records and one annual
+netting result. Authentic field semantics, actual eligibility and independent
+netting/amount-service validation remain unresolved. No evidence promotion,
+automatic acceptance, export relaxation or public release-gate change.

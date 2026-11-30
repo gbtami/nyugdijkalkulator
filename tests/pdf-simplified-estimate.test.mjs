@@ -1,3 +1,4 @@
+import {composedEkhoPreparation,ekhoMonetaryComponent} from '../dist/pdf/ekho-composition.js';
 import {composedMandatePreparation} from "../dist/pdf/mandate-composition.js";
 import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
 import {efoIntervalBaseCandidates} from '../dist/pdf/casual-employment-reference.js';
@@ -5882,4 +5883,87 @@ test('long-term mandate netting uses the included reported base once',()=>{
   for(const a of [result.result.simplified,result.result.detailed.calculation]) {
     const n=a.annual.find(x=>x.year===2026);assert.equal(n.eligibleGross,120000);assert.equal(n.regularAfterContributions,97800);
   }
+});
+
+// Phase 249: general uncapped EKHO components, not applicant histories.
+for(const y of [2013,2014,2015,2016,2017,2018,2019,2020,2021])test(`composed EKHO ${y}: scoped preparation and one annual netting`,()=>{
+  const r=get(ekhoCareer(y)),c=composedEkhoPreparation(r,year(r,y));assert.ok(c);
+  assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');
+  assert.equal(p.input.amountServiceDays,p.input.serviceDays);assert.equal(p.input.serviceDays,7305);
+  assert.deepEqual(year(p,y).row,{year:y,regular:4210000,bonus:0,exempt:0,days:days(`${y}-01-01`,`${y}-12-31`),assumedEkhoBase:1000000});
+  assert.ok(p.assumptions.includes('confirmed-composed-ekho-scenario'));
+  assert.equal(c.trace.monetaryCells.length,2*monetaryFields.length);
+  assert.equal(c.trace.monetaryCells.find(c=>c.source.serial===90&&c.source.field==='contributionBase').value,1000000);
+  assert.equal(c.trace.monetaryCells.find(c=>c.source.serial===90&&c.source.field==='paidPensionContribution').role,'corroborating');
+  assert.equal(netEarnings(c.row).assumedEkhoContribution.afterContributions,576450);
+  assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).composedEkhoAvailable,true);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  const comparison=estimatePdfComparison(r,accepted(r,...c.scopes));assert.equal(comparison.status,'calculated');
+  assert.equal(comparison.result.detailed.calculation.annual.find(a=>a.year===y).net,netEarnings(c.row).net);
+  if(y>=2015)assert.deepEqual(c.row,year(prepareSimplifiedPdf(r,[y]),y).row);
+});
+test('new EKHO case requires exact scopes and does not accept a legacy year or stale token',()=>{
+  const r=get(ekhoCareer(2013)),c=composedEkhoPreparation(r,year(r,2013));assert.ok(c);
+  assert.equal(prepareSimplifiedPdf(r,[2013]).status,'unavailable');
+  for(const scope of [{...c.scopes[0],rule:'ekho'},{...c.scopes[0],sources:c.scopes[0].sources.slice(1)}])assert.equal(prepareSimplifiedPdf(r,accepted(r,scope)).status,'unavailable');
+  assert.equal(prepareSimplifiedPdf(get(ekhoCareer(2013)),accepted(r,...c.scopes)).status,'unavailable');
+  assert.throws(()=>privateMakFill(r,accepted(r,...c.scopes)),/EKHO scenario not representable/);
+});
+test('modern composed EKHO requires separately scoped wage floor fallback',()=>{
+  const r=get(ekhoCareer(2021)),c=composedEkhoPreparation(r,year(r,2021));assert.ok(c);
+  assert.deepEqual(c.scopes.map(s=>s.rule),['composed-ekho-netting','composed-ekho-ordinary-floor']);
+  for(const s of c.scopes)assert.equal(prepareSimplifiedPdf(r,accepted(r,s)).status,'unavailable');
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.ok(p.assumptions.includes('confirmed-ekho-ordinary-floor'));
+});
+test('composed EKHO spans multiple adjacent ordinary jobs and aggregates distinct original bases before rounding',()=>{
+  const l=ekhoCareer(2014),w=l.earnings.find(r=>r.start==='2014-01-01'),i=l.insurance.find(r=>r.start===w.start);
+  Object.assign(w,{end:'2014-06-30',regular:1800000,bonus:10000});Object.assign(i,{end:w.end,recognisedDays:181});
+  const w2={...w,serial:91,start:'2014-07-01',end:'2014-12-31',bonus:20000};l.earnings.push(w2);l.insurance.push(insurance(w2));
+  const e=l.earnings.find(r=>r.category==='ekho');Object.assign(e,{contributionBase:1000001,paidPensionContribution:39000});
+  l.earnings.push({...e,serial:92,start:'2014-04-01',end:'2014-11-30',contributionBase:200001,paidPensionContribution:30000});
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2014));assert.ok(c);
+  assert.deepEqual(c.row,{year:2014,regular:4332001,bonus:30000,exempt:0,days:365,assumedEkhoBase:1200002});
+  assert.equal(c.trace.records,2);assert.equal(c.trace.monetaryCells.length,4*monetaryFields.length);
+});
+test('composed EKHO keeps exact ordinary leave out of divisor and rejects overlap with its envelope',()=>{
+  const l=ekhoCareer(2013),w=l.earnings.find(r=>r.start==='2013-01-01'),i=l.insurance.find(r=>r.start===w.start);
+  i.recognisedDays-=4;const a=wage(2013,{serial:91,category:'unpaid',unpaidLeave:true,start:'2013-01-05',end:'2013-01-08',regular:null,unpaidDays:4});l.earnings.push(a);resetComposedService(l);
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2013));assert.ok(c,JSON.stringify(year(r,2013).issues));assert.equal(c.row.days,361);
+  l.earnings.find(r=>r.category==='ekho').start='2013-01-01';const bad=get(l);assert.equal(composedEkhoPreparation(bad,year(bad,2013)),undefined);
+});
+for(const [name,mutate] of [
+  ['lower rate',l=>l.earnings.at(-1).paidPensionContribution=95000],
+  ['missing explicit label',l=>l.earnings.at(-1).ekhoEvidence=false],
+  ['duplicate base with different corroboration',l=>l.earnings.push({...l.earnings.at(-1),serial:91,paidPensionContribution:150000})],
+  ['mixed monetary fields',l=>l.earnings.at(-1).regular=1],
+  ['extra insurance',l=>l.insurance.push(insurance(l.earnings.at(-1),{category:'ekho',ekhoEvidence:true}))],
+  ['unresolved reduced ordinary service',l=>l.earnings.find(r=>r.start==='2014-01-01').regular=10000],
+  ['cross-year envelope',l=>l.earnings.at(-1).end='2015-01-01'],
+  ['other special regime',l=>l.earnings.at(-1).casualEmploymentEvidence=true],
+  ['uncovered EKHO days',l=>{const w=l.earnings.find(r=>r.start==='2014-01-01'),i=l.insurance.find(r=>r.start===w.start);w.end=i.end='2014-06-30';i.recognisedDays=181;resetComposedService(l);}],
+])test(`composed EKHO rejects ${name}`,()=>{
+  const l=ekhoCareer(2014);mutate(l);const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2014)),undefined);
+});
+for(const y of [2012,2022])test(`composed EKHO leaves ${y} outside this migration`,()=>{
+  const r=get(ekhoCareer(y));assert.equal(composedEkhoPreparation(r,year(r,y)),undefined);
+});
+test('new EKHO UI offers scoped action for a previously unsupported year',async()=>{
+  const r=get(ekhoCareer(2014)),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2014: EKHO feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/EKHO \(feltételes\)/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+test('EKHO component accounts for original base and small exact rounded corroboration without transforming cells',()=>{
+  const r=wage(2016,{serial:90,category:'ekho',ekhoEvidence:true,regular:null,contributionBase:10003,paidPensionContribution:1500});
+  const c=ekhoMonetaryComponent(r);assert.ok(c);const ledger=accountMonetaryCells([r],c);
+  assert.equal(ledger.status,'complete');assert.equal(ledger.totals.regular,10003);assert.equal(ledger.totals.deduction,0);
+  assert.equal(ekhoMonetaryComponent({...r,paidPensionContribution:1501}),undefined);
+});
+test('composed EKHO supports a partial ordinary year without manufacturing gap days',()=>{
+  const l=ekhoCareer(2014),w=l.earnings.find(r=>r.start==='2014-01-01'),i=l.insurance.find(r=>r.start===w.start),e=l.earnings.at(-1);
+  Object.assign(w,{end:'2014-06-30',regular:1800000});Object.assign(i,{end:w.end,recognisedDays:181});e.end='2014-05-31';resetComposedService(l);
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2014));assert.ok(c);assert.equal(c.row.days,181);assert.equal(c.row.regular,2410000);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,p.input.serviceDays);
 });

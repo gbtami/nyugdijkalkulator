@@ -656,3 +656,11 @@ acceptance, full recognised amount service, absence-free unique-day wage
 composition; synthetic boundary, mixed-regime, negative, netting and UI
 tests. No monthly allocation, no inference of registration or floor uplift,
 no independent authority validation. Release gates unchanged.
+
+Phase 249 **ORD-25 (D, unchanged)**: general conditional uncapped EKHO
+composition for 2013–2021 income, 2026 awards. Tny §22(1)(g), (6), (10),
+2005 CXX §§3–4, 9; see [EKHO](EKHO.md#phase-249--uncapped-ekho-monetary-composition-20132021-d)
+for the exact source checkpoints, original-base conversion, provisional netting,
+ordinary coverage, floor and scope boundaries. Synthetic regression evidence
+only; source semantics and independent statutory netting remain unresolved.
+No automatic treatment, export or public release-gate change.

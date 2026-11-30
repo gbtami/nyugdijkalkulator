@@ -1,0 +1,75 @@
+import type {AnnualReview,RegistryReview} from './annual-review.js';
+import type {SourceRow,EarningsRow} from './registry-layout.js';
+import type {PensionRow} from '../pension.js';
+import {sourceRecordsForYear} from './source-records.js';
+import {DAY_MS,emptyOrZero,positiveMoney,withinCalendarYear} from './preparation-evidence.js';
+import {combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship} from './ordinary-absence.js';
+import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision} from './preparation-contracts.js';
+import {plausibleFullRate} from './ekho-reference.js';
+import type {EkhoScenarioTrace} from './ekho-scenario.js';
+import {roundProduct} from '../rounding.js';
+
+const special=(r:SourceRow)=>r.benefitKind||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit;
+const absenceHint=(r:SourceRow)=>r.unpaidLeave||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit;
+const overlaps=(a:SourceRow,b:SourceRow)=>a.start<=b.end&&b.start<=a.end;
+
+/** Account for the original reported base, NOT the converted pension gross.
+ * The annual caller converts the aggregate exactly once. The reported
+ * contribution only corroborates the provisional original-base hypothesis. */
+export function ekhoMonetaryComponent(r:EarningsRow):MonetaryDecision[]|undefined {
+  if(r.category!=='ekho'||!r.ekhoEvidence||special(r)||absenceHint(r)||
+    ![r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.unpaidDays].every(emptyOrZero)||
+    !positiveMoney(r.contributionBase)||!positiveMoney(r.paidPensionContribution)||!plausibleFullRate(r.contributionBase,r.paidPensionContribution))return;
+  return monetaryFields.map(field=>({source:{table:'earnings',page:r.page,serial:r.serial,field},
+    role:r[field]===null?'absent':r[field]===0?'zero':field==='contributionBase'?'regular':'corroborating',
+    reason:field==='contributionBase'?'Original EKHO base before pension-gross conversion (conditional)':field==='paidPensionContribution'?'Reported EKHO amount corroborates original base, not a pension deduction':'Empty or zero EKHO source field'}));
+}
+
+/** First uncapped composition: established ordinary paid days only, no EKHO
+ * service inference. Retain the existing provisional 61%/5.5% interpretation
+ * and its audited income-year envelope. No year-specific row counts. */
+export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:EkhoScenarioTrace;scopes:AssumptionScope[]}|undefined {
+  const {year,issues}=entry;
+  if(year<2013||year>2021||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+    !issues.includes('ekho-unresolved')||issues.some(i=>!['ekho-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','unpaid-unmatched','partial-document-year','missing-earnings'].includes(i)))return;
+  const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'),ekho=earnings.filter(r=>r.category==='ekho');
+  if(!insurance.length||insurance.length!==wages.length||!ekho.length||wages.length+absences.length+ekho.length!==earnings.length||
+    insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
+    [...insurance,...earnings].some(r=>special(r)||!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start)||
+    insurance.some(i=>i.category!=='employee'||i.ekhoEvidence||absenceHint(i)||!emptyOrZero(i.tenHourWorkdays??null))||
+    wages.some(w=>w.ekhoEvidence||absenceHint(w)||!emptyOrZero(w.unpaidDays)||!positiveMoney(w.paidPensionContribution))||
+    absences.some(a=>a.ekhoEvidence||!ordinaryAbsenceKind(a)))return;
+  const ordered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
+  if(ordered.some((i,k)=>k>0&&i.start<=ordered[k-1]!.end))return;
+  const used=new Set<EarningsRow>(),decisions:MonetaryDecision[]=[],covered=new Set<number>(),floorSources:AssumptionScope['sources'][number][]=[];
+  let salary=0,days=0,originalBase=0;
+  for(const i of ordered) {
+    const matching=wages.filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
+    if(matching.length!==1||[...matching,...owned].some(r=>used.has(r))||owned.some(a=>ekho.some(e=>overlaps(a,e))))return;
+    const w=matching[0]!,component=prepareOrdinaryRelationship(year,i,w,owned);
+    if(component.status!=='prepared'||component.proportionalService||component.row.exempt)return;
+    [w,...owned].forEach(r=>used.add(r));
+    decisions.push(...component.trace.monetaryCells);salary+=component.row.regular;days+=component.row.days;
+    for(let d=Date.parse(w.start);d<=Date.parse(w.end);d+=DAY_MS)covered.add(d);
+    // Any absence envelope overlapping EKHO was rejected above, including
+    // count-only absence evidence whose actual dates are unknown.
+    if(component.trace.modernFloor?.mode==='assumed-no-monthly-uplift')floorSources.push({table:'insurance',page:i.page,serial:i.serial},...[w,...owned].map(({page,serial})=>({table:'earnings' as const,page,serial})));
+  }
+  if(used.size!==wages.length+absences.length||!combinedOrdinaryMinimum(year,ordered,salary))return;
+  const keys=new Set<string>();
+  for(const r of ekho) {
+    const component=ekhoMonetaryComponent(r),key=[r.start,r.end,r.contributionBase].join('/');
+    if(!component||keys.has(key))return;
+    for(let d=Date.parse(r.start);d<=Date.parse(r.end);d+=DAY_MS)if(!covered.has(d))return;
+    keys.add(key);decisions.push(...component);originalBase+=r.contributionBase!;
+  }
+  const ledger=accountMonetaryCells(earnings,decisions);
+  if(ledger.status!=='complete'||ledger.totals.regular!==salary+originalBase||!positiveMoney(originalBase)||!positiveMoney(salary+originalBase+ledger.totals.bonus))return;
+  const gross=roundProduct(originalBase,61,100);
+  if(!positiveMoney(gross))return;
+  const scopes:AssumptionScope[]=[{year,rule:'composed-ekho-netting',sources:annualSourceRefs(review,year)}];
+  if(floorSources.length)scopes.push({year,rule:'composed-ekho-ordinary-floor',sources:floorSources});
+  if(scopes.some(s=>!preparationScopeValid(review,s)))return;
+  return {row:{year,regular:salary+gross,bonus:ledger.totals.bonus,exempt:0,days,assumedEkhoBase:originalBase},
+    trace:{salary,bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,945,1000),records:ekho.length,days,monetaryCells:ledger.cells,assumedOrdinaryFloor:floorSources.length>0},scopes};
+}

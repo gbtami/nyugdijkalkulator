@@ -1,3 +1,4 @@
+import {composedEkhoPreparation} from './ekho-composition.js';
 import {composedMandatePreparation} from './mandate-composition.js';
 import {composedEfoPreparation} from './efo-composition.js';
 import {ordinaryAbsenceScope} from './ordinary-absence.js';
@@ -85,6 +86,8 @@ const baselineAssumptions:Record<BaselineAssumption,string>={
   'confirmed-efo-historical-ceiling':'Az EFO ellátási alapját és külön napjait nem számítjuk a munkaviszony járulékplafonjába. A történeti nyugdíjszámítási alkalmazás feltételezett; a munkabér és jutalom együttes plafonját ellenőrizzük.',
   'confirmed-independent-efo-days':'A külön elismert, munkaviszonyon kívüli EFO-napokat osztónapként vesszük figyelembe; ennek pontos jogszabályi értelmezése még nem igazolt. Az elismert szolgálati időt nem növeljük és az EFO-napokra nem alkalmazunk minimálbér-arányos csökkentést.',
   'confirmed-overlapping-wage-scenario':'Az átfedő munkabérsorokat külön kifizetésnek feltételezzük, nem helyesbítésnek. A napokat egyszer számoljuk, a szolgálati idő változatlan. A szokásos levonások és a plafonos évek közös plafonelszámolása feltételezettek; az arányos szolgálati idő nem igazolt.',
+  'confirmed-composed-ekho-scenario':'EKHO: külön, 15%-os EKHO alá tartozó eredeti alapnak feltételezzük a közölt összeget. A 61%-os nyugdíjalapon feltételezett 5,5%-os levonást, majd a munkabérrel közös adószámítást alkalmazzuk. A közölt járulék csak támpont; nincs többlet osztónap vagy szolgálati idő.',
+  'confirmed-ekho-ordinary-floor':'EKHO mellett a munkaviszony havi járulékalap-emelésének hiányát külön feltételezzük; a havi elszámolás nem igazolt.',
   'confirmed-ekho-scenario':'EKHO: a közölt alap 61%-ával, azon feltételezett 5,5%-os levonással számolunk. 2011-ben a külön közölt egyéb munkavégzési alapot biztosított megbízásnak, az átfedő sorokat külön kifizetésnek tekintjük; a fizetés nélküli napokat minden keresetből kizártnak feltételezzük. A teljes eredeti EKHO- és megbízási alapot a csökkentett plafonhoz mérjük. 2012-ben a nem azonosított, közölt kereset nélküli napokat is kizárjuk az osztószámból, a részben elismert jogviszony napjait egyeztetjük, a teljes eredeti EKHO-alapot is a csökkentett plafonhoz mérjük; a 2012-es rendes fizetési szabályokat feltételezzük. 2014-ben az átfedő munkabérsorokat külön kifizetésnek tekintjük, nem helyesbítésnek. 2013-ban is külön kifizetéseket feltételezünk; a közölt fizetés nélküli szabadság napjait minden párhuzamos keresetből kizártnak feltételezzük az osztószámhoz, a közölt szolgálati időt megtartjuk. A kétféle közölt járulék csak támpont. A munkabérrel közös az adószámítás; nincs többlet osztónap vagy szolgálati idő. A hatósági nettósítás és az arányos szolgálati idő nem igazolt.',
   'confirmed-mixed-1998-scenario':'1998: feltételes teszt. A közölt megbízási alapot külön biztosítási sor hiányában is beszámítható rendszeres keresetnek feltételezzük. A GYES összegét és napjait kihagyjuk az átlagból, a munkabér napjait egyszer számoljuk. A két keresetre együtt a munkabéres napok szerinti napi plafont és az egyszerűsített levonást alkalmazzuk. A tényleges járulékalap, plafonelszámolás és arányos szolgálati idő nem igazolt.',
   'confirmed-cooperative-scenario':'1994–1996: feltételes szövetkezeti teszt. Az egyező rendszeres keresetet és járulékalapot egyszer vesszük figyelembe, az elismert napokat kereseti napoknak tekintjük. A kifizetés éve, beszámíthatóság és a 11,5%-os levonás feltételezett; a jogviszony pontos típusa és a tényleges plafonelszámolás nem igazolt. A szolgálati idő változatlan.',
@@ -177,6 +180,12 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     if(source&&ekhoScenario(review,source)) {
       ekhoYears.push(entry.year);
       availableScenarios.set(entry.year,'Az EKHO-alap 61%-ával, feltételezett 5,5%-os levonással számolunk; a munkabér napjait egyszer vesszük figyelembe.'+(entry.year===2011?' A megbízási alapot külön kifizetésnek, a távollétet minden jogviszonyban kereset nélkülinek tekintjük; a teljes eredeti alapokat a csökkentett plafonhoz mérjük.':'')+(entry.year===2013||entry.year===2014?' Az átfedő munkabérsorokat külön kifizetésnek tekintjük, nem helyesbítésnek.':'')+(entry.year===2013?' A fizetés nélküli szabadság napjait minden párhuzamos keresetnél kereset nélkülinek feltételezzük, a szolgálati idő változatlan.':''));
+    }
+    const composedEkho=source?composedEkhoPreparation(review,source):undefined;
+    if(composedEkho) {
+      const explanation='A közölt összeget külön, eredeti 15%-os EKHO-alapnak feltételezzük; 61%-át számítjuk be, feltételezett 5,5%-os levonással és közös adószámítással. Az átfedő napokat egyszer számoljuk, a szolgálati idő változatlan.'+(composedEkho.trace.assumedOrdinaryFloor?' A munkaviszony havi járulékalap-emelésének hiánya külön feltételezés.':'');
+      availableScenarios.set(entry.year,explanation);availableComponents.set(entry.year,composedEkho.scopes);
+      scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: EKHO feltételes számítása`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...composedEkho.scopes.map(s=>confirmPreparationAssumption(review,s))])));
     }
     const composedEfo=source?composedEfoPreparation(review,source):undefined;
     if(composedEfo) {

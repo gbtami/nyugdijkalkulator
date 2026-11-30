@@ -458,3 +458,15 @@ additional divisor days separately. It never uses the ordinary mandate
 proportional-service result. The separate scoped acceptance is required even
 when another component's annual scope has already been accepted. See
 [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md#phase-248--separately-registered-long-term-mandates-2026-conditional-d).
+
+### Phase 249 — uncapped EKHO alongside ordinary paid days
+
+Account for original EKHO base cells in the shared ledger, preserve their
+corroborating contributions, then convert the annual aggregate once before
+passing it to the existing netting engine. Reuse disjoint ordinary relationship,
+absence and minimum/floor checks. No independent EKHO divisor or service days.
+Separate the original-base/full-rate/netting hypothesis from any ordinary
+monthly floor assumption. Existing legacy adapters remain available for their
+previously supported shapes. The 2013–2021 interval is a first migration;
+capped years, later years and cross-special-regime composition are pending.
+See [EKHO](EKHO.md#phase-249--uncapped-ekho-monetary-composition-20132021-d).

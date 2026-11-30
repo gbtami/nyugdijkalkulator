@@ -685,3 +685,14 @@ registration and overlapping mandate records unresolved. See
 [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md#phase-248--separately-registered-long-term-mandates-2026-conditional-d).
 Synthetic tests only; no release-gate change. Next planned regime: general
 EKHO composition.
+
+### Phase 249 — general uncapped EKHO composition, first migration
+
+Replace year-specific shape selection for the newly covered ordinary-paid-day
+subset with a reusable EKHO original-base component and shared source ledger.
+Aggregate before converting to pension gross; use the existing annual netting
+hypothesis for 2013–2021 and distinct record-scoped acceptance including any
+ordinary monthly-floor fallback. Extend UI and amount-free coverage audit;
+preserve legacy adapters and the official-form restriction. See [EKHO](EKHO.md).
+Next: audit 2022–2026 and earlier capped EKHO windows, then cross-regime
+composition. No independent validation or release-gate change.
