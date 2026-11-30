@@ -599,3 +599,10 @@ malformed/ambiguous evidence. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
   the existing netting and independent-day assumptions. Validate explicit
   capped EFO subset in both estimation modes; no ordinary excess allocation,
   pre-August 2010 migration, independent official result or release change.
+
+- Phase 239: verify the ordinary versus special-levy distinction in April–July
+  2010 EFO. The special benefit base is paid net wages, not the later daily
+  amount. Expose date-reference windows and test the unresolved boundary
+  end to end; retain source-classification and netting guards. Defer further
+  migration of this short regime pending usable source evidence. No new
+  numerical preparation or release change.

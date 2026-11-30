@@ -391,3 +391,13 @@ and retain the netting and independent-day assumptions. The annual engine
 validates the explicit EFO subset and ordinary cap days, including zero
 ordinary days in EFO-only years. No above-cap ordinary allocation or
 pre-August 2010 EFO migration. See [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md).
+
+### Phase 239 — distinguish the transitional EFO reference regime
+
+The April–July 2010 special regime requires source evidence of the §7 branch
+and the paid-net-wage pension base, unlike the later daily base. Reuse an
+explicit dated reference-window classification; retain the unresolved
+preparation guard rather than assume the later fixed base or ordinary wage
+netting. See [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md). No new calculation
+adapter or eligibility expansion. Prioritise the shared EFO pension-specific
+netting rule before further rare historical source-shape research.

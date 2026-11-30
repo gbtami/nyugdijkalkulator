@@ -191,3 +191,52 @@ patterns, cap equality/excess, count-only/dated absence parity, missing
 confirmations, the August transition, invalid engine inputs and local UI.
 No independent official pension amount, evidence-status promotion or public
 release approval. Both private anonymised PDF coverage audits unchanged.
+
+## Phase 239 — April–July 2010 is a distinct, unresolved regime
+
+The 2010-04-01 effective text of [2009 CLII](https://njt.jog.gov.hu/jogszabaly/2009-152-00-00)
+was checked again, particularly §§1–2,7–11,14–15. Section 7(1) retains
+ordinary Szja/Tbj treatment, including casual work and employment by
+qualifying public-benefit organisations. Section 7(2) instead covers
+specified seasonal work and qualifying household contracts (at most 31
+contract days and at most ten worked days in the month). Under §§8(1)–(2),
+10(1),11(1)–(2), the special levy is 30% of paid net wages, with no ordinary
+employee contribution, and the pension benefit base is the paid net wage
+itself. The foreign-insurance exception in §§8(3),11(3) does not confer
+Hungarian pension rights. The employer levy and its distribution under §14
+are not employee pension deductions. Section 9's optional agricultural
+advance is not a benefit-base formula. Section 11 does not set out a daily
+fixed amount for this period. Actual net pay is not interchangeable with
+ordinary gross earnings or pension-specific net earnings.
+
+[2010 LXXV §§16,23–24](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.1)
+repeals the former regime from August 1 with transitional provisions;
+the NJT repeal note also identifies 2010 XC §132(4), retaining the old
+household-employment contribution treatment through August 14 for existing
+contracts. This is a separate exception, not evidence that the old benefit
+base applies to all August EFO. The [NAV 1053 instructions](https://nav.gov.hu/pfile/file?path=%2Fnyomtatvanyok%2Fletoltesek%2Fnyomtatvanykitolto_programok%2Farchiv_programok%2Fnyomtatvanykitolto_2010%2F1053%2F1053)
+corroborate the ordinary wage-tax branch. No complete amendment audit or
+modern registry mapping has been established.
+
+For the 2026 award preview, the generic PDF casual-employment category
+and date alone cannot establish which §7 branch applies. A positive wage
+or contribution-base cell, even matching a later daily reference, cannot
+prove that it represents the §11 benefit base, or whether the ordinary
+ceiling/service rules apply. No verified source example establishes the
+necessary distinction. Do not invent a 10% theoretical contribution for
+this period, gross up net wages, or apply the August schedule retroactively.
+No new calculation fallback is introduced; both estimates remain unavailable
+for unresolved rows, even with other EFO confirmations. This is a missing
+source-classification problem as well as an outstanding pension-specific
+netting/legal interpretation problem, not an applicant confirmation task.
+
+`efoReferenceRegime` names calendar reference windows (not legal status);
+`efoIntervalBaseCandidates` consumes this distinction and the amount-free
+blocked-year probe reports it for casual source rows. It is not proof of
+qualifying EFO for August or later either. Tests cover March/April and
+July/August transitions, malformed intervals, July 2022 and the preview
+boundary, and complete synthetic careers with otherwise plausible fixed-base
+amounts in the earlier regime. Existing supported numerical results and
+release gates remain unchanged. Defer this short regime until usable source
+classification is available; prioritise the common EFO netting uncertainty
+across the existing August 2010–2026 composition instead.

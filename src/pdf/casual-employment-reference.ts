@@ -9,6 +9,18 @@ function validDay(date:string):boolean {
   return /^\d{4}-\d{2}-\d{2}$/u.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date;
 }
 
+/** Calendar reference windows only, not a finding of insured status or
+ * actual levy. In particular 2009 CLII §7 distinguished ordinary insured
+ * employment from special-levy employment within the same dates; existing
+ * household contracts also have a separate August 2010 transition. */
+export function efoReferenceRegime(start:string,end:string):'outside-efo-period'|'transitional-2010'|'fixed'|'percentage'|'cross-regime'|'invalid-interval' {
+  if(!validDay(start)||!validDay(end)||start>end)return 'invalid-interval';
+  const regime=(d:string)=>d<'2010-04-01'||d>'2026-12-31'?'outside-efo-period':d<'2010-08-01'?'transitional-2010':d<'2022-07-01'?'fixed':'percentage';
+  const a=regime(start),b=regime(end);
+  if(a!==b||(a==='outside-efo-period'&&start<'2010-04-01'&&end>'2026-12-31'))return 'cross-regime';
+  return a;
+}
+
 /** Confirmed AM stamp, final ordinary schedule only (not cash wage). */
 export function amStampBaseReference(date:string,stamp:number):number|undefined {
   if(!validDay(date)||date<'2007-04-01'||date>'2010-03-31')return;
@@ -60,9 +72,10 @@ export function efoDailyBaseReference(date:string,relationshipStart:string,kind:
  * regime where possible; preserve the reported total, never reconstruct pay.
  * The additional agricultural tier needs independent eligibility evidence. */
 export function efoIntervalBaseCandidates(start:string,end:string):number[] {
-  if(!validDay(start)||!validDay(end)||start>end||start.slice(0,4)!==end.slice(0,4))return [];
-  if(end<'2022-07-01')return fixedEfoIntervalBaseCandidates(start,end);
-  if(start<'2022-07-01'||end>'2026-12-31')return [];
+  const regime=efoReferenceRegime(start,end);
+  if(regime!=='fixed'&&regime!=='percentage')return [];
+  if(start.slice(0,4)!==end.slice(0,4))return [];
+  if(regime==='fixed')return fixedEfoIntervalBaseCandidates(start,end);
   const inceptions=[start];
   if(start>='2025-02-02'&&start<'2026-01-01')inceptions.push('2025-02-01');
   const amounts=new Set<number>();

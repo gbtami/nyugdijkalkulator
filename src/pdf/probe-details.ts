@@ -1,3 +1,4 @@
+import {efoReferenceRegime} from './casual-employment-reference.js';
 import {composedEfoPreparation} from './efo-composition.js';
 import {cappedOrdinaryAbsenceScope,ordinaryAbsenceScope,ordinaryAbsencePreparation} from './ordinary-absence.js';
 import {concurrentEfoScenario} from './concurrent-efo-scenario.js';
@@ -37,7 +38,7 @@ function describe(r:SourceRow,year:number) {
   const first=`${year}-01-01`,last=`${year}-12-31`;
   return {category:r.category??'unknown',benefitKind:r.benefitKind??null,
     span:r.start<first||r.end>last?'cross-year':r.start===first&&r.end===last?'full-year':'within-year',
-    flags:flags.filter(flag=>r[flag]===true),...(r.cooperativeSubtype?{cooperativeSubtype:r.cooperativeSubtype}:{})};
+    flags:flags.filter(flag=>r[flag]===true),...((r.category==='casual-employment'||r.casualEmploymentEvidence)?{efoReferenceRegime:efoReferenceRegime(r.start,r.end)}:{}),...(r.cooperativeSubtype?{cooperativeSubtype:r.cooperativeSubtype}:{})};
 }
 function recognition(r:InsuranceRow) {
   const days=(Date.parse(r.end)-Date.parse(r.start))/DAY+1;

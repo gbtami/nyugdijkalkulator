@@ -587,3 +587,12 @@ separate scoped provisional interpretation; no complete amendment audit,
 EFO netting resolution or independent pension observation. See
 [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md) phase 238 for dated sources,
 engine contract, source guards and synthetic tests. Release gate unchanged.
+
+Phase 239 **ORD-31 (D/U)**: 2009 CLII §§7–11 distinguish ordinary insured
+EFO from the special-levy paid-net-wage benefit base in April–July 2010.
+Calendar windows are now explicit in the base reference and local diagnostic;
+no generic row can establish the applicable branch or its modern field
+mapping. Retain the unsupported preparation boundary, including the separate
+household transition noted in [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md).
+No new deduction, source classification, independent observation or release
+approval.

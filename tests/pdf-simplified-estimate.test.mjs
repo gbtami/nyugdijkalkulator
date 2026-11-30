@@ -5338,3 +5338,27 @@ test('historical EFO UI discloses the separate ceiling assumption',async()=>{
   try {action.click();assert.ok(previewFind(view.replacement,n=>n.className==='pdf-estimate-comparison'));assert.match(previewText(view.replacement),/EFO-alap külön feltételezéssel a plafonon kívül marad/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// The same amount and theoretical-contribution-shaped fields cannot establish
+// qualifying special-levy status in April–July 2010. Do not silently use the
+// August schedule, ordinary salary, or drop the row in either estimate.
+for(const [from,to,regime] of [
+ ['2010-03-30','2010-03-31','outside-efo-period'],
+ ['2010-03-31','2010-04-01','cross-regime'],
+ ['2010-04-01','2010-04-02','transitional-2010'],
+ ['2010-07-30','2010-07-31','transitional-2010'],
+ ['2010-07-31','2010-08-01','cross-regime'],
+])test(`2010 unresolved EFO reference ${from} ${to} cannot enter the pension`,()=>{
+ const l=historicalEfoCareer(2010,'only'),e=l.earnings.at(-1),i=l.insurance.at(-1);
+ Object.assign(e,{start:from,end:to});Object.assign(i,{start:from,end:to});
+ const r=get(l),before=structuredClone(r);
+ assert.equal(composedEfoPreparation(r,year(r,2010)),undefined);
+ assert.equal(year(prepareSimplifiedPdf(r,[2010]),2010).status,'unavailable');
+ assert.equal(estimatePdfComparison(r,[2010]).status,'unavailable');
+ assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+ const diag=year(blockedYearProbe(r),2010);
+ assert.equal(diag.concurrentEfoScenarioAvailable,false);
+ assert.equal(diag.earnings.find(e=>e.category==='casual-employment').efoReferenceRegime,regime);
+ assert.equal(diag.insurance.find(e=>e.category==='casual-employment').efoReferenceRegime,regime);
+ assert.deepEqual(r,before);
+});
