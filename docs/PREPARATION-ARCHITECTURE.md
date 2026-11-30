@@ -242,3 +242,24 @@ matches the annual wage interval exactly. A partial multi-year service total
 cannot establish that slice. This latter geometry also applies in the migrated
 2013–2019 regime. Existing clean candidate and capped/transition adapters remain.
 See [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md) for the legal bounds and tests.
+
+### Phase 229 — capped ordinary absence monetary component
+
+`ordinaryDailyCeiling` in `ordinary-money.ts` consumes separately reconciled
+non-contributory days and ledger gross; it never allocates gross above a cap.
+The existing daily-ceiling income interval 1994–2012 now supports the same
+ordinary absence geometry as the other migrated regimes under a distinct
+conditional rule. No individual applicant-year list. The accepted path
+requires positive contribution corroboration, one matched ordinary
+relationship, all monetary components within the reduced aggregate cap,
+and (from 1997) regular pay sufficient for full amount service. See
+[PARTIAL-INSURANCE](PARTIAL-INSURANCE.md) for precise evidence and limitations.
+
+The first new record-scoped runtime UI acceptance uses
+`capped-ordinary-absence`; legacy year-based acceptance is kept separate
+for old mutually exclusive adapters, and cannot activate this component.
+The amount-free coverage audit issues hypothetical scopes for its local
+feasibility run only. Existing 2000/2009 exact-leave outcomes are preserved;
+the unknown-absence adapter is not retired. The rest of the annual selector
+and clean automatic wage paths are still legacy; mixed regimes, above-cap
+allocation, and 1992–93/2020 transitions require subsequent work.

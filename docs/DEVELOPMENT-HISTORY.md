@@ -530,3 +530,17 @@ for all 1988–1991 income years. Fully recognised cross-year insurance can be
 sliced without guessing dates; no proportional-service reduction before 1997.
 Synthetic full-career tests and private coverage check, with no change to the
 statutory engine or release gates. See SICKNESS-ABSENCES and PREPARATION-ARCHITECTURE.
+
+### Phase 229 — general daily-ceiling ordinary absence preparation
+
+Extend the existing ordinary ledger and absence geometry across the
+1994–2012 daily-ceiling income interval, using a distinct, record-scoped
+conditional assumption. Derive ceiling days separately from recognised and
+divisor days; check whole regular/bonus gross against the annual limit,
+without allocating excess. Preserve the existing historical low-pay guard,
+2000/2009 legacy numerical results, the 2007 unclassified-absence guard
+and the public release restrictions. Integrate scoped acceptance in the
+local review UI and amount-free coverage audit. Synthetic end-to-end cases
+span every income year, partial periods, count-only and exact absence,
+cap boundaries, multiple exact absences, independent acceptance and
+malformed/ambiguous evidence. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).

@@ -31,6 +31,9 @@ export interface AssumptionScope {
 export interface AssumptionConfirmation extends AssumptionScope {}
 export interface ScopedPreparationAcceptance {
   readonly confirmations:readonly AssumptionConfirmation[];
+  /** Compatibility only: legacy adapters may still consume these years.
+   * New component rules must never use this field. */
+  readonly legacyYears?:readonly number[];
 }
 /** Year-only acceptance is a compatibility API for the mutually exclusive legacy
  * adapters. New component rules must use scoped confirmations exclusively. */
@@ -48,6 +51,8 @@ function validScope(review:RegistryReview,scope:AssumptionScope):string[]|undefi
   if(!keys||!available||!keys.every(k=>available.includes(k)))return;
   return keys;
 }
+export function preparationScopeValid(review:RegistryReview,scope:AssumptionScope):boolean {return validScope(review,scope)!==undefined;}
+
 /** Issue only following explicit local acceptance of the stated assumption.
  * A new review (including a changed award date) invalidates all old tokens.
  * The review and its source records must not be mutated in place. */
@@ -69,6 +74,7 @@ export function missingPreparationAssumptions(review:RegistryReview,requirements
 
 export function legacyAssumptionAccepted(review:RegistryReview,year:number,rule:LegacyAssumptionRule,acceptance:PreparationAcceptance):boolean {
   if(!('confirmations' in acceptance))return acceptance.includes(year);
+  if(acceptance.legacyYears?.includes(year))return true;
   return missingPreparationAssumptions(review,[{year,rule,sources:annualSourceRefs(review,year)}],acceptance).length===0;
 }
 

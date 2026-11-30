@@ -1,4 +1,5 @@
-import {ordinaryAbsencePreparation,reconcileOrdinaryAbsences} from '../dist/pdf/ordinary-absence.js';
+import {cappedOrdinaryAbsenceScope,ordinaryAbsencePreparation,reconcileOrdinaryAbsences} from '../dist/pdf/ordinary-absence.js';
+import {ordinaryDailyCeiling} from "../dist/pdf/ordinary-money.js";
 import {partialInsuranceBaseline} from '../dist/pdf/partial-insurance-baseline.js';
 import {annualSourceRefs,confirmPreparationAssumption,missingPreparationAssumptions,accountMonetaryCells,monetaryFields} from '../dist/pdf/preparation-contracts.js';
 import {sourceRecordsForYear} from '../dist/pdf/source-records.js';
@@ -4457,4 +4458,131 @@ test('fully recognised cross-year insurance also supports count-only sickness in
   const r=get(l),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');assert.equal(year(p,2016).row.days,359);
   assert.equal(year(p,2016).trace.recognisedDays,366);assert.equal(p.input.serviceDays,7305);
   assert.equal(estimatePdfComparison(r).status,'calculated');
+});
+
+// Phase 229: deliberately invented careers for every daily-ceiling income
+// year, not a list of years found in the private documents. The literal cap
+// table below is the existing ORD-08 reference, not a new verification.
+const dailyLimits229=[2500,2500,2500,3300,4290,5080,5520,6020,6490,10700,14500,16440,17330,18490,19500,20400,20420,21000,21700];
+function cappedAbsenceCareer(y,kind,mode,{partial=false,regular,bonus=25000}={}) {
+  const a=partial?`${y}-02-14`:`${y}-01-01`,b=partial?`${y}-11-17`:`${y}-12-31`;
+  const n=days(a,b),limit=dailyLimits229[y-1994]??2500;
+  const w=wage(y,{serial:80,start:a,end:b,regular:regular??Math.floor(limit*(n-7)/2),bonus,paidPensionContribution:17000});
+  const i=insurance(w,{recognisedDays:n-(kind==='leave'?7:0)});
+  const later=career().earnings.filter(e=>!e.start.startsWith(String(y)));
+  const earnings=[...later,w].sort((a,b)=>a.start.localeCompare(b.start));
+  const l=career(earnings,{insurance:earnings.map(e=>e===w?i:insurance(e))});
+  l.serviceStatements[0].start=earnings[0].start;
+  l.earnings.push(wage(y,{serial:999,category:'unpaid',regular:null,
+    ...(kind==='leave'?{unpaidLeave:true}:{sicknessBenefit:true}),
+    start:mode==='count'?a:`${y}-03-05`,end:mode==='count'?b:`${y}-03-11`,unpaidDays:7}));
+  return l;
+}
+const cappedConfirmation=(r,y)=>{
+  const scope=cappedOrdinaryAbsenceScope(r,year(r,y));assert.ok(scope);
+  return {confirmations:[confirmPreparationAssumption(r,scope)]};
+};
+for(let y=1994;y<=2012;y++)for(const kind of ['leave','sickness'])for(const partial of [false,true])test(`capped ordinary ${y} ${kind}, partial=${partial}: independent scoped count and exact reconciliation`,()=>{
+  const l=cappedAbsenceCareer(y,kind,'count',{partial}),r=get(l),copy=structuredClone(r),w=l.earnings.find(e=>e.serial===80),i=l.insurance.find(e=>e.serial===80);
+  const n=days(w.start,w.end),cap=dailyLimits229[y-1994]*(n-7),total=l.insurance.reduce((a,b)=>a+b.recognisedDays,0);
+  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable'); // new rule never activated by year alone
+  const accepted=cappedConfirmation(r,y),p=prepareSimplifiedPdf(r,accepted),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.deepEqual(e.row,{year:y,regular:w.regular,bonus:25000,exempt:0,days:n-7,capAlreadyApplied:true,capDays:n-7});
+  assert.equal(e.trace.historicalCeiling,cap);assert.equal(e.trace.ceilingDays,n-7);
+  assert.equal(e.trace.recognisedDays,i.recognisedDays);assert.equal(e.trace.countOnlyAbsenceDays,7);
+  assert.equal(p.input.serviceDays,total);assert.equal(p.input.amountServiceDays,total);
+  assert.equal(e.trace.monetaryCells.length,14);
+  assert.deepEqual(e.trace.monetaryCells.filter(c=>c.value>0).map(c=>[c.source.field,c.role]),[['regular','regular'],['bonus','bonus'],['paidPensionContribution','corroborating']]);
+  assert.ok(p.assumptions.includes('confirmed-capped-ordinary-absence'));
+  const comparison=estimatePdfComparison(r,accepted);assert.equal(comparison.status,'calculated');assert.equal(comparison.result.detailed.status,'conditional-calculated');
+  const exact=get(cappedAbsenceCareer(y,kind,'exact',{partial}));
+  // Clean exact sickness may already have the legacy automatic candidate.
+  const exactScope=cappedOrdinaryAbsenceScope(exact,year(exact,y));
+  const exactResult=estimatePdfComparison(exact,exactScope?{confirmations:[confirmPreparationAssumption(exact,exactScope)]}:[]);
+  assert.equal(exactResult.status,'calculated');
+  assert.equal(comparison.result.simplified.final,exactResult.result.simplified.final);
+  assert.deepEqual(comparison.result.simplified.annual,exactResult.result.simplified.annual);
+  assert.equal(comparison.result.detailed.calculation.final,exactResult.result.detailed.status==='conditional-calculated'||exactResult.result.detailed.status==='calculated'?exactResult.result.detailed.calculation.final:exactResult.result.simplified.final);
+  assert.deepEqual(r,copy);
+});
+test('capped component refuses above-ceiling allocation, retains exactly-at-ceiling bonus',()=>{
+  const cap=10700*(365-7);
+  for(const [delta,expected] of [[0,true],[1,false]]) {
+    const r=get(cappedAbsenceCareer(2003,'leave','count',{regular:cap-25000+delta}));
+    assert.equal(!!cappedOrdinaryAbsenceScope(r,year(r,2003)),expected);
+    if(expected)assert.equal(year(prepareSimplifiedPdf(r,cappedConfirmation(r,2003)),2003).row.regular+25000,cap);
+    else assert.equal(ordinaryAbsencePreparation(r,year(r,2003)).reason,'above-daily-ceiling');
+  }
+});
+test('capped component requires correct scoped confirmation and preserves local audit',()=>{
+  const r=get(cappedAbsenceCareer(2005,'leave','count')),scope=cappedOrdinaryAbsenceScope(r,year(r,2005));assert.ok(scope);
+  for(const wrong of [{...scope,rule:'concurrent-efo'},{...scope,sources:scope.sources.slice(1)}]) {
+    const acceptance={confirmations:[confirmPreparationAssumption(r,wrong)],legacyYears:[2005]};
+    assert.equal(year(prepareSimplifiedPdf(r,acceptance),2005).status,'unavailable');
+  }
+  const another=get(cappedAbsenceCareer(2005,'leave','count'));
+  assert.equal(year(prepareSimplifiedPdf(another,cappedConfirmation(r,2005)),2005).status,'unavailable');
+  assert.equal(year(blockedYearProbe(r),2005).cappedOrdinaryAbsenceAvailable,true);
+  const audit=coverageAudit(r);assert.equal(audit.automatic.status,'unavailable');assert.equal(audit.allExistingScenarios.status,'calculated');assert.equal(audit.newlyPreparedYearCount,1);
+  assert.throws(()=>privateMakFill(r,cappedConfirmation(r,2005)),/Historical unpaid leave scenario/);
+});
+for(const [label,mutate] of [
+  ['missing contribution',l=>l.earnings.find(e=>e.serial===80).paidPensionContribution=null],
+  ['missing wage',l=>l.earnings.find(e=>e.serial===80).regular=null],
+  ['competing base',l=>l.earnings.find(e=>e.serial===80).contributionBase=100],
+  ['nonzero absence money',l=>l.earnings.at(-1).bonus=1],
+  ['ambiguous concurrent ownership',l=>{l.earnings.push({...l.earnings.find(e=>e.serial===80),serial:81});l.insurance.push({...l.insurance.find(e=>e.serial===80),serial:81,recognisedDays:0});}],
+  ['contradictory absence days',l=>l.earnings.at(-1).unpaidDays=8],
+  ['malformed date',l=>l.earnings.at(-1).start='2004-02-30'],
+  ['multiple unlocated absences',l=>l.earnings.push({...l.earnings.at(-1),serial:1000})],
+  ['low-pay proportional service',l=>l.earnings.find(e=>e.serial===80).regular=10000],
+])test(`capped ordinary absence rejects ${label}`,()=>{
+  const l=cappedAbsenceCareer(2004,'leave','count');mutate(l);const r=get(l);
+  assert.equal(cappedOrdinaryAbsenceScope(r,year(r,2004)),undefined);assert.equal(year(prepareSimplifiedPdf(r),2004).status,'unavailable');
+});
+test('daily-ceiling component rejects early transitions and uncapped years',()=>{
+  for(const y of [1991,1992,1993,2013,2020])assert.equal(ordinaryDailyCeiling(y,365,7,500000),undefined);
+  assert.equal(ordinaryDailyCeiling(2012,366,7,1).ceiling,21700*359);
+  assert.equal(ordinaryDailyCeiling(2011,366,7,1),undefined);
+  assert.equal(ordinaryDailyCeiling(2012,366,366,1),undefined);
+});
+for(const [y,fixture] of [[2000,leave2000Career],[2009,historicalLeaveCareer]])test(`migrated capped exact leave agrees with legacy ${y}`,()=>{
+  const r=get(fixture()),legacy=prepareSimplifiedPdf(r,[y]),accepted=cappedConfirmation(r,y),next=prepareSimplifiedPdf(r,accepted);
+  assert.equal(legacy.status,'prepared');assert.equal(next.status,'prepared');
+  const {capDays,...row}=year(next,y).row;assert.deepEqual(row,year(legacy,y).row);assert.equal(capDays,row.days);
+  const {monetaryCells,ceilingDays,...trace}=year(next,y).trace;
+  assert.deepEqual(trace,year(legacy,y).trace);assert.equal(ceilingDays,row.days);
+  assert.deepEqual(estimatePdfComparison(r,accepted).result,estimatePdfComparison(r,[y]).result);
+});
+test('capped exact leave plus sickness reconciles all three day measures independently',()=>{
+  const l=cappedAbsenceCareer(2004,'leave','exact');
+  l.earnings.push(wage(2004,{serial:1000,category:'unpaid',sicknessBenefit:true,start:'2004-04-01',end:'2004-04-05',regular:null,unpaidDays:5}));
+  const r=get(l),p=prepareSimplifiedPdf(r,cappedConfirmation(r,2004)),e=year(p,2004);
+  assert.equal(p.status,'prepared');assert.equal(e.row.days,354);assert.equal(e.row.capDays,354);assert.equal(e.trace.recognisedDays,359);
+  assert.equal(e.trace.historicalCeiling,14500*354);assert.equal(e.trace.monetaryCells.length,21);
+  assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+});
+test('scoped capped component and legacy overlap in a different year can be accepted independently',()=>{
+  const l=cappedAbsenceCareer(2008,'leave','count'),nested=nested2019Career();
+  l.earnings=l.earnings.filter(e=>!e.start.startsWith('2019')).concat(nested.earnings.filter(e=>e.start.startsWith('2019')).map(e=>({...e,serial:e.serial+100})));
+  l.insurance=l.insurance.filter(e=>!e.start.startsWith('2019')).concat(nested.insurance.filter(e=>e.start.startsWith('2019')).map(e=>({...e,serial:e.serial+100})));
+  const r=get(l),accepted=cappedConfirmation(r,2008);
+  for(const [a,unresolved] of [[accepted,2019],[[2019],2008]]) {
+    const p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'unavailable');assert.equal(year(p,unresolved).status,'unavailable');
+  }
+  assert.equal(estimatePdfComparison(r,{...accepted,legacyYears:[2019]}).status,'calculated');
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+});
+test('capped component review UI accepts only the new scoped assumption and can reset it',async()=>{
+  const view=await renderPreview(get(cappedAbsenceCareer(2005,'leave','count')));
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2005: távollét és történeti plafon – feltételes számítás');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {
+    action.click();const accepted=view.replacement;assert.match(previewText(accepted),/Feltételes számítás: 2005/);
+    assert.ok(previewFind(accepted,n=>n.className==='pdf-estimate-comparison'));
+    assert.match(previewText(accepted),/plafonnap/);
+    const reset=previewFind(accepted,n=>n.tag==='button'&&n.textContent==='Vissza az automatikus tesztszámításhoz');assert.ok(reset);reset.click();
+    assert.match(previewText(accepted.replacement),/Nem előkészíthető évek: 2005/);
+  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

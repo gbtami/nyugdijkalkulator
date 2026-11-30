@@ -1,3 +1,5 @@
+import {cappedOrdinaryAbsenceScope} from './ordinary-absence.js';
+import {confirmPreparationAssumption,type AssumptionConfirmation,type AssumptionScope,type PreparationAcceptance} from './preparation-contracts.js';
 import {concurrentEfoScenario} from './concurrent-efo-scenario.js';
 import {cooperativeScenario} from './cooperative-scenario.js';
 import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
@@ -79,6 +81,7 @@ const baselineAssumptions:Record<BaselineAssumption,string>={
   'blank-years-no-reported-earnings':'A dokumentum időszakába eső, forrássor nélküli évekre nem számolunk további keresetet. Ez feltételezés, nem igazolt nulla kereset.',
   'passive-sickness':'1999–2011. június: külön elismert passzív táppénz, átfedés és közölt járulékköteles összeg nélkül. A közölt szolgálati napokat megtartjuk; e napokra nincs kereset vagy osztónap. A külön munkabért változatlanul vesszük figyelembe.',
   'full-year-sickness':'2013–2019: teljes naptári évre igazolt munkaviszony és egyértelmű, hiánytalan táppénzes (vagy baleseti táppénzes) időszak, közölt járulékköteles összeg nélkül. Feltételezés: nincs további kereset. Az elismert szolgálati idő megmarad, a kereseti összeg és az osztónap nulla.',
+  'confirmed-capped-ordinary-absence':'1994–2012: egy egyeztetett munkaviszony. A közölt keresetet és jutalmat teljes beszámítható alapnak, a fizetés nélküli és táppénzes napokat járulékalap nélküli időnek feltételezzük. A fennmaradó napokból külön számítjuk a napi plafon éves összegét. A kereset nem haladja meg ezt a plafont; nincs feltételezett plafonfelosztás. A tényleges járulékalap, fizetési időpont és történeti kivételek nem igazoltak. Az elismert szolgálati idő változatlan.',
   'confirmed-historical-unpaid-leave':'2000/2007/2009: a fizetés nélküli napok (2007-ben a nem azonosított, kereset nélküli sor napjait is ilyennek feltételezve) egyeznek az elismert napok hiányával. A fennmaradó napokat osztó- és plafonnapnak, a közölt munkabért és jutalmat teljes beszámítható alapnak feltételezzük. A kereset és jutalom együtt a csökkentett plafon alatt van vagy azzal egyezik; az elismert szolgálati időt nem csökkentjük újra. A tényleges járulékalap és a történeti kivételek nem igazoltak.',
   'reconciled-unpaid-leave':'1988–1991 és 2013–2019: a külön megjelölt fizetés nélküli szabadság napjai pontosan egyeznek az elismert szolgálati idő hiányával (ha van ilyen távollét). A közölt munkabért változatlanul, beszámítható alapként kezeljük; az osztónapokból a fizetés nélküli szabadság és a külön igazolt táppénz (baleseti vagy gyermekápolási táppénz is) napjait vonjuk ki; a táppénz az elismert szolgálati időben megmarad. A fizetés nélküli napokat nem vonjuk le újra a határozatban elismert szolgálati időből. 1997 előtti időre nincs arányos szolgálatiidő-csökkentés. Ahol alkalmazandó, a minimálbér viszonyítási alapjából mindkét távollétet kizárjuk; az arányos csökkentés feltételezése csak a kereseti napokra vonatkozik.',
   'amount-service-equals-entitlement':'Feltételezés: az összeghez figyelembe vehető szolgálati idő megegyezik a jogosultsági szolgálati idővel; nem találtunk alkalmazható arányosítást (ez nem zárja ki annak szükségességét). A 2020. szeptemberétől érvényes járulékfizetési alsó határ hatása nem állapítható meg minden esetben a közölt munkabérből.',
@@ -120,10 +123,12 @@ const baselineBlockers:Record<BaselineBlocker,string>={
   'insufficient-coverage':'Nincs elegendő kereseti nap; a szükséges keresetpótlás nem készíthető elő automatikusan.',
   'engine-rejected':'Az előkészített adatokkal a jelenlegi számítási motor nem tud érvényes eredményt adni.',
 };
-export function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly number[]=[]):HTMLElement {
+export function renderBaseline(review:RegistryReview,confirmedScenarioYears:readonly number[]=[],confirmedComponents:readonly AssumptionConfirmation[]=[]):HTMLElement {
   const section=el('section');section.className='pdf-baseline result';
-  const scenario=confirmedScenarioYears.length>0;
-  const estimate=estimatePdfComparison(review,confirmedScenarioYears);
+  const acceptance:PreparationAcceptance={legacyYears:confirmedScenarioYears,confirmations:confirmedComponents};
+  const confirmedYears=[...new Set([...confirmedScenarioYears,...confirmedComponents.map(c=>c.year)])].sort((a,b)=>a-b);
+  const scenario=confirmedYears.length>0;
+  const estimate=estimatePdfComparison(review,acceptance);
   const eyebrow=el('p','TESZTEREDMÉNY · NEM NYUGDÍJBECSLÉS');eyebrow.className='eyebrow';
   const heading=el('h3','2. Számítás eredménye – PDF-alapösszeg');heading.tabIndex=-1;
   section.append(eyebrow,heading);
@@ -137,11 +142,12 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
   scenarioTools.append(el('summary','Feltételes fejlesztői tesztek'),el('p','Nem szükséges hiányzó történeti adatokat megadni. Ezek a tesztek csak külön megerősített feltételezésekkel futnak; az eredmény magasabb vagy alacsonyabb is lehet.'));
   const scenarioActions=el('div');scenarioActions.className='pdf-scenario-actions';
   const availableScenarios=new Map<number,string>();
-  function showScenario(years:readonly number[]) {
-    const next=renderBaseline(review,years);section.replaceWith(next);next.querySelector('h3')?.focus();
+  const availableComponents=new Map<number,AssumptionScope>();
+  function showScenario(years:readonly number[],components=confirmedComponents) {
+    const next=renderBaseline(review,years,components);section.replaceWith(next);next.querySelector('h3')?.focus();
   }
   if(scenario) {
-    const warning=el('p',`Feltételes számítás: ${confirmedScenarioYears.join(', ')}. Az eredmény magasabb vagy alacsonyabb is lehet.`);warning.className='notice';section.append(warning,button('Vissza az automatikus tesztszámításhoz',()=>showScenario([])));
+    const warning=el('p',`Feltételes számítás: ${confirmedYears.join(', ')}. Az eredmény magasabb vagy alacsonyabb is lehet.`);warning.className='notice';section.append(warning,button('Vissza az automatikus tesztszámításhoz',()=>showScenario([],[])));
   }
   const accepted2010=estimate.years.find(y=>y.year===2010&&y.status==='concurrent-mandate-scenario');
   if(accepted2010?.status==='concurrent-mandate-scenario'&&(accepted2010.trace.unexplainedExcludedDays??0)>0) {
@@ -172,10 +178,17 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       mandateYears.push(entry.year);
       availableScenarios.set(entry.year,'A közölt megbízási alapot beszámíthatónak, a sorokat külön kifizetésnek feltételezzük. A munkabér napjait egyszer számoljuk.'+(entry.year===2004?' A nem azonosított kereset nélküli időszakot nem elismert távollétnek feltételezzük, napjait az osztó- és plafonnapokból kivonjuk.':'')+(entry.year===2010?' A munkabérsorok külön kifizetések; a megbízás január 10. utáni kifizetés, nem jelent további kereseti napot a fizetés nélküli szabadság alatt.':'')+(entry.year===2010&&unexplained2010Days>0?` ${unexplained2010Days} további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek.`:''));
     }
-    if([2000,2007,2009].includes(entry.year)&&source&&partialInsuranceBaseline(review,source,true)) {
+    const cappedScope=source?cappedOrdinaryAbsenceScope(review,source):undefined;
+    const legacyLeave=[2000,2007,2009].includes(entry.year)&&source&&partialInsuranceBaseline(review,source,true);
+    if(legacyLeave&&!cappedScope) {
       availableScenarios.set(entry.year,(entry.year===2007?'A nem azonosított kereset nélküli időszakot nem elismert távollétnek feltételezzük. ':'')+'A fizetés nélküli napokat az osztó- és plafonnapokból kivonjuk; az elismert szolgálati idő változatlan.');
       scenarioActions.append(el('p',entry.year===2007?'2007: a nem azonosított, kereset nélküli időszakot nem elismert, fizetés nélküli távollétnek feltételezzük.':`${entry.year}: a fizetés nélküli szabadság miatt csökkentett plafon és a közölt kereset feltételezett beszámíthatósága.`),
         button(entry.year===2007?'2007: távollét feltételes számítása':`${entry.year}: fizetés nélküli szabadság feltételes számítása`,()=>showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b))));
+    }
+    if(cappedScope) {
+      const explanation='A közölt munkabér és jutalom teljes beszámítható alap; a távollét járulékalap nélküli idő. A teljes kereset nem haladja meg a csökkentett plafont. Az elismert szolgálati idő változatlan; a történeti kivételek nem igazoltak.';
+      availableScenarios.set(entry.year,explanation);availableComponents.set(entry.year,cappedScope);
+      scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(legacyLeave?`${entry.year}: fizetés nélküli szabadság feltételes számítása`:`${entry.year}: távollét és történeti plafon – feltételes számítás`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,confirmPreparationAssumption(review,cappedScope)])));
     }
     if(source&&jenyi1993SicknessScenario(review,source)) {
       const explanation='A JENYI keresetet és jutalmat főfoglalkozású munkabérnek, a táppénzes napokat kereset nélkülinek tekintjük. Az elismert szolgálati idő nem változik; a csökkentett történeti plafon feltételezett. Részleges januári vagy februári hónapnál szigorúbb összesített plafonellenőrzést használunk; a havi elszámolás nem ismert.';
@@ -412,15 +425,18 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     // Offer only the existing narrowly supported scenarios, and only if their
     // combination actually passes every preparation and calculation gate.
     if(unavailable.length&&unavailable.every(y=>availableScenarios.has(y))&&estimate.blockers.every(b=>b==='unresolved-years')) {
-      const years=[...new Set([...confirmedScenarioYears,...unavailable])].sort((a,b)=>a-b);
-      if(estimatePdfComparison(review,years).status==='calculated') {
+      const years=[...new Set([...confirmedScenarioYears,...unavailable.filter(y=>!availableComponents.has(y))])].sort((a,b)=>a-b);
+      // Hypothetical feasibility only. The tokens used by the actual run are
+      // issued on the explicit click below; never turn a legacy year into a new scope.
+      const selected=()=>[...confirmedComponents,...unavailable.flatMap(y=>{const scope=availableComponents.get(y);return scope?[confirmPreparationAssumption(review,scope)]:[];})];
+      if(estimatePdfComparison(review,{legacyYears:years,confirmations:selected()}).status==='calculated') {
         const offer=el('div');offer.className='pdf-scenario-offer';
         offer.append(el('h4','Feltételes tesztszámítás elérhető'),el('p','Az ismert adatokkal folytathatja a számítást. Az összeg magasabb vagy alacsonyabb is lehet.'));
         const items=el('ul');for(const y of unavailable)items.append(el('li',`${y}: ${availableScenarios.get(y)}`));offer.append(items);
         if(unavailable.some(y=>missingEarningsScenarioDays(review,y)!==undefined))
           offer.append(el('p','Ha a hiányzó adat nem szerezhető be, folytathatja a tesztet. A hiányzó kereset nem tekinthető nullának.'));
         offer.append(el('p','A gombra kattintva elfogadja a felsorolt feltételezéseket.'));
-        const action=button('Feltételes tesztszámítás indítása',()=>showScenario(years));
+        const action=button('Feltételes tesztszámítás indítása',()=>showScenario(years,selected()));
         action.className='primary pdf-scenario-primary';offer.append(action);section.append(offer);
       }
     }
@@ -430,7 +446,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
   }
   if(estimate.status==='calculated'&&review.coverage) {
     const window=recentEmploymentWindow(review.coverage.end,review.start);
-    if(window)section.append(renderRecentEmployment(review,confirmedScenarioYears,window,estimate.result));
+    if(window)section.append(renderRecentEmployment(review,acceptance,window,estimate.result));
   }
   if(scenarioActions.childElementCount) {
     scenarioTools.append(scenarioActions);
@@ -499,12 +515,14 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       if(year.row.exempt>0)text+=` ${number.format(year.row.exempt)} Ft adómentes kereset.`;
       if(t.countOnlyAbsenceDays!==undefined)text+=` ${t.countOnlyAbsenceDays} közölt távolléti nap, pontos dátumok nélkül${t.minimumIsUpperBound?'; a munkabér a teljes időszak minimálbérét is eléri':''}.`;
       if(t.assumedUnidentifiedAbsenceDays!==undefined)text+=` Ebből ${t.assumedUnidentifiedAbsenceDays} nap nem azonosított távollét, feltételesen fizetés nélküli és nem elismert időszak.`;
-      if(t.historicalCeiling!==undefined)text+=` Feltételes történeti plafon: ${number.format(t.historicalCeiling)} Ft (${year.row.days} nap × ${number.format(t.historicalCeiling/year.row.days)} Ft).`;
+      if(t.historicalCeiling!==undefined)text+=` Feltételes történeti plafon: ${number.format(t.historicalCeiling)} Ft (${t.ceilingDays??year.row.days} plafonnap × ${number.format(t.historicalCeiling/(t.ceilingDays??year.row.days))} Ft).`;
     } else if('row' in year)text=`${number.format(year.row.regular)} Ft kereset, ${number.format(year.row.bonus)} Ft jutalom, ${number.format(year.row.exempt)} Ft adómentes, ${year.row.days} osztónap${year.status==='reported-partial-year'?' (a PDF által lefedett évrész)':''}.`;
     else if(year.status==='unavailable') {
       text=year.issues.map(code=>messages[code]).join(' ')||'Nem támogatott éves adat.';
       if(year.absenceFailure==='ambiguous-owner')text+=' Nem állapítható meg egyértelműen, melyik jogviszonyhoz tartozik a távollét.';
       if(year.absenceFailure==='bonus-service-base-unresolved')text+=' A munkabér önmagában nem éri el a minimálbért; a jutalom figyelembevétele az arányos szolgálati időnél külön vizsgálatot igényel.';
+      if(year.absenceFailure==='above-daily-ceiling')text+=' A kereset meghaladja a feltételezett csökkentett plafont; az összeg felosztása nem igazolt.';
+      if(year.absenceFailure==='historical-low-pay')text+=' A történeti járulékalap és az arányos szolgálati idő nem igazolt.';
       if(year.absenceFailure==='missing-date-for-minimum')text+=' A pontos távolléti napok hiányában az arányos szolgálati idő nem állapítható meg.';
       if(year.issues.includes('no-earnings-record')&&year.issues.includes('missing-earnings')&&!year.issues.includes('conditional-benefit'))text+=' Az elismert szolgálati idő önmagában nem igazolja a kereset összegét. A hiányzó kereseti adat nem nulla kereset; okirati igazolás és adategyeztetés lehetséges (Tny. 43. § (3)). A minimálbérrel történő pótlás nem automatikus, a Tny. 22. § (4)–(5) szerinti feltételektől függ.';
       if(year.year<1997&&(review.concurrentService?.overlapYears.includes(year.year)||year.issues.includes('overlapping-earnings')||year.issues.includes('overlapping-insurance')||year.issues.includes('insured-income-regime')))text+=' 1997 előtt a főfoglalkozás és a mellékfoglalkozás beszámíthatósága külön szabálytól függ; a szükséges munkaidő, jogviszonybesorolás vagy történeti szabály nem minden esetben állapítható meg. Nem választunk a keresetek közül találgatással.';
@@ -553,7 +571,7 @@ const stateLabels:Record<YearStatus,string>={
   imported:'Átvéve és ellenőrizve', manual:'Kézzel ellenőrizve', 'no-earnings':'Kereset nélküli évként ellenőrizve', partial:'Részleges javaslat átvéve', 'simplified-manual':'Részleges kézi adat elfogadva', omitted:'Kihagyva a hiányos tesztszámításból',
 };
 /** Separate in-memory scenario; never changes the PDF-only audit or export. */
-function renderRecentEmployment(review:RegistryReview,years:readonly number[],window:{from:string;to:string},baseline:ReturnType<typeof estimateSupplementedPdf>['result']):HTMLElement {
+function renderRecentEmployment(review:RegistryReview,years:PreparationAcceptance,window:{from:string;to:string},baseline:ReturnType<typeof estimateSupplementedPdf>['result']):HTMLElement {
   const panel=el('section');panel.className='pdf-recent-employment';
   const forecastWindow=review.coverage&&forecastEmploymentWindow(review.coverage.end);
   panel.append(el('h3','3. A PDF utáni keresetek megadása'),

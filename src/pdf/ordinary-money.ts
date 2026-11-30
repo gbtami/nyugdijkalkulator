@@ -1,3 +1,4 @@
+import {dailyCeiling,yearDays} from '../historical.js';
 import type {EarningsRow} from './registry-layout.js';
 import {emptyOrZero,positiveMoney} from './preparation-evidence.js';
 import {accountMonetaryCells,monetaryFields,type MonetaryDecision} from './preparation-contracts.js';
@@ -19,11 +20,11 @@ export const unresolvedProfitShare=(year:number,r:EarningsRow)=>r.profitShare!==
 export const bonusGross=(year:number,r:EarningsRow)=>(r.bonus??0)+(supportedProfitShare(year,r)?r.profitShare!:0);
 
 /** Ordinary gross-cell accounting after the caller establishes record ownership
- * and eligible dates. Reuse the existing pre-ceiling column policy; a later
- * capped/transition regime must supply its own monetary policy. */
+ * and eligible dates. The daily-ceiling regime consumes the same gross
+ * components; the ceiling check is independent of the ledger. */
 export function ordinaryGrossAccounting(year:number,wage:EarningsRow,absences:readonly EarningsRow[]) {
-  const early=year>=1988&&year<=1991,uncapped=year>=2013&&year<=2019;
-  if((!early&&!uncapped)||wage.category!=='employee'||!positiveMoney(wage.regular)||!emptyOrZero(wage.contributionBase)||
+  const early=year>=1988&&year<=1991,ordinaryLater=year>=1994&&year<=2019;
+  if((!early&&!ordinaryLater)||wage.category!=='employee'||!positiveMoney(wage.regular)||!emptyOrZero(wage.contributionBase)||
     unresolvedProfitShare(year,wage)||unresolvedExemptBonus(year,wage)||
     (year>1990&&!emptyOrZero(wage.exemptRegular))||absences.some(a=>monetaryFields.some(f=>!emptyOrZero(a[f]))))return;
   const rows=[wage,...absences];
@@ -38,4 +39,17 @@ export function ordinaryGrossAccounting(year:number,wage:EarningsRow,absences:re
   })));
   const ledger=accountMonetaryCells(rows,decisions);
   return ledger.status==='complete'?ledger:undefined;
+}
+
+/** Conditional ordinary annual ceiling check, not an allocation of gross above
+ * a cap. The caller must establish one ordinary relationship, all earnings and
+ * non-contributory days. Under that assumption, use the number of contributing
+ * calendar days independently of divisor and service computations. */
+export function ordinaryDailyCeiling(year:number,calendarDays:number,nonContributoryDays:number,gross:number) {
+  if(!Number.isInteger(year)||year<1994||year>2012||!Number.isInteger(calendarDays)||calendarDays<1||calendarDays>yearDays(year)||
+    !Number.isInteger(nonContributoryDays)||nonContributoryDays<0||nonContributoryDays>=calendarDays||!positiveMoney(gross))return;
+  const dailyLimit=dailyCeiling(year);
+  if(dailyLimit===null)return;
+  const ceilingDays=calendarDays-nonContributoryDays,ceiling=dailyLimit*ceilingDays;
+  return {dailyLimit,ceilingDays,ceiling,withinCeiling:gross<=ceiling};
 }

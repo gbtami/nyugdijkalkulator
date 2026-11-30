@@ -217,3 +217,72 @@ old blanket bonus rejection is replaced by a low-pay bonus rejection. The
 calendar geometry also passes a pre-1992 synthetic case without activating
 historical pension netting. No independent new MÁK final amount or full
 historical boundary audit. Synthetic-only public release gate unchanged.
+
+## Phase 229 — daily-ceiling ordinary absence component
+
+Income interval 1994-01-01–2012-12-31, 2026 award preview. This is the
+existing daily-ceiling regime (ORD-08), not a new fully audited historical
+rate pack. Rechecked 2026-11-30: [1993 VIII §29](https://njt.jog.gov.hu/jogszabaly/1993-8-00-00)
+sets old T. 103/B(2), (4)–(5), including the exclusion of non-earning periods;
+old T. 103/B(2), (4)–(5) in the archived 1996-10-22–12-31 consolidated
+text (`1975-2-00-00.45`, p. 58) retains that exclusion and 2,500 HUF/day.
+[1996 LXXXVII §§12,27(5)](https://njt.jog.gov.hu/jogszabaly/1996-87-00-00)
+changes the cap to 3,300 HUF/day for January 1997 contributions and retains
+the non-contributory-day exclusion. [Original 1997 LXXX §24(2)–(3), §57(1)](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0)
+provides the annual daily cap and exclusion of periods with no contribution
+base from 1998. Rechecked §24(2)–(3) in the [2011-04-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.50)
+and [2012-07-26](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.62)
+texts: the exclusion expressly includes sickness benefit and unpaid periods.
+The repeal and December 2012/January 2013 bridge are documented in phase 227.
+The intervening consolidated versions, all annual budget provisions and
+all special exceptions are not fully audited. No change to existing
+`dailyCeiling`, standard annual netting, or date-of-payment assumptions;
+1992–93 monthly/hybrid ceilings and later contribution floors are out of
+scope. The usual 2026 award Tny §§22,38–43 and Vhr §§16,56 evidence remains
+as in phase 227. This is conditional D-level evidence, not a verified
+historical payroll reconstruction.
+
+`ordinaryGrossAccounting` uses the ordinary wage/bonus ledger throughout
+this regime; competing contribution bases, exempt amounts, profit sharing,
+missing/invalid regular wages, nonzero absence money, special regimes and
+unmatched source records remain excluded from this path. One uniquely matched
+ordinary relationship, positive reported pension contribution as corroboration,
+reconciled service deficit, and exact or unambiguous single count-only
+absence are required. No identification of unknown absence types. A fully
+recognised multi-year row can be clipped as in phase 228; no apportionment of
+an unexplained multi-year service deficit. Existing sickness label scope is
+retained (ordinary sickness, not newly inferred accident/child-care coverage).
+
+The `ordinaryDailyCeiling` component consumes calendar days and separately
+reconciled non-contributory days. It does not consume service days, infer
+unpaid days from wages, or clip the monetary ledger. In this narrow conditional
+ordinary case, assume all remaining days have contribution-liable earnings and
+all typed leave/sickness days lack such earnings; hence ceiling days and
+divisor days agree but recognised service may differ. The whole wage plus
+bonus must fit that annual ceiling. Exact equality is permitted; above-cap
+allocation remains unsupported even for a single wage component here.
+`capDays` and `capAlreadyApplied` are passed explicitly only after the
+sufficient check. Reported contribution is never an extra income or a verified
+actual deduction. From 1997 require regular pay alone to establish full amount
+service; for a count-only absence use the full-period minimum as a sufficient
+upper bound. Retain the conservative historical low-pay guard. No new
+proportional-service inference. Pre-1997 service remains recognised service.
+
+Activation requires `capped-ordinary-absence` confirmation scoped to the
+review, year and all affected insurance/earnings records. Year-only approval
+cannot activate it. Local UI and amount-free coverage audit use this scope;
+legacy year selection is explicitly separate in the compatibility API and
+cannot confer new component consent. The two old exact-leave scenarios
+(2000 and 2009) now prefer the migrated path in UI/audit where eligible;
+legacy callers and the 2007 unidentified-absence scenario remain unchanged.
+The historical conditional trace still prevents private MÁK prefill. Clean
+exact-sickness automatic candidates and other older adapters remain until
+migrated; no blanket change to automatic eligibility or public release.
+
+Invented end-to-end cases cover all 19 years, full and partial employment,
+leap years, count-only leave/sickness versus exact dates, regular plus bonus,
+positive contribution corroboration, combined exact leave and sickness,
+cap equality/excess, low pay, malformed or conflicting evidence, independent
+scoped acceptance and legacy acceptance, stale and wrong scopes, UI reset,
+and the 1993/1994 and 2012/2013 boundaries. Legacy exact-leave pension
+results agree for 2000 and 2009. No independent new official award value.

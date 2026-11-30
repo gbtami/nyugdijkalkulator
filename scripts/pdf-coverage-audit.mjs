@@ -1,3 +1,5 @@
+import {cappedOrdinaryAbsenceScope} from '../dist/pdf/ordinary-absence.js';
+import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
 // Local development coverage audit, not a financial export or approval to
 // accept assumptions. Evaluate the existing engine without changing its inputs.
 import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
@@ -28,7 +30,13 @@ export function coverageAudit(review) {
   // This is a hypothetical engine run, not acceptance by an applicant. Only
   // existing guarded scenarios can consume these years; unsupported ones stay
   // blocked. No results/years are persisted or returned beyond the summary.
-  const conditional=unavailable.length?estimatePdfComparison(review,unavailable):automatic;
+  const confirmations=[],legacyYears=[];
+  for(const year of unavailable) {
+    const entry=review.years.find(e=>e.year===year);
+    const scope=entry?cappedOrdinaryAbsenceScope(review,entry):undefined;
+    if(scope)confirmations.push(confirmPreparationAssumption(review,scope));else legacyYears.push(year);
+  }
+  const conditional=unavailable.length?estimatePdfComparison(review,{legacyYears,confirmations}):automatic;
   return {automatic:summarize(automatic),allExistingScenarios:summarize(conditional),
     newlyPreparedYearCount:unavailable.length-conditional.years.filter(y=>y.status==='unavailable').length};
 }

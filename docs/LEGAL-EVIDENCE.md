@@ -526,3 +526,15 @@ No post-1996 proportional service calculation; preserve recognised service.
 Fully recognised cross-year insurance may be clipped to the matched annual
 wage interval; deficits cannot be allocated. See SICKNESS-ABSENCES phase 228.
 No new rate, historical amendment-chain completion or independent award amount.
+
+Phase 229 **ORD-08 / SRV-05/06/08/10/11 (D, conditional)**: ordinary absence
+preparation for 1994-01-01–2012-12-31 income and 2026 award. Old T. 103/B(2),
+(4)–(5) as set by 1993 VIII §29 and archived 1996 year-end text; 1996 LXXXVII
+§§12,27(5); old Tbj §24(2)–(3), original, 2011-04-01 and 2012-07-26 versions;
+2013 repeal and payment bridge as in phase 227. Use existing ORD-08 daily
+reference values, not newly verified rates. Reconciled non-contributory
+absence counts, below/equal cap gross, exact scoped acceptance, no above-cap
+allocation or new low-pay inference. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md)
+for source links, exact known boundaries, incomplete amendment audit,
+assumptions, UI and synthetic end-to-end tests across the full interval.
+No independent new MÁK result or public release approval.

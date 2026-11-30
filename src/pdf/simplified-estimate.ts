@@ -1,5 +1,5 @@
-import {ordinaryAbsencePreparation,type AbsenceFailure} from './ordinary-absence.js';
-import {legacyAssumptionAccepted,type PreparationAcceptance} from './preparation-contracts.js';
+import {cappedOrdinaryAbsenceScope,ordinaryAbsencePreparation,type AbsenceFailure} from './ordinary-absence.js';
+import {legacyAssumptionAccepted,missingPreparationAssumptions,type PreparationAcceptance} from './preparation-contracts.js';
 import {concurrentEfoScenario,type ConcurrentEfoTrace} from './concurrent-efo-scenario.js';
 import {cooperativeScenario,type CooperativeScenarioTrace} from './cooperative-scenario.js';
 import {concurrentMandateScenario,type ConcurrentMandateTrace} from './concurrent-mandate-scenario.js';
@@ -55,7 +55,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'unavailable'; issues:readonly ReviewCode[]; absenceFailure?:AbsenceFailure}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-cooperative-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-ekho-scenario'|'confirmed-overlapping-wage-scenario'|'confirmed-concurrent-mandate-scenario'|'confirmed-historical-unpaid-leave'|'confirmed-1993-jenyi-sickness'|'confirmed-concurrent-efo-scenario';
+export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-cooperative-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-ekho-scenario'|'confirmed-overlapping-wage-scenario'|'confirmed-concurrent-mandate-scenario'|'confirmed-historical-unpaid-leave'|'confirmed-capped-ordinary-absence'|'confirmed-1993-jenyi-sickness'|'confirmed-concurrent-efo-scenario';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -119,11 +119,14 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     const cooperative=legacyAssumptionAccepted(review,year,'cooperative',acceptance)?cooperativeScenario(review,entry):undefined;
     if(cooperative) {years.push({year,status:'cooperative-scenario',...cooperative});continue;}
     const absence=ordinaryAbsencePreparation(review,entry);
-    if(absence.status==='prepared') {
+    const capped=year>=1994&&year<=2012;
+    const scope=capped&&'confirmations' in acceptance?cappedOrdinaryAbsenceScope(review,entry):undefined;
+    const acceptedCap=scope&&'confirmations' in acceptance&&missingPreparationAssumptions(review,[scope],acceptance).length===0;
+    if(absence.status==='prepared'&&(!capped||acceptedCap)) {
       const {row,trace,proportionalService}=absence;
       years.push({year,status:'partial-insurance-baseline',row,trace,...(proportionalService?{proportionalService}:{})});continue;
     }
-    if(absence.status==='unresolved') {
+    if(absence.status==='unresolved'&&!capped) {
       years.push({year,status:'unavailable',issues:[...issues],absenceFailure:absence.reason});continue;
     }
     // Never pass unresolved same-family earnings, EKHO or profit-share evidence to a preparer.
@@ -137,7 +140,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     }
     if(issues.includes('partially-recognised-insurance')) {
       const partial=partialInsuranceBaseline(review,entry,legacyAssumptionAccepted(review,year,'historical-unpaid-leave',acceptance));
-      years.push(partial?{year,status:'partial-insurance-baseline',...partial}:{year,status:'unavailable',issues:[...issues]});
+      years.push(partial?{year,status:'partial-insurance-baseline',...partial}:{year,status:'unavailable',issues:[...issues],...(absence.status==='unresolved'?{absenceFailure:absence.reason}:{})});
       continue;
     }
     const sickness=fullYearSickness(review,entry);
@@ -183,12 +186,13 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
       issues.every(i=>i==='no-earnings-record'||i==='outside-document'||i==='partial-document-year')) {
       years.push({year,status:issues.includes('outside-document')?'outside-document':'no-records'});
     } else {
-      years.push({year,status:'unavailable',issues:[...issues]});
+      years.push({year,status:'unavailable',issues:[...issues],...(absence.status==='unresolved'?{absenceFailure:absence.reason}:{})});
     }
   }
   if(years.some(y=>((y.status==='reported'||y.status==='reported-partial-year')&&y.profitShareGross)||(y.status==='partial-insurance-baseline'&&y.trace.historicalProfitShareGross))) assumptions.push('historical-profit-share');
   if(years.some(y=>y.status==='partial-insurance-baseline'&&y.trace.historicalCeiling===undefined)) assumptions.push('reconciled-unpaid-leave');
-  if(years.some(y=>y.status==='partial-insurance-baseline'&&y.trace.historicalCeiling!==undefined)) assumptions.push('confirmed-historical-unpaid-leave');
+  if(years.some(y=>y.status==='partial-insurance-baseline'&&y.trace.historicalCeiling!==undefined&&y.trace.ceilingDays===undefined)) assumptions.push('confirmed-historical-unpaid-leave');
+  if(years.some(y=>y.status==='partial-insurance-baseline'&&y.trace.ceilingDays!==undefined)) assumptions.push('confirmed-capped-ordinary-absence');
   if(years.some(y=>y.status==='mixed-benefit-baseline'&&!y.trace.exclusionOnly)) assumptions.push('mixed-benefit');
   if(years.some(y=>y.status==='mixed-benefit-baseline'&&y.trace.exclusionOnly)) assumptions.push('historical-gyes-exclusion');
   if(years.some(y=>y.status==='benefit-baseline'&&!y.trace.exclusionOnly)) assumptions.push('isolated-benefit');

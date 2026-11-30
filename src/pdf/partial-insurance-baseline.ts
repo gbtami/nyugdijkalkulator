@@ -17,6 +17,8 @@ export interface PartialInsuranceTrace {
   historicalProfitShareGross?:number;
   /** Present only in the opt-in capped historical cases. */
   historicalCeiling?:number;
+  /** Independently reconciled by the migrated capped component. */
+  ceilingDays?:number;
   countOnlyAbsenceDays?:number;
   minimumIsUpperBound?:true;
   monetaryCells?:readonly AccountedMonetaryCell[];
