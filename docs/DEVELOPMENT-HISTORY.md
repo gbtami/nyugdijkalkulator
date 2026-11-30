@@ -625,3 +625,11 @@ No extra divisor or service days from unmatched mandate earnings. See
 Extend phase 241 to 2020–2026, separate timing and ordinary-floor scopes,
 preserve annual tax and independent ordinary floor checks. Retain the
 explicit long-term mandate boundary. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md).
+
+## Phase 243 — historical mandate composition
+
+Extend the independent mandate monetary component across 1997–2012 using
+shared annual ceiling aggregation, standard deduction references and separate
+scoped eligibility, cap and historical-standard assumptions. Do not infer
+36-hour exemptions or allocate above-cap income. January 2010 boundary and
+legacy adapters preserved. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md).

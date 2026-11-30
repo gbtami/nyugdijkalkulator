@@ -72,6 +72,8 @@ const observedPercent=new Intl.NumberFormat('hu-HU',{style:'percent',maximumFrac
 
 const baselineAssumptions:Record<BaselineAssumption,string>={
   'confirmed-mandate-2020-timing':'A megbízási sorok 2020. évi időszakát a július 1. előtti vagy utáni járulékszabályhoz rendeljük feltételesen; átmeneti vagy járványügyi kivételt nem alkalmazunk.',
+  'confirmed-mandate-historical-ceiling':'A munkabér és a megbízás közös történeti plafonját a munkabéres napok alapján feltételezzük, nincs plafon miatti levágás.',
+  'confirmed-mandate-historical-standard':'A történeti szokásos megbízási levonást feltételezzük; a heti 36 órás mentesség alkalmazása és a kifizetés ideje nem igazolt.',
   'confirmed-mandate-ordinary-floor':'A munkaviszony havi járulékalapjának alsó határ miatti emelését külön feltételezésként kizárjuk.',
   'confirmed-composed-mandate-scenario':'A közölt megbízási alapot külön biztosított kifizetésnek feltételezzük, a levonást a szokásos szabály szerint számítjuk. A munkabér napjait egyszer számoljuk.',
   'confirmed-concurrent-mandate-scenario':'A közölt megbízási alapot beszámíthatónak, a sorokat külön kifizetésnek tekintjük. A munkabér napjait egyszer számoljuk. A biztosítás, a közös plafon és a levonások feltételezettek; a heti 36 órás mentességet nem alkalmazzuk.',
@@ -188,7 +190,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     }
     const composedMandate=source?composedMandatePreparation(review,source):undefined;
     if(composedMandate) {
-      const explanation='A közölt megbízási alapot külön biztosított kifizetésnek feltételezzük. A biztosítás, a kifizetés éve és a mentességek hiánya nem igazolt. Az osztónap és a szolgálati idő nem nő.'+(entry.year<2020?' A részletes levonás 17%.':entry.year===2020?' A július előtti külön alapra 17%, a többi alapra 18,5%; az időbeli besorolás feltételezett.':' A szokásos levonás 18,5%.')+(entry.year===2026?' A megbízási címkét nem tartós jogviszonynak feltételezzük.':'')+(composedMandate.trace.assumedOrdinaryFloor?' A munkaviszony havi alsó határ miatti többletalap hiánya külön feltételezés.':'');
+      const explanation='A közölt megbízási alapot külön biztosított kifizetésnek feltételezzük. A biztosítás, a kifizetés éve és a mentességek hiánya nem igazolt. Az osztónap és a szolgálati idő nem nő.'+(entry.year<=2012?` A közös plafon ${number.format(composedMandate.trace.historicalCeiling!)} Ft; a részletes megbízási levonás feltételezetten ${composedMandate.trace.rateTenths/10}%. A heti 36 órás mentesség és a plafonelszámolás nem igazolt.`+(entry.year===2010?' A megbízási kifizetéseket január 10. utáninak feltételezzük.':''):entry.year<2020?' A részletes levonás 17%.':entry.year===2020?' A július előtti külön alapra 17%, a többi alapra 18,5%; az időbeli besorolás feltételezett.':' A szokásos levonás 18,5%.')+(entry.year===2026?' A megbízási címkét nem tartós jogviszonynak feltételezzük.':'')+(composedMandate.trace.assumedOrdinaryFloor?' A munkaviszony havi alsó határ miatti többletalap hiánya külön feltételezés.':'');
       availableScenarios.set(entry.year,explanation);availableComponents.set(entry.year,composedMandate.scopes);
       scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: megbízás feltételes számítása`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...composedMandate.scopes.map(s=>confirmPreparationAssumption(review,s))])));
     }
@@ -486,7 +488,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       text=`Külön megerősített hiányzó kereseti adat: ${year.recognisedDays} elismert nap megmarad. A feltételes teszt nem használ erre az évre kereseti összeget vagy osztónapot; a tényleges kereset ismeretlen.`;
     } else if(year.status==='composed-mandate-scenario') {
       const t=year.trace;
-      text=`Megbízás (feltételes): ${number.format(t.salary)} Ft munkabér, ${number.format(t.bonus)} Ft jutalom, ${number.format(t.mandateBase)} Ft közölt megbízási alap; ${t.days} osztónap. A szolgálati idő változatlan.`;
+      text=`Megbízás (feltételes): ${number.format(t.salary)} Ft munkabér, ${number.format(t.bonus)} Ft jutalom, ${number.format(t.mandateBase)} Ft közölt megbízási alap; ${t.days} osztónap.${t.historicalCeiling!==undefined?` Közös plafon: ${number.format(t.historicalCeiling)} Ft.`:''} A szolgálati idő változatlan.`;
     } else if(year.status==='concurrent-mandate-scenario') {
       const t=year.trace;
       text=`Megbízás (feltételes): ${number.format(t.salary)} Ft munkabér és ${number.format(t.mandateBase)} Ft közölt alap; ${t.days} osztónap.${t.assumedUnidentifiedAbsenceDays!==undefined?` ${t.assumedUnidentifiedAbsenceDays} nap nem azonosított távollét feltételezetten kizárva; csökkentett plafon: ${number.format(t.annualLimit)} Ft.`:""}${t.unpaidLeaveDays!==undefined?` ${t.unpaidLeaveDays} nap fizetés nélküli szabadság kizárva; ${number.format(t.salaryBonus??0)} Ft jutalom, csökkentett plafon: ${number.format(t.annualLimit)} Ft. A megbízás nem ad további osztónapot, a kifizetést január 10. utáninak feltételezzük.`:""}${(t.unexplainedExcludedDays??0)>0?` ${t.unexplainedExcludedDays} további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek. Az osztó- és plafonnapokat ennek megfelelően csökkentjük.`:""} A szolgálati idő változatlan.`;

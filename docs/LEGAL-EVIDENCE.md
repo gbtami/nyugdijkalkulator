@@ -613,3 +613,11 @@ no floor on ordinary mandates; keep source-period attribution and ordinary
 floor assumptions separately scoped. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md)
 for exact boundaries, sources, tests and unresolved exceptions. No new rate,
 independent official amount or release approval.
+
+Phase 243 **ORD-41/42/44 (D)**: extend composed mandate preparation to
+1997–2012 (2010 mandate envelopes from January 11), 2026 award preview.
+Reuse existing historical standard rates and shared cap assumptions; no
+inferred 36-hour exemption or above-cap allocation. Separate scoped
+confirmations. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md)
+for effective boundaries, sources, tests and unresolved questions. No new
+independent observation or release approval.

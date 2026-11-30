@@ -383,3 +383,48 @@ Existing adapters retained. Synthetic end-to-end histories in every year,
 June 30/July 1 boundary and crossing rejection, separately required tokens,
 low ordinary pay, long-term exclusion, UI and annual contribution arithmetic.
 Evidence D, no new independent official amount or release approval.
+
+## Phase 243 — historical composed ordinary employment and mandate, 1997–2012
+
+2026 award preview only; reuse ORD-41/42/44 and the existing standard mandate
+payment windows in ORDINARY-INSURED-INCOME (1997–2012 inclusive, except
+January 1–10, 2010). No new verified rate or exemption. Rechecked
+[1996 LXXXVII §§10–15,27(5)](https://njt.jog.gov.hu/jogszabaly/1996-87-00-00),
+[original old Tbj §§24,31,32](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0),
+[historical Tbj §31(3)](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.55)
+and [2009 LXXVII §223(2)](https://njt.jog.gov.hu/jogszabaly/2009-77-00-00.0).
+See the payroll chronology above for the 2006 and 2012 transitions and
+unresolved pension-specific application under Tny §22(6). The standard
+pension deduction (including statutory annual rate conventions) is assumed;
+actual weekly hours, exemption applicability, payment dates, common bases,
+private-fund and other exceptions remain unverified. In 2010 require mandate
+source envelopes starting January 11 or later; dates do not prove payments.
+
+Defer individual ordinary ceiling checks and aggregate all regular and bonus
+cells plus separately reported mandate bases. All mandate envelopes must
+lie within ordinary paid coverage, with no overlapping mandate envelopes
+or ambiguous absence intersection. Use ordinaryDailyCeiling once on the
+combined gross and reconciled nonoverlapping ordinary contribution days;
+no extra cap/divisor/service days from mandate income. Require positive
+reported pension contribution on each wage and mandate row (corroboration,
+not proof). Reject above-cap amounts, unresolved ordinary proportional
+service, other categories and unidentified or overlapping absences. Preserve
+ordinary bonus and recognised service. No clipping or inferred cap settlement.
+
+Require record-scoped `composed-mandate-eligibility`,
+`composed-mandate-historical-ceiling` and `composed-mandate-historical-standard`
+independently. The last two document legal/settlement uncertainty separately
+from source eligibility. Simplified mode retains employee deductions;
+detailed mode uses the existing historical standard mandate rates on the
+aggregate separate mandate subset via `1997-2012-composed-standard`.
+Engine checks capAlreadyApplied, explicit capDays equal to ordinary divisor
+for this particular composition, proper positive mandate subset, combined
+ceiling and no other special markers. Annual bonus deduction, tax credit,
+notional PIT and valorisation unchanged. Old adapters retained. Explicit
+assumptions are development controls, not applicant attestations.
+
+Synthetic tests across all sixteen years, independent scope rejection,
+cap equality/excess, January 2010 boundary, ordering, count-only absence
+ownership, ledger, UI and engine guards. No independent official result;
+evidence D, release gates unchanged. Independently recognised mandate days,
+pre-1997 income and additional special regimes remain unmigrated.

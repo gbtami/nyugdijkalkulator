@@ -420,3 +420,13 @@ standard unified rate thereafter. Keep the ordinary floor on each ordinary
 relationship, not on mandate bases. Separate timing and ordinary-floor
 acceptance from mandate eligibility. Do not infer the new 2026 separately
 registered long-term regime. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md).
+
+### Phase 243 — historical mandate composition
+
+Reuse phase 241/242 mandate accounting and phase 233 shared daily ceiling
+for 1997–2012. Defer relationship-level caps; one combined check includes
+all wage, bonus and mandate earnings without adding mandate cap days.
+Keep historical standard deduction and shared ceiling scopes distinct
+from mandate eligibility. No inferred 36-hour exemption or payment dates;
+retain January 2010 boundary and existing legacy adapters. See
+[CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md).

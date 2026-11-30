@@ -5403,7 +5403,7 @@ for(const [name,mutate] of [
   assert.equal(composedMandatePreparation(r,year(r,2018)),undefined);
 });
 test('composed mandate does not extrapolate across rate regime boundaries',()=>{
-  const r=get(composedMandateCareer(2012));assert.equal(composedMandatePreparation(r,year(r,2012)),undefined);
+  const r=get(composedMandateCareer(1996));assert.equal(composedMandatePreparation(r,year(r,1996)),undefined);
 });
 test('composed mandate accepts separate nonoverlapping mandate components but not incomplete scope',()=>{
   const l=composedMandateCareer(2018);l.earnings.push(wage(2018,{serial:998,category:'contractor',start:'2018-08-01',end:'2018-08-03',regular:null,contributionBase:100000,paidPensionContribution:10000}));
@@ -5490,4 +5490,68 @@ test('checked monthly ordinary floors do not need a mandate floor assumption',()
   const r=get(l),c=composedMandatePreparation(r,year(r,2020));assert.ok(c);assert.equal(c.trace.assumedOrdinaryFloor,false);
   assert.deepEqual(c.scopes.map(s=>s.rule),['composed-mandate-eligibility','composed-mandate-2020-timing']);
   assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+
+// Phase 243: historical standard mandates share one ordinary annual cap.
+function historicalComposedMandateCareer(y) {
+  const l=cappedComposedCareer(y,'exact');
+  l.earnings.push(wage(y,{serial:999,category:'contractor',start:`${y}-03-01`,end:`${y}-03-10`,regular:null,contributionBase:10000,paidPensionContribution:1000}));
+  return l;
+}
+const historicalMandateRates=[100,100,110,110,110,110,115,125,125,131,155,155,155,155,160,170];
+for(let y=1997;y<=2012;y++)test(`historical composed mandate ${y}`,()=>{
+  const l=historicalComposedMandateCareer(y),r=get(l),c=composedMandatePreparation(r,year(r,y));
+  assert.ok(c,JSON.stringify(year(r,y).issues));
+  const regular=l.earnings.slice(0,3).reduce((n,w)=>n+w.regular,0)+10000;
+  const d=l.earnings.slice(0,3).reduce((n,w)=>n+days(w.start,w.end),0)-10;
+  assert.deepEqual(c.row,{year:y,regular,bonus:5000,exempt:0,days:d,capAlreadyApplied:true,capDays:d});
+  assert.equal(c.trace.historicalCeiling,d*dailyLimits229[y-1994]);
+  assert.equal(c.trace.rateTenths,historicalMandateRates[y-1997]);
+  assert.equal(c.trace.monetaryCells.length,42);
+  assert.equal(c.trace.monetaryCells.find(c=>c.source.serial===999&&c.source.field==='paidPensionContribution').role,'corroborating');
+  assert.deepEqual(c.scopes.map(s=>s.rule),['composed-mandate-eligibility','composed-mandate-historical-ceiling','composed-mandate-historical-standard']);
+  for(const scope of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable');
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  const detail=prepareDetailedPlan(p.years).find(x=>x.year===y);
+  const n=netEarnings(detail.row);assert.equal(n.assumedMandateContribution.rate,historicalMandateRates[y-1997]/10);
+  assert.equal(n.assumedMandateContribution.afterContributions,10000-10*historicalMandateRates[y-1997]);
+  const result=estimatePdfComparison(r,accepted(r,...c.scopes));assert.equal(result.status,'calculated');
+  assert.equal(result.result.detailed.status,'conditional-calculated');
+  l.earnings.reverse();l.insurance.reverse();const reversed=get(l),rc=composedMandatePreparation(reversed,year(reversed,y));
+  assert.deepEqual(estimatePdfComparison(reversed,accepted(reversed,...rc.scopes)).result,result.result);
+});
+test('historical composed mandate shared ceiling equality and one forint excess',()=>{
+  const l=historicalComposedMandateCareer(2004),r=get(l),c=composedMandatePreparation(r,year(r,2004));assert.ok(c);
+  l.earnings.at(-1).contributionBase+=c.trace.historicalCeiling-c.row.regular-c.row.bonus;
+  const eq=get(l),ec=composedMandatePreparation(eq,year(eq,2004));assert.ok(ec);assert.equal(ec.row.regular+ec.row.bonus,ec.trace.historicalCeiling);
+  assert.equal(estimatePdfComparison(eq,accepted(eq,...ec.scopes)).status,'calculated');
+  l.earnings.at(-1).contributionBase++;const excess=get(l);assert.equal(composedMandatePreparation(excess,year(excess,2004)),undefined);
+});
+test('historical mandate January 2010 timing boundary',()=>{
+  const l=historicalComposedMandateCareer(2010),m=l.earnings.at(-1);
+  Object.assign(m,{start:'2010-01-10',end:'2010-01-12'});let r=get(l);assert.equal(composedMandatePreparation(r,year(r,2010)),undefined);
+  m.start='2010-01-11';r=get(l);assert.ok(composedMandatePreparation(r,year(r,2010)));
+});
+test('historical composed mandate engine rejects inconsistent cap days and extra regimes',()=>{
+  const r=get(historicalComposedMandateCareer(2004)),c=composedMandatePreparation(r,year(r,2004));assert.ok(c);
+  const row={...c.row,assumedMandateBase:c.trace.mandateBase,assumedMandatePeriod:'1997-2012-composed-standard'};
+  assert.throws(()=>netEarnings({...row,capDays:row.days+1}));
+  assert.throws(()=>netEarnings({...row,capAlreadyApplied:false}));
+  assert.throws(()=>netEarnings({...row,assumedEfoOutsideCap:2740}));
+});
+test('historical mandate permits count-only absence owned by another relationship',()=>{
+  const l=historicalComposedMandateCareer(2008),r=get(l),c=composedMandatePreparation(r,year(r,2008));assert.ok(c);
+  Object.assign(l.earnings[4],{start:l.earnings[1].start,end:l.earnings[1].end});
+  const count=get(l),cc=composedMandatePreparation(count,year(count,2008));assert.ok(cc);
+  assert.deepEqual(estimatePdfComparison(count,accepted(count,...cc.scopes)).result,estimatePdfComparison(r,accepted(r,...c.scopes)).result);
+  Object.assign(l.earnings[3],{start:l.earnings[0].start,end:l.earnings[0].end});
+  const ambiguous=get(l);assert.equal(composedMandatePreparation(ambiguous,year(ambiguous,2008)),undefined);
+});
+test('historical composed mandate review discloses standard rate, cap and exemption',async()=>{
+  const r=get(historicalComposedMandateCareer(2004)),view=await renderPreview(r);
+  assert.match(previewText(view),/közös plafon/);assert.match(previewText(view),/heti 36 órás mentesség/);assert.match(previewText(view),/12,5%|12\.5%/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2004: megbízás feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(previewFind(view.replacement,n=>n.className==='pdf-estimate-comparison'));}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
