@@ -538,3 +538,5 @@ allocation or new low-pay inference. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.m
 for source links, exact known boundaries, incomplete amendment audit,
 assumptions, UI and synthetic end-to-end tests across the full interval.
 No independent new MÁK result or public release approval.
+
+Phase 230 **ORD-02 / ORD-08 (D, conditional only)**: rechecked 1992 IX §§21,49(1),(3) and 1993 VIII §§29,39(1); ordinary 1992–93 transition absence preparation under the existing full-month/daily ceiling reference, narrower allocation-independent sufficient screen, no partial capped-month inference, no new netting or amendment-chain verification. See PARTIAL-INSURANCE phase 230; synthetic end-to-end cases only, independent amounts and historical exceptions remain open.

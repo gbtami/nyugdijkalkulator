@@ -544,3 +544,5 @@ local review UI and amount-free coverage audit. Synthetic end-to-end cases
 span every income year, partial periods, count-only and exact absence,
 cap boundaries, multiple exact absences, independent acceptance and
 malformed/ambiguous evidence. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
+
+- Phase 230: general ordinary absence transition-ceiling component for 1992–93; preserves money under a conservative per-bucket bound, count-only handling within homogeneous uncapped/daily periods, scoped confirmation, source ledger and local diagnostics. No new historical rates or independent official results; existing adapters and release gates retained.

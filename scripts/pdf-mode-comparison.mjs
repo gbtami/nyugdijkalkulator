@@ -4,7 +4,7 @@ import {privateMakFill} from './pdf-mak-fill.mjs';
 
 function confirmed(entry) {
   return ['cooperative-scenario','missing-earnings-scenario','sequential-1996-scenario','mixed-1998-scenario','ekho-scenario','overlapping-wage-scenario','concurrent-mandate-scenario'].includes(entry.status)||
-    entry.status==='partial-insurance-baseline'&&entry.trace.historicalCeiling!==undefined||
+    entry.status==='partial-insurance-baseline'&&entr(y.trace.historicalCeiling!==undefined||y.trace.transitionCeiling)||
     entry.status==='jenyi-baseline'&&entry.trace.assumedSicknessDays!==undefined;
 }
 function annualAmounts(a) {

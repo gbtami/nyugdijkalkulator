@@ -286,3 +286,50 @@ cap equality/excess, low pay, malformed or conflicting evidence, independent
 scoped acceptance and legacy acceptance, stale and wrong scopes, UI reset,
 and the 1993/1994 and 2012/2013 boundaries. Legacy exact-leave pension
 results agree for 2000 and 2009. No independent new official award value.
+
+### Phase 230 — ordinary absence in the early ceiling transition (2026 award)
+
+Rechecked 2026-11-30: [1992 IX §§21,49(1),(3)](https://njt.jog.gov.hu/jogszabaly/1992-9-00-00)
+introduces old T. §103/B(3)–(5) from March 1, with the 900,000 HUF annual
+reference (75,000 monthly, 2,500 daily), 750,000 HUF for March–December
+1992, and exclusion of non-earning periods. [1993 VIII §§29,39(1)](https://njt.jog.gov.hu/jogszabaly/1993-8-00-00)
+replaces §103/B(2),(4)–(5) from March 1, 1993 with the annual daily limit
+and the same exclusion. Reuse ORD-02's existing full-month/hybrid reference,
+not a claim that the original law establishes a strict standalone monthly
+payment cap in every situation. January–February 1992 remains uncapped for
+the ordinary employee under the existing reference. Complete effective-text,
+payment attribution and exception audits remain open; the standard annual
+netting and 2026 award-day scope are unchanged.
+
+`ordinaryTransitionCeiling` uses independently reconciled exact paid
+calendar days and the existing `earlyAggregateCeiling` reference. This
+conditional screen assumes all remaining days have contribution-liable pay,
+all reconciled absences have none, and reported wage/bonus belong to the
+supported paid periods. It preserves gross without allocating or clipping any
+cell. In addition to aggregate capacity, require the entire gross to fit in
+the smallest possible capped bucket (75,000 HUF if any full monthly period,
+2,500 times the paid daily-regime days if present). The uncapped period imposes
+no bound. This is a conservative sufficient screen under the stated reference
+and attribution assumptions, not a necessary legal eligibility condition;
+amounts exceeding it may be perfectly eligible, but cannot be certified by
+this component. No reconstruction of monthly pay or payment dates. Partial
+capped months remain unavailable in this path. An unlocated count is enough
+inside the wholly uncapped 1992 interval or wholly daily 1993 interval;
+counts in the monthly regime or spanning a transition remain unavailable.
+The monthly and daily counts in the trace are separate from recognised
+service and divisor days. The annual input has `capAlreadyApplied` with no
+invented daily equivalent of the hybrid cap; in the uncapped January–February
+case this signals that the early transition check was completed, not a cap
+reduction. Pre-1997 amount service remains unchanged.
+
+The same single-owner ordinary source, absence and monetary ledger guards
+apply as in phase 229, including contribution corroboration. A distinct
+review/record-scoped `transition-ordinary-absence` confirmation is required;
+legacy year confirmation and the daily-ceiling rule's confirmation cannot
+activate it. UI, hypothetical coverage audit, conditional detailed status and
+private MÁK prefill guard recognise it. Existing clean early aggregate and
+JENYI adapters remain unchanged (they have different evidence assumptions).
+Synthetic complete careers cover both March boundaries, full-month absences,
+partial daily/uncapped intervals, leave versus sickness, exact/count parity,
+unknown allocations below the aggregate cap, malformed dates and wrong
+scoped confirmation. No independent new MÁK observation or public release change.

@@ -263,3 +263,18 @@ feasibility run only. Existing 2000/2009 exact-leave outcomes are preserved;
 the unknown-absence adapter is not retired. The rest of the annual selector
 and clean automatic wage paths are still legacy; mixed regimes, above-cap
 allocation, and 1992–93/2020 transitions require subsequent work.
+
+### Phase 230 — early transition monetary component
+
+The 1992–93 ordinary absence component reuses `earlyAggregateCeiling` for
+exact paid dates and tests a conservative allocation-independent bound under
+the existing capped-period reference. Unlike aggregate capacity alone, the
+bound requires the whole gross to fit in any possible capped payment bucket.
+Count-only absence is supported in wholly uncapped or wholly daily periods;
+partial capped months and unknown cross-transition absence placement remain
+unresolved. `transition-ordinary-absence` is separate from the daily ceiling
+confirmation. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md). The ledger and
+calendar reconciliation are shared; no new year-specific whole-year scenario,
+no replacement of the legacy no-absence/JENYI paths, and no legal evidence
+promotion. The remaining modern transition, ordinary multiple-source
+aggregation and above-cap allocation are separate migrations.

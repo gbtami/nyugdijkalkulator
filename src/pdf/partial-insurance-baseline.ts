@@ -19,6 +19,7 @@ export interface PartialInsuranceTrace {
   historicalCeiling?:number;
   /** Independently reconciled by the migrated capped component. */
   ceilingDays?:number;
+  transitionCeiling?:import('./ordinary-absence.js').OrdinaryAbsenceTrace['transitionCeiling'];
   countOnlyAbsenceDays?:number;
   minimumIsUpperBound?:true;
   monetaryCells?:readonly AccountedMonetaryCell[];

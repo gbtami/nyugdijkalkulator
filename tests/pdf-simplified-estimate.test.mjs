@@ -1,5 +1,5 @@
 import {cappedOrdinaryAbsenceScope,ordinaryAbsencePreparation,reconcileOrdinaryAbsences} from '../dist/pdf/ordinary-absence.js';
-import {ordinaryDailyCeiling} from "../dist/pdf/ordinary-money.js";
+import {ordinaryDailyCeiling,ordinaryTransitionCeiling} from "../dist/pdf/ordinary-money.js";
 import {partialInsuranceBaseline} from '../dist/pdf/partial-insurance-baseline.js';
 import {annualSourceRefs,confirmPreparationAssumption,missingPreparationAssumptions,accountMonetaryCells,monetaryFields} from '../dist/pdf/preparation-contracts.js';
 import {sourceRecordsForYear} from '../dist/pdf/source-records.js';
@@ -4585,4 +4585,69 @@ test('capped component review UI accepts only the new scoped assumption and can 
     const reset=previewFind(accepted,n=>n.tag==='button'&&n.textContent==='Vissza az automatikus tesztszámításhoz');assert.ok(reset);reset.click();
     assert.match(previewText(accepted.replacement),/Nem előkészíthető évek: 2005/);
   } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Independently invented careers, with the same absence geometry exercised
+// on each side of both March transitions. No private source records.
+function transitionAbsenceCareer(y,a,b,from,to,n,{regular=45000,bonus=2500,kind='sickness'}={}) {
+  const w=wage(y,{serial:80,start:a,end:b,regular,bonus,paidPensionContribution:2700});
+  const i=insurance(w,{recognisedDays:days(a,b)-(kind==='leave'?n:0)});
+  const earnings=[w,...career().earnings];
+  const l=career(earnings,{insurance:earnings.map(e=>e===w?i:insurance(e))});
+  l.serviceStatements[0].start=a;
+  l.earnings.push(wage(y,{serial:999,category:'unpaid',regular:null,
+    ...(kind==='leave'?{unpaidLeave:true}:{sicknessBenefit:true}),start:from,end:to,unpaidDays:n}));
+  return l;
+}
+for(const kind of ['leave','sickness'])for(const [y,a,b,from,to,n,months,daily,cap] of [
+  [1992,'01-01','02-29','01-12','01-18',7,0,0,null],
+  [1992,'02-01','05-31','03-01','03-31',31,2,0,75000],
+  [1992,'03-01','05-31','04-01','04-30',30,2,0,75000],
+  [1993,'01-01','02-28','01-01','01-31',31,1,0,75000],
+  [1993,'01-01','04-30','02-01','02-28',28,1,61,75000],
+  [1993,'03-10','07-21','04-01','04-07',7,0,127,317500],
+])test(`transition ordinary ${y} ${a}–${b} ${kind}: full pipeline`,()=>{
+  const l=transitionAbsenceCareer(y,`${y}-${a}`,`${y}-${b}`,`${y}-${from}`,`${y}-${to}`,n,{kind}),r=get(l),entry=year(r,y);
+  const scope=cappedOrdinaryAbsenceScope(r,entry);
+  assert.ok(scope,JSON.stringify({issues:entry.issues,preparation:ordinaryAbsencePreparation(r,entry)}));assert.equal(scope.rule,'transition-ordinary-absence');
+  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  const accepted={confirmations:[confirmPreparationAssumption(r,scope)]},p=prepareSimplifiedPdf(r,accepted),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.deepEqual(e.row,{year:y,regular:45000,bonus:2500,exempt:0,days:days(`${y}-${a}`,`${y}-${b}`)-n,capAlreadyApplied:true});
+  assert.equal(e.trace.transitionCeiling.cappedPeriodMonths,months);assert.equal(e.trace.transitionCeiling.dailyPeriodDays,daily);assert.equal(e.trace.transitionCeiling.allocationSafeCeiling,cap);
+  const service=l.insurance.reduce((s,i)=>s+i.recognisedDays,0);assert.equal(p.input.serviceDays,service);assert.equal(p.input.amountServiceDays,service);
+  assert.deepEqual(e.trace.monetaryCells.filter(c=>c.value>0).map(c=>[c.source.field,c.role]),[['regular','regular'],['bonus','bonus'],['paidPensionContribution','corroborating']]);
+  assert.ok(p.assumptions.includes('confirmed-transition-ordinary-absence'));
+  const result=estimatePdfComparison(r,accepted);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.throws(()=>privateMakFill(r,accepted),/Historical unpaid leave scenario/);
+  if(months===0) {
+    const count=get(transitionAbsenceCareer(y,`${y}-${a}`,`${y}-${b}`,`${y}-${a}`,`${y}-${b}`,n,{kind}));
+    const c=estimatePdfComparison(count,cappedConfirmation(count,y));assert.equal(c.status,'calculated');assert.deepEqual(c.result.simplified,result.result.simplified);
+    assert.deepEqual(c.result.detailed.calculation,result.result.detailed.calculation);
+  }
+});
+test('1992–93 aggregate ceiling is not proof of monthly allocation',()=>{
+  const p={start:'1992-03-01',end:'1992-12-31'},a=[{start:'1992-04-01',end:'1992-04-30'}];
+  const at=ordinaryTransitionCeiling(1992,p,a,0,75000);assert.equal(at.ceiling,675000);assert.equal(at.withinCeiling,true);
+  assert.equal(ordinaryTransitionCeiling(1992,p,a,0,75001).withinCeiling,false);
+  const r=get(transitionAbsenceCareer(1992,p.start,p.end,a[0].start,a[0].end,30,{regular:75001,bonus:0}));
+  assert.equal(ordinaryAbsencePreparation(r,year(r,1992)).reason,'early-ceiling-allocation');assert.equal(cappedOrdinaryAbsenceScope(r,year(r,1992)),undefined);
+});
+for(const [label,y,a,b,from,to,n] of [
+  ['count crosses uncapped/monthly',1992,'01-01','12-31','01-01','12-31',7],
+  ['count crosses monthly/daily',1993,'01-01','12-31','01-01','12-31',7],
+  ['count in monthly regime',1992,'03-01','12-31','03-01','12-31',7],
+  ['partial monthly paid days',1993,'01-01','12-31','01-15','01-21',7],
+])test(`transition absence refuses ${label}`,()=>{
+  const r=get(transitionAbsenceCareer(y,`${y}-${a}`,`${y}-${b}`,`${y}-${from}`,`${y}-${to}`,n));
+  assert.equal(cappedOrdinaryAbsenceScope(r,year(r,y)),undefined);
+  assert.equal(ordinaryAbsencePreparation(r,year(r,y)).reason,'early-ceiling-period-unresolved');
+  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+});
+test('transition component rejects malformed dates and wrong scoped assumption',()=>{
+  assert.equal(ordinaryTransitionCeiling(1993,{start:'1993-03-01',end:'1993-03-32'},[],1,1),undefined);
+  const r=get(transitionAbsenceCareer(1993,'1993-03-01','1993-12-31','1993-04-01','1993-04-07',7)),scope=cappedOrdinaryAbsenceScope(r,year(r,1993));assert.ok(scope);
+  const wrong=confirmPreparationAssumption(r,{...scope,rule:'capped-ordinary-absence'});
+  assert.equal(year(prepareSimplifiedPdf(r,{confirmations:[wrong],legacyYears:[1993]}),1993).status,'unavailable');
 });

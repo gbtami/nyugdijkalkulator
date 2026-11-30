@@ -1,6 +1,8 @@
+import type {CalendarInterval} from '../divisor-days.js';
+import {earlyAggregateCeiling} from './early-baseline.js';
 import {dailyCeiling,yearDays} from '../historical.js';
 import type {EarningsRow} from './registry-layout.js';
-import {emptyOrZero,positiveMoney} from './preparation-evidence.js';
+import {emptyOrZero,positiveMoney,withinCalendarYear} from './preparation-evidence.js';
 import {accountMonetaryCells,monetaryFields,type MonetaryDecision} from './preparation-contracts.js';
 const yearOf=(s:string)=>Number(s.slice(0,4));
 // Phase 82: the two explicitly contribution-liable tax-exempt columns
@@ -23,7 +25,7 @@ export const bonusGross=(year:number,r:EarningsRow)=>(r.bonus??0)+(supportedProf
  * and eligible dates. The daily-ceiling regime consumes the same gross
  * components; the ceiling check is independent of the ledger. */
 export function ordinaryGrossAccounting(year:number,wage:EarningsRow,absences:readonly EarningsRow[]) {
-  const early=year>=1988&&year<=1991,ordinaryLater=year>=1994&&year<=2019;
+  const early=year>=1988&&year<=1991,ordinaryLater=year>=1992&&year<=2019;
   if((!early&&!ordinaryLater)||wage.category!=='employee'||!positiveMoney(wage.regular)||!emptyOrZero(wage.contributionBase)||
     unresolvedProfitShare(year,wage)||unresolvedExemptBonus(year,wage)||
     (year>1990&&!emptyOrZero(wage.exemptRegular))||absences.some(a=>monetaryFields.some(f=>!emptyOrZero(a[f]))))return;
@@ -52,4 +54,33 @@ export function ordinaryDailyCeiling(year:number,calendarDays:number,nonContribu
   if(dailyLimit===null)return;
   const ceilingDays=calendarDays-nonContributoryDays,ceiling=dailyLimit*ceilingDays;
   return {dailyLimit,ceilingDays,ceiling,withinCeiling:gross<=ceiling};
+}
+
+/** Conservative 1992–93 screen for one matched ordinary wage row. Reuse the
+ * existing complete-month/daily aggregate reference, but also require the
+ * entire gross to fit in EACH possible capped payment bucket. Thus unknown
+ * allocation across months or across the March boundary cannot change the
+ * accepted amount. Partial capped months remain unsupported. Count-only days
+ * are usable only in a homogeneous uncapped or daily interval. */
+export function ordinaryTransitionCeiling(year:1992|1993,period:CalendarInterval,exactAbsences:readonly CalendarInterval[],countOnlyDays:number,gross:number) {
+  const march=`${year}-03-01`,DAY=86400000;
+  if(!withinCalendarYear(period,year)||!positiveMoney(gross)||!Number.isSafeInteger(countOnlyDays)||countOnlyDays<0||
+    exactAbsences.some(a=>!withinCalendarYear(a,year)||a.start<period.start||a.end>period.end)||countOnlyDays&&exactAbsences.length)return;
+  const paid=new Set<number>();
+  for(let d=Date.parse(period.start);d<=Date.parse(period.end);d+=DAY)paid.add(d);
+  for(const a of exactAbsences)for(let d=Date.parse(a.start);d<=Date.parse(a.end);d+=DAY)if(!paid.delete(d))return;
+  if(countOnlyDays>=paid.size)return;
+  if(countOnlyDays) {
+    // No invented dates: the count is sufficient only inside one regime.
+    if(year===1992&&period.end<march)return {ceiling:null,cappedPeriodMonths:0,dailyPeriodDays:0,allocationSafeCeiling:null,withinCeiling:true};
+    if(year!==1993||period.start<march)return;
+    const dailyPeriodDays=paid.size-countOnlyDays,ceiling=2500*dailyPeriodDays;
+    return {ceiling,cappedPeriodMonths:0,dailyPeriodDays,allocationSafeCeiling:ceiling,withinCeiling:gross<=ceiling};
+  }
+  if(!paid.size)return;
+  const limit=earlyAggregateCeiling(year,paid);
+  if(!limit)return;
+  const buckets=[...(limit.cappedPeriodMonths?[75000]:[]),...(limit.dailyPeriodDays?[2500*limit.dailyPeriodDays]:[])];
+  const allocationSafeCeiling=buckets.length?Math.min(...buckets):null;
+  return {...limit,allocationSafeCeiling,withinCeiling:allocationSafeCeiling===null||gross<=allocationSafeCeiling};
 }
