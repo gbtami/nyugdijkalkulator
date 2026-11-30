@@ -411,3 +411,12 @@ stage for synthetic-only deduction sensitivity comparisons; no production
 rate selection or evidence promotion. See [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md).
 Defer further EFO legal interpretation until new evidence or an independent
 EFO-specific worked calculation becomes available.
+
+### Phase 242 — modern mandate composition
+
+Extend the phase 241 independent monetary component to 2020–2026. Use
+separately dated 2020 envelopes for the provisional old-law subset, and the
+standard unified rate thereafter. Keep the ordinary floor on each ordinary
+relationship, not on mandate bases. Separate timing and ordinary-floor
+acceptance from mandate eligibility. Do not infer the new 2026 separately
+registered long-term regime. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md).

@@ -619,3 +619,9 @@ First uncapped old-Tbj mandate component (2013–2019); reuse ordinary absence
 components, monetary ledger, scoped acceptance and existing standard rates.
 No extra divisor or service days from unmatched mandate earnings. See
 [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md#phase-241--composed-ordinary-employment-and-mandate-20132019).
+
+## Phase 242 — modern mandate composition
+
+Extend phase 241 to 2020–2026, separate timing and ordinary-floor scopes,
+preserve annual tax and independent ordinary floor checks. Retain the
+explicit long-term mandate boundary. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md).

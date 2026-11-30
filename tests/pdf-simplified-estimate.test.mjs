@@ -5403,7 +5403,7 @@ for(const [name,mutate] of [
   assert.equal(composedMandatePreparation(r,year(r,2018)),undefined);
 });
 test('composed mandate does not extrapolate across rate regime boundaries',()=>{
-  for(const y of [2012,2020]) {const r=get(composedMandateCareer(y));assert.equal(composedMandatePreparation(r,year(r,y)),undefined);}
+  const r=get(composedMandateCareer(2012));assert.equal(composedMandatePreparation(r,year(r,2012)),undefined);
 });
 test('composed mandate accepts separate nonoverlapping mandate components but not incomplete scope',()=>{
   const l=composedMandateCareer(2018);l.earnings.push(wage(2018,{serial:998,category:'contractor',start:'2018-08-01',end:'2018-08-03',regular:null,contributionBase:100000,paidPensionContribution:10000}));
@@ -5418,4 +5418,76 @@ test('composed mandate UI accepts and resets scoped assumption',async()=>{
   try {action.click();const next=view.replacement;assert.ok(previewFind(next,n=>n.className==='pdf-estimate-comparison'));
     const reset=previewFind(next,n=>n.tag==='button'&&n.textContent==='Vissza az automatikus tesztszámításhoz');assert.ok(reset);reset.click();assert.match(previewText(next.replacement),/Nem előkészíthető évek: 2018/);
   } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+
+// Modern mandate component: ordinary floor evidence remains relationship-specific.
+function modernMandateCareer(y) {
+  const l=modernComposedCareer(y,'exact');
+  l.earnings.push(wage(y,{serial:999,category:'contractor',start:`${y}-03-01`,end:`${y}-03-10`,regular:null,contributionBase:250000,paidPensionContribution:25000}),
+    wage(y,{serial:998,category:'contractor',start:`${y}-08-01`,end:`${y}-08-03`,regular:null,contributionBase:100000,paidPensionContribution:10000}));
+  return l;
+}
+for(let y=2020;y<=2026;y++)test(`modern composed mandate annual calculation ${y}`,()=>{
+  const l=modernMandateCareer(y),r=get(l),c=composedMandatePreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.equal(c.trace.mandateBase,350000);assert.equal(c.trace.assumedOrdinaryFloor,true);
+  assert.equal(c.trace.monetaryCells.length,49);
+  assert.equal(c.scopes.length,y===2020?3:2);
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  for(const scope of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'composed-mandate-scenario');
+  assert.deepEqual(e.row,{year:y,regular:5350000,bonus:70000,exempt:0,days:l.earnings.slice(0,3).reduce((n,w)=>n+days(w.start,w.end),0)-10});
+  assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  assert.ok(p.assumptions.includes('confirmed-mandate-ordinary-floor'));
+  const plan=prepareDetailedPlan(p.years,true).find(x=>x.year===y);
+  if(y===2020) {
+    assert.equal(c.trace.oldLawBase,250000);assert.equal(plan.row.assumedMandateBase,250000);
+    assert.equal(plan.row.assumedMandatePeriod,'2020-H1-composed-standard');
+    const n=netEarnings(plan.row);assert.equal(n.regularAfterContributions,4364000);assert.equal(n.bonusAfterContributions,57050);
+    assert.equal(n.assumedMandateContribution.rate,17);assert.ok(p.assumptions.includes('confirmed-mandate-2020-timing'));
+  } else assert.equal(plan.status,'simplified');
+  const result=estimatePdfComparison(r,a);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  l.earnings.reverse();l.insurance.reverse();const reversed=get(l),rc=composedMandatePreparation(reversed,year(reversed,y));
+  assert.deepEqual(estimatePdfComparison(reversed,accepted(reversed,...rc.scopes)).result,result.result);
+});
+test('2020 mandate crossing July 1 has no invented allocation',()=>{
+  const l=modernMandateCareer(2020);Object.assign(l.earnings.at(-1),{start:'2020-06-30',end:'2020-07-01'});
+  const r=get(l);assert.equal(composedMandatePreparation(r,year(r,2020)),undefined);
+});
+test('2020 mandate exactly on July boundary uses unified netting',()=>{
+  const l=modernMandateCareer(2020);l.earnings.pop();Object.assign(l.earnings.at(-1),{start:'2020-07-01',end:'2020-07-01'});
+  const r=get(l),c=composedMandatePreparation(r,year(r,2020));assert.ok(c);assert.equal(c.trace.oldLawBase,0);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');
+  assert.equal(prepareDetailedPlan(p.years,true).find(x=>x.year===2020).status,'simplified');
+});
+test('modern mandate income cannot cure ordinary low monthly wages',()=>{
+  const l=modernMandateCareer(2024);l.earnings[2].regular=1000;l.earnings.at(-1).contributionBase=10000000;
+  const r=get(l);assert.equal(composedMandatePreparation(r,year(r,2024)),undefined);
+});
+test('explicit unsupported long-term mandate category is not an ordinary mandate',()=>{
+  const l=modernMandateCareer(2026);l.earnings.at(-1).category='other';
+  const r=get(l);assert.equal(composedMandatePreparation(r,year(r,2026)),undefined);
+});
+test('modern mandate UI discloses timing and ordinary floor before acceptance',async()=>{
+  const r=get(modernMandateCareer(2020)),view=await renderPreview(r);
+  assert.match(previewText(view),/július előtti külön alapra 17%/);assert.match(previewText(view),/többletalap hiánya külön feltételezés/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2020: megbízás feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();const next=view.replacement;assert.ok(previewFind(next,n=>n.className==='pdf-estimate-comparison'));
+    assert.match(previewText(next),/járulékszabályhoz rendeljük feltételesen/);
+  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+test('2020 mandate June 30 uses the old-law subset; July 1 remains unified',()=>{
+  const l=modernMandateCareer(2020);Object.assign(l.earnings.at(-2),{start:'2020-06-30',end:'2020-06-30'});Object.assign(l.earnings.at(-1),{start:'2020-07-01',end:'2020-07-01'});
+  const r=get(l),c=composedMandatePreparation(r,year(r,2020));assert.ok(c);assert.equal(c.trace.oldLawBase,250000);assert.equal(c.trace.oldLawRateTenths,170);
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+test('checked monthly ordinary floors do not need a mandate floor assumption',()=>{
+  const l=modernMonthlyComposition();l.earnings.push(wage(2020,{serial:999,category:'contractor',start:'2020-10-10',end:'2020-10-11',regular:null,contributionBase:10000,paidPensionContribution:1000}));
+  const r=get(l),c=composedMandatePreparation(r,year(r,2020));assert.ok(c);assert.equal(c.trace.assumedOrdinaryFloor,false);
+  assert.deepEqual(c.scopes.map(s=>s.rule),['composed-mandate-eligibility','composed-mandate-2020-timing']);
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
 });

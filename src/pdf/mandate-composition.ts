@@ -1,4 +1,4 @@
-import {ordinaryRegimeForYear} from '../ordinary-insured-contributions.js';
+import {assumed2020H1MandateRateTenths,ordinaryRegimeForYear} from '../ordinary-insured-contributions.js';
 import type {PensionRow} from '../pension.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
@@ -21,15 +21,16 @@ export function mandateMonetaryComponent(r:EarningsRow):MonetaryDecision[]|undef
     role:r[field]===null?'absent':r[field]===0?'zero':field==='contributionBase'?'regular':'corroborating',
     reason:field==='contributionBase'?'Reported mandate base, assumed eligible and distinct':field==='paidPensionContribution'?'Reported contribution corroborates the record, not proof of eligibility or a deduction':'Empty or zero mandate source field'}));
 }
-export interface ComposedMandateTrace {salary:number;bonus:number;mandateBase:number;days:number;records:number;rateTenths:number;monetaryCells:readonly AccountedMonetaryCell[]}
+export interface ComposedMandateTrace {salary:number;bonus:number;mandateBase:number;days:number;records:number;rateTenths:number;oldLawBase?:number;oldLawRateTenths?:number;assumedOrdinaryFloor?:boolean;monetaryCells:readonly AccountedMonetaryCell[]}
 
-/** First migration: uncapped old Tbj full-year standard mandate rate windows.
+/** Uncapped standard mandate windows, with separately dated 2020 subsets.
  * No new insured days from a contractual earnings envelope. All mandate dates
  * must be inside unambiguously paid ordinary employment. No threshold inference,
- * payer identity, additional recognised service or payment-date allocation. */
+ * payer identity or additional recognised service. Separately dated 2020
+ * envelopes support only an explicitly assumed attribution, not proof of payment dates. */
 export function composedMandatePreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ComposedMandateTrace;scopes:AssumptionScope[]}|undefined {
-  const {year,issues}=entry,regime=ordinaryRegimeForYear(year,'standard-insured-mandate');
-  if(year<2013||year>2019||regime?.from!==`${year}-01-01`||regime.to!==`${year}-12-31`||regime.rateTenths!==170||
+  const {year,issues}=entry,modern=year>=2020,regime=ordinaryRegimeForYear(year,modern?'standard-unified-insured':'standard-insured-mandate');
+  if(year<2013||year>2026||regime?.from!==(year===2020?'2020-07-01':`${year}-01-01`)||regime.to!==`${year}-12-31`||regime.rateTenths!==(modern?185:170)||
     !review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
     !issues.includes('contractual-coverage-unconfirmed')||issues.some(i=>!['contractual-coverage-unconfirmed','insured-income-regime','contribution-base','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','partial-document-year','missing-earnings','overlapping-earnings'].includes(i)))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'),mandates=earnings.filter(r=>r.category==='contractor');
@@ -41,7 +42,8 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
   const ordered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
   if(ordered.some((i,k)=>k>0&&i.start<=ordered[k-1]!.end))return;
   const used=new Set<EarningsRow>(),decisions:MonetaryDecision[]=[];
-  let salary=0,days=0,mandateBase=0;
+  const floorSources:AssumptionScope['sources'][number][]=[],timingSources:AssumptionScope['sources'][number][]=[];
+  let salary=0,days=0,mandateBase=0,oldLawBase=0;
   for(const i of ordered) {
     const matching=wages.filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(matching.length!==1||[...matching,...owned].some(r=>used.has(r)))return;
@@ -49,18 +51,26 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
     if(component.status!=='prepared'||component.proportionalService||owned.some(a=>mandates.some(m=>overlaps(a,m))))return;
     [w,...owned].forEach(r=>used.add(r));decisions.push(...component.trace.monetaryCells);
     salary+=component.row.regular;days+=component.row.days;
+    if(component.trace.modernFloor?.mode==='assumed-no-monthly-uplift')floorSources.push({table:'insurance',page:i.page,serial:i.serial},...[w,...owned].map(({page,serial})=>({table:'earnings' as const,page,serial})));
   }
   if(used.size!==wages.length+absences.length||!combinedOrdinaryMinimum(year,ordered,salary))return;
   let last='';
   for(const m of [...mandates].sort((a,b)=>a.start.localeCompare(b.start))) {
     const component=mandateMonetaryComponent(m);
     if(!component||m.start<=last||!ordered.some(i=>m.start>=i.start&&m.end<=i.end))return;
+    if(year===2020) {
+      if(m.start<'2020-07-01'&&m.end>='2020-07-01')return;
+      timingSources.push({table:'earnings',page:m.page,serial:m.serial});
+      if(m.end<'2020-07-01')oldLawBase+=m.contributionBase!;
+    }
     decisions.push(...component);mandateBase+=m.contributionBase!;last=m.end;
   }
   const ledger=accountMonetaryCells(earnings,decisions);
   if(ledger.status!=='complete'||ledger.totals.regular+ledger.totals.bonus>1e12)return;
   const scopes:AssumptionScope[]=[{year,rule:'composed-mandate-eligibility',sources:annualSourceRefs(review,year)}];
+  if(timingSources.length)scopes.push({year,rule:'composed-mandate-2020-timing',sources:timingSources});
+  if(floorSources.length)scopes.push({year,rule:'composed-mandate-ordinary-floor',sources:floorSources});
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:ledger.totals.regular,bonus:ledger.totals.bonus,exempt:ledger.totals.exempt,days},
-    trace:{salary,bonus:ledger.totals.bonus,mandateBase,days,records:mandates.length,rateTenths:regime.rateTenths,monetaryCells:ledger.cells},scopes};
+    trace:{salary,bonus:ledger.totals.bonus,mandateBase,days,records:mandates.length,rateTenths:regime.rateTenths,...(year===2020?{oldLawBase,oldLawRateTenths:assumed2020H1MandateRateTenths}:{}),...(modern?{assumedOrdinaryFloor:floorSources.length>0}:{}),monetaryCells:ledger.cells},scopes};
 }

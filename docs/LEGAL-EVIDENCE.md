@@ -604,3 +604,12 @@ figures do not establish an EFO deduction rate. No express EFO-specific
 netting rule located; retain the provisional fallback and independent-day/cap
 assumptions. Synthetic sensitivity is not legal or independent numerical
 validation. See [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md).
+
+Phase 242 **ORD-14 / SRV-25 (D)**: modern composed mandate preparation for
+2020–2026 income, 2026 award preview. Old Tbj §§19,25/A; new Tbj §§6,25,27,
+99–100,104(7); 2026 distinction between ordinary and separately registered
+long-term mandates. Reuse existing assumed H1 and unified rate references,
+no floor on ordinary mandates; keep source-period attribution and ordinary
+floor assumptions separately scoped. See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md)
+for exact boundaries, sources, tests and unresolved exceptions. No new rate,
+independent official amount or release approval.

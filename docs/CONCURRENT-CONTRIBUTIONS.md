@@ -341,3 +341,45 @@ mixed special regimes remain for later migration. Legacy adapters retained.
 Synthetic end-to-end tests across every supported year, ordering, unsupported
 boundaries and missing evidence. Evidence D; independent validation and public
 release remain outstanding.
+
+## Phase 242 — modern composed ordinary employment and mandate, 2020–2026
+
+For the 2026 award preview, extend phase 241 to ordinary (not separately
+registered long-term) mandates with all periods inside ordinary paid coverage.
+Rechecked 2026-11-30: [old Tbj §§19(2)–(3),25/A(a), 2020 text](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.100)
+standard insured mandate 10% pension + 7% health, no 1.5% labour-market levy;
+[new Tbj §§6(1)(f),25(1),27(2),99–100,104(7)](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00.6)
+standard unified 18.5% from July 2020; ordinary employment floor difference
+waived July–August. The 30% threshold under §6(1)(f) concerns insurance
+eligibility, not a mandatory uplift of ordinary mandate remuneration.
+[2026-01-01 Tbj §§4,6(1)(f),(l),27(2)–(3)](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00.37)
+introduces the separately registered long-term category with a floor. See
+SRV-25 in [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md); generic exact mandate
+label is assumed ordinary, explicit long-term or other-work category is not
+supported. No registration inferred from length or income.
+
+Reuse existing standard rate references, including the explicitly assumed
+2020 H1 rate, Tny §22(6) and Vhr §15 annual netting. In 2020 require each
+mandate earnings envelope entirely within one side of July 1; keep each
+cell once and aggregate only the pre-July subset for the detailed 17%
+deduction (`2020-H1-composed-standard`, supports ordinary bonuses). The
+remaining regular and bonus amounts use standard employee netting, including
+all July–December mandate earnings. Source periods do not establish actual
+payment dates or transitional attribution; `composed-mandate-2020-timing`
+requires separate scoped acceptance for both halves. Reject a crossing row
+rather than allocate its base; pandemic relief and other exceptions remain
+outside the assumption. 2021–2026 standard rates coincide, so detailed plan
+retains the simplified annual netting, not a separately rounded mandate base.
+
+Apply ordinary floor checks only to the independently reconciled ordinary
+employment components. A below-floor or reduced-service ordinary component
+is not cured by mandate earnings. Preserve `composed-mandate-ordinary-floor`
+scoped acceptance for multi-month no-uplift assumptions; checked single-month
+floors need no additional floor token. Retain `composed-mandate-eligibility`
+for the distinct base, standard regime, insurance and payment-year
+assumptions. No independent mandate days, overlapping mandate envelopes,
+benefits, unidentified absences, ceiling migration or service changes.
+Existing adapters retained. Synthetic end-to-end histories in every year,
+June 30/July 1 boundary and crossing rejection, separately required tokens,
+low ordinary pay, long-term exclusion, UI and annual contribution arithmetic.
+Evidence D, no new independent official amount or release approval.
