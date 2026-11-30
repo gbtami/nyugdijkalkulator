@@ -19,10 +19,12 @@ export type DetailedEstimate =
 export function calculateEstimates(baseline: PensionInput, plan?: readonly DetailedYearPlan[]): {
   simplified: Calculation; detailed: DetailedEstimate;
 } {
-  // Explicit EKHO research input is shared by both modes; it is not MÁK parity.
+  // Explicit EKHO and historical EFO research inputs are shared by both
+  // modes; they are not MÁK parity. The engine validates the EFO subset and
+  // distinct ordinary cap days; other differing cap-day inputs stay guarded.
   for (const row of baseline.earnings) {
     if (row.assumedSequentialHistoricalMandateBase !== undefined || row.assumedHistoricalRegime !== undefined || row.assumedHistoricalPartialWindow !== undefined || row.assumedEarlyEntrepreneurBase !== undefined || row.assumedMandateBase !== undefined || row.assumedMandatePeriod !== undefined || row.ordinaryInsuredIncome !== undefined || row.ordinaryInsuredIncomes !== undefined ||
-        row.ordinaryAggregationConfirmed !== undefined || (row.capDays !== undefined && row.capDays !== row.days)) {
+        row.ordinaryAggregationConfirmed !== undefined || (row.capDays !== undefined && row.capDays !== row.days && row.assumedEfoOutsideCap === undefined)) {
       throw new RangeError('Simplified baseline requires ordinary annual inputs');
     }
   }

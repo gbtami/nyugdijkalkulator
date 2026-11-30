@@ -110,3 +110,12 @@ test('verified 2025 irregular payment increases earnings without increasing exis
  assert.ok(extra.net>base.net);
  assert.throws(()=>netEarnings({...control,days:0,regular:0,bonus:600000}),RangeError);
 });
+
+test('historical EFO ceiling exclusion preserves whole pension gross and checks ordinary cap separately',()=>{
+  const row={year:2012,days:102,regular:2169480,bonus:6000,exempt:0,capAlreadyApplied:true,capDays:100,assumedEfoOutsideCap:5480};
+  const result=netEarnings(row);assert.equal(result.ceiling,2170000);assert.equal(result.eligibleGross,2175480);
+  assert.equal(netEarnings({...row,regular:5480,bonus:0,days:2,capDays:0}).eligibleGross,5480);
+  for(const invalid of [{regular:2169481},{assumedEfoOutsideCap:undefined},{assumedEfoOutsideCap:0},{assumedEfoOutsideCap:5481},{capDays:undefined},{capDays:103},{capDays:0},{capAlreadyApplied:false},{year:2009},{year:2013},{assumedMandateBase:100},{assumedEkhoBase:100}])assert.throws(()=>netEarnings({...row,...invalid}),RangeError);
+  assert.throws(()=>netEarnings({...row,regular:5480,bonus:1,days:2,capDays:0}),RangeError);
+  assert.throws(()=>netEarnings({...row,year:2010,days:365,regular:2740*154,bonus:0,capDays:0,assumedEfoOutsideCap:2740*154}),RangeError);
+});

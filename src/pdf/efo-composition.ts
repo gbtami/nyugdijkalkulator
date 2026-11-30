@@ -3,6 +3,7 @@ import type {SourceRow,EarningsRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
 import {emptyOrZero,positiveMoney,inclusiveSpan,withinCalendarYear} from './preparation-evidence.js';
 import {combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship} from './ordinary-absence.js';
+import {ordinaryDailyCeiling} from './ordinary-money.js';
 import {efoIntervalBaseCandidates} from './casual-employment-reference.js';
 import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision} from './preparation-contracts.js';
 import type {ConcurrentEfoTrace} from './concurrent-efo-scenario.js';
@@ -24,15 +25,17 @@ export function efoMonetaryComponent(r:EarningsRow):MonetaryDecision[]|undefined
     reason:field==='contributionBase'?'Reported EFO pension base matching a dated statutory reference (conditional)':field==='paidPensionContribution'?'Theoretical contribution, not a deduction':'Empty or zero EFO source field'}));
 }
 
-/** Uncapped ordinary employment and/or EFO. Additional divisor days require
- * an exact, fully recognised, disjoint EFO relationship record; never create
+/** Ordinary employment and/or EFO from August 2010. Historical ordinary
+ * ceiling evidence excludes the qualifying flat-levy EFO base conditionally.
+ * Additional divisor days require an exact, fully recognised, disjoint EFO relationship record; never create
  * service from an earnings row or proportionally reduce the EFO base. Counting
  * such earning days despite non-insured EFO status is a separate provisional
  * interpretation, not a verified statutory divisor rule. */
 export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ConcurrentEfoTrace;scopes:AssumptionScope[]}|undefined {
   const {year,issues}=entry;
-  if(year<2013||year>2026||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
-    !issues.includes('casual-employment-unresolved')||issues.some(i=>!['casual-employment-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','partial-document-year','missing-earnings'].includes(i)))return;
+  const capped=year>=2010&&year<=2012;
+  if(year<2010||year>2026||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+    !issues.includes('casual-employment-unresolved')||issues.some(i=>!['casual-employment-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','partial-document-year','missing-earnings',...(capped?['mixed-ceiling']:[])].includes(i)))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'),efo=earnings.filter(r=>r.category==='casual-employment');
   const ordinaryInsurance=insurance.filter(i=>i.category==='employee'),efoInsurance=insurance.filter(i=>i.category==='casual-employment');
   if(ordinaryInsurance.length!==wages.length||ordinaryInsurance.length+efoInsurance.length!==insurance.length||!efo.length||wages.length+absences.length+efo.length!==earnings.length||
@@ -40,21 +43,23 @@ export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview)
     [...insurance,...earnings].some(r=>special(r)||!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start)||
     insurance.some(i=>absenceHint(i)||!emptyOrZero(i.tenHourWorkdays??null)||
       (i.category==='employee'?i.casualEmploymentEvidence:!i.casualEmploymentEvidence||i.recognisedDays!==inclusiveSpan(i)))||
-    wages.some(w=>w.casualEmploymentEvidence||absenceHint(w)||!emptyOrZero(w.unpaidDays))||absences.some(a=>!ordinaryAbsenceKind(a)))return;
+    wages.some(w=>w.casualEmploymentEvidence||absenceHint(w)||!emptyOrZero(w.unpaidDays)||(capped&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!ordinaryAbsenceKind(a)))return;
   const allOrdered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
   if(allOrdered.some((i,k)=>k>0&&i.start<=allOrdered[k-1]!.end))return;
   const ordered=allOrdered.filter(i=>i.category==='employee');
   const decisions:MonetaryDecision[]=[],used=new Set<EarningsRow>(),paidPeriods:SourceRow[]=[],floorSources:AssumptionScope['sources'][number][]=[];
-  let salary=0,days=0,efoBase=0,efoDays=0,additionalEfoDays=0;
+  let salary=0,days=0,efoBase=0,efoDays=0,additionalEfoDays=0,ordinaryBonus=0,ordinaryCalendarDays=0,ordinaryNonContributoryDays=0;
   const usedEfoInsurance=new Set<SourceRow>(),additionalSources:AssumptionScope['sources'][number][]=[];
   for(const i of ordered) {
     const matching=wages.filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(matching.length!==1||[...matching,...owned].some(r=>used.has(r)))return;
     const w=matching[0]!;
-    const component=prepareOrdinaryRelationship(year,i,w,owned);
+    const component=prepareOrdinaryRelationship(year,i,w,owned,capped);
     if(component.status!=='prepared'||component.proportionalService)return;
     [w,...owned].forEach(r=>used.add(r));
     decisions.push(...component.trace.monetaryCells);salary+=component.row.regular;days+=component.row.days;
+    ordinaryBonus+=component.row.bonus;ordinaryCalendarDays+=component.trace.calendarDays;
+    ordinaryNonContributoryDays+=component.trace.unpaidLeaveDays+component.trace.sicknessDays;
     // A count-only absence cannot establish that an EFO date inside its
     // reporting envelope was already an ordinary paid day.
     if(owned.some(a=>efo.some(e=>overlaps(a,e))))return;
@@ -81,13 +86,19 @@ export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview)
     decisions.push(...component);efoBase+=r.contributionBase!;efoDays+=inclusiveSpan(r);last=r.end;
   }
   if(usedEfoInsurance.size!==efoInsurance.length)return;
+  // Do not let EFO money consume ordinary ceiling capacity or independent
+  // EFO days create more capacity. With no ordinary income the pool is zero.
+  const ordinaryCap=capped&&ordered.length?ordinaryDailyCeiling(year,ordinaryCalendarDays,ordinaryNonContributoryDays,salary+ordinaryBonus):undefined;
+  if(capped&&ordered.length&&(!ordinaryCap||!ordinaryCap.withinCeiling))return;
+  const historicalCeiling=capped?{ordinaryGross:salary+ordinaryBonus,ordinaryDays:ordinaryCap?.ceilingDays??0,ordinaryLimit:ordinaryCap?.ceiling??0}:undefined;
   days+=additionalEfoDays;
   const ledger=accountMonetaryCells(earnings,decisions);
   if(ledger.status!=='complete'||ledger.totals.regular+ledger.totals.bonus+ledger.totals.exempt>1e12)return;
   const scopes:AssumptionScope[]=[{year,rule:'composed-efo-netting',sources:annualSourceRefs(review,year)}];
+  if(historicalCeiling)scopes.push({year,rule:'composed-efo-historical-ceiling',sources:annualSourceRefs(review,year)});
   if(additionalSources.length)scopes.push({year,rule:'composed-efo-independent-days',sources:additionalSources});
   if(floorSources.length)scopes.push({year,rule:'composed-efo-ordinary-floor',sources:floorSources});
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
-  return {row:{year,regular:ledger.totals.regular,bonus:ledger.totals.bonus,exempt:ledger.totals.exempt,days},
-    trace:{salary,bonus:ledger.totals.bonus,efoBase,efoDays,records:efo.length,days,monetaryCells:ledger.cells,assumedOrdinaryFloor:floorSources.length>0,...(additionalEfoDays?{additionalEfoDays}:{})},scopes};
+  return {row:{year,regular:ledger.totals.regular,bonus:ledger.totals.bonus,exempt:ledger.totals.exempt,days,...(historicalCeiling?{capAlreadyApplied:true,capDays:historicalCeiling.ordinaryDays,assumedEfoOutsideCap:efoBase}:{})},
+    trace:{salary,bonus:ledger.totals.bonus,efoBase,efoDays,records:efo.length,days,monetaryCells:ledger.cells,assumedOrdinaryFloor:floorSources.length>0,...(historicalCeiling?{historicalCeiling}:{}),...(additionalEfoDays?{additionalEfoDays}:{})},scopes};
 }

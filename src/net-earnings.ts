@@ -51,9 +51,14 @@ export interface AnnualEarnings {
   /** Annual union of eligible divisor days, distinct income and shared ceiling
    * verified across ALL components; concurrent-occupation exceptions excluded. */
   ordinaryAggregationConfirmed?: true;
-  /** Explicit assertion: historical cap already applied to all components. */
+  /** Explicit assertion: historical cap already applied to all capped components. */
   capAlreadyApplied?: boolean;
-  /** Distinct cap days, when verified; defaults to earning days for ordinary employees. */
+  /** Conditional August 2010–December 2012 flat-levy EFO subset of regular gross.
+   * Outside the ordinary pension contribution ceiling; standard pension
+   * netting remains a provisional approximation. Only prepared PDF rows. */
+  assumedEfoOutsideCap?: number;
+  /** Distinct cap days, when verified; defaults to earning days for ordinary employees.
+   * Zero is permitted only for an EFO-only historical row. */
   capDays?: number;
   /** Explicit synthetic minimum-wage gross, separate from actual earnings. */
   minimumWageSupplement?: { days: number; gross: number };
@@ -113,11 +118,24 @@ export function netEarnings(input: AnnualEarnings) {
   if(!Number.isInteger(days)||days<1||days>Y) throw new RangeError('Invalid divisor days');
   if(exempt && year>1990) throw new RangeError('Unsupported exempt income');
   const capDays=input.capDays??(actualDays||days);
-  if(!Number.isInteger(capDays)||capDays<1||capDays>Y) throw new RangeError('Invalid cap days');
+  const efoOutsideCap=input.assumedEfoOutsideCap;
+  if(efoOutsideCap!==undefined) {
+    // This marker is only an explicit prepared-row assumption. It never
+    // bypasses the cap on ordinary wages, or enables another special regime.
+    if(year<2010||year>2012||input.capAlreadyApplied!==true||input.capDays===undefined||
+      !Number.isSafeInteger(efoOutsideCap)||efoOutsideCap<=0||efoOutsideCap>regular||efoOutsideCap%1370!==0||
+      efoOutsideCap>2740*Math.min(actualDays,year===2010?153:Y)||capDays>actualDays||
+      (capDays===0?regular!==efoOutsideCap||bonus!==0:regular===efoOutsideCap)||exempt||insured.length||synthetic||
+      input.assumedEkhoBase!==undefined||input.assumedMandateBase!==undefined||input.assumedMandatePeriod!==undefined||
+      input.assumedEarlyEntrepreneurBase!==undefined||input.assumedHistoricalRegime!==undefined||
+      input.assumedHistoricalPartialWindow!==undefined||input.assumedSequentialHistoricalMandateBase!==undefined)
+      throw new RangeError('Unsupported assumed EFO ceiling exclusion');
+  }
+  if(!Number.isInteger(capDays)||capDays<(efoOutsideCap===undefined?1:0)||capDays>Y) throw new RangeError('Invalid cap days');
   const daily=dailyCeiling(year);
   const ceiling=daily===null||year<=1993?null:daily*capDays;
   if(year>=1992&&year<=1993&&input.capAlreadyApplied!==true) throw new RangeError("1992–93 require verified capped inputs");
-  if(input.capAlreadyApplied===true && ((ceiling!==null&&regular+bonus+exempt+insuredGross>ceiling)||(year===1993&&regular+bonus+exempt>915000))) throw new RangeError("Verified earnings exceed historical ceiling");
+  if(input.capAlreadyApplied===true && ((ceiling!==null&&regular-(efoOutsideCap??0)+bonus+exempt+insuredGross>ceiling)||(year===1993&&regular+bonus+exempt>915000))) throw new RangeError("Verified earnings exceed historical ceiling");
   if(ceiling!==null&&input.capAlreadyApplied!==true) {
     if(regular+bonus+exempt+insuredGross>ceiling && (bonus||exempt)) throw new RangeError('Mixed income above ceiling requires verified allocation');
     regular=Math.min(regular,ceiling);

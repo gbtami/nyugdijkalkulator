@@ -5196,14 +5196,12 @@ test('composed EFO UI discloses both assumptions and resets confirmations',async
     assert.match(previewText(next.replacement),/Nem előkészíthető évek: 2025/);
   } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
-test('fixed EFO component dates cover August 2010 onward but capped annual composition is not enabled',()=>{
+test('fixed EFO component rejects pre-August 2010 dates',()=>{
   assert.deepEqual(efoIntervalBaseCandidates('2010-07-31','2010-07-31'),[]);
   for(const date of ['2010-08-01','2011-03-01','2012-02-29'])assert.deepEqual(efoIntervalBaseCandidates(date,date),[1370,2740]);
-  for(const y of [2010,2011,2012]) {
-    const {layout}=concurrentEfoFixture(y),r=get(layout);
-    assert.equal(composedEfoPreparation(r,year(r,y)),undefined);
-    assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
-  }
+  const {layout}=concurrentEfoFixture(2010),r=get(layout);
+  assert.equal(composedEfoPreparation(r,year(r,2010)),undefined);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
 });
 
 // Phase 237: independent earning days require matching recognised EFO
@@ -5274,5 +5272,69 @@ test('independent EFO UI discloses the separate provisional day assumption',asyn
   const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2025: EFO feltételes számítása');assert.ok(action);
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {action.click();assert.ok(previewFind(view.replacement,n=>n.className==='pdf-estimate-comparison'));assert.match(previewText(view.replacement),/2 külön elismert EFO-nap feltételezett osztónap/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Phase 238: the flat-levy EFO pension base does not consume ordinary cap
+// capacity under the explicit historical interpretation. No extra cap days.
+function historicalEfoCareer(y,kind,mode='exact') {
+  const l=cappedComposedCareer(y,mode);
+  const date=kind==='concurrent'?`${y}-11-02`:`${y}-10-05`;
+  const e=wage(y,{serial:999,category:'casual-employment',casualEmploymentEvidence:true,start:date,end:date.slice(0,-2)+(kind==='concurrent'?'03':'06'),regular:null,contributionBase:5480,paidPensionContribution:548});
+  if(kind==='only') {
+    l.earnings=l.earnings.filter(w=>!w.start.startsWith(`${y}-`));
+    l.insurance=l.insurance.filter(i=>!i.start.startsWith(`${y}-`));
+  }
+  l.earnings.push(e);
+  if(kind!=='concurrent')l.insurance.push(insurance(e,{category:'casual-employment',casualEmploymentEvidence:true}));
+  resetComposedService(l);
+  return l;
+}
+for(const y of [2010,2011,2012])for(const kind of ['concurrent','independent','only'])test(`historical EFO ${kind} in ${y} keeps ordinary cap independent`,()=>{
+  const l=historicalEfoCareer(y,kind),r=get(l),c=composedEfoPreparation(r,year(r,y));
+  assert.ok(c,JSON.stringify(year(r,y).issues));
+  const ordinary=l.earnings.filter(w=>w.start.startsWith(`${y}-`)&&w.category==='employee');
+  const ordinaryGross=ordinary.reduce((n,w)=>n+w.regular+(w.bonus??0),0);
+  const capDays=kind==='only'?0:ordinary.reduce((n,w)=>n+days(w.start,w.end),0)-10;
+  const extra=kind==='concurrent'?0:2;
+  assert.equal(c.row.days,capDays+extra);assert.equal(c.row.capDays,capDays);
+  assert.equal(c.row.assumedEfoOutsideCap,5480);assert.equal(c.row.regular+c.row.bonus,ordinaryGross+5480);
+  assert.deepEqual(c.trace.historicalCeiling,{ordinaryGross,ordinaryDays:capDays,ordinaryLimit:capDays*dailyLimits229[y-1994]});
+  const scope=c.scopes.find(s=>s.rule==='composed-efo-historical-ceiling');assert.ok(scope);
+  for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(a=>a!==s))),y).status,'unavailable');
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.ok(p.assumptions.includes('confirmed-efo-historical-ceiling'));
+  assert.equal(p.input.serviceDays,l.insurance.reduce((n,i)=>n+i.recognisedDays,0));assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  const result=estimatePdfComparison(r,a);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  const net=result.result.simplified.annual.find(a=>a.year===y);assert.equal(net.eligibleGross,ordinaryGross+5480);assert.equal(net.ceiling,capDays*dailyLimits229[y-1994]);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  const count=get(historicalEfoCareer(y,kind,'count')),cc=composedEfoPreparation(count,year(count,y));assert.ok(cc);
+  assert.deepEqual(estimatePdfComparison(count,accepted(count,...cc.scopes)).result,result.result);
+  l.earnings.reverse();l.insurance.reverse();const reversed=get(l),rc=composedEfoPreparation(reversed,year(reversed,y));
+  assert.deepEqual(estimatePdfComparison(reversed,accepted(reversed,...rc.scopes)).result,result.result);
+});
+for(const y of [2010,2011,2012])test(`EFO cannot create ordinary cap capacity in ${y}`,()=>{
+  for(const delta of [0,1]) {
+    const l=historicalEfoCareer(y,'independent'),[a,b,c]=l.earnings;
+    const capDays=days(a.start,a.end)+days(b.start,b.end)+days(c.start,c.end)-10,cap=capDays*dailyLimits229[y-1994];
+    a.regular=cap-b.regular-c.regular-5000+delta;
+    const r=get(l),e=composedEfoPreparation(r,year(r,y));
+    if(delta){assert.equal(e,undefined);assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');}
+    else{assert.ok(e);assert.equal(e.row.regular+e.row.bonus,cap+5480);assert.equal(e.row.capDays,capDays);assert.equal(estimatePdfComparison(r,accepted(r,...e.scopes)).status,'calculated');}
+  }
+});
+test('historical EFO rejects July 2010, a crossing row, and a missing ordinary contribution',()=>{
+  for(const mutate of [l=>Object.assign(l.earnings.at(-1),{start:'2010-07-30',end:'2010-07-31'}),l=>Object.assign(l.earnings.at(-1),{start:'2010-07-31',end:'2010-08-01'}),l=>{l.earnings[0].paidPensionContribution=null;}]) {
+    const l=historicalEfoCareer(2010,'concurrent');mutate(l);const r=get(l);assert.equal(composedEfoPreparation(r,year(r,2010)),undefined);
+  }
+  const l=historicalEfoCareer(2010,'concurrent');Object.assign(l.earnings.at(-1),{start:'2010-08-01',end:'2010-08-02'});
+  const r=get(l);assert.ok(composedEfoPreparation(r,year(r,2010)));
+});
+test('historical EFO UI discloses the separate ceiling assumption',async()=>{
+  const r=get(historicalEfoCareer(2012,'independent')),view=await renderPreview(r);
+  assert.match(previewText(view),/nem részei a munkaviszony feltételezett történeti járulékplafonjának/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2012: EFO feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(previewFind(view.replacement,n=>n.className==='pdf-estimate-comparison'));assert.match(previewText(view.replacement),/EFO-alap külön feltételezéssel a plafonon kívül marad/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

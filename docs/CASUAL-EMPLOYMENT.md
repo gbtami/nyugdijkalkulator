@@ -134,3 +134,60 @@ cap treatment, EFO subtype/eligibility inference, official form export,
 independent pension result or release approval. Synthetic end-to-end tests
 cover both new patterns in every year 2013–2026, mixed covered/independent
 EFO, source accounting, missing confirmations and contradictory evidence.
+
+## Phase 238: historical ceiling composition, August 2010–December 2012
+
+For the 2026 award preview, extend the same composed EFO path to the fixed
+flat-levy regime from 2010-08-01 through 2012-12-31. The original
+[Efo text effective 2010-08-01](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.1),
+[2011-12-31 text](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.5) and
+[2012-03-01 text](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.7),
+§§8(3),10(1)–(3), distinguish the qualifying flat levy, absence of ordinary
+employee pension contribution liability, non-insured status and pension
+entitlement based on the fixed daily amount. Exceptions for foreign
+insurance and invalid use of the flat levy are not reconstructed. The
+ordinary Tbj §24(2)–(3) annual ceiling and §31(2) shared limit refer to
+ordinary contribution-liable earnings in insured relationships and specified
+benefits. Historical snapshots inspected include
+[2010-12-23](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.47),
+[2011-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.48),
+[2011-07-27](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.52),
+[2012-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.58) and
+[2012-11-30](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.64).
+These provisions support separating qualifying EFO from ordinary contribution
+ceiling capacity; the complete effective-text amendment audit and explicit
+2026 pension-calculation ceiling treatment of mixed EFO earnings are not
+established. Treat that pension interpretation and the ordinary shared cap
+allocation as provisional, not verified legal deductions or missing facts
+an applicant can supply. Tny §22(6),(10), Vhr §§15–16 and the separate
+netting and independent-day uncertainties above remain applicable.
+
+Reuse `prepareOrdinaryRelationship` with deferred annual cap and
+`ordinaryDailyCeiling` for all disjoint ordinary components. Require positive
+reported ordinary pension contribution as corroboration, as in the other
+historical ordinary path. The ordinary pool contains regular wages and
+bonuses, with non-contributory ordinary days excluded. Neither EFO money
+nor independent EFO days consume/increase that pool. Refuse ordinary excess
+rather than clip or invent allocation; allow equality. EFO-only rows have
+zero ordinary ceiling days and zero ordinary ceiling capacity, not zero
+pension earnings. The existing EFO reference rejects dates before August
+2010 and crossing rows; the April–July 2010 regime remains unsupported.
+Source ownership, ledger, minimum-wage service, exact independent EFO
+recognition and overlap guards remain unchanged.
+
+Require the additional `composed-efo-historical-ceiling` record-scoped
+confirmation, distinct from netting and independent-day confirmation. The
+prepared annual row keeps the entire combined gross, `capAlreadyApplied`,
+ordinary `capDays` and `assumedEfoOutsideCap` (the EFO subset of regular
+gross). `netEarnings` validates that marker only for 2010–2012, requires
+explicit ordinary cap days, rejects other special income markers and checks
+ordinary gross against its ceiling without clipping the EFO subset. Zero
+cap days are admitted only for EFO-only rows. The annual standard deduction
+and annual tax still apply to the entire gross as a provisional netting
+fallback, not as evidence of actual EFO deductions. Both estimation modes
+share this explicit research input; no official form transfer. Synthetic
+end-to-end tests across 2010–2012 cover concurrent, independent and EFO-only
+patterns, cap equality/excess, count-only/dated absence parity, missing
+confirmations, the August transition, invalid engine inputs and local UI.
+No independent official pension amount, evidence-status promotion or public
+release approval. Both private anonymised PDF coverage audits unchanged.

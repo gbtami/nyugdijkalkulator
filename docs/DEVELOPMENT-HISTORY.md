@@ -592,3 +592,10 @@ malformed/ambiguous evidence. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
   divisor-day interpretation. Retain the EFO netting fallback, source ledger,
   monthly-floor guards and capped-period restriction. Synthetic tests only
   for the new source shape; no independent award or release-gate change.
+
+- Phase 238: compose qualifying fixed-base EFO from August 2010 through
+  2012 with ordinary earnings. Separate ordinary gross/ceiling days from
+  the EFO pension base/divisor days, retain scoped cap interpretation and
+  the existing netting and independent-day assumptions. Validate explicit
+  capped EFO subset in both estimation modes; no ordinary excess allocation,
+  pre-August 2010 migration, independent official result or release change.

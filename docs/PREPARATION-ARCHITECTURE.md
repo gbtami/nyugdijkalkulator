@@ -380,3 +380,14 @@ service to EFO. A second EFO component on already covered paid days adds no
 days. Do not infer missing dates or service from a monetary total. See
 [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md) for unresolved divisor wording and
 netting, source guards and the evidence boundary. No cap integration yet.
+
+### Phase 238 — EFO outside the historical ordinary contribution ceiling
+
+For qualifying flat-levy EFO from August 2010 through December 2012, reuse
+ordinary annual ceiling aggregation with only ordinary gross and contributing
+calendar days. Keep the EFO subset and additional divisor days distinct;
+require separate scoped acceptance for this historical pension interpretation
+and retain the netting and independent-day assumptions. The annual engine
+validates the explicit EFO subset and ordinary cap days, including zero
+ordinary days in EFO-only years. No above-cap ordinary allocation or
+pre-August 2010 EFO migration. See [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md).

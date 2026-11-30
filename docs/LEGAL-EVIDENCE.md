@@ -578,3 +578,12 @@ provisional (U), not verified by MÁK's ordinary divisor guide. See
 [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md) phase 237 for exact source pairing,
 legal and data boundaries. No new statutory rates or independent award
 observations. Public release gate unchanged.
+
+Phase 238 **ORD-31 (D/U)**: fixed flat-levy EFO composition 2010-08-01 to
+2012-12-31, 2026 award preview. Efo §§8(3),10(1)–(3) and historical Tbj
+§§24(2)–(3),31(2) support separating qualifying EFO from the ordinary
+contribution ceiling. Application to mixed pension earnings remains a
+separate scoped provisional interpretation; no complete amendment audit,
+EFO netting resolution or independent pension observation. See
+[CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md) phase 238 for dated sources,
+engine contract, source guards and synthetic tests. Release gate unchanged.
