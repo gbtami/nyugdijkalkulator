@@ -1,10 +1,10 @@
 // Local developer audit only. Never contact an external service or store records.
-import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
+import {estimatePdfComparison,prepareSimplifiedPdf,prepareDetailedPlan,calculatePreparedOrdinaryPdf} from '../dist/pdf/simplified-estimate.js';
 import {privateMakFill} from './pdf-mak-fill.mjs';
 
 function confirmed(entry) {
   return ['cooperative-scenario','missing-earnings-scenario','sequential-1996-scenario','mixed-1998-scenario','ekho-scenario','overlapping-wage-scenario','concurrent-mandate-scenario'].includes(entry.status)||
-    entry.status==='partial-insurance-baseline'&&entr(y.trace.historicalCeiling!==undefined||y.trace.transitionCeiling)||
+    entry.status==='partial-insurance-baseline'&&(entry.trace.historicalCeiling!==undefined||entry.trace.transitionCeiling!==undefined)||
     entry.status==='jenyi-baseline'&&entry.trace.assumedSicknessDays!==undefined;
 }
 function annualAmounts(a) {
@@ -19,10 +19,24 @@ function summary(c) {
 const delta=(a,b)=>Object.fromEntries(Object.keys(a).map(k=>[k,b[k]-a[k]]));
 
 export function privateModeComparison(review,confirmedYears=[]) {
-  const e=estimatePdfComparison(review,confirmedYears);
+  let e=estimatePdfComparison(review,confirmedYears);
+  let comparisonBasis='prepared-detailed';
   if(e.status!=='calculated')throw Error('Comparison unavailable');
   const accepted=e.years.filter(confirmed).map(y=>y.year);
   if(new Set(confirmedYears).size!==confirmedYears.length||accepted.length!==confirmedYears.length||confirmedYears.some(y=>!accepted.includes(y)))throw Error('Unmatched confirmation');
+  // An automatically prepared absence may have no differently rated detailed
+  // year. For this private diagnostic only, reconcile the unchanged baseline
+  // using explicit fallback decisions. Do not invent a detailed refinement
+  // or replace a genuinely unavailable detailed calculation.
+  if(e.result.detailed.status==='not-prepared'&&e.years.some(y=>y.status==='partial-insurance-baseline')) {
+    const preparation=prepareSimplifiedPdf(review,confirmedYears);
+    if(preparation.status!=='prepared')throw Error('Comparison unavailable');
+    const plan=prepareDetailedPlan(preparation.years,true);
+    if(!plan||plan.some(y=>y.status!=='simplified'))throw Error('Ordinary detailed comparison unavailable');
+    e=calculatePreparedOrdinaryPdf(preparation,plan);
+    if(e.status!=='calculated')throw Error('Comparison unavailable');
+    comparisonBasis='unchanged-baseline';
+  }
   const {simplified:s,detailed:d}=e.result;
   if(d.status!=='calculated'&&d.status!=='conditional-calculated')throw Error('Ordinary detailed comparison unavailable');
   const c=d.calculation;
@@ -46,6 +60,6 @@ export function privateModeComparison(review,confirmedYears=[]) {
     ekhoYears:e.years.filter(y=>y.status==='ekho-scenario').map(y=>y.year),
     unverifiedScenarioYears:e.years.filter(y=>confirmed(y)&&!['missing-earnings-scenario','sequential-1996-scenario','mixed-1998-scenario'].includes(y.status)).map(y=>y.year)};
   return {awardStart:review.start,confirmedYears:accepted,assumptions:e.assumptions,
-    detailedStatus:d.status,deferredBenefitYears:d.deferredBenefitYears??[],makForm,
+    comparisonBasis,detailedStatus:d.status,deferredBenefitYears:d.deferredBenefitYears??[],makForm,
     simplified:summary(s),detailed:summary(c),delta:difference,changedYears:changed.map(a=>a.year),annual};
 }

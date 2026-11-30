@@ -6888,3 +6888,69 @@ test('legacy retirement audit: common EFO and EKHO rejection cases',()=>{
     assert.equal(year(prepareSimplifiedPdf(r,accepted(r,legacyAuditScope(r,y,rule))),y).status,'unavailable');
   }
 });
+
+// Phase 262: independent handoff reproductions. Rounded service is not proof
+// of a monetary threshold, and annual preparation is not career acceptance.
+for(const regular of [100,5579,5580])test(`handoff 261: one paid day across months, regular ${regular}`,()=>{
+  const l=modernAbsenceCareer(2021,'leave','exact',{from:'2021-02-28',to:'2021-03-01',absenceStart:'2021-02-28',absenceEnd:'2021-02-28',regular,bonus:0});
+  l.earnings.find(w=>w.start==='2021-02-28'&&w.category==='employee').paidPensionContribution=10;
+  const r=get(l);
+  const entry=year(r,2021),p=ordinaryAbsencePreparation(r,entry),s=ordinaryAbsenceScope(r,entry);
+  const service=proportionalPeriodService('2021-02-28','2021-03-01',regular,[],[{start:'2021-02-28',end:'2021-02-28'}]);
+  assert.equal(service.minimumWageTotal,5580);assert.equal(service.amountDays,1);assert.equal(service.insuredDays,1);
+  if(regular<5580) {
+    assert.equal(p.status,'unresolved');assert.equal(p.reason,'monthly-floor-unresolved');assert.equal(s,undefined);
+    assert.equal(estimatePdfComparison(r).status,'unavailable');assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+  } else {
+    assert.equal(p.status,'prepared');assert.equal(p.trace.modernFloor.mode,'assumed-no-monthly-uplift');assert.ok(s);
+    assert.equal(estimatePdfComparison(r).status,'unavailable');assert.equal(estimatePdfComparison(r,accepted(r,s)).status,'calculated');
+  }
+});
+for(const [y,mode,regular,bonus,reason] of [[2011,'exact',2599,0,'historical-low-pay'],[2018,'exact',4599,1,'bonus-service-base-unresolved'],[2018,'count',9199,0,'missing-date-for-minimum']])test(`handoff 261: rounded service cannot pass ${reason}`,()=>{
+  const r=get(modernAbsenceCareer(y,'leave',mode,{from:`${y}-02-28`,to:`${y}-03-01`,absenceStart:`${y}-02-28`,absenceEnd:`${y}-02-28`,regular,bonus}));
+  const p=ordinaryAbsencePreparation(r,year(r,y));assert.equal(p.status,'unresolved');assert.equal(p.reason,reason);
+  assert.equal(estimatePdfComparison(r).status,'unavailable');
+});
+test('handoff 261: combined disjoint minimum is monetary, not rounded days',async()=>{
+  const {combinedOrdinaryMinimum}=await import('../dist/pdf/ordinary-absence.js');
+  const periods=[{start:'2021-02-01',end:'2021-02-01'},{start:'2021-02-03',end:'2021-02-03'}];
+  assert.equal(combinedOrdinaryMinimum(2021,periods,11159),undefined);
+  assert.deepEqual(combinedOrdinaryMinimum(2021,periods,11160),{upperBound:11160});
+});
+test('handoff 261: combined mandate offer discloses the same scopes as its individual action',async()=>{
+  const l=concurrentMandateCareer(1998);l.earnings.at(-1).start='1998-05-01';
+  const r=get(l),c=composedMandatePreparation(r,year(r,1998));assert.ok(c);assert.ok(concurrentMandateScenario(r,year(r,1998)));assert.equal(c.scopes.length,3);
+  const view=await renderPreview(r),offer=previewFind(view,n=>n.className==='pdf-scenario-offer');assert.ok(offer);
+  const individual=previewFind(view,n=>n.tag==='button'&&n.textContent==='1998: megbízás feltételes számítása');assert.ok(individual);
+  const legacy=previewFind(view,n=>n.tag==='button'&&n.textContent==='Megbízási jövedelem feltételes számítása');assert.ok(legacy);
+  const summary=previewFind(offer,n=>n.tag==='li');assert.match(summary.textContent,/külön biztosított kifizetés/);assert.match(summary.textContent,/közös plafon/);assert.match(summary.textContent,/részletes megbízási levonás/);assert.match(summary.textContent,/36 órás/);
+  const action=previewFind(offer,n=>n.tag==='button');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {
+    const {renderBaseline}=await import('../dist/pdf/review-ui.js');
+    const expected=previewText(renderBaseline(r,[],accepted(r,...c.scopes).confirmations));
+    action.click();assert.equal(previewText(view.replacement),expected);assert.ok(previewFind(view.replacement,n=>n.className==='pdf-estimate-comparison'));
+    individual.click();assert.equal(previewText(view.replacement),expected);
+    legacy.click();assert.equal(previewText(view.replacement),previewText(renderBaseline(r,[1998])));
+  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+  for(const s of c.scopes)assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes.filter(t=>t!==s))).status,'unavailable');
+});
+test('handoff 261: EFO and overlapping EKHO coexist only after career reconciliation',()=>{
+  const efoLayout=concurrentEfoFixture(2018).layout,ekhoLayout=recognisedOverlappingEkhoCareer(2021);
+  const a=get(efoLayout),b=get(ekhoLayout),ea=composedEfoPreparation(a,year(a,2018)),eb=composedEkhoPreparation(b,year(b,2021));assert.ok(ea);assert.ok(eb);
+  assert.equal(estimatePdfComparison(a,accepted(a,...ea.scopes)).status,'calculated');assert.equal(estimatePdfComparison(b,accepted(b,...eb.scopes)).status,'calculated');
+  const l=structuredClone(ekhoLayout);l.earnings=l.earnings.filter(w=>!w.start.startsWith('2018')).concat(efoLayout.earnings.filter(w=>w.start.startsWith('2018')).map((w,k)=>({...w,page:9,serial:k+1})));
+  const r=get(l),e=composedEfoPreparation(r,year(r,2018)),k=composedEkhoPreparation(r,year(r,2021));assert.ok(e);assert.ok(k);
+  assert.deepEqual(e.row,ea.row);assert.deepEqual(k.row,eb.row);
+  const p=prepareSimplifiedPdf(r,accepted(r,...e.scopes,...k.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,r.recognisedDays);
+  assert.deepEqual(year(p,2018).row,ea.row);assert.deepEqual(year(p,2021).row,eb.row);
+  assert.equal(estimatePdfComparison(r,accepted(r,...e.scopes,...k.scopes)).status,'calculated');assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  const missing=k.scopes.filter(s=>s.rule!=='composed-ekho-overlap-paid');assert.equal(missing.length,k.scopes.length-1);
+  assert.equal(estimatePdfComparison(r,accepted(r,...e.scopes,...missing)).status,'unavailable');
+  l.serviceStatements[0].days++;const wrong=get(l);assert.equal(composedEfoPreparation(wrong,year(wrong,2018)),undefined);assert.equal(coverageAudit(wrong).allExistingScenarios.status,'unavailable');assert.equal(estimatePdfComparison(wrong).status,'unavailable');
+});
+test('handoff 261: private mode comparison distinguishes automatic and historical absence',()=>{
+  const modern=get(absenceCareer(2018,'leave','count')),a=privateModeComparison(modern);assert.deepEqual(a.confirmedYears,[]);assert.equal(a.comparisonBasis,'unchanged-baseline');assert.ok(Object.values(a.delta).every(n=>n===0));assert.equal(estimatePdfComparison(modern).result.detailed.status,'not-prepared');assert.equal(a.annual.find(y=>y.year===2018).preparation,'partial-insurance-baseline');assert.throws(()=>privateModeComparison(modern,[2018]),/Unmatched confirmation/);
+  const historical=get(leave2000Career()),b=privateModeComparison(historical,[2000]);assert.deepEqual(b.confirmedYears,[2000]);assert.equal(b.comparisonBasis,'prepared-detailed');assert.equal(b.annual.find(y=>y.year===2000).preparation,'partial-insurance-baseline');assert.throws(()=>privateModeComparison(historical,[2000,2001]),/Unmatched confirmation/);
+  for(const report of [a,b])assert.equal(report.annual.reduce((n,y)=>n+y.delta.valorised,0),report.delta.total);
+});

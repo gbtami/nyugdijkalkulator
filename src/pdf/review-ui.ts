@@ -165,8 +165,16 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
   const scenarioTools=el('details');scenarioTools.className='pdf-scenario-tools';
   scenarioTools.append(el('summary','Feltételes fejlesztői tesztek'),el('p','Nem szükséges hiányzó történeti adatokat megadni. Ezek a tesztek csak külön megerősített feltételezésekkel futnak; az eredmény magasabb vagy alacsonyabb is lehet.'));
   const scenarioActions=el('div');scenarioActions.className='pdf-scenario-actions';
-  const availableScenarios=new Map<number,string>();
-  const availableComponents=new Map<number,readonly AssumptionScope[]>();
+  type ScenarioOffer={explanation:string;action:{kind:'legacy'}|{kind:'components';scopes:readonly AssumptionScope[]}};
+  const availableOffers=new Map<number,ScenarioOffer>();
+  function offerLegacy(year:number,explanation:string) {
+    // Prefer the record-scoped alternative for the combined offer; legacy
+    // actions remain separately available in the developer controls.
+    if(!availableOffers.has(year))availableOffers.set(year,{explanation,action:{kind:'legacy'}});
+  }
+  function offerComponents(year:number,explanation:string,scopes:readonly AssumptionScope[]) {
+    if(availableOffers.get(year)?.action.kind!=='components')availableOffers.set(year,{explanation,action:{kind:'components',scopes}});
+  }
   function showScenario(years:readonly number[],components=confirmedComponents) {
     const next=renderBaseline(review,years,components);section.replaceWith(next);next.querySelector('h3')?.focus();
   }
@@ -186,86 +194,86 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     const mixedRegime=source?composedMixedRegimePreparation(review,source):undefined;
     if(mixedRegime) {
       const explanation='A külön közölt munkabér, megbízási, EFO- és EKHO-alapok nem azonos kifizetések (feltételezés). A munkaviszony napjait egyszer számoljuk.'+(mixedRegime.trace.overlapDays?' Az egyidejű, külön kategóriájú elismert jogviszonyok mindegyikében keresetet feltételezünk; az átfedő napokat egyszer számoljuk. Az egyező közölt szolgálati idő nem igazolja önmagában a kereseti napokat.':'')+(mixedRegime.trace.independentPeriods?.length?' A külön, pontosan egyező, elismert időszakokat keresettel fedezettnek feltételezzük. Az EKHO teljes összegszámítási szolgálati ideje és az EFO osztónapjai feltételezettek; a nem tartós megbízási összegszámítási időt a külön alapból számítjuk. Az EFO külön napjai nem növelik a történeti plafont; a más jogviszony által is fedezett napokat egyszer számoljuk.':'')+(mixedRegime.trace.mandateBase>(mixedRegime.trace.longTerm?.reduce((n,t)=>n+t.base,0)??0)?' A megbízás biztosítása, külön alapja és kifizetési éve feltételezett; a részletes levonás '+(entry.year<=2012?String(mixedRegime.trace.mandateRateTenths!/10).replace('.',',')+'%':entry.year<2020?'17%':entry.year===2020?'július 1. előtt 17%, attól kezdve 18,5%':'18,5%')+'.'+(entry.year===2010?' A kifizetéseket január 10. utáninak feltételezzük.':'')+(entry.year<=2012?' A szokásos járulékrendet és a heti 36 órás mentesség hiányát feltételezzük.':'')+(entry.year===2020?' A közölt időszak szerinti kifizetést és a különleges átmeneti szabályok, kedvezmények hiányát külön feltételezzük.':'')+(entry.year===2026?' A rendes megbízási alap nem tartós jogviszonynak feltételezett.':''):'')+(mixedRegime.trace.longTerm?.length?' A tartós megbízás közölt alapját teljes nyugdíjalapnak tekintjük, a havi alsó határ esetleges emelését már tartalmazónak feltételezzük. A külön elismert kereseti napjait nem arányosítjuk; a levonás 18,5%.':'')+(mixedRegime.trace.efoBase?' Az EFO külön nettósítása nem igazolt; az egyszerűsített levonást használjuk.':'')+(mixedRegime.trace.ekhoOriginalBase?' A közölt eredeti EKHO-alapot a 15%-os teljes EKHO alá tartozónak feltételezzük, '+(entry.year<=2007?'50%-át számítjuk be, feltételezett 4%-os':'61%-át számítjuk be, feltételezett 5,5%-os')+' levonással.':'')+(mixedRegime.trace.historicalCeiling!==undefined?' A közös plafon ellenőrzésénél az EFO-alap nem számít bele; az EKHO eredeti alapjának '+(entry.year<=2007?'50%-át':'100%-át')+' vesszük figyelembe (feltételezett plafonelszámolás).':'')+(mixedRegime.trace.assumedOrdinaryFloor?' A havi járulékalap-emelés hiányát is feltételezzük.':'');
-      availableScenarios.set(entry.year,explanation);availableComponents.set(entry.year,mixedRegime.scopes);
+      offerComponents(entry.year,explanation,mixedRegime.scopes);
       scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: vegyes keresetek feltételes számítása`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...mixedRegime.scopes.map(s=>confirmPreparationAssumption(review,s))])));
       continue;
     }
     if(source&&ekhoScenario(review,source)) {
       ekhoYears.push(entry.year);
-      availableScenarios.set(entry.year,'Az EKHO-alap 61%-ával, feltételezett 5,5%-os levonással számolunk; a munkabér napjait egyszer vesszük figyelembe.'+(entry.year===2011?' A megbízási alapot külön kifizetésnek, a távollétet minden jogviszonyban kereset nélkülinek tekintjük; a teljes eredeti alapokat a csökkentett plafonhoz mérjük.':'')+(entry.year===2013||entry.year===2014?' Az átfedő munkabérsorokat külön kifizetésnek tekintjük, nem helyesbítésnek.':'')+(entry.year===2013?' A fizetés nélküli szabadság napjait minden párhuzamos keresetnél kereset nélkülinek feltételezzük, a szolgálati idő változatlan.':''));
+      offerLegacy(entry.year,'Az EKHO-alap 61%-ával, feltételezett 5,5%-os levonással számolunk; a munkabér napjait egyszer vesszük figyelembe.'+(entry.year===2011?' A megbízási alapot külön kifizetésnek, a távollétet minden jogviszonyban kereset nélkülinek tekintjük; a teljes eredeti alapokat a csökkentett plafonhoz mérjük.':'')+(entry.year===2013||entry.year===2014?' Az átfedő munkabérsorokat külön kifizetésnek tekintjük, nem helyesbítésnek.':'')+(entry.year===2013?' A fizetés nélküli szabadság napjait minden párhuzamos keresetnél kereset nélkülinek feltételezzük, a szolgálati idő változatlan.':''));
     }
     const composedEkho=source?composedEkhoPreparation(review,source):undefined;
     if(composedEkho) {
       const early=entry.year<=2007;
       const explanation=`A közölt összeget külön, eredeti 15%-os EKHO-alapnak feltételezzük; ${early?'50%-át':'61%-át'} számítjuk be, feltételezett ${early?'4':'5,5'}%-os levonással és közös adószámítással. Az átfedő napokat egyszer számoljuk, a szolgálati idő változatlan.`+(composedEkho.trace.historicalCeiling!==undefined?` A ${early?'közölt eredeti alap felét':'teljes eredeti alapot'} és a munkabért a csökkentett közös járulékplafonhoz mérjük; rendes fizetési évet és teljes járulékrészt feltételezünk, a magánnyugdíjpénztári megoszlás és a tényleges plafonelszámolás nem igazolt.`:'')+(composedEkho.trace.independentService?.length?' A külön, teljesen elismert EKHO-időszak minden napjára keresetet és teljes összegszámítási szolgálati időt feltételezünk; az átszámított alap eléri az időszaki minimálbért.':'')+(composedEkho.trace.independentService?.some(t=>t.overlapDays>0)?' Az átfedés minden napján mindkét jogviszonyban keresetet feltételezünk; csak a munkabérrel nem fedett EKHO-napok növelik az osztószámot.':'')+(composedEkho.trace.assumedOrdinaryFloor?' A munkaviszony havi járulékalap-emelésének hiánya külön feltételezés.':'');
-      availableScenarios.set(entry.year,explanation);availableComponents.set(entry.year,composedEkho.scopes);
+      offerComponents(entry.year,explanation,composedEkho.scopes);
       scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: EKHO feltételes számítása`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...composedEkho.scopes.map(s=>confirmPreparationAssumption(review,s))])));
     }
     const composedEfo=source?composedEfoPreparation(review,source):undefined;
     if(composedEfo) {
       const explanation='A közölt EFO-alapot beszámítjuk; az átfedő napokat egyszer számoljuk. Az EFO külön nettósítása nem igazolt, ezért az egyszerűsített éves levonást használjuk.'+(composedEfo.trace.additionalEfoDays?' A munkaviszonyon kívüli, külön elismert EFO-napokat külön feltételezésként osztónapnak tekintjük; a szolgálati időt nem növeljük és nem arányosítjuk.':'')+(composedEfo.trace.historicalCeiling?' Az EFO-alap és a külön EFO-napok nem részei a munkaviszony feltételezett történeti járulékplafonjának.':'')+(composedEfo.trace.assumedOrdinaryFloor?' A munkaviszony havi járulékalapjának emelését külön feltételezésként kizárjuk.':'');
-      availableScenarios.set(entry.year,explanation);availableComponents.set(entry.year,composedEfo.scopes);
+      offerComponents(entry.year,explanation,composedEfo.scopes);
       scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: EFO feltételes számítása`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...composedEfo.scopes.map(s=>confirmPreparationAssumption(review,s))])));
     } else if(source&&concurrentEfoScenario(review,source)) {
       const explanation='A közölt EFO-alapot a munkabérhez adjuk; az átfedő napokat egyszer számoljuk. Az EFO külön nettósítása nem igazolt, ezért az egyszerűsített éves levonást használjuk.';
-      availableScenarios.set(entry.year,explanation);
+      offerLegacy(entry.year,explanation);
       scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: EFO feltételes számítása`,()=>showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b))));
     }
     if(source&&overlappingWageScenario(review,source)) {
       overlapYears.push(entry.year);
-      availableScenarios.set(entry.year,'Az átfedő munkabérsorokat külön kifizetésnek tekintjük, a napokat egyszer számoljuk. A levonások és a plafonos évek plafonelszámolása feltételezettek.');
+      offerLegacy(entry.year,'Az átfedő munkabérsorokat külön kifizetésnek tekintjük, a napokat egyszer számoljuk. A levonások és a plafonos évek plafonelszámolása feltételezettek.');
     }
     const composedMandate=source?composedMandatePreparation(review,source):undefined;
     if(composedMandate) {
       const explanation=composedMandate.trace.excludedSecondaryBase!==undefined?`A munkaviszonyt teljes törvényes munkaidős főfoglalkozásnak feltételezzük; az átfedő megbízás ${number.format(composedMandate.trace.excludedSecondaryBase)} Ft alapját nem számítjuk be. A munkaidő és a jogviszony besorolása nem igazolt. Az átfedő napokat egyszer számoljuk. A beszámított kereset történeti levonása és plafonelszámolása feltételezett.${composedMandate.trace.mandateBase?' A külön, nem átfedő megbízás alapját főfoglalkozásként beszámítjuk, feltételezett 10%-os levonással.':''}`:'A közölt megbízási alapot külön biztosított kifizetésnek feltételezzük. A biztosítás, a kifizetés éve és a mentességek hiánya nem igazolt. Az átfedő napokat egyszer számoljuk.'+(composedMandate.trace.pre1997Primary?' A külön, nem átfedő jogviszonyokat főfoglalkozásnak feltételezzük; az elismert napokat nem arányosítjuk.':composedMandate.trace.independentService?' A külön elismert megbízás osztónapjait és minimálbér-arányos szolgálati idejét külön feltételezéssel számítjuk.':'')+(entry.year<=2012?(composedMandate.trace.historicalCeiling===undefined?' Az érintett időszakban nincs általános járulékplafon.':` A közös plafon ${number.format(composedMandate.trace.historicalCeiling)} Ft; a plafonelszámolás nem igazolt.`)+` A részletes megbízási levonás feltételezetten ${composedMandate.trace.rateTenths/10}%.`+(composedMandate.trace.pre1997Primary?'':' A heti 36 órás mentesség nem igazolt.')+(entry.year===2010?' A megbízási kifizetéseket január 10. utáninak feltételezzük.':''):entry.year<2020?' A részletes levonás 17%.':entry.year===2020?' A július előtti külön alapra 17%, a többi alapra 18,5%; az időbeli besorolás feltételezett.':' A szokásos levonás 18,5%.')+(composedMandate.trace.longTerm?' A külön tartós megbízás közölt alapját teljes nyugdíjalapnak feltételezzük, az alsó határral együtt. Havi bontást és kivételeket nem igazolunk; a tartós megbízás elismert kereseti napjait nem arányosítjuk.'+(composedMandate.trace.mandateBase>composedMandate.trace.longTerm.reduce((n,t)=>n+t.base,0)?' A többi megbízási címkét szokásos jogviszonynak feltételezzük.':''):entry.year===2026?' A megbízási címkét nem tartós jogviszonynak feltételezzük.':'')+(composedMandate.trace.assumedOrdinaryFloor?' A munkaviszony havi alsó határ miatti többletalap hiánya külön feltételezés.':'');
-      availableScenarios.set(entry.year,explanation);availableComponents.set(entry.year,composedMandate.scopes);
+      offerComponents(entry.year,explanation,composedMandate.scopes);
       scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: megbízás feltételes számítása`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...composedMandate.scopes.map(s=>confirmPreparationAssumption(review,s))])));
     }
     const mandate=source?concurrentMandateScenario(review,source):undefined;
     if(mandate) {
       if(entry.year===2010)unexplained2010Days=mandate.trace.unexplainedExcludedDays??0;
       mandateYears.push(entry.year);
-      availableScenarios.set(entry.year,'A közölt megbízási alapot beszámíthatónak, a sorokat külön kifizetésnek feltételezzük. A munkabér napjait egyszer számoljuk.'+(entry.year===2004?' A nem azonosított kereset nélküli időszakot nem elismert távollétnek feltételezzük, napjait az osztó- és plafonnapokból kivonjuk.':'')+(entry.year===2010?' A munkabérsorok külön kifizetések; a megbízás január 10. utáni kifizetés, nem jelent további kereseti napot a fizetés nélküli szabadság alatt.':'')+(entry.year===2010&&unexplained2010Days>0?` ${unexplained2010Days} további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek.`:''));
+      offerLegacy(entry.year,'A közölt megbízási alapot beszámíthatónak, a sorokat külön kifizetésnek feltételezzük. A munkabér napjait egyszer számoljuk.'+(entry.year===2004?' A nem azonosított kereset nélküli időszakot nem elismert távollétnek feltételezzük, napjait az osztó- és plafonnapokból kivonjuk.':'')+(entry.year===2010?' A munkabérsorok külön kifizetések; a megbízás január 10. utáni kifizetés, nem jelent további kereseti napot a fizetés nélküli szabadság alatt.':'')+(entry.year===2010&&unexplained2010Days>0?` ${unexplained2010Days} további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek.`:''));
     }
     const cappedScope=source?ordinaryAbsenceScope(review,source):undefined;
     const legacyLeave=[2000,2007,2009].includes(entry.year)&&source&&partialInsuranceBaseline(review,source,true);
     if(legacyLeave&&!cappedScope) {
-      availableScenarios.set(entry.year,(entry.year===2007?'A nem azonosított kereset nélküli időszakot nem elismert távollétnek feltételezzük. ':'')+'A fizetés nélküli napokat az osztó- és plafonnapokból kivonjuk; az elismert szolgálati idő változatlan.');
+      offerLegacy(entry.year,(entry.year===2007?'A nem azonosított kereset nélküli időszakot nem elismert távollétnek feltételezzük. ':'')+'A fizetés nélküli napokat az osztó- és plafonnapokból kivonjuk; az elismert szolgálati idő változatlan.');
       scenarioActions.append(el('p',entry.year===2007?'2007: a nem azonosított, kereset nélküli időszakot nem elismert, fizetés nélküli távollétnek feltételezzük.':`${entry.year}: a fizetés nélküli szabadság miatt csökkentett plafon és a közölt kereset feltételezett beszámíthatósága.`),
         button(entry.year===2007?'2007: távollét feltételes számítása':`${entry.year}: fizetés nélküli szabadság feltételes számítása`,()=>showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b))));
     }
     if(cappedScope) {
       const explanation=cappedScope.rule==='modern-ordinary-absence'?'A közölt kereset teljes beszámítható alap. A távolléti napokat az osztónapokból levonjuk. Ha a havi adatok hiányoznak, feltételezzük, hogy a járulékfizetési alsó határ nem növeli a közölt alapot; a havi elszámolás nem igazolt.':cappedScope.rule==='transition-ordinary-absence'?'A közölt munkabér és jutalom beszámítható alap; a távollét járulékalap nélküli idő. Az egyes plafonrészekhez tartozó lehetséges legnagyobb összeg belefér az adott határba; a havi kifizetések nem igazoltak. A szolgálati idő változatlan.':'A közölt munkabér és jutalom teljes beszámítható alap; a távollét járulékalap nélküli idő. Az összesített kereset nem haladja meg az együttes járulékfizetési napok alapján csökkentett éves plafont. Az elismert szolgálati idő változatlan; a történeti kivételek nem igazoltak.';
-      availableScenarios.set(entry.year,explanation);availableComponents.set(entry.year,[cappedScope]);
+      offerComponents(entry.year,explanation,[cappedScope]);
       scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(cappedScope.rule==='modern-ordinary-absence'?`${entry.year}: távollét és járulékalap – feltételes számítás`:legacyLeave?`${entry.year}: fizetés nélküli szabadság feltételes számítása`:`${entry.year}: távollét és történeti plafon – feltételes számítás`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,confirmPreparationAssumption(review,cappedScope)])));
     }
     if(source&&jenyi1993SicknessScenario(review,source)) {
       const explanation='A JENYI keresetet és jutalmat főfoglalkozású munkabérnek, a táppénzes napokat kereset nélkülinek tekintjük. Az elismert szolgálati idő nem változik; a csökkentett történeti plafon feltételezett. Részleges januári vagy februári hónapnál szigorúbb összesített plafonellenőrzést használunk; a havi elszámolás nem ismert.';
-      availableScenarios.set(entry.year,explanation);
+      offerLegacy(entry.year,explanation);
       scenarioActions.append(el('p',`1993: ${explanation}`),button('1993: JENYI és táppénz feltételes számítása',()=>showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b))));
     }
     if(source&&cooperativeScenario(review,source)) {
       const explanation='Az egyező szövetkezeti keresetet és járulékalapot egyszer számoljuk, a közölt napokat osztónapnak feltételezzük. A 11,5%-os egyszerűsített levonás és a beszámíthatóság feltételezett; a jogviszony pontos típusa ismeretlen.';
-      availableScenarios.set(entry.year,explanation);
+      offerLegacy(entry.year,explanation);
       scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: szövetkezeti kereset – feltételes teszt`,()=>showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b))));
     }
     const sequential=source?sequential1996Scenario(review,source):undefined;
     if(sequential) {
-      availableScenarios.set(entry.year,'A közölt JENYI és JEL kereseteket főfoglalkozású jövedelemnek tekintjük; a keresettel nem lefedett napok összege ismeretlen, arra nincs számított kereset vagy osztónap.');
+      offerLegacy(entry.year,'A közölt JENYI és JEL kereseteket főfoglalkozású jövedelemnek tekintjük; a keresettel nem lefedett napok összege ismeretlen, arra nincs számított kereset vagy osztónap.');
       scenarioActions.append(button('1996: JENYI / JEL – feltételes teszt',()=>{
         if(window.confirm('Feltételes teszt: a két külön közölt keresetet beszámítható főfoglalkozású jövedelemnek, a közölt kereseti időszakokat osztónapoknak tekintjük. A járulékalappal nem lefedett elismert napok keresete ismeretlen, arra nem számolunk összeget vagy osztónapot. Ez nem igazolt hiánytalan kereset és nem hivatalos számítás. Folytatja a tesztet?'))
           showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b));
       }));
     }
     if(source&&mixed1998Scenario(review,source)) {
-      availableScenarios.set(entry.year,'A megbízási alapot beszámíthatónak feltételezzük, a munkabérrel közös plafonnal; a GYES-t és napjait kihagyjuk az átlagból, az elismert szolgálati időt megtartjuk.');
+      offerLegacy(entry.year,'A megbízási alapot beszámíthatónak feltételezzük, a munkabérrel közös plafonnal; a GYES-t és napjait kihagyjuk az átlagból, az elismert szolgálati időt megtartjuk.');
       scenarioActions.append(button('1998: munkabér / megbízás / GYES – feltételes teszt',()=>{
         if(window.confirm('Feltételes teszt: a közölt megbízási alapot beszámíthatónak feltételezzük, a GYES-t és napjait kihagyjuk, a munkabér és a megbízás összegére együtt alkalmazzuk a munkabéres napok szerinti plafont. A szolgálati idő változatlan. A tényleges biztosítás és plafonelszámolás nem igazolt. Folytatja a tesztet?'))
           showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b));
       }));
     }
     if(!missingEarningsScenarioDays(review,entry.year))continue;
-    availableScenarios.set(entry.year,'A hiányzó kereset összege ismeretlen; csak az ismert keresetekkel és osztónapokkal számolunk. Az elismert szolgálati idő megmarad.');
+    offerLegacy(entry.year,'A hiányzó kereset összege ismeretlen; csak az ismert keresetekkel és osztónapokkal számolunk. Az elismert szolgálati idő megmarad.');
     scenarioActions.append(button(`${entry.year}: igazolhatatlan kereset – feltételes teszt`,()=>{
       if(window.confirm(`${entry.year}: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet.`))
         showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b));
@@ -473,15 +481,15 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     if(unavailable.length)section.append(el('p',`Nem előkészíthető évek: ${unavailable.join(', ')}. A részletek az alábbi részletes nézetben olvashatók.`));
     // Offer only the existing narrowly supported scenarios, and only if their
     // combination actually passes every preparation and calculation gate.
-    if(unavailable.length&&unavailable.every(y=>availableScenarios.has(y))&&estimate.blockers.every(b=>b==='unresolved-years')) {
-      const years=[...new Set([...confirmedScenarioYears,...unavailable.filter(y=>!availableComponents.has(y))])].sort((a,b)=>a-b);
+    if(unavailable.length&&unavailable.every(y=>availableOffers.has(y))&&estimate.blockers.every(b=>b==='unresolved-years')) {
+      const years=[...new Set([...confirmedScenarioYears,...unavailable.filter(y=>availableOffers.get(y)!.action.kind==='legacy')])].sort((a,b)=>a-b);
       // Hypothetical feasibility only. The tokens used by the actual run are
       // issued on the explicit click below; never turn a legacy year into a new scope.
-      const selected=()=>[...confirmedComponents,...unavailable.flatMap(y=>{const scope=availableComponents.get(y);return scope?scope.map(s=>confirmPreparationAssumption(review,s)):[];})];
+      const selected=()=>[...confirmedComponents,...unavailable.flatMap(y=>{const action=availableOffers.get(y)!.action;return action.kind==='components'?action.scopes.map(s=>confirmPreparationAssumption(review,s)):[];})];
       if(estimatePdfComparison(review,{legacyYears:years,confirmations:selected()}).status==='calculated') {
         const offer=el('div');offer.className='pdf-scenario-offer';
         offer.append(el('h4','Feltételes tesztszámítás elérhető'),el('p','Az ismert adatokkal folytathatja a számítást. Az összeg magasabb vagy alacsonyabb is lehet.'));
-        const items=el('ul');for(const y of unavailable)items.append(el('li',`${y}: ${availableScenarios.get(y)}`));offer.append(items);
+        const items=el('ul');for(const y of unavailable)items.append(el('li',`${y}: ${availableOffers.get(y)!.explanation}`));offer.append(items);
         if(unavailable.some(y=>missingEarningsScenarioDays(review,y)!==undefined))
           offer.append(el('p','Ha a hiányzó adat nem szerezhető be, folytathatja a tesztet. A hiányzó kereset nem tekinthető nullának.'));
         offer.append(el('p','A gombra kattintva elfogadja a felsorolt feltételezéseket.'));

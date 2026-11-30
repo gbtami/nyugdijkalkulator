@@ -656,3 +656,52 @@ for common numerical results, non-equivalent assumption scopes, preserved
 legacy-only cases and a historical mandate payment-window guard discrepancy.
 Keep all legacy dispatch and calculation paths until each retirement criterion
 is satisfied; the automatic baseline paths require a separate audit.
+
+### Phase 262 — independent review corrections
+
+Address the four reproductions in [PREPARATION-HANDOFF-PHASE-261](PREPARATION-HANDOFF-PHASE-261.md).
+Compare the ordinary regular amount against `minimumWageTotal`, not rounded
+`amountDays`, in the count-only, bonus, capped low-pay, modern floor and
+shared-month screens. Preserve rounded amount-service arithmetic itself.
+The 2021 February 28–March 1 fixture with one paid day rejects 100 and
+5,579 HUF but accepts 5,580 HUF with the existing no-uplift scope.
+
+The combined preview uses a single typed offer (explanation and legacy or
+scoped action). Prefer the composed alternative when both qualify; retain
+individual legacy actions. The dual-eligible 1998 mandate fixture checks
+both rendered actions and missing-scope rejection.
+
+Composed EFO can prepare a disjoint year in a career with otherwise
+reconciled concurrent service. Keep the existing overlap-year restriction
+and final career-level accepted-overlap check. The independent 2018 EFO /
+2021 EKHO fixture compares standalone annual rows and checks missing overlap
+acceptance and an incorrect authority total. Do not equate service geometry
+with earnings evidence.
+
+Review-wide guard audit: ordinary absence (both paths), ordinary mandate
+(except its specific concurrent paths), complete-year source evidence,
+legacy partial-insurance, mandate, EKHO, cooperative, mixed-1998,
+sequential-1996, benefit and sickness paths still have restrictive global
+checks. Reported-base and JENYI paths have their own reconciliation policies;
+EKHO and mixed composition have explicit concurrent-service allowances.
+`probe-details` also contains global checks. These are potential additional
+cross-year coverage restrictions, not newly verified calculation bugs.
+Keep their guards until each annual path is audited with positive and
+negative career-level fixtures. No global weakening is part of phase 262.
+The remaining direct amount-day comparisons in the historical legacy
+absence/mandate and EKHO screens also check the monetary threshold; the
+proportional-service trace uses day equality only to omit a zero reduction.
+
+Private mode comparison corrects its historical absence confirmation filter.
+If the public estimate is calculated but has no prepared detailed branch,
+and an automatic absence exists, the local diagnostic can explicitly
+reconcile unchanged annual rows with fallback-only decisions. It labels
+this `comparisonBasis: unchanged-baseline`; a real prepared detailed
+comparison is `prepared-detailed`. Do not replace unavailable or favourable
+branches or silently accept unmatched year confirmations. The public
+estimation path is unchanged.
+
+No new statutory rate, award rule, independent legal validation, authentic
+PDF observation or release permission. Preserve the phase 261 historical
+mandate cap discrepancy and all legacy adapters. Next: EFO retirement audit
+and compatibility work only after these corrective checks.

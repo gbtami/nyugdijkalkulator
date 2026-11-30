@@ -834,3 +834,15 @@ shapes, the mandate cap-screen discrepancy and the stricter ordinary-wage
 minimum screen. No production calculation changes, adapter deletion, new
 legal rule or evidence promotion. See [LEGACY-RETIREMENT](LEGACY-RETIREMENT.md)
 for the audit and staged retirement plan.
+
+### Phase 262 — independent preparation review corrections
+
+Resolve the four findings in PREPARATION-HANDOFF-PHASE-261: monetary
+minimum-wage screens independent of rounded amount-service days, atomic
+combined scenario offers preferring record-scoped acceptance, EFO in a
+separate year of a reconciled overlapping-service career, and the private
+mode-comparison absence filter. Explicitly label the private unchanged-row
+comparison when no detailed refinement is prepared. Add independent
+boundary, confirmation, multi-year and diagnostic regressions. Document
+remaining global service guards in PREPARATION-ARCHITECTURE; no wholesale
+relaxation or adapter retirement. No new legal rules or release approval.

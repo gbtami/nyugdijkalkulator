@@ -92,3 +92,9 @@ Existing tests continue to exercise other accepted/rejected shapes. Do not
 remove any adapter on the strength of the sampled parity alone. Evidence
 classifications, provisional EFO/EKHO netting and public release and official
 calculator export gates are unchanged.
+
+Phase 262 implements the independent review corrections before the first
+retirement. See [PREPARATION-ARCHITECTURE](PREPARATION-ARCHITECTURE.md#phase-262--independent-review-corrections).
+The EFO cross-year fix does not establish legacy compatibility or justify
+removing the separate modern floor confirmation. The mandate payment-window
+and minimum-wage discrepancies remain open.

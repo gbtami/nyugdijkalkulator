@@ -136,16 +136,17 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
   // Removing paid days cannot increase the monthly minimum reference: a full
   // 31-day month is 30 thirtieths, and removing any day leaves at most 30.
   // Do not fabricate dates or calculate a low-pay ratio from an upper bound.
-  if(d.countOnlyAbsenceDays&&service.amountDays!==service.insuredDays)return fail('missing-date-for-minimum');
+  const reachesMinimum=regular>=service.minimumWageTotal;
+  if(d.countOnlyAbsenceDays&&!reachesMinimum)return fail('missing-date-for-minimum');
   if(!d.countOnlyAbsenceDays&&(service.insuredDays!==d.recognisedDays||(service.paidPeriod?.days??service.insuredDays)!==d.divisorDays))return fail('service-deficit');
   // A bonus may itself contribute to the minimum comparison. Do not ignore it
   // in a low-pay case; regular pay alone must establish full amount service.
-  if(bonus&&service.amountDays!==service.insuredDays)return fail('bonus-service-base-unresolved');
+  if(bonus&&!reachesMinimum)return fail('bonus-service-base-unresolved');
   // Retain the historical conservative no-low-pay inference policy even for
   // exact dates until the wage-as-base and proportional-service exceptions
   // have been audited for the capped regimes.
-  if(capped&&service.amountDays!==service.insuredDays)return fail('historical-low-pay');
-  const modernFloor=modern?ordinaryModernFloor(w,d.divisorDays,regular,service.amountDays===service.insuredDays):undefined;
+  if(capped&&!reachesMinimum)return fail('historical-low-pay');
+  const modernFloor=modern?ordinaryModernFloor(w,d.divisorDays,regular,reachesMinimum):undefined;
   if(modern&&!modernFloor)return fail('monthly-floor-unresolved');
   return {status:'prepared',row:{year,regular,bonus,exempt,days:d.divisorDays,...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:{})},trace:{...trace,paidPeriodMinimum:service.minimumWageTotal,
     ...(modernFloor?{modernFloor}:{}),
@@ -162,7 +163,7 @@ export function combinedOrdinaryMinimum(year:number,ordered:readonly CalendarInt
   const gaps=ordered.flatMap((i,k)=>k>0&&Date.parse(i.start)>Date.parse(ordered[k-1]!.end)+DAY_MS?
     [{start:iso(Date.parse(ordered[k-1]!.end)+DAY_MS),end:iso(Date.parse(i.start)-DAY_MS)}]:[]);
   const union=proportionalPeriodService(ordered[0]!.start,ordered.at(-1)!.end,regular,[],gaps);
-  if(!union||union.amountDays!==union.insuredDays)return;
+  if(!union||regular<union.minimumWageTotal)return;
   return {upperBound:union.minimumWageTotal};
 }
 

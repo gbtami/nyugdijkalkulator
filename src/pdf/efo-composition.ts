@@ -7,6 +7,7 @@ import {ordinaryDailyCeiling} from './ordinary-money.js';
 import {efoIntervalBaseCandidates} from './casual-employment-reference.js';
 import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision} from './preparation-contracts.js';
 import type {ConcurrentEfoTrace} from './concurrent-efo-scenario.js';
+import {reconciledConcurrentService} from './concurrent-baseline.js';
 import type {PensionRow} from '../pension.js';
 
 const special=(r:SourceRow)=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit;
@@ -34,7 +35,7 @@ export function efoMonetaryComponent(r:EarningsRow):MonetaryDecision[]|undefined
 export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ConcurrentEfoTrace;scopes:AssumptionScope[]}|undefined {
   const {year,issues}=entry;
   const capped=year>=2010&&year<=2012;
-  if(year<2010||year>2026||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+  if(year<2010||year>2026||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&(!reconciledConcurrentService(review,true,true,true)||review.concurrentService!.overlapYears.includes(year)))||entry.conditionalSources.length||
     !issues.includes('casual-employment-unresolved')||issues.some(i=>!['casual-employment-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','partial-document-year','missing-earnings',...(capped?['mixed-ceiling']:[])].includes(i)))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'),efo=earnings.filter(r=>r.category==='casual-employment');
   const ordinaryInsurance=insurance.filter(i=>i.category==='employee'),efoInsurance=insurance.filter(i=>i.category==='casual-employment');
