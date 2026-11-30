@@ -25,6 +25,15 @@ export function mandateMonetaryComponent(r:EarningsRow,excludedSecondary=false):
     role:r[field]===null?'absent':r[field]===0?'zero':field==='contributionBase'?(excludedSecondary?'excluded':'regular'):'corroborating',
     reason:field==='contributionBase'?(excludedSecondary?'Assumed ineligible secondary occupation under pre-1997 primary-occupation rules':'Reported mandate base, assumed eligible and distinct'):field==='paidPensionContribution'?'Reported contribution corroborates the record, not proof of eligibility or a deduction':'Empty or zero mandate source field'}));
 }
+/** Aggregate plausibility screen only, not a reconstruction of monthly
+ * compliance or an ordinary mandate proportional-service calculation. */
+export function longTermMandateReportedFloor(r:EarningsRow):number|undefined {
+  if(r.category!=='long-term-mandate'||!withinCalendarYear(r,2026)||!positiveMoney(r.contributionBase))return;
+  const reference=proportionalPeriodService(r.start,r.end,r.contributionBase!);
+  if(!reference)return;
+  const floor=Math.round(reference.minimumWageTotal*0.3);
+  return r.contributionBase!>=floor?floor:undefined;
+}
 export interface IndependentMandateService extends Pick<ProportionalServiceTrace,'gross'|'insuredDays'|'amountDays'>, Partial<Pick<ProportionalServiceTrace,'minimumWageTotal'|'months'|'paidPeriod'>> {start:string;end:string;insurance:{page:number;serial:number};earnings:{page:number;serial:number}}
 export interface LongTermMandateTrace {base:number;floor:number;days:number;additionalDays:number;insurance:{page:number;serial:number};earnings:{page:number;serial:number}}
 export interface ComposedMandateTrace {salary:number;bonus:number;mandateBase:number;days:number;records:number;rateTenths:number;oldLawBase?:number;oldLawRateTenths?:number;assumedOrdinaryFloor?:boolean;historicalCeiling?:number;longTerm?:readonly LongTermMandateTrace[];pre1997Primary?:true;excludedSecondaryBase?:number;independentService?:readonly IndependentMandateService[];monetaryCells:readonly AccountedMonetaryCell[]}
@@ -100,10 +109,8 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
       const i=matching[0]!;
       // Reported statutory base only: never reconstruct monthly uplift from a
       // fee or assume that a multi-month aggregate proves monthly compliance.
-      const reference=proportionalPeriodService(m.start,m.end,m.contributionBase!);
-      if(!reference)return;
-      const floor=Math.round(reference.minimumWageTotal*0.3);
-      if(m.contributionBase!<floor)return;
+      const floor=longTermMandateReportedFloor(m);
+      if(floor===undefined)return;
       // Employee periods are disjoint, fully recognised and absence-free;
       // sum their intersections with this mandate, not their whole spans.
       // Mandate envelopes themselves remain nonoverlapping.

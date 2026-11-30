@@ -115,15 +115,15 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
   for(const entry of review.years) {
     const {year,issues}=entry;
     const source=sourceRecordsForYear(review,year);
-    if([...source.insurance,...source.earnings].some(r=>r.category==='long-term-mandate')) {
-      const composed='confirmations' in acceptance?composedMandatePreparation(review,entry):undefined;
-      if(composed&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composed.scopes,acceptance).length===0)years.push({year,status:'composed-mandate-scenario',row:composed.row,trace:composed.trace});
-      else years.push({year,status:'unavailable',issues:[...issues]});
-      continue;
-    }
     const mixedRegime=composedMixedRegimePreparation(review,entry);
     if(mixedRegime) {
       if('confirmations' in acceptance&&missingPreparationAssumptions(review,mixedRegime.scopes,acceptance).length===0)years.push({year,status:'mixed-regime-scenario',row:mixedRegime.row,trace:mixedRegime.trace});
+      else years.push({year,status:'unavailable',issues:[...issues]});
+      continue;
+    }
+    if([...source.insurance,...source.earnings].some(r=>r.category==='long-term-mandate')) {
+      const composed='confirmations' in acceptance?composedMandatePreparation(review,entry):undefined;
+      if(composed&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composed.scopes,acceptance).length===0)years.push({year,status:'composed-mandate-scenario',row:composed.row,trace:composed.trace});
       else years.push({year,status:'unavailable',issues:[...issues]});
       continue;
     }
@@ -255,7 +255,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
   if(years.some(y=>y.status==='composed-mandate-scenario'&&y.trace.historicalCeiling!==undefined))assumptions.push('confirmed-mandate-historical-ceiling');
   if(years.some(y=>y.status==='composed-mandate-scenario'&&(y.trace.pre1997Primary||y.trace.historicalCeiling!==undefined)))assumptions.push('confirmed-mandate-historical-standard');
   if(years.some(y=>y.status==='composed-mandate-scenario'&&y.year===2020))assumptions.push('confirmed-mandate-2020-timing');
-  if(years.some(y=>y.status==='composed-mandate-scenario'&&y.trace.longTerm))assumptions.push('confirmed-mandate-long-term-reported-base');
+  if(years.some(y=>(y.status==='composed-mandate-scenario'||y.status==='mixed-regime-scenario')&&y.trace.longTerm))assumptions.push('confirmed-mandate-long-term-reported-base');
   if(years.some(y=>y.status==='composed-mandate-scenario'&&y.trace.assumedOrdinaryFloor))assumptions.push('confirmed-mandate-ordinary-floor');
   if(years.some(y=>y.status==='concurrent-mandate-scenario'))assumptions.push('confirmed-concurrent-mandate-scenario');
   if(years.some(y=>y.status==='mixed-regime-scenario'))assumptions.push('confirmed-mixed-regime-scenario');

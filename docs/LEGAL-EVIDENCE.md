@@ -813,3 +813,17 @@ exemptions remain provisional; historical EKHO ambiguous reduced/private
 fund amounts rejected as in standalone preparation. Synthetic regression
 validation only; no new authentic document or official amount comparison.
 Release/export gates unchanged.
+
+Phase 259 **long-term mixed composition (D; other family D/U unchanged)**:
+reuse the phase 248 effective 2026-01-01–2026-12-31 evidence for the 2026
+award preview, Tbj §§6(1)(l), 23(3), 25(1), 27(1)–(5), Tny §§22(1)(h),
+22(10), 39(1), 43(1), 426/2025 Korm. rendelet §2(1), and the phase 258
+mixed preparation restrictions. See [CONTRACTUAL-ELIGIBILITY phase 259](CONTRACTUAL-ELIGIBILITY.md#phase-259--long-term-mandates-in-mixed-regime-composition-conditional-d).
+Exact, exclusive, fully recognised disjoint registered-label records;
+reported complete base including any applicable floor uplift assumed;
+aggregate floor check per relationship, full amount-service, standard
+18.5% netting. No new legal rule, authentic registry field mapping,
+independent official comparison, or monthly exception audit. Reuse the
+existing provisional EFO/EKHO netting; retain scoped acceptance and
+reject overlaps/missing evidence. Synthetic tests only; release/export
+gates unchanged.

@@ -795,3 +795,15 @@ EKHO base check. Preserve timing, ordinary floor, overlap, absence and
 release/export restrictions. Evidence D/U, no new rates or independent
 validation. Next: long-term mandate integration and remaining overlap cases
 before retiring adapters.
+
+### Phase 259 — long-term mandate mixed composition
+
+Extend the phase 258 path to 2026 registered long-term mandates, with
+separate exact matches and scoped reported-base acceptance. Reuse the
+standalone floor screen; retain full recognised amount-service for the
+long-term period and ordinary mandate reductions separately. Aggregate
+money once, preserve existing tax engine and release gates. Cover mixed
+family combinations, partial/full months, multiple distinct mandates,
+missing evidence, pre-2026 and overlap rejection, dispatcher/UI/audit
+integration. See CONTRACTUAL-ELIGIBILITY and LEGAL-EVIDENCE phase 259.
+Next: overlapping recognised periods in mixed composition.

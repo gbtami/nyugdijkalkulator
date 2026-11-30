@@ -251,3 +251,31 @@ payment envelopes, absences, low-pay employee components, unverified
 registration, incomplete or contradictory reporting and special regimes
 remain unresolved. Legacy year-only confirmation cannot enable this path
 or bypass missing scoped acceptance. No automatic release expansion.
+
+## Phase 259 — Long-term mandates in mixed-regime composition (conditional D)
+
+Reuse the phase 248 dated statutory checkpoints (Tbj §§6(1)(l), 23(3),
+25(1), 27(1)–(5); Tny §§22(1)(h), 22(10), 39(1), 43(1); 426/2025
+Korm. rendelet §2(1)). No new rate, effective interval or statutory
+interpretation is introduced. 2026 income only, before a supported 2026
+award. `longTermMandateReportedFloor` is shared between standalone and mixed
+preparation: the reported positive base must reach the aggregate monthly
+30% floor (HUF 96,840 per full month, HUF 3,228 per partial-month day).
+Each matched relationship is screened separately; neither wage nor another
+mandate can cure a shortfall. No fee reconstruction, monthly allocation,
+exception inference or proof of registration from payment data.
+
+Mixed composition permits an exactly matched, fully recognised, disjoint
+long-term mandate with ordinary wages and EFO and/or EKHO, optionally also
+ordinary mandates. Require exclusive matching insurance and earnings, the
+existing monetary component, and `mixed-regime-long-term-reported-base`
+scoped to the paired records, in addition to the distinct-payment and
+other applicable scopes. All recognised long-term days are assumed paid
+and retain full amount-service; ordinary mandate proportional reductions
+stay separate. Include the reported base exactly once at the standard
+18.5% rate in both modes and retain one annual PIT calculation. The
+standalone path remains available for mandate-only special-income families.
+Overlapping recognised periods, competing payment envelopes, missing or
+partial recognition, floor exceptions, absent wage foundation and
+ambiguous registration/base fields remain blocked. Synthetic validation
+only; no new authentic document or independent award comparison.

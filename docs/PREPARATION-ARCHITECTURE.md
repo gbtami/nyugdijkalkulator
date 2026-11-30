@@ -605,3 +605,18 @@ and subset checks; this is not independently verified source evidence.
 Also carry the historical EKHO reduced/private-rate ambiguity screen into
 the mixed path. No new legal parameters, release/export permissions or
 legacy retirement. See LEGAL-EVIDENCE phase 258.
+
+### Phase 259 — long-term mandates in mixed composition
+
+Treat `long-term-mandate` as a distinct preparation category within the
+mandate family, available for 2026 income only. Reuse the standalone
+reported-floor helper and mandate monetary component. Each independently
+matched long-term period keeps all recognised days in both the divisor and
+amount-service, with a separate floor/base trace and exact paired-record
+scope; do not apply ordinary proportional service to it. Combine the two
+mandate bases once in the ledger at the common 18.5% rate; EKHO conversion,
+EFO hypotheses and annual taxation remain unchanged. The mixed dispatcher
+runs before the long-term-only guard, which still blocks unsupported cases
+from unrelated legacy adapters. Two distinct special families and ordinary
+wages remain required. All overlapping insurance, partial recognition and
+absences remain outside this path. See CONTRACTUAL-ELIGIBILITY phase 259.

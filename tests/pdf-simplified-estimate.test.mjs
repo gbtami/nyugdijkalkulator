@@ -6548,3 +6548,82 @@ test('independent mixed 2012: proportional mandate reduction leaves ceiling and 
   const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,r.recognisedDays-15);
   assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
 });
+
+// Phase 259: exactly matched, independently recognised long-term mandates.
+function mixedLongTermCareer(fs=['contractor','ekho','casual-employment'],{base=96840,from='2026-10-01',to='2026-10-31'}={}) {
+  const l=mixedRegimeCareer(2026,fs),m=wage(2026,{serial:99,category:'long-term-mandate',start:from,end:to,regular:null,contributionBase:base,paidPensionContribution:Math.round(base*.185)});
+  l.earnings.push(m);l.insurance.push(insurance(m,{category:m.category}));
+  l.serviceStatements[0].end=to>l.serviceStatements[0].end?to:l.serviceStatements[0].end;resetComposedService(l);
+  return l;
+}
+for(const fs of [['ekho'],['casual-employment'],['ekho','casual-employment'],['contractor','ekho'],['contractor','casual-employment'],['contractor','ekho','casual-employment']])test(`mixed long-term mandate with ${fs.join('+')}: full service, shared netting, scoped acceptance`,()=>{
+  const l=mixedLongTermCareer(fs),r=get(l),c=composedMixedRegimePreparation(r,year(r,2026));assert.ok(c,JSON.stringify(year(r,2026).issues));
+  const t=c.trace,m=fs.includes('contractor')?250000:0,efo=fs.includes('casual-employment')?27200:0,ekho=fs.includes('ekho')?610000:0;
+  assert.equal(t.mandateBase,96840+m);assert.equal(c.row.regular,3600000+96840+m+efo+ekho);assert.equal(c.row.days,304);
+  assert.equal(t.longTerm[0].floor,96840);assert.equal(t.longTerm[0].additionalDays,31);assert.equal(t.independentPeriods[0].amountDays,31);
+  assert.equal(t.monetaryCells.length,(fs.length+2)*monetaryFields.length);
+  const scope=c.scopes.find(s=>s.rule==='mixed-regime-long-term-reported-base');assert.ok(scope);assert.deepEqual(scope.sources.map(s=>s.table).sort(),['earnings','insurance']);
+  assert.equal(year(prepareSimplifiedPdf(r,[2026]),2026).status,'unavailable');
+  for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(x=>x!==s))),2026).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared',JSON.stringify(p.blockers));assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  const result=estimatePdfComparison(r,a);assert.equal(result.status,'calculated');
+  assert.equal(result.result.detailed.calculation.annual.find(x=>x.year===2026).regularAfterContributions,Math.round((3600000+96840+m+efo)*.815)+Math.round(ekho*.945));
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,a),/scenario not (representable|independently verified)/);
+});
+for(const [from,to,base,floor] of [['2026-10-15','2026-10-31',54876,54876],['2026-10-01','2026-11-30',193680,193680],['2026-10-31','2026-11-01',6456,6456],['2026-11-30','2026-11-30',3228,3228]])test(`mixed long-term floor ${from} ${to}`,()=>{
+  const r=get(mixedLongTermCareer(['ekho'],{base,from,to})),c=composedMixedRegimePreparation(r,year(r,2026));assert.ok(c);assert.equal(c.trace.longTerm[0].floor,floor);assert.equal(c.row.days,273+days(from,to));
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+});
+for(const [name,mutate] of [
+  ['below floor',l=>l.earnings.at(-1).contributionBase=96839],
+  ['missing insurance',l=>l.insurance.pop()],
+  ['missing paid contribution',l=>l.earnings.at(-1).paidPensionContribution=null],
+  ['mismatched category',l=>l.insurance.at(-1).category='contractor'],
+  ['mismatched period',l=>{l.insurance.at(-1).start='2026-10-02';l.insurance.at(-1).recognisedDays--;}],
+  ['partly recognised',l=>l.insurance.at(-1).recognisedDays--],
+  ['ambiguous second payment',l=>l.earnings.push({...l.earnings.at(-1),serial:100,contributionBase:100000})],
+  ['absence',l=>l.earnings.at(-1).sicknessBenefit=true],
+  ['competing regular field',l=>l.earnings.at(-1).regular=96840],
+  ['overlapping insurance',l=>{for(const r of [l.insurance.at(-1),l.earnings.at(-1)])Object.assign(r,{start:'2026-09-01',end:'2026-09-30'});l.insurance.at(-1).recognisedDays=30;}],
+])test(`mixed long-term rejects ${name}`,()=>{
+  const l=mixedLongTermCareer();mutate(l);resetComposedService(l);const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2026)),undefined);
+  assert.equal(year(prepareSimplifiedPdf(r,[2026]),2026).status,'unavailable');
+});
+test('mixed long-term cannot enter the 2025 regime',()=>{
+  const l=independentMixedCareer(2025),m=l.earnings.find(e=>e.category==='contractor'),i=l.insurance.find(e=>e.category==='contractor');m.category=i.category='long-term-mandate';
+  const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2025)),undefined);
+});
+test('mixed long-term: low ordinary mandate reduces only its own amount service',()=>{
+  const l=independentMixedCareer(2026),m=l.earnings.find(e=>e.category==='contractor');m.contributionBase=161400;
+  const lt=wage(2026,{serial:99,category:'long-term-mandate',start:'2026-10-01',end:'2026-10-31',regular:null,contributionBase:96840,paidPensionContribution:17915});
+  l.earnings.push(lt);l.insurance.push(insurance(lt,{category:lt.category}));l.serviceStatements[0].end=lt.end;resetComposedService(l);
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,2026));assert.ok(c);assert.equal(c.trace.longTerm[0].days,31);assert.equal(c.row.days,275);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,r.recognisedDays-15);
+});
+test('mixed long-term only with ordinary mandate stays in the standalone family',()=>{
+  const r=get(mixedLongTermCareer(['contractor']));assert.equal(composedMixedRegimePreparation(r,year(r,2026)),undefined);assert.ok(composedMandatePreparation(r,year(r,2026)));
+});
+test('mixed long-term UI distinguishes the registered mandate and ordinary mandate',async()=>{
+  const r=get(mixedLongTermCareer(['ekho'])),view=await renderPreview(r);assert.match(previewText(view),/tartós megbízás közölt alapját teljes nyugdíjalapnak/);assert.doesNotMatch(previewText(view),/nem tartós jogviszonynak feltételezett/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2026: vegyes keresetek feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(previewFind(view.replacement,n=>n.className==='pdf-estimate-comparison'));assert.match(previewText(view.replacement),/Tartós megbízás \(a megbízási alapon belül\)/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+test('mixed long-term: separate reported floors cannot be pooled between mandates',()=>{
+  const l=mixedLongTermCareer(['ekho']),m=wage(2026,{serial:100,category:'long-term-mandate',start:'2026-11-01',end:'2026-11-30',regular:null,contributionBase:200000,paidPensionContribution:37000});
+  l.earnings.push(m);l.insurance.push(insurance(m,{category:m.category}));l.serviceStatements[0].end=m.end;resetComposedService(l);
+  let r=get(l),c=composedMixedRegimePreparation(r,year(r,2026));assert.ok(c);assert.equal(c.trace.longTerm.length,2);assert.equal(c.row.days,334);assert.equal(c.trace.mandateBase,296840);
+  assert.equal(c.scopes.find(s=>s.rule==='mixed-regime-long-term-reported-base').sources.length,4);
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+  l.earnings.find(e=>e.serial===99&&e.category==='long-term-mandate').contributionBase=96839;
+  r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2026)),undefined);
+});
+test('mixed long-term: an independently accepted ordinary mandate scope cannot replace the registered-base scope',()=>{
+  const r=get(mixedLongTermCareer(['contractor','ekho'])),c=composedMixedRegimePreparation(r,year(r,2026));assert.ok(c);
+  const scope=c.scopes.find(s=>s.rule==='mixed-regime-long-term-reported-base'),a=accepted(r,...c.scopes.filter(s=>s!==scope),{...scope,rule:'composed-mandate-long-term-reported-base'});
+  assert.equal(year(prepareSimplifiedPdf(r,a),2026).status,'unavailable');
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.ok(p.assumptions.includes('confirmed-mandate-long-term-reported-base'));
+  assert.equal(blockedYearProbe(r).years.find(e=>e.year===2026).mixedRegimeAvailable,true);
+});
