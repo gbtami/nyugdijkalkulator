@@ -500,3 +500,45 @@ local UI trace. Retain the previous single-period and legacy clean paths.
 The full historical amendment, exemption, payment allocation and source-field
 semantics audit remains open (D); no independent official award validation
 or public release approval.
+
+### Phase 235 — shared early transition ceiling composition
+
+Income interval 1992-01-01–1993-12-31, 2026 award preview. Reuse Phase
+230 / ORD-02's conservative reference and assumptions. Rechecked original
+[1992 IX §21](https://njt.jog.gov.hu/jogszabaly/1992-9-00-00) and
+[1993 VIII §29](https://njt.jog.gov.hu/jogszabaly/1993-8-00-00) (old T. §103/B):
+annual limits, reduction for non-earning periods and intra-year start/end.
+These provisions do not by themselves establish strict standalone monthly
+payment caps or the complete historical withholding/attribution mechanism.
+No change to the previously documented effective intervals or evidence level.
+
+Use the Phase 232 matched, pairwise-disjoint same-year ordinary relationship
+and annual ledger checks, with Phase 230 contribution corroboration and
+absence restrictions. Defer the early ceiling until after all components
+are reconciled. `ordinaryTransitionComposition` shares the underlying
+`earlyAggregateCeiling` reference with the single-source wrapper. Require
+complete paid monthly-regime months **within each relationship**; two
+partial contracts making a full calendar month do not establish historic
+withholding. Unknown absence dates are permitted only within a wholly
+uncapped 1992 or wholly daily 1993 source, with no dates invented.
+
+Under the existing conditional source-period attribution assumption, each
+full capped month receives the maximum possible gross from any source
+covering it. March–December 1993 receives one combined daily ceiling and
+all potentially attributable gross, including the full gross of a crossing
+source. Count-only absences reduce the daily count without allocating dates.
+Known uncapped-only amounts consume no capped capacity. A crossing source
+can bound multiple possible allocations but is counted only once as annual
+income. All bucket bounds must fit; neither clipping nor monthly payment
+allocation is inferred. `allocationSafeCeiling` is the minimum bucket limit,
+not an annual gross threshold in composed cases: `allocationBuckets` records
+the actual checks and the UI displays them separately. Pre-1997 recognised
+and amount-service time are unchanged. Emit `capAlreadyApplied` without an
+invented daily equivalent; annual statutory netting runs once.
+
+Require `transition-ordinary-absence` confirmation scoped to all annual
+source records. Retain all legacy paths, complete historical audit limitations
+and public gates. Synthetic complete careers exercise uncapped-only, monthly,
+daily-only and mixed regimes, crossing gross, equality/excess, exact/count-only
+parity, service, ordering, incomplete scope and unsupported partial months.
+Independent official pension validation remains outstanding (D).

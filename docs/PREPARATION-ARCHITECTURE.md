@@ -341,3 +341,15 @@ amount-service and shared-month minimum bounds, record-scoped acceptance,
 annual monetary accounting and annual netting. No new uplift, concurrent
 service or low-pay composition rules. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
 The 1992–93 transition remains a separate shared-ceiling migration.
+
+### Phase 235 — early transition composition
+
+Extend the disjoint ordinary absence preparation to 1992–93. Reuse one
+transition component for both the single and composed paths. Defer the
+ceiling to annual aggregation, bound potentially attributable income in each
+complete monthly bucket and in the combined 1993 daily pool, and account for
+all gross only once. Keep the existing conditional attribution assumptions,
+per-relationship complete capped months, count-only regime restrictions and
+record-scoped acceptance. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
+All income years now have supported single and disjoint ordinary absence
+cases; this does not establish general concurrent or mixed-category support.

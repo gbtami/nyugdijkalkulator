@@ -5003,3 +5003,114 @@ test('modern composed floor UI distinguishes local monthly references and aggreg
     } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
   }
 });
+
+// Phase 235: complete synthetic careers with independently located monthly,
+// uncapped and daily components. The same gross may bound more than one
+// possible allocation, but enters the annual ledger only once.
+function transitionComposedCareer(y,mode='count') {
+  const a=wage(y,{serial:901,start:`${y}-01-01`,end:`${y}-02-${y===1992?'29':'28'}`,regular:y===1992?90000:70000,bonus:5000,paidPensionContribution:4500});
+  const b=wage(y,{serial:902,start:`${y}-03-01`,end:`${y}-05-31`,regular:y===1992?68000:260000,bonus:7000,paidPensionContribution:4500});
+  const c=wage(y,{serial:903,start:`${y}-07-01`,end:`${y}-09-30`,regular:y===1992?69000:120000,bonus:6000,paidPensionContribution:4500});
+  const leave=wage(y,{serial:904,category:'unpaid',regular:null,unpaidLeave:true,unpaidDays:y===1992?5:28,
+    start:y===1992?(mode==='count'?a.start:'1992-01-05'):'1993-02-01',end:y===1992?(mode==='count'?a.end:'1992-01-09'):'1993-02-28'});
+  const sick=wage(y,{serial:905,category:'unpaid',regular:null,sicknessBenefit:true,unpaidDays:y===1992?30:6,
+    start:y===1992?'1992-04-01':mode==='count'?b.start:'1993-04-03',end:y===1992?'1992-04-30':mode==='count'?b.end:'1993-04-08'});
+  const other=career().earnings;
+  const l=career([a,b,c,leave,sick,...other],{insurance:[insurance(a,{recognisedDays:days(a.start,a.end)-leave.unpaidDays}),insurance(b),insurance(c),...other.map(w=>insurance(w))]});
+  l.serviceStatements[0].start=a.start;
+  return l;
+}
+for(const y of [1992,1993])test(`shared transition ${y} composes independent periods and preserves all earnings`,()=>{
+  const l=transitionComposedCareer(y),r=get(l),entry=year(r,y),scope=cappedOrdinaryAbsenceScope(r,entry);
+  assert.ok(scope,JSON.stringify({issues:entry.issues,decision:ordinaryAbsencePreparation(r,entry)}));assert.equal(scope.rule,'transition-ordinary-absence');
+  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  const accepted=cappedConfirmation(r,y),p=prepareSimplifiedPdf(r,accepted),e=year(p,y);
+  const [a,b,c,leave,sick]=l.earnings,calendar=[a,b,c].reduce((n,w)=>n+days(w.start,w.end),0);
+  assert.equal(p.status,'prepared');assert.deepEqual(e.row,{year:y,regular:a.regular+b.regular+c.regular,bonus:18000,exempt:0,days:calendar-leave.unpaidDays-sick.unpaidDays,capAlreadyApplied:true});
+  assert.equal(e.trace.relationships.length,3);assert.equal(e.trace.recognisedDays,calendar-leave.unpaidDays);
+  assert.equal(e.trace.monetaryCells.length,35);assert.equal(e.trace.monetaryCells.filter(c=>c.role==='corroborating').length,3);
+  const service=l.insurance.reduce((n,i)=>n+i.recognisedDays,0);assert.equal(p.input.serviceDays,service);assert.equal(p.input.amountServiceDays,service);
+  const buckets=e.trace.transitionCeiling.allocationBuckets;
+  if(y===1992) {
+    assert.equal(e.trace.transitionCeiling.ceiling,375000);assert.equal(e.trace.transitionCeiling.dailyPeriodDays,0);
+    assert.deepEqual(buckets.map(b=>[b.period,b.ceiling,b.possibleGross]),['03','05','07','08','09'].map(m=>[`1992-${m}`,75000,75000]));
+  } else {
+    assert.equal(e.trace.transitionCeiling.cappedPeriodMonths,1);assert.equal(e.trace.transitionCeiling.dailyPeriodDays,178);
+    assert.deepEqual(buckets,[{period:'1993-01',ceiling:75000,possibleGross:75000},{period:'1993-03..12',ceiling:445000,possibleGross:393000}]);
+    assert.ok(b.regular+b.bonus>2500*(days(b.start,b.end)-sick.unpaidDays));
+  }
+  const result=estimatePdfComparison(r,accepted);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  assert.equal(result.result.simplified.annual.find(a=>a.year===y).net,netEarnings(e.row).net);
+  const exact=get(transitionComposedCareer(y,'exact'));assert.deepEqual(estimatePdfComparison(exact,cappedConfirmation(exact,y)).result,result.result);
+  l.earnings.reverse();l.insurance.reverse();const reversed=get(l);assert.deepEqual(estimatePdfComparison(reversed,cappedConfirmation(reversed,y)).result,result.result);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,accepted),/Historical unpaid leave scenario/);
+});
+test('transition composition checks shared daily equality and one forint excess',()=>{
+  for(const delta of [0,1]) {
+    const l=transitionComposedCareer(1993),[a,b,c]=l.earnings;b.regular=445000-b.bonus-c.regular-c.bonus+delta;
+    const r=get(l),decision=ordinaryAbsencePreparation(r,year(r,1993));
+    if(delta){assert.equal(decision.reason,'early-ceiling-allocation');assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');}
+    else{assert.equal(decision.status,'prepared');assert.equal(decision.trace.transitionCeiling.allocationBuckets.at(-1).possibleGross,445000);}
+  }
+});
+for(const [label,y,mutate] of [
+  ['monthly excess',1992,l=>l.earnings[1].regular++],
+  ['partial capped month',1992,l=>{l.earnings[4].end='1992-04-29';l.earnings[4].unpaidDays=29;}],
+  ['count-only capped month',1993,l=>{l.earnings[3].start='1993-01-01';}],
+  ['unowned absence',1993,l=>{l.earnings[4].end='1993-07-01';}],
+  ['missing contribution',1992,l=>{l.earnings[2].paidPensionContribution=null;}],
+  ['overlapping insurance',1992,l=>{l.insurance[1].start='1992-02-28';}],
+  ['unexplained service deficit',1993,l=>{l.insurance[2].recognisedDays--;}],
+  ['positive absence money',1993,l=>{l.earnings[4].bonus=1;}],
+])test(`transition composition rejects ${label}`,()=>{
+  const l=transitionComposedCareer(y);mutate(l);const r=get(l);
+  assert.equal(cappedOrdinaryAbsenceScope(r,year(r,y)),undefined);assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+});
+test('transition composition requires exact record scope',()=>{
+  const r=get(transitionComposedCareer(1992)),scope=cappedOrdinaryAbsenceScope(r,year(r,1992));assert.ok(scope);
+  const subset={...scope,sources:scope.sources.filter(s=>s.serial!==903)};
+  assert.equal(year(prepareSimplifiedPdf(r,{confirmations:[confirmPreparationAssumption(r,subset)],legacyYears:[1992]}),1992).status,'unavailable');
+});
+test('transition composition crossing source is bounded in both buckets, not double counted',()=>{
+  const l=transitionComposedCareer(1993),[a,b,c,leave,sick]=l.earnings;
+  Object.assign(a,{end:'1993-03-31',regular:70000,bonus:5000});
+  Object.assign(b,{start:'1993-04-01',regular:100000,bonus:7000});
+  Object.assign(sick,{start:b.start,end:b.end});
+  l.insurance[0]=insurance(a,{recognisedDays:days(a.start,a.end)-28});l.insurance[1]=insurance(b);resetComposedService(l);
+  const r=get(l),p=prepareSimplifiedPdf(r,cappedConfirmation(r,1993)),e=year(p,1993);
+  assert.equal(p.status,'prepared');assert.equal(e.row.regular+e.row.bonus,308000);
+  assert.deepEqual(e.trace.transitionCeiling.allocationBuckets,[{period:'1993-01',ceiling:75000,possibleGross:75000},{period:'1993-03..12',ceiling:445000,possibleGross:308000}]);
+});
+test('transition composed UI shows possible gross per capped bucket rather than total gross as a monthly amount',async()=>{
+  const r=get(transitionComposedCareer(1993)),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='1993: távollét és történeti plafon – feltételes számítás');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/plafonrészenként ellenőriztük/);assert.match(previewText(view.replacement),/1993-03\.\.12: legfeljebb/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('transition composition does not infer a full monthly allowance from two partial contracts',()=>{
+  const l=transitionComposedCareer(1992),[a,b,c,leave,sick]=l.earnings;
+  Object.assign(b,{start:'1992-03-01',end:'1992-03-15',regular:15000,bonus:0});
+  Object.assign(c,{start:'1992-03-16',end:'1992-03-31',regular:15000,bonus:0});
+  l.earnings=l.earnings.filter(w=>w!==sick);
+  l.insurance[1]=insurance(b);l.insurance[2]=insurance(c);resetComposedService(l);
+  const r=get(l);assert.equal(ordinaryAbsencePreparation(r,year(r,1992)).reason,'early-ceiling-period-unresolved');
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+});
+test('transition composition can combine entirely uncapped early 1992 relationships',()=>{
+  const l=transitionComposedCareer(1992),[a,b,c,leave,sick]=l.earnings;
+  Object.assign(a,{end:'1992-01-31'});Object.assign(b,{start:'1992-02-01',end:'1992-02-29',regular:130000});
+  Object.assign(leave,{end:a.end});l.earnings=l.earnings.filter(w=>w!==c&&w!==sick);
+  l.insurance[0]=insurance(a,{recognisedDays:26});l.insurance[1]=insurance(b);l.insurance=l.insurance.filter(i=>i.serial!==c.serial);resetComposedService(l);
+  const r=get(l),p=prepareSimplifiedPdf(r,cappedConfirmation(r,1992)),e=year(p,1992);
+  assert.equal(p.status,'prepared');assert.deepEqual(e.row,{year:1992,regular:220000,bonus:12000,exempt:0,days:55,capAlreadyApplied:true});
+  assert.equal(e.trace.transitionCeiling.ceiling,null);assert.deepEqual(e.trace.transitionCeiling.allocationBuckets,[]);
+});
+test('transition composition supports daily-only 1993 disjoint periods with unlocated absence counts',()=>{
+  const l=transitionComposedCareer(1993),[a,b,c,leave]=l.earnings;
+  l.earnings=l.earnings.filter(w=>w!==a&&w!==leave);l.insurance=l.insurance.filter(i=>i.serial!==a.serial);
+  l.serviceStatements[0].start=b.start;resetComposedService(l);
+  const r=get(l),p=prepareSimplifiedPdf(r,cappedConfirmation(r,1993)),e=year(p,1993);
+  assert.equal(p.status,'prepared');assert.equal(e.row.days,178);assert.equal(e.trace.transitionCeiling.cappedPeriodMonths,0);
+  assert.deepEqual(e.trace.transitionCeiling.allocationBuckets,[{period:'1993-03..12',ceiling:445000,possibleGross:393000}]);
+});

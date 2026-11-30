@@ -56,33 +56,64 @@ export function ordinaryDailyCeiling(year:number,calendarDays:number,nonContribu
   return {dailyLimit,ceilingDays,ceiling,withinCeiling:gross<=ceiling};
 }
 
-/** Conservative 1992–93 screen for one matched ordinary wage row. Reuse the
- * existing complete-month/daily aggregate reference, but also require the
- * entire gross to fit in EACH possible capped payment bucket. Thus unknown
- * allocation across months or across the March boundary cannot change the
- * accepted amount. Partial capped months remain unsupported. Count-only days
- * are usable only in a homogeneous uncapped or daily interval. */
-export function ordinaryTransitionCeiling(year:1992|1993,period:CalendarInterval,exactAbsences:readonly CalendarInterval[],countOnlyDays:number,gross:number) {
+/** One matched component supplies its paid-day evidence and gross without
+ * assigning money to individual months or inventing count-only dates. */
+export interface TransitionCeilingComponent {
+  period:CalendarInterval;exactAbsences:readonly CalendarInterval[];countOnlyDays:number;gross:number;
+}
+export interface TransitionAllocationBucket {
+  period:string;ceiling:number;possibleGross:number;
+}
+function transitionComponentEvidence(year:1992|1993,{period,exactAbsences,countOnlyDays,gross}:TransitionCeilingComponent) {
   const march=`${year}-03-01`,DAY=86400000;
-  if(!withinCalendarYear(period,year)||!positiveMoney(gross)||!Number.isSafeInteger(countOnlyDays)||countOnlyDays<0||
+  if((year!==1992&&year!==1993)||!withinCalendarYear(period,year)||!positiveMoney(gross)||!Number.isSafeInteger(countOnlyDays)||countOnlyDays<0||
     exactAbsences.some(a=>!withinCalendarYear(a,year)||a.start<period.start||a.end>period.end)||countOnlyDays&&exactAbsences.length)return;
   const paid=new Set<number>();
   for(let d=Date.parse(period.start);d<=Date.parse(period.end);d+=DAY)paid.add(d);
   for(const a of exactAbsences)for(let d=Date.parse(a.start);d<=Date.parse(a.end);d+=DAY)if(!paid.delete(d))return;
   if(countOnlyDays>=paid.size)return;
-  if(countOnlyDays) {
-    // No invented dates: the count is sufficient only inside one regime.
-    if(year===1992&&period.end<march)return {ceiling:null,cappedPeriodMonths:0,dailyPeriodDays:0,allocationSafeCeiling:null,withinCeiling:true};
-    if(year!==1993||period.start<march)return;
-    const dailyPeriodDays=paid.size-countOnlyDays,ceiling=2500*dailyPeriodDays;
-    return {ceiling,cappedPeriodMonths:0,dailyPeriodDays,allocationSafeCeiling:ceiling,withinCeiling:gross<=ceiling};
-  }
-  if(!paid.size)return;
+  if(countOnlyDays&&!(year===1992&&period.end<march)&&!(year===1993&&period.start>=march))return;
+  // Retain the complete capped month requirement per relationship: combining
+  // two partial contracts cannot establish the historical withholding rule.
   const limit=earlyAggregateCeiling(year,paid);
   if(!limit)return;
-  const buckets=[...(limit.cappedPeriodMonths?[75000]:[]),...(limit.dailyPeriodDays?[2500*limit.dailyPeriodDays]:[])];
-  const allocationSafeCeiling=buckets.length?Math.min(...buckets):null;
-  return {...limit,allocationSafeCeiling,withinCeiling:allocationSafeCeiling===null||gross<=allocationSafeCeiling};
+  const months=new Set<string>();
+  for(const d of paid) {
+    const date=new Date(d).toISOString().slice(0,10);
+    if(year===1992?date>=march:date<march)months.add(date.slice(0,7));
+  }
+  return {months,dailyPeriodDays:limit.dailyPeriodDays-(year===1993?countOnlyDays:0),gross};
+}
+
+/** Shared early ceiling screen for disjoint ordinary components. Each month
+ * receives an upper bound from every source that might contribute to it;
+ * March–December 1993 is one daily pool. A crossing source can contribute
+ * its entire gross to either bucket, but its money enters earnings only once.
+ * No partial capped month, invented payment allocation or clipping. */
+export function ordinaryTransitionComposition(year:1992|1993,components:readonly TransitionCeilingComponent[]) {
+  if(!components.length)return;
+  const ordered=[...components].sort((a,b)=>a.period.start.localeCompare(b.period.start));
+  if(ordered.some((c,k)=>k>0&&c.period.start<=ordered[k-1]!.period.end))return;
+  const monthly=new Map<string,number>();
+  let dailyPeriodDays=0,dailyGross=0;
+  for(const component of ordered) {
+    const e=transitionComponentEvidence(year,component);
+    if(!e)return;
+    for(const month of e.months)monthly.set(month,(monthly.get(month)??0)+e.gross);
+    if(e.dailyPeriodDays){dailyPeriodDays+=e.dailyPeriodDays;dailyGross+=e.gross;}
+  }
+  const allocationBuckets:TransitionAllocationBucket[]=[...monthly].map(([period,possibleGross])=>({period,ceiling:75000,possibleGross}));
+  if(dailyPeriodDays)allocationBuckets.push({period:`${year}-03..12`,ceiling:2500*dailyPeriodDays,possibleGross:dailyGross});
+  const cappedPeriodMonths=monthly.size,ceiling=year===1992&&!cappedPeriodMonths?null:75000*cappedPeriodMonths+2500*dailyPeriodDays;
+  const allocationSafeCeiling=allocationBuckets.length?Math.min(...allocationBuckets.map(b=>b.ceiling)):null;
+  return {ceiling,cappedPeriodMonths,dailyPeriodDays,allocationSafeCeiling,withinCeiling:allocationBuckets.every(b=>b.possibleGross<=b.ceiling),allocationBuckets};
+}
+
+/** Same conservative screen for one ordinary source, preserving the previous
+ * single-relationship trace contract. */
+export function ordinaryTransitionCeiling(year:1992|1993,period:CalendarInterval,exactAbsences:readonly CalendarInterval[],countOnlyDays:number,gross:number) {
+  const result=ordinaryTransitionComposition(year,[{period,exactAbsences,countOnlyDays,gross}]);
+  if(result){const {allocationBuckets:_,...legacyTrace}=result;return legacyTrace;}
 }
 
 /** The September 2020 floor is monthly, not annual. For one month the

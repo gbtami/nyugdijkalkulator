@@ -3,7 +3,7 @@ import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow,InsuranceRow} from './registry-layout.js';
 import {emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear,validDay,DAY_MS} from './preparation-evidence.js';
 import {annualSourceRefs,preparationScopeValid,accountMonetaryCells,type AccountedMonetaryCell,type AssumptionScope} from './preparation-contracts.js';
-import {ordinaryDailyCeiling,ordinaryGrossAccounting,ordinaryTransitionCeiling,ordinaryModernFloor} from './ordinary-money.js';
+import {ordinaryDailyCeiling,ordinaryGrossAccounting,ordinaryTransitionCeiling,ordinaryTransitionComposition,ordinaryModernFloor,type TransitionCeilingComponent,type TransitionAllocationBucket} from './ordinary-money.js';
 import {proportionalPeriodService,type ProportionalServiceTrace} from './proportional-service.js';
 import {supportedSickness} from './sickness-evidence.js';
 import {sourceRecordsForYear} from './source-records.js';
@@ -51,7 +51,7 @@ export interface OrdinaryAbsenceTrace {
   historicalProfitShareGross?:number;
   historicalCeiling?:number;
   ceilingDays?:number;
-  transitionCeiling?:{ceiling:number|null;cappedPeriodMonths:number;dailyPeriodDays:number;allocationSafeCeiling:number|null};
+  transitionCeiling?:{ceiling:number|null;cappedPeriodMonths:number;dailyPeriodDays:number;allocationSafeCeiling:number|null;allocationBuckets?:readonly TransitionAllocationBucket[]};
   countOnlyAbsenceDays?:number;
   minimumIsUpperBound?:true;
   modernFloor?:NonNullable<ReturnType<typeof ordinaryModernFloor>>|{mode:'composed-no-uplift'};
@@ -81,8 +81,7 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
   const absences=earnings.filter(r=>r.category==='unpaid'),wages=earnings.filter(r=>r.category==='employee');
   if(!absences.some(a=>absenceHint(a)))return {status:'not-applicable'};
   if(insurance.length!==1||wages.length!==1) {
-    if(early||capped||year>=2013&&year<=2026)return composeDisjointOrdinary(review,entry,insurance,wages,absences,earnings);
-    return fail('ambiguous-owner');
+    return composeDisjointOrdinary(review,entry,insurance,wages,absences,earnings);
   }
   const i=insurance[0]!,w=wages[0]!;
   if(!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
@@ -96,7 +95,7 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
 
 /** A matched relationship, independent of how many other relationships the
  * annual caller has established. Never annualise tax at this level. */
-function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferDailyCeiling=false):OrdinaryAbsencePreparation {
+function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferAnnualCeiling=false):OrdinaryAbsencePreparation {
   const early=year>=1988&&year<=1991,capped=year>=1994&&year<=2012,transition=year===1992||year===1993,modern=year>=2020&&year<=2026;
   // A fully recognised multi-year insurance row can establish the exact
   // annual recognised days by clipping. Never distribute a service deficit
@@ -118,10 +117,10 @@ function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,ab
   // contribution-liable earnings. With multiple disjoint components the
   // annual caller MUST check the combined cap before emitting a pension row.
   // No above-cap allocation is inferred.
-  const cap=capped&&!deferDailyCeiling?ordinaryDailyCeiling(year,d.calendarDays,d.unpaidLeaveDays+d.sicknessDays,regular+bonus+exempt):undefined;
-  if(capped&&!deferDailyCeiling&&(!cap||!cap.withinCeiling))return fail('above-daily-ceiling');
-  const hybrid=transition?ordinaryTransitionCeiling(year,w,[...d.exactLeave,...d.exactSickness],d.countOnlyAbsenceDays,regular+bonus+exempt):undefined;
-  if(transition&&!hybrid)return fail('early-ceiling-period-unresolved');
+  const cap=capped&&!deferAnnualCeiling?ordinaryDailyCeiling(year,d.calendarDays,d.unpaidLeaveDays+d.sicknessDays,regular+bonus+exempt):undefined;
+  if(capped&&!deferAnnualCeiling&&(!cap||!cap.withinCeiling))return fail('above-daily-ceiling');
+  const hybrid=transition&&!deferAnnualCeiling?ordinaryTransitionCeiling(year,w,[...d.exactLeave,...d.exactSickness],d.countOnlyAbsenceDays,regular+bonus+exempt):undefined;
+  if(transition&&!deferAnnualCeiling&&!hybrid)return fail('early-ceiling-period-unresolved');
   if(hybrid&&!hybrid.withinCeiling)return fail('early-ceiling-allocation');
   const trace={calendarDays:d.calendarDays,recognisedDays:d.recognisedDays,unpaidLeaveDays:d.unpaidLeaveDays,sicknessDays:d.sicknessDays,monetaryCells:ledger.cells,
     ...(hybrid?{transitionCeiling:hybrid}:{}),
@@ -155,37 +154,40 @@ function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,ab
 }
 
 /** First composition migration: disjoint, exactly matched employee periods
- * in the existing uncapped, daily-ceiling and modern floor regimes. Dates establish
+ * in the existing uncapped, early transition, daily-ceiling and modern floor regimes. Dates establish
  * unambiguous ownership, not employer identity. For capped years defer the
  * cap until all nonoverlapping periods and monetary cells are accounted for.
  * Concurrent service and above-cap allocation remain unresolved. */
 function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insurance:readonly InsuranceRow[],wages:readonly EarningsRow[],absences:readonly EarningsRow[],earnings:readonly EarningsRow[]):OrdinaryAbsencePreparation {
-  const {year,issues}=entry,capped=year>=1994&&year<=2012,modern=year>=2020&&year<=2026;
+  const {year,issues}=entry,capped=year>=1994&&year<=2012,transition=year===1992||year===1993,modern=year>=2020&&year<=2026;
   if(insurance.length<2||insurance.length!==wages.length)return fail('ambiguous-owner');
   const ordered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
   if(ordered.some((i,k)=>k>0&&i.start<=ordered[k-1]!.end))return fail('ambiguous-owner');
   if(!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
     !preparationScopeValid(review,{year,rule:'ordinary-component-evidence',sources:annualSourceRefs(review,year)})||
-    issues.some(code=>!['partially-recognised-insurance','insurance-coverage','partial-document-year','unpaid-ambiguous',...(capped?['mixed-ceiling']:[])].includes(code))||
+    issues.some(code=>!['partially-recognised-insurance','insurance-coverage','partial-document-year','unpaid-ambiguous',...(capped?['mixed-ceiling']:[]),...(transition?['early-ceiling']:[])].includes(code))||
     insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||wages.length+absences.length!==earnings.length||
     [...insurance,...earnings].some(r=>!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start||special(r))||
     insurance.some(i=>i.category!=='employee'||!emptyOrZero(i.tenHourWorkdays??null))||
-    [...insurance,...wages].some(absenceHint)||wages.some(w=>!positiveMoney(w.regular)||!emptyOrZero(w.unpaidDays)||(capped&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!kind(a)))return fail('unsupported-source');
+    [...insurance,...wages].some(absenceHint)||wages.some(w=>!positiveMoney(w.regular)||!emptyOrZero(w.unpaidDays)||((capped||transition)&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!kind(a)))return fail('unsupported-source');
   const components:Extract<OrdinaryAbsencePreparation,{status:'prepared'}>[]=[];
   const relationships:NonNullable<OrdinaryAbsenceTrace['relationships']>[number][]=[];
-  const used=new Set<EarningsRow>();
+  const used=new Set<EarningsRow>(),transitionComponents:TransitionCeilingComponent[]=[];
   for(const i of ordered) {
     const matching=wages.filter(w=>i.start===w.start&&i.end===w.end);
     if(matching.length!==1)return fail('ambiguous-owner');
     const w=matching[0]!,owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if([w,...owned].some(r=>used.has(r)))return fail('ambiguous-owner');
     [w,...owned].forEach(r=>used.add(r));
-    const component=prepareOrdinaryRelationship(year,i,w,owned,capped);
+    const component=prepareOrdinaryRelationship(year,i,w,owned,capped||transition);
     if(component.status!=='prepared')return component;
     // Annual amount-service aggregation for multiple low-pay relationships
     // is not yet established. Each regular-pay component must independently
     // establish full service; never sum independently rounded reductions.
     if(component.proportionalService)return fail('multiple-service-unresolved');
+    if(transition)transitionComponents.push({period:w,
+      exactAbsences:owned.filter(a=>a.unpaidDays===inclusiveSpan(a)).map(({start,end})=>({start,end})),
+      countOnlyDays:component.trace.countOnlyAbsenceDays??0,gross:component.row.regular+component.row.bonus+component.row.exempt});
     components.push(component);
     relationships.push({insurance:{page:i.page,serial:i.serial},wage:{page:w.page,serial:w.serial},calendarDays:component.trace.calendarDays,
       recognisedDays:component.trace.recognisedDays,divisorDays:component.row.days,absences:owned.map(({page,serial})=>({page,serial})),
@@ -205,6 +207,9 @@ function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insura
   // reference covers the entire year's ordinary contributions.
   const cap=capped?ordinaryDailyCeiling(year,sum('calendarDays'),sum('unpaidLeaveDays')+sum('sicknessDays'),regular+bonus+exempt):undefined;
   if(capped&&(!cap||!cap.withinCeiling))return fail('above-daily-ceiling');
+  const hybrid=transition?ordinaryTransitionComposition(year,transitionComponents):undefined;
+  if(transition&&!hybrid)return fail('early-ceiling-period-unresolved');
+  if(hybrid&&!hybrid.withinCeiling)return fail('early-ceiling-allocation');
   // When two disjoint contracts touch the same month, per-period partial
   // minima alone might understate a complete February's monthly reference.
   // Also establish full service under the union's full-coverage upper bound,
@@ -226,10 +231,10 @@ function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insura
   const modernFloor:OrdinaryAbsenceTrace['modernFloor']=!modern?undefined:
     floors.some(f=>f?.mode==='assumed-no-monthly-uplift')?{mode:'assumed-no-monthly-uplift'}:
     floors.every(f=>f?.mode==='pre-floor')?{mode:'pre-floor'}:{mode:'composed-no-uplift'};
-  return {status:'prepared',row:{year,regular,bonus,exempt,days:components.reduce((n,c)=>n+c.row.days,0),...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:{})},trace:{
+  return {status:'prepared',row:{year,regular,bonus,exempt,days:components.reduce((n,c)=>n+c.row.days,0),...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:hybrid?{capAlreadyApplied:true}:{})},trace:{
     calendarDays:sum('calendarDays'),recognisedDays:sum('recognisedDays'),unpaidLeaveDays:sum('unpaidLeaveDays'),sicknessDays:sum('sicknessDays'),
     ...(countOnly?{countOnlyAbsenceDays:countOnly}:{}),...(profitShare?{historicalProfitShareGross:profitShare}:{}),
-    monetaryCells:ledger.cells,relationships,...(modernFloor?{modernFloor}:{}),...(cap?{historicalCeiling:cap.ceiling,ceilingDays:cap.ceilingDays}:{}),...(combinedMinimumUpperBound!==undefined?{combinedMinimumUpperBound}:{})}};
+    monetaryCells:ledger.cells,relationships,...(hybrid?{transitionCeiling:hybrid}:{}),...(modernFloor?{modernFloor}:{}),...(cap?{historicalCeiling:cap.ceiling,ceilingDays:cap.ceilingDays}:{}),...(combinedMinimumUpperBound!==undefined?{combinedMinimumUpperBound}:{})}};
 }
 
 /** Issueable scope for the new capped component only. Year-wide legacy

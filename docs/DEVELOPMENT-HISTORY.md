@@ -573,3 +573,9 @@ malformed/ambiguous evidence. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
   propagate an unresolved aggregate fallback, and retain shared-month
   service guard, annual ledger/netting and scoped acceptance. No new uplift
   or low-pay composition, legal evidence promotion or release-gate change.
+
+- Phase 235: compose disjoint ordinary absence components in the 1992–93
+  transition, using shared monthly and daily allocation bounds with explicit
+  conditional source attribution. Preserve uncapped amounts, original gross,
+  pre-1997 service and single-source behaviour. No partial monthly allocation,
+  new rates, independent official result or release-gate change.
