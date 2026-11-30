@@ -1,3 +1,4 @@
+import {ordinaryAbsencePreparation,type AbsenceFailure} from './ordinary-absence.js';
 import {legacyAssumptionAccepted,type PreparationAcceptance} from './preparation-contracts.js';
 import {concurrentEfoScenario,type ConcurrentEfoTrace} from './concurrent-efo-scenario.js';
 import {cooperativeScenario,type CooperativeScenarioTrace} from './cooperative-scenario.js';
@@ -51,7 +52,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'cooperative-scenario'; row:PensionRow; trace:CooperativeScenarioTrace}
   | {status:'sequential-1996-scenario'; row:PensionRow; trace:Sequential1996Trace}
   | {status:'no-records'|'outside-document'}
-  | {status:'unavailable'; issues:readonly ReviewCode[]}
+  | {status:'unavailable'; issues:readonly ReviewCode[]; absenceFailure?:AbsenceFailure}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
 export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-cooperative-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-ekho-scenario'|'confirmed-overlapping-wage-scenario'|'confirmed-concurrent-mandate-scenario'|'confirmed-historical-unpaid-leave'|'confirmed-1993-jenyi-sickness'|'confirmed-concurrent-efo-scenario';
@@ -117,6 +118,14 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     if(mandate) {years.push({year,status:'concurrent-mandate-scenario',...mandate});continue;}
     const cooperative=legacyAssumptionAccepted(review,year,'cooperative',acceptance)?cooperativeScenario(review,entry):undefined;
     if(cooperative) {years.push({year,status:'cooperative-scenario',...cooperative});continue;}
+    const absence=ordinaryAbsencePreparation(review,entry);
+    if(absence.status==='prepared') {
+      const {row,trace,proportionalService}=absence;
+      years.push({year,status:'partial-insurance-baseline',row,trace,...(proportionalService?{proportionalService}:{})});continue;
+    }
+    if(absence.status==='unresolved') {
+      years.push({year,status:'unavailable',issues:[...issues],absenceFailure:absence.reason});continue;
+    }
     // Never pass unresolved same-family earnings, EKHO or profit-share evidence to a preparer.
     if(issues.includes('overlapping-earnings')||issues.includes('ekho-unresolved')||issues.includes('kata-unresolved')||issues.includes('agricultural-producer-unresolved')||issues.includes('agricultural-cooperative-unresolved')||issues.includes('casual-employment-unresolved')||issues.includes('sole-proprietor-regime-unresolved')||issues.includes('paid-sick-leave-unresolved')||issues.includes('profit-share')) {
       years.push({year,status:'unavailable',issues:[...issues]});continue;

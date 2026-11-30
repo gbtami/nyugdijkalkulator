@@ -509,3 +509,15 @@ and test independently confirmed rules through complete synthetic careers.
 Introduce a field-accounting validator and compare a synthetic ledger against
 existing prepared annual values; runtime component aggregation is still pending.
 No legal evidence upgrade, calculation coverage increase or release-gate change.
+
+### Phase 227 — first general ordinary absence migration
+
+Separate interval/count reconciliation from the 2013–2019 uncapped ordinary
+income adapter. Aggregate wages and bonuses via the monetary ledger at runtime;
+retain source contributions as corroboration, not earnings. Reconcile service
+and divisor independently; count-only absence with full-period minimum covered
+by regular pay needs no fictional dates. Reject ambiguous ownership, conflicting
+service, unknown low-pay reference or unresolved bonus/service treatment. Test
+complete invented careers in every year of the window, including partial and
+leap years, and legacy parity. Other monetary regimes and clean exact/full-year
+sickness remain on existing paths. No release-gate change.

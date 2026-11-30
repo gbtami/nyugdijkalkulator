@@ -212,3 +212,19 @@ changing eligibility, pass invented layouts through `reviewRegistry` and
 recognised service, amount-service, ceiling days and earning days. Keep
 transition/missing-source rejection tests and the legacy adapter until its
 supported and rejected cases are covered.
+
+### Phase 227 — first runtime migration
+
+`ordinary-absence.ts` separates calendar reconciliation (typed exact/count-only
+absences, recognised-day deficit and earning days) from the dated monetary
+adapter. The latter uses `accountMonetaryCells` to produce the actual annual
+inputs in the existing uncapped 2013–2019 ordinary regime. Exact leave and
+count-only absence cases now share the same rule, with no sample-year list;
+see [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md) for precise evidence bounds.
+A sufficient full-period minimum-wage check permits missing exact dates without
+inventing them, but low-pay count-only and unresolved bonus/service comparisons
+remain unavailable. This is one migrated component, not yet support for all
+historical regimes or composition with EFO/mandates. Existing historical and
+clean exact-sickness adapters remain until separately migrated. The ledger
+is now authoritative for gross totals in this path only. Scoped acceptance
+for multi-rule composition and the legacy UI migration remain pending.

@@ -506,3 +506,15 @@ supports the reduced-cap hypothesis; exact 2000 effective consolidation
 unavailable. Existing ORD-08/MW-01/SRV-05 apply. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
 Explicit opt-in and combined cap check; no new rate, no unverified general
 allocation, no release approval or independent award validation.
+
+Phase 227 **SRV-05/06/11, MW-01 (D)**: reusable absence reconciliation and
+whole-cell ordinary earnings aggregation, existing 2013–2019 ordinary income
+regime, 2026 award preview. Tny §§22(10),38(1)(e),39,42,43 (2026-09-27),
+Vhr §§16,56 (2026-07-01); old Tbj §24(2)–(3) repeal, 2012 CLXXVIII §305
+point 2 and §303 (Tbj §65/C transition). No new rates, no complete exception
+or historical field audit. Count-only within a unique employment envelope
+requires sufficient regular pay against the full-period minimum upper bound;
+exact bonus-bearing case also requires sufficient regular pay. Calendar
+component is not a historical income selector. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md)
+phase 227 for exclusions, tests and remaining gaps. Synthetic end-to-end
+validation only, no evidence-level or release-gate upgrade.

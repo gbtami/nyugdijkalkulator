@@ -140,3 +140,80 @@ regular wage, negative bonus, inconsistent leave and monetary evidence,
 service mismatch and private export refusal. A de-identified developer
 sample motivates the scenario; no real records are committed and no
 independent award validation is claimed.
+
+## Phase 227 — reusable ordinary absence reconciliation
+
+First migration of the preparation architecture, for the existing ordinary
+uncapped 2013-01-01–2019-12-31 income regime and 2026 commencement only. This
+is not an absence-law cutoff: the calendar component is independent of the
+income regime. The capped years through 2012 and the 2020 contribution-law
+transition (including the September monthly floor) need their own monetary
+components before the new path may be used there. No new historical rate or
+eligibility claim. In particular do not enable 1988–1989 pension preparation
+merely because their absence-day geometry can now be reconciled.
+
+Award-date authority: [Tny §§22(10),38(1)(e),39,42(1),43(1), effective
+2026-09-27](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103), and
+[Vhr §§16(1)–(3),56(1)–(2), effective 2026-07-01](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.100).
+The absence treatment and proportional comparison are distinct. Reuse
+SRV-01/05/06/08/10/11 and MW-01 and the existing ordinary netting; old Tbj
+§24(2)–(3) repealed by 2012 CLXXVIII §305 point 2, see [historical consolidated
+Tbj §24 and note 166, §65/C and note 432](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.67).
+The latter preserves the 2012 rules for specified December 2012 income
+received by 2013-01-10; use the existing ordinary reported-period assumption,
+not a claim to reconstruct payment dates or to settle transition arrears.
+No complete historical exception/field-interpretation audit is claimed.
+
+`reconcileOrdinaryAbsences` accepts an already uniquely matched relationship,
+its reported recognised count, and typed absence intervals/counts. It validates
+real calendar dates, containment, disjointness and recognised-service deficit.
+Exact leave and sickness intervals may be combined; only unpaid leave reduces
+recognised service. For a count smaller than the reported envelope, the first
+migration requires that the envelope equals the employment period and there
+are no other absence records. Treat the explicit count as an aggregate, not
+as evidence of exact absence dates. Multiple unlocated counts, unlabelled
+absence, ambiguous ownership, inconsistent service, conflicting regimes or
+nonzero absence money remain unresolved. The single relationship restriction
+is an evidence/implementation boundary, not a law that forbids concurrent
+employment. Exact zero-day/full-absence years retain their previous preparers.
+
+`ordinaryAbsencePreparation` consumes the source references from the annual
+review, with existing ordinary wage-as-base/no-special-regime assumptions.
+It migrates the previously supported modern partial-insurance cases and
+also accepts count-only ordinary leave or sickness, including partial-year
+employment. No proportional reduction is needed if regular wage alone meets
+the entire employment period's minimum-wage reference. This is a sufficient
+upper bound even when the locations of the missing days are unknown: a full
+month costs 30 thirtieths, and removing any day leaves at most 30; removing
+paid days in a partial month also cannot increase the reference. If that
+sufficient test fails, withhold rather than place the absences. For exact
+intervals use the existing proportional calculation, including sickness-day
+add-back. For bonus-bearing records require regular pay alone to establish
+full amount service, otherwise withhold pending verified treatment of the
+bonus for the proportional comparison. No assumption token is added: these
+are evidence-bound decisions under the already disclosed ordinary baseline
+assumptions, not a new opt-in scenario. Existing historical conditional
+adapters and clean exact-sickness/full-year paths remain; this is not yet a
+fully composable annual pipeline.
+
+The runtime preparer obtains regular/bonus/exempt amounts directly from the
+whole-cell ledger (not an after-the-fact trace): every source monetary cell
+has one decision, the reported contribution is informational corroboration
+and not a second earning or a computed deduction. Blank irrelevant cells
+are distinct from zero. The amount-specific service reduction is applied to
+already recognised days once. The UI identifies count-only evidence and the
+upper-bound minimum reference; ambiguous owner and insufficient dates/base
+for the service comparison have distinct failure reasons. No new public
+release or authentic-document validation is implied.
+
+Independent synthetic cases cover all seven years, full and partial periods,
+leap years, exact and count-only leave/sickness, regular plus bonus plus
+reported contribution, service-deficit reconciliation, malformed/missing
+fields, multiple/concurrent relationships, regime endpoints and cross-year
+absence envelopes. The complete comparison matches exact versus count-only
+where the regular-wage threshold proves full service; legacy modern exact
+leave outputs match after excluding the newly added monetary trace. The
+old blanket bonus rejection is replaced by a low-pay bonus rejection. The
+calendar geometry also passes a pre-1992 synthetic case without activating
+historical pension netting. No independent new MÁK final amount or full
+historical boundary audit. Synthetic-only public release gate unchanged.

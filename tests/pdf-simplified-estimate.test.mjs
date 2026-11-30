@@ -1,3 +1,5 @@
+import {ordinaryAbsencePreparation,reconcileOrdinaryAbsences} from '../dist/pdf/ordinary-absence.js';
+import {partialInsuranceBaseline} from '../dist/pdf/partial-insurance-baseline.js';
 import {annualSourceRefs,confirmPreparationAssumption,missingPreparationAssumptions,accountMonetaryCells,monetaryFields} from '../dist/pdf/preparation-contracts.js';
 import {sourceRecordsForYear} from '../dist/pdf/source-records.js';
 import {coverageAudit} from '../scripts/pdf-coverage-audit.mjs';
@@ -1319,7 +1321,7 @@ for(const [name,modify] of [
  ['duplicate absence',l=>l.earnings.push({...l.earnings.at(-1),serial:51})],
  ['paid absence',l=>l.earnings.at(-1).regular=100],
  ['zero wage',l=>l.earnings.find(w=>w.start==='2016-01-01').regular=0],
- ['bonus',l=>l.earnings.find(w=>w.start==='2016-01-01').bonus=100],
+ ['bonus with unresolved low-pay service',l=>Object.assign(l.earnings.find(w=>w.start==='2016-01-01'),{regular:10000,bonus:100})],
  ['EKHO hint',l=>l.earnings.at(-1).ekhoEvidence=true],
  ['other insurance',l=>l.insurance.push({...l.insurance[10],serial:51,recognisedDays:0})],
  ['cross-year insurance',l=>l.insurance[10].start='2015-12-31'],
@@ -4309,4 +4311,75 @@ test('field ledger distinguishes absent, explicit zero, reported deduction and u
   assert.equal(result.cells.find(c=>c.source.field==='exemptRegular').value,null);
   const missing=accountMonetaryCells([row],decisions.map(d=>d.source.field==='exemptRegular'?{...d,role:'unresolved'}:d));
   assert.equal(missing.status,'unresolved');assert.ok(!('totals' in missing));
+});
+
+// Phase 227: independently invented histories, through review, annual
+// preparation and the complete 2026 estimation pipeline. No authentic fixtures.
+function absenceCareer(y,kind,mode,{regular=4800000,bonus=25000,partial=false}={}) {
+  const l=career(),w=l.earnings.find(r=>r.start===`${y}-01-01`),i=l.insurance.find(r=>r.start===w.start);
+  if(partial) {w.start=i.start=`${y}-02-14`;w.end=i.end=`${y}-11-17`;}
+  Object.assign(w,{regular,bonus,paidPensionContribution:123456});
+  i.recognisedDays=days(i.start,i.end)-(kind==='leave'?7:0);
+  l.earnings.push(wage(y,{serial:999,category:'unpaid',regular:null,
+    ...(kind==='leave'?{unpaidLeave:true}:{sicknessBenefit:true}),
+    start:mode==='count'?w.start:`${y}-03-05`,end:mode==='count'?w.end:`${y}-03-11`,unpaidDays:7}));
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
+  return l;
+}
+for(const y of [2013,2014,2015,2016,2017,2018,2019])for(const kind of ['leave','sickness'])for(const partial of [false,true])test(`count-only ${kind} in ${y}, partial=${partial}, uses count and not invented dates`,()=>{
+  const l=absenceCareer(y,kind,'count',{partial}),r=get(l),before=structuredClone(r),p=prepareSimplifiedPdf(r);
+  assert.equal(p.status,'prepared');const e=year(p,y),i=l.insurance.find(r=>r.start.startsWith(String(y)));
+  const n=days(i.start,i.end);assert.deepEqual(e.row,{year:y,regular:4800000,bonus:25000,exempt:0,days:n-7});
+  assert.equal(e.trace.countOnlyAbsenceDays,7);assert.equal(e.trace.minimumIsUpperBound,true);
+  assert.equal(e.trace.recognisedDays,n-(kind==='leave'?7:0));assert.equal(e.proportionalService,undefined);
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  assert.equal(p.input.serviceDays,total);assert.equal(p.input.amountServiceDays,total);
+  assert.equal(p.input.earnings.reduce((n,row)=>n+row.days,0),total-(kind==='sickness'?7:0));
+  const compared=estimatePdfComparison(r);assert.equal(compared.status,'calculated');
+  const exact=get(absenceCareer(y,kind,'exact',{partial})),exactResult=estimatePdfComparison(exact);
+  assert.equal(exactResult.status,'calculated');assert.deepEqual(compared.result,exactResult.result);
+  assert.deepEqual(r,before);
+});
+for(const y of [2013,2014,2015,2016,2017,2018,2019])test(`exact leave and bonus ${y} retain each cell and service once`,()=>{
+  const l=absenceCareer(y,'leave','exact'),r=get(l),p=prepareSimplifiedPdf(r),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(e.row.regular,4800000);assert.equal(e.row.bonus,25000);
+  const cells=e.trace.monetaryCells;assert.equal(cells.length,14);
+  assert.deepEqual(cells.filter(c=>c.value>0).map(c=>[c.source.field,c.role,c.value]),[['regular','regular',4800000],['bonus','bonus',25000],['paidPensionContribution','corroborating',123456]]);
+  assert.equal(p.input.serviceDays,7298);assert.equal(p.input.amountServiceDays,7298);
+  assert.equal(e.row.days,days(`${y}-01-01`,`${y}-12-31`)-7);assert.equal(estimatePdfComparison(r).status,'calculated');
+});
+for(const y of [2013,2014,2015,2016,2017,2018,2019])test(`legacy exact leave parity ${y}`,()=>{
+  const r=get(partialLeaveCareer(y)),entry=year(r,y),legacy=partialInsuranceBaseline(r,entry),next=ordinaryAbsencePreparation(r,entry);
+  assert.equal(next.status,'prepared');const {monetaryCells,...trace}=next.trace;assert.deepEqual({...next,trace,status:undefined},{...legacy,status:undefined});
+});
+for(const y of [2012,2020,2021])test(`count-only sickness ${y} outside migrated income interval`,()=>{
+  const r=get(absenceCareer(y,'sickness','count'));withheld(r,'unresolved-years');
+});
+test('count-only sickness below full-interval minimum withholds service inference',()=>{
+  const r=get(absenceCareer(2018,'sickness','count',{regular:200000,bonus:0})),p=withheld(r,'unresolved-years');
+  assert.equal(year(p,2018).absenceFailure,'missing-date-for-minimum');
+});
+test('count-only absence with multiple concurrent wage relationships has no unique owner',()=>{
+  const l=absenceCareer(2015,'sickness','count');
+  l.earnings.push(wage(2015,{serial:1000,start:'2015-03-01',end:'2015-03-31',regular:200000}));
+  l.insurance.push(insurance(l.earnings.at(-1),{serial:1000}));
+  const p=withheld(get(l),'unresolved-years');assert.equal(year(p,2015).absenceFailure,'ambiguous-owner');
+});
+for(const [name,mutate] of [
+  ['count exceeds envelope',l=>l.earnings.at(-1).unpaidDays=367],
+  ['count not integer',l=>l.earnings.at(-1).unpaidDays=1.5],
+  ['missing count',l=>l.earnings.at(-1).unpaidDays=null],
+  ['missing regular',l=>l.earnings.find(w=>w.start==='2016-01-01').regular=null],
+  ['nonzero absence money',l=>l.earnings.at(-1).paidPensionContribution=100],
+  ['invalid calendar date',l=>l.earnings.at(-1).start='2016-02-30'],
+  ['multiple unlocated counts',l=>l.earnings.push({...l.earnings.at(-1),serial:1000})],
+  ['cross-year envelope',l=>l.earnings.at(-1).start='2015-12-01'],
+  ['contradictory service',l=>{l.earnings.at(-1).unpaidDays=8;}],
+])test(`count-only leave rejects ${name}`,()=>withheld(get((()=>{const l=absenceCareer(2016,'leave','count');mutate(l);return l;})()),'unresolved-years'));
+test('reusable absence geometry is independent of historical income regime',()=>{
+  const period={start:'1988-01-01',end:'1988-12-31'};
+  const result=reconcileOrdinaryAbsences(period,366,[{...period,kind:'sickness',days:4}]);
+  assert.equal(result.status,'reconciled');assert.equal(result.divisorDays,362);assert.equal(result.recognisedDays,366);
+  assert.deepEqual(result.exactSickness,[]);
 });

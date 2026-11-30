@@ -1,3 +1,4 @@
+import type {AccountedMonetaryCell} from './preparation-contracts.js';
 import {dailyCeiling} from '../historical.js';
 import {supportedSickness} from './sickness-evidence.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
@@ -15,6 +16,9 @@ export interface PartialInsuranceTrace {
   paidPeriodMinimum:number;
   /** Present only in the opt-in capped historical cases. */
   historicalCeiling?:number;
+  countOnlyAbsenceDays?:number;
+  minimumIsUpperBound?:true;
+  monetaryCells?:readonly AccountedMonetaryCell[];
   assumedUnidentifiedAbsenceDays?:number;
 }
 
