@@ -567,3 +567,9 @@ malformed/ambiguous evidence. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
   or at the combined ceiling and reject excess without allocation. Retain
   record-scoped acceptance, historical evidence restrictions, service guards
   and legacy paths; synthetic complete careers across all 19 years.
+
+- Phase 234: compose disjoint ordinary absence components for 2020–2026.
+  Evaluate monthly floor evidence per relationship, preserve local traces,
+  propagate an unresolved aggregate fallback, and retain shared-month
+  service guard, annual ledger/netting and scoped acceptance. No new uplift
+  or low-pay composition, legal evidence promotion or release-gate change.

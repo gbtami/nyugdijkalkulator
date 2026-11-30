@@ -549,3 +549,14 @@ Shared annual cap under explicit source/payment/non-contributory-day
 assumptions; no independent employer allocation, refund reconstruction or
 above-cap clipping. See PARTIAL-INSURANCE phase 233 for exclusions and tests.
 No new rates, completed amendment audit, independent amount or release approval.
+
+Phase 234 **ORD-08 / SRV-05/06/08/10/11, MW-01 (D, conditional)**: extend
+Phase 231's 2020–2026 ordinary absence/floor assumptions to disjoint matched
+ordinary periods for 2026 awards. Reuse new Tbj §§27(2)–(3), 77(1), 104(7),
+old Tbj §19(2)–(3), Tny §§22(1)(h),39 and Vhr §56 references in
+PARTIAL-INSURANCE phase 231; original Tbj §27(2) rechecked. Local floor screens
+precede annual aggregation; any assumed multi-month no-uplift stays flagged.
+Full-service, scope and source-accounting restrictions retained; no floor
+uplift, allocation, exemption or evidence-status expansion. See
+PARTIAL-INSURANCE phase 234. Synthetic end-to-end tests, no new independent
+award observations or public release approval.

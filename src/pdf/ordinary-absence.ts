@@ -54,9 +54,9 @@ export interface OrdinaryAbsenceTrace {
   transitionCeiling?:{ceiling:number|null;cappedPeriodMonths:number;dailyPeriodDays:number;allocationSafeCeiling:number|null};
   countOnlyAbsenceDays?:number;
   minimumIsUpperBound?:true;
-  modernFloor?:NonNullable<ReturnType<typeof ordinaryModernFloor>>;
+  modernFloor?:NonNullable<ReturnType<typeof ordinaryModernFloor>>|{mode:'composed-no-uplift'};
   monetaryCells:readonly AccountedMonetaryCell[];
-  relationships?:readonly {insurance:{page:number;serial:number};wage:{page:number;serial:number};absences:readonly {page:number;serial:number}[];calendarDays:number;recognisedDays:number;divisorDays:number;paidPeriodMinimum?:number;minimumIsUpperBound?:true}[];
+  relationships?:readonly {insurance:{page:number;serial:number};wage:{page:number;serial:number};absences:readonly {page:number;serial:number}[];calendarDays:number;recognisedDays:number;divisorDays:number;paidPeriodMinimum?:number;minimumIsUpperBound?:true;modernFloor?:NonNullable<ReturnType<typeof ordinaryModernFloor>>}[];
   combinedMinimumUpperBound?:number;
 }
 export type OrdinaryAbsencePreparation={status:'not-applicable'}|{status:'unresolved';reason:AbsenceFailure}|{
@@ -81,7 +81,7 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
   const absences=earnings.filter(r=>r.category==='unpaid'),wages=earnings.filter(r=>r.category==='employee');
   if(!absences.some(a=>absenceHint(a)))return {status:'not-applicable'};
   if(insurance.length!==1||wages.length!==1) {
-    if(early||capped||year>=2013&&year<=2019)return composeDisjointOrdinary(review,entry,insurance,wages,absences,earnings);
+    if(early||capped||year>=2013&&year<=2026)return composeDisjointOrdinary(review,entry,insurance,wages,absences,earnings);
     return fail('ambiguous-owner');
   }
   const i=insurance[0]!,w=wages[0]!;
@@ -155,12 +155,12 @@ function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,ab
 }
 
 /** First composition migration: disjoint, exactly matched employee periods
- * in the existing uncapped and daily-ceiling regimes. Dates establish
+ * in the existing uncapped, daily-ceiling and modern floor regimes. Dates establish
  * unambiguous ownership, not employer identity. For capped years defer the
  * cap until all nonoverlapping periods and monetary cells are accounted for.
  * Concurrent service and above-cap allocation remain unresolved. */
 function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insurance:readonly InsuranceRow[],wages:readonly EarningsRow[],absences:readonly EarningsRow[],earnings:readonly EarningsRow[]):OrdinaryAbsencePreparation {
-  const {year,issues}=entry,capped=year>=1994&&year<=2012;
+  const {year,issues}=entry,capped=year>=1994&&year<=2012,modern=year>=2020&&year<=2026;
   if(insurance.length<2||insurance.length!==wages.length)return fail('ambiguous-owner');
   const ordered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
   if(ordered.some((i,k)=>k>0&&i.start<=ordered[k-1]!.end))return fail('ambiguous-owner');
@@ -190,7 +190,8 @@ function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insura
     relationships.push({insurance:{page:i.page,serial:i.serial},wage:{page:w.page,serial:w.serial},calendarDays:component.trace.calendarDays,
       recognisedDays:component.trace.recognisedDays,divisorDays:component.row.days,absences:owned.map(({page,serial})=>({page,serial})),
       ...(component.trace.paidPeriodMinimum!==undefined?{paidPeriodMinimum:component.trace.paidPeriodMinimum}:{}),
-      ...(component.trace.minimumIsUpperBound?{minimumIsUpperBound:true as const}:{})});
+      ...(component.trace.minimumIsUpperBound?{minimumIsUpperBound:true as const}:{}),
+      ...(component.trace.modernFloor&&component.trace.modernFloor.mode!=='composed-no-uplift'?{modernFloor:component.trace.modernFloor}:{})});
   }
   if(used.size!==earnings.length)return fail('ambiguous-owner');
   // Revalidate the combined ledger against ALL annual monetary cells, not
@@ -217,10 +218,18 @@ function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insura
     if(!union||union.amountDays!==union.insuredDays)return fail('multiple-service-unresolved');
     combinedMinimumUpperBound=union.minimumWageTotal;
   }
+  // The monthly floor is relationship-specific. Never let a high wage in
+  // another contract cure an unresolved floor. Retain each local screen,
+  // and mark the annual fallback if ANY component depends on it.
+  const floors=relationships.map(r=>r.modernFloor);
+  if(modern&&floors.some(f=>!f))return fail('monthly-floor-unresolved');
+  const modernFloor:OrdinaryAbsenceTrace['modernFloor']=!modern?undefined:
+    floors.some(f=>f?.mode==='assumed-no-monthly-uplift')?{mode:'assumed-no-monthly-uplift'}:
+    floors.every(f=>f?.mode==='pre-floor')?{mode:'pre-floor'}:{mode:'composed-no-uplift'};
   return {status:'prepared',row:{year,regular,bonus,exempt,days:components.reduce((n,c)=>n+c.row.days,0),...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:{})},trace:{
     calendarDays:sum('calendarDays'),recognisedDays:sum('recognisedDays'),unpaidLeaveDays:sum('unpaidLeaveDays'),sicknessDays:sum('sicknessDays'),
     ...(countOnly?{countOnlyAbsenceDays:countOnly}:{}),...(profitShare?{historicalProfitShareGross:profitShare}:{}),
-    monetaryCells:ledger.cells,relationships,...(cap?{historicalCeiling:cap.ceiling,ceilingDays:cap.ceilingDays}:{}),...(combinedMinimumUpperBound!==undefined?{combinedMinimumUpperBound}:{})}};
+    monetaryCells:ledger.cells,relationships,...(modernFloor?{modernFloor}:{}),...(cap?{historicalCeiling:cap.ceiling,ceilingDays:cap.ceilingDays}:{}),...(combinedMinimumUpperBound!==undefined?{combinedMinimumUpperBound}:{})}};
 }
 
 /** Issueable scope for the new capped component only. Year-wide legacy

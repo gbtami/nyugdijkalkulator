@@ -464,3 +464,39 @@ missing contribution, low pay, overlap, unowned absence and conflicting
 service. Legacy single-source and clean no-absence paths remain. No concurrent
 or mixed-regime cap allocation, no evidence promotion or public release change,
 and no independent award amount.
+
+### Phase 234 — modern floor composition (2020–2026 income, 2026 award)
+
+Reuse Phase 231's legal interval, ordinary non-exempt employee assumptions
+and Tbj §§27(2)–(3), 77(1), 104(7) evidence; the original §27(2) relationship
+start/end and partial-month exclusions were rechecked on 2026-11-30
+([original text](https://njt.jog.gov.hu/jogszabaly/2019-122-00-00.0)).
+Do not treat the floor as an annual shared limit or offset one contract's
+shortfall with another's wages. The relationship-level floor screen runs
+before annual aggregation, including on absence-free components. This
+migration is confined to the existing absence-review trigger, disjoint
+exactly matched same-year ordinary periods, all source cells accounted for,
+no unexplained service deficit, and full amount service under each component
+and the combined shared-month reference where applicable.
+
+Each relationship retains its pre-floor, single-month no-uplift reference
+or explicit multi-month no-uplift fallback. All-pre-floor composition has
+no floor correction; independently checked single-month references (possibly
+alongside pre-floor periods) have `composed-no-uplift`; any multi-month fallback
+makes the annual floor unresolved even after scoped acceptance. These are
+conditional ordinary assumptions, not proof of actual payroll reporting.
+No pooled floor, no inferred exemptions or employer identity, no new uplift
+or low-pay multi-relationship service algorithm. Same-month partial periods
+are evaluated separately; the combined minimum bound is a distinct service
+check, not a floor calculation. The annual ledger and tax calculation run
+once; no new contribution rates or deductions. Confirm `modern-ordinary-absence`
+over all relevant source records; no year-only or partial-scope acceptance.
+
+Synthetic complete-career tests cover 2020–2026, 2026 partial award year,
+exact/count-only parity, ordering, mixed pre-/post-floor periods, independent
+single-month floors, high pay unable to cure a separate shortfall, shared
+February, unresolved low-pay service, malformed/ambiguous ownership and
+local UI trace. Retain the previous single-period and legacy clean paths.
+The full historical amendment, exemption, payment allocation and source-field
+semantics audit remains open (D); no independent official award validation
+or public release approval.

@@ -329,3 +329,15 @@ post-1996 full-service guards and no above-cap allocation. See
 [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md) for the legal/evidence boundary.
 Concurrent relationships, early hybrid ceilings and modern monthly floors
 remain separate composition migrations.
+
+### Phase 234 — relationship-local modern floor composition
+
+Extend the existing disjoint ordinary absence composition to 2020–2026
+under Phase 231 assumptions. Apply `ordinaryModernFloor` to each matched
+component before annual aggregation, preserve each screen in the relationship
+trace and propagate any assumed multi-month no-uplift to the annual result.
+Do not pool wages to satisfy a different relationship's floor. Retain full
+amount-service and shared-month minimum bounds, record-scoped acceptance,
+annual monetary accounting and annual netting. No new uplift, concurrent
+service or low-pay composition rules. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
+The 1992–93 transition remains a separate shared-ceiling migration.

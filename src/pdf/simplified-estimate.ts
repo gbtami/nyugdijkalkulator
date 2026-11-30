@@ -239,7 +239,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     if(floor&&ordinary) {
       entry.contributionFloor=floor;
       entry.row={...entry.row,regular:floor.pensionBase};
-    } else if('row' in entry&&!(entry.status==='partial-insurance-baseline'&&entry.trace.modernFloor?.mode==='single-month-no-uplift')&&entry.year>=2020&&sourceRecordsForYear(review,entry.year).earnings.some(e=>e.category==='employee'&&e.end>='2020-09-01')) {
+    } else if('row' in entry&&!(entry.status==='partial-insurance-baseline'&&(entry.trace.modernFloor?.mode==='single-month-no-uplift'||entry.trace.modernFloor?.mode==='composed-no-uplift'))&&entry.year>=2020&&sourceRecordsForYear(review,entry.year).earnings.some(e=>e.category==='employee'&&e.end>='2020-09-01')) {
       entry.contributionFloorUnresolved=true;
     }
     // Tny 43(1) establishes unique service days, not how overlapping

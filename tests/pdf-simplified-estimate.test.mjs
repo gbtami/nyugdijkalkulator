@@ -4883,3 +4883,123 @@ test('shared cap confirmation must include every relationship and absence source
   assert.equal(year(prepareSimplifiedPdf(r,{confirmations:[confirmPreparationAssumption(r,subset)],legacyYears:[2012]}),2012).status,'unavailable');
   assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
 });
+
+// Phase 234: floors are evaluated before aggregation, on each matched period.
+function modernComposedCareer(y,mode='count') {
+  const l=composedOrdinaryCareer(y,mode);
+  if(y===2026) {
+    l.earnings[2].end='2026-11-30';
+    l.insurance[2]=insurance(l.earnings[2]);
+    l.serviceStatements[0].end='2026-11-30';
+    resetComposedService(l);
+  }
+  return l;
+}
+function resetComposedService(l) {
+  const n=l.insurance.reduce((s,i)=>s+i.recognisedDays,0);
+  Object.assign(l.serviceStatements[0],{years:Math.floor(n/365),days:n%365});
+}
+function modernCompositionAcceptance(r,y) {
+  const scope=ordinaryAbsenceScope(r,year(r,y));
+  assert.ok(scope,JSON.stringify({issues:year(r,y).issues,decision:ordinaryAbsencePreparation(r,year(r,y))}));
+  assert.equal(scope.rule,'modern-ordinary-absence');
+  return {confirmations:[confirmPreparationAssumption(r,scope)]};
+}
+for(let y=2020;y<=2026;y++)test(`modern disjoint ordinary periods compose in ${y}`,()=>{
+  const l=modernComposedCareer(y),r=get(l),accepted=modernCompositionAcceptance(r,y);
+  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  const p=prepareSimplifiedPdf(r,accepted),e=year(p,y);
+  assert.equal(p.status,'prepared');
+  const calendar=l.earnings.slice(0,3).reduce((n,w)=>n+days(w.start,w.end),0);
+  assert.deepEqual(e.row,{year:y,regular:5000000,bonus:70000,exempt:0,days:calendar-10});
+  assert.equal(e.trace.recognisedDays,calendar-4);assert.equal(e.trace.monetaryCells.length,35);
+  assert.equal(e.trace.monetaryCells.filter(c=>c.role==='corroborating').length,3);
+  assert.deepEqual(e.trace.relationships.map(c=>c.absences.map(a=>a.serial)),[[904],[905],[]]);
+  assert.deepEqual(e.trace.relationships.map(c=>c.modernFloor.mode),[y===2020?'pre-floor':'assumed-no-monthly-uplift','assumed-no-monthly-uplift',y===2026?'single-month-no-uplift':'assumed-no-monthly-uplift']);
+  assert.equal(e.trace.modernFloor.mode,'assumed-no-monthly-uplift');assert.equal(e.contributionFloorUnresolved,true);
+  assert.equal(p.input.serviceDays,l.insurance.reduce((n,i)=>n+i.recognisedDays,0));assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  const result=estimatePdfComparison(r,accepted);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  assert.equal(result.result.simplified.annual.find(a=>a.year===y).net,netEarnings(e.row).net);
+  const exact=get(modernComposedCareer(y,'exact'));assert.deepEqual(estimatePdfComparison(exact,modernCompositionAcceptance(exact,y)).result,result.result);
+  l.earnings.reverse();l.insurance.reverse();const reversed=get(l);
+  assert.deepEqual(estimatePdfComparison(reversed,modernCompositionAcceptance(reversed,y)).result,result.result);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+});
+// One period before the September transition, two in the floor regime. Both
+// post-transition records have a separately established monthly reference.
+function modernMonthlyComposition(mode='exact') {
+  const l=modernComposedCareer(2020,mode),[a,b,c,leave,sick]=l.earnings;
+  Object.assign(a,{start:'2020-07-01',end:'2020-08-31',regular:600000,bonus:25000});
+  Object.assign(b,{start:'2020-09-01',end:'2020-09-30',regular:200000,bonus:45000});
+  Object.assign(c,{start:'2020-10-01',end:'2020-10-31',regular:200000,bonus:0});
+  Object.assign(leave,{start:mode==='count'?a.start:'2020-07-05',end:mode==='count'?a.end:'2020-07-08'});
+  Object.assign(sick,{start:mode==='count'?b.start:'2020-09-01',end:mode==='count'?b.end:'2020-09-06'});
+  l.insurance[0]=insurance(a,{recognisedDays:58});l.insurance[1]=insurance(b);l.insurance[2]=insurance(c);
+  resetComposedService(l);return l;
+}
+test('modern composition retains independent monthly floor references across September 2020',()=>{
+  for(const mode of ['exact','count']) {
+    const r=get(modernMonthlyComposition(mode)),p=prepareSimplifiedPdf(r,modernCompositionAcceptance(r,2020)),e=year(p,2020);
+    assert.equal(p.status,'prepared');assert.deepEqual(e.row,{year:2020,regular:1000000,bonus:70000,exempt:0,days:113});
+    assert.deepEqual(e.trace.relationships.map(c=>c.modernFloor),[{mode:'pre-floor'},{mode:'single-month-no-uplift',floor:38640},{mode:'single-month-no-uplift',floor:48300}]);
+    assert.equal(e.trace.modernFloor.mode,'composed-no-uplift');assert.equal(e.contributionFloorUnresolved,undefined);
+    assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  }
+});
+test('modern composition cannot subsidise another relationship below its monthly floor',()=>{
+  const l=modernMonthlyComposition();l.earnings[1].regular=38639;l.earnings[1].bonus=0;l.earnings[0].regular=10000000;
+  const r=get(l);assert.equal(ordinaryAbsencePreparation(r,year(r,2020)).reason,'monthly-floor-unresolved');
+  assert.equal(ordinaryAbsenceScope(r,year(r,2020)),undefined);assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+});
+test('modern composition refuses individually reduced amount service rather than rounding and summing it',()=>{
+  const l=modernMonthlyComposition();l.earnings[1].regular=38640;l.earnings[1].bonus=0;
+  const r=get(l);assert.equal(ordinaryAbsencePreparation(r,year(r,2020)).reason,'multiple-service-unresolved');
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+});
+test('modern disjoint pre-floor periods require scoped acceptance but no floor fallback',()=>{
+  const l=modernMonthlyComposition(),c=l.earnings[2];
+  Object.assign(c,{start:'2020-02-01',end:'2020-02-29'});l.insurance[2]=insurance(c);
+  Object.assign(l.earnings[1],{start:'2020-06-01',end:'2020-06-30'});
+  Object.assign(l.earnings[4],{start:'2020-06-01',end:'2020-06-06'});l.insurance[1]=insurance(l.earnings[1]);resetComposedService(l);
+  const r=get(l),p=prepareSimplifiedPdf(r,modernCompositionAcceptance(r,2020));assert.equal(p.status,'prepared');
+  assert.equal(year(p,2020).trace.modernFloor.mode,'pre-floor');assert.equal(year(p,2020).contributionFloorUnresolved,undefined);
+});
+test('modern composition rejects partial record-scoped acceptance',()=>{
+  const r=get(modernComposedCareer(2024)),scope=ordinaryAbsenceScope(r,year(r,2024));assert.ok(scope);
+  const subset={...scope,sources:scope.sources.filter(s=>s.serial!==903)};
+  assert.equal(year(prepareSimplifiedPdf(r,{confirmations:[confirmPreparationAssumption(r,subset)],legacyYears:[2024]}),2024).status,'unavailable');
+});
+for(const [label,mutate] of [
+  ['overlapping relationships',l=>{l.insurance[1].start='2024-03-31';}],
+  ['unowned absence',l=>{l.earnings[3].end='2024-05-20';}],
+  ['low multi-month pay',l=>{l.earnings[2].regular=1000;l.earnings[0].regular=10000000;}],
+  ['special income',l=>{l.earnings[2].ekhoEvidence=true;}],
+  ['unexpected absence money',l=>{l.earnings[4].contributionBase=1;}],
+])test(`modern composition rejects ${label}`,()=>{
+  const l=modernComposedCareer(2024);mutate(l);const r=get(l);
+  assert.equal(ordinaryAbsenceScope(r,year(r,2024)),undefined);assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+});
+
+test('modern sequential partial relationships in the same February preserve separate floor and combined service checks',()=>{
+  const y=2021,l=modernComposedCareer(y),[a,b,c,leave,sick]=l.earnings;
+  Object.assign(a,{start:'2021-02-01',end:'2021-02-14',regular:78120,bonus:0});
+  Object.assign(b,{start:'2021-02-15',end:'2021-02-28',regular:78120,bonus:0});
+  Object.assign(c,{start:'2021-03-01',end:'2021-03-31',regular:167400,bonus:0});
+  Object.assign(leave,{start:a.start,end:a.end,unpaidDays:1});Object.assign(sick,{start:b.start,end:b.end,unpaidDays:1});
+  l.insurance[0]=insurance(a,{recognisedDays:13});l.insurance[1]=insurance(b);l.insurance[2]=insurance(c);resetComposedService(l);
+  let r=get(l);assert.equal(ordinaryAbsencePreparation(r,year(r,y)).reason,'multiple-service-unresolved');
+  a.regular+=11160;r=get(l);const p=prepareSimplifiedPdf(r,modernCompositionAcceptance(r,y)),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(e.row.days,57);assert.equal(e.trace.combinedMinimumUpperBound,334800);
+  assert.deepEqual(e.trace.relationships.map(c=>c.modernFloor.floor),[21762,21762,50220]);
+  assert.equal(e.trace.modernFloor.mode,'composed-no-uplift');assert.equal(e.contributionFloorUnresolved,undefined);
+});
+test('modern composed floor UI distinguishes local monthly references and aggregate fallback',async()=>{
+  for(const [layout,expected] of [[modernMonthlyComposition(),/egy hónap, ellenőrzött alsó határ/],[modernComposedCareer(2020),/havi többletalap hiánya feltételezett/]]) {
+    const r=get(layout),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2020: távollét és járulékalap – feltételes számítás');assert.ok(action);
+    const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+    try {
+      action.click();assert.match(previewText(view.replacement),expected);assert.match(previewText(view.replacement),/3 egymást nem átfedő/);
+    } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+  }
+});
