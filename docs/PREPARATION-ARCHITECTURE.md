@@ -368,3 +368,15 @@ Future migrations must resolve the capped interaction and independent EFO
 service/divisor days rather than merely extending the date range. Legal
 uncertainty belongs to developers; missing source facts may warrant clearly
 labelled estimates. Do not equate conditional acceptance with verified law.
+
+### Phase 237 — independently recognised EFO earning days
+
+Compose EFO-only periods and periods between ordinary employment components
+in the uncapped regime. The first-table service evidence must match the
+second-table EFO earning dates exactly and be fully recognised and disjoint.
+Add those days to the annual divisor only under a distinct provisional
+assumption; do not modify recognised service or apply ordinary proportional
+service to EFO. A second EFO component on already covered paid days adds no
+days. Do not infer missing dates or service from a monetary total. See
+[CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md) for unresolved divisor wording and
+netting, source guards and the evidence boundary. No cap integration yet.

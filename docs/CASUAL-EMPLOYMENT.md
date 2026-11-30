@@ -85,3 +85,52 @@ benefits and other income categories still require independent legal/day rules.
 Synthetic complete careers across 2013–2026, boundary amounts, separate
 confirmations, malformed/overlapping rows, reordered records and legacy amount
 parity are tested. No independent official pension amount or release change.
+
+## Phase 237 — independently recognised EFO days (conditional)
+
+For the 2026 award preview, extend the uncapped 2013–2026 composition to
+EFO-only years and EFO periods between ordinary jobs. The dated monetary
+references and theoretical-contribution corroboration are unchanged.
+[Efo §10(1)–(3)](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00)
+confers pension rights without ordinary insured status; the original and
+historical versions linked above establish this distinction. Tny §39(1)–(2)
+(2026-09-27 text) does not enumerate qualifying flat-levy EFO; retain the
+already recognised days for pension amount service, without applying the
+ordinary minimum-wage ratio. Tny §43(1) permits the same service interval
+only once. Vhr §12(1)(a) explicitly includes EFO for the women's preferential
+eligibility period, which is not itself a divisor rule.
+
+Tny §22(10) and [Vhr §16(1)–(3)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101)
+use the wording of insured earning days; the Efo §10 entitlement supports
+including the separately recognised earning days by interpretation, but
+neither provision explicitly sets out that EFO-only divisor case. The MÁK
+[earnings guide](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/utmutato-a-kereseti-adatok-rogzitesehez)
+pp. 3–4 treats the daily base as annual earnings; its separate
+[divisor guide](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/utmutato-az-osztonapok-kiszamitasahoz-es-rogzitesehez)
+pp. 1–2 describes ordinary insured days and gives no EFO-only example.
+Both guides inspected 2026-11-30. Do not claim that they establish the
+standalone EFO denominator. Keep this as an explicit provisional
+interpretation (U), not a newly verified statutory rule or applicant fact.
+
+`composedEfoPreparation` accepts independent days only with an exact
+same-date, fully recognised EFO relationship row in the first table, wholly
+disjoint from ordinary employment and other relationship rows; all source
+records must reconcile with the authoritative service statement. No new
+service days are created from earnings, no second addition to the statement,
+and no EFO minimum-wage proportional reduction. A nonoverlapping EFO earning
+row may still be covered by ordinary paid days under Phase 236; it then adds
+no divisor days. Multiple disjoint rows may coexist with both patterns.
+Reject missing, partial, extra or overlapping recognition, ambiguous absence
+ownership or EFO crossing an ordinary boundary. Generic EFO-only earnings
+without separate recognised service evidence remain unavailable. No claim
+that the paired source shape has been observed in a private PDF.
+
+The new `composed-efo-independent-days` scope contains the matched first-
+and second-table references; it is required in addition to the existing
+EFO netting and any ordinary no-monthly-uplift scopes. The annual preparer,
+local UI and coverage audit consume the same scope requirements. Both modes
+retain the existing provisional EFO annual netting fallback. No new 2010–12
+cap treatment, EFO subtype/eligibility inference, official form export,
+independent pension result or release approval. Synthetic end-to-end tests
+cover both new patterns in every year 2013–2026, mixed covered/independent
+EFO, source accounting, missing confirmations and contradictory evidence.

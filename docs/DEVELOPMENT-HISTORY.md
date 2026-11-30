@@ -585,3 +585,10 @@ malformed/ambiguous evidence. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
   statutory references, shared minimum/floor checks and annual ledger; require
   separate scoped EFO and monthly-floor assumptions. Retain legacy adapters,
   explicit unresolved EFO netting and independent EFO-day/ceiling restrictions.
+
+- Phase 237: extend uncapped EFO composition to independently recognised
+  EFO-only and between-job intervals. Require exact disjoint source pairing,
+  preserve statement service, and separately scope the provisional additional
+  divisor-day interpretation. Retain the EFO netting fallback, source ledger,
+  monthly-floor guards and capped-period restriction. Synthetic tests only
+  for the new source shape; no independent award or release-gate change.

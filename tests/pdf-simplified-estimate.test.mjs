@@ -5205,3 +5205,74 @@ test('fixed EFO component dates cover August 2010 onward but capped annual compo
     assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
   }
 });
+
+// Phase 237: independent earning days require matching recognised EFO
+// service records. Invented careers test both the denominator and the
+// authority's unchanged service total through the complete annual pipeline.
+function independentEfoCareer(y,only=false) {
+  const base=y>=2023?({2023:13000,2024:15000,2025:24400,2026:27200}[y]):5480;
+  const l=generalEfoCareer(y,`${y}-04-05`,base);
+  if(only) {
+    l.earnings=l.earnings.filter(w=>!w.start.startsWith(`${y}-`)||w.category==='casual-employment');
+    l.insurance=l.insurance.filter(i=>!i.start.startsWith(`${y}-`));
+  }
+  const e=l.earnings.at(-1);
+  l.insurance.push(insurance(e,{category:'casual-employment',casualEmploymentEvidence:true}));
+  resetComposedService(l);
+  return l;
+}
+for(let y=2013;y<=2026;y++)for(const only of [false,true])test(`recognised independent EFO days ${y}, ${only?'EFO-only':'between jobs'}`,()=>{
+  const l=independentEfoCareer(y,only),r=get(l),c=composedEfoPreparation(r,year(r,y));
+  assert.ok(c,JSON.stringify(year(r,y).issues));
+  const base=l.earnings.at(-1).contributionBase;
+  const ordinaryDays=only?0:l.earnings.slice(0,3).reduce((n,w)=>n+days(w.start,w.end),0)-10;
+  assert.deepEqual(c.row,{year:y,regular:(only?0:5000000)+base,bonus:only?0:70000,exempt:0,days:ordinaryDays+2});
+  assert.equal(c.trace.additionalEfoDays,2);
+  assert.equal(c.trace.efoDays,2);
+  assert.equal(c.trace.monetaryCells.length,only?7:42);
+  const dayScope=c.scopes.find(s=>s.rule==='composed-efo-independent-days');
+  assert.deepEqual(dayScope.sources,[{table:'insurance',page:1,serial:999},{table:'earnings',page:2,serial:999}]);
+  for(const scope of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable');
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);
+  assert.equal(p.status,'prepared');assert.deepEqual(year(p,y).row,c.row);
+  assert.ok(p.assumptions.includes('confirmed-independent-efo-days'));
+  const service=l.insurance.reduce((n,i)=>n+i.recognisedDays,0);
+  assert.equal(p.input.serviceDays,service);assert.equal(p.input.amountServiceDays,service);
+  const e=estimatePdfComparison(r,a);assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'conditional-calculated');
+  assert.equal(e.result.simplified.annual.find(a=>a.year===y).net,netEarnings(c.row).net);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  l.earnings.reverse();l.insurance.reverse();const reversed=get(l),rc=composedEfoPreparation(reversed,year(reversed,y));
+  assert.deepEqual(estimatePdfComparison(reversed,accepted(reversed,...rc.scopes)).result,e.result);
+});
+test('EFO inside and outside ordinary employment composes without adding service twice',()=>{
+  const l=independentEfoCareer(2018),e=l.earnings.at(-1);
+  l.earnings.push({...e,serial:998,start:'2018-03-01',end:'2018-03-02'});
+  const r=get(l),c=composedEfoPreparation(r,year(r,2018));assert.ok(c);
+  assert.equal(c.trace.efoDays,4);assert.equal(c.trace.additionalEfoDays,2);assert.equal(c.row.regular,5010960);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');
+  assert.equal(p.input.serviceDays,l.insurance.reduce((n,i)=>n+i.recognisedDays,0));
+  assert.equal(c.row.days,l.earnings.slice(0,3).reduce((n,w)=>n+days(w.start,w.end),0)-10+2);
+});
+for(const [name,mutate] of [
+  ['missing recognised counterpart',l=>l.insurance.pop()],
+  ['partial recognition',l=>l.insurance.at(-1).recognisedDays=1],
+  ['mismatched dates',l=>Object.assign(l.insurance.at(-1),{start:'2018-04-06',end:'2018-04-07'})],
+  ['unclassified counterpart',l=>delete l.insurance.at(-1).casualEmploymentEvidence],
+  ['unmatched extra recognition',l=>l.insurance.push({...l.insurance.at(-1),serial:998,start:'2018-04-10',end:'2018-04-11'})],
+  ['contradictory duplicate recognition',l=>l.insurance.push({...l.insurance.at(-1),serial:998})],
+  ['overlapping EFO earnings',l=>l.earnings.push({...l.earnings.at(-1),serial:998})],
+  ['crosses ordinary relationship',l=>{Object.assign(l.earnings.at(-1),{start:'2018-03-31',end:'2018-04-01'});Object.assign(l.insurance.at(-1),{start:'2018-03-31',end:'2018-04-01'});}],
+  ['ordinary employment without wage',l=>l.earnings.shift()],
+])test(`independent EFO rejects ${name}`,()=>{
+  const l=independentEfoCareer(2018);mutate(l);resetComposedService(l);const r=get(l);
+  assert.equal(composedEfoPreparation(r,year(r,2018)),undefined);assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+});
+test('independent EFO UI discloses the separate provisional day assumption',async()=>{
+  const r=get(independentEfoCareer(2025,true)),view=await renderPreview(r);
+  assert.match(previewText(view),/külön elismert EFO-napokat külön feltételezésként osztónapnak/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2025: EFO feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(previewFind(view.replacement,n=>n.className==='pdf-estimate-comparison'));assert.match(previewText(view.replacement),/2 külön elismert EFO-nap feltételezett osztónap/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

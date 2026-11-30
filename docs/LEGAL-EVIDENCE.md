@@ -568,3 +568,13 @@ see [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md) for precise scope and sources.
 Tny §22(6) / Vhr §15 EFO-specific deduction remains unverified (U). Reported
 theoretical contribution corroborates the pension base; it is not a deduction.
 No new service or ceiling interpretation, official validation or release gate.
+
+Phase 237 **ORD-31 (D/U)**: independently recognised EFO earning intervals in
+2013–2026, 2026 award preview. Efo §10(1)–(3), Tny §§39,43 and Vhr §12(1)(a)
+support distinguishing EFO pension rights from ordinary insurance and
+preserving separately recognised service. Tny §22(10)/Vhr §16 do not
+explicitly resolve EFO-only divisor days; the new scoped interpretation is
+provisional (U), not verified by MÁK's ordinary divisor guide. See
+[CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md) phase 237 for exact source pairing,
+legal and data boundaries. No new statutory rates or independent award
+observations. Public release gate unchanged.
