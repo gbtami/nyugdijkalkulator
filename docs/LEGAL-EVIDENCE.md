@@ -706,3 +706,31 @@ unchanged. Separate all-relationships-paid assumption, unique divisor and
 unchanged authority service. See [EKHO](EKHO.md#phase-254--overlapping-recognised-wage-and-ekho-periods-20062026-d).
 Synthetic validation only; source semantics and independent netting remain open.
 No release or export change.
+
+Phase 255 **ORD-14 / ORD-25 / ORD-31 (D/U, unchanged)**: first uncapped
+cross-family composition for 2013-01-01–2026-12-31 income before supported
+2026 award dates, with ordinary mandates excluded throughout 2020 and
+long-term mandates excluded. No new statutory rate, date or eligibility
+rule established. Reuse the effective-date evidence in
+[CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md) (2013–2019 standard
+mandate 17%; 2021–2026 unified 18.5%; phase 242),
+[CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md) (dated Efo §10(2) candidates;
+phase 240 unresolved pension-specific netting) and [EKHO](EKHO.md) (phases
+249–250, Ekho §§3–4,9, Tny §22(1)(g), 61% conversion and provisional 5.5%
+deduction on converted gross). Tny §22(6)–(7), Vhr §15: retain the existing
+annual aggregate notional tax; Tny §43 and Vhr §16(3): no additional days
+inferred from payment-only envelopes. These references carry the earlier
+source checkpoints and unresolved historical exceptions, not fresh legal
+verification or an official finding that the payments are eligible.
+Separate annual distinct-payment scope, family-record scopes, and wage
+monthly-floor no-uplift scope where needed. Explicit assumptions: separate
+insured ordinary mandate base and payment year, EFO reference base and
+ordinary netting fallback, full-rate original EKHO base and provisional
+netting, all ordinary days paid and full amount-service. Identical
+cross-label envelopes/bases, missing/ambiguous ownership, extra insurance,
+low-pay wage periods, absences, caps, independent special days, 2020
+mandate split and long-term mandates remain outside this path. Synthetic
+regressions cover all pair/triple combinations, aggregate rounding,
+multiple relationships, scope binding and rejection, annual subset guard,
+UI and audit. No independent authority or authentic field validation;
+public and official-form export gates remain unchanged.

@@ -1,3 +1,4 @@
+import {composedMixedRegimePreparation,type MixedRegimeTrace} from './mixed-regime-composition.js';
 import {composedEkhoPreparation} from './ekho-composition.js';
 import {composedMandatePreparation,type ComposedMandateTrace} from './mandate-composition.js';
 import {composedEfoPreparation} from './efo-composition.js';
@@ -47,6 +48,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'mixed-passive-sickness'; trace:PassiveSicknessTrace; row:PensionRow}
   | {status:'full-year-sickness'; trace:FullYearSicknessTrace}
   | {status:'missing-earnings-scenario'; recognisedDays:number}
+  | {status:'mixed-regime-scenario'; row:PensionRow; trace:MixedRegimeTrace}
   | {status:'composed-mandate-scenario'; row:PensionRow; trace:ComposedMandateTrace}
   | {status:'concurrent-mandate-scenario'; row:PensionRow; trace:ConcurrentMandateTrace}
   | {status:'concurrent-efo-scenario'; row:PensionRow; trace:ConcurrentEfoTrace}
@@ -59,7 +61,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'unavailable'; issues:readonly ReviewCode[]; absenceFailure?:AbsenceFailure}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-cooperative-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-ekho-scenario'|'confirmed-composed-ekho-scenario'|'confirmed-ekho-historical-ceiling'|'confirmed-ekho-ordinary-floor'|'confirmed-ekho-independent-service'|'confirmed-ekho-overlap-paid'|'confirmed-overlapping-wage-scenario'|'confirmed-composed-mandate-scenario'|'confirmed-mandate-2020-timing'|'confirmed-mandate-long-term-reported-base'|'confirmed-mandate-ordinary-floor'|'confirmed-mandate-pre1997-primary'|'confirmed-mandate-pre1997-secondary-exclusion'|'confirmed-mandate-independent-service'|'confirmed-mandate-historical-ceiling'|'confirmed-mandate-historical-standard'|'confirmed-concurrent-mandate-scenario'|'confirmed-historical-unpaid-leave'|'confirmed-capped-ordinary-absence'|'confirmed-modern-ordinary-absence'|'confirmed-transition-ordinary-absence'|'confirmed-1993-jenyi-sickness'|'confirmed-concurrent-efo-scenario'|'confirmed-independent-efo-days'|'confirmed-efo-historical-ceiling';
+export type BaselineAssumption = 'confirmed-mixed-regime-scenario'|'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-cooperative-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-ekho-scenario'|'confirmed-composed-ekho-scenario'|'confirmed-ekho-historical-ceiling'|'confirmed-ekho-ordinary-floor'|'confirmed-ekho-independent-service'|'confirmed-ekho-overlap-paid'|'confirmed-overlapping-wage-scenario'|'confirmed-composed-mandate-scenario'|'confirmed-mandate-2020-timing'|'confirmed-mandate-long-term-reported-base'|'confirmed-mandate-ordinary-floor'|'confirmed-mandate-pre1997-primary'|'confirmed-mandate-pre1997-secondary-exclusion'|'confirmed-mandate-independent-service'|'confirmed-mandate-historical-ceiling'|'confirmed-mandate-historical-standard'|'confirmed-concurrent-mandate-scenario'|'confirmed-historical-unpaid-leave'|'confirmed-capped-ordinary-absence'|'confirmed-modern-ordinary-absence'|'confirmed-transition-ordinary-absence'|'confirmed-1993-jenyi-sickness'|'confirmed-concurrent-efo-scenario'|'confirmed-independent-efo-days'|'confirmed-efo-historical-ceiling';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -116,6 +118,12 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     if([...source.insurance,...source.earnings].some(r=>r.category==='long-term-mandate')) {
       const composed='confirmations' in acceptance?composedMandatePreparation(review,entry):undefined;
       if(composed&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composed.scopes,acceptance).length===0)years.push({year,status:'composed-mandate-scenario',row:composed.row,trace:composed.trace});
+      else years.push({year,status:'unavailable',issues:[...issues]});
+      continue;
+    }
+    const mixedRegime=composedMixedRegimePreparation(review,entry);
+    if(mixedRegime) {
+      if('confirmations' in acceptance&&missingPreparationAssumptions(review,mixedRegime.scopes,acceptance).length===0)years.push({year,status:'mixed-regime-scenario',row:mixedRegime.row,trace:mixedRegime.trace});
       else years.push({year,status:'unavailable',issues:[...issues]});
       continue;
     }
@@ -250,6 +258,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
   if(years.some(y=>y.status==='composed-mandate-scenario'&&y.trace.longTerm))assumptions.push('confirmed-mandate-long-term-reported-base');
   if(years.some(y=>y.status==='composed-mandate-scenario'&&y.trace.assumedOrdinaryFloor))assumptions.push('confirmed-mandate-ordinary-floor');
   if(years.some(y=>y.status==='concurrent-mandate-scenario'))assumptions.push('confirmed-concurrent-mandate-scenario');
+  if(years.some(y=>y.status==='mixed-regime-scenario'))assumptions.push('confirmed-mixed-regime-scenario');
   if(years.some(y=>y.status==='concurrent-efo-scenario'))assumptions.push('confirmed-concurrent-efo-scenario');
   if(years.some(y=>y.status==='concurrent-efo-scenario'&&y.trace.historicalCeiling))assumptions.push('confirmed-efo-historical-ceiling');
   if(years.some(y=>y.status==='concurrent-efo-scenario'&&(y.trace.additionalEfoDays??0)>0))assumptions.push('confirmed-independent-efo-days');
@@ -278,7 +287,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     if(floor&&ordinary) {
       entry.contributionFloor=floor;
       entry.row={...entry.row,regular:floor.pensionBase};
-    } else if('row' in entry&&!(entry.status==='partial-insurance-baseline'&&(entry.trace.modernFloor?.mode==='single-month-no-uplift'||entry.trace.modernFloor?.mode==='composed-no-uplift'))&&!((entry.status==='concurrent-efo-scenario'||entry.status==='ekho-scenario')&&entry.trace.assumedOrdinaryFloor===false)&&entry.year>=2020&&sourceRecordsForYear(review,entry.year).earnings.some(e=>e.category==='employee'&&e.end>='2020-09-01')) {
+    } else if('row' in entry&&!(entry.status==='partial-insurance-baseline'&&(entry.trace.modernFloor?.mode==='single-month-no-uplift'||entry.trace.modernFloor?.mode==='composed-no-uplift'))&&!((entry.status==='concurrent-efo-scenario'||entry.status==='ekho-scenario'||entry.status==='mixed-regime-scenario')&&entry.trace.assumedOrdinaryFloor===false)&&entry.year>=2020&&sourceRecordsForYear(review,entry.year).earnings.some(e=>e.category==='employee'&&e.end>='2020-09-01')) {
       entry.contributionFloorUnresolved=true;
     }
     // Tny 43(1) establishes unique service days, not how overlapping
@@ -379,7 +388,7 @@ export function baselineAuditRows(estimate:PdfEstimate) {
   });
 }
 function hasConfirmedScenario(years:readonly BaselineYear[]):boolean {
-  return years.some(y=>(y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined)||(y.status==='partial-insurance-baseline'&&(y.trace.historicalCeiling!==undefined||y.trace.transitionCeiling||y.trace.modernFloor))||y.status==='composed-mandate-scenario'||y.status==='concurrent-mandate-scenario'||y.status==='concurrent-efo-scenario'||y.status==='overlapping-wage-scenario'||y.status==='ekho-scenario'||y.status==='missing-earnings-scenario'||y.status==='cooperative-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario');
+  return years.some(y=>(y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined)||(y.status==='partial-insurance-baseline'&&(y.trace.historicalCeiling!==undefined||y.trace.transitionCeiling||y.trace.modernFloor))||y.status==='mixed-regime-scenario'||y.status==='composed-mandate-scenario'||y.status==='concurrent-mandate-scenario'||y.status==='concurrent-efo-scenario'||y.status==='overlapping-wage-scenario'||y.status==='ekho-scenario'||y.status==='missing-earnings-scenario'||y.status==='cooperative-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario');
 }
 function estimatePdf(review:RegistryReview,compare:boolean,acceptance:PreparationAcceptance=[]):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review,acceptance);
@@ -459,6 +468,11 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
   const plan:DetailedYearPlan[]=years.flatMap((entry):DetailedYearPlan[]=>{
     if(!('row' in entry))return [];
     const fallback:DetailedYearPlan={year:entry.year,status:'simplified',reason:'Nincs további alkalmazott részletes szabály; az egyszerűsített éves adatokat megtartjuk.'};
+    if(entry.status==='mixed-regime-scenario') {
+      const reason='Külön közölt alapokat feltételezünk; az EFO-ra az egyszerűsített levonás, az EKHO-ra a feltételezett külön nettósítás, minden keresetre közös adószámítás vonatkozik. A szolgálati idő és az osztónapok változatlanok.';
+      if(entry.year<2020&&entry.trace.mandateBase)return [{year:entry.year,status:'estimated',row:{...entry.row,assumedMandateBase:entry.trace.mandateBase,assumedMandatePeriod:'2013-2019-composed-standard'},reason:reason+' A megbízási alapra feltételezett 17%-os levonást alkalmazunk.'}];
+      return [{...fallback,reason}];
+    }
     if(entry.status==='concurrent-efo-scenario')return [{...fallback,reason:'Az EFO közölt ellátási alapjára is az egyszerűsített éves járulék- és adólevonást alkalmazzuk. Az EFO külön nyugdíjszámítási nettósítása nem igazolt; a közölt elméleti járulék nem tényleges levonás.'}];
     if(entry.status==='cooperative-scenario')return [{year:entry.year,status:'simplified',reason:'Feltételes szövetkezeti kereset: a munkaviszony vagy vállalkozási jellegű jogviszony nem azonosítható. A 11,5%-os egyszerűsített levonást megtartjuk, a munkavállalói járulék tényleges alkalmazhatósága nem igazolt.'}];
     if(entry.status==='sequential-1996-scenario')return [{year:entry.year,status:'estimated',row:{...entry.row,assumedEarlyEntrepreneurBase:entry.trace.reportedBase},

@@ -1,3 +1,4 @@
+import {composedMixedRegimePreparation} from '../dist/pdf/mixed-regime-composition.js';
 import {composedEkhoPreparation} from '../dist/pdf/ekho-composition.js';
 import {composedMandatePreparation} from '../dist/pdf/mandate-composition.js';
 import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
@@ -40,7 +41,9 @@ export function coverageAudit(review) {
     const efo=entry?composedEfoPreparation(review,entry):undefined;
     const mandate=entry?composedMandatePreparation(review,entry):undefined;
     const ekho=entry?composedEkhoPreparation(review,entry):undefined;
-    if(ekho)confirmations.push(...ekho.scopes.map(s=>confirmPreparationAssumption(review,s)));
+    const mixed=entry?composedMixedRegimePreparation(review,entry):undefined;
+    if(mixed)confirmations.push(...mixed.scopes.map(s=>confirmPreparationAssumption(review,s)));
+    else if(ekho)confirmations.push(...ekho.scopes.map(s=>confirmPreparationAssumption(review,s)));
     else if(mandate)confirmations.push(...mandate.scopes.map(s=>confirmPreparationAssumption(review,s)));
     else if(efo)confirmations.push(...efo.scopes.map(s=>confirmPreparationAssumption(review,s)));
     else if(scope)confirmations.push(confirmPreparationAssumption(review,scope));else legacyYears.push(year);

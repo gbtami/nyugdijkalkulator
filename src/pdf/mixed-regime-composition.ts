@@ -1,0 +1,81 @@
+import {ekhoRegime} from '../ekho-regime.js';
+import {ordinaryRegimeForYear} from '../ordinary-insured-contributions.js';
+import {roundProduct} from '../rounding.js';
+import type {PensionRow} from '../pension.js';
+import type {AnnualReview,RegistryReview} from './annual-review.js';
+import type {SourceRow,EarningsRow} from './registry-layout.js';
+import {sourceRecordsForYear} from './source-records.js';
+import {emptyOrZero,positiveMoney,inclusiveSpan,withinCalendarYear} from './preparation-evidence.js';
+import {combinedOrdinaryMinimum,prepareOrdinaryRelationship} from './ordinary-absence.js';
+import {mandateMonetaryComponent} from './mandate-composition.js';
+import {efoMonetaryComponent} from './efo-composition.js';
+import {ekhoMonetaryComponent} from './ekho-composition.js';
+import {accountMonetaryCells,annualSourceRefs,preparationScopeValid,type AssumptionScope,type MonetaryDecision,type AccountedMonetaryCell} from './preparation-contracts.js';
+
+const families=['contractor','casual-employment','ekho'] as const;
+type Family=typeof families[number];
+const components={contractor:mandateMonetaryComponent,'casual-employment':efoMonetaryComponent,ekho:ekhoMonetaryComponent};
+const special=(r:SourceRow)=>r.benefitKind||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit;
+const absence=(r:SourceRow)=>r.unpaidLeave||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit;
+export interface MixedRegimeTrace {salary:number;bonus:number;mandateBase:number;efoBase:number;ekhoOriginalBase:number;ekhoGross:number;days:number;assumedOrdinaryFloor:boolean;monetaryCells:readonly AccountedMonetaryCell[]}
+
+/** First uncapped cross-family composition. Only payment-only special records
+ * wholly contained in fully recognised paid ordinary employment. No new day,
+ * eligibility, cap, or deduction rules: reuse existing family components.
+ * Do not infer identity or additional service from the payment envelopes. */
+export function composedMixedRegimePreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:MixedRegimeTrace;scopes:AssumptionScope[]}|undefined {
+  const {year,issues}=entry,regime=ekhoRegime(year);
+  if(year<2013||year>2026||!regime||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+    issues.some(i=>!['contractual-coverage-unconfirmed','insured-income-regime','casual-employment-unresolved','ekho-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','insurance-coverage','partial-document-year','missing-earnings'].includes(i)))return;
+  const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee');
+  const groups=new Map(families.map(f=>[f,earnings.filter(r=>r.category===f)]));
+  const active=families.filter(f=>groups.get(f)!.length>0);
+  if(active.length<2||!wages.length||insurance.length!==wages.length||wages.length+active.reduce((n,f)=>n+groups.get(f)!.length,0)!==earnings.length||
+    insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
+    [...insurance,...earnings].some(r=>special(r)||absence(r)||!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start)||
+    insurance.some(i=>i.category!=='employee'||i.ekhoEvidence||i.casualEmploymentEvidence||!emptyOrZero(i.tenHourWorkdays??null)||i.recognisedDays!==inclusiveSpan(i))||
+    wages.some(w=>w.ekhoEvidence||w.casualEmploymentEvidence||!emptyOrZero(w.unpaidDays)||!positiveMoney(w.paidPensionContribution)))return;
+  if(active.includes('contractor')) {
+    // Defer the 2020 split to the next migration rather than assume payment dates.
+    if(year===2020||!issues.includes('contractual-coverage-unconfirmed'))return;
+    const m=ordinaryRegimeForYear(year,year<2020?'standard-insured-mandate':'standard-unified-insured');
+    if(m?.from!==`${year}-01-01`||m.to!==`${year}-12-31`||m.rateTenths!==(year<2020?170:185))return;
+  }
+  if(active.includes('ekho')&&!issues.includes('ekho-unresolved')||active.includes('casual-employment')&&!issues.includes('casual-employment-unresolved'))return;
+  const ordered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
+  if(ordered.some((i,k)=>k>0&&i.start<=ordered[k-1]!.end))return;
+  const decisions:MonetaryDecision[]=[],used=new Set<EarningsRow>(),floorSources:AssumptionScope['sources'][number][]=[];
+  let salary=0,days=0;
+  for(const i of ordered) {
+    const matches=wages.filter(w=>w.start===i.start&&w.end===i.end);
+    if(matches.length!==1||used.has(matches[0]!))return;
+    const w=matches[0]!,c=prepareOrdinaryRelationship(year,i,w,[]);
+    if(c.status!=='prepared'||c.proportionalService||c.row.exempt)return;
+    used.add(w);decisions.push(...c.trace.monetaryCells);salary+=c.row.regular;days+=c.row.days;
+    if(c.trace.modernFloor?.mode==='assumed-no-monthly-uplift')floorSources.push({table:'insurance',page:i.page,serial:i.serial},{table:'earnings',page:w.page,serial:w.serial});
+  }
+  if(used.size!==wages.length||!combinedOrdinaryMinimum(year,ordered,salary))return;
+  const totals:Record<Family,number>={contractor:0,'casual-employment':0,ekho:0};
+  const keys=new Set<string>();
+  const refs=annualSourceRefs(review,year),scopes:AssumptionScope[]=[{year,rule:'mixed-regime-distinct-payments',sources:refs}];
+  for(const f of active) {
+    let last='';
+    const rows=[...groups.get(f)!].sort((a,b)=>a.start.localeCompare(b.start));
+    for(const r of rows) {
+      const c=components[f](r),key=[r.start,r.end,r.contributionBase].join('/');
+      // Same-family restrictions match the existing components; identical
+      // envelopes and bases across labels may be duplicate reporting.
+      if(!c||keys.has(key)||(f!=='ekho'&&r.start<=last)||!ordered.some(i=>r.start>=i.start&&r.end<=i.end))return;
+      keys.add(key);last=r.end;decisions.push(...c);totals[f]+=r.contributionBase!;
+    }
+    scopes.push({year,rule:`mixed-regime-${f}`,sources:refs.filter(s=>s.table==='insurance'||wages.some(w=>w.page===s.page&&w.serial===s.serial)||rows.some(r=>r.page===s.page&&r.serial===s.serial))});
+  }
+  const ledger=accountMonetaryCells(earnings,decisions),mandateBase=totals.contractor,efoBase=totals['casual-employment'],ekhoOriginalBase=totals.ekho;
+  if(ledger.status!=='complete'||ledger.totals.regular!==salary+mandateBase+efoBase+ekhoOriginalBase||ledger.totals.exempt||!positiveMoney(ledger.totals.regular+ledger.totals.bonus))return;
+  const ekhoGross=roundProduct(ekhoOriginalBase,regime.grossPercent,100);
+  if(ekhoOriginalBase&&!positiveMoney(ekhoGross))return;
+  if(floorSources.length)scopes.push({year,rule:'mixed-regime-ordinary-floor',sources:floorSources});
+  if(scopes.some(s=>!preparationScopeValid(review,s)))return;
+  return {row:{year,regular:salary+mandateBase+efoBase+ekhoGross,bonus:ledger.totals.bonus,exempt:0,days,...(ekhoOriginalBase?{assumedEkhoBase:ekhoOriginalBase}:{})},
+    trace:{salary,bonus:ledger.totals.bonus,mandateBase,efoBase,ekhoOriginalBase,ekhoGross,days,assumedOrdinaryFloor:floorSources.length>0,monetaryCells:ledger.cells},scopes};
+}

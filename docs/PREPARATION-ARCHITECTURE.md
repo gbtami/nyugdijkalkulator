@@ -518,3 +518,32 @@ paid days. Merge intervals before the minimum screen; do not infer pay
 from aggregate calendar geometry. Preserve historical cap and netting,
 service totals, same-family overlap/absence/ambiguous-payment exclusions,
 and final per-overlap-year gate. See [EKHO](EKHO.md#phase-254--overlapping-recognised-wage-and-ekho-periods-20062026-d).
+
+### Phase 255 — first uncapped cross-regime composition
+
+`mixed-regime-composition.ts` is an annual orchestrator for ordinary wages
+and any two or three of the existing mandate, EFO and EKHO monetary
+components, not one adapter per combination. Each wage relationship is
+prepared once; family components account for original source cells, a
+single ledger checks their completeness, and aggregate EKHO is converted
+once. The existing annual engine applies one notional PIT calculation.
+The simplified branch uses standard deductions for wages, mandates and
+EFO; the detailed branch reuses the 2013–2019 17% mandate subset; EKHO
+keeps the provisional 5.5% deduction on 61% converted gross in both.
+From 2021 ordinary mandates share the standard 18.5% rate. The annual
+engine permits the existing explicitly composed 2013–2019 mandate marker
+alongside EKHO only if a positive ordinary remainder survives.
+
+This first migration covers 2013–2026 uncapped income, excluding mandates
+in 2020; 2020 EFO plus EKHO remains eligible. Require at least one matched,
+fully recognised, absence-free ordinary wage relationship, mutually
+disjoint insurance, and payment-only special records contained in one
+ordinary relationship. The wage-only full-service and monthly-floor
+screens cannot be cured by special earnings. Reject ambiguous source
+flags, same-family mandate/EFO overlaps, duplicate EKHO or identical
+cross-family envelopes/bases, and all unsupported source cells. Count
+only wage days and keep the authority's recognised service total. No
+independent periods, 2020 mandate attribution, separately registered
+long-term mandates, capped years or absence reconciliation in this path.
+Keep legacy adapters and all release/export gates. See the phase 255
+entry in [LEGAL-EVIDENCE](LEGAL-EVIDENCE.md) for inherited hypotheses.

@@ -746,3 +746,18 @@ same-family overlap, absences, ambiguous payments and low-base restrictions.
 Historical caps use the unique divisor, and annual netting is unchanged.
 See [EKHO](EKHO.md). Evidence D and release gates unchanged. Next: cross-regime
 composition, with EKHO-only and other evidence-dependent service cases open.
+
+### Phase 255 — uncapped cross-regime monetary composition
+
+Compose any two or three mandate/EFO/EKHO monetary components with ordinary
+wages through one ledger, one EKHO conversion and the shared annual tax
+engine. Cover 2013–2026, excluding 2020 mandate timing and long-term
+mandates; support EFO plus EKHO in 2020. Preserve baseline/detailed
+mandate rate separation and the EFO/EKHO provisional netting. Payment-only
+special records cannot add service or divisor days; require fully paid
+ordinary relationships and individual family scopes plus distinct-payment
+and applicable monthly-floor confirmation. Add UI, amount-free availability,
+coverage-audit and private export checks. No change to historical caps,
+independent periods or existing adapters. Evidence D/U, release gates
+unchanged. Next: 2020 mandate attribution and capped cross-regime composition,
+then reconcile separately recognised periods before retiring adapters.

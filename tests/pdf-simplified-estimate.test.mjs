@@ -6277,3 +6277,96 @@ test('overlap UI explicitly distinguishes additional and simultaneous paid days'
   try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/Ebből 62 nap külön EKHO-időszak/);assert.match(previewText(view.replacement),/30 átfedő nap egyszer számolva/);assert.match(previewText(view.replacement),/egyezik a közölt szolgálati idővel/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 255: compose family monetary components, not their annual rows.
+// Each family is optional, with at least two present; all days come from
+// fully recognised, paid ordinary employment.
+import {composedMixedRegimePreparation} from '../dist/pdf/mixed-regime-composition.js';
+function mixedRegimeCareer(y, families=['contractor','casual-employment','ekho']) {
+  const l=modernEkhoCareer(y);
+  if(!families.includes('ekho'))l.earnings=l.earnings.filter(r=>r.category!=='ekho');
+  if(families.includes('contractor'))l.earnings.push(wage(y,{serial:91,category:'contractor',start:`${y}-03-01`,end:`${y}-03-10`,regular:null,contributionBase:250000,paidPensionContribution:25000}));
+  if(families.includes('casual-employment')) {
+    const base=y>=2023?({2023:13000,2024:15000,2025:24400,2026:27200}[y]):5480;
+    l.earnings.push(wage(y,{serial:92,category:'casual-employment',casualEmploymentEvidence:true,start:`${y}-03-01`,end:`${y}-03-02`,regular:null,contributionBase:base,paidPensionContribution:base/10}));
+  }
+  return l;
+}
+for(const y of [2013,2019,2021,2024,2026])for(const fs of [['contractor','ekho'],['contractor','casual-employment'],['ekho','casual-employment'],['contractor','ekho','casual-employment']])test(`mixed regimes ${y} ${fs.join('+')}: complete ledger and one annual tax`,()=>{
+  const l=mixedRegimeCareer(y,fs),r=get(l),c=composedMixedRegimePreparation(r,year(r,y));
+  assert.ok(c,JSON.stringify(year(r,y).issues));
+  const {salary,mandateBase,efoBase,ekhoGross,ekhoOriginalBase}=c.trace;
+  assert.equal(salary,3600000);assert.equal(c.row.regular,salary+mandateBase+efoBase+ekhoGross);
+  assert.equal(mandateBase,fs.includes('contractor')?250000:0);assert.equal(ekhoGross,fs.includes('ekho')?610000:0);
+  assert.equal(ekhoOriginalBase,fs.includes('ekho')?1000000:0);
+  assert.equal(efoBase,fs.includes('casual-employment')?(y===2024?15000:y===2026?27200:5480):0);
+  assert.equal(c.row.days,y===2026?273:days(`${y}-01-01`,`${y}-12-31`));
+  assert.equal(c.trace.monetaryCells.length,(fs.length+1)*monetaryFields.length);
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  for(const scope of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.ok(p.assumptions.includes('confirmed-mixed-regime-scenario'));assert.equal(year(p,y).status,'mixed-regime-scenario');
+  const e=estimatePdfComparison(r,a);assert.equal(e.status,'calculated');assert.notEqual(e.result.detailed.status,'unavailable');
+  const n=e.result.detailed.calculation.annual.find(x=>x.year===y);
+  const m=mandateBase&&y<2020?mandateBase:0;
+  const rate=0.815;
+  const expected=Math.round((salary+mandateBase+efoBase-m)*rate)+Math.round(m*.83)+Math.round(ekhoGross*.945);
+  assert.equal(n.regularAfterContributions,expected);
+  assert.equal(n.net,expected-n.tax);
+  assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).mixedRegimeAvailable,true);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,a),/scenario not (representable|independently verified)/);
+});
+test('mixed regimes allow 2020 EFO plus EKHO but defer mandate timing',()=>{
+  for(const fs of [['ekho','casual-employment'],['contractor','ekho']]){
+    const r=get(mixedRegimeCareer(2020,fs)),c=composedMixedRegimePreparation(r,year(r,2020));assert.equal(!!c,!fs.includes('contractor'));
+    if(c)assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+  }
+});
+for(const [name,mutate] of [
+  ['special insurance',l=>l.insurance.push(insurance(l.earnings.at(-1),{category:'casual-employment',casualEmploymentEvidence:true}))],
+  ['partial recognition',l=>l.insurance.find(i=>i.start==='2021-01-01').recognisedDays--],
+  ['missing corroboration',l=>l.earnings.at(-1).paidPensionContribution=null],
+  ['invalid EFO base',l=>l.earnings.at(-1).contributionBase++],
+  ['duplicate EKHO',l=>l.earnings.push({...l.earnings.find(e=>e.category==='ekho'),serial:93})],
+  ['overlapping mandates',l=>l.earnings.push({...l.earnings.find(e=>e.category==='contractor'),serial:93,contributionBase:100000})],
+  ['ambiguous label',l=>l.earnings.find(e=>e.category==='contractor').ekhoEvidence=true],
+  ['duplicate across families',l=>{const m=l.earnings.find(e=>e.category==='contractor'),e=l.earnings.find(e=>e.category==='casual-employment');Object.assign(m,{start:e.start,end:e.end,contributionBase:e.contributionBase});}],
+  ['extra benefit',l=>l.earnings.push(wage(2021,{serial:93,category:'benefit',benefitKind:'gyes'}))],
+  ['unpaid absence',l=>l.earnings.find(e=>e.start==='2021-01-01').unpaidDays=5],
+  ['uncovered earnings',l=>{const w=l.earnings.find(e=>e.start==='2021-01-01');w.end='2021-06-30';Object.assign(l.insurance.find(i=>i.start===w.start),{end:w.end,recognisedDays:181});resetComposedService(l);}],
+  ['low wages',l=>l.earnings.find(e=>e.start==='2021-01-01').regular=100000],
+])test(`mixed regime rejects ${name}`,()=>{
+  const l=mixedRegimeCareer(2021);mutate(l);const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2021)),undefined);assert.equal(year(prepareSimplifiedPdf(r,[2021]),2021).status,'unavailable');
+});
+test('mixed regimes retain historical cap and single-family boundaries',()=>{
+  for(const [y,fs] of [[2012,['contractor','ekho']],[2021,['ekho']]]){
+    const r=get(mixedRegimeCareer(y,fs));assert.equal(composedMixedRegimePreparation(r,year(r,y)),undefined);
+  }
+});
+test('mixed regime confirmation is bound to the exact original review',()=>{
+  const r=get(mixedRegimeCareer(2021)),c=composedMixedRegimePreparation(r,year(r,2021));assert.ok(c);
+  const fresh=get(mixedRegimeCareer(2021));assert.equal(year(prepareSimplifiedPdf(fresh,accepted(r,...c.scopes)),2021).status,'unavailable');
+});
+test('mixed regimes UI offers combined confirmation and displays all amounts',async()=>{
+  const r=get(mixedRegimeCareer(2021)),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2021: vegyes keresetek feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/Feltételes vegyes keresetek/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('mixed regimes compose multiple wage and special records without annualising or rounding each payment',()=>{
+  const l=mixedRegimeCareer(2021),w=l.earnings.find(e=>e.start==='2021-01-01'),i=l.insurance.find(e=>e.start===w.start);
+  w.end='2021-09-30';w.regular=2700000;i.end=w.end;i.recognisedDays=273;
+  const w2=wage(2021,{serial:94,start:'2021-11-01',end:'2021-12-31',regular:900000,bonus:10000,paidPensionContribution:166500});l.earnings.push(w2);l.insurance.push(insurance(w2));
+  const e=l.earnings.find(e=>e.category==='ekho');Object.assign(e,{contributionBase:1000001,paidPensionContribution:39000});
+  l.earnings.push({...e,serial:95,start:'2021-11-01',end:'2021-11-30',contributionBase:1000001,paidPensionContribution:39000});
+  l.earnings.push(wage(2021,{serial:96,category:'contractor',start:'2021-11-01',end:'2021-11-10',regular:null,contributionBase:100000,paidPensionContribution:10000}));
+  resetComposedService(l);const r=get(l),c=composedMixedRegimePreparation(r,year(r,2021));assert.ok(c,JSON.stringify(year(r,2021).issues));
+  assert.equal(c.trace.ekhoGross,1220001);assert.equal(c.trace.mandateBase,350000);assert.equal(c.row.bonus,10000);assert.equal(c.row.days,334);assert.equal(c.trace.monetaryCells.length,7*monetaryFields.length);
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+test('annual EKHO and mandate subsets cannot consume all ordinary earnings or exceed the regular total',()=>{
+  const row={year:2018,regular:610000+250000,bonus:0,exempt:0,days:365,assumedEkhoBase:1000000,assumedMandateBase:250000,assumedMandatePeriod:'2013-2019-composed-standard'};
+  assert.throws(()=>netEarnings(row),/Unsupported assumed EKHO scenario/);
+  assert.throws(()=>netEarnings({...row,regular:row.regular-1}),/Unsupported assumed EKHO scenario/);
+  assert.throws(()=>netEarnings({...row,year:2020,regular:1000000,assumedMandatePeriod:'2020-H1-composed-standard'}),/Unsupported assumed EKHO scenario/);
+});
