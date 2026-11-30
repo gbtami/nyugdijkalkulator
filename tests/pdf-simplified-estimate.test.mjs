@@ -6215,3 +6215,65 @@ test('independent EKHO exposes the new assumption and additional divisor days in
   try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/Ebből 62 nap külön EKHO-időszak/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 254: distinct fully paid wage/EKHO insurance; union only after
+// relationship-level evidence, never from aggregate reporting geometry alone.
+function resetEkhoUniqueService(l) {
+  const union=new Set();
+  for(const i of l.insurance)for(let d=Date.parse(i.start);d<=Date.parse(i.end);d+=86400000)union.add(d);
+  const n=union.size;Object.assign(l.serviceStatements[0],{years:Math.floor(n/365),days:n%365});
+}
+function recognisedOverlappingEkhoCareer(y=2021) {
+  const l=independentEkhoCareer(y),e=l.earnings.at(-1),i=l.insurance.at(-1);
+  e.start=i.start=`${y}-06-01`;i.recognisedDays=days(i.start,i.end);
+  if(y>=2024) {e.contributionBase=1800000;e.paidPensionContribution=270000;}
+  resetEkhoUniqueService(l);return l;
+}
+for(const y of [2006,2007,2008,2012,2013,2020,2021,2024,2026])test(`partially overlapping EKHO ${y}: unique paid union and scoped acceptance`,()=>{
+  const l=recognisedOverlappingEkhoCareer(y),r=get(l),entry=year(r,y),c=composedEkhoPreparation(r,entry);
+  assert.ok(c,JSON.stringify({issues:entry.issues,service:r.serviceIssues}));
+  assert.equal(c.row.days,days(`${y}-01-01`,`${y}-08-31`));
+  assert.equal(c.trace.independentService[0].days,92);assert.equal(c.trace.independentService[0].overlapDays,30);assert.equal(c.trace.independentService[0].additionalDays,62);
+  assert.equal(c.row.regular,2400000+c.trace.gross);assert.equal(c.trace.monetaryCells.length,2*monetaryFields.length);
+  if(y<=2012)assert.equal(c.trace.historicalCeiling,c.row.days*({2006:17330,2007:18490,2008:19500,2012:21700}[y]));
+  const scope=c.scopes.find(s=>s.rule==='composed-ekho-overlap-paid');assert.equal(scope.sources.length,4);
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared',JSON.stringify(p.blockers));
+  assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.ok(p.assumptions.includes('confirmed-ekho-overlap-paid'));
+  const result=estimatePdfComparison(r,a);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.calculation.annual.find(x=>x.year===y).net,netEarnings(c.row).net);
+  assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).composedEkhoAvailable,true);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,a),/EKHO scenario not representable/);
+});
+test('recognised EKHO wholly contained in wages adds no divisor days',()=>{
+  const l=recognisedOverlappingEkhoCareer(),e=l.earnings.at(-1),i=l.insurance.at(-1);e.start=i.start='2021-02-01';e.end=i.end='2021-03-31';i.recognisedDays=59;resetEkhoUniqueService(l);
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2021));assert.ok(c);assert.equal(c.row.days,181);assert.equal(c.trace.independentService[0].additionalDays,0);assert.equal(c.trace.independentService[0].overlapDays,59);
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,...c.scopes)).status,'prepared');
+});
+test('EKHO overlaps two disjoint wages, bridges one gap and does not fill later gaps',()=>{
+  const l=recognisedOverlappingEkhoCareer(),w=l.earnings.find(r=>r.start==='2021-01-01'),e=l.earnings.at(-1),w2={...w,serial:91,start:'2021-08-15',end:'2021-09-30',regular:800000};
+  l.earnings.push(w2);l.insurance.push(insurance(w2));l.earnings.push({...e,serial:92,start:'2021-11-01',end:'2021-11-30',contributionBase:500000,paidPensionContribution:75000});l.insurance.push(insurance(l.earnings.at(-1),{category:'ekho',ekhoEvidence:true}));resetEkhoUniqueService(l);
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2021));assert.ok(c);assert.equal(c.row.days,273+30);assert.equal(c.trace.originalBase,1500000);assert.deepEqual(c.trace.independentService.map(t=>[t.overlapDays,t.additionalDays]),[[47,45],[0,30]]);
+});
+for(const [name,mutate] of [
+  ['summed service',l=>resetComposedService(l)],
+  ['partial recognition',l=>l.insurance.at(-1).recognisedDays--],
+  ['same-family insurance',l=>{const e={...l.earnings.at(-1),serial:91,start:'2021-08-01',end:'2021-09-30'};l.earnings.push(e);l.insurance.push(insurance(e,{category:'ekho',ekhoEvidence:true}));resetEkhoUniqueService(l);}],
+  ['competing earnings',l=>l.earnings.push({...l.earnings.at(-1),serial:91,start:'2021-06-15',end:'2021-06-30',contributionBase:500000,paidPensionContribution:75000})],
+  ['overlapping absence',l=>l.earnings.push(wage(2021,{serial:91,category:'unpaid',unpaidLeave:true,start:'2021-06-15',end:'2021-06-15',regular:null,unpaidDays:1}))],
+  ['low converted gross',l=>Object.assign(l.earnings.at(-1),{contributionBase:200000,paidPensionContribution:30000})],
+  ['unmatched dates',l=>l.earnings.at(-1).start='2021-06-02'],
+])test(`overlapping EKHO rejects ${name}`,()=>{
+  const l=recognisedOverlappingEkhoCareer();mutate(l);const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2021)),undefined);assert.equal(prepareSimplifiedPdf(r,[2021]).status,'unavailable');
+});
+test('historical EKHO overlap cannot use double-counted days to pass annual cap',()=>{
+  const l=recognisedOverlappingEkhoCareer(2008),w=l.earnings.find(r=>r.start==='2008-01-01');w.regular=4000000;
+  const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2008)),undefined); // 5m > 244 * 19,500, but < 274 * 19,500
+});
+test('overlap UI explicitly distinguishes additional and simultaneous paid days',async()=>{
+  const r=get(recognisedOverlappingEkhoCareer()),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2021: EKHO feltételes számítása');assert.ok(action);
+  assert.match(previewText(view),/mindkét jogviszonyban keresetet feltételezünk/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/Ebből 62 nap külön EKHO-időszak/);assert.match(previewText(view.replacement),/30 átfedő nap egyszer számolva/);assert.match(previewText(view.replacement),/egyezik a közölt szolgálati idővel/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

@@ -735,3 +735,14 @@ for paid days and full amount-service; retain the authority's recognised total.
 No inference of days from earnings alone. Preserve the existing conversion,
 netting, cap and release gates. See [EKHO](EKHO.md). Next: remaining independent
 EKHO source shapes if supported by evidence, then cross-regime composition.
+
+### Phase 254 — overlapping EKHO insurance periods
+
+Extend conditional separate EKHO periods to fully recognised overlaps with
+ordinary wages using the existing unique-service proof. Require separately
+scoped paid-days confirmation, count only uncovered EKHO days additionally,
+and retain explicit recognised/overlap/additional day traces. Preserve
+same-family overlap, absences, ambiguous payments and low-base restrictions.
+Historical caps use the unique divisor, and annual netting is unchanged.
+See [EKHO](EKHO.md). Evidence D and release gates unchanged. Next: cross-regime
+composition, with EKHO-only and other evidence-dependent service cases open.

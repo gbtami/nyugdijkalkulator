@@ -11,6 +11,7 @@ import type {EkhoScenarioTrace} from './ekho-scenario.js';
 import {roundProduct} from '../rounding.js';
 import {ordinaryDailyCeiling} from './ordinary-money.js';
 import {dailyCeiling} from '../historical.js';
+import {reconciledConcurrentService} from './concurrent-baseline.js';
 import {proportionalPeriodService} from './proportional-service.js';
 
 const special=(r:SourceRow)=>r.benefitKind||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit;
@@ -56,12 +57,12 @@ function historicalEkhoCeiling(year:number,days:number,ordinaryGross:number,orig
 }
 
 /** Composition (2006–2026): ordinary paid days plus separately recognised,
- * disjoint EKHO periods under an explicit paid/full amount-service hypothesis.
+ * EKHO periods under an explicit paid/full amount-service hypothesis.
  * Use the income-year conversion and provisional deduction. The
  * capped period requires a distinct historical full-rate/ceiling assumption. */
 export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:EkhoScenarioTrace;scopes:AssumptionScope[]}|undefined {
   const {year,issues}=entry,capped=year<=2012,regime=ekhoRegime(year);
-  if(!regime||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+  if(!regime||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&!reconciledConcurrentService(review,true,true))||entry.conditionalSources.length||
     !issues.includes('ekho-unresolved')||issues.some(i=>!['ekho-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','unpaid-unmatched','partial-document-year','missing-earnings',...(capped?['mixed-ceiling']:[])].includes(i)))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'),ekho=earnings.filter(r=>r.category==='ekho');
   const ordinaryInsurance=insurance.filter(i=>i.category==='employee'),ekhoInsurance=insurance.filter(i=>i.category==='ekho');
@@ -72,8 +73,12 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
     wages.some(w=>w.ekhoEvidence||absenceHint(w)||!emptyOrZero(w.unpaidDays)||!positiveMoney(w.paidPensionContribution))||
     absences.some(a=>a.ekhoEvidence||!ordinaryAbsenceKind(a)))return;
   const allOrdered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
-  if(allOrdered.some((i,k)=>k>0&&i.start<=allOrdered[k-1]!.end))return;
   const ordered=allOrdered.filter(i=>i.category==='employee');
+  const ekhoOrdered=allOrdered.filter(i=>i.category==='ekho');
+  // Distinct categories may overlap; never infer identity within one family.
+  if([ordered,ekhoOrdered].some(rs=>rs.some((i,k)=>k>0&&i.start<=rs[k-1]!.end)))return;
+  const crossOverlap=ekhoOrdered.some(i=>ordered.some(w=>overlaps(i,w)));
+  if(crossOverlap&&(!reconciledConcurrentService(review,true,true)||!review.concurrentService!.overlapYears.includes(year)||absences.length||insurance.some(i=>i.recognisedDays!==inclusiveSpan(i))))return;
   const used=new Set<EarningsRow>(),decisions:MonetaryDecision[]=[],covered=new Set<number>(),floorSources:AssumptionScope['sources'][number][]=[];
   let salary=0,days=0,originalBase=0;
   for(const i of ordered) {
@@ -103,15 +108,34 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
     const gross=Math.floor(e.contributionBase!*regime.grossPercent/100);
     const service=proportionalPeriodService(i.start,i.end,gross);
     if(!service||gross<service.minimumWageTotal||service.amountDays!==i.recognisedDays)return;
-    independent.add(e);days+=i.recognisedDays;
+    let overlapDays=0;
+    for(let d=Date.parse(i.start);d<=Date.parse(i.end);d+=DAY_MS)if(covered.has(d))overlapDays++;
+    const additionalDays=i.recognisedDays-overlapDays;
+    independent.add(e);days+=additionalDays;
     independentSources.push({table:'insurance',page:i.page,serial:i.serial},{table:'earnings',page:e.page,serial:e.serial});
-    independentService.push({screenGross:gross,minimumWageTotal:service.minimumWageTotal,days:i.recognisedDays});
+    independentService.push({screenGross:gross,minimumWageTotal:service.minimumWageTotal,days:i.recognisedDays,additionalDays,overlapDays});
   }
   if(independentService.length) {
     // When adjacent relationships split a month, their separate prorated
     // minimums may not reach a full monthly minimum (e.g. February).
     const combinedGross=salary+independentService.reduce((n,r)=>n+r.screenGross,0);
-    const combined=combinedOrdinaryMinimum(year,allOrdered,combinedGross);
+    // Merge overlapping envelopes (not merely adjacent ones) before using
+    // the disjoint-interval minimum helper. For the overlap path also screen
+    // the complete paid union, including split months and intervening gaps.
+    const union:{start:string;end:string}[]=[];
+    for(const i of allOrdered) {
+      const last=union.at(-1);
+      if(last&&i.start<=last.end) {if(i.end>last.end)last.end=i.end;}
+      else union.push({start:i.start,end:i.end});
+    }
+    if(crossOverlap) {
+      const iso=(d:number)=>new Date(d).toISOString().slice(0,10);
+      const gaps=union.flatMap((i,k)=>k>0&&Date.parse(i.start)>Date.parse(union[k-1]!.end)+DAY_MS?
+        [{start:iso(Date.parse(union[k-1]!.end)+DAY_MS),end:iso(Date.parse(i.start)-DAY_MS)}]:[]);
+      const service=proportionalPeriodService(union[0]!.start,union.at(-1)!.end,combinedGross,[],gaps);
+      if(!service||service.insuredDays!==days||combinedGross<service.minimumWageTotal)return;
+    }
+    const combined=combinedOrdinaryMinimum(year,union,combinedGross);
     if(!combined||combinedGross<(combined.upperBound??0))return;
   }
   const keys=new Set<string>();
@@ -131,6 +155,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   const scopes:AssumptionScope[]=[{year,rule:'composed-ekho-netting',sources:annualSourceRefs(review,year)}];
   if(capped)scopes.push({year,rule:'composed-ekho-historical-ceiling',sources:annualSourceRefs(review,year)});
   if(independentSources.length)scopes.push({year,rule:'composed-ekho-independent-service',sources:independentSources});
+  if(crossOverlap)scopes.push({year,rule:'composed-ekho-overlap-paid',sources:annualSourceRefs(review,year)});
   if(floorSources.length)scopes.push({year,rule:'composed-ekho-ordinary-floor',sources:floorSources});
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:salary+gross,bonus:ledger.totals.bonus,exempt:0,days,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})},

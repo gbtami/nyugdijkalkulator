@@ -21,16 +21,23 @@ export interface ConcurrentBaselineTrace {
   ceiling?:{dailyLimit:number;days:number;amount:number};
 }
 
+// Only opt in to 2020 geometry for distinct wage/EKHO insurance. The
+// ordinary concurrent adapter still excludes the 2020 contribution transition.
+function hasEkhoInsuranceOverlap(review:RegistryReview,year:number):boolean {
+  const {insurance}=sourceRecordsForYear(review,year);
+  return insurance.some(i=>i.category==='ekho'&&i.ekhoEvidence&&insurance.some(w=>w.category==='employee'&&i.start<=w.end&&w.start<=i.end));
+}
+
 /** This verifies the service statement, not amount-specific service time.
  * Every overlapping year must separately pass its applicable preparation rule
  * before a result is released. Historical geometry is opt-in and does not
  * establish earnings eligibility. Manual review keeps its original flags. */
-export function reconciledConcurrentService(review:RegistryReview,allowHistoricalMandate=false):boolean {
+export function reconciledConcurrentService(review:RegistryReview,allowHistoricalMandate=false,allowEkho2020=false):boolean {
   const proof=review.concurrentService;
   return !!proof&&!!review.coverage&&!review.layoutIssues.length&&
     review.serviceIssues.includes('overlapping-insurance')&&
     review.serviceIssues.every(i=>i==='overlapping-insurance'||i==='service-mismatch')&&
-    proof.uniqueDays===review.recognisedDays&&proof.overlapYears.length>0&&proof.overlapYears.every(y=>supported(y)||(allowHistoricalMandate&&y>=1988&&y<=1996));
+    proof.uniqueDays===review.recognisedDays&&proof.overlapYears.length>0&&proof.overlapYears.every(y=>supported(y)||(allowHistoricalMandate&&y>=1988&&y<=1996)||(allowEkho2020&&y===2020&&hasEkhoInsuranceOverlap(review,y)));
 }
 
 /** Distinct category relationships only, all money accounted for.

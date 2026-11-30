@@ -507,3 +507,14 @@ assumption. The divisor increases only by those previously uncovered paid days;
 service remains the reported total, and money is still aggregated exactly once.
 Keep overlaps, low-base cases, ambiguous payments and EKHO-only years unresolved.
 See [EKHO](EKHO.md#phase-253--separately-recognised-ekho-periods-20062026-d).
+
+### Phase 254 — overlapping recognised EKHO periods
+
+Reuse the full-recognition/converted-minimum independent EKHO component and
+the authority's unique-day service proof for distinct wage/EKHO overlaps.
+Require a separate annual-record-scoped all-relationships-paid hypothesis
+(Vhr §16(3)); count only EKHO days outside wage coverage as additional
+paid days. Merge intervals before the minimum screen; do not infer pay
+from aggregate calendar geometry. Preserve historical cap and netting,
+service totals, same-family overlap/absence/ambiguous-payment exclusions,
+and final per-overlap-year gate. See [EKHO](EKHO.md#phase-254--overlapping-recognised-wage-and-ekho-periods-20062026-d).

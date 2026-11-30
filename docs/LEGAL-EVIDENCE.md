@@ -698,3 +698,11 @@ periods, 2006–2026 income for 2026 awards. Ekho Act §§3,12,13(7), Tny
 hypothesis with conservative converted-minimum screen, no statutory
 proportional-base adjudication. See [EKHO](EKHO.md#phase-253--separately-recognised-ekho-periods-20062026-d).
 Synthetic tests only; authentic label/field and independent validation outstanding.
+
+Phase 254 **ORD-25 (D, unchanged)**: conditionally reconcile distinct
+fully recognised wage/EKHO overlaps, 2006–2026 income for 2026 awards.
+Tny §43(1), Vhr §16(3), with phase 253 Ekho Act and minimum-service evidence
+unchanged. Separate all-relationships-paid assumption, unique divisor and
+unchanged authority service. See [EKHO](EKHO.md#phase-254--overlapping-recognised-wage-and-ekho-periods-20062026-d).
+Synthetic validation only; source semantics and independent netting remain open.
+No release or export change.

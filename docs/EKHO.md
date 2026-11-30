@@ -627,3 +627,53 @@ EKHO insurance label/field semantics, partial-overlap reconciliation,
 multiple payments within independent periods, low-base proportional
 service, EKHO-only years and complete lawful eligibility and independent
 netting validation remain unresolved. Evidence D unchanged.
+
+## Phase 254 — overlapping recognised wage and EKHO periods (2006–2026, D)
+
+2026 award preview only; income years 2006-01-01–2026-12-31, before
+commencement. The phase 253 Ekho Act checkpoints (§§3,12,13(7)) and
+Tny §§22(1)(g),37,39 / Vhr §56 evidence and limitations are unchanged.
+The [applicable Tny §43(1)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+counts the same service interval only once. The
+[applicable Vhr §16(3)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.100)
+requires, for periods after 1996, earnings in *each* simultaneous insured
+relationship for days included in the divisor. Calendar geometry alone
+is not proof of eligible earnings or lawful EKHO insurance.
+
+Extend the phase 253 preparation only to distinct wage/EKHO insurance
+pairs that overlap wholly or partly. Require the registry's unique-day
+service proof to agree with the authority's recognised service total;
+all insurance in the proof must be fully recognised. Keep wage/wage and
+EKHO/EKHO insurance overlap unsupported, exact earnings/insurance matches,
+no competing EKHO payment overlapping a separately recognised EKHO
+interval, and no absence records in a year using this new overlap path.
+Keep the ordinary preparation and each separately recognised EKHO
+converted-gross minimum check; merge overlapping envelopes before the
+combined minimum screen and check the whole unique union against the
+period minimum, excluding gaps. These are conservative screens, not an
+audited EKHO-specific proportional service formula. Other earnings-only
+EKHO payments must still be fully covered by ordinary paid envelopes.
+
+Require the additional `composed-ekho-overlap-paid` assumption scoped to
+all annual source refs: all days of each matched relationship are paid,
+including days of simultaneous insurance. Count only the uncovered
+recognised EKHO days in addition to the ordinary divisor; separately trace
+recognised, overlapping and additional days. Neither the entitlement nor
+amount-service total is increased. Preserve the half/original-base capped
+regimes using the unique divisor, the original-base ledger, aggregation
+before conversion and provisional 4%/5.5% deduction. No new calculation
+engine or change to the phase 253 disjoint assumption. Allow the 2020
+service-geometry proof only when a distinct wage/EKHO overlap is present;
+ordinary concurrent adapter still excludes the 2020 deduction transition.
+The final preparation gate still requires every overlapping year to pass
+its own supported rule with any required scoped confirmations.
+
+Synthetic tests cover 2006–07, 2008–12, 2013–26 boundaries, full containment,
+partial overlaps bridging wages, unfilled gaps, contradictory service,
+partial recognition, competing payment/insurance, absences, low converted
+base, unmatched dates, the historical unique-day ceiling, scoped acceptance,
+both estimates, UI, coverage audit and private export refusal. Same-family
+insurance overlap, absences in overlapping years, ambiguous multiple
+payments in separately insured intervals, EKHO-only years and proportional
+low-base service remain unsupported. Authentic PDF semantics and independent
+statutory netting validation remain open; evidence D and release gates unchanged.
