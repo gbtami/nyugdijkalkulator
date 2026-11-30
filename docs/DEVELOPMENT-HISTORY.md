@@ -771,3 +771,14 @@ subset, including when EKHO is present. Retain one annual PIT calculation,
 unique wage days, separate record-scoped timing/family/floor confirmations,
 and reject crossing records. Add Hungarian timing explanation and tests.
 Evidence D/U and release gates unchanged. Next: capped cross-regime years.
+
+### Phase 257 — historical capped mixed regimes
+
+Extend cross-family composition to 2006–2012 using the existing historical
+mandate, EFO and EKHO rules. Verify the shared annual ceiling once in
+preparation and again in netting, excluding EFO and applying the original
+EKHO base fraction (50% before 2008, 100% thereafter). Preserve the
+conservative EKHO envelope screens and historical standard mandate rates,
+including the 2010 Jan 11 boundary. Add a scoped cap assumption, explicit
+engine guard, UI explanations and synthetic boundary/combination tests.
+Evidence D/U and release gates unchanged. Next: independent mixed periods.

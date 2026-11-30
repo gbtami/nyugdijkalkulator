@@ -562,3 +562,19 @@ and EKHO assumptions, wage floor scope, unique paid days and one annual
 PIT calculation remain unchanged. No new rates or independently verified
 payment dates; see LEGAL-EVIDENCE phase 256. All existing exclusions and
 release gates remain.
+
+### Phase 257 — historical capped cross-regime composition
+
+Extend the phase 255 orchestrator to 2006–2012 (EFO only from August
+2010). Defer the ordinary wage component's annual ceiling and verify
+one combined pool: wages + bonus + mandate + the statutory historical
+fraction of original EKHO base, excluding flat-levy EFO. Reuse the EKHO
+conservative envelope/union/interval-group screen and reject over-cap
+amounts rather than allocate. The annual engine repeats the cap check
+with a narrowly guarded `assumedCappedMixedRegime` marker and explicit
+cap days equal to divisor days; preserve legacy single-family guards.
+Retain distinct payments, fully recognised absence-free wage coverage,
+individual family confirmations, and a separate historical ceiling scope.
+Reuse the detailed historical mandate subset and conditional 2010
+post-Jan-10 window. No new rates, separate day paths, clipping or
+release/export permissions. See LEGAL-EVIDENCE phase 257.

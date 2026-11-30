@@ -753,3 +753,32 @@ annual tax aggregation unchanged. Synthetic H1/H2/split tests for all
 three mandate-containing combinations, June 30/July 1 rejection, scope,
 bonus, annual subset guard, UI and export checks. No independent official
 amount or authentic PDF validation. Release/export gates unchanged.
+
+Phase 257 **ORD-13 / ORD-14 / ORD-25 / ORD-31 (D/U, unchanged)**: compose
+historical capped wages, standard mandates and original full-rate EKHO
+from 2006-01-01 through 2012-12-31, and fixed-levy EFO from 2010-08-01.
+2026 award preview only. Reuse the exact historical windows, deductions
+and exceptions in CONCURRENT-CONTRIBUTIONS (historical composed mandates),
+ORDINARY-INSURED-INCOME, EKHO phases 251–252, and CASUAL-EMPLOYMENT phase
+238. The original [2005 CXX §4(2)](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.0)
+and [2010 LXXV §§7,10](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.1)
+were reopened; no fresh complete amendment/exception audit. In 2006–07
+half the original EKHO base counts against the ceiling; in 2008–12 the
+whole original base does. EFO's flat-levy pension base is not ordinary
+insured contribution base. Use one annual ceiling of unique paid ordinary
+days, checking wages + bonus + mandate + ceil(original EKHO / year-specific
+cap divisor), excluding EFO. Keep the existing conservative EKHO interval
+screens; no clipping or reallocation, no reduced-rate or private-fund
+inference. Ordinary mandate detailed rates 13.1% (2006), 15.5% (2007–10,
+2010 only from Jan 11), 16% (2011), 17% (2012); exclude special regimes
+and the 36-hour exemption under the inherited standard-rate hypothesis.
+Baseline applies existing employee rates to ordinary, mandate and EFO;
+EKHO uses the inherited provisional 4%/5.5% converted-gross deduction in
+both modes. New exact record-scoped ceiling confirmation; retain family
+and distinct-payment scopes. `assumedCappedMixedRegime` only permits the
+explicit historical combination with a positive ordinary remainder and
+cap days equal to actual days; engine repeats original-base cap check.
+No independent special periods, absences, mixed-rate allocation or new
+service days. Synthetic year, transition, exact-cap, above-cap, interval,
+scope, UI, annual subset guard and export tests; no new authentic PDF or
+independent official amount validation. Release/export gates unchanged.

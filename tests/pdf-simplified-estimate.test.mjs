@@ -6371,8 +6371,8 @@ for(const [name,mutate] of [
 ])test(`mixed regime rejects ${name}`,()=>{
   const l=mixedRegimeCareer(2021);mutate(l);const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2021)),undefined);assert.equal(year(prepareSimplifiedPdf(r,[2021]),2021).status,'unavailable');
 });
-test('mixed regimes retain historical cap and single-family boundaries',()=>{
-  for(const [y,fs] of [[2012,['contractor','ekho']],[2021,['ekho']]]){
+test('mixed regimes retain unsupported historical EFO and single-family boundaries',()=>{
+  for(const [y,fs] of [[2009,['contractor','casual-employment']],[2010,['contractor','casual-employment']],[2021,['ekho']]]){
     const r=get(mixedRegimeCareer(y,fs));assert.equal(composedMixedRegimePreparation(r,year(r,y)),undefined);
   }
 });
@@ -6406,4 +6406,73 @@ test('annual EKHO and mandate subsets cannot consume all ordinary earnings or ex
   assert.throws(()=>netEarnings({...row,year:2020,regular:1000000,assumedMandatePeriod:'2020-H1'}),/Unsupported assumed EKHO scenario/);
   const n=netEarnings({...row,year:2020,regular:1000000,assumedMandatePeriod:'2020-H1-composed-standard'});
   assert.equal(n.regularAfterContributions,Math.round(140000*.815)+207500+576450);
+});
+
+// Phase 257: capped cross-family composition (synthetic histories).
+import {dailyCeiling as mixedDailyCeiling,employeeRate as mixedEmployeeRate} from '../dist/historical.js';
+function historicalMixedCareer(y,fs=['contractor','ekho','casual-employment']) {
+  const l=mixedRegimeCareer(y,fs),e=l.earnings.find(e=>e.category==='ekho'),f=l.earnings.find(e=>e.category==='casual-employment');
+  if(e&&y<=2007)e.paidPensionContribution=40000;
+  if(f)Object.assign(f,{start:`${y}-08-01`,end:`${y}-08-02`});
+  return l;
+}
+for(const y of [2006,2007,2008,2009,2010,2011,2012])for(const fs of y<2010?[['contractor','ekho']]:[['contractor','ekho'],['contractor','casual-employment'],['ekho','casual-employment'],['contractor','ekho','casual-employment']])test(`capped mixed ${y} ${fs.join('+')}: complete ledger and shared ceiling`,()=>{
+  const l=historicalMixedCareer(y,fs),r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  const t=c.trace,m=fs.includes('contractor')?250000:0,efo=fs.includes('casual-employment')?5480:0,ekho=fs.includes('ekho')?(y<=2007?500000:610000):0;
+  assert.equal(t.salary,3600000);assert.equal(t.mandateBase,m);assert.equal(t.efoBase,efo);assert.equal(t.ekhoGross,ekho);
+  assert.equal(c.row.regular,3600000+m+efo+ekho);assert.equal(c.row.assumedEfoOutsideCap,efo||undefined);
+  assert.equal(c.row.assumedCappedMixedRegime,true);assert.equal(c.row.capDays,c.row.days);assert.equal(t.historicalCeiling,mixedDailyCeiling(y)*c.row.days);
+  assert.equal(t.monetaryCells.length,(fs.length+1)*monetaryFields.length);
+  for(const scope of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  const result=estimatePdfComparison(r,a);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  const b=netEarnings(c.row),n=result.result.detailed.calculation.annual.find(x=>x.year===y),rate=1-mixedEmployeeRate(y)/100,mrate=1-({2006:131,2007:155,2008:155,2009:155,2010:155,2011:160,2012:170}[y])/1000;
+  const ekhoAfter=Math.round(ekho*(y<=2007?.96:.945));
+  assert.equal(b.regularAfterContributions,Math.round((3600000+m+efo)*rate)+ekhoAfter);
+  assert.equal(n.regularAfterContributions,Math.round((3600000+efo)*rate)+Math.round(m*mrate)+ekhoAfter);
+  assert.equal(n.net,n.regularAfterContributions-n.tax);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,a),/scenario not (representable|independently verified)/);
+});
+for(const y of [2007,2008,2012])test(`capped mixed ${y}: exact original-base ceiling with bonus and EFO outside cap`,()=>{
+  const l=historicalMixedCareer(y,y<2010?['contractor','ekho']:['contractor','ekho','casual-employment']);
+  const w=l.earnings.find(e=>e.start===`${y}-01-01`),limit=mixedDailyCeiling(y)*days(w.start,w.end),efo=y>=2010?5480:0;
+  w.bonus=10000;w.regular=limit-250000-10000-(y<=2007?500000:1000000);
+  let r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.equal(c.trace.historicalCeiling,limit);assert.equal(c.row.assumedEfoOutsideCap,efo||undefined);assert.equal(netEarnings(c.row).ceiling,limit);
+  assert.throws(()=>netEarnings({...c.row,regular:c.row.regular+1}),RangeError);
+  w.regular++;r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,y)),undefined);
+});
+for(const [start,end,ok] of [['2010-01-01','2010-01-10',false],['2010-01-10','2010-01-11',false],['2010-01-11','2010-01-20',true]])test(`capped mixed 2010 mandate window ${start}`,()=>{
+  const l=historicalMixedCareer(2010),m=l.earnings.find(e=>e.category==='contractor');Object.assign(m,{start,end});const r=get(l);assert.equal(!!composedMixedRegimePreparation(r,year(r,2010)),ok);
+});
+test('capped mixed 2012 rejects EKHO original-base envelope exceeding its own ceiling',()=>{
+  const l=historicalMixedCareer(2012),e=l.earnings.find(e=>e.category==='ekho');Object.assign(e,{start:'2012-02-01',end:'2012-02-01'});const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2012)),undefined);
+});
+test('capped mixed 2012: annual netting rejects overlapping subsets and legacy combinations',()=>{
+  const r=get(historicalMixedCareer(2012)),c=composedMixedRegimePreparation(r,year(r,2012));assert.ok(c);
+  const row={...c.row,assumedMandateBase:c.trace.mandateBase,assumedMandatePeriod:'1997-2012-composed-standard'};assert.equal(netEarnings(row).assumedMandateContribution.rate,17);
+  for(const invalid of [{assumedCappedMixedRegime:undefined},{assumedCappedMixedRegime:false},{capDays:row.days-1},{capAlreadyApplied:false},{assumedMandateBase:row.regular-row.assumedEfoOutsideCap-c.trace.ekhoGross},{assumedMandatePeriod:'2011-2012-concurrent-standard'},{assumedEfoOutsideCap:5481},{assumedHistoricalRegime:'standard-entrepreneur'},{year:2013}])assert.throws(()=>netEarnings({...row,...invalid}),RangeError);
+});
+test('capped mixed 2007 UI explains early EKHO conversion and the shared ceiling',async()=>{
+  const r=get(historicalMixedCareer(2007,['contractor','ekho'])),view=await renderPreview(r);assert.match(previewText(view),/50%-át számítjuk be, feltételezett 4%-os/);assert.match(previewText(view),/közös plafon/);
+});
+test('capped mixed 2012: disjoint wage periods share only their actual paid cap days',()=>{
+  const l=historicalMixedCareer(2012),w=l.earnings.find(e=>e.start==='2012-01-01'),i=l.insurance.find(e=>e.start===w.start),e=l.earnings.find(e=>e.category==='ekho');
+  Object.assign(w,{end:'2012-06-30',regular:1800000});Object.assign(i,{end:w.end,recognisedDays:182});e.end='2012-06-30';
+  const w2=wage(2012,{serial:95,start:'2012-08-01',end:'2012-12-31',regular:1800000,paidPensionContribution:180000});l.earnings.push(w2);l.insurance.push(insurance(w2));resetComposedService(l);
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,2012));assert.ok(c,JSON.stringify(year(r,2012).issues));
+  assert.equal(c.row.days,335);assert.equal(c.row.capDays,335);assert.equal(c.trace.historicalCeiling,335*21700);
+  assert.equal(netEarnings(c.row).ceiling,335*21700);assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+test('capped mixed 2010: EFO July 31/August 1 transition remains closed to crossing records',()=>{
+  const l=historicalMixedCareer(2010),e=l.earnings.find(e=>e.category==='casual-employment');
+  for(const [a,b,ok] of [['2010-07-30','2010-07-31',false],['2010-07-31','2010-08-01',false],['2010-08-01','2010-08-02',true]]) {
+    Object.assign(e,{start:a,end:b});const r=get(l);assert.equal(!!composedMixedRegimePreparation(r,year(r,2010)),ok);
+  }
+});
+test('capped mixed 2007: odd original EKHO base cannot exceed exact half-base ceiling',()=>{
+  const l=historicalMixedCareer(2007,['contractor','ekho']),w=l.earnings.find(e=>e.start==='2007-01-01'),e=l.earnings.find(e=>e.category==='ekho');
+  w.regular=6748850-250000-500000;e.contributionBase=999999;
+  let r=get(l),c=composedMixedRegimePreparation(r,year(r,2007));assert.ok(c);assert.equal(c.trace.ekhoGross,500000);assert.equal(netEarnings(c.row).ceiling,6748850);
+  e.contributionBase=1000001;r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2007)),undefined);
 });

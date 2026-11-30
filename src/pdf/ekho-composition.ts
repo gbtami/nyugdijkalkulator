@@ -36,7 +36,7 @@ export function ekhoMonetaryComponent(r:EarningsRow):MonetaryDecision[]|undefine
  * and every group constrained to the same date window must fit even if all
  * payments belong to one relationship. The union check handles disjoint gaps.
  * This is not a reconstruction of payment dates or legal relationship IDs. */
-function historicalEkhoCeiling(year:number,days:number,ordinaryGross:number,originalBase:number,rows:readonly EarningsRow[]) {
+export function historicalEkhoCeiling(year:number,days:number,ordinaryGross:number,originalBase:number,rows:readonly EarningsRow[]) {
   const regime=ekhoRegime(year);
   if(!regime)return;
   // Ceil the aggregate fraction for the integer annual threshold.
