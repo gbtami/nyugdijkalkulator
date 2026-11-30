@@ -562,3 +562,68 @@ multiple wages and payments, scoped acceptance, detailed/UI/probe/audit.
 Independent EKHO service, mixed special regimes, authentic PDF semantics,
 private-fund-specific handling, full legal amendment and official netting
 validation remain open. Evidence D; no public release-gate change.
+
+## Phase 253 — separately recognised EKHO periods (2006–2026, D)
+
+2026 award preview only; income years 2006-01-01–2026-12-31, strictly
+before commencement. EKHO is a method of paying public charges, not an
+independent Tbj insurance category. [Original Ekho Act](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.0)
+§§3,12,13(7) and the [2011/2012 checkpoint](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.13)
+§§3,12,13(7), [later consolidated Act](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.30)
+§§3,8–9,12,13(7) and [2026-02-28 text](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.32)
+§§3,12,13(7) retain the underlying insurance rules with EKHO-specific
+exceptions. Full-rate EKHO confers pension-insurance entitlement, but
+neither payment of EKHO nor a reported earnings envelope establishes a
+particular insured period. General-rule taxable income is also relevant to
+EKHO eligibility for non-pensioners (§3); do not infer lawful eligibility
+from a contribution ratio. These are checkpoints, not a complete audit of
+every historical occupational or tax eligibility amendment.
+
+[2026-09-27 Tny](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+§§22(1)(g),37,39,43 and [Vhr](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.100)
+§§16(1)–(3),56(1)–(2) distinguish insured/recognised days, earnings days,
+and amount-service reduction. Full recognition is necessary here, but it
+is not itself proof of daily earnings or full amount-service. The PDF EKHO
+category does not identify the underlying work relationship. No inference
+of full-time status, exemption, statutory proportional base, insurance
+qualification or monthly payment dates.
+
+Extend the phase 252 composition to *disjoint* separately recognised EKHO
+insurance periods with explicit EKHO evidence and a unique, exactly
+matching full-rate earnings row. Require the entire period recognised,
+no absence hints, no competing payment envelopes intersecting it, and
+no overlapping insurance or contradictory service totals. Keep at least
+one prepared ordinary wage period in the year (no all-EKHO year). Other
+EKHO payments may remain wholly concurrent with ordinary paid coverage.
+The usual monetary-cell and historical ceiling screens remain in force.
+No relaxed legacy path or new statutory engine.
+
+Separate `composed-ekho-independent-service` assumption, scoped to the
+matched insurance and earnings refs: the records belong together, every
+recognised day is an eligible earning day, full amount-service applies.
+As a conservative no-reduction screen, use the *unrounded* converted
+pension gross rounded downward for comparison with the Vhr §56 period
+minimum (full months at monthly minimum; partial months at 1/30 per day).
+Reject below-threshold cases, even if the proportional calculation rounds
+up to all insured days. Reuse the combined minimum upper-bound screen
+when separate relationships share a month. This is a hypothesis/restriction,
+not an audited statutory rule for proportional EKHO service. Do not
+calculate a reduced service amount for unknown underlying categories.
+
+Add only these separately matched earning days to the existing ordinary
+paid-day divisor; keep the authority's recognised service total, with
+no new service days or reduction. Do not count gaps, concurrent earnings
+again, or amount-only records. Historical caps continue to use the existing
+conditional reduced paid-day model and original/half-base comparison, now
+with the additional established earning days. Aggregate original bases
+before pension conversion; keep provisional 4%/5.5% pension deductions.
+No private MÁK export or public release-gate change.
+
+Synthetic tests cover 2006/07, 2008–12, 2013–26 boundaries, full and partial
+months, gap and concurrent payments, exact converted minimum boundary,
+missing/partial/overlapping insurance, ambiguous ownership, lower rates,
+record-scoped acceptance, both estimates, UI and coverage audit. Authentic
+EKHO insurance label/field semantics, partial-overlap reconciliation,
+multiple payments within independent periods, low-base proportional
+service, EKHO-only years and complete lawful eligibility and independent
+netting validation remain unresolved. Evidence D unchanged.

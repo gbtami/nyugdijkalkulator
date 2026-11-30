@@ -11,7 +11,7 @@ import {DAY_MS as DAY,emptyOrZero as zero,positiveMoney as positive,inclusiveSpa
 const allowed:readonly ReviewCode[]=['ekho-unresolved','unrecognised-category','contribution-base','missing-regular'];
 const special=(r:SourceRow,allowLeave=false)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||(!allowLeave&&r.unpaidLeave)||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
 
-export interface EkhoScenarioTrace {monetaryCells?:readonly AccountedMonetaryCell[];assumedOrdinaryFloor?:boolean;salary:number;bonus:number;originalBase:number;gross:number;afterContributions:number;records:number;days:number;overlapDays?:number;unpaidLeaveDays?:number;unidentifiedAbsenceDays?:number;historicalCeiling?:number;recognisedInsuranceDays?:number;mandateBase?:number;mandateRecords?:number}
+export interface EkhoScenarioTrace {independentService?:{screenGross:number;minimumWageTotal:number;days:number}[];monetaryCells?:readonly AccountedMonetaryCell[];assumedOrdinaryFloor?:boolean;salary:number;bonus:number;originalBase:number;gross:number;afterContributions:number;records:number;days:number;overlapDays?:number;unpaidLeaveDays?:number;unidentifiedAbsenceDays?:number;historicalCeiling?:number;recognisedInsuranceDays?:number;mandateBase?:number;mandateRecords?:number}
 
 /** Explicit research assumption, not automatic statutory support. Only distinct
  * positive EKHO base records fully concurrent with paid, fully recognised

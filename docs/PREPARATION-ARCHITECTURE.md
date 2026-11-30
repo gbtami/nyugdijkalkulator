@@ -497,3 +497,13 @@ preparation and annual netting. In 2006–07 the combined ceiling uses half
 of the original base, unlike 2008–12. Preserve the original amount in the
 ledger; convert once after aggregation. No independent EKHO days or
 new cross-regime coverage. See [EKHO](EKHO.md#phase-252--original-ekho-regime-20062007-d).
+
+### Phase 253 — separately recognised EKHO paid days
+
+Reuse the EKHO original-base ledger and ordinary preparation. Add a separate
+insurance/earnings match, full-recognition and converted-minimum screen for
+disjoint independent EKHO periods, plus a source-scoped paid/full amount-service
+assumption. The divisor increases only by those previously uncovered paid days;
+service remains the reported total, and money is still aggregated exactly once.
+Keep overlaps, low-base cases, ambiguous payments and EKHO-only years unresolved.
+See [EKHO](EKHO.md#phase-253--separately-recognised-ekho-periods-20062026-d).

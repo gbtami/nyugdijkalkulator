@@ -6151,3 +6151,67 @@ test('original EKHO UI identifies the 50% conversion and provisional 4% before a
   try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/az eredeti EKHO-alap 50%-ával/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 253: explicit, disjoint, fully recognised EKHO periods, never infer days from money.
+function independentEkhoCareer(y=2021) {
+  const l=modernEkhoCareer(y),w=l.earnings.find(r=>r.start===`${y}-01-01`),i=l.insurance.find(r=>r.start===w.start),e=l.earnings.at(-1);
+  Object.assign(w,{end:`${y}-06-30`,regular:2400000});Object.assign(i,{end:w.end,recognisedDays:days(w.start,w.end)});
+  const base=y===2026?1200000:1000000;
+  Object.assign(e,{start:`${y}-07-01`,end:`${y}-08-31`,contributionBase:base,paidPensionContribution:base*0.15});
+  l.insurance.push(insurance(e,{category:'ekho',ekhoEvidence:true}));resetComposedService(l);
+  return l;
+}
+for(const y of [2006,2007,2008,2012,2013,2020,2021,2024,2026])test(`independent EKHO ${y}: matched insurance adds paid days, not service beyond recognition`,()=>{
+  const l=independentEkhoCareer(y),r=get(l),c=composedEkhoPreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.equal(c.row.days,days(`${y}-01-01`,`${y}-08-31`));assert.equal(c.trace.independentService[0].days,62);
+  assert.equal(c.trace.independentService[0].screenGross,y<=2007?500000:y===2026?732000:610000);
+  assert.equal(c.row.regular,2400000+c.trace.gross);assert.equal(c.trace.monetaryCells.length,2*monetaryFields.length);
+  if(y<=2012)assert.equal(c.trace.historicalCeiling,c.row.days*({2006:17330,2007:18490,2008:19500,2012:21700}[y]));
+  const scope=c.scopes.find(s=>s.rule==='composed-ekho-independent-service');assert.deepEqual(scope.sources,[{table:'insurance',page:1,serial:90},{table:'earnings',page:2,serial:90}]);
+  assert.equal(prepareSimplifiedPdf(r,[y]).status,'unavailable');
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))).status,'unavailable');
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope),{...scope,sources:scope.sources.slice(1)})).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.ok(p.assumptions.includes('confirmed-ekho-independent-service'));
+  assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  const result=estimatePdfComparison(r,a);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.calculation.annual.find(x=>x.year===y).net,netEarnings(c.row).net);
+  assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).composedEkhoAvailable,true);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,a),/EKHO scenario not representable/);
+});
+test('independent EKHO can coexist with concurrent EKHO, and a gap is never counted',()=>{
+  const l=independentEkhoCareer(2021),e=l.earnings.at(-1);e.start='2021-08-01';Object.assign(l.insurance.at(-1),{start:e.start,recognisedDays:31});
+  l.earnings.push({...e,serial:91,start:'2021-02-01',end:'2021-03-31',contributionBase:200000,paidPensionContribution:7800});resetComposedService(l);
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2021));assert.ok(c);assert.equal(c.row.days,181+31);assert.equal(c.trace.originalBase,1200000);assert.equal(c.trace.independentService[0].days,31);
+});
+for(const [name,mutate] of [
+  ['no insurance',l=>l.insurance.pop()],
+  ['partial recognition',l=>l.insurance.at(-1).recognisedDays--],
+  ['no explicit insurance label',l=>delete l.insurance.at(-1).ekhoEvidence],
+  ['mismatched dates',l=>{l.insurance.at(-1).start='2021-07-02';l.insurance.at(-1).recognisedDays--;}],
+  ['low converted gross',l=>Object.assign(l.earnings.at(-1),{contributionBase:200000,paidPensionContribution:30000})],
+  ['competing payment',l=>l.earnings.push({...l.earnings.at(-1),serial:91,start:'2021-07-15',contributionBase:100000,paidPensionContribution:15000})],
+  ['absence',l=>l.earnings.at(-1).unpaidLeave=true],
+  ['reduced rate',l=>l.earnings.at(-1).paidPensionContribution=95000],
+  ['overlapping insurance',l=>{l.insurance.at(-1).start='2021-06-01';l.insurance.at(-1).recognisedDays=92;l.earnings.at(-1).start='2021-06-01';}],
+  ['unmatched insurance',l=>l.insurance.push({...l.insurance.at(-1),serial:91,start:'2021-10-01',end:'2021-10-31',recognisedDays:31})],
+  ['EKHO only year',l=>{l.earnings=l.earnings.filter(r=>r.start!=='2021-01-01');l.insurance=l.insurance.filter(r=>r.start!=='2021-01-01');}],
+])test(`independent EKHO rejects ${name}`,()=>{
+  const l=independentEkhoCareer();mutate(l);resetComposedService(l);const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2021)),undefined);assert.equal(year(prepareSimplifiedPdf(r,[2021]),2021).status,'unavailable');
+});
+test('independent EKHO screens converted gross rather than original base or rounded days',()=>{
+  const l=independentEkhoCareer(2021),e=l.earnings.at(-1);
+  // Two months at 167,400: ceil(334800 / .61) = 548853.
+  Object.assign(e,{contributionBase:548853,paidPensionContribution:82328});
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2021));assert.ok(c);assert.equal(c.trace.independentService[0].minimumWageTotal,334800);
+  e.contributionBase--;const bad=get(l);assert.equal(composedEkhoPreparation(bad,year(bad,2021)),undefined);
+});
+test('independent EKHO partial month uses daily minimum without counting the intervening gap',()=>{
+  const l=independentEkhoCareer(2021),e=l.earnings.at(-1),i=l.insurance.at(-1);Object.assign(e,{start:'2021-08-21',end:'2021-08-30',contributionBase:100000,paidPensionContribution:15000});Object.assign(i,{start:e.start,end:e.end,recognisedDays:10});resetComposedService(l);
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2021));assert.ok(c);assert.equal(c.row.days,191);assert.equal(c.trace.independentService[0].minimumWageTotal,55800);
+});
+test('independent EKHO exposes the new assumption and additional divisor days in the preview',async()=>{
+  const r=get(independentEkhoCareer()),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2021: EKHO feltételes számítása');assert.ok(action);
+  assert.match(previewText(view),/teljes összegszámítási szolgálati időt feltételezünk/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/Ebből 62 nap külön EKHO-időszak/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

@@ -691,3 +691,10 @@ for unavailable intermediate consolidations, half-base cap, 50% gross,
 provisional 4% deduction on converted gross, ratio and scope restrictions.
 Synthetic validation only; source semantics and independent statutory
 netting unresolved. No export or release change.
+
+Phase 253 **ORD-25 (D, unchanged)**: separately recognised disjoint EKHO
+periods, 2006–2026 income for 2026 awards. Ekho Act §§3,12,13(7), Tny
+§§22(1)(g),37,39,43; Vhr §§16,56. Separate scoped paid/full amount-service
+hypothesis with conservative converted-minimum screen, no statutory
+proportional-base adjudication. See [EKHO](EKHO.md#phase-253--separately-recognised-ekho-periods-20062026-d).
+Synthetic tests only; authentic label/field and independent validation outstanding.

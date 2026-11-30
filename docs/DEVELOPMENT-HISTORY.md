@@ -725,3 +725,13 @@ conservative evidence guards and private export restriction. Update the
 amount-free diagnostics, Hungarian explanations and synthetic boundary tests.
 Evidence D and release gates unchanged. Independent EKHO service and mixed
 special regimes remain pending.
+
+### Phase 253 — independent EKHO divisor days
+
+Extend conditional wage-plus-EKHO composition to separately recognised,
+disjoint EKHO insurance/earnings pairs, with full recognition and a conservative
+converted-gross minimum check. Require an independent source-scoped assumption
+for paid days and full amount-service; retain the authority's recognised total.
+No inference of days from earnings alone. Preserve the existing conversion,
+netting, cap and release gates. See [EKHO](EKHO.md). Next: remaining independent
+EKHO source shapes if supported by evidence, then cross-regime composition.
