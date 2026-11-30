@@ -8,7 +8,7 @@ export const nonnegativeMoney=(v:number|null):v is number=>v!==null&&Number.isSa
 export const positiveMoney=(v:number|null):v is number=>nonnegativeMoney(v)&&v>0;
 export const inclusiveSpan=(r:CalendarInterval)=>(Date.parse(r.end)-Date.parse(r.start))/DAY_MS+1;
 
-function validDay(date:string):boolean {
+export function validDay(date:string):boolean {
   return /^\d{4}-\d{2}-\d{2}$/u.test(date)&&Number.isFinite(Date.parse(date))&&new Date(Date.parse(date)).toISOString().slice(0,10)===date;
 }
 export function withinCalendarYear(r:CalendarInterval,year:number):boolean {

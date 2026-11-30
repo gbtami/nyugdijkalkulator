@@ -1,8 +1,9 @@
 import type {CalendarInterval} from '../divisor-days.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
-import {emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear} from './preparation-evidence.js';
-import {accountMonetaryCells,monetaryFields,type AccountedMonetaryCell,type MonetaryDecision} from './preparation-contracts.js';
+import {emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear,validDay} from './preparation-evidence.js';
+import type {AccountedMonetaryCell} from './preparation-contracts.js';
+import {ordinaryGrossAccounting} from './ordinary-money.js';
 import {proportionalPeriodService,type ProportionalServiceTrace} from './proportional-service.js';
 import {supportedSickness} from './sickness-evidence.js';
 import {sourceRecordsForYear} from './source-records.js';
@@ -46,7 +47,8 @@ export function reconcileOrdinaryAbsences(period:CalendarInterval,recognisedDays
 }
 
 export interface OrdinaryAbsenceTrace {
-  calendarDays:number;recognisedDays:number;unpaidLeaveDays:number;sicknessDays:number;paidPeriodMinimum:number;
+  calendarDays:number;recognisedDays:number;unpaidLeaveDays:number;sicknessDays:number;paidPeriodMinimum?:number;
+  historicalProfitShareGross?:number;
   countOnlyAbsenceDays?:number;
   minimumIsUpperBound?:true;
   monetaryCells:readonly AccountedMonetaryCell[];
@@ -59,14 +61,15 @@ const absenceHint=(r:SourceRow)=>r.unpaidLeave||r.sicknessBenefit||r.accidentSic
 const kind=(r:EarningsRow):OrdinaryAbsence['kind']|undefined=>special(r)||r.category!=='unpaid'?undefined:
   supportedSickness(r)?'sickness':r.unpaidLeave&&!r.sicknessBenefit&&!r.accidentSicknessBenefit&&!r.childCareSicknessBenefit?'leave':undefined;
 
-/** First migration: existing uncapped pre-floor ordinary regime (2013–19),
- * 2026 award. This is a conservative implementation interval, not a statutory
- * absence cutoff. Exact paid dates use the existing Vhr 56 calculation;
+/** Uncapped ordinary regimes (1988–91 and 2013–19), 2026 award.
+ * These are implementation intervals, not statutory absence cutoffs.
+ * Pre-1997 service is preserved; later exact paid dates use Vhr 56;
  * count-only dates can establish full amount service when regular pay alone
  * exceeds the full-interval minimum (a sufficient upper bound). */
 export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualReview):OrdinaryAbsencePreparation {
   const {year,issues}=entry;
-  if(year<2013||year>2019||!review.start.startsWith('2026-')||!issues.some(i=>i==='partially-recognised-insurance'||i==='unpaid-ambiguous'))return {status:'not-applicable'};
+  const early=year>=1988&&year<=1991;
+  if((!early&&(year<2013||year>2019))||!review.start.startsWith('2026-')||!issues.some(i=>i==='partially-recognised-insurance'||i==='unpaid-ambiguous'))return {status:'not-applicable'};
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   const absences=earnings.filter(r=>r.category==='unpaid'),wages=earnings.filter(r=>r.category==='employee');
   if(!absences.some(a=>absenceHint(a)))return {status:'not-applicable'};
@@ -75,20 +78,31 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
   if(!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
     issues.some(code=>!['partially-recognised-insurance','insurance-coverage','partial-document-year','unpaid-ambiguous'].includes(code))||
     insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||wages.length+absences.length!==earnings.length||
-    i.category!=='employee'||(i.tenHourWorkdays!==undefined&&!emptyOrZero(i.tenHourWorkdays))||i.start!==w.start||i.end!==w.end||w.start<review.coverage.start||w.end>review.coverage.end||w.end>=review.start||
+    i.category!=='employee'||(i.tenHourWorkdays!==undefined&&!emptyOrZero(i.tenHourWorkdays))||w.start<review.coverage.start||w.end>review.coverage.end||w.end>=review.start||
     [i,w,...absences].some(special)||[i,w].some(absenceHint)||!positiveMoney(w.regular)||!emptyOrZero(w.unpaidDays)||
-    [w.profitShare,w.exemptRegular,w.exemptBonus,w.contributionBase].some(v=>!emptyOrZero(v))||
-    absences.some(a=>!kind(a)||monetaryFields.some(f=>!emptyOrZero(a[f]))))return fail('unsupported-source');
-  const d=reconcileOrdinaryAbsences(i,i.recognisedDays,absences.map(a=>({start:a.start,end:a.end,kind:kind(a)!,days:a.unpaidDays??0})));
+    absences.some(a=>!kind(a)))return fail('unsupported-source');
+  // A fully recognised multi-year insurance row can establish the exact
+  // annual recognised days by clipping. Never distribute a service deficit
+  // across years; require same-year source dates when recognition is partial.
+  let recognised=i.recognisedDays;
+  if(i.start!==w.start||i.end!==w.end) {
+    if(!validDay(i.start)||!validDay(i.end)||i.start>i.end||i.recognisedDays!==inclusiveSpan(i)||
+      w.start!== (i.start<`${year}-01-01`?`${year}-01-01`:i.start)||
+      w.end!== (i.end>`${year}-12-31`?`${year}-12-31`:i.end))return fail('unsupported-source');
+    recognised=inclusiveSpan(w);
+  }
+  const d=reconcileOrdinaryAbsences(w,recognised,absences.map(a=>({start:a.start,end:a.end,kind:kind(a)!,days:a.unpaidDays??0})));
   if(d.status==='unresolved')return d;
-  const decisions:MonetaryDecision[]=earnings.flatMap(r=>monetaryFields.map(field=>({
-    source:{table:'earnings',page:r.page,serial:r.serial,field},
-    role:r[field]===null?'absent':r[field]===0?'zero':field==='regular'?'regular':field==='bonus'?'bonus':'corroborating',
-    reason:r[field]===null?'Irrelevant blank field in matched ordinary source':r[field]===0?'Explicit zero':field==='paidPensionContribution'?'Reported contribution is not an additional earning or statutory deduction':'Reported ordinary earnings component'
-  })));
-  const ledger=accountMonetaryCells(earnings,decisions);
-  if(ledger.status!=='complete')return fail('unsupported-source');
+  const ledger=ordinaryGrossAccounting(year,w,absences);
+  if(!ledger)return fail('unsupported-source');
   const {regular,bonus,exempt}=ledger.totals;
+  const trace={calendarDays:d.calendarDays,recognisedDays:d.recognisedDays,unpaidLeaveDays:d.unpaidLeaveDays,sicknessDays:d.sicknessDays,monetaryCells:ledger.cells,
+    ...(d.countOnlyAbsenceDays?{countOnlyAbsenceDays:d.countOnlyAbsenceDays}:{}),
+    ...(early&&w.profitShare?{historicalProfitShareGross:w.profitShare}:{})};
+  // Tny 39(1) amount-specific proportional service starts after 1996.
+  // The existing 1988–91 ordinary monetary policy has no ceiling; exact
+  // placement of reconciled sickness/leave days is immaterial to netting.
+  if(early)return {status:'prepared',row:{year,regular,bonus,exempt,days:d.divisorDays},trace};
   const service=proportionalPeriodService(w.start,w.end,regular,d.exactSickness,d.exactLeave);
   if(!service)return fail('unsupported-source');
   // Removing paid days cannot increase the monthly minimum reference: a full
@@ -99,8 +113,7 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
   // A bonus may itself contribute to the minimum comparison. Do not ignore it
   // in a low-pay case; regular pay alone must establish full amount service.
   if(bonus&&service.amountDays!==service.insuredDays)return fail('bonus-service-base-unresolved');
-  return {status:'prepared',row:{year,regular,bonus,exempt,days:d.divisorDays},trace:{calendarDays:d.calendarDays,recognisedDays:d.recognisedDays,
-    unpaidLeaveDays:d.unpaidLeaveDays,sicknessDays:d.sicknessDays,paidPeriodMinimum:service.minimumWageTotal,monetaryCells:ledger.cells,
-    ...(d.countOnlyAbsenceDays?{countOnlyAbsenceDays:d.countOnlyAbsenceDays,minimumIsUpperBound:true as const}:{})},
+  return {status:'prepared',row:{year,regular,bonus,exempt,days:d.divisorDays},trace:{...trace,paidPeriodMinimum:service.minimumWageTotal,
+    ...(d.countOnlyAbsenceDays?{minimumIsUpperBound:true as const}:{})},
     ...(!d.countOnlyAbsenceDays&&service.amountDays<service.insuredDays?{proportionalService:service}:{})};
 }

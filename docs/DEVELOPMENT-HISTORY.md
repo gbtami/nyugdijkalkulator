@@ -521,3 +521,12 @@ service, unknown low-pay reference or unresolved bonus/service treatment. Test
 complete invented careers in every year of the window, including partial and
 leap years, and legacy parity. Other monetary regimes and clean exact/full-year
 sickness remain on existing paths. No release-gate change.
+
+### Phase 228 — general early ordinary absence preparation
+
+Shared historical gross-cell mapping between review and runtime ledger;
+combine the pre-ceiling monetary adapter with reusable absence reconciliation
+for all 1988–1991 income years. Fully recognised cross-year insurance can be
+sliced without guessing dates; no proportional-service reduction before 1997.
+Synthetic full-career tests and private coverage check, with no change to the
+statutory engine or release gates. See SICKNESS-ABSENCES and PREPARATION-ARCHITECTURE.

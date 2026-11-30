@@ -186,7 +186,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
       years.push({year,status:'unavailable',issues:[...issues]});
     }
   }
-  if(years.some(y=>(y.status==='reported'||y.status==='reported-partial-year')&&y.profitShareGross)) assumptions.push('historical-profit-share');
+  if(years.some(y=>((y.status==='reported'||y.status==='reported-partial-year')&&y.profitShareGross)||(y.status==='partial-insurance-baseline'&&y.trace.historicalProfitShareGross))) assumptions.push('historical-profit-share');
   if(years.some(y=>y.status==='partial-insurance-baseline'&&y.trace.historicalCeiling===undefined)) assumptions.push('reconciled-unpaid-leave');
   if(years.some(y=>y.status==='partial-insurance-baseline'&&y.trace.historicalCeiling!==undefined)) assumptions.push('confirmed-historical-unpaid-leave');
   if(years.some(y=>y.status==='mixed-benefit-baseline'&&!y.trace.exclusionOnly)) assumptions.push('mixed-benefit');

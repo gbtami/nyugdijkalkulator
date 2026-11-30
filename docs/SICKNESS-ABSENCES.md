@@ -47,3 +47,47 @@ For pension commencement in 2026 use [Tny §§22(1),(10),38(1)(e),39](https://nj
 Synthetic regressions check substitution into the 2014 57-day sickness example (308 divisor and 297 amount-service days), mixed unpaid leave (2016: 356 service / 336 divisor), complete sickness years containing GYÁP (zero divisor, service unchanged), lexical and continuation guards, conflicting evidence, unmatched periods, overlaps and scope boundaries. No authentic GYÁP PDF or independent GYÁP pension amount available; no release-gate change.
 
 Phase 90 supersedes the earlier full-period minimum threshold for the restricted combined scenario, including accident and child-care sickness; see [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
+
+## Phase 228 — pre-ceiling ordinary absences (1988–1991 income; 2026 award preview)
+
+Rechecked [Tny 2026-09-27 text](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+§§22(6)–(10),37(4),38(1)(e),(g),39(1) on 2026-11-30. Section 22(10)
+uses earning days in insurance, while §39(1) limits proportional amount-service
+to periods after 1996-12-31. Pre-1998 recognition depends on historical rules;
+we retain the authority's already recognised service instead of adjudicating it.
+The existing standard pre-ceiling netting table and historical distinct gross
+column assumptions (see [PROFIT-SHARING](PROFIT-SHARING.md),
+[EXEMPT-BONUSES](EXEMPT-BONUSES.md), [NET-EARNINGS](NET-EARNINGS.md)) are reused,
+not newly verified historical contribution rates or payment-year classifications.
+The first ceiling starts March 1992; the whole 1992 income year is intentionally
+outside this adapter until split monetary components are integrated. The 1991
+exempt boundary is the existing source-preparation scope, not an assertion that
+all statutory exemptions disappeared. Earlier 2026 award versions retain the
+existing audit limitation.
+
+For one ordinary insurance and one wage source, reconcile explicitly labelled
+ordinary sickness or unpaid leave, with zero/empty monetary fields on absence
+rows. A single count-only absence must cover the wage envelope and have a
+positive valid count; exact absences must be disjoint. Recognised days must equal
+calendar days minus leave only. For a fully recognised cross-year insurance row,
+its intersection with the income year must exactly equal the wage period; no
+allocation of a multi-year recognition deficit. Other relationship categories,
+ambiguous ownership, missing amounts, malformed fields, separate bases and
+conflicting evidence remain blocked. Paid sick leave is not sickness benefit.
+The divisor is recognised days minus sickness days; no invented dates, ceiling
+or minimum-wage test in 1988–1991, and no additional service reduction. Historical
+bonus/profit share and exempt components retain individual cell provenance;
+reported pension contributions corroborate, rather than add earnings or serve
+as inferred deductions. All existing ordinary-main-occupation and standard
+netting assumptions remain disclosed. No new explicit conditional fallback is
+introduced; the existing ordinary source-column interpretation is reused.
+
+Synthetic complete-career tests cover all four years, full and partial periods,
+leap year, leave and sickness, exact/count-only parity through both modes,
+monetary roles, both sides of the 1990/1991 exempt boundary, the 1992 boundary,
+invalid or ambiguous inputs and fully/partially recognised cross-year insurance.
+The cross-year geometry is also tested in 2016. Private anonymised-document
+coverage check: two fewer unresolved years in sample 1 (11 to 9); sample 2
+unchanged (five automatic blockers, zero with existing conditional scenarios).
+No independent new MÁK final amount or public release approval; D-level
+preparation evidence, not comprehensive historical netting verification.

@@ -4383,3 +4383,78 @@ test('reusable absence geometry is independent of historical income regime',()=>
   assert.equal(result.status,'reconciled');assert.equal(result.divisorDays,362);assert.equal(result.recognisedDays,366);
   assert.deepEqual(result.exactSickness,[]);
 });
+
+// Phase 228: invented pre-ceiling employment, rather than applicant-derived
+// fixtures. Each calendar year is exercised with both exact and count-only
+// evidence, without proportional-service or ceiling rules from later years.
+function earlyAbsenceCareer(y,kind,mode,{partial=false,...money}={}) {
+  const l=historicBonusCareer(y,{regular:72000,bonus:6000,profitShare:3500,
+    exemptRegular:y<=1990?1700:0,exemptBonus:y<=1990?2300:0,paidPensionContribution:9000,
+    ...(partial?{start:`${y}-02-14`,end:`${y}-11-17`}:{}),...money});
+  const w=l.earnings[0],i=l.insurance[0];
+  i.recognisedDays-=kind==='leave'?7:0;
+  l.earnings.push(wage(y,{serial:999,category:'unpaid',regular:null,
+    ...(kind==='leave'?{unpaidLeave:true}:{sicknessBenefit:true}),
+    start:mode==='count'?w.start:`${y}-03-05`,end:mode==='count'?w.end:`${y}-03-11`,unpaidDays:7}));
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
+  return l;
+}
+for(const y of [1988,1989,1990,1991])for(const kind of ['leave','sickness'])for(const partial of [false,true])test(`pre-ceiling ${y} ${kind}, partial=${partial}: annual count and exact dates agree`,()=>{
+  const l=earlyAbsenceCareer(y,kind,'count',{partial}),r=get(l),p=prepareSimplifiedPdf(r),e=year(p,y),i=l.insurance[0];
+  const n=days(i.start,i.end),total=l.insurance.reduce((a,b)=>a+b.recognisedDays,0);
+  assert.equal(p.status,'prepared');assert.deepEqual(e.row,{year:y,regular:72000,bonus:9500,exempt:y<=1990?4000:0,days:n-7});
+  assert.equal(e.trace.countOnlyAbsenceDays,7);assert.equal(e.trace.recognisedDays,n-(kind==='leave'?7:0));
+  assert.equal(e.trace.paidPeriodMinimum,undefined);assert.equal(e.proportionalService,undefined);
+  assert.equal(p.input.serviceDays,total);assert.equal(p.input.amountServiceDays,total);
+  assert.ok(p.assumptions.includes('historical-profit-share'));
+  assert.equal(e.trace.monetaryCells.length,14);
+  assert.deepEqual(e.trace.monetaryCells.filter(c=>c.value>0).map(c=>[c.source.field,c.role]),[
+    ['regular','regular'],['bonus','bonus'],['profitShare','bonus'],
+    ...(y<=1990?[['exemptRegular','exempt'],['exemptBonus','exempt']]:[]),['paidPensionContribution','corroborating']]);
+  const comparison=estimatePdfComparison(r),exact=estimatePdfComparison(get(earlyAbsenceCareer(y,kind,'exact',{partial})));
+  assert.equal(comparison.status,'calculated');assert.equal(exact.status,'calculated');
+  assert.deepEqual(comparison.result,exact.result);
+});
+function multiYearEarlySickness() {
+  const w1=wage(1989,{serial:41,start:'1989-04-15',regular:63000}),w2=wage(1990,{serial:42,end:'1990-10-12',regular:78000});
+  const i=insurance(w1,{end:w2.end,recognisedDays:days(w1.start,w2.end)});
+  const l=career([w1,w2,...career().earnings],{insurance:[i,...career().insurance]});
+  l.serviceStatements[0].start=w1.start;
+  for(const w of [w1,w2])l.earnings.push({...w,serial:w.serial+100,category:'unpaid',regular:null,sicknessBenefit:true,unpaidDays:9});
+  return l;
+}
+test('fully recognised multi-year insurance is clipped independently into annual earnings periods',()=>{
+  const l=multiYearEarlySickness(),r=get(l),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');
+  for(const y of [1989,1990]) {
+    const w=l.earnings.find(e=>e.category==='employee'&&e.start.startsWith(String(y))),e=year(p,y);
+    assert.equal(e.row.days,days(w.start,w.end)-9);assert.equal(e.trace.recognisedDays,days(w.start,w.end));
+  }
+  assert.equal(p.input.serviceDays,p.input.amountServiceDays);assert.equal(estimatePdfComparison(r).status,'calculated');
+});
+test('multi-year service deficit cannot be allocated to an individual year',()=>{
+  const l=multiYearEarlySickness();l.insurance[0].recognisedDays--;const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
+  const p=withheld(get(l),'unresolved-years');assert.equal(year(p,1989).status,'unavailable');assert.equal(year(p,1990).status,'unavailable');
+});
+for(const [name,y,mutate] of [
+  ['post-1990 exempt regular',1991,l=>l.earnings[0].exemptRegular=1],
+  ['post-1990 exempt bonus',1991,l=>l.earnings[0].exemptBonus=1],
+  ['transition to capped year',1992,l=>{l.earnings[0].profitShare=0;}],
+  ['unclassified contribution base',1989,l=>l.earnings[0].contributionBase=72000],
+  ['missing wages',1990,l=>l.earnings[0].regular=null],
+  ['absence money',1989,l=>l.earnings.at(-1).paidPensionContribution=100],
+  ['multiple unlocated absences',1990,l=>l.earnings.push({...l.earnings.at(-1),serial:1000})],
+  ['second relationship',1989,l=>l.insurance.push({...l.insurance[0],serial:1000,recognisedDays:0})],
+  ['missing days',1990,l=>l.earnings.at(-1).unpaidDays=null],
+])test(`early count-only sickness rejects ${name}`,()=>{
+  const l=earlyAbsenceCareer(y,'sickness','count');mutate(l);withheld(get(l),'unresolved-years');
+});
+test('fully recognised cross-year insurance also supports count-only sickness in the later uncapped regime',()=>{
+  const l=absenceCareer(2016,'sickness','count');
+  const i=l.insurance.find(r=>r.start==='2016-01-01'),next=l.insurance.find(r=>r.start==='2017-01-01');
+  i.end=next.end;i.recognisedDays+=next.recognisedDays;l.insurance=l.insurance.filter(r=>r!==next);
+  const r=get(l),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');assert.equal(year(p,2016).row.days,359);
+  assert.equal(year(p,2016).trace.recognisedDays,366);assert.equal(p.input.serviceDays,7305);
+  assert.equal(estimatePdfComparison(r).status,'calculated');
+});

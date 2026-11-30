@@ -1,3 +1,4 @@
+import {unresolvedExemptBonus,exemptGross,unresolvedProfitShare,bonusGross} from './ordinary-money.js';
 import {supportedSickness} from './sickness-evidence.js';
 import type { CategoryHint, EarningsRow, InsuranceRow, LayoutResult, ServiceStatement } from './registry-layout.js';
 import { AWARD_YEAR, FIRST_YEAR, availableDays, validStart, type RowFields } from '../form-data.js';
@@ -12,21 +13,6 @@ const positive=(n:number|null)=>n!==null && n>0;
 const overlaps=(a:{start:string;end:string},b:{start:string;end:string})=>a.start<=b.end&&b.start<=a.end;
 const moneyFields=(r:EarningsRow)=>[r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.contributionBase];
 const hasMoney=(r:EarningsRow)=>moneyFields(r).some(positive);
-// Phase 82: the two explicitly contribution-liable tax-exempt columns
-// share one pension-netting component for ordinary 1988–90 wages. A
-// standalone award is not evidence of additional paid calendar days.
-const supportedExemptBonus=(year:number,r:EarningsRow)=>year>=1988&&year<=1990&&r.category==='employee'&&
-  r.regular!==null&&Number.isSafeInteger(r.regular)&&r.regular>0&&
-  r.exemptBonus!==null&&Number.isSafeInteger(r.exemptBonus)&&r.exemptBonus>0;
-const unresolvedExemptBonus=(year:number,r:EarningsRow)=>r.exemptBonus!==null&&r.exemptBonus!==0&&!supportedExemptBonus(year,r);
-const exemptGross=(year:number,r:EarningsRow)=>(r.exemptRegular??0)+(supportedExemptBonus(year,r)?r.exemptBonus!:0);
-// MÁK groups taxable year-end profit sharing with nonregular earnings.
-// Restrict this source-column assumption to ordinary wages before the ceiling.
-const supportedProfitShare=(year:number,r:EarningsRow)=>year>=1988&&year<=1991&&yearOf(r.start)===year&&yearOf(r.end)===year&&r.category==='employee'&&
-  r.regular!==null&&Number.isSafeInteger(r.regular)&&r.regular>0&&
-  r.profitShare!==null&&Number.isSafeInteger(r.profitShare)&&r.profitShare>0;
-const unresolvedProfitShare=(year:number,r:EarningsRow)=>r.profitShare!==null&&r.profitShare!==0&&!supportedProfitShare(year,r);
-const bonusGross=(year:number,r:EarningsRow)=>(r.bonus??0)+(supportedProfitShare(year,r)?r.profitShare!:0);
 // These are recognition hints for potentially ordinary insured income, not
 // evidence that employee deductions or even an insured regime apply.
 const otherOrdinary=(category:CategoryHint|undefined)=>category==='self-employed'||category==='company-member'||category==='primary-company-member'||category==='mixed-insured'||category==='contractor';

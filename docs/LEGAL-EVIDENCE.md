@@ -518,3 +518,11 @@ exact bonus-bearing case also requires sufficient regular pay. Calendar
 component is not a historical income selector. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md)
 phase 227 for exclusions, tests and remaining gaps. Synthetic end-to-end
 validation only, no evidence-level or release-gate upgrade.
+
+Phase 228 **SRV-05/06, ORD-26/28 (D)**: Tny 2026-09-27 §§22(6)–(10),
+37(4),38(1)(e),(g),39(1); apply existing pre-ceiling ordinary source mapping
+and netting assumptions for 1988–1991 to reconciled exact/count-only absences.
+No post-1996 proportional service calculation; preserve recognised service.
+Fully recognised cross-year insurance may be clipped to the matched annual
+wage interval; deficits cannot be allocated. See SICKNESS-ABSENCES phase 228.
+No new rate, historical amendment-chain completion or independent award amount.

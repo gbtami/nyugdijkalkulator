@@ -13,7 +13,8 @@ export interface PartialInsuranceTrace {
   recognisedDays:number;
   unpaidLeaveDays:number;
   sicknessDays:number;
-  paidPeriodMinimum:number;
+  paidPeriodMinimum?:number;
+  historicalProfitShareGross?:number;
   /** Present only in the opt-in capped historical cases. */
   historicalCeiling?:number;
   countOnlyAbsenceDays?:number;

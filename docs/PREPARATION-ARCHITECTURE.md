@@ -228,3 +228,17 @@ historical regimes or composition with EFO/mandates. Existing historical and
 clean exact-sickness adapters remain until separately migrated. The ledger
 is now authoritative for gross totals in this path only. Scoped acceptance
 for multi-rule composition and the legacy UI migration remain pending.
+
+### Phase 228 — pre-ceiling ordinary earnings and absences
+
+`ordinary-money.ts` shares the existing annual-review column mappings and the
+runtime ledger for ordinary uncapped regimes. `ordinaryAbsencePreparation`
+uses this component independently of the absence geometry. For income years
+1988–1991 the already supported taxable profit share joins the bonus component;
+explicit exempt fields are supported only in 1988–1990. The recognised service
+is retained without the post-1996 proportional-service comparison. A fully
+recognised multi-year insurance row can establish its annual slice when it
+matches the annual wage interval exactly. A partial multi-year service total
+cannot establish that slice. This latter geometry also applies in the migrated
+2013–2019 regime. Existing clean candidate and capped/transition adapters remain.
+See [SICKNESS-ABSENCES](SICKNESS-ABSENCES.md) for the legal bounds and tests.
