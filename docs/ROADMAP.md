@@ -1,6 +1,6 @@
 # Maintenance roadmap
 
-The 2026 engine is at a preparation-generalisation checkpoint (phase 225). Keep existing
+The 2026 engine is at a preparation-generalisation checkpoint (phase 226). Keep existing
 calculation paths, regression tests and independent observations intact. Do not
 expand historical assumptions merely to cover more cases. Resume research when
 new primary evidence, an independent calculation or a reproducible defect
@@ -50,16 +50,17 @@ personal pension impact is claimed in this checkpoint.
 
 | Priority | Work item | Exit criterion |
 |---|---|---|
-| First | Real layout and remaining annual preparation blockers | Identify the smallest reproducible defect or supported calculation path that improves a real history; verify law and build a synthetic regression. |
+| First | Real layout and remaining annual preparation blockers | Identify an applicant-relevant reproducible defect or rule supported by legislation and available source fields; demonstrate it end to end on independently invented histories. Private coverage is a separate observation. |
 | High | Favourable benefit treatment (FAV-02, BEN-01/04/05) | Verify permitted grouping, complete included/excluded annual inputs and independent coverage for each branch. Prefer complete reported benefit cases; no arbitrary subsets, invented benefit amounts or automatic use of unverified bounds. |
 | High where observed | Ordinary concurrent deductions, EKHO and amount-service | Resolve legal deduction/eligible-base or divisor ambiguity using available source fields and applicable provisions; compare independent amounts where possible. Do not infer missing payment dates, work hours, exemptions or payment identity. |
 | High for near-retirement use | Recent employment and forecast workflow | Verify existing 2025–26 supplements, cutoffs and assumptions; extend only supported missing portions or applicant-supplied future scenarios. Keep 2027 forecast distinct from an enacted rule pack. |
 | Evidence-dependent | Missing historical wages, overlapping corrections, rare regimes | Explain absent evidence and preserve existing conditional-only/unavailable status unless the PDF or a lawful fallback supplies the required information. |
 | Parallel release work | Browser/privacy/security and independent award comparisons | Complete applicable release gates; an exact MÁK form match does not validate preparation or the detailed estimate. |
 
-Select the next code change after local coverage review. If all real histories
-already reach a conditional baseline, prioritise a verified favourable or
-ordinary detailed refinement over enabling another rare category. Do not spend
+Select the next code change using applicant relevance, legal evidence and
+source-field availability. Local coverage review is helpful when available,
+not a prerequisite for contributors. Prioritise reusable ordinary or favourable
+refinements over enabling another rare category. Do not spend
 multiple phases on a rule whose required inputs are absent; retain the
 explicit limitation and return to it only when usable evidence appears.
 
@@ -74,6 +75,19 @@ reusable components, compare legacy outputs and fail closed until a rule's
 applicability is verified. Next: general ordinary absence evidence and divisor
 reconciliation, then shared wage and special-income components. Keep all
 existing legal, numerical, privacy and release gates.
+
+## Phase 226 — Preparation contracts and handoff
+
+Follow the [independent review and first migration acceptance cases](PREPARATION-HANDOFF.md).
+The new in-memory assumption/record scope is supported by annual preparation
+and the estimate entry points; the legacy UI and year-only developer commands
+still use their compatibility path. The monetary-cell ledger is a validated
+contract, not yet the source of annual totals. Before composing conditional
+components, migrate their acceptance producers/consumers and account for all
+source cells within each alternative. No legal coverage or public release
+expansion. Next: ordinary absence reconciliation with synthetic end-to-end
+cases and legacy comparisons; retain distinct divisor, ceiling and service
+measures. See [PREPARATION-ARCHITECTURE](PREPARATION-ARCHITECTURE.md).
 
 ## Next annual rule pack: 2027
 

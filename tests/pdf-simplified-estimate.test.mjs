@@ -1,3 +1,5 @@
+import {annualSourceRefs,confirmPreparationAssumption,missingPreparationAssumptions,accountMonetaryCells,monetaryFields} from '../dist/pdf/preparation-contracts.js';
+import {sourceRecordsForYear} from '../dist/pdf/source-records.js';
 import {coverageAudit} from '../scripts/pdf-coverage-audit.mjs';
 import {privateModeComparison} from '../scripts/pdf-mode-comparison.mjs';
 import test from 'node:test';
@@ -4215,4 +4217,96 @@ test('2019 nested wage refuses partial months, inadequate anchor wages, straddli
     l=>{l.insurance.at(-1).start='2019-05-02';},
     l=>{l.earnings.at(-3).end=l.insurance.at(-2).end='2019-04-29';l.earnings.at(-2).start=l.insurance.at(-1).start='2019-04-30';l.insurance.at(-2).recognisedDays--;l.insurance.at(-1).recognisedDays++;}
   ]) {const l=nested2019Career();modify(l);assert.equal(year(prepareSimplifiedPdf(get(l),[2019]),2019).status,'unavailable');}
+});
+
+// Phase 226: scope acceptance to independent assumptions, not a calendar year.
+const scope=(review,year,rule,sources=annualSourceRefs(review,year))=>({year,rule,sources});
+const accepted=(review,...scopes)=>({confirmations:scopes.map(s=>confirmPreparationAssumption(review,s))});
+test('scoped EFO and overlapping-wage confirmations are independently enforced through the annual preparer',()=>{
+  const a=concurrentEfoFixture(2021).layout,b=nested2019Career();
+  a.earnings=a.earnings.filter(r=>!r.start.startsWith('2019')).concat(b.earnings.filter(r=>r.start.startsWith('2019')));
+  a.insurance=a.insurance.filter(r=>!r.start.startsWith('2019')).concat(b.insurance.filter(r=>r.start.startsWith('2019')));
+  const r=get(a),efo=scope(r,2021,'concurrent-efo'),overlap=scope(r,2019,'overlapping-wages');
+  const onlyEfo=prepareSimplifiedPdf(r,accepted(r,efo)),onlyOverlap=prepareSimplifiedPdf(r,accepted(r,overlap));
+  assert.equal(onlyEfo.status,'unavailable');assert.equal(year(onlyEfo,2021).status,'concurrent-efo-scenario');assert.equal(year(onlyEfo,2019).status,'unavailable');
+  assert.equal(onlyOverlap.status,'unavailable');assert.equal(year(onlyOverlap,2021).status,'unavailable');assert.equal(year(onlyOverlap,2019).status,'overlapping-wage-scenario');
+  assert.deepEqual(prepareSimplifiedPdf(r,accepted(r,efo,overlap)),prepareSimplifiedPdf(r,[2019,2021]));
+  assert.deepEqual(estimatePdfComparison(r,accepted(r,efo,overlap)),estimatePdfComparison(r,[2019,2021]));
+});
+test('same-year unrelated assumption does not unlock a legacy adapter',()=>{
+  const r=get(concurrentEfoFixture(2021).layout),efo=scope(r,2021,'concurrent-efo'),overlap=scope(r,2021,'overlapping-wages');
+  const acceptance=accepted(r,overlap);
+  assert.equal(prepareSimplifiedPdf(r,acceptance).status,'unavailable');
+  assert.deepEqual(missingPreparationAssumptions(r,[efo,overlap],acceptance),[efo]);
+  assert.deepEqual(missingPreparationAssumptions(r,[efo,overlap],accepted(r,efo)),[overlap]);
+  assert.deepEqual(missingPreparationAssumptions(r,[efo,overlap],accepted(r,efo,overlap)),[]);
+  const both=get({...concurrentEfoFixture(2021).layout,earnings:[...concurrentEfoFixture(2021).layout.earnings,wage(2021,{serial:81,start:'2021-01-01',end:'2021-02-28',regular:240000,paidPensionContribution:24000})]});
+  assert.equal(prepareSimplifiedPdf(both,accepted(both,scope(both,2021,'concurrent-efo'))).status,'unavailable');
+  assert.equal(prepareSimplifiedPdf(both,accepted(both,scope(both,2021,'overlapping-wages'))).status,'unavailable');
+  // Even both legacy permissions cannot yet compose two incompatible annual adapters.
+  assert.equal(prepareSimplifiedPdf(both,accepted(both,scope(both,2021,'concurrent-efo'),scope(both,2021,'overlapping-wages'))).status,'unavailable');
+});
+test('scope includes the exact table-specific source set and belongs to one review session',()=>{
+  const r=get(concurrentEfoFixture(2021).layout),full=scope(r,2021,'concurrent-efo');
+  const partial=scope(r,2021,'concurrent-efo',full.sources.filter(s=>s.table==='earnings'));
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,partial)).status,'unavailable');
+  const a=accepted(r,{...full,sources:[...full.sources].reverse()});
+  assert.equal(prepareSimplifiedPdf(r,a).status,'prepared');
+  assert.equal(prepareSimplifiedPdf(structuredClone(r),a).status,'unavailable');
+  assert.equal(prepareSimplifiedPdf(r,structuredClone(a)).status,'unavailable');
+  assert.throws(()=>accepted(r,{...full,sources:[...full.sources,full.sources[0]]}),/Invalid preparation assumption scope/);
+  assert.throws(()=>accepted(r,{...full,sources:[{table:'insurance',page:999,serial:1}]}),/Invalid preparation assumption scope/);
+  assert.throws(()=>accepted(r,scope(r,2021,'concurrent-efo',[])),/Invalid preparation assumption scope/);
+});
+function efoAccountingFixture() {
+  const r=get(concurrentEfoFixture(2021).layout),rows=sourceRecordsForYear(r,2021).earnings;
+  const decisions=rows.flatMap(row=>monetaryFields.map(field=>({source:{table:'earnings',page:row.page,serial:row.serial,field},
+    role:row[field]===null?'absent':row[field]===0?'zero':field==='paidPensionContribution'?'corroborating':field==='bonus'?'bonus':'regular',reason:'Invented EFO fallback accounting example'})));
+  return {r,rows,decisions};
+}
+test('field ledger accounts for wages, bonus, statutory base and theoretical contribution separately',()=>{
+  const {r,rows,decisions}=efoAccountingFixture(),ledger=accountMonetaryCells(rows,decisions);
+  assert.equal(ledger.status,'complete');assert.equal(ledger.cells.length,14);
+  assert.deepEqual(ledger.totals,{regular:3605480,bonus:40000,exempt:0,deduction:0});
+  const p=prepareSimplifiedPdf(r,accepted(r,scope(r,2021,'concurrent-efo'))),row=year(p,2021).row;
+  assert.deepEqual(row,{year:2021,regular:ledger.totals.regular,bonus:ledger.totals.bonus,exempt:ledger.totals.exempt,days:365});
+  assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
+  assert.deepEqual(accountMonetaryCells([...rows].reverse(),[...decisions].reverse()).totals,ledger.totals);
+});
+test('field ledger rejects duplicate, omitted, foreign, malformed and misclassified monetary cells',()=>{
+  const {rows,decisions}=efoAccountingFixture();
+  assert.deepEqual(accountMonetaryCells(rows,[...decisions,decisions[0]]),{status:'invalid',reason:'duplicate-cell'});
+  assert.deepEqual(accountMonetaryCells(rows,decisions.slice(1)),{status:'invalid',reason:'missing-decision'});
+  assert.deepEqual(accountMonetaryCells(rows,[...decisions,{...decisions[0],source:{...decisions[0].source,page:999}}]),{status:'invalid',reason:'invalid-cell'});
+  assert.deepEqual(accountMonetaryCells([...rows,rows[0]],decisions),{status:'invalid',reason:'duplicate-cell'});
+  assert.deepEqual(accountMonetaryCells([{...rows[0],regular:NaN},rows[1]],decisions),{status:'invalid',reason:'invalid-cell'});
+  assert.deepEqual(accountMonetaryCells(rows,decisions.map(d=>d.source.field==='paidPensionContribution'?{...d,role:'regular'}:d)),{status:'invalid',reason:'invalid-decision'});
+  assert.deepEqual(accountMonetaryCells(rows,decisions.map(d=>d.role==='absent'?{...d,role:'zero'}:d)),{status:'invalid',reason:'invalid-decision'});
+  assert.deepEqual(accountMonetaryCells(rows,decisions.map(d=>d.role==='regular'?{...d,reason:''}:d)),{status:'invalid',reason:'invalid-decision'});
+});
+test('unresolved monetary source blocks complete totals; alternatives are accounted independently',()=>{
+  const {rows,decisions}=efoAccountingFixture();
+  const unknown=accountMonetaryCells(rows,decisions.map(d=>d.source.field==='contributionBase'&&d.role==='regular'?{...d,role:'unresolved'}:d));
+  assert.equal(unknown.status,'unresolved');assert.ok(!('totals' in unknown));
+  const other=accountMonetaryCells(rows,decisions.map(d=>d.source.field==='contributionBase'&&d.role==='regular'?{...d,role:'excluded',reason:'Invented alternative for accounting test, not legal eligibility'}:d));
+  assert.equal(other.status,'complete');assert.equal(other.totals.regular,3600000);
+  assert.equal(accountMonetaryCells(rows,decisions).totals.regular,3605480);
+});
+
+test('two instances of one rule in one year require distinct record scopes',()=>{
+  const r=get(concurrentEfoFixture(2021).layout),refs=annualSourceRefs(r,2021).filter(s=>s.table==='earnings');
+  const a=scope(r,2021,'hypothetical-payment-identity',[refs[0]]),b=scope(r,2021,'hypothetical-payment-identity',[refs[1]]);
+  assert.deepEqual(missingPreparationAssumptions(r,[a,b],accepted(r,a)),[b]);
+  assert.deepEqual(missingPreparationAssumptions(r,[a,b],accepted(r,b)),[a]);
+  assert.deepEqual(missingPreparationAssumptions(r,[a,b],accepted(r,a,b)),[]);
+});
+test('field ledger distinguishes absent, explicit zero, reported deduction and unresolved cells',()=>{
+  const row=wage(2016,{regular:500000,bonus:0,paidPensionContribution:50000});
+  const decisions=monetaryFields.map(field=>({source:{table:'earnings',page:row.page,serial:row.serial,field},role:row[field]===null?'absent':row[field]===0?'zero':field==='paidPensionContribution'?'deduction':'regular',reason:'Invented field role'}));
+  const result=accountMonetaryCells([row],decisions);
+  assert.equal(result.status,'complete');assert.deepEqual(result.totals,{regular:500000,bonus:0,exempt:0,deduction:50000});
+  assert.equal(result.cells.find(c=>c.source.field==='bonus').value,0);
+  assert.equal(result.cells.find(c=>c.source.field==='exemptRegular').value,null);
+  const missing=accountMonetaryCells([row],decisions.map(d=>d.source.field==='exemptRegular'?{...d,role:'unresolved'}:d));
+  assert.equal(missing.status,'unresolved');assert.ok(!('totals' in missing));
 });

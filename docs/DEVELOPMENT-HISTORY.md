@@ -497,3 +497,15 @@ rates. Test unobserved years without broadening legal eligibility. See
 [PREPARATION-ARCHITECTURE](PREPARATION-ARCHITECTURE.md) for the incremental
 migration and test plan. Existing calculations, consent and release gates
 remain; composable component decisions are the target, not yet implemented.
+
+
+### Phase 226 — independent review and preparation contracts
+
+Apply PREPARATION-HANDOFF's three findings: synthetic contributor acceptance
+criteria, assumption-and-source-specific confirmations and whole-cell monetary
+accounting per alternative. Expose a scoped acceptance path through existing
+preparation/estimate entry points, preserve legacy year-only UI/CLI callers,
+and test independently confirmed rules through complete synthetic careers.
+Introduce a field-accounting validator and compare a synthetic ledger against
+existing prepared annual values; runtime component aggregation is still pending.
+No legal evidence upgrade, calculation coverage increase or release-gate change.

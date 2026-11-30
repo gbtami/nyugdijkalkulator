@@ -1,4 +1,4 @@
-# PDF preparation: generalisation and migration (phase 225)
+# PDF preparation: generalisation and migration (phase 226)
 
 ## Problem and scope
 
@@ -65,8 +65,9 @@ status:
 3. Component decisions: regular/bonus/exempt/benefit/statutory special base,
    verified or explicitly assumed eligible gross, contribution treatment and
    ceiling group, relationship coverage, source ownership and reasons. Every
-   relevant record is consumed exactly once, explicitly excluded on legal
-   grounds, or remains unresolved. No duplicated or omitted monetary inputs.
+   relevant monetary cell is accounted for once per calculation alternative:
+   earnings, deduction, corroborating evidence, explicit exclusion, absence,
+   zero or unresolved. Row dates can independently support day decisions. No duplicated or omitted monetary inputs.
 4. Day and service decisions: exact interval geometry separate from legal
    earning days, ceiling days and recognised/amount service. For concurrent
    insured relationships use `reviewedDivisorDays` (Vhr 16(3)) only after
@@ -83,7 +84,8 @@ status:
    and `calculateEstimates` where sufficient; extend contracts explicitly if
    they cannot represent the rule.
 6. Produce both estimates and component/year traces; no silent approximation.
-   Explicit development confirmations are not proof, nor a future requirement
+   Explicit development confirmations are scoped to one assumption and its exact
+   source references, not all assumptions in a year. They are not proof, nor a future requirement
    to reconstruct missing payroll. Keep legacy adapters until migrated paths
    reproduce existing validated outputs and unsupported cases, then retire them.
 
@@ -92,6 +94,7 @@ status:
 | Step | Work | Exit criterion |
 |---|---|---|
 | 225 | Inventory; extract common source/date/money checks and calendar geometry; use existing fixed EFO reference | Existing behavior preserved on regression suite; new date/geometry tests independent of sample years. No new legal eligibility. |
+| 226 | Scoped assumption acceptance and monetary-field accounting contracts | Exact scope checks through annual preparation, independent synthetic multi-assumption tests, field-level accounting including negative cases; legacy callers unchanged. See PREPARATION-HANDOFF. |
 | Next | Ordinary absence/divisor and service reconciliation | Generic exact vs count-only absence evidence; single unambiguous owner; independently supported effective periods, leap/partial/cross-year and concurrent rejection/handling tests. 1988–89 are regression inputs, not rules. Reuse existing ceiling and wage/bonus paths. |
 | Next | Ordinary wage eligibility and cap/deduction assembly | Reuse the same rule across supported periods, ordinary and overlapping distinct-payment hypotheses separated; compare legacy paths on independent synthetic records, new combinations and boundary dates. |
 | Next | EFO component | Audit full dated EFO windows and netting; use reference tables rather than selected sample years. Support all identifiable cases within verified periods, including distinct/covered days as law allows. Handle cross-transition and unknown subtype without fabricating a rate. |
@@ -149,3 +152,63 @@ amounts across 2010–June 2022, including years not yet supported by preparatio
 They explicitly distinguish aggregate coverage from reviewed legal divisor days.
 No legal evidence level, scenario acceptance, detailed fallback, release gate
 or annual calculation formula is promoted by this extraction.
+
+
+## Phase 226 contracts (no new legal coverage)
+
+[PREPARATION-HANDOFF](PREPARATION-HANDOFF.md) is the independent review and
+acceptance specification. An independently invented applicant-relevant history,
+available PDF fields and applicable legal evidence are sufficient to justify a
+migration. Private documents are not required to contribute.
+
+`preparation-contracts.ts` defines two reusable contracts:
+
+- `AssumptionScope` identifies one rule, year and exact set of table/page/serial
+  references. `confirmPreparationAssumption` issues an in-memory token for an
+  explicitly accepted scope, bound to the current immutable `RegistryReview`
+  object. New reviews (including changed commencement dates) require new
+  confirmations; do not mutate a review in place. `missingPreparationAssumptions`
+  checks each requirement independently, including two instances of one rule.
+  Neither source order nor equal serials in different tables broaden acceptance.
+  This is application state, not an authentication/security credential or proof
+  of legal validity. Existing annual preparation/estimate functions accept
+  `{confirmations: [...]}` as an alternative to the year-only array. For each
+  legacy adapter a scoped token must name that adapter's assumption and all of
+  its annual source records. Old UI and CLI callers retain the legacy array
+  path for compatibility only; no new component may use it. The dispatcher is
+  still mutually exclusive. In particular EFO plus ambiguous overlapping wages
+  is withheld even if both legacy assumptions are confirmed. No new UI consent
+  flow or component composition is claimed in this phase.
+- `accountMonetaryCells` checks that all seven monetary columns of each
+  supplied earnings row are assigned exactly one reasoned role within one
+  alternative. `absent` is a deliberately unused null, not zero; a required
+  missing cell must be `unresolved`. Positive source amounts may be earnings,
+  reported deductions, corroborating evidence or explicitly excluded; a paid
+  contribution cannot directly be counted as earnings. Invalid amounts,
+  duplicate/unknown cells, missing decisions and unresolved cells cannot yield
+  complete totals. Dates, unpaid-day counts and service are a separate contract.
+  The ledger accounts for whole cells, not allocation across periods or
+  computed deductions; totals do not establish statutory eligibility and must
+  not be interpreted as the pension engine's net earnings. Each alternative
+  must supply its complete relevant row set. It is not yet wired into runtime
+  annual preparation; the first migration must supply and reconcile its
+  decisions, not merely add a ledger after the fact.
+
+Synthetic integration tests exercise separate scoped confirmations in one
+complete career through `prepareSimplifiedPdf` and `estimatePdfComparison`,
+compare their results with the existing accepted legacy path, reject wrong
+rules, wrong record sets and stale review tokens, and keep combined unsupported
+cases blocked. An independently constructed wage/bonus/EFO ledger reproduces
+the legacy annual gross inputs without counting reported contributions or
+adding dates; alternatives, null/zero, missing and duplicated cells are tested.
+These are engineering checks only. No new statutory rule, independent award
+observation, assumption broadening, release permission or automatic coverage
+increase follows.
+
+For the first absence migration, write the handoff's acceptance cases before
+changing eligibility, pass invented layouts through `reviewRegistry` and
+`prepareSimplifiedPdf`, then compare complete careers through
+`estimatePdfComparison`. Separate exact and count-only absence evidence,
+recognised service, amount-service, ceiling days and earning days. Keep
+transition/missing-source rejection tests and the legacy adapter until its
+supported and rejected cases are covered.

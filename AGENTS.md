@@ -23,6 +23,8 @@ Read [LEGAL](docs/LEGAL.md), [ALGORITHM](docs/ALGORITHM.md), [PRIVACY](docs/PRIV
 ## Preparation architecture
 
 - Follow [PREPARATION-ARCHITECTURE](docs/PREPARATION-ARCHITECTURE.md). A real PDF discovers missing rules; do not encode the applicant's particular year, row count or combination as a statutory restriction. Prefer reusable component rules with evidence-backed effective intervals and explicit missing-evidence/implementation boundaries. Do not remove historical guards merely to broaden coverage.
+- Use [PREPARATION-HANDOFF](docs/PREPARATION-HANDOFF.md) for the first migration acceptance cases. An applicant-relevant rule can be selected and verified with independently invented histories, applicable legislation and available source-field evidence alone; access to private PDFs is not a contributor requirement. Record authentic-document coverage separately.
+- New conditional components require exact assumption-and-record-scoped acceptance via the preparation contracts, never a year-wide confirmation. Account for each monetary cell once per alternative, including missing/zero, deductions, corroboration, exclusion and unresolved fields. Row dates may support an independent day decision without consuming money or adding days twice. Do not treat successful accounting as proof of legal eligibility.
 - For each migrated rule, test unseen years and combinations, transition boundaries, partial periods and negative cases, and compare legacy prepared rows, assumptions and results. Calendar geometry is not itself a legal divisor or service calculation. Preserve source ownership, amount/days separation and annual tax/cap aggregation. Retire legacy adapters only after their cases are covered.
 
 ## Engineering and privacy
