@@ -24,6 +24,8 @@ export interface PartialInsuranceTrace {
   countOnlyAbsenceDays?:number;
   minimumIsUpperBound?:true;
   monetaryCells?:readonly AccountedMonetaryCell[];
+  relationships?:import('./ordinary-absence.js').OrdinaryAbsenceTrace['relationships'];
+  combinedMinimumUpperBound?:number;
   assumedUnidentifiedAbsenceDays?:number;
 }
 

@@ -1,8 +1,8 @@
 import type {CalendarInterval} from '../divisor-days.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
-import type {SourceRow,EarningsRow} from './registry-layout.js';
-import {emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear,validDay} from './preparation-evidence.js';
-import {annualSourceRefs,preparationScopeValid,type AccountedMonetaryCell,type AssumptionScope} from './preparation-contracts.js';
+import type {SourceRow,EarningsRow,InsuranceRow} from './registry-layout.js';
+import {emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear,validDay,DAY_MS} from './preparation-evidence.js';
+import {annualSourceRefs,preparationScopeValid,accountMonetaryCells,type AccountedMonetaryCell,type AssumptionScope} from './preparation-contracts.js';
 import {ordinaryDailyCeiling,ordinaryGrossAccounting,ordinaryTransitionCeiling,ordinaryModernFloor} from './ordinary-money.js';
 import {proportionalPeriodService,type ProportionalServiceTrace} from './proportional-service.js';
 import {supportedSickness} from './sickness-evidence.js';
@@ -13,7 +13,7 @@ export interface OrdinaryAbsence extends CalendarInterval {
   kind:'leave'|'sickness';
   days:number;
 }
-export type AbsenceFailure = 'ambiguous-owner'|'invalid-interval-or-count'|'overlapping-absences'|'service-deficit'|'missing-date-for-minimum'|'bonus-service-base-unresolved'|'unsupported-source'|'above-daily-ceiling'|'historical-low-pay'|'early-ceiling-allocation'|'early-ceiling-period-unresolved'|'monthly-floor-unresolved';
+export type AbsenceFailure = 'ambiguous-owner'|'invalid-interval-or-count'|'overlapping-absences'|'service-deficit'|'missing-date-for-minimum'|'bonus-service-base-unresolved'|'unsupported-source'|'above-daily-ceiling'|'historical-low-pay'|'early-ceiling-allocation'|'early-ceiling-period-unresolved'|'monthly-floor-unresolved'|'multiple-service-unresolved';
 export type AbsenceReconciliation = {status:'unresolved';reason:AbsenceFailure}|{
   status:'reconciled';calendarDays:number;recognisedDays:number;unpaidLeaveDays:number;sicknessDays:number;divisorDays:number;
   countOnlyAbsenceDays:number;exactLeave:CalendarInterval[];exactSickness:CalendarInterval[];
@@ -25,7 +25,7 @@ const fail=(reason:AbsenceFailure)=>({status:'unresolved' as const,reason});
  * other absences avoids guessing overlap or ownership within that envelope. */
 export function reconcileOrdinaryAbsences(period:CalendarInterval,recognisedDays:number,absences:readonly OrdinaryAbsence[]):AbsenceReconciliation {
   const year=Number(period.start.slice(0,4)),calendarDays=inclusiveSpan(period);
-  if(!withinCalendarYear(period,year)||!Number.isSafeInteger(recognisedDays)||recognisedDays<=0||recognisedDays>calendarDays||!absences.length)return fail('invalid-interval-or-count');
+  if(!withinCalendarYear(period,year)||!Number.isSafeInteger(recognisedDays)||recognisedDays<=0||recognisedDays>calendarDays)return fail('invalid-interval-or-count');
   const ordered=[...absences].sort((a,b)=>a.start.localeCompare(b.start));
   let unpaidLeaveDays=0,sicknessDays=0,countOnlyAbsenceDays=0,last='';
   const exactLeave:CalendarInterval[]=[],exactSickness:CalendarInterval[]=[];
@@ -56,6 +56,8 @@ export interface OrdinaryAbsenceTrace {
   minimumIsUpperBound?:true;
   modernFloor?:NonNullable<ReturnType<typeof ordinaryModernFloor>>;
   monetaryCells:readonly AccountedMonetaryCell[];
+  relationships?:readonly {insurance:{page:number;serial:number};wage:{page:number;serial:number};absences:readonly {page:number;serial:number}[];calendarDays:number;recognisedDays:number;divisorDays:number;paidPeriodMinimum?:number;minimumIsUpperBound?:true}[];
+  combinedMinimumUpperBound?:number;
 }
 export type OrdinaryAbsencePreparation={status:'not-applicable'}|{status:'unresolved';reason:AbsenceFailure}|{
   status:'prepared';row:PensionRow;trace:OrdinaryAbsenceTrace;proportionalService?:ProportionalServiceTrace;
@@ -78,7 +80,10 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   const absences=earnings.filter(r=>r.category==='unpaid'),wages=earnings.filter(r=>r.category==='employee');
   if(!absences.some(a=>absenceHint(a)))return {status:'not-applicable'};
-  if(insurance.length!==1||wages.length!==1)return fail('ambiguous-owner');
+  if(insurance.length!==1||wages.length!==1) {
+    if(early||year>=2013&&year<=2019)return composeDisjointOrdinary(review,entry,insurance,wages,absences,earnings);
+    return fail('ambiguous-owner');
+  }
   const i=insurance[0]!,w=wages[0]!;
   if(!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
     issues.some(code=>!['partially-recognised-insurance','insurance-coverage','partial-document-year','unpaid-ambiguous',...(capped?['mixed-ceiling']:[]),...(transition?['early-ceiling']:[])].includes(code))||
@@ -86,6 +91,13 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
     i.category!=='employee'||(i.tenHourWorkdays!==undefined&&!emptyOrZero(i.tenHourWorkdays))||w.start<review.coverage.start||w.end>review.coverage.end||w.end>=review.start||
     [i,w,...absences].some(special)||[i,w].some(absenceHint)||!positiveMoney(w.regular)||!emptyOrZero(w.unpaidDays)||
     ((capped||transition)&&!positiveMoney(w.paidPensionContribution))||absences.some(a=>!kind(a)))return fail('unsupported-source');
+  return prepareOrdinaryRelationship(year,i,w,absences);
+}
+
+/** A matched relationship, independent of how many other relationships the
+ * annual caller has established. Never annualise tax at this level. */
+function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[]):OrdinaryAbsencePreparation {
+  const early=year>=1988&&year<=1991,capped=year>=1994&&year<=2012,transition=year===1992||year===1993,modern=year>=2020&&year<=2026;
   // A fully recognised multi-year insurance row can establish the exact
   // annual recognised days by clipping. Never distribute a service deficit
   // across years; require same-year source dates when recognition is partial.
@@ -139,6 +151,69 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
     ...(modernFloor?{modernFloor}:{}),
     ...(d.countOnlyAbsenceDays?{minimumIsUpperBound:true as const}:{})},
     ...(!d.countOnlyAbsenceDays&&service.amountDays<service.insuredDays?{proportionalService:service}:{})};
+}
+
+/** First composition migration: disjoint, exactly matched employee periods
+ * in the existing uncapped regimes. Dates establish unambiguous ownership,
+ * not employer identity. A paid interval never overlaps another relationship;
+ * neither concurrent service nor shared caps are inferred here. */
+function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insurance:readonly InsuranceRow[],wages:readonly EarningsRow[],absences:readonly EarningsRow[],earnings:readonly EarningsRow[]):OrdinaryAbsencePreparation {
+  const {year,issues}=entry;
+  if(insurance.length<2||insurance.length!==wages.length)return fail('ambiguous-owner');
+  const ordered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
+  if(ordered.some((i,k)=>k>0&&i.start<=ordered[k-1]!.end))return fail('ambiguous-owner');
+  if(!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+    !preparationScopeValid(review,{year,rule:'ordinary-component-evidence',sources:annualSourceRefs(review,year)})||
+    issues.some(code=>!['partially-recognised-insurance','insurance-coverage','partial-document-year','unpaid-ambiguous'].includes(code))||
+    insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||wages.length+absences.length!==earnings.length||
+    [...insurance,...earnings].some(r=>!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start||special(r))||
+    insurance.some(i=>i.category!=='employee'||!emptyOrZero(i.tenHourWorkdays??null))||
+    [...insurance,...wages].some(absenceHint)||wages.some(w=>!positiveMoney(w.regular)||!emptyOrZero(w.unpaidDays))||absences.some(a=>!kind(a)))return fail('unsupported-source');
+  const components:Extract<OrdinaryAbsencePreparation,{status:'prepared'}>[]=[];
+  const relationships:NonNullable<OrdinaryAbsenceTrace['relationships']>[number][]=[];
+  const used=new Set<EarningsRow>();
+  for(const i of ordered) {
+    const matching=wages.filter(w=>i.start===w.start&&i.end===w.end);
+    if(matching.length!==1)return fail('ambiguous-owner');
+    const w=matching[0]!,owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
+    if([w,...owned].some(r=>used.has(r)))return fail('ambiguous-owner');
+    [w,...owned].forEach(r=>used.add(r));
+    const component=prepareOrdinaryRelationship(year,i,w,owned);
+    if(component.status!=='prepared')return component;
+    // Annual amount-service aggregation for multiple low-pay relationships
+    // is not yet established. Each regular-pay component must independently
+    // establish full service; never sum independently rounded reductions.
+    if(component.proportionalService)return fail('multiple-service-unresolved');
+    components.push(component);
+    relationships.push({insurance:{page:i.page,serial:i.serial},wage:{page:w.page,serial:w.serial},calendarDays:component.trace.calendarDays,
+      recognisedDays:component.trace.recognisedDays,divisorDays:component.row.days,absences:owned.map(({page,serial})=>({page,serial})),
+      ...(component.trace.paidPeriodMinimum!==undefined?{paidPeriodMinimum:component.trace.paidPeriodMinimum}:{}),
+      ...(component.trace.minimumIsUpperBound?{minimumIsUpperBound:true as const}:{})});
+  }
+  if(used.size!==earnings.length)return fail('ambiguous-owner');
+  // Revalidate the combined ledger against ALL annual monetary cells, not
+  // just the union of successful components. Tax/netting is applied once.
+  const ledger=accountMonetaryCells(earnings,components.flatMap(c=>c.trace.monetaryCells));
+  if(ledger.status!=='complete'||Object.values(ledger.totals).some(n=>n>1e12))return fail('unsupported-source');
+  const sum=(field:'calendarDays'|'recognisedDays'|'unpaidLeaveDays'|'sicknessDays'|'countOnlyAbsenceDays'|'historicalProfitShareGross')=>components.reduce((n,c)=>n+(c.trace[field]??0),0);
+  const {regular,bonus,exempt}=ledger.totals,countOnly=sum('countOnlyAbsenceDays'),profitShare=sum('historicalProfitShareGross');
+  // When two disjoint contracts touch the same month, per-period partial
+  // minima alone might understate a complete February's monthly reference.
+  // Also establish full service under the union's full-coverage upper bound,
+  // ignoring all absences (not placing count-only days). Gaps are known dates.
+  let combinedMinimumUpperBound:number|undefined;
+  if(year>=1997&&ordered.some((i,k)=>k>0&&i.start.slice(0,7)===ordered[k-1]!.end.slice(0,7))) {
+    const iso=(d:number)=>new Date(d).toISOString().slice(0,10);
+    const gaps=ordered.flatMap((i,k)=>k>0&&Date.parse(i.start)>Date.parse(ordered[k-1]!.end)+DAY_MS?
+      [{start:iso(Date.parse(ordered[k-1]!.end)+DAY_MS),end:iso(Date.parse(i.start)-DAY_MS)}]:[]);
+    const union=proportionalPeriodService(ordered[0]!.start,ordered.at(-1)!.end,regular,[],gaps);
+    if(!union||union.amountDays!==union.insuredDays)return fail('multiple-service-unresolved');
+    combinedMinimumUpperBound=union.minimumWageTotal;
+  }
+  return {status:'prepared',row:{year,regular,bonus,exempt,days:components.reduce((n,c)=>n+c.row.days,0)},trace:{
+    calendarDays:sum('calendarDays'),recognisedDays:sum('recognisedDays'),unpaidLeaveDays:sum('unpaidLeaveDays'),sicknessDays:sum('sicknessDays'),
+    ...(countOnly?{countOnlyAbsenceDays:countOnly}:{}),...(profitShare?{historicalProfitShareGross:profitShare}:{}),
+    monetaryCells:ledger.cells,relationships,...(combinedMinimumUpperBound!==undefined?{combinedMinimumUpperBound}:{})}};
 }
 
 /** Issueable scope for the new capped component only. Year-wide legacy

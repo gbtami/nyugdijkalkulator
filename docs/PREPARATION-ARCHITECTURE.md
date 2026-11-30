@@ -293,3 +293,26 @@ absence-specific floor uplifts remain outside the migration. See
 in all income regimes, not complete support for every record combination.
 Keep legacy paths and release gates; composable multiple-source preparation
 and independent component acceptance remain the next architectural task.
+
+### Phase 232 — first relationship-level composition
+
+`prepareOrdinaryRelationship` separates the single matched ordinary period
+from annual orchestration; it supports no-absence components as well as
+reconciled absence components. In the existing uncapped 1988–91 and
+2013–19 regimes, the migrated absence path can now combine any number of
+pairwise disjoint, exactly matched same-year employee periods. Every wage
+and absence has exactly one date-compatible owner; all monetary cells are
+revalidated together by the annual ledger. Keep per-component source refs
+(including absence ownership), day evidence and minimum-wage references.
+Emit one annual gross row and net it once in the existing engine.
+
+This is the first composition step, not the general concurrent engine.
+Reject ambiguous ownership, missing records, special income and overlapping
+periods, and require full amount service under each component's regular-pay
+reference after 1996. For periods sharing a month also check the combined
+full-coverage minimum upper bound to avoid the partial-month/full-February
+boundary. Do not sum individually rounded proportional reductions. Existing
+clean no-absence annual paths and single-relationship legacy fallbacks are
+unchanged. Capped, transition and modern-floor multiple relationships require
+separate shared monetary and assumption logic, not independently applied
+caps or implicit confirmations. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).

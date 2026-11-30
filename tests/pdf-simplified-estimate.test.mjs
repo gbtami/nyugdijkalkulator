@@ -4740,3 +4740,78 @@ test('modern absence does not compose an ambiguous concurrent relationship or in
     assert.equal(ordinaryAbsenceScope(r,year(r,2024)),undefined);assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
   }
 });
+
+// Phase 232: distinct sequential ordinary periods, independently invented.
+// Include two absence envelopes with known separate owners and an absence-free
+// component. The annual input, not a sum of per-relationship net amounts, is
+// the comparison target. All years in both uncapped regimes are exercised.
+function composedOrdinaryCareer(y,mode='count') {
+  const early=y<1992;
+  const first=wage(y,{serial:901,start:`${y}-01-01`,end:`${y}-03-31`,regular:early?42000:1800000,bonus:early?2000:25000,
+    profitShare:early?1000:0,paidPensionContribution:1234});
+  const second=wage(y,{serial:902,start:`${y}-05-15`,end:`${y}-09-30`,regular:early?51000:2300000,bonus:early?3000:45000,paidPensionContribution:2345});
+  const third=wage(y,{serial:903,start:`${y}-11-01`,end:`${y}-12-31`,regular:early?23000:900000,bonus:0,paidPensionContribution:3456});
+  const leave=wage(y,{serial:904,category:'unpaid',regular:null,unpaidLeave:true,unpaidDays:4,
+    start:mode==='count'?first.start:`${y}-02-04`,end:mode==='count'?first.end:`${y}-02-07`});
+  const sick=wage(y,{serial:905,category:'unpaid',regular:null,sicknessBenefit:true,unpaidDays:6,
+    start:mode==='count'?second.start:`${y}-06-01`,end:mode==='count'?second.end:`${y}-06-06`});
+  const base=career(),other=base.earnings.filter(w=>!w.start.startsWith(`${y}-`));
+  const insured=[insurance(first,{recognisedDays:days(first.start,first.end)-4}),insurance(second),insurance(third),...other.map(w=>insurance(w))];
+  const l=career([first,second,third,leave,sick,...other],{insurance:insured});
+  if(early)l.serviceStatements[0].start=first.start;
+  return l;
+}
+for(const y of [1988,1989,1990,1991,2013,2014,2015,2016,2017,2018,2019])test(`disjoint ordinary components compose in ${y}`,()=>{
+  const l=composedOrdinaryCareer(y),r=get(l),p=prepareSimplifiedPdf(r),e=year(p,y),early=y<1992;
+  assert.equal(p.status,'prepared',JSON.stringify({issues:year(r,y).issues,failure:e.absenceFailure}));
+  const calendar=days(`${y}-01-01`,`${y}-03-31`)+days(`${y}-05-15`,`${y}-09-30`)+61;
+  assert.deepEqual(e.row,{year:y,regular:early?116000:5000000,bonus:early?6000:70000,exempt:0,days:calendar-10});
+  assert.equal(e.trace.relationships.length,3);assert.deepEqual(e.trace.relationships.map(c=>c.absences.map(a=>a.serial)),[[904],[905],[]]);assert.equal(e.trace.recognisedDays,calendar-4);
+  assert.equal(e.trace.countOnlyAbsenceDays,10);assert.equal(e.trace.monetaryCells.length,35);
+  assert.equal(e.trace.monetaryCells.filter(c=>c.role==='corroborating').length,3);
+  const recognised=l.insurance.reduce((n,i)=>n+i.recognisedDays,0);
+  assert.equal(p.input.serviceDays,recognised);assert.equal(p.input.amountServiceDays,recognised);
+  const result=estimatePdfComparison(r);assert.equal(result.status,'calculated');
+  assert.equal(result.result.simplified.annual.find(a=>a.year===y).net,netEarnings(e.row).net);
+  const exact=estimatePdfComparison(get(composedOrdinaryCareer(y,'exact')));assert.equal(exact.status,'calculated');assert.deepEqual(result.result,exact.result);
+  l.earnings.reverse();l.insurance.reverse();const reversed=estimatePdfComparison(get(l));assert.equal(reversed.status,'calculated');assert.deepEqual(reversed.result,result.result);
+});
+for(const [name,mutate] of [
+  ['unowned absence',l=>{l.earnings[3].end='2016-05-20';}],
+  ['missing wages',l=>{l.earnings[1].regular=null;}],
+  ['overlapping insurance',l=>{l.insurance[1].start='2016-03-31';}],
+  ['nonzero absence contribution',l=>{l.earnings[3].paidPensionContribution=100;}],
+  ['duplicate source reference',l=>{l.earnings[2].serial=l.earnings[1].serial;}],
+  ['unresolved low pay in absence-free component',l=>{l.earnings[2].regular=10000;}],
+  ['special income alongside ordinary periods',l=>{l.earnings[2].ekhoEvidence=true;}],
+])test(`composed ordinary periods reject ${name}`,()=>{
+  const l=composedOrdinaryCareer(2016);mutate(l);const p=withheld(get(l),'unresolved-years');
+  assert.equal(year(p,2016).status,'unavailable');
+});
+test('no-absence relationship requires the entire calendar period to be recognised',()=>{
+  const period={start:'2016-02-01',end:'2016-02-29'};
+  assert.equal(reconcileOrdinaryAbsences(period,29,[]).divisorDays,29);
+  assert.equal(reconcileOrdinaryAbsences(period,28,[]).reason,'service-deficit');
+});
+test('disjoint periods sharing February must also satisfy the combined minimum reference',()=>{
+  const y=2016,l=composedOrdinaryCareer(y),[first,second,third,leave,sick]=l.earnings;
+  // Two partial periods cover February; each partial reference uses 1/30
+  // per day, so independently sufficient wages need not meet a full month.
+  Object.assign(first,{start:'2016-02-01',end:'2016-02-14',regular:51800,bonus:0});
+  Object.assign(second,{start:'2016-02-15',end:'2016-02-29',regular:55500,bonus:0});
+  Object.assign(leave,{start:first.start,end:first.end,unpaidDays:1});
+  Object.assign(sick,{start:second.start,end:second.end,unpaidDays:1});
+  Object.assign(third,{start:'2016-03-01',end:'2016-03-31',regular:111000,bonus:0});
+  Object.assign(l.insurance[0],insurance(first,{recognisedDays:13}));
+  Object.assign(l.insurance[1],insurance(second));Object.assign(l.insurance[2],insurance(third));
+  const reset=()=>{const n=l.insurance.reduce((s,i)=>s+i.recognisedDays,0);Object.assign(l.serviceStatements[0],{years:Math.floor(n/365),days:n%365});};
+  reset();const rejected=withheld(get(l),'unresolved-years');assert.equal(year(rejected,y).absenceFailure,'multiple-service-unresolved');
+  third.regular+=3700;const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,y).row.days,58);
+});
+test('two independently reconciled periods are sufficient; no fixed component count',()=>{
+  const l=composedOrdinaryCareer(2018);l.earnings=l.earnings.filter(r=>r.serial!==903);l.insurance=l.insurance.filter(r=>r.serial!==903);
+  const n=l.insurance.reduce((s,i)=>s+i.recognisedDays,0);Object.assign(l.serviceStatements[0],{years:Math.floor(n/365),days:n%365});
+  const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');const e=year(p,2018);
+  assert.equal(e.trace.relationships.length,2);assert.equal(e.row.regular,4100000);assert.equal(e.row.bonus,70000);
+  assert.equal(e.row.days,days('2018-01-01','2018-03-31')+days('2018-05-15','2018-09-30')-10);
+});

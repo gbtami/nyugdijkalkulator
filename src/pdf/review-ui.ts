@@ -512,6 +512,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     } else if(year.status==='partial-insurance-baseline') {
       const t=year.trace;
       text=`Egyeztetett távollét: ${t.calendarDays} naptári nap, ${t.unpaidLeaveDays} fizetés nélküli nap, ${t.sicknessDays} táppénzes nap, ${t.recognisedDays} közölt elismert nap, ${year.row.days} osztónap; ${number.format(year.row.regular)} Ft változatlan kereset.`;
+      if(t.relationships)text+=` ${t.relationships.length} egymást nem átfedő, külön egyeztetett munkaviszony; a kereseteket az éves adószámítás előtt összegezzük.`;
       if(t.paidPeriodMinimum!==undefined)text+=` ${t.minimumIsUpperBound?'A teljes időszak minimálbére (felső becslés)':'Kereseti időszakra számított minimálbér'}: ${Number.isInteger(t.paidPeriodMinimum)?'':'kb. '}${number.format(t.paidPeriodMinimum)} Ft.`;
       if(year.row.bonus>0)text+=` ${number.format(year.row.bonus)} Ft jutalom és részesedés.`;
       if(year.row.exempt>0)text+=` ${number.format(year.row.exempt)} Ft adómentes kereset.`;
@@ -524,6 +525,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     else if(year.status==='unavailable') {
       text=year.issues.map(code=>messages[code]).join(' ')||'Nem támogatott éves adat.';
       if(year.absenceFailure==='ambiguous-owner')text+=' Nem állapítható meg egyértelműen, melyik jogviszonyhoz tartozik a távollét.';
+      if(year.absenceFailure==='multiple-service-unresolved')text+=' Több munkaviszony arányos szolgálati idejének együttes számítása még nem igazolt.';
       if(year.absenceFailure==='bonus-service-base-unresolved')text+=' A munkabér önmagában nem éri el a minimálbért; a jutalom figyelembevétele az arányos szolgálati időnél külön vizsgálatot igényel.';
       if(year.absenceFailure==='above-daily-ceiling')text+=' A kereset meghaladja a feltételezett csökkentett plafont; az összeg felosztása nem igazolt.';
       if(year.absenceFailure==='historical-low-pay')text+=' A történeti járulékalap és az arányos szolgálati idő nem igazolt.';

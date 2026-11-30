@@ -553,3 +553,10 @@ malformed/ambiguous evidence. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
   no inferred monthly allocation or uplift. Explicit scoped confirmation,
   trace and UI support, synthetic generalisation and negative tests. No
   independent official results or release-gate change.
+
+- Phase 232: first disjoint ordinary relationship composition in the uncapped
+  1988–91 and 2013–19 absence preparation regimes. Reuse relationship-level
+  reconciliation, account for every annual monetary cell once, preserve
+  recognised service, and reject unresolved ownership or low-pay aggregation.
+  Shared-month minimum bound and complete synthetic estimation tests; legacy
+  clean paths, shared caps/floors, concurrent rules and release gates unchanged.

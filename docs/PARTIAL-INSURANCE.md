@@ -384,3 +384,41 @@ January/February 2021 and December 2023 wage changes, reduced floor equality
 and one-forint shortfall, proportional service, malformed and ambiguous
 sources, scoped confirmation rejection/reset. No new rates, no public
 release permission, no verified independent final pension amounts.
+
+### Phase 232 — disjoint ordinary relationship components
+
+For the 2026 award, reuse the existing Tny §22(10), §39(1), §43(1), Vhr
+§16 and §56 sources and evidence limitations above and in [DIVISOR-DAYS](DIVISOR-DAYS.md)
+and [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md). No new deduction rate,
+legal effective-date claim or evidence promotion. Applicable income intervals
+for this composition migration are 1988–1991 and 2013–2019 (the existing
+uncapped ordinary absence regimes), not arbitrary sample years. The pre-1997
+primary occupation restriction is respected by requiring disjoint periods.
+For the later interval no overlapping-service attribution or low-pay rounding
+method is assumed. The regular-only minimum comparison must establish full
+amount service in each period; where periods share a month, the combined
+regular amount must also reach the minimum for the known union of covered
+intervals without absence exclusions. This is a conservative sufficient
+condition, not a new statutory minimum. This prevents two individually
+prorated parts of February from proving a whole month's reference incorrectly.
+
+Require complete annual source accounting, no layout/service issues, exact
+one-to-one same-year employee wage and insurance intervals, disjoint insurance,
+no unexplained recognition deficits, uniquely contained and supported absence
+rows (or none), and the previous ordinary monetary checks. Do not infer employer
+identity. For each period use the same reconciliation and monetary functions
+as the single-relationship path. Sum calendar, recognised and divisor days
+only after disjointness is established. Recheck all monetary cells once at
+annual level; preserve regular, irregular, and exempt amounts and corroboration,
+never sum separately netted amounts. The authority's service statement remains
+unchanged. The existing annual preparer invokes this migration for relevant
+absence-review cases; clean ordinary paths are not replaced yet.
+
+Independent synthetic complete histories cover both regimes, two and three
+periods, gaps, count-only and dated leave/sickness, an absence-free component,
+leap years, order independence, shared February, annual netting, complete service,
+and rejected ownership, missing money, duplicate refs, special income and low
+pay. Multiple periods in capped or modern regimes, same-family concurrency,
+multiple unmatched earnings within one insurance period, and low-pay service
+aggregation remain outside this migration. Public gates remain unchanged;
+no independent new MÁK award amount.
