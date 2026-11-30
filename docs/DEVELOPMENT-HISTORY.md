@@ -705,3 +705,12 @@ and amount-free ratio diagnostics through the supported 2026 award year.
 Retain all phase 249 limitations and provisional netting. Synthetic
 regressions for new years, transitions, partial periods and rejection
 boundaries. Next: capped 2008–2012 EKHO. No release-gate change.
+
+### Phase 251 — historical capped EKHO composition
+
+Extend conditional ordinary-paid-day EKHO composition back to 2008 with
+original-base annual and interval ceiling checks, a distinct historical
+assumption scope, and defensive alternate-rate rejection. Preserve the
+legacy 2011–2012 shapes and the 61%/5.5% provisional calculation. Extend
+arithmetic-only diagnostics and regressions. See [EKHO](EKHO.md). Next:
+original 2006–2007 regime. No independent validation or release-gate change.

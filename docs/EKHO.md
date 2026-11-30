@@ -436,3 +436,68 @@ conflicting evidence, scope requirements, export restriction and UI/audit.
 Independent authority worked example, actual PDF field semantics and
 independent EKHO-only service remain unresolved. Evidence D, no release
 or official-form export relaxation.
+
+## Phase 251 — historical capped EKHO composition (2008–2012, D)
+
+2026 award only. The 61% pension gross under Tny §22(1)(g) applies to
+qualifying full-rate original EKHO bases from 2008-01-01. The [2007 CXXVI
+amendment](https://njt.jog.gov.hu/jogszabaly/2007-126-00-00) §§55,57,58,419(2),471
+and the [2010-01-01 Ekho Act](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.7)
+§§4(2),9(1),11 and footnotes establish the 2008 changes and the full-rate
+individual split: 9.5% PIT, 1.6% health and 3.9% pension (before the
+private-fund split). The reduced 11.1% rate is relevant to above-ceiling
+payments; the 9.5% EEA rate is not the full-rate domestic regime. The
+2008/2009 intermediate consolidated texts could not be reopened; the
+2010 text identifies the 2008 effective amendment of §9 and the later
+payer-side changes. This is not a complete historical eligibility audit.
+
+For private fund members, before November 2010 the 3.9% pension-related
+share was split into 0.1% state and 3.8% private fund. [2010 CI
+§3](https://njt.jog.gov.hu/jogszabaly/2010-101-00-00) inserted §9(3),
+redirecting the full 3.9% to state pension for amounts due 2010-11-01
+through 2011-12-31. [2012 consolidated Act](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.13)
+§§4(2),9(1),(3) and amendment notes identify 2011 CXCIV §50(2)–(3),
+which removed the private-fund references. The individual full-rate total
+social-insurance-related share stays 5.5%. No inference of fund membership,
+transfer status, lower-rate settlement, payment timing or authentic field
+semantics from the reported ratio. Retain the provisional 5.5% deduction
+on converted gross, NOT a new verified pension-specific deduction rule.
+
+Daily limits reused from `historical.ts`: 2008 19,500 (2007 CLXIX §55(1)),
+2009 20,400 (2008 CII §53(1)), 2010 20,420 (2009 CXXX §70(1)),
+2011 21,000 (2010 CLXIX §58(1)), 2012 21,700 (2011 CLXXXVIII §55(1)).
+See the [2010 Tbj §24 footnote](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.46)
+and the phase 176–177 sources above. Tbj §24(2), (3) and Ekho §4(2)
+underpin the existing conservative reduced paid-day cap hypothesis.
+Ordinary income uses the existing historical netting tables; normal
+payment-year treatment is assumed, including January transition cases.
+
+Reuse `prepareOrdinaryRelationship` with deferred annual cap and all
+phase 249 wage/absence/full-service/ledger safeguards. Require all EKHO
+payment envelopes within ordinary coverage and outside absence envelopes.
+Check ordinary salary plus bonus plus the **original** EKHO base against
+the annual reduced cap; independently screen the original bases against
+the union of EKHO envelopes and every interval-constrained group of
+payments (one daily ceiling even if they belong to multiple legal
+relationships). These are conservative screens, not proof of actual
+cap allocation or payment dates; reject above-ceiling cases, never clip
+or infer a lower-rate remainder. Reject exact rounded matches to the
+alternative 0.1%, 3.8%, 9.5% or 11.1% amounts as ambiguous, in addition
+to the existing full-rate ratio guard. Full 15% reporting alone does
+not establish fund membership or the award's private-fund status.
+
+Require both `composed-ekho-netting` and `composed-ekho-historical-ceiling`
+scopes on the actual source refs. Mark the non-clipped annual row
+`capAlreadyApplied` only after the combined original-base screen; the
+netting engine repeats that check and applies the existing 61%/5.5%
+hypothesis. No independent EKHO service or divisor days; no mixed
+mandates/EFO, overlapping ordinary wage records, unreconciled absence,
+private-fund-specific handling or new MÁK export support. The narrower
+legacy 2011–2012 paths are retained for their different source shapes.
+The local ratio probe now covers 2008–2026; it is descriptive only.
+
+Synthetic regressions cover each new year, exact annual/period thresholds,
+original versus converted base, overlapping payment groups, disjoint wages,
+bonuses, leave, scoped confirmation, alternate ratios and the 2007 cutoff.
+Independent official amount validation and complete payment-date/eligibility
+amendment audit remain outstanding; evidence D and release gates unchanged.

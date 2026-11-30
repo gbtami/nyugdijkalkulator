@@ -673,3 +673,12 @@ versions from 2022-01-01 to 2026-02-28); 297/2022 §1(2), §3; Tny
 for exact checkpoints, the payer-side distinction, unchanged provisional
 netting and source assumptions. Synthetic tests only; no independent award
 validation, eligibility determination, export relaxation or release change.
+
+Phase 251 **ORD-25 (D, unchanged)**: conditional capped EKHO composition,
+2008–2012 income for 2026 awards. Tny §22(1)(g),(6),(10), Ekho §§4(2),9,
+2007 CXXVI §§55,57,58,419(2),471, 2010 CI §3, 2011 CXCIV §50(2)–(3),
+Tbj §24 and annual budget ceiling provisions. See
+[EKHO](EKHO.md#phase-251--historical-capped-ekho-composition-20082012-d)
+for effective-date evidence, unavailable intermediate consolidations,
+private-fund distinctions, separate scoped original-base cap screen,
+provisional netting, and synthetic-only validation. No release change.

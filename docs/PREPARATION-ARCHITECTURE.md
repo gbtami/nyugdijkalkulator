@@ -479,3 +479,13 @@ payer-side change needs no separate individual monetary regime. Keep the
 legacy adapter's interval, source scopes, ordinary floor checks and all
 other regime exclusions; extend the arithmetic-only local diagnostic as
 well. See [EKHO](EKHO.md#phase-250--later-uncapped-ekho-income-20222026-d).
+
+### Phase 251 — historical capped EKHO composition
+
+Reuse the ordinary component with deferred annual ceiling verification.
+Check the entire original EKHO base (before conversion) alongside wages and
+bonuses, plus independent period/union/group screens on EKHO envelopes.
+Only emit the explicit non-clipped cap marker after the screen and require
+a separate historical assumption scope; no allocation of above-cap amounts.
+Retain legacy adapters and the provisional netting interpretation. See
+[EKHO](EKHO.md#phase-251--historical-capped-ekho-composition-20082012-d).

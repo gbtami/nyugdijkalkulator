@@ -5945,7 +5945,7 @@ for(const [name,mutate] of [
 ])test(`composed EKHO rejects ${name}`,()=>{
   const l=ekhoCareer(2014);mutate(l);const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2014)),undefined);
 });
-for(const y of [2012])test(`composed EKHO leaves ${y} outside this migration`,()=>{
+for(const y of [2007])test(`composed EKHO leaves ${y} outside this migration`,()=>{
   const r=get(ekhoCareer(y));assert.equal(composedEkhoPreparation(r,year(r,y)),undefined);
 });
 test('new EKHO UI offers scoped action for a previously unsupported year',async()=>{
@@ -6023,5 +6023,79 @@ test('modern EKHO UI offers scoped action for 2026 partial year',async()=>{
   const r=get(modernEkhoCareer(2026)),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2026: EKHO feltételes számítása');assert.ok(action);
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/EKHO \(feltételes\)/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+
+// Phase 251: capped original-base screens, not historical cap allocation.
+for(const [y,limit] of [[2008,19500],[2009,20400],[2010,20420],[2011,21000],[2012,21700]])test(`capped EKHO ${y}: original base, scoped acceptance and shared netting`,()=>{
+  const r=get(ekhoCareer(y)),c=composedEkhoPreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  const d=days(`${y}-01-01`,`${y}-12-31`);
+  assert.deepEqual(c.row,{year:y,regular:4210000,bonus:0,exempt:0,days:d,assumedEkhoBase:1000000,capAlreadyApplied:true});
+  assert.equal(c.trace.historicalCeiling,limit*d);assert.equal(c.trace.monetaryCells.length,2*monetaryFields.length);
+  assert.deepEqual(c.scopes.map(s=>s.rule),['composed-ekho-netting','composed-ekho-historical-ceiling']);
+  assert.equal(prepareSimplifiedPdf(r).status,'unavailable');assert.equal(prepareSimplifiedPdf(r,[y]).status,'unavailable');
+  for(const scope of c.scopes)assert.equal(prepareSimplifiedPdf(r,accepted(r,scope)).status,'unavailable');
+  const acceptance=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,acceptance);assert.equal(p.status,'prepared');
+  assert.ok(p.assumptions.includes('confirmed-ekho-historical-ceiling'));assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  const n=netEarnings(c.row);assert.equal(n.assumedEkhoContribution.afterContributions,576450);assert.equal(n.ceiling,limit*d);
+  assert.equal(n.regularAfterContributions,([2011,2012].includes(y)?(y===2011?2970000:2934000):2988000)+576450);
+  const result=estimatePdfComparison(r,acceptance);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.calculation.annual.find(a=>a.year===y).net,n.net);
+  assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).composedEkhoAvailable,true);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.throws(()=>privateMakFill(r,acceptance),/EKHO scenario not representable/);
+});
+test('capped EKHO accepts the exact original-base annual ceiling and refuses one forint more',()=>{
+  const l=ekhoCareer(2008),w=l.earnings.find(r=>r.start==='2008-01-01');w.regular=19500*366-1000000;
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2008));assert.ok(c);assert.equal(c.trace.historicalCeiling,7137000);
+  w.bonus=1;const bad=get(l);assert.equal(composedEkhoPreparation(bad,year(bad,2008)),undefined);
+  assert.throws(()=>netEarnings({...c.row,bonus:1}),RangeError);
+  assert.throws(()=>netEarnings({...c.row,capAlreadyApplied:undefined}),RangeError);
+  assert.throws(()=>netEarnings({...c.row,year:2007}),RangeError);
+});
+test('capped EKHO checks original period base at the exact daily ceiling',()=>{
+  const l=ekhoCareer(2009),e=l.earnings.at(-1);Object.assign(e,{start:'2009-02-01',end:'2009-02-28',contributionBase:20400*28,paidPensionContribution:22277});
+  const r=get(l);assert.ok(composedEkhoPreparation(r,year(r,2009)));
+  e.contributionBase++;const bad=get(l);assert.equal(composedEkhoPreparation(bad,year(bad,2009)),undefined);
+});
+test('capped EKHO rejects an overloaded nested payment window even when the annual and total union cap fit',()=>{
+  const l=ekhoCareer(2010),e=l.earnings.at(-1);Object.assign(e,{start:'2010-02-01',end:'2010-02-10',contributionBase:150000,paidPensionContribution:5850});
+  l.earnings.push({...e,serial:91,contributionBase:160000,paidPensionContribution:24000},{...e,serial:92,start:'2010-02-01',end:'2010-09-30',contributionBase:1000000,paidPensionContribution:39000});
+  const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2010)),undefined);
+});
+test('capped EKHO composes distinct disjoint wages, bonus and payments spanning adjacent jobs',()=>{
+  const l=ekhoCareer(2010),w=l.earnings.find(r=>r.start==='2010-01-01'),i=l.insurance.find(r=>r.start===w.start);
+  Object.assign(w,{end:'2010-06-30',regular:1800000,bonus:10000});Object.assign(i,{end:w.end,recognisedDays:181});
+  const w2={...w,serial:91,start:'2010-07-01',end:'2010-12-31',bonus:20000};l.earnings.push(w2);l.insurance.push(insurance(w2));
+  const e=l.earnings.at(-2);l.earnings.push({...e,serial:92,start:'2010-04-01',end:'2010-11-30',contributionBase:200001,paidPensionContribution:30000});
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2010));assert.ok(c,JSON.stringify(year(r,2010).issues));assert.equal(c.row.days,365);assert.equal(c.row.regular,4332001);assert.equal(c.row.bonus,30000);
+});
+test('capped EKHO reconciles exact leave and reduces annual ceiling without placing EKHO on absent days',()=>{
+  const l=ekhoCareer(2012),i=l.insurance.find(r=>r.start==='2012-01-01');i.recognisedDays-=4;
+  l.earnings.push(wage(2012,{serial:91,category:'unpaid',unpaidLeave:true,start:'2012-01-05',end:'2012-01-08',regular:null,unpaidDays:4}));resetComposedService(l);
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2012));assert.ok(c,JSON.stringify(year(r,2012).issues));assert.equal(c.row.days,362);assert.equal(c.trace.historicalCeiling,362*21700);
+  l.earnings.find(r=>r.category==='ekho').start='2012-01-01';const bad=get(l);assert.equal(composedEkhoPreparation(bad,year(bad,2012)),undefined);
+});
+for(const [name,paid,base] of [['private pension share',38000,1000000],['private state share',1000,1000000],['reduced cap rate',111000,1000000],['foreign rate',95000,1000000],['ambiguous rounded rate',4,100]])test(`capped EKHO rejects ${name}`,()=>{
+  const l=ekhoCareer(2008);Object.assign(l.earnings.at(-1),{contributionBase:base,paidPensionContribution:paid});const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2008)),undefined);
+});
+test('capped EKHO 2010 accepts full-rate reporting across the November private-fund allocation change without inferring membership',()=>{
+  const l=ekhoCareer(2010),e=l.earnings.at(-1);Object.assign(e,{start:'2010-10-01',end:'2010-11-30',contributionBase:1000000,paidPensionContribution:150000});
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2010));assert.ok(c);assert.equal(c.trace.gross,610000);
+  assert.equal(netEarnings(c.row).assumedEkhoContribution.afterContributions,576450);
+  const probe=blockedYearProbe(r).years.find(y=>y.year===2010);assert.ok(probe.composedEkhoAvailable);
+  e.paidPensionContribution=38000;const bad=get(l);assert.equal(composedEkhoPreparation(bad,year(bad,2010)),undefined);
+});
+test('capped EKHO uses a partial ordinary year rather than the full calendar ceiling',()=>{
+  const l=ekhoCareer(2009),w=l.earnings.find(r=>r.start==='2009-01-01'),i=l.insurance.find(r=>r.start===w.start),e=l.earnings.at(-1);
+  Object.assign(w,{end:'2009-06-30',regular:1800000});Object.assign(i,{end:w.end,recognisedDays:181});e.end='2009-05-31';resetComposedService(l);
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2009));assert.ok(c);assert.equal(c.row.days,181);assert.equal(c.trace.historicalCeiling,181*20400);
+  w.regular=3000000;const bad=get(l);assert.equal(composedEkhoPreparation(bad,year(bad,2009)),undefined);
+});
+test('capped EKHO UI exposes the historical assumption before acceptance',async()=>{
+  const r=get(ekhoCareer(2008)),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2008: EKHO feltételes számítása');assert.ok(action);
+  assert.match(previewText(view),/magánnyugdíjpénztári megoszlás/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/Közös járulékplafon:/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
