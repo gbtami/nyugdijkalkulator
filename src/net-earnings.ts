@@ -101,6 +101,24 @@ export function annualCredit(year: number, base: number): number {
   if(year===2011) [rate,limit]=[16,145200];
   return pensionCredit+Math.min(roundProduct(base,rate,100),limit);
 }
+/** Shared notional annual tax stage for already contribution-reduced taxable
+ * earnings. This does not classify income or establish its legal deductions. */
+export function annualNotionalTax(year:number,days:number,R:number,B:number) {
+  const Y=yearDays(year);
+  [R,B].forEach(money);
+  if(!Number.isInteger(days)||days<1||days>Y) throw new RangeError('Invalid divisor days');
+  const combined=year>=2010&&year<=2012;
+  const annualised=combined?roundProduct(R+B,Y,days):roundProduct(R,Y,days)+B;
+  const supplement=year===2010||year===2011?roundProduct(annualised,27,100):year===2012?roundProduct(Math.max(0,annualised-2424000),27,100):0;
+  const supplemented=annualised+supplement;
+  const taxBase=Math.max(0,year<=1990?supplemented-12000:year===1994?supplemented-roundProduct(supplemented,1,10):supplemented);
+  const taxBeforeCredit=progressiveTax(year,taxBase);
+  // MÁK example 1 uses annualised contribution-reduced earnings for contribution-linked credits.
+  const credit=annualCredit(year,supplemented);
+  const annualTax=Math.max(0,taxBeforeCredit-credit);
+  const tax=roundProduct(annualTax,days,Y);
+  return {annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax};
+}
 export function netEarnings(input: AnnualEarnings) {
   const {year,days: actualDays,bonus,exempt}=input;
   const synthetic=input.minimumWageSupplement;
@@ -230,16 +248,7 @@ export function netEarnings(input: AnnualEarnings) {
   }
   const supplementAfterContributions=reduced(synthetic?.gross??0);
   const R=(assumedSequentialHistoricalContributions?.reduce((sum,c)=>sum+c.afterContributions,0)??assumedHistoricalContribution?.afterContributions??reduced(regular-(mandateBase??0)-(entrepreneurBase??0)-(assumedEkhoContribution?.gross??0)))+(assumedEkhoContribution?.afterContributions??0)+(assumedMandateContribution?.afterContributions??0)+(assumedEarlyEntrepreneurContribution?.afterContributions??0)+supplementAfterContributions+insured.reduce((sum,c)=>sum+c.afterContributions,0), B=reduced(bonus), E=reduced(exempt);
-  const combined=year>=2010&&year<=2012;
-  const annualised=combined?roundProduct(R+B,Y,days):roundProduct(R,Y,days)+B;
-  const supplement=year===2010||year===2011?roundProduct(annualised,27,100):year===2012?roundProduct(Math.max(0,annualised-2424000),27,100):0;
-  const supplemented=annualised+supplement;
-  const taxBase=Math.max(0,year<=1990?supplemented-12000:year===1994?supplemented-roundProduct(supplemented,1,10):supplemented);
-  const taxBeforeCredit=progressiveTax(year,taxBase);
-  // MÁK example 1 uses annualised contribution-reduced earnings for contribution-linked credits.
-  const credit=annualCredit(year,supplemented);
-  const annualTax=Math.max(0,taxBeforeCredit-credit);
-  const tax=roundProduct(annualTax,days,Y);
+  const {annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax}=annualNotionalTax(year,days,R,B);
   const net=R+B+E-tax;
   if(net<0) throw new RangeError('Unsupported negative net earnings');
   const factor=factorThousandths(year);

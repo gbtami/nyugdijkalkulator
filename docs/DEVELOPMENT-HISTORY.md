@@ -606,3 +606,9 @@ malformed/ambiguous evidence. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
   end to end; retain source-classification and netting guards. Defer further
   migration of this short regime pending usable source evidence. No new
   numerical preparation or release change.
+
+- Phase 240: recheck Tny §§4,22, Vhr §15 and Efo §§8–10; no explicit
+  pension-specific EFO deduction resolved. Extract the existing annual tax
+  stage and quantify synthetic sensitivity to hypothetical deduction rates
+  without changing either estimate. Document a targeted authority question;
+  no independent validation or release-gate change.

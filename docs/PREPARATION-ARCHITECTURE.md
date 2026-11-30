@@ -401,3 +401,13 @@ preparation guard rather than assume the later fixed base or ordinary wage
 netting. See [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md). No new calculation
 adapter or eligibility expansion. Prioritise the shared EFO pension-specific
 netting rule before further rare historical source-shape research.
+
+### Phase 240 — isolate annual tax from unresolved EFO deductions
+
+Retain the provisional standard EFO netting in both modes. Actual EFO
+contribution exemption and registry theoretical contribution are distinct
+from pension-specific deductions. Reuse the unchanged annual notional tax
+stage for synthetic-only deduction sensitivity comparisons; no production
+rate selection or evidence promotion. See [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md).
+Defer further EFO legal interpretation until new evidence or an independent
+EFO-specific worked calculation becomes available.

@@ -596,3 +596,11 @@ mapping. Retain the unsupported preparation boundary, including the separate
 household transition noted in [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md).
 No new deduction, source classification, independent observation or release
 approval.
+
+Phase 240 **ORD-31 (U netting)**: Tny §§4(1)(c),22(6)–(7), Vhr §15 and
+Efo §§8–10 distinguish actual contribution liability, the EFO benefit base
+and pension-specific calculated deductions. MÁK theoretical contribution
+figures do not establish an EFO deduction rate. No express EFO-specific
+netting rule located; retain the provisional fallback and independent-day/cap
+assumptions. Synthetic sensitivity is not legal or independent numerical
+validation. See [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md).

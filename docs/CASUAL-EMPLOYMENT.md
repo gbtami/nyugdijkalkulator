@@ -240,3 +240,66 @@ amounts in the earlier regime. Existing supported numerical results and
 release gates remain unchanged. Defer this short regime until usable source
 classification is available; prioritise the common EFO netting uncertainty
 across the existing August 2010–2026 composition instead.
+
+## Phase 240 — pension-specific EFO deductions: evidence and sensitivity
+
+Scope: 2026 award preview, qualifying flat-levy EFO from August 2010 onward.
+Rechecked [Tny §§4(1)(c),22(6)–(7)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+and [Vhr §15(1)–(5)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101).
+The first deduction stage uses statutory contribution rates in force at
+payment; the second uses calculated annual PIT, including historical
+supergross rules and prescribed credits, not the actual withholding. Tny
+§4(1)(c) includes unified TB for TB-liable income from July 2020 and the
+pension contribution for pension-contribution-liable income. This lends
+support to distinguishing contribution regimes but does not expressly
+assign a pension-specific deduction to the EFO statutory benefit base.
+
+The original [Efo §§8(3),9,10](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.1)
+and [current text](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00)
+exempt qualifying flat-levy workers from actual ordinary contributions;
+§9 separately governs actual personal taxation and §10 the benefit base.
+An exemption from actual PIT/advance withholding is not an explicit
+pension-specific notional tax exemption. MÁK's [individual account guide](https://www.allamkincstar.gov.hu/nyugdij/nyugdijbiztositasi-nyilvantartas/tarsadalombiztositasi-egyeni-szamla)
+explains the 10% theoretical pension contribution, from 2013 in its table;
+this is a registry/account convention, not a rule to deduct that amount
+from the EFO base in pension netting. The zero actual employee contribution
+is likewise not decisive proof of the notional deduction. No EFO-specific
+worked calculation or express pension-netting exception was located in
+these provisions or supporting guidance. The full historical amendment
+audit is still open. Retain U for this legal interpretation; do not make
+users certify it. No change to either estimate or its scoped assumptions.
+
+Extract the already implemented annual notional tax stage as
+`annualNotionalTax`, with no new deduction selection in the engine.
+`node scripts/efo-netting-research.mjs` (after `npm run build`) compares
+three mathematical hypotheses on fixed invented careers only: existing
+standard deductions, hypothetical 10%, hypothetical zero. All use the
+same annual tax stage, calendar coverage and final pension calculation.
+The script does not read PDFs or accept external inputs. It does not
+establish any of these hypotheses as law or produce an uncertainty interval
+for applicants. In a 21-year invented career with 20 casual EFO days
+concurrent with ordinary earnings in one year, the final monthly amounts
+are 240810/240835/240860 HUF (2012), 240735/240745/240765 HUF (2019),
+240900/240930/240965 HUF (2025), respectively. These are local synthetic
+results, not official observations. Impact may differ materially for other
+careers, repeated EFO, and independent EFO earning/service days.
+
+For authoritative clarification, ask the pension authority a specific
+synthetic question rather than request personal payroll data:
+
+> A 2026-ban megállapítandó öregségi nyugdíj esetén a 2010. évi LXXV.
+> törvény 10. § (2) bekezdése szerinti, egyszerűsített foglalkoztatásból
+> származó nyugellátási alapot a Tny. 22. § (6) bekezdés a) pontja szerint
+> milyen járulékmértékkel kell csökkenteni? A járulékmentesség miatt 0%-kal,
+> a nyilvántartásban szereplő elméleti nyugdíjjárulék mértékével (10%),
+> vagy az adott év általános járulékmértékeivel? Az így kapott összeget a
+> rendes munkaviszonyból származó jövedelemmel együtt kell-e figyelembe
+> venni a Vhr. 15. § szerinti képzett személyi jövedelemadó számításánál?
+> Kérem a vonatkozó jogszabályhelyek megjelölését, lehetőleg egy 2012-es és
+> egy 2025-ös számpéldával.
+
+The request is a proposed question only; no contact or answer has been
+obtained. The generic MÁK online form lacks a separate EFO deduction field,
+so matching its ordinary gross input cannot distinguish these interpretations.
+Defer further speculative EFO netting changes pending better evidence and
+prioritise other reusable applicant-relevant components. Release gates unchanged.
