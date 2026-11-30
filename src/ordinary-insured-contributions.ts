@@ -52,10 +52,11 @@ const windows: readonly RegimeWindow[] = [
 export const assumed2020H1MandateRateTenths=170;
 /** Explicit independent primary-mandate preparation only, not a reviewed
  * regime or a finding of actual payment dates. See CONCURRENT-CONTRIBUTIONS,
- * phase 245. The earlier contribution-law window remains unsupported. */
+ * phases 245–246. Before March 1992 the 10% is pension contribution alone;
+ * thereafter it combines pension and health contributions. */
 export function pre1997StandardMandateWindow(year:number):RegimeWindow|undefined {
-  if(!Number.isInteger(year)||year<1992||year>1996)return;
-  return {kind:'standard-insured-mandate',from:year===1992?'1992-03-01':`${year}-01-01`,to:`${year}-12-31`,rateTenths:100};
+  if(!Number.isInteger(year)||year<1988||year>1996)return;
+  return {kind:'standard-insured-mandate',from:`${year}-01-01`,to:`${year}-12-31`,rateTenths:100};
 }
 
 /** All documented options for a year. Never choose between regimes by rate. */

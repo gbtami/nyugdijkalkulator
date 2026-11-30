@@ -650,3 +650,13 @@ conservative per-source/annual cap checks, no proportional service reduction,
 and an explicitly assumed standard 10% mandate deduction. Earlier and
 concurrent historical mandate cases remain blocked. See
 [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md#phase-245--independent-primary-occupation-mandates-march-19921996-d).
+
+## Phase 246 — early independent mandates
+
+Extend conditional disjoint primary-occupation mandate composition to
+1988–February 1992, using the documented 10% standard pension deduction
+before the health/pension split. Keep uncapped early earnings distinct from
+capped later 1992 earnings, reject a single crossing mandate envelope,
+and preserve scoped assumptions, full recognised service and annual tax.
+See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md#phase-246--independent-primary-occupation-mandates-1988february-1992-d).
+Concurrent pre-1997 and long-term mandate composition remain open.

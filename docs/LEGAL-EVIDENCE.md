@@ -629,3 +629,11 @@ Tny §§22(1)(a),39(1). See CONCURRENT-CONTRIBUTIONS phase 245 for the
 standard-rate checkpoints, exact source assumptions, historical cap screens,
 remaining early/concurrent boundaries and synthetic tests. No V promotion,
 full historical amendment audit, independent authority award or release change.
+
+Phase 246 (D, conditional only): extend independent primary-occupation
+mandates to 1988-01-01–1992-02-29, 2026 award preview. 56/1987 MT §§26,28;
+116/1988 MT §§52,54; 147/1989 MT §26; 89/1990 MT §§126,295,307;
+1991 XCIII §3(2); 1992 IX §49; Flt §41. See CONCURRENT-CONTRIBUTIONS
+phase 246 for effective dates, source limitations, the uncapped/capped
+boundary, separate standard-rate acceptance and synthetic tests. No new
+reviewed regime, V promotion, independent award validation or release change.

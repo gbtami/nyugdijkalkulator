@@ -530,3 +530,69 @@ mandate-only and disjoint wage careers in all five years, cap boundaries,
 1992 and 1993 transitions, missing or partial insurance, source ordering,
 separate scoped acceptance, unchanged service, and netting. No authentic
 PDF or independent authority award for this shape was validated.
+
+## Phase 246 — independent primary-occupation mandates, 1988–February 1992 (D)
+
+2026 award prototype only. The pre-March 1992 standard personal deduction
+is 10% pension contribution (not 4% health plus 6% pension). Sources checked
+2026-11-30, reproductions of the promulgated texts and amendment notes:
+
+- [56/1987 (XI. 6.) MT §§26,28,42(1),(8)](https://www.kodb.hu/jsz/1987_56_mt_rendelet_3336696)
+  replaces R. §§226,232 from 1988-01-01: remuneration from insured primary
+  occupation, standard 10%, with pensioner and other exceptions. The
+  transition retains old rules for specified 1987 remuneration paid in 1988.
+- [116/1988 (XII. 31.) MT §§52,54,97(1)](https://www.kodb.hu/jsz/1988_116_mt_rendelet_5626234)
+  from 1989-01-01 restates the primary-occupation base and uncapped standard
+  10%. [52/1988 MT](https://www.kodb.hu/jsz/1988_52_mt_rendelet_9670719)
+  changes distinct categories rather than that standard rate.
+- [147/1989 (XII. 27.) MT §§26,57(1)](https://njt.jog.gov.hu/jogszabaly/1989-147-20-65)
+  from 1990-01-01 restates the main-occupation remuneration rule without
+  replacing the standard §232 rate. [89/1990 (V. 1.) MT §§126(1),295,307,487](https://njt.jog.gov.hu/jogszabaly/1990-89-20-65)
+  from 1990-05-01 replaces the earlier regulation, explicitly recognises
+  insured personal regular mandate service and restates the 10% rate.
+  The [annotated consolidated regulation](https://www.kodb.hu/jsz/1990_89_mt_rendelet_4824856)
+  note 415 identifies repeal of §307 in March 1992 without identifying an
+  intervening replacement (secondary amendment evidence); the complete
+  amendment history of §295 is not established by its current note.
+- [1991 XCIII §3(2)](https://mkogy.jogtar.hu/jogszabaly?docid=99100093.TV)
+  preserves the 1991-12-31 base and rate until the 1975 II amendment;
+  [1992 IX §§19–21,49(1),(3)](https://njt.jog.gov.hu/jogszabaly/1992-9-00-00)
+  establishes the March 1 transition. The earlier special entrepreneur and
+  company-member caps must not be transferred to ordinary independent mandates.
+- [1991 IV §41(1)](https://njt.jog.gov.hu/jogszabaly/1991-4-00-00.0)
+  limits the employee levy to main employment; the distinct agreement under
+  §41(2) is excluded from the standard scenario. The existing pension-specific
+  employee netting rates remain 10.2% (1991), 11% (1992), not mandate rates.
+
+These are standard-rate and base checkpoints, not a fully inspected dated
+consolidation of every amendment. In particular NJT did not return 56/1987;
+its text and 116/1988 were inspected in the commercial reproduction. No
+promotion to V. Tny §§22(1)(a),39(1) and the phase 245 primary-occupation
+and source assumptions remain applicable. Assume a fully recognised ordinary
+non-pensioner mandate, an eligible taxable reported base (not reconstructed
+fees), standard contributions, no special regime, payment within its dated
+envelope, and no delayed prior-year remuneration. No eligibility inference
+from contribution ratios, contract dates or labels alone.
+
+Extend the phase 245 composed path to 1988–1991 and January–February 1992.
+No general contribution ceiling for the supported early standard mandates.
+The 1992 transition helper screens individually and jointly only the capped
+March–December buckets; January–February gross stays uncapped. A purely
+uncapped 1992 row still carries `capAlreadyApplied` to certify the transition
+check, not to assert an actual ceiling. Reject a single mandate envelope
+crossing March 1 rather than invent a payment allocation. Separate dated
+mandates on both sides may compose with no transfer of cap headroom. Keep the
+full recognised days, one annual PIT calculation, exact scoped primary,
+service, eligibility and historical standard confirmations, plus the separate
+ceiling confirmation only if a ceiling applies. Earlier years do not acquire
+an artificial cap or a cap confirmation. Reject exempt wage components until
+the mixed detailed path supports them. No reviewed regime allowlist expansion.
+
+The detailed plan uses `1988-1996-independent-standard` for the assumed
+10% mandate deduction, separately from the ordinary wage deduction. Tests
+cover mandate-only and disjoint wage careers 1988–91, February 1992 alone or
+with later wages, distinct uncapped/capped mandate records, one-forint cap
+excess, crossing envelopes, competing occupations, missing contribution,
+exempt wages, separate acceptance, full service, and netting. Independent
+validation, authentic source semantics, complete promulgated amendment
+chain and actual payment dates remain open. No public release gate change.

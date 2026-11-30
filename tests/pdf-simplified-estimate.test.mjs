@@ -5655,8 +5655,7 @@ test('pre-1997 mandate cap boundary and no transfer of headroom',()=>{
   }
 });
 for(const [name,y,mutate] of [
- ['unverified early year',1991,()=>{}],
- ['pre-March 1992 payment envelope',1992,l=>{Object.assign(l.earnings[0],{start:'1992-02-01',end:'1992-02-29'});Object.assign(l.insurance[0],{start:'1992-02-01',end:'1992-02-29',recognisedDays:29});l.serviceStatements[0].start='1992-02-01';resetComposedService(l);}],
+ ['crossing March 1992 payment envelope',1992,l=>{Object.assign(l.earnings[0],{start:'1992-02-01',end:'1992-03-31'});Object.assign(l.insurance[0],{start:'1992-02-01',end:'1992-03-31',recognisedDays:60});l.serviceStatements[0].start='1992-02-01';resetComposedService(l);}],
  ['partial capped month',1992,l=>{l.earnings[0].end=l.insurance[0].end='1992-04-29';l.insurance[0].recognisedDays=29;resetComposedService(l);}],
  ['competing primary occupation',1996,l=>{l.earnings[1].start=l.insurance[1].start='1996-04-01';l.insurance[1].recognisedDays=days(l.insurance[1].start,l.insurance[1].end);resetComposedService(l);}],
  ['unmatched recognition',1996,l=>{l.insurance.shift();resetComposedService(l);}],
@@ -5671,4 +5670,46 @@ test('pre-1997 mandate February/March 1993 ceiling boundary',()=>{
   let r=get(l),c=composedMandatePreparation(r,year(r,1993));assert.ok(c);assert.equal(c.trace.historicalCeiling,75000);assert.equal(c.row.days,28);
   Object.assign(m,{start:'1993-03-01',end:'1993-03-28'});Object.assign(i,{start:m.start,end:m.end});l.serviceStatements[0].start=m.start;
   r=get(l);assert.equal(composedMandatePreparation(r,year(r,1993)),undefined);m.contributionBase=70000;r=get(l);c=composedMandatePreparation(r,year(r,1993));assert.ok(c);assert.equal(c.trace.historicalCeiling,70000);
+});
+
+// Phase 246: uncapped primary mandates, and the 1992 transition.
+for(let y=1988;y<=1991;y++)for(const only of [true,false])test(`early uncapped mandate ${y}, ${only?'only':'disjoint wage'}`,()=>{
+  const l=earlyIndependentMandateCareer(y,only);
+  l.earnings[0].contributionBase=120000; // no general cap, even above later monthly limit
+  const r=get(l),c=composedMandatePreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.equal(c.trace.rateTenths,100);assert.equal(c.trace.historicalCeiling,undefined);assert.equal(c.row.capAlreadyApplied,undefined);
+  assert.equal(c.row.regular,only?120000:180000);assert.equal(c.row.days,only?30:61);
+  assert.equal(c.trace.independentService[0].amountDays,30);
+  assert.ok(c.scopes.some(s=>s.rule==='composed-mandate-historical-standard'));
+  assert.ok(!c.scopes.some(s=>s.rule==='composed-mandate-historical-ceiling'));
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(year(p,y).status,'composed-mandate-scenario');
+  assert.ok(p.assumptions.includes('confirmed-mandate-historical-standard'));assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  const d=prepareDetailedPlan(p.years,true).find(x=>x.year===y);assert.equal(d.status,'estimated');
+  const n=netEarnings(d.row);assert.equal(n.assumedMandateContribution.afterContributions,108000);
+  assert.equal(n.regularAfterContributions,108000+(only?0:y===1991?53880:54000));
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+  assert.notEqual(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s.rule!=='composed-mandate-historical-standard'))),y).status,'composed-mandate-scenario');
+});
+for(const only of [true,false])test(`February 1992 uncapped mandate, ${only?'only':'later wage'}`,()=>{
+  const l=earlyIndependentMandateCareer(1992,only),m=l.earnings[0],i=l.insurance[0];
+  Object.assign(m,{start:'1992-02-01',end:'1992-02-29',contributionBase:150000});Object.assign(i,{start:m.start,end:m.end,recognisedDays:29});
+  l.serviceStatements[0].start=m.start;resetComposedService(l);
+  const r=get(l),c=composedMandatePreparation(r,year(r,1992));assert.ok(c,JSON.stringify(year(r,1992).issues));
+  assert.equal(c.trace.historicalCeiling,only?undefined:75000);assert.equal(c.row.capAlreadyApplied,true);assert.equal(c.row.days,only?29:60);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');
+  const d=prepareDetailedPlan(p.years,true).find(x=>x.year===1992);assert.equal(d.status,'estimated');
+  assert.equal(netEarnings(d.row).assumedMandateContribution.afterContributions,135000);
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+test('1992 separately dated uncapped and capped mandates cannot share ceiling headroom',()=>{
+  const l=earlyIndependentMandateCareer(1992,true),m=l.earnings[0];
+  const early={...m,serial:903,start:'1992-01-15',end:'1992-02-29',contributionBase:150000};
+  l.earnings.push(early);l.insurance.push(insurance(early,{category:'contractor'}));l.serviceStatements[0].start=early.start;resetComposedService(l);
+  m.contributionBase=75000;let r=get(l),c=composedMandatePreparation(r,year(r,1992));assert.ok(c);assert.equal(c.trace.historicalCeiling,75000);assert.equal(c.trace.mandateBase,225000);
+  m.contributionBase++;r=get(l);assert.equal(composedMandatePreparation(r,year(r,1992)),undefined);
+});
+test('early mandate composition refuses competing occupations and exempt wages',()=>{
+  for(const mutate of [l=>{l.earnings[1].start=l.insurance[1].start='1989-04-01';l.insurance[1].recognisedDays=days(l.insurance[1].start,l.insurance[1].end);resetComposedService(l);},l=>{l.earnings[1].exemptRegular=1000;},l=>{l.earnings[0].paidPensionContribution=null;}]) {
+    const l=earlyIndependentMandateCareer(1989);mutate(l);const r=get(l);assert.equal(composedMandatePreparation(r,year(r,1989)),undefined);
+  }
 });
