@@ -1,0 +1,66 @@
+import {ordinaryRegimeForYear} from '../ordinary-insured-contributions.js';
+import type {PensionRow} from '../pension.js';
+import type {AnnualReview,RegistryReview} from './annual-review.js';
+import type {SourceRow,EarningsRow} from './registry-layout.js';
+import {sourceRecordsForYear} from './source-records.js';
+import {combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship} from './ordinary-absence.js';
+import {emptyOrZero,positiveMoney,withinCalendarYear} from './preparation-evidence.js';
+import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision,type AccountedMonetaryCell} from './preparation-contracts.js';
+
+const special=(r:SourceRow)=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit;
+const absenceHint=(r:SourceRow)=>r.unpaidLeave||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit;
+const overlaps=(a:SourceRow,b:SourceRow)=>a.start<=b.end&&b.start<=a.end;
+
+/** A reported contribution base, not an actual gross fee or a reconstructed
+ * monthly eligibility test. The paid contribution corroborates the record. */
+export function mandateMonetaryComponent(r:EarningsRow):MonetaryDecision[]|undefined {
+  if(r.category!=='contractor'||special(r)||absenceHint(r)||
+    ![r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.unpaidDays].every(emptyOrZero)||
+    !positiveMoney(r.contributionBase)||!positiveMoney(r.paidPensionContribution))return;
+  return monetaryFields.map(field=>({source:{table:'earnings',page:r.page,serial:r.serial,field},
+    role:r[field]===null?'absent':r[field]===0?'zero':field==='contributionBase'?'regular':'corroborating',
+    reason:field==='contributionBase'?'Reported mandate base, assumed eligible and distinct':field==='paidPensionContribution'?'Reported contribution corroborates the record, not proof of eligibility or a deduction':'Empty or zero mandate source field'}));
+}
+export interface ComposedMandateTrace {salary:number;bonus:number;mandateBase:number;days:number;records:number;rateTenths:number;monetaryCells:readonly AccountedMonetaryCell[]}
+
+/** First migration: uncapped old Tbj full-year standard mandate rate windows.
+ * No new insured days from a contractual earnings envelope. All mandate dates
+ * must be inside unambiguously paid ordinary employment. No threshold inference,
+ * payer identity, additional recognised service or payment-date allocation. */
+export function composedMandatePreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ComposedMandateTrace;scopes:AssumptionScope[]}|undefined {
+  const {year,issues}=entry,regime=ordinaryRegimeForYear(year,'standard-insured-mandate');
+  if(year<2013||year>2019||regime?.from!==`${year}-01-01`||regime.to!==`${year}-12-31`||regime.rateTenths!==170||
+    !review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+    !issues.includes('contractual-coverage-unconfirmed')||issues.some(i=>!['contractual-coverage-unconfirmed','insured-income-regime','contribution-base','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','partial-document-year','missing-earnings','overlapping-earnings'].includes(i)))return;
+  const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'),mandates=earnings.filter(r=>r.category==='contractor');
+  if(!wages.length||!mandates.length||insurance.length!==wages.length||wages.length+absences.length+mandates.length!==earnings.length||
+    insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
+    [...insurance,...earnings].some(r=>special(r)||!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start)||
+    insurance.some(i=>i.category!=='employee'||absenceHint(i)||!emptyOrZero(i.tenHourWorkdays??null))||
+    wages.some(w=>absenceHint(w)||!emptyOrZero(w.unpaidDays))||absences.some(a=>!ordinaryAbsenceKind(a)))return;
+  const ordered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
+  if(ordered.some((i,k)=>k>0&&i.start<=ordered[k-1]!.end))return;
+  const used=new Set<EarningsRow>(),decisions:MonetaryDecision[]=[];
+  let salary=0,days=0,mandateBase=0;
+  for(const i of ordered) {
+    const matching=wages.filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
+    if(matching.length!==1||[...matching,...owned].some(r=>used.has(r)))return;
+    const w=matching[0]!,component=prepareOrdinaryRelationship(year,i,w,owned);
+    if(component.status!=='prepared'||component.proportionalService||owned.some(a=>mandates.some(m=>overlaps(a,m))))return;
+    [w,...owned].forEach(r=>used.add(r));decisions.push(...component.trace.monetaryCells);
+    salary+=component.row.regular;days+=component.row.days;
+  }
+  if(used.size!==wages.length+absences.length||!combinedOrdinaryMinimum(year,ordered,salary))return;
+  let last='';
+  for(const m of [...mandates].sort((a,b)=>a.start.localeCompare(b.start))) {
+    const component=mandateMonetaryComponent(m);
+    if(!component||m.start<=last||!ordered.some(i=>m.start>=i.start&&m.end<=i.end))return;
+    decisions.push(...component);mandateBase+=m.contributionBase!;last=m.end;
+  }
+  const ledger=accountMonetaryCells(earnings,decisions);
+  if(ledger.status!=='complete'||ledger.totals.regular+ledger.totals.bonus>1e12)return;
+  const scopes:AssumptionScope[]=[{year,rule:'composed-mandate-eligibility',sources:annualSourceRefs(review,year)}];
+  if(scopes.some(s=>!preparationScopeValid(review,s)))return;
+  return {row:{year,regular:ledger.totals.regular,bonus:ledger.totals.bonus,exempt:ledger.totals.exempt,days},
+    trace:{salary,bonus:ledger.totals.bonus,mandateBase,days,records:mandates.length,rateTenths:regime.rateTenths,monetaryCells:ledger.cells},scopes};
+}

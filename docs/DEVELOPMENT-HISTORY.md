@@ -612,3 +612,10 @@ malformed/ambiguous evidence. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md).
   stage and quantify synthetic sensitivity to hypothetical deduction rates
   without changing either estimate. Document a targeted authority question;
   no independent validation or release-gate change.
+
+## Phase 241 — composable mandate preparation
+
+First uncapped old-Tbj mandate component (2013–2019); reuse ordinary absence
+components, monetary ledger, scoped acceptance and existing standard rates.
+No extra divisor or service days from unmatched mandate earnings. See
+[CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md#phase-241--composed-ordinary-employment-and-mandate-20132019).

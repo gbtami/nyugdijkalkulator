@@ -316,3 +316,28 @@ comparison, reversed/split rows, 2006 transition, gaps, exact cap and excess,
 missing/invalid amounts and unsupported 2010. Independent legal/numerical
 validation, cap settlement, rounding and the proportional-service fallback
 remain open. Evidence D, not public release approval.
+
+## Phase 241 — composed ordinary employment and mandate, 2013–2019
+
+2026 award preview only. Reuse the documented standard mandate regime in
+[ORDINARY-INSURED-INCOME](ORDINARY-INSURED-INCOME.md) (old Tbj §§19, 25/A,
+Tny §22(6), Vhr §15): standard 17% mandate deduction, 18.5% employee
+deduction, no ordinary ceiling in 2013–2019. This migration adds no verified
+rate or legal exception. Assume eligible, distinct reported mandate bases,
+standard deductions on the same base and payment in the reported income year;
+actual insurance thresholds, payment dates and exemptions are not established.
+A positive reported contribution is corroboration, not proof of eligibility.
+
+Compose disjoint ordinary employment components with exact or unambiguously
+owned absences and bonuses. Mandate intervals must be wholly within ordinary
+paid coverage, with no overlapping mandate envelopes or ambiguous absence
+ownership. Do not infer extra days from contractual earnings, or use mandate
+money to establish ordinary full amount-specific service. The monetary ledger
+accounts for each source cell; detailed netting separates mandate base before
+one annual notional PIT. Simplified mode retains standard employee netting.
+Record-scoped `composed-mandate-eligibility` acceptance is required. Historical
+capped and modern unified regimes, independently recognised mandate days and
+mixed special regimes remain for later migration. Legacy adapters retained.
+Synthetic end-to-end tests across every supported year, ordering, unsupported
+boundaries and missing evidence. Evidence D; independent validation and public
+release remain outstanding.

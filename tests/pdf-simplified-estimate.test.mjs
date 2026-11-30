@@ -1,3 +1,4 @@
+import {composedMandatePreparation} from "../dist/pdf/mandate-composition.js";
 import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
 import {efoIntervalBaseCandidates} from '../dist/pdf/casual-employment-reference.js';
 import {cappedOrdinaryAbsenceScope,ordinaryAbsenceScope,ordinaryAbsencePreparation,reconcileOrdinaryAbsences} from '../dist/pdf/ordinary-absence.js';
@@ -5361,4 +5362,60 @@ for(const [from,to,regime] of [
  assert.equal(diag.earnings.find(e=>e.category==='casual-employment').efoReferenceRegime,regime);
  assert.equal(diag.insurance.find(e=>e.category==='casual-employment').efoReferenceRegime,regime);
  assert.deepEqual(r,before);
+});
+
+function composedMandateCareer(y) {
+  const l=composedOrdinaryCareer(y,'exact');
+  l.earnings.push(wage(y,{serial:999,category:'contractor',start:`${y}-03-01`,end:`${y}-03-10`,regular:null,contributionBase:250000,paidPensionContribution:25000}));
+  return l;
+}
+for(let y=2013;y<=2019;y++)test(`composed mandate with ordinary absences and bonuses ${y}`,()=>{
+  const l=composedMandateCareer(y),r=get(l),c=composedMandatePreparation(r,year(r,y));
+  assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes)),e=year(p,y);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'composed-mandate-scenario');
+  assert.deepEqual(e.row,{year:y,regular:5250000,bonus:70000,exempt:0,days:l.earnings.slice(0,3).reduce((n,w)=>n+days(w.start,w.end),0)-10});
+  assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  assert.equal(e.trace.monetaryCells.length,42);
+  assert.equal(e.trace.monetaryCells.find(c=>c.source.serial===999&&c.source.field==='paidPensionContribution').role,'corroborating');
+  const result=estimatePdfComparison(r,accepted(r,...c.scopes));assert.equal(result.status,'calculated');
+  assert.equal(result.result.detailed.status,'conditional-calculated');
+  const detail=prepareDetailedPlan(p.years).find(x=>x.year===y);
+  assert.equal(detail.row.assumedMandateBase,250000);
+  const n=netEarnings(detail.row);assert.equal(n.regularAfterContributions,4282500);assert.equal(n.bonusAfterContributions,57050);
+  assert.equal(n.assumedMandateContribution.rate,17);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  l.earnings.reverse();l.insurance.reverse();const reversed=get(l),rc=composedMandatePreparation(reversed,year(reversed,y));
+  assert.deepEqual(estimatePdfComparison(reversed,accepted(reversed,...rc.scopes)).result,result.result);
+});
+for(const [name,mutate] of [
+  ['overlapping absence',l=>Object.assign(l.earnings.at(-1),{start:'2018-02-05',end:'2018-02-06'})],
+  ['outside paid employment',l=>Object.assign(l.earnings.at(-1),{start:'2018-04-05',end:'2018-04-06'})],
+  ['duplicate mandate',l=>l.earnings.push({...l.earnings.at(-1),serial:998})],
+  ['missing contribution',l=>l.earnings.at(-1).paidPensionContribution=null],
+  ['ambiguous gross and base',l=>l.earnings.at(-1).regular=100],
+  ['unlocated absence',l=>Object.assign(l.earnings[3],{start:'2018-01-01',end:'2018-03-31'})],
+  ['additional EFO',l=>l.earnings.push(wage(2018,{serial:998,category:'casual-employment',casualEmploymentEvidence:true,start:'2018-03-01',end:'2018-03-02',regular:null,contributionBase:5480,paidPensionContribution:548}))],
+])test(`composed mandate rejects ${name}`,()=>{
+  const l=composedMandateCareer(2018);mutate(l);const r=get(l);
+  assert.equal(composedMandatePreparation(r,year(r,2018)),undefined);
+});
+test('composed mandate does not extrapolate across rate regime boundaries',()=>{
+  for(const y of [2012,2020]) {const r=get(composedMandateCareer(y));assert.equal(composedMandatePreparation(r,year(r,y)),undefined);}
+});
+test('composed mandate accepts separate nonoverlapping mandate components but not incomplete scope',()=>{
+  const l=composedMandateCareer(2018);l.earnings.push(wage(2018,{serial:998,category:'contractor',start:'2018-08-01',end:'2018-08-03',regular:null,contributionBase:100000,paidPensionContribution:10000}));
+  const r=get(l),c=composedMandatePreparation(r,year(r,2018));assert.ok(c);
+  for(const scope of [{...c.scopes[0],sources:c.scopes[0].sources.slice(1)},{...c.scopes[0],rule:'composed-efo-netting'}])assert.equal(prepareSimplifiedPdf(r,accepted(r,scope)).status,'unavailable');
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(year(p,2018).trace.mandateBase,350000);
+});
+test('composed mandate UI accepts and resets scoped assumption',async()=>{
+  const r=get(composedMandateCareer(2018)),view=await renderPreview(r);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2018: megbízás feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();const next=view.replacement;assert.ok(previewFind(next,n=>n.className==='pdf-estimate-comparison'));
+    const reset=previewFind(next,n=>n.tag==='button'&&n.textContent==='Vissza az automatikus tesztszámításhoz');assert.ok(reset);reset.click();assert.match(previewText(next.replacement),/Nem előkészíthető évek: 2018/);
+  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

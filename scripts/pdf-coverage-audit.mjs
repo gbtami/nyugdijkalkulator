@@ -1,3 +1,4 @@
+import {composedMandatePreparation} from '../dist/pdf/mandate-composition.js';
 import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
 import {ordinaryAbsenceScope} from '../dist/pdf/ordinary-absence.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
@@ -36,7 +37,9 @@ export function coverageAudit(review) {
     const entry=review.years.find(e=>e.year===year);
     const scope=entry?ordinaryAbsenceScope(review,entry):undefined;
     const efo=entry?composedEfoPreparation(review,entry):undefined;
-    if(efo)confirmations.push(...efo.scopes.map(s=>confirmPreparationAssumption(review,s)));
+    const mandate=entry?composedMandatePreparation(review,entry):undefined;
+    if(mandate)confirmations.push(...mandate.scopes.map(s=>confirmPreparationAssumption(review,s)));
+    else if(efo)confirmations.push(...efo.scopes.map(s=>confirmPreparationAssumption(review,s)));
     else if(scope)confirmations.push(confirmPreparationAssumption(review,scope));else legacyYears.push(year);
   }
   const conditional=unavailable.length?estimatePdfComparison(review,{legacyYears,confirmations}):automatic;

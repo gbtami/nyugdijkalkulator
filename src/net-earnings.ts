@@ -24,7 +24,7 @@ export interface AnnualEarnings {
   assumedMandateBase?: number;
   /** Explicit marker for the 1998 standard (no 36-hour exemption) or
    * separated 2020 H1 scenario, or standard historical concurrent/sequential scenarios. */
-  assumedMandatePeriod?: '1998-standard'|'2020-H1'|'2011-2012-concurrent-standard'|'1997-2004-concurrent-standard'|'2005-2009-concurrent-standard'|'1997-2012-sequential-standard'|'2010-after-jan10-concurrent-standard';
+  assumedMandatePeriod?: '1998-standard'|'2020-H1'|'2011-2012-concurrent-standard'|'1997-2004-concurrent-standard'|'2005-2009-concurrent-standard'|'1997-2012-sequential-standard'|'2010-after-jan10-concurrent-standard'|'2013-2019-composed-standard';
   /** Subset of regular gross in the explicitly assumed 1995 sole-proprietor
    * (April–December) or 1996 primary company-member PDF scenario. The
    * preparation layer checks source periods; not a reviewed payment date. */
@@ -165,11 +165,12 @@ export function netEarnings(input: AnnualEarnings) {
   const earlyMandate=year===1998&&input.assumedMandatePeriod==='1998-standard';
   const halfYearMandate=year===2020&&input.assumedMandatePeriod==='2020-H1';
   const concurrent2010=year===2010&&input.assumedMandatePeriod==='2010-after-jan10-concurrent-standard';
+  const composedMandate=year>=2013&&year<=2019&&input.assumedMandatePeriod==='2013-2019-composed-standard';
   const historicalMixedMandate=concurrent2010||((year===2011||year===2012)&&input.assumedMandatePeriod==='2011-2012-concurrent-standard')||
     (year>=1997&&year<=2004&&input.assumedMandatePeriod==='1997-2004-concurrent-standard')||
     (year>=2005&&year<=2009&&input.assumedMandatePeriod==='2005-2009-concurrent-standard')||
     (year>=1997&&year<=2012&&year!==2010&&input.assumedMandatePeriod==='1997-2012-sequential-standard');
-  if(input.assumedMandatePeriod!==undefined&&((!earlyMandate&&!halfYearMandate&&!historicalMixedMandate)||mandateBase===undefined))throw new RangeError('Unexpected assumed mandate period');
+  if(input.assumedMandatePeriod!==undefined&&((!earlyMandate&&!halfYearMandate&&!historicalMixedMandate&&!composedMandate)||mandateBase===undefined))throw new RangeError('Unexpected assumed mandate period');
   if(mandateBase!==undefined) {
     const regime=ordinaryRegimeForYear(year,'standard-insured-mandate');
     const rateTenths=halfYearMandate?assumed2020H1MandateRateTenths:
@@ -180,7 +181,7 @@ export function netEarnings(input: AnnualEarnings) {
     const capValid=(earlyMandate||historicalMixedMandate)?daily!==null&&input.capAlreadyApplied===true&&mandateBase<regular:
       daily===null&&input.capAlreadyApplied===undefined;
     if(rateTenths===undefined||!capValid||
-      !Number.isSafeInteger(mandateBase)||mandateBase<=0||mandateBase>regular||(bonus&&!concurrent2010)||exempt||insured.length||synthetic||input.capDays!==undefined||(concurrent2010&&days>=Y))
+      !Number.isSafeInteger(mandateBase)||mandateBase<=0||mandateBase>regular||(composedMandate&&mandateBase===regular)||(bonus&&!concurrent2010&&!composedMandate)||exempt||insured.length||synthetic||input.capDays!==undefined||(concurrent2010&&days>=Y))
       throw new RangeError('Unsupported assumed mandate scenario');
     const afterContributions=roundProduct(mandateBase,1000-rateTenths,1000);
     assumedMandateContribution={gross:mandateBase,rate:rateTenths/10,afterContributions,contributions:mandateBase-afterContributions};

@@ -1,3 +1,4 @@
+import {composedMandatePreparation} from './mandate-composition.js';
 import {composedEfoPreparation} from './efo-composition.js';
 import {ordinaryAbsenceScope} from './ordinary-absence.js';
 import {confirmPreparationAssumption,type AssumptionConfirmation,type AssumptionScope,type PreparationAcceptance} from './preparation-contracts.js';
@@ -70,6 +71,7 @@ const number=new Intl.NumberFormat('hu-HU');
 const observedPercent=new Intl.NumberFormat('hu-HU',{style:'percent',maximumFractionDigits:2});
 
 const baselineAssumptions:Record<BaselineAssumption,string>={
+  'confirmed-composed-mandate-scenario':'A közölt megbízási alapot külön biztosított kifizetésnek feltételezzük, a levonást a szokásos szabály szerint számítjuk. A munkabér napjait egyszer számoljuk.',
   'confirmed-concurrent-mandate-scenario':'A közölt megbízási alapot beszámíthatónak, a sorokat külön kifizetésnek tekintjük. A munkabér napjait egyszer számoljuk. A biztosítás, a közös plafon és a levonások feltételezettek; a heti 36 órás mentességet nem alkalmazzuk.',
   'confirmed-concurrent-efo-scenario':'EFO: beszámítjuk a közölt, napi törvényi alappal egyező EFO-alapot, külön kifizetéseket feltételezve. A már lefedett kereseti napokat egyszer számoljuk. Az EFO-ra is az egyszerűsített éves levonást alkalmazzuk; a külön nettósítás nem igazolt.',
   'confirmed-efo-historical-ceiling':'Az EFO ellátási alapját és külön napjait nem számítjuk a munkaviszony járulékplafonjába. A történeti nyugdíjszámítási alkalmazás feltételezett; a munkabér és jutalom együttes plafonját ellenőrizzük.',
@@ -181,6 +183,12 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     if(source&&overlappingWageScenario(review,source)) {
       overlapYears.push(entry.year);
       availableScenarios.set(entry.year,'Az átfedő munkabérsorokat külön kifizetésnek tekintjük, a napokat egyszer számoljuk. A levonások és a plafonos évek plafonelszámolása feltételezettek.');
+    }
+    const composedMandate=source?composedMandatePreparation(review,source):undefined;
+    if(composedMandate) {
+      const explanation='A közölt megbízási alapot külön biztosított kifizetésnek feltételezzük. A részletes számítás a szokásos 17%-os levonást használja. A biztosítás, a kifizetés éve és a mentességek hiánya nem igazolt. Az osztónap és a szolgálati idő nem nő.';
+      availableScenarios.set(entry.year,explanation);availableComponents.set(entry.year,composedMandate.scopes);
+      scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: megbízás feltételes számítása`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...composedMandate.scopes.map(s=>confirmPreparationAssumption(review,s))])));
     }
     const mandate=source?concurrentMandateScenario(review,source):undefined;
     if(mandate) {
@@ -474,6 +482,9 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     let text:string;
     if(year.status==='missing-earnings-scenario') {
       text=`Külön megerősített hiányzó kereseti adat: ${year.recognisedDays} elismert nap megmarad. A feltételes teszt nem használ erre az évre kereseti összeget vagy osztónapot; a tényleges kereset ismeretlen.`;
+    } else if(year.status==='composed-mandate-scenario') {
+      const t=year.trace;
+      text=`Megbízás (feltételes): ${number.format(t.salary)} Ft munkabér, ${number.format(t.bonus)} Ft jutalom, ${number.format(t.mandateBase)} Ft közölt megbízási alap; ${t.days} osztónap. A szolgálati idő változatlan.`;
     } else if(year.status==='concurrent-mandate-scenario') {
       const t=year.trace;
       text=`Megbízás (feltételes): ${number.format(t.salary)} Ft munkabér és ${number.format(t.mandateBase)} Ft közölt alap; ${t.days} osztónap.${t.assumedUnidentifiedAbsenceDays!==undefined?` ${t.assumedUnidentifiedAbsenceDays} nap nem azonosított távollét feltételezetten kizárva; csökkentett plafon: ${number.format(t.annualLimit)} Ft.`:""}${t.unpaidLeaveDays!==undefined?` ${t.unpaidLeaveDays} nap fizetés nélküli szabadság kizárva; ${number.format(t.salaryBonus??0)} Ft jutalom, csökkentett plafon: ${number.format(t.annualLimit)} Ft. A megbízás nem ad további osztónapot, a kifizetést január 10. utáninak feltételezzük.`:""}${(t.unexplainedExcludedDays??0)>0?` ${t.unexplainedExcludedDays} további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek. Az osztó- és plafonnapokat ennek megfelelően csökkentjük.`:""} A szolgálati idő változatlan.`;
