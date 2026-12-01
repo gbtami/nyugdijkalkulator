@@ -827,3 +827,17 @@ legal rule; all six legacy families retained, with existing release and
 private export restrictions. The original four pension checkpoints remain
 regressions; independent authority and authentic-document validation remain
 outstanding.
+
+## Phase 302 — legacy structural and ratio corroboration
+
+Share the existing capped ambiguity screen (2006–12 income years, 2026
+award) across standalone and mixed composition and the legacy scenario.
+Keep the full-rate match/tolerance unchanged. A report that also rounds to
+an alternative rate is unresolved, including small positive bases; this
+is not an adjudication of an alternative regime. Require the explicit EKHO
+marker and table-scoped unique source references in legacy preparation, and
+reject equal-window/equal-base reports even when their reported contribution
+amounts differ. See LEGACY-RETIREMENT Phase 302 for the immutable matrix
+comparison and confirmation/export checks. No change to conversion, netting,
+service, statutory rates, or release gates. Proportional-service and owner
+ceiling evidence remain unresolved.

@@ -1146,3 +1146,14 @@ ordinary wage and owner-level ceiling discrepancies remain unresolved;
 synthetic compatibility is not evidence that these legacy assumptions are
 legally valid. No change to rates, classifications, calculation, independent
 validation status or release gates.
+
+Phase 302 **EKHO (D/U unchanged)**: align legacy source identity and
+corroboration with the composed safeguards (legacy 2011–21; existing capped
+ambiguity screen 2006–12 income years, 2026 award). No new legal provision,
+rate, effective date, eligibility classification or formula established;
+existing EKHO Act evidence in EKHO.md remains controlling. Missing markers,
+duplicate source/payment identity and coincident rounding are unresolved
+rather than evidence of a particular historical regime. The Phase 301 matrix
+shows 51 deliberately withheld legacy-only labelled observations with every
+other observation unchanged. Independent authority and authentic-document
+validation, proportional-service evidence and release gates remain open.

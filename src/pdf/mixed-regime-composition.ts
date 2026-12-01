@@ -16,6 +16,7 @@ import {DAY_MS,calendarCoverage,emptyOrZero,positiveMoney,inclusiveSpan,withinCa
 import {combinedOrdinaryMinimum,prepareOrdinaryRelationship,ordinaryAbsenceRows,unidentifiedAbsenceScope} from './ordinary-absence.js';
 import {mandateMonetaryComponent,longTermMandateReportedFloor,mandateWindowExcesses,mandateWindowScope,overlappingMandatePaymentScope,sameWindowMandatePaymentScope,type MandateWindowExcess,type LongTermMandateTrace} from './mandate-composition.js';
 import {efoMonetaryComponent} from './efo-composition.js';
+import {ambiguousCappedEkhoRatio} from './ekho-reference.js';
 import {ekhoMonetaryComponent,historicalEkhoCeiling} from './ekho-composition.js';
 import {accountMonetaryCells,annualSourceRefs,preparationScopeValid,type AssumptionScope,type MonetaryDecision,type AccountedMonetaryCell} from './preparation-contracts.js';
 
@@ -171,7 +172,7 @@ export function composedMixedRegimePreparation(review:RegistryReview,entry:Annua
         const sources=independentSources.get(f)??[];
         sources.push({table:'insurance',...ir},{table:'earnings',...er});independentSources.set(f,sources);
       } else if(f==='long-term-mandate'||(!ordered.some(i=>r.start>=i.start&&r.end<=i.end)&&!crossPayment.payments.has(r)))return;
-      if(capped&&f==='ekho'&&(year<=2007?[1,39,110,111]:[1,38,95,111]).some(rate=>roundProduct(r.contributionBase!,rate,1000)===r.paidPensionContribution))return;
+      if(f==='ekho'&&ambiguousCappedEkhoRatio(year,r.contributionBase!,r.paidPensionContribution!))return;
       if(capped&&f==='contractor'&&r.start<mandateFrom)return;
       if(year===2020&&f==='contractor') {
         // Record periods are not verified payment dates. A crossing row

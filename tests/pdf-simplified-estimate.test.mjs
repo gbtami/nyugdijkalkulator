@@ -9424,20 +9424,28 @@ function phase301EkhoObservation(r,y) {
   }
   return {outcome:old?(next?'both':'legacy-only'):(next?'composed-only':'neither'),old:old?.row??null,next:next?.row??null};
 }
-test('phase 301 expanded EKHO synthetic compatibility audit',()=>{
+test('phase 302 expanded EKHO audit against immutable phase 301 observations',()=>{
   const expected=JSON.parse(readFileSync(new URL('./fixtures/phase-301-ekho-observations.json',import.meta.url),'utf8'));
-  const results={};const counts={};const legacyOnly={};const inputs=new Set();const dispatch={available:0,withheld:0};
+  const counts={both:0,'legacy-only':0,'composed-only':0,neither:0};
+  const inputs=new Set(),closed={structure:0,ratio:0};let total=0;
   for(const {y,label,l} of phase301EkhoCases()) {
-    const r=get(l),o=phase301EkhoObservation(r,y);inputs.add(mandateHash([r,y]));const key=`${y}/${label}`;
-    assert.ok(!(key in results));results[key]=o;
-    const group=counts[y]??={both:0,'legacy-only':0,'composed-only':0,neither:0};group[o.outcome]++;
-    if(o.outcome==='legacy-only'){const p=prepareSimplifiedPdf(r,[y]);dispatch[year(p,y).status==='ekho-scenario'?'available':'withheld']++;const k=`${y}/${label.split('/')[0]}`;legacyOnly[k]=(legacyOnly[k]??0)+1;}
+    const r=get(l),o=phase301EkhoObservation(r,y);inputs.add(mandateHash([r,y]));
+    const key=`${y}/${label}`,before=expected.results[key];assert.ok(before,key);total++;
+    const group=label.split('/')[0];
+    if(before.outcome==='legacy-only'&&['structure','ratio'].includes(group)) {
+      closed[group]++;
+      assert.deepEqual(o,{outcome:'neither',old:null,next:null},key);
+      for(const a of [[y],{confirmations:[],legacyYears:[y]}])assert.equal(year(prepareSimplifiedPdf(r,a),y).status,'unavailable',key);
+      const scope=legacyAuditScope(r,y,'ekho');
+      if(label==='structure/duplicate-source')assert.throws(()=>accepted(r,scope),/Invalid preparation assumption scope/);
+      else assert.equal(year(prepareSimplifiedPdf(r,accepted(r,scope)),y).status,'unavailable',key);
+    } else assert.deepEqual(o,before,key);
+    counts[o.outcome]++;
+    if(o.outcome==='legacy-only')assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'ekho-scenario',key);
   }
-  assert.equal(inputs.size,1030);
-  assert.deepEqual(dispatch,{available:105,withheld:0});
-  assert.deepEqual(counts,expected.counts);
-  assert.deepEqual(legacyOnly,expected.legacyOnly);
-  assert.deepEqual(results,expected.results);
+  assert.equal(total,1347);assert.equal(inputs.size,1030);
+  assert.deepEqual(closed,{structure:29,ratio:22});
+  assert.deepEqual(counts,{both:803,'legacy-only':54,'composed-only':57,neither:433});
 });
 
 // A legacy annual-cap success need not establish each ordinary owner's
@@ -9453,4 +9461,41 @@ for(const [y,ownerCap] of [[2011,115*21000],[2012,177*21700]])test(`phase 301 ${
   assert.equal(next.trace.historicalCeiling,old.trace.historicalCeiling);
   assert.deepEqual(netEarnings(next.row),netEarnings(old.row));
   assert.equal(estimatePdfComparison(r,accepted(r,...next.scopes)).status,'calculated');
+});
+
+// Phase 302: each structural or ratio failure must be withheld throughout
+// the existing legacy workflow, not merely in the direct helper.
+for(const [y,label,reason] of [
+  [2011,'structure/missing-marker','ekho-fields-or-ratio'],
+  [2012,'structure/duplicate-source','source-records'],
+  [2011,'ratio/5/150','ekho-ratio-ambiguous'],
+  [2012,'ratio/26/39','ekho-ratio-ambiguous'],
+  [2012,'ratio/100/39','ekho-ratio-ambiguous'],
+  [2015,'structure/duplicate-same-base','duplicate-ekho'],
+  [2021,'structure/missing-marker','ekho-fields-or-ratio'],
+  [2021,'structure/duplicate-source','source-records'],
+  [2021,'structure/duplicate-same-base','duplicate-ekho'],
+])test(`phase 302 EKHO safeguards ${y}/${label}`,async()=>{
+  const {l}=Array.from(phase301EkhoCases()).find(x=>x.y===y&&x.label===label);
+  const r=get(l),entry=year(r,y),copy=structuredClone(r);
+  let failure;assert.equal(ekhoScenario(r,entry,x=>{failure=x;}),undefined);
+  assert.equal(failure,reason);
+  assert.equal(composedEkhoPreparation(r,entry),undefined);
+  assert.equal(composedMixedRegimePreparation(r,entry),undefined);
+  const probe=year(blockedYearProbe(r),y);
+  assert.equal(probe.ekhoScenarioAvailable,false);
+  if(y<=2012)assert.equal(probe[`ekho${y}ScenarioCheck`],reason);
+  const scope=legacyAuditScope(r,y,'ekho'),acceptances=[[y],{confirmations:[],legacyYears:[y]}];
+  if(label==='structure/duplicate-source')assert.throws(()=>accepted(r,scope),/Invalid preparation assumption scope/);
+  else acceptances.push(accepted(r,scope));
+  for(const a of acceptances) {
+    assert.equal(year(prepareSimplifiedPdf(r,a),y).status,'unavailable');
+    assert.equal(estimatePdfComparison(r,a).status,'unavailable');
+    assert.throws(()=>privateMakFill(r,a),/Preparation unavailable/);
+    assert.throws(()=>privateModeComparison(r,a),/Comparison unavailable/);
+  }
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+  const view=await renderPreview(r);
+  assert.equal(!!previewFind(view,n=>n.tag==='button'&&['EKHO feltételes számítása',`${y}: EKHO feltételes számítása`].includes(n.textContent)),false);
+  assert.deepEqual(r,copy);
 });

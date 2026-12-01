@@ -1113,3 +1113,38 @@ ceiling evidence and exact mixed-anchor absence composition. Reassess the
 remaining domain, confirmations, diagnostics, private exports and retirement
 only after those audits. No statutory rule, runtime, evidence status or
 release gate change in Phase 301.
+
+## Phase 302 — legacy EKHO structural and ratio safeguards
+
+Retain the legacy adapter (2011–21 income years) but require the same
+explicit EKHO marker, valid and unique table-scoped source references, and
+same-window/same-original-base duplicate rejection as the composed paths.
+Different reported contributions are not proof of distinct payments. The
+legacy year-only API must not bypass source identity validation. Extract the
+existing capped alternative-rate rounding screen into `ambiguousCappedEkhoRatio`
+(2006–12, unchanged effective boundaries); both composed paths and the capped
+legacy branch now use it. A match is ambiguous evidence, not a finding of
+which rate actually applied. Diagnostics are amount-free; capped ambiguity
+has its own `ekho-ratio-ambiguous` failure. The standard full-rate
+corroboration and rounding tolerance are unchanged.
+
+The immutable Phase 301 observations are retained, and the same 1,347
+labelled variants (1,030 distinct review/year inputs) are compared per case:
+
+| Outcome | Phase 301 | Phase 302 |
+| --- | ---: | ---: |
+| Both | 803 | 803 |
+| Legacy only | 105 | 54 |
+| Composed only | 57 | 57 |
+| Neither | 382 | 433 |
+
+Exactly 29 structural and 22 capped ratio legacy-only observations are now
+withheld under both legacy confirmation mechanisms. All other annual rows
+and composed observations stay unchanged. Nine focused workflow regressions
+cover the direct diagnostic, scoped/year-only acceptance, UI, coverage and
+private exports. The four original pension checkpoints remain frozen.
+The remaining 54 legacy-only observations comprise 49 low ordinary wages,
+one owner-window wage excess and four annual-cap/owner-window conflicts.
+Next investigate EKHO proportional service, including the modern floor;
+owner-window ceilings and exact mixed-anchor absences remain separate tasks.
+No legal evidence promotion, adapter retirement or release approval.

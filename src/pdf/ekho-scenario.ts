@@ -1,7 +1,7 @@
 import type {DistinctWageAbsenceTrace} from './overlapping-wage-composition.js';
-import {plausibleFullRate} from './ekho-reference.js';
+import {plausibleFullRate,ambiguousCappedEkhoRatio} from './ekho-reference.js';
 import {hasStandardOtherWorkContribution} from './other-work-composition.js';
-import type {AccountedMonetaryCell} from './preparation-contracts.js';
+import {annualSourceRefs,preparationScopeValid,type AccountedMonetaryCell} from './preparation-contracts.js';
 import type {PensionRow} from '../pension.js';
 import type {AnnualReview,RegistryReview,ReviewCode} from './annual-review.js';
 import type {SourceRow} from './registry-layout.js';
@@ -39,6 +39,7 @@ export function ekhoScenario(review:RegistryReview,entry:AnnualReview,onFailure?
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   if(!insurance.length||insurance.length!==entry.insuranceSources.length||!earnings.length||earnings.length!==entry.sources.length||
     [...insurance,...earnings].some(r=>!valid(r,year)||special(r,explicitLeave(r))||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start))return fail('source-records');
+  if(!preparationScopeValid(review,{year,rule:'ekho',sources:annualSourceRefs(review,year)}))return fail('source-records');
   if(year===2013&&(insurance.length!==1||insurance[0]!.start!=='2013-01-01'||insurance[0]!.end!=='2013-12-31'))return fail('insurance-shape');
   if((partial&&(insurance.length!==2||insurance.filter(i=>i.recognisedDays<span(i)).length!==1))||(mixed&&insurance.length!==2))return fail('insurance-shape');
   const insured=new Set<number>(),paid=new Set<number>(),overlap=new Set<number>(),leave=new Set<number>();
@@ -73,8 +74,9 @@ export function ekhoScenario(review:RegistryReview,entry:AnnualReview,onFailure?
         if(paid.has(d)) {if(!overlapping)return fail('wage-overlap');overlap.add(d);}
         paid.add(d);}
     } else if(r.category==='ekho') {
-      if(!zero(r.regular)||!zero(r.bonus)||!positive(r.contributionBase)||!plausibleFullRate(r.contributionBase,r.paidPensionContribution))return fail('ekho-fields-or-ratio');
-      const key=[r.start,r.end,r.contributionBase,...(overlapping?[]:[r.paidPensionContribution])].join('/');
+      if(!r.ekhoEvidence||!zero(r.regular)||!zero(r.bonus)||!positive(r.contributionBase)||!plausibleFullRate(r.contributionBase,r.paidPensionContribution))return fail('ekho-fields-or-ratio');
+      if(ambiguousCappedEkhoRatio(year,r.contributionBase,r.paidPensionContribution))return fail('ekho-ratio-ambiguous');
+      const key=[r.start,r.end,r.contributionBase].join('/');
       if(ekhoKeys.has(key))return fail('duplicate-ekho');ekhoKeys.add(key);
       for(let d=Date.parse(r.start);d<=Date.parse(r.end);d+=DAY)if(!insured.has(d))return fail('income-coverage');
       originalBase+=r.contributionBase;records++;ekhoRows.push(r);

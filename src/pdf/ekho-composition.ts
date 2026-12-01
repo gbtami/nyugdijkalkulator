@@ -9,7 +9,7 @@ import {sourceRecordsForYear} from './source-records.js';
 import {DAY_MS,emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear} from './preparation-evidence.js';
 import {combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship,ordinaryAbsenceRows,unidentifiedAbsenceScope} from './ordinary-absence.js';
 import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision} from './preparation-contracts.js';
-import {plausibleFullRate} from './ekho-reference.js';
+import {plausibleFullRate,ambiguousCappedEkhoRatio} from './ekho-reference.js';
 import type {EkhoScenarioTrace} from './ekho-scenario.js';
 import {roundProduct} from '../rounding.js';
 import {ordinaryDailyCeiling} from './ordinary-money.js';
@@ -156,7 +156,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   for(const r of ekho) {
     const component=ekhoMonetaryComponent(r),key=[r.start,r.end,r.contributionBase].join('/');
     if(!component||keys.has(key))return;
-    if(capped&&(year<=2007?[1,39,110,111]:[1,38,95,111]).some(rate=>roundProduct(r.contributionBase!,rate,1000)===r.paidPensionContribution))return;
+    if(ambiguousCappedEkhoRatio(year,r.contributionBase!,r.paidPensionContribution!))return;
     if(!independent.has(r))for(let d=Date.parse(r.start);d<=Date.parse(r.end);d+=DAY_MS)if(!covered.has(d))return;
     keys.add(key);decisions.push(...component);originalBase+=r.contributionBase!;
   }

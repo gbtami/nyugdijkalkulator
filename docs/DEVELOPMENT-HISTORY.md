@@ -1305,3 +1305,15 @@ fixtures or use counterfactual redistribution in production. Remaining
 structural/ratio guards, amount-service/minimum/floor and owner ceilings
 need separate review before retirement. See LEGACY-RETIREMENT Phase 301.
 No runtime code, statutory rates or release restrictions changed.
+
+### Phase 302 — legacy EKHO structural and ratio safeguards
+
+Shared capped alternative-rate rounding ambiguity screen; require explicit
+EKHO marker and valid unique table-scoped source references, and reject
+same-window/same-base duplicate candidates irrespective of contribution
+reporting convention in legacy preparation. Immutable Phase 301 comparison:
+803 both, 54 legacy-only, 57 composed-only, 433 neither (1,347 labelled
+variants); 51 intentional legacy rejections, no composed coverage or
+monetary-row changes. Nine focused regressions check diagnostics, acceptance,
+UI and private tools. Keep six legacy families and all release restrictions.
+Next: EKHO proportional-service legal evidence audit.
