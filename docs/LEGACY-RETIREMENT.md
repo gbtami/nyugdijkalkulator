@@ -1243,3 +1243,7 @@ The matrix expectation remains 803 both, 54 legacy-only (49 low ordinary
 wage, five owner cap), 57 composed-only, 433 neither. Next investigate the
 modern contribution floor independently; then reassess unsupported legacy
 acceptance before retirement. Preserve all six families and release gates.
+
+## Phase 308 — modern contribution-floor evidence reassessment
+
+Twelve remaining legacy-only low-wage observations (six 2020, six 2021) fail the ordinary full-service screen even under maximum hypothetical floor uplift. See PROPORTIONAL-SERVICE Phase 308. Employer-funded difference has primary-law benefit-payment support and separate NAV reporting fields; annual source totals do not determine actual monthly top-ups. The EKHO service numerator remains unresolved. The immutable matrix remains 803 both, 54 legacy-only, 57 composed-only, 433 neither. No change to production preparation or confirmation paths. Next investigate month-resolved ordinary floor composition; do not require preserving unsupported legacy full-service results. Retain all six families and release gates.

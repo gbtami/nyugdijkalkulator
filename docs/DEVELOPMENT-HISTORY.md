@@ -1395,3 +1395,7 @@ runtime guards unchanged. No legal evidence promotion, new payroll
 allocation, adapter retirement or public/export approval. Next: modern
 contribution-floor evidence and composition, then reassess unresolved legacy
 full-service/ceiling acceptance before retirement.
+
+### Phase 308 — modern contribution-floor evidence reassessment
+
+Recheck Tbj §§23(3),27,38,77,104(7), Tny §22(1)(h), and contemporary NAV 2008/2108 instructions. Employer-funded difference counts for benefit calculations; payroll fields separately report it and floor exemptions. PDF field mapping remains unresolved. Three new synthetic regressions show identical annual ordinary pay can yield different floor-adjusted bases and all twelve modern low-wage EKHO probes fail the ordinary full-service screen even at hypothetical maximum uplift. Keep original Phase 301 observations and runtime unchanged. Next investigate month-resolved ordinary floor preparation independently of EKHO pooling; preserve evidence and release gates.

@@ -1017,3 +1017,7 @@ requirement. Owner-specific allocation, payment timing, refunds and
 independent award validation remain open. Consider removing unsupported
 legacy acceptance in a later separately tested change rather than
 redistributing actual reported wages or retaining them solely for parity.
+
+## Phase 308 — modern ordinary floor evidence
+
+See [PROPORTIONAL-SERVICE Phase 308](PROPORTIONAL-SERVICE.md#phase-308--modern-contribution-floor-evidence-reassessment). Tbj §23(3) strengthens the ordinary employee adjusted-base interpretation, and 2008/2108 reporting instructions distinguish the employer-funded difference. Tbj §38(1) separately governs EKHO contribution fulfilment; no verified mixed §39 numerator or PDF field mapping follows. The twelve remaining 2020–2021 low-wage audit variations cannot reach ordinary full service even under the maximum hypothetical monthly floor adjustment. These are unchanged synthetic probes, not corroborated payroll histories. Do not use the annual aggregate as a monthly base, count an adjustment twice, or relax the full-service guard to reproduce legacy results. Next investigate month-resolved ordinary floor composition independently of EKHO service pooling. No runtime, rate or release change.

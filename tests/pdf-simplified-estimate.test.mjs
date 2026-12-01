@@ -9774,3 +9774,60 @@ for(const [y,label,firstGross,reportedContribution,calendar,paid,annualGross,ann
     assert.equal(composedMixedRegimePreparation(q,e),undefined);
   }
 });
+
+// Phase 308: audit arithmetic only. Full calendar year, ordinary non-exempt
+// employment, complete pre-floor monthly contribution-bearing earnings.
+// Do not distribute real annual money, infer payroll reporting conventions,
+// or select an EKHO numerator from these hypothetical bounds.
+const phase308Floors={2020:[...Array(8).fill(0),...Array(4).fill(48300)],2021:[48300,...Array(11).fill(50220)]};
+function phase308FloorSensitivity(y,annual) {
+  const floors=phase308Floors[y],total=floors.reduce((a,b)=>a+b,0);
+  return {lower:Math.max(annual,total),upper:annual+total-Math.min(annual,...floors)};
+}
+function phase308MonthlyBase(y,pay) {
+  assert.equal(pay.length,12);
+  return pay.reduce((sum,n,k)=>sum+Math.max(n,phase308Floors[y][k]),0);
+}
+for(const [y,minimum,totalFloor,expected] of [
+  [2020,1932000,193200,[600000,793200]],
+  [2021,2002400,600720,[600720,1152420]],
+])test(`phase 308 ${y} monthly floor sensitivity with identical annual pay`,()=>{
+  const floors=phase308Floors[y];
+  assert.equal(floors.reduce((a,b)=>a+b,0),totalFloor);
+  assert.equal(wholeMonthService(`${y}-01-01`,`${y}-12-31`,600000).minimumWageTotal,minimum);
+  const bounds=phase308FloorSensitivity(y,600000);
+  assert.deepEqual([bounds.lower,bounds.upper],expected);
+  const lower=y===2020?Array(12).fill(50000):[48300,...Array(10).fill(50220),49500];
+  const upper=[600000,...Array(11).fill(0)];
+  for(const pay of [lower,upper])assert.equal(pay.reduce((a,b)=>a+b,0),600000);
+  assert.equal(phase308MonthlyBase(y,lower),bounds.lower);
+  assert.equal(phase308MonthlyBase(y,upper),bounds.upper);
+  // Even a full annual minimum does not prove that each month met its floor.
+  const high=[minimum,...Array(11).fill(0)];
+  assert.ok(phase308MonthlyBase(y,high)>minimum);
+  assert.deepEqual(ordinaryModernFloor({start:`${y}-01-01`,end:`${y}-12-31`},days(`${y}-01-01`,`${y}-12-31`),minimum,true),{mode:'assumed-no-monthly-uplift'});
+});
+
+test('phase 308 all twelve modern EKHO wage probes remain below ordinary full-service threshold even with maximal hypothetical uplift',()=>{
+  const baseline=JSON.parse(readFileSync(new URL('./fixtures/phase-301-ekho-observations.json',import.meta.url),'utf8'));
+  const counts={2020:0,2021:0};
+  for(const {y,label,l} of phase301EkhoCases()) {
+    if(y<2020||!label.startsWith('wage/')||baseline.results[`${y}/${label}`].outcome!=='legacy-only')continue;
+    counts[y]++;
+    const w=l.earnings.find(e=>e.start===`${y}-01-01`&&e.category==='employee');
+    const r=get(l),entry=year(r,y),before=structuredClone(r);
+    assert.equal(w.paidPensionContribution,360000); // original stale synthetic contribution
+    const annual=w.regular+w.bonus;
+    const {lower,upper}=phase308FloorSensitivity(y,annual);
+    const service=wholeMonthService(w.start,w.end,upper);
+    assert.ok(lower<=upper&&annual<=lower);
+    assert.ok(upper<service.minimumWageTotal);
+    assert.ok(service.amountDays<service.insuredDays); // hypothetical ordinary-only ratio
+    assert.equal(composedEkhoPreparation(r,entry),undefined);
+    assert.equal(composedMixedRegimePreparation(r,entry),undefined);
+    assert.ok(ekhoScenario(r,entry));
+    assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'ekho-scenario');
+    assert.deepEqual(r,before);
+  }
+  assert.deepEqual(counts,{2020:6,2021:6});
+});

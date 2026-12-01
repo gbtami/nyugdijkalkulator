@@ -1224,3 +1224,5 @@ settlement mapping, no independent 2026 award validation. Five synthetic
 legacy-only cases fail both reduced and unreduced first-owner references;
 no new deduction, cap allocation, service formula, acceptance or release
 policy. Exact historical amendment/transition audit remains outstanding.
+
+Phase 308 **SRV / ORD / EKHO (D/U unchanged)**: rechecked Tbj §§23(3),25,27,38,77,104(7) (2020-08-13 and sampled 2021 text), Tny §22(1)(h), §39 (2026 award). Employer-funded difference treated as insured payment for benefits; floor still monthly, exceptions separate, no automatic EKHO service numerator. NAV September 2020 and February 2021 guidance plus 2008/2108 instructions (634,640–643 and exemption flag) corroborate payroll mechanics, not registry export mapping. See PROPORTIONAL-SERVICE Phase 308 for sources, transition, bounds and tests. No evidence promotion, new runtime assumption or independent award validation. No public release or private export changes.
