@@ -415,3 +415,36 @@ test('phase 279 unsafe absence does not contaminate a disjoint independently usa
  const y=get(l);assert.equal(y.candidate,null);assert.deepEqual(y.partialCandidate,{regular:1000000,bonus:0,exempt:0,days:91});
  assert.deepEqual(y.partialSources,[{page:2,serial:3}]);
 });
+
+// Phase 296: observed provenance blind spot, not permission to rely on a decision.
+// These headings/prose are invented test inputs, not verified authority templates.
+for (const [kind,heading] of [
+ ['registry extract','KIVONAT A NYUGDÍJBIZTOSÍTÁSI NYILVÁNTARTÁS ADATAIRÓL'],
+ ['preliminary statement','KIMUTATÁS A NYUGDÍJBIZTOSÍTÁSI ADATOKRÓL'],
+ ['decision heading','HATÁROZAT'],
+ ['conditional finality wording','HATÁROZAT – a közléssel véglegessé válik'],
+ ['synthetic copy','ADATMENTESÍTETT TESZTMÁSOLAT – NEM HATÓSÁGI IRAT'],
+ ['unknown provenance',''],
+]) test(`phase 296 ${kind} does not establish decision reliance`,()=>{
+ const text=`${heading} A 2022.01.01. és 2022.12.31. dátum közötti időszakra vonatkozóan Ön összesen 1 év 0 nap ${entitlementLabel}`;
+ const parsed=extractRegistryLayout([narrativePage(text)]);
+ assert.deepEqual(parsed.serviceStatements,[statement]);
+ const l=layout([wage(),absence({unpaidLeave:true})],[insured()],{serviceStatements:parsed.serviceStatements});
+ const r=reviewRegistry(l,start),y=r.years.find(y=>y.year===2022);
+ assert.equal(r.recognisedDays,365);assert.deepEqual(r.serviceIssues,[]);
+ assert.deepEqual(r.coverage,statement);
+ assert.equal(y.candidate,null);assert.ok(y.issues.includes('absence-recognition-unresolved'));
+ assert.equal(divisorDraft(r,2022),undefined);
+ assert.throws(()=>acceptedRows(r,[2022],true));
+});
+test('phase 296 statement selection never resolves contradictory full-history totals by document heading',()=>{
+ const text=(heading,days)=>`${heading} A 2022.01.01. és 2022.12.31. dátum közötti időszakra vonatkozóan Ön összesen 0 év ${days} nap ${entitlementLabel}`;
+ const parsed=extractRegistryLayout([narrativePage(text('HATÁROZAT',360)),{...narrativePage(text('KIMUTATÁS',359)),page:2}]);
+ assert.equal(parsed.serviceStatements.length,2);
+ const r=reviewRegistry(layout([wage()],[insured({recognisedDays:360})],{serviceStatements:parsed.serviceStatements}),start);
+ assert.equal(r.coverage,null);assert.equal(r.recognisedDays,null);assert.ok(r.serviceIssues.includes('unconfirmed-service'));
+});
+test('phase 296 amount-service wording is not an entitlement candidate even with a decision title',()=>{
+ const parsed=extractRegistryLayout([narrativePage('HATÁROZAT A 2022.01.01. és 2022.12.31. dátum közötti időszakra vonatkozóan Ön összesen 0 év 360 nap a nyugdíj összegének kiszámításánál figyelembe vehető szolgálati idővel')]);
+ assert.deepEqual(parsed.serviceStatements,[]);
+});

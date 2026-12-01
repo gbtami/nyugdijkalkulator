@@ -1233,3 +1233,13 @@ numerical checkpoints unchanged. No new rate, legal evidence promotion,
 recognition rule or release approval. Next: authority decision/service
 statement provenance audit (Phase 296). See LEGACY-RETIREMENT and
 CONTRACTUAL-ELIGIBILITY Phase 295.
+
+### Phase 296 — authority decision and service statement provenance audit
+
+Revisited Tny §67, reconciliation and finality rules, the Phase 91 Kúria
+judgment and official calculator guidance. The parser extracts entitlement
+without legal provenance; the anonymizer replaces the authority narrative
+with a synthetic summary. Documented a future conditional decision-reliance
+contract in PDF-IMPORT, with eight characterization tests. No runtime or
+legal-status change. Next: independent evidence and amount-service/absence
+reconciliation before migration of disputed EKHO fixtures.

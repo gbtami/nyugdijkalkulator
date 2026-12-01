@@ -232,3 +232,101 @@ historical screen, not an asserted absence category. This is a descriptive
 count comparison, not a service, divisor, cap or acceptance decision. The
 optional output remains private even without amounts or dates. See
 [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-278--recognition-versus-absence-evidence-audit).
+
+## Phase 296 — service statement provenance audit (2026-12-01)
+
+The supported table layout is **not** a document-type or finality detector.
+For the 2026 award preview, [Tny §§67,96/B(3),(8),(10)–(11),96/D,
+2026-09-27 text](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+distinguishes preliminary registry statements from decisions closing
+reconciliation. In the award procedure §67 permits reduction of finally
+recognised entitlement service only for wrongful recognition attributable
+to the applicant or qualifying duplicate foreign service. Sections
+96/B(10)–(11) and 96/D provide separate routes for revision in reconciliation.
+A final decision is not immutable. [Kúria Kfv.VII.45.095/2024/4,
+published decision 179, paras 21–29](https://kuria-birosag.hu/hu/kuriai-dontesek/179-nyugellatas-megallapitasa-iranti-eljarasban-tny-67-ss-anak-megallapitott),
+already identified in Phase 91, confirms that §67 does not prevent applying
+§39 proportional amount-service calculation. Its facts (paras 3–6) illustrate
+why erroneous recognition and earnings evidence must not be conflated.
+It does not establish an ordinary unpaid-leave exception or an EKHO divisor.
+These are award/procedure rules, not new historical earnings-year rules.
+
+Official MÁK guidance distinguishes [registry extracts](https://www.allamkincstar.gov.hu/nyugdij/nyugdijbiztositasi-nyilvantartas/kivonat-a-nyugdijbiztositasi-nyilvantartas-adatairol),
+[reconciliation statements and closing decisions](https://www.allamkincstar.gov.hu/nyugdij/nyugdijbiztositasi-nyilvantartas/nyugdijbiztositasi-adategyeztetesi-eljaras),
+and [individual account extracts](https://www.allamkincstar.gov.hu/nyugdij/nyugdijbiztositasi-nyilvantartas/tarsadalombiztositasi-egyeni-szamla).
+Neither an extract nor a preliminary statement is a final reconciliation
+decision. The individual account (from 2013) is a separate document family.
+The [calculator user guide, p. 1](https://kalkulator.onyf.hu/resources/docs/nyugdijkalkulator-hasznalati-utmutato.pdf)
+explicitly distinguishes entitlement totals in reconciliation decisions and
+historical authority certificates from amount-specific service. The
+[current service guide, p. 1](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=/nyugdij/jogszabalyi-hivatkozasok/utmutato-a-figyelembe-veheto-szolgalati-ido-kiszamitasahoz)
+also requires proportional calculation where applicable. Both page images
+were checked. Do not equate older hatósági bizonyítvány terminology with a
+current extract; historical certificate procedures and document versions
+need their own audit. No verified blank official output specimen or authentic
+decision was inspected in this phase.
+
+[Ákr §§80–82,85, 2026-10-01 text](https://njt.jog.gov.hu/jogszabaly/2016-150-00-00.25)
+separates decision form, communication and finality, including appeal-related
+conditions. A HATÁROZAT heading or clause saying a decision becomes final on
+communication does not establish that communication occurred or that no later
+decision supersedes it. Older decisions require the applicable procedural
+law (including former jogerő terminology); complete historical procedural
+and form-version boundaries remain unknown. No generic keyword, creation
+date, signature presence or file name can establish these facts by itself.
+
+### Current implementation audit
+
+- `registry-layout.ts:serviceStatements` joins page text runs, normalises
+  whitespace and extracts an exact range, years, residual days and the label
+  `nyugdíjjogosultság elbírálásához figyelembe vehető szolgálati idővel`.
+  The introductory clause is outside the match. Other labels, including
+  amount-service and Nők 40 qualifying time, are not interchangeable. A
+  different entitlement label may be legitimate but is not supported merely
+  because it contains `szolgálati idő`. Statements are collected before rows
+  begin, on pages without a serial header; equal values are deduplicated.
+  No narrative page/source kind, decision status, delivery or signature proof
+  is retained. The KIMUTATÁS structural check is not a provenance classifier.
+- `annual-review.ts:statement` chooses one distinct statement covering all
+  insurance and earnings dates. Multiple inconsistent covering totals withhold
+  coverage, even if one title says HATÁROZAT. Numeric agreement with insurance
+  day sum is reconciliation evidence only, not a proof of legal finality or
+  a determination of the cause of non-earning days. Overlap and award-date
+  guards remain independent.
+- `simplified-estimate.ts` uses the reviewed entitlement total with explicit
+  amount-service assumptions and independent service reductions. Legacy EKHO
+  scenarios are separate conditional research hypotheses; the strict generic
+  unpaid-leave guard remains unchanged.
+- `scripts/pdf-deidentify.mjs` extracts statements before the first physical
+  table independently of the parser. `scripts/anonymize-pdf.py` reconstructs
+  them on a new summary page labelled `ADATMENTESÍTETT TESZTMÁSOLAT – NEM HATÓSÁGI IRAT`.
+  It intentionally discards original administrative narrative, identifiers
+  and document provenance. Its record/review parity check is not a provenance
+  check. Do not infer the original status from such a copy, restore identifying
+  prose or share private decision pages to make tests pass.
+
+Eight synthetic regressions in `pdf-review.test.mjs` demonstrate the boundary:
+identical entitlement text under six invented headings (including no heading,
+conditional finality language and the anonymizer summary) yields the same
+numeric statement, but none unlocks ordinary unpaid leave with full recognition.
+Conflicting covering totals remain unresolved and amount-service-only wording
+is not an entitlement candidate. These tests are not verified official templates.
+
+### Next implementation contract (not implemented)
+
+A decision-reliance estimate requires explicit evidence of an applicable final
+reconciliation decision, the selected entitlement statement and affected source
+intervals, with no known superseding decision or applicable §67 exception.
+An original local document may be reviewed by its holder; if necessary, use
+minimal local source-scoped confirmation of these facts, not a generic year-level
+checkbox or reconstructed payroll. A heading can be a candidate hint at most;
+missing/ambiguous provenance stays unknown. Keep synthetic test copies explicitly
+non-authoritative; a fictional provenance input may exercise the contract but
+cannot attest to an actual decision. Preserve aggregate entitlement, reconcile
+row ownership, independently assess amount service under §39 and establish
+non-earning divisor and ceiling days. Never infer a leave exception, separate
+insurance, earnings or payment dates from a protected aggregate. A future
+confirmation must not override contradictory source records, unsupported regimes
+or export/release gates. An unresolved amount-service or divisor question can
+still block the estimate even where entitlement is protected. No runtime change,
+evidence promotion or release approval in this phase.

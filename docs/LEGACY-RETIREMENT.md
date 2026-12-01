@@ -964,3 +964,16 @@ Next: service statement provenance and decision-reliance evidence review
 before attempting the disputed 2011–13 leave migration; cross-owner
 absence combinations remain separate. See EKHO and CONTRACTUAL-ELIGIBILITY
 Phase 295. Release restrictions unchanged.
+
+## Phase 296 — authority statement provenance audit
+
+Tny §67 and the Phase 91 Kúria judgment provide a legal basis for relying
+on finally recognised entitlement service, but not unrestricted amount-service
+preservation. The parser captures numeric entitlement only; anonymization
+removes decision provenance. See PDF-IMPORT Phase 296 and PARTIAL-INSURANCE.
+Eight synthetic tests characterize the boundary. All six legacy families
+retained, with 2011–2013 recognition conflicts unresolved. Next: design
+an explicit evidence contract for conditional reliance and separately verify
+amount service and absence ownership before implementation. If unavailable,
+withhold rather than invent provenance or force parity. Release restrictions
+unchanged.

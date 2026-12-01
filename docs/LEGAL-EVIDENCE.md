@@ -1082,3 +1082,13 @@ no confirmation bypass or inferred alternative regime. Four original
 EKHO numerical observations unchanged; recognition/absence provenance,
 authentic field semantics and independent legal/award validation remain
 open. No public release approval.
+
+Phase 296 **SRV / ORD / EKHO (D/U unchanged)**: rechecked Tny §§67,96/B,
+96/D (2026-09-27 text), Ákr §§80–82,85 (2026-10-01 text), Kúria
+Kfv.VII.45.095/2024/4 and MÁK document guidance. See PDF-IMPORT Phase 296
+for citations, procedural/award scope, parser and anonymizer audit and
+future decision-reliance contract. Final entitlement protection is not a
+new leave exception or guarantee of amount-service parity. Historical
+procedural versions, authentic document provenance and independent
+calculation validation remain unresolved. Eight synthetic characterization
+tests, no runtime, rates, evidence-status or release gate changes.

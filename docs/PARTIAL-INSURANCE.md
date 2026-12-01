@@ -862,3 +862,17 @@ this audit does not endorse them. The 2011 other-work contribution bypass
 can be fixed independently first. No runtime, rate, evidence-status or
 release/export gate change. Independent legal review, authentic field
 semantics and complete historical amendment coverage remain outstanding.
+
+## Phase 296 — decision reliance is distinct from a leave exception
+
+See PDF-IMPORT Phase 296 for the audited document and parser boundaries.
+Tny §67 protects service established by final decisions in the award
+procedure, subject to its two exceptions; Tny §§96/B(10)–(11),96/D govern
+revision separately. Kúria Kfv.VII.45.095/2024/4 (Phase 91, revisited)
+confirms §39 still applies when determining the amount. This supplies a
+basis for future conditional reliance on an independently established final
+entitlement total, not a substantive unpaid-leave exception. The current
+parser and anonymizer do not preserve evidence needed to establish status.
+The 2011–2013 EKHO recognition conflicts remain unresolved; do not lower or
+increase recognised days, conflate amount-service with entitlement or relax
+divisor and cap guards solely because totals agree. No runtime change.
