@@ -5,7 +5,8 @@ import type {SourceRow} from './registry-layout.js';
 import {calendarCoverage,completeYearSources,DAY_MS as DAY,emptyOrZero as zero,inclusiveSpan as span,positiveMoney as positive} from './preparation-evidence.js';
 
 const special=(r:SourceRow)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
-export interface OverlappingWageTrace {regular:number;records:number;days:number;overlapDays:number;dailyLimit:number|null;annualLimit:number|null}
+import type {AccountedMonetaryCell} from './preparation-contracts.js';
+export interface OverlappingWageTrace {monetaryCells?:readonly AccountedMonetaryCell[];assumedOrdinaryFloor?:boolean;regular:number;records:number;days:number;overlapDays:number;dailyLimit:number|null;annualLimit:number|null}
 
 /** Opt-in assumption that distinct-looking records are separate additive wages,
  * not replacements. Dates and amounts alone cannot establish that fact. Only

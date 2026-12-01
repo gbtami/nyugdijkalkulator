@@ -1,3 +1,4 @@
+import {distinctOverlappingWages} from './overlapping-wage-composition.js';
 import {ekhoRegime} from '../ekho-regime.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
@@ -66,12 +67,14 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
     !issues.includes('ekho-unresolved')||issues.some(i=>!['ekho-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','unpaid-unmatched','partial-document-year','missing-earnings',...(capped?['mixed-ceiling']:[])].includes(i)))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'),ekho=earnings.filter(r=>r.category==='ekho');
   const ordinaryInsurance=insurance.filter(i=>i.category==='employee'),ekhoInsurance=insurance.filter(i=>i.category==='ekho');
-  if(!wages.length||ordinaryInsurance.length!==wages.length||!ekho.length||wages.length+absences.length+ekho.length!==earnings.length||
+  if(!wages.length||ordinaryInsurance.length>wages.length||!ekho.length||wages.length+absences.length+ekho.length!==earnings.length||
     insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
     [...insurance,...earnings].some(r=>special(r)||!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start)||
     insurance.some(i=>!((i.category==='employee'&&!i.ekhoEvidence)||(i.category==='ekho'&&i.ekhoEvidence))||absenceHint(i)||!emptyOrZero(i.tenHourWorkdays??null))||
     wages.some(w=>w.ekhoEvidence||absenceHint(w)||!emptyOrZero(w.unpaidDays)||!positiveMoney(w.paidPensionContribution))||
     absences.some(a=>a.ekhoEvidence||!ordinaryAbsenceKind(a)))return;
+  const wageGroup=wages.length>ordinaryInsurance.length&&!absences.length?distinctOverlappingWages(year,ordinaryInsurance,wages):undefined;
+  if(wages.length!==ordinaryInsurance.length&&!wageGroup)return;
   const allOrdered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
   const ordered=allOrdered.filter(i=>i.category==='employee');
   const ekhoOrdered=allOrdered.filter(i=>i.category==='ekho');
@@ -82,7 +85,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   const used=new Set<EarningsRow>(),decisions:MonetaryDecision[]=[],covered=new Set<number>(),floorSources:AssumptionScope['sources'][number][]=[];
   let salary=0,days=0,originalBase=0;
   for(const i of ordered) {
-    const matching=wages.filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
+    const matching=(wageGroup?.anchors??wages).filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(matching.length!==1||[...matching,...owned].some(r=>used.has(r))||owned.some(a=>ekho.some(e=>overlaps(a,e))))return;
     const w=matching[0]!,component=prepareOrdinaryRelationship(year,i,w,owned,capped);
     if(component.status!=='prepared'||component.proportionalService||component.row.exempt)return;
@@ -92,6 +95,9 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
     // Any absence envelope overlapping EKHO was rejected above, including
     // count-only absence evidence whose actual dates are unknown.
     if(component.trace.modernFloor?.mode==='assumed-no-monthly-uplift')floorSources.push({table:'insurance',page:i.page,serial:i.serial},...[w,...owned].map(({page,serial})=>({table:'earnings' as const,page,serial})));
+  }
+  if(wageGroup) {
+    wageGroup.extras.forEach(w=>used.add(w));decisions.push(...wageGroup.decisions);salary+=wageGroup.extraRegular;
   }
   if(used.size!==wages.length+absences.length||!combinedOrdinaryMinimum(year,ordered,salary))return;
   // An earnings envelope alone is not evidence of additional insurance or
@@ -118,7 +124,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(independentService.length) {
     // When adjacent relationships split a month, their separate prorated
     // minimums may not reach a full monthly minimum (e.g. February).
-    const combinedGross=salary+independentService.reduce((n,r)=>n+r.screenGross,0);
+    const combinedGross=salary-(wageGroup?.extraRegular??0)+independentService.reduce((n,r)=>n+r.screenGross,0);
     // Merge overlapping envelopes (not merely adjacent ones) before using
     // the disjoint-interval minimum helper. For the overlap path also screen
     // the complete paid union, including split months and intervening gaps.
@@ -157,7 +163,8 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(independentSources.length)scopes.push({year,rule:'composed-ekho-independent-service',sources:independentSources});
   if(crossOverlap)scopes.push({year,rule:'composed-ekho-overlap-paid',sources:annualSourceRefs(review,year)});
   if(floorSources.length)scopes.push({year,rule:'composed-ekho-ordinary-floor',sources:floorSources});
+  if(wageGroup)scopes.push(wageGroup.scope);
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:salary+gross,bonus:ledger.totals.bonus,exempt:0,days,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})},
-    trace:{salary,bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
+    trace:{salary,...(wageGroup?{overlapDays:wageGroup.overlapDays}:{}),bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
 }

@@ -1,3 +1,4 @@
+import {composedOverlappingWagePreparation} from './overlapping-wage-composition.js';
 import {composedMixedRegimePreparation,type MixedRegimeTrace} from './mixed-regime-composition.js';
 import {composedEkhoPreparation} from './ekho-composition.js';
 import {composedMandatePreparation,type ComposedMandateTrace} from './mandate-composition.js';
@@ -136,6 +137,10 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     }
     const ekho=legacyAssumptionAccepted(review,year,'ekho',acceptance)?ekhoScenario(review,entry):undefined;
     if(ekho) {years.push({year,status:'ekho-scenario',...ekho});continue;}
+    const wageGroup='confirmations' in acceptance?composedOverlappingWagePreparation(review,entry):undefined;
+    if(wageGroup&&'confirmations' in acceptance&&missingPreparationAssumptions(review,wageGroup.scopes,acceptance).length===0) {
+      years.push({year,status:'overlapping-wage-scenario',row:wageGroup.row,trace:wageGroup.trace});continue;
+    }
     const overlap=legacyAssumptionAccepted(review,year,'overlapping-wages',acceptance)?overlappingWageScenario(review,entry):undefined;
     if(overlap) {years.push({year,status:'overlapping-wage-scenario',...overlap});continue;}
     const composedMandate='confirmations' in acceptance?composedMandatePreparation(review,entry):undefined;
@@ -286,7 +291,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     if(floor&&ordinary) {
       entry.contributionFloor=floor;
       entry.row={...entry.row,regular:floor.pensionBase};
-    } else if('row' in entry&&!(entry.status==='partial-insurance-baseline'&&(entry.trace.modernFloor?.mode==='single-month-no-uplift'||entry.trace.modernFloor?.mode==='composed-no-uplift'))&&!((entry.status==='concurrent-efo-scenario'||entry.status==='ekho-scenario'||entry.status==='mixed-regime-scenario')&&entry.trace.assumedOrdinaryFloor===false)&&entry.year>=2020&&sourceRecordsForYear(review,entry.year).earnings.some(e=>e.category==='employee'&&e.end>='2020-09-01')) {
+    } else if('row' in entry&&!(entry.status==='partial-insurance-baseline'&&(entry.trace.modernFloor?.mode==='single-month-no-uplift'||entry.trace.modernFloor?.mode==='composed-no-uplift'))&&!((entry.status==='concurrent-efo-scenario'||entry.status==='ekho-scenario'||entry.status==='mixed-regime-scenario'||entry.status==='overlapping-wage-scenario')&&entry.trace.assumedOrdinaryFloor===false)&&entry.year>=2020&&sourceRecordsForYear(review,entry.year).earnings.some(e=>e.category==='employee'&&e.end>='2020-09-01')) {
       entry.contributionFloorUnresolved=true;
     }
     // Tny 43(1) establishes unique service days, not how overlapping

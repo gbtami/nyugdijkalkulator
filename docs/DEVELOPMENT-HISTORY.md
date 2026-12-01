@@ -870,3 +870,13 @@ annual ceiling and monetary/day formulas. Add synthetic boundary and
 acceptance regressions. Historical payroll settlement and source-field
 semantics remain unresolved; no legal evidence promotion, adapter removal
 or release approval. See CONCURRENT-CONTRIBUTIONS and LEGACY-RETIREMENT.
+
+### Phase 265 — general distinct overlapping wage payments
+
+Added a shared, scoped payment-identity hypothesis for exact ordinary anchors
+and additional regular wage reports. Reused in standalone, EKHO and mandate
+preparation without changing pension calculation rates or service formulas.
+Retain legacy adapters for ambiguous anchors and absence combinations; no
+source identity or actual payroll ceiling validation claimed. Synthetic tests
+cover legacy equivalence, monetary accounting, threshold/cap boundaries,
+confirmation, UI and coverage audit. See OVERLAPPING-EARNINGS and LEGACY-RETIREMENT.

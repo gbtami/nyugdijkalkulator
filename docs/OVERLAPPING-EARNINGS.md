@@ -101,3 +101,41 @@ remains unavailable. No applicant amounts in fixtures; no independent
 final pension validation. Evidence D for preparation, U for payment
 identity, actual netting/amount-service and independent amount verification.
 Release gates unchanged.
+
+## Phase 265 — reusable distinct wage-payment component
+
+For the 2026 award preview, extend the **conditional preparation** to
+1997-01-01 through 2026-12-31, strictly before commencement, using the
+existing post-1996 ordinary minimum and deduction components and the
+1997–2012 daily-cap / 2013–2026 uncapped regimes. No new legal rule is
+asserted. The award-date references remain Tny §§22(1)(b),22(6),(10),39,43
+and Vhr §§15–16,56; see ORD-05/06/12/27 and the existing historical
+source audit. This does not resolve source correction provenance (U).
+
+`distinctOverlappingWages` requires fully recognised disjoint ordinary
+insurance envelopes with exactly one matching wage anchor per envelope.
+Every wage must be inside the paid union, with positive regular pay and
+reported pension contribution, no other financial fields, no special
+labels, no absence and no duplicate date/amount tuple. Extra records may
+span adjacent anchors but may not create days. The anchors alone must meet
+period-specific monetary minimums and the combined split-month screen;
+rounded service-day equality is not sufficient. The modern floor screens
+remain anchor-specific. Historical individual reporting-window references
+and the combined annual cap remain conservative screens, not established
+payer-level allocation. The exact record-scoped `distinct-overlapping-wage-payments`
+confirmation covers anchors, extra reports and insurance records. The
+standalone path also requires historical cap / modern multi-month floor
+confirmation where applicable. Each extra monetary cell is accounted once;
+reported contributions are corroboration only. No synthetic aggregate source
+rows or corrections inferred from row order.
+
+The standalone, EKHO and mandate preparation paths share the component.
+Their existing special-income, service and annual ceiling checks still apply;
+additional wage money does not increase divisor or service days. Legacy
+2002 and 2019 rows/results and the 2014 EKHO results match on the synthetic
+fixtures. The 2003 same-window legacy case lacks a unique anchor, and the
+unidentified and explicit absence combinations, bonuses, pre-1997 primary
+occupation, same-category insurance overlap and EFO/mixed integration remain
+outside this new path. Legacy adapters and their existing opt-ins remain.
+Tests establish synthetic software behaviour only; evidence remains D/U,
+no independent award validation, no release or MÁK export change.

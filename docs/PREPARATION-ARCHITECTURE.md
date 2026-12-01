@@ -720,3 +720,13 @@ scoped path. See [LEGACY-RETIREMENT](LEGACY-RETIREMENT.md#phase-263--concurrent-
 for the pre-removal synthetic matrix, frozen calculation checkpoints and
 explicitly rejected malformed old-domain records. No new legal rule or
 release approval. Nine legacy assumption families remain.
+
+### Phase 265 — distinct wage-payment accounting
+
+The shared `overlapping-wage-composition` component selects exact unique wage
+anchors for disjoint recognised ordinary relationships, screens anchor minimums
+independently, and accounts for additional wage reports without adding days.
+Standalone, mandate and EKHO preparation reuse it; their annual ceiling and
+netting calculations remain independent of payment identity. Distinct-payment
+confirmation is record-scoped, not proof of correction provenance. No change
+to the legacy adapters or public release gates. See [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).

@@ -174,3 +174,15 @@ This resolves the undisclosed acceptance difference, not the underlying
 historical source-field uncertainty. Keep the mandate adapter until distinct
 payment identity, absence and low-wage gaps have been addressed. Next:
 reusable distinct overlapping wage-payment preparation.
+
+## Phase 265 — distinct overlapping wage payments
+
+The new shared component replaces the 2002 and 2019 wage-only calculations
+and the 2014 EKHO overlapping-wage calculation on the respective synthetic
+fixtures, with explicitly scoped confirmation and complete monetary accounting.
+It also composes with ordinary mandates in absence-free matched cases.
+The 2003 legacy fixture has two exact-window wage candidates; it is retained
+rather than choosing an anchor by amount/order. No adapter is deleted.
+The 2011–2013 EKHO and 2010 mandate absence/payment combinations still need
+absence and payment reconciliation. EFO/mixed composition integration remains
+pending. See [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md#phase-265--reusable-distinct-wage-payment-component).

@@ -1,3 +1,4 @@
+import {composedOverlappingWagePreparation} from '../dist/pdf/overlapping-wage-composition.js';
 import {composedEkhoPreparation,ekhoMonetaryComponent} from '../dist/pdf/ekho-composition.js';
 import {composedMandatePreparation} from "../dist/pdf/mandate-composition.js";
 import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
@@ -6852,7 +6853,6 @@ for(const [y,rule,fixture,legacy,composed] of [
   [2011,'ekho',mixedEkho2011Career,ekhoScenario,composedEkhoPreparation],
   [2012,'ekho',cappedEkhoCareer,ekhoScenario,composedEkhoPreparation],
   [2013,'ekho',ekhoLeaveCareer,ekhoScenario,composedEkhoPreparation],
-  [2014,'ekho',overlappingEkhoCareer,ekhoScenario,composedEkhoPreparation],
 ])test(`legacy retirement audit: retain unmatched ${rule} case ${y}`,()=>{
   const r=get(fixture()),entry=year(r,y),old=legacy(r,entry);
   assert.ok(old);assert.equal(composed(r,entry),undefined);assert.equal(composedMixedRegimePreparation(r,entry),undefined);
@@ -7096,5 +7096,85 @@ test('1998 short mandate window: original audit reproduction and explicit UI off
   const action=previewFind(offer,n=>n.tag==='button');assert.ok(action);
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/tényleges jogviszonyi plafonelszámolás nem igazolt/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Phase 265: anchors determine paid days; additional reports consume only money.
+function distinctWageCareer(y=2018) {
+  const l=career(),w=l.earnings.find(r=>r.start===`${y}-01-01`);
+  w.paidPensionContribution=360000;
+  l.earnings.push(wage(y,{serial:985,start:`${y}-03-01`,end:`${y}-04-30`,regular:200000,paidPensionContribution:20000}),
+    wage(y,{serial:986,start:`${y}-04-01`,end:`${y}-05-31`,regular:100000,paidPensionContribution:10000}));
+  return l;
+}
+for(const y of [2006,2012,2013,2018,2020,2024])test(`distinct wage composition with multiple extra payments ${y}`,()=>{
+  const r=get(distinctWageCareer(y)),entry=year(r,y),c=composedOverlappingWagePreparation(r,entry);
+  assert.ok(c,JSON.stringify(entry.issues));
+  assert.deepEqual(c.row,{year:y,regular:3900000,bonus:0,exempt:0,days:days(`${y}-01-01`,`${y}-12-31`)});
+  assert.equal(c.trace.overlapDays,92);assert.equal(c.trace.monetaryCells.length,21);
+  assert.equal(c.trace.assumedOrdinaryFloor,y>=2020);
+  assert.equal(c.scopes.length,y<=2012||y>=2020?2:1);
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(t=>s!==t))),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.throws(()=>privateMakFill(r,a),/Overlapping wage scenario/);
+});
+for(const [y,fixture] of [[2002,()=>overlapWageCareer(2002)],[2019,nested2019Career]])test(`distinct wage scoped replacement agrees with legacy ${y}`,()=>{
+  const r=get(fixture()),c=composedOverlappingWagePreparation(r,year(r,y));assert.ok(c);
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a),q=prepareSimplifiedPdf(r,[y]);
+  assert.deepEqual(year(p,y).row,year(q,y).row);assert.deepEqual(estimatePdfComparison(r,a).result.simplified,estimatePdfComparison(r,[y]).result.simplified);
+  assert.deepEqual(estimatePdfComparison(r,a).result.detailed.calculation,estimatePdfComparison(r,[y]).result.detailed.calculation);
+});
+test('distinct wages generalize 2014 EKHO while retaining separate scoped confirmation',()=>{
+  const r=get(overlappingEkhoCareer()),c=composedEkhoPreparation(r,year(r,2014));assert.ok(c);
+  const scope=c.scopes.find(s=>s.rule==='distinct-overlapping-wage-payments');assert.ok(scope);
+  assert.equal(c.trace.overlapDays,183);assert.equal(c.trace.monetaryCells.length,35);
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),2014).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a),q=prepareSimplifiedPdf(r,[2014]);assert.deepEqual(year(p,2014).row,year(q,2014).row);
+  assert.deepEqual(estimatePdfComparison(r,a).result.simplified,estimatePdfComparison(r,[2014]).result.simplified);
+  assert.deepEqual(estimatePdfComparison(r,a).result.detailed.calculation,estimatePdfComparison(r,[2014]).result.detailed.calculation);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+});
+test('distinct wages compose with ordinary mandate without extra days',()=>{
+  const l=distinctWageCareer(2018);l.earnings.push(wage(2018,{serial:987,category:'contractor',start:'2018-06-01',end:'2018-06-30',regular:null,contributionBase:100000,paidPensionContribution:10000}));
+  const r=get(l),c=composedMandatePreparation(r,year(r,2018));assert.ok(c);
+  assert.equal(c.trace.wageOverlapDays,92);assert.equal(c.trace.salary,3900000);assert.equal(c.trace.mandateBase,100000);assert.equal(c.row.days,365);assert.equal(c.trace.monetaryCells.length,28);
+  const a=accepted(r,...c.scopes);assert.equal(prepareSimplifiedPdf(r,a).status,'prepared');
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s.rule!=='distinct-overlapping-wage-payments'))),2018).status,'unavailable');
+});
+for(const [name,mutate] of [
+  ['duplicate-looking amounts',l=>l.earnings.push({...l.earnings.at(-1),serial:988,paidPensionContribution:9999})],
+  ['duplicate source reference',l=>l.earnings.at(-1).serial=l.earnings.at(-2).serial],
+  ['ambiguous anchor',l=>Object.assign(l.earnings.at(-1),{start:'2018-01-01',end:'2018-12-31'})],
+  ['low anchor cannot be cured by extras',l=>{l.earnings.find(w=>w.start==='2018-01-01').regular=100;}],
+  ['bonus',l=>l.earnings.at(-1).bonus=1],
+  ['missing contribution',l=>l.earnings.at(-1).paidPensionContribution=null],
+  ['unrecognised day',l=>l.insurance.find(w=>w.start==='2018-01-01').recognisedDays--],
+  ['negative workdays',l=>l.insurance.find(w=>w.start==='2018-01-01').tenHourWorkdays=-1],
+])test(`distinct wage composition rejects ${name}`,()=>{
+  const l=distinctWageCareer();mutate(l);const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2018)),undefined);
+});
+
+test('distinct wages preserve historical row and annual ceiling checks',()=>{
+  const l=distinctWageCareer(2006),cap=17330*365;
+  const anchor=l.earnings.find(w=>w.start==='2006-01-01');anchor.regular=cap-300000;
+  let r=get(l),c=composedOverlappingWagePreparation(r,year(r,2006));assert.ok(c);assert.equal(c.trace.annualLimit,cap);assert.equal(c.row.regular,cap);
+  anchor.regular++;r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2006)),undefined);
+  anchor.regular=3600000;const extra=l.earnings.at(-1);extra.regular=17330*61+1;r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2006)),undefined);
+});
+test('distinct wages do not extend a partial paid period or invent missing days',()=>{
+  const l=distinctWageCareer(2018),anchor=l.earnings.find(w=>w.start==='2018-01-01'),i=l.insurance.find(w=>w.start==='2018-01-01');
+  anchor.end=i.end='2018-06-30';i.recognisedDays=181;
+  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
+  let r=get(l),c=composedOverlappingWagePreparation(r,year(r,2018));assert.ok(c);assert.equal(c.row.days,181);
+  l.earnings.at(-1).end='2018-07-01';r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2018)),undefined);
+});
+test('distinct wage scope and Hungarian UI offer agree, modern floor separately disclosed',async()=>{
+  const r=get(distinctWageCareer(2024)),view=await renderPreview(r);
+  const button=previewFind(view,n=>n.tag==='button'&&n.textContent==='2024: átfedő munkabérek – külön kifizetések');assert.ok(button);
+  assert.match(previewText(view),/nem helyesbítésnek/);assert.match(previewText(view),/havi járulékalap-emelés hiánya külön feltételezés/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {button.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2024/);assert.match(previewText(view.replacement),/Átfedő munkabér \(feltételes\)/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
