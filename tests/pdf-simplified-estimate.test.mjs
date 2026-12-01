@@ -6910,8 +6910,6 @@ for(const y of [1997,1998,2006])test(`legacy retirement audit: mandate common di
 });
 for(const [y,rule,fixture,legacy,composed] of [
   [2011,'ekho',mixedEkho2011Career,ekhoScenario,composedEkhoPreparation],
-  [2012,'ekho',cappedEkhoCareer,ekhoScenario,composedEkhoPreparation],
-  [2013,'ekho',ekhoLeaveCareer,ekhoScenario,composedEkhoPreparation],
 ])test(`legacy retirement audit: retain unmatched ${rule} case ${y}`,()=>{
   const r=get(fixture()),entry=year(r,y),old=legacy(r,entry);
   assert.ok(old);assert.equal(composed(r,entry),undefined);assert.equal(composedMixedRegimePreparation(r,entry),undefined);
@@ -6919,6 +6917,13 @@ for(const [y,rule,fixture,legacy,composed] of [
   assert.equal(p.status,'prepared');assert.deepEqual(year(p,y).row,old.row);
   assert.equal(estimatePdfComparison(r,accepted(r,legacyAuditScope(r,y,rule))).status,'calculated');
   assert.equal(year(prepareSimplifiedPdf(r,{confirmations:[]}),y).status,'unavailable');
+});
+
+for(const [y,fixture] of [[2012,cappedEkhoCareer],[2013,ekhoLeaveCareer]])test(`legacy retirement audit: newly composed recognition-preserving EKHO ${y}`,()=>{
+  const r=get(fixture()),{old,next}=auditComparable(r,y,'ekho',ekhoScenario,composedEkhoPreparation);
+  assert.deepEqual(next.row,old.row);
+  assert.ok(next.scopes.some(s=>s.rule==='recognition-preserving-leave'));
+  assert.equal(composedMixedRegimePreparation(r,year(r,y)),undefined);
 });
 
 test('legacy retirement audit: newly composed concurrent-mandate case 2010 residual deficit',()=>{
