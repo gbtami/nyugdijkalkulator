@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reviewRegistry, acceptedRows} from '../dist/pdf/annual-review.js';
+import {divisorDraft} from '../dist/pdf/divisor-draft.js';
 import {extractRegistryLayout} from '../dist/pdf/registry-layout.js';
 import {calculateForm, demoFields, emptyRows} from '../dist/form-data.js';
 
@@ -22,9 +23,37 @@ test('sequential earnings aggregate within a year',()=>{
  const a=wage({end:'2022-06-30',regular:2200000,bonus:20000});const b=wage({serial:2,start:'2022-07-01',regular:3300000,bonus:30000});
  assert.deepEqual(get(layout([a,b])).candidate,{regular:5500000,bonus:50000,exempt:0,days:365});
 });
-test('unpaid intervals subtract inclusive days exactly once',()=>{
- const r=layout([wage(),absence(),absence({serial:3,start:'2022-02-04',end:'2022-02-06',unpaidDays:3})]);
- assert.equal(get(r).candidate.days,359);
+test('disjoint classified sickness intervals subtract inclusive days exactly once',()=>{
+ const r=layout([wage(),absence({sicknessBenefit:true}),absence({serial:3,start:'2022-02-06',end:'2022-02-08',unpaidDays:3,sicknessBenefit:true})]);
+ assert.equal(get(r).candidate.days,357);
+});
+for(const [name,rows] of [
+ ['explicit unpaid leave',[absence({unpaidLeave:true})]],
+ ['unclassified absence',[absence()]],
+ ['contradictory hints',[absence({unpaidLeave:true,sicknessBenefit:true})]],
+ ['accident sickness outside supported interval',[absence({accidentSicknessBenefit:true})]],
+ ['duplicate sickness',[absence({sicknessBenefit:true}),absence({serial:3,sicknessBenefit:true})]],
+ ['overlapping sickness',[absence({sicknessBenefit:true}),absence({serial:3,start:'2022-02-04',end:'2022-02-06',unpaidDays:3,sicknessBenefit:true})]],
+ ['negative monetary cell',[absence({sicknessBenefit:true,regular:-1})]],
+])test(`phase 279 generic fully recognised wage rejects ${name}`,()=>{
+ const l=layout([wage(),...rows]),r=reviewRegistry(l,start),y=get(l);
+ assert.equal(r.recognisedDays,365);assert.deepEqual(r.serviceIssues,[]);
+ assert.equal(y.candidate,null);assert.equal(y.documentCandidate,undefined);assert.equal(y.partialCandidate,undefined);
+ assert.ok(y.issues.includes('absence-recognition-unresolved'));
+ assert.throws(()=>acceptedRows(r,[2022]));assert.throws(()=>acceptedRows(r,[2022],true));
+ assert.equal(divisorDraft(r,2022),undefined);
+});
+test('phase 279 boundary-year document candidate cannot bypass the absence guard',()=>{
+ const w=wage({end:'2022-06-30'}),i=insured({end:w.end,recognisedDays:181});
+ const l=layout([w,absence({unpaidLeave:true})],[i],{serviceStatements:[{...statement,end:w.end,years:0,days:181}]});
+ const y=get(l);assert.ok(y.issues.includes('partial-document-year'));assert.ok(y.issues.includes('absence-recognition-unresolved'));
+ assert.equal(y.documentCandidate,undefined);assert.equal(y.partialCandidate,undefined);
+ l.earnings[1]=absence({sicknessBenefit:true});assert.equal(get(l).documentCandidate.days,176);
+});
+test('phase 279 sickness ownership must be unique even across successive fully recognised insurance rows',()=>{
+ const i=insured({end:'2022-02-03',recognisedDays:34}),j=insured({serial:2,start:'2022-02-04',recognisedDays:331});
+ const l=layout([wage(),absence({sicknessBenefit:true})],[i,j]);
+ blocked(l,'absence-recognition-unresolved');assert.equal(get(l).partialCandidate,undefined);
 });
 test('unpaid day mismatch, nonzero amounts and unmatched absences require manual review',()=>{
  blocked(layout([wage(),absence({unpaidDays:4})]),'unpaid-ambiguous');
@@ -121,12 +150,14 @@ test('concurrent benefit or ambiguous role prevents using an overlapping salary 
   assert.equal(get(r).partialCandidate,undefined);
  }
 });
-test('partial ordinary days subtract only matched unpaid periods, once each',()=>{
+test('partial ordinary days subtract only matched disjoint sickness periods',()=>{
  const a=wage({end:'2022-09-30',regular:3000000});
  const b=wage({serial:3,start:'2022-10-01',category:'other',regular:null,contributionBase:100000});
- const y=get(layout([a,absence(),b,absence({serial:4,start:'2022-02-04',end:'2022-02-06',unpaidDays:3})]));
- assert.equal(y.partialCandidate.days,267);assert.equal(y.partialSources.length,3);
- assert.equal(get(layout([a,absence({unpaidDays:2}),b])).partialCandidate,undefined);
+ const y=get(layout([a,absence({sicknessBenefit:true}),b,absence({serial:4,start:'2022-02-06',end:'2022-02-08',unpaidDays:3,sicknessBenefit:true})]));
+ assert.equal(y.partialCandidate.days,265);assert.equal(y.partialSources.length,3);
+ for(const row of [absence({unpaidDays:2,sicknessBenefit:true}),absence(),absence({unpaidLeave:true})])
+   assert.equal(get(layout([a,row,b])).partialCandidate,undefined);
+ assert.equal(get(layout([a,absence({sicknessBenefit:true}),b,absence({serial:4,sicknessBenefit:true})])).partialCandidate,undefined);
 });
 test('pre-1997 overlapping alternative occupations and early ceilings are not simplified automatically',()=>{
  const a=wage({start:'1994-01-01',end:'1994-12-31',regular:100000,bonus:0});
@@ -374,4 +405,13 @@ test('different amounts cannot establish a replacement by source order or serial
   assert.deepEqual(r.sourceRecords.earnings,rows);assert.equal(r.recognisedDays,365);
   assert.throws(()=>acceptedRows(r,[2022],true));
  }
+});
+
+
+test('phase 279 unsafe absence does not contaminate a disjoint independently usable partial wage',()=>{
+ const a=wage({end:'2022-03-31',regular:900000}),b=wage({serial:3,start:'2022-04-01',end:'2022-06-30',regular:1000000,bonus:0});
+ const other=wage({serial:4,start:'2022-07-01',category:'other',regular:null,contributionBase:100000});
+ const l=layout([a,absence({unpaidLeave:true}),b,other]);
+ const y=get(l);assert.equal(y.candidate,null);assert.deepEqual(y.partialCandidate,{regular:1000000,bonus:0,exempt:0,days:91});
+ assert.deepEqual(y.partialSources,[{page:2,serial:3}]);
 });

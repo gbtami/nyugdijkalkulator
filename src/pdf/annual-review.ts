@@ -1,5 +1,6 @@
 import {unresolvedExemptBonus,exemptGross,unresolvedProfitShare,bonusGross} from './ordinary-money.js';
 import {supportedSickness} from './sickness-evidence.js';
+import {emptyOrZero,withinCalendarYear,validDay} from './preparation-evidence.js';
 import type { CategoryHint, EarningsRow, InsuranceRow, LayoutResult, ServiceStatement } from './registry-layout.js';
 import { AWARD_YEAR, FIRST_YEAR, availableDays, validStart, type RowFields } from '../form-data.js';
 import { dailyCeiling } from '../historical.js';
@@ -40,7 +41,7 @@ function earningsOverlapIssues(records:readonly EarningsRow[]):ReviewCode[] {
 
 export type ReviewCode = 'layout-issues'|'coverage-unconfirmed'|'outside-document'|'partial-document-year'|'no-earnings-record'|
   'unrecognised-category'|'ekho-unresolved'|'kata-unresolved'|'agricultural-producer-unresolved'|'agricultural-cooperative-unresolved'|'casual-employment-unresolved'|'paid-sick-leave-unresolved'|'passive-sickness-review'|'self-employed'|'sole-proprietor-regime-unresolved'|'insured-income-regime'|'conditional-benefit'|'conditional-overlap'|'contribution-base'|'profit-share'|'exempt-bonus'|'exempt-after-1990'|
-  'missing-regular'|'missing-earnings'|'unpaid-ambiguous'|'unpaid-unmatched'|'overlapping-earnings'|'identical-looking-earnings'|'insurance-coverage'|'partially-recognised-insurance'|'contractual-coverage-unconfirmed'|
+  'missing-regular'|'missing-earnings'|'unpaid-ambiguous'|'absence-recognition-unresolved'|'unpaid-unmatched'|'overlapping-earnings'|'identical-looking-earnings'|'insurance-coverage'|'partially-recognised-insurance'|'contractual-coverage-unconfirmed'|
   'cross-year-record'|'after-start'|'early-ceiling'|'mixed-ceiling'|'invalid-aggregate'|'unconfirmed-service'|'service-mismatch'|'overlapping-insurance'|'service-after-start';
 export interface AnnualCandidate { regular:number; bonus:number; exempt:number; days:number }
 export interface AnnualReview {
@@ -99,6 +100,26 @@ function coveredByInsurance(wages:readonly EarningsRow[], insurance:readonly Ins
   return wages.every(r=>{for(let d=day(r.start);d<=day(r.end);d++) if(!days.has(d)) return false;return true;});
 }
 
+/** The generic wage path establishes only fully recognised insurance. A
+ * shorter divisor is compatible with that evidence for explicitly classified
+ * sickness, not for leave or an unidentified absence. Never let a date union
+ * hide overlapping reports or ambiguous relationship ownership. The dedicated
+ * preparers still handle their own reconciled (including partial) recognition. */
+function genericSicknessEvidence(year:number,absences:readonly EarningsRow[],insurance:readonly InsuranceRow[]):boolean {
+  const ordered=[...absences].sort((a,b)=>a.start.localeCompare(b.start));
+  let last='';
+  for(const a of ordered) {
+    if(!withinCalendarYear(a,year)||!supportedSickness(a)||a.kataEvidence||a.agriculturalProducerEvidence||
+      a.agriculturalCooperativeEvidence||a.cooperativeEvidence||a.cooperativeSubtype||a.casualEmploymentEvidence||
+      a.unpaidDays!==span(a)||![...moneyFields(a),a.paidPensionContribution].every(emptyOrZero)||a.start<=last)return false;
+    const owners=insurance.filter(i=>overlaps(i,a)),i=owners[0];
+    if(owners.length!==1||!i||i.category!=='employee'||!validDay(i.start)||!validDay(i.end)||
+      i.start>a.start||i.end<a.end||i.recognisedDays!==span(i))return false;
+    last=a.end;
+  }
+  return true;
+}
+
 /** A subset of independently usable employee rows. Never split gross amounts,
  * invent divisor days, or use actual contributions as gross earnings. The
  * result is NOT a legally complete annual income or favourable calculation. */
@@ -114,7 +135,8 @@ function partialOrdinary(year:number,range:{start:string;end:string},records:Ear
     // Before 1997 only the primary occupation counts; don't choose between overlapping occupations.
     !(year<=1996&&[...insurance,...records].some(w=>w.category!=='employee'&&w.category!=='unpaid'&&overlaps(w,r)))&&
     coveredByInsurance([r],insurance,range)&&!ambiguousEmployeeInsurance(insurance,r)&&
-    !unpaid.some(a=>overlaps(a,r)&&(a.start<r.start||a.end>r.end||a.unpaidDays!==span(a)||hasMoney(a)||positive(a.paidPensionContribution))));
+    !unpaid.some(a=>overlaps(a,r)&&(a.start<r.start||a.end>r.end))&&
+    genericSicknessEvidence(year,unpaid.filter(a=>overlaps(a,r)),insurance));
   if(!wages.length)return;
   const absences=unpaid.filter(a=>wages.some(r=>a.start>=r.start&&a.end<=r.end));
   const days=new Set<number>(),excludedDays=new Set<number>();
@@ -271,6 +293,10 @@ export function reviewRegistry(layout:LayoutResult,start:string):RegistryReview 
     if(ceiling!==null&&year>1993&&regular+bonus+exempt>ceiling*days) issues.add('mixed-ceiling');
     if(wages.length&&(!days||days>availableDays(year,start)||!(regular||bonus||exempt)||[regular,bonus,exempt].some(n=>!Number.isSafeInteger(n)||n<0||n>1e12))) issues.add('invalid-aggregate');
     if(!wages.length&&!issues.size) issues.add('no-earnings-record');
+    // Only the generic complete/boundary-year proposal needs this guard.
+    // Do not change the issue contracts of dedicated legacy or composed paths.
+    if(wages.length&&(!issues.size||(issues.size===1&&issues.has('partial-document-year')))&&
+      !genericSicknessEvidence(year,absences,insurance))issues.add('absence-recognition-unresolved');
     const aggregate={regular,bonus,exempt,days};
     years.push({year,candidate:issues.size?null:aggregate,...(wages.length&&issues.size===1&&issues.has('partial-document-year')?{documentCandidate:aggregate}:{}),...(issues.size?partialOrdinary(year,range,records,insurance,issues):undefined),issues:[...issues],sources:records.map(({page,serial})=>({page,serial})),conditionalSources,insuranceSources:insurance.map(({page,serial})=>({page,serial}))});
   }

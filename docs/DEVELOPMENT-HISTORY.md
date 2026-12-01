@@ -1027,3 +1027,15 @@ basis of full recognition despite unpaid leave in the legacy EKHO UI.
 Preserve the 2011–2013 legacy checkpoints and strict composed reconciliation;
 no new statutory rule, preparation arithmetic or retired adapter. See
 PARTIAL-INSURANCE and LEGACY-RETIREMENT. D/U and release restrictions unchanged.
+
+### Phase 279 — generic annual absence reconciliation audit
+
+Close the generic complete/document-boundary and partial ordinary proposal
+bypasses for fully recognised leave, unclassified unpaid rows, unsupported
+sickness hints, overlapping absence records and ambiguous absence ownership.
+Keep supported sickness examples and all dedicated absence/legacy contracts;
+add a review issue, Hungarian explanation and draft restriction. Supersede
+older regression expectations that accepted unclassified or duplicate
+absences and accident sickness outside its implementation window. No new
+legal rule, evidence upgrade or retirement; see PARTIAL-INSURANCE and
+PREPARATION-ARCHITECTURE.

@@ -84,8 +84,8 @@ test('actual paid contribution does not change a clean ordinary calculation',()=
   const layout=career();layout.earnings[10].paidPensionContribution=12345;
   assert.equal(estimateSimplifiedPdf(get(layout)).result.simplified.final,274490);
 });
-test('explicitly matched unpaid days reduce the divisor without treating unpaid rows as earnings',()=>{
-  const layout=career();layout.earnings.push({...wage(2016),serial:30,category:'unpaid',start:'2016-02-01',end:'2016-02-05',regular:null,unpaidDays:5});
+test('explicitly matched sickness days reduce the divisor without treating absence rows as earnings',()=>{
+  const layout=career();layout.earnings.push({...wage(2016),serial:30,category:'unpaid',sicknessBenefit:true,start:'2016-02-01',end:'2016-02-05',regular:null,unpaidDays:5});
   const p=prepareSimplifiedPdf(get(layout));assert.equal(p.status,'prepared');assert.equal(year(p,2016).row.days,361);
 });
 test('insurance without an earnings record is not a blank year',()=>{
@@ -1043,7 +1043,6 @@ test('reduction below 15 amount-years preserves entitlement and compares benefit
 });
 for(const [name,mutate] of [
   ['bonus',l=>l.earnings.find(e=>e.start==='2017-01-01').bonus=100],
-  ['unpaid row',l=>l.earnings.push(wage(2017,{serial:99,category:'unpaid',start:'2017-02-01',end:'2017-02-05',regular:null,unpaidDays:5}))],
   ['split income',l=>{const e=l.earnings.find(e=>e.start==='2017-01-01');e.end='2017-06-30';l.earnings.push({...e,serial:99,start:'2017-07-01',end:'2017-12-31',regular:10000});}],
 ])test(`low earnings with ${name} retain the explicit no-reduction assumption`,()=>{
   const l=career();l.earnings.find(e=>e.start==='2017-01-01').regular=10000;mutate(l);
@@ -1100,9 +1099,12 @@ test('partial employment months automatically reduce only fully recognised match
 for(const [name,change] of [
   ['unclassified absence',l=>delete l.earnings.at(-1).sicknessBenefit],
   ['duplicate sickness row',l=>l.earnings.push({...l.earnings.at(-1),serial:100})],
-  ['salary bonus',l=>l.earnings.find(e=>e.start==='2014-01-01').bonus=100],
-])test(`sickness service retains no-reduction assumption for ${name}`,()=>{
-  const l=sicknessCareer();change(l);const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');
+])test(`phase 279 generic sickness preparation rejects ${name}`,()=>{
+  const l=sicknessCareer();change(l);const r=get(l);withheld(r,'unresolved-years');
+  assert.ok(year(r,2014).issues.includes('absence-recognition-unresolved'));
+});
+test('sickness service retains no-reduction assumption for salary bonus',()=>{
+  const l=sicknessCareer();l.earnings.find(e=>e.start==='2014-01-01').bonus=100;const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');
   assert.equal(p.input.amountServiceDays,p.input.serviceDays);assert.equal(year(p,2014).proportionalService,undefined);
 });
 
@@ -1519,10 +1521,10 @@ test('ordinary and accident sickness can cover a full year together',()=>{
 for(const [name,modify] of [
  ['contradictory ordinary hint',a=>a.sicknessBenefit=true],['unpaid leave hint',a=>a.unpaidLeave=true],['nonzero money',a=>a.regular=1],['wrong count',a=>a.unpaidDays--],['paid sick leave',a=>a.paidSickLeaveEvidence=true],
 ])test(`full accident sickness refuses ${name}`,()=>{const l=accident(fullSicknessCareer());modify(l.earnings.at(-1));withheld(get(l),'unresolved-years');});
-for(const y of [2012,2021])test(`accident proportional service outside phase 87 window ${y} keeps explicit fallback`,()=>{
+for(const y of [2012,2021])test(`phase 279 accident sickness outside supported window ${y} cannot use generic fallback`,()=>{
  const l=career();l.earnings.find(e=>e.start===`${y}-01-01`).regular=800000;
  l.earnings.push(wage(y,{serial:99,category:'unpaid',accidentSicknessBenefit:true,start:`${y}-08-05`,end:`${y}-09-30`,regular:null,unpaidDays:57}));
- const p=prepareSimplifiedPdf(get(l));assert.equal(p.status,'prepared');assert.equal(year(p,y).proportionalService,undefined);assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+ const r=get(l);withheld(r,'unresolved-years');assert.ok(year(r,y).issues.includes('absence-recognition-unresolved'));
 });
 test('accident sickness and ordinary sickness overlap cannot reconcile partial insurance',()=>{
  const l=accident(mixedAbsenceCareer());l.earnings.push({...l.earnings.at(-1),serial:52,accidentSicknessBenefit:undefined,sicknessBenefit:true});withheld(get(l),'unresolved-years');
@@ -8137,4 +8139,24 @@ for(const [name,mutate,status] of [
 ])test(`phase 278 ${name} is not a recognition match`,()=>{
   const l=ekhoLeaveCareer();mutate(l);resetComposedService(l);
   assert.deepEqual(year(blockedYearProbe(get(l)),2013).absenceRecognitionCheck,{status});
+});
+
+// Phase 279: the generic candidate and the coverage audit must not bypass
+// recognition reconciliation. Dedicated historical/modern paths stay scoped.
+for(const y of [2009,2016,2022])test(`phase 279 fully recognised unpaid leave ${y} requires evidence, not a calendar union`,()=>{
+ const l=career(),a=wage(y,{serial:999,category:'unpaid',unpaidLeave:true,start:`${y}-02-01`,end:`${y}-02-05`,regular:null,unpaidDays:5});
+ l.earnings.push(a);const r=get(l);assert.deepEqual(r.serviceIssues,[]);
+ const entry=year(r,y);assert.ok(entry.issues.includes('absence-recognition-unresolved'));assert.equal(entry.candidate,null);assert.equal(entry.partialCandidate,undefined);
+ assert.equal(ordinaryAbsenceScope(r,entry),undefined);withheld(r,'unresolved-years');
+ const audit=coverageAudit(r);assert.equal(audit.automatic.status,'unavailable');assert.equal(audit.allExistingScenarios.status,'unavailable');assert.equal(audit.newlyPreparedYearCount,0);
+ const forced=prepareSimplifiedPdf(r,{legacyYears:[y],confirmations:[]});assert.equal(forced.status,'unavailable');
+ a.unpaidLeave=undefined;a.sicknessBenefit=true;
+ const clean=get(l),p=prepareSimplifiedPdf(clean);assert.equal(p.status,'prepared');assert.equal(year(p,y).row.days,days(`${y}-01-01`,`${y}-12-31`)-5);
+ assert.equal(p.input.serviceDays,r.recognisedDays);
+});
+
+test('phase 279 low pay with unclassified absence cannot retain full service via the generic fallback',()=>{
+ const l=career();l.earnings.find(e=>e.start==='2017-01-01').regular=10000;
+ l.earnings.push(wage(2017,{serial:99,category:'unpaid',start:'2017-02-01',end:'2017-02-05',regular:null,unpaidDays:5}));
+ const r=get(l);assert.ok(year(r,2017).issues.includes('absence-recognition-unresolved'));withheld(r,'unresolved-years');
 });

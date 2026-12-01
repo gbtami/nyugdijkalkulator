@@ -59,6 +59,7 @@ const messages:Record<ReviewCode,string>={
   'exempt-after-1990':'Az adómentes kereset történeti besorolása szükséges.',
   'missing-regular':'A kereset mező üres, kézi ellenőrzés szükséges.',
   'missing-earnings':'A biztosítási idő egy részéhez nem rendelhető igazolt kereset.',
+  'absence-recognition-unresolved':'A bér nélküli időszak jogcíme, átfedése vagy a teljes elismert szolgálati idővel való összhangja nem tisztázott.',
   'unpaid-ambiguous':'A bér nélküli időszak adatai nem egyértelműek.',
   'unpaid-unmatched':'A bér nélküli időszak nem rendelhető egyetlen kereseti sorhoz.',
   'overlapping-earnings':'Azonos vagy rokon jogviszonytípushoz tartozó átfedő kereseti sorok: nem igazolt, hogy külön kifizetések, párhuzamos jogviszonyok vagy helyesbítések. Az összegeket nem adjuk össze és nem hagyjuk ki.',

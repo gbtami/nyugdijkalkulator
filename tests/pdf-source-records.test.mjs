@@ -35,7 +35,7 @@ test('cross-year record is stored once and displayed in every referencing year w
  }
 });
 test('source inspection exposes both wage and absence rows without altering divisor-day computation',()=>{
- const absence=wage({serial:2,category:'unpaid',start:'2022-03-01',end:'2022-03-05',unpaidDays:5,regular:null,bonus:null,profitShare:null,exemptRegular:null,exemptBonus:null,contributionBase:null,paidPensionContribution:null});
+ const absence=wage({serial:2,category:'unpaid',sicknessBenefit:true,start:'2022-03-01',end:'2022-03-05',unpaidDays:5,regular:null,bonus:null,profitShare:null,exemptRegular:null,exemptBonus:null,contributionBase:null,paidPensionContribution:null});
  const review=reviewRegistry(layout([wage(),absence]),start);
  assert.deepEqual(sourceRecordsForYear(review,2022).earnings,[wage(),absence]);
  assert.equal(review.years.find(y=>y.year===2022).candidate.days,360);

@@ -687,3 +687,40 @@ or an independent worked recognition/earnings example for the apparent
 conflict, rather than assuming a statutory exception. No additional archived
 NJT printouts are required for these checkpoints; full amendment and authentic
 field audits remain open (D/U), all release gates unchanged.
+
+### Phase 279 — generic annual absence reconciliation
+
+The generic complete annual candidate and document-boundary candidate could
+previously subtract exact `unpaid` rows from a fully recognised insurance
+interval, irrespective of the unpaid-leave/sickness hint. The simplified
+partial candidate had the same problem, and the calendar union hid duplicate
+or overlapping sickness records. These were acceptance defects, not evidence
+for a new pension rule.
+
+Require explicit `supportedSickness` evidence, valid exact dates/counts,
+zero or blank monetary cells, disjoint intervals and a unique containing,
+fully recognised employee insurance owner for absences deducted by the
+otherwise clean generic proposal. The existing wage-owner check still
+applies. Preserve the recognised-service statement and supported ordinary
+sickness examples (including the 2012 and 2014 MÁK fixtures). Accident and
+child-care sickness retain their existing 2013–2019 implementation window.
+Outside that window the former generic accident-sickness fallback is now
+unresolved rather than assuming full amount-service. Explicit leave despite
+full recognition, unclassified `unpaid` rows and overlapping absence dates
+no longer produce a generic candidate. Emit `absence-recognition-unresolved`
+for the otherwise clean complete or document-boundary proposal, display its
+Hungarian explanation and block the corresponding divisor draft. Simplified
+partial proposals exclude wage rows affected by the same unresolved absence;
+independently usable disjoint wages remain eligible for that incomplete path.
+
+Do not change issue contracts for the dedicated composed/legacy preparers:
+reconciled partial recognition and confirmed historical/modern leave retain
+those paths. In particular, the 2011–2013 legacy EKHO hypotheses remain
+conditional and unresolved legally. This is not a comprehensive absence
+validation audit: the concurrent ordinary baseline and standalone divisor
+proposal for already blocked mixed histories retain their existing separate
+contracts, and the generic amount-service fallback for supported sickness
+with bonus/multiple wages is not redefined. Audit those separately before
+claiming universal equivalence. No statutory rate, evidence upgrade,
+recognition adjustment, new assumption or adapter retirement. D/U and all
+release restrictions unchanged. No additional NJT versions were needed.

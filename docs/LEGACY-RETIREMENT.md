@@ -487,3 +487,14 @@ alone. The new blocked-year diagnostic distinguishes the two relationships
 in the 2012 fixture and the full-recognition conflicts in 2011/2013; UI
 explicitly discloses the unresolved legal ground. No preparation calculation
 change, retirement or evidence promotion. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-278--recognition-versus-absence-evidence-audit).
+
+## Phase 279 — generic annual absence reconciliation
+
+The clean generic wage proposal no longer bypasses the absence evidence
+requirements by subtracting fully recognised leave, unclassified unpaid
+records or overlapping absences. The partial generic candidate receives the
+same relationship-level screen for affected wages. Dedicated legacy EKHO
+and mandate hypotheses remain unchanged; the 2011–2013 recognition conflicts
+are not legally resolved by this correction. The concurrent ordinary
+baseline's independent divisor-draft assumptions warrant a separate audit.
+All seven legacy assumption families retained.

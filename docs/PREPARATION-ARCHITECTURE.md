@@ -975,3 +975,14 @@ ceiling days distinct. The 2011–2013 legacy EKHO exceptions are not general
 composition rules. Diagnose the count discrepancy in the local blocked-year
 probe without modifying records, guessing benefit status, or issuing a new
 assumption. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-278--recognition-versus-absence-evidence-audit).
+
+### Phase 279 — generic absence proposal guard
+
+The clean annual/document-boundary proposal and the incomplete ordinary
+subset now require disjoint, exactly dated, amount-free supported sickness
+with unique fully recognised ordinary insurance ownership before deducting
+an absence from the generic divisor. Otherwise the generic proposal is
+blocked (or the affected wage omitted from an explicitly incomplete subset).
+Preserve the separate reconciled absence, composed and legacy paths; do not
+reinterpret reported recognition or infer a legal exception. See
+[PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-279--generic-annual-absence-reconciliation).
