@@ -1148,3 +1148,36 @@ one owner-window wage excess and four annual-cap/owner-window conflicts.
 Next investigate EKHO proportional service, including the modern floor;
 owner-window ceilings and exact mixed-anchor absences remain separate tasks.
 No legal evidence promotion, adapter retirement or release approval.
+
+## Phase 303 — partition the remaining EKHO low-wage cases
+
+The Phase 302 baseline remains 803 both, 54 legacy-only, 57 composed-only,
+433 neither. Of the 54, five remain owner-window ceiling issues (including
+2011/wage/3600000/0). Partition the 49 low ordinary wage observations:
+
+| Synthetic geometry | Count |
+| --- | ---: |
+| 2011/2012/2014 complex multi-record histories | 7 |
+| 2015–2019 full-year ordinary anchor + contained EKHO | 30 |
+| 2020–2021 annual histories spanning the contribution floor | 12 |
+
+The 30 pre-floor variants change regular wages and bonus but retain the
+invented 360,000 Ft ordinary paid contribution. They are coverage probes,
+not corroborated payroll examples. With ordinary regular+bonus taken
+hypothetically as complete qualifying bases and the 1,000,000 original /
+610,000 converted EKHO, three candidate numerators yield these counts:
+13 reach full rounded service under none, 6 only under original-base
+pooling, 10 under both pooling alternatives, 1 under all three. In 19 of
+30 all three rounded day results differ; in 10 two distinct results arise;
+in one they coincide. These are arithmetic sensitivity counts only, not
+new compatible inputs. The one full-service case under all three uses the
+2015 1,200,000 regular + 100,000 bonus example, if the bonus qualifies.
+
+See EKHO and PROPORTIONAL-SERVICE Phase 303 for legal uncertainty. Retain
+all six legacy families and current guards. Next investigate ordinary
+bonus-inclusive contribution-base evidence, then revisit the EKHO-specific
+numerator with an explicit legal/authority example if available. No blanket
+legacy migration, inferred insurance or full-service assumption. Modern
+floor, complex multi-owner and owner-window ceiling evidence, and exact
+mixed wage anchors with absences remain separate tasks. No runtime change;
+immutable Phase 301 observations remain unchanged.

@@ -382,3 +382,38 @@ historical software checkpoints, including the former 260870/260885 Ft
 results, but reject attempts to obtain them via legacy year arrays,
 legacyYears or exact legacy tokens. No new award-date, eligibility,
 minimum-wage or legal evidence claim; SRV-04 D/U and release gates unchanged.
+
+## Phase 303 — EKHO numerator sensitivity, not a service rule
+
+Tny §§22(1)(g),39(1),43(1), Vhr §56(1)–(2), historical EKHO Act §§3,4,8–9,
+12–14 and the ELTE textbook pp. 90–91,98 were rechecked (links in EKHO
+Phase 303). The averaging conversion is explicit; the service numerator
+is not established by that conversion alone. The following calculations
+are conditional arithmetic only: assume a fully recognised absence-free
+single calendar year, proportional treatment applies, all posited bases
+are qualifying, no floor or nonproportional coverage exception applies.
+No claim that these invented amounts establish actual EKHO eligibility.
+Use `wholeMonthService` to evaluate three alternative numerators (ordinary
+alone, plus converted EKHO, plus original EKHO), without changing the
+production preparation, earnings rows, entitlement or divisor.
+
+| Year | Ordinary gross | Original EKHO | Converted EKHO | Annual minimum | Days: ordinary / converted / original |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 2007 | 600000 | 200000 | 100000 | 786000 | 279 / 326 / 365 |
+| 2008 | 600000 | 200000 | 122000 | 828000 | 266 / 320 / 354 |
+| 2017 | 600000 | 1000000 | 610000 | 1530000 | 144 / 289 / 365 |
+| 2015 | 1300000 | 1000000 | 610000 | 1260000 | 365 / 365 / 365 |
+
+For 2015, 1,200,000 regular plus 100,000 fully contributory ordinary
+bonus suffices independently of EKHO. ELTE p. 90 discusses regular and
+nonregular eligible income for proportional service. A verified ordinary
+bonus-inclusive threshold is therefore a narrower next investigation
+independent of the unsettled EKHO numerator. Do not include an exempt
+bonus or assume every PDF bonus is a qualifying contribution base; retain
+source scope, corroboration, owner-level minimum, accounting and floor
+checks. The existing regular-only screen and
+`bonus-service-base-unresolved` guard in `prepareOrdinaryRelationship`
+remain unchanged. Do not use the three sensitivity values as legal bounds
+for actual histories, or choose one automatically; exceptions, missing
+bases and coverage can alter the real result. No new legal rule, runtime
+or evidence promotion; no change to document-neutral policy.

@@ -1317,3 +1317,17 @@ variants); 51 intentional legacy rejections, no composed coverage or
 monetary-row changes. Nine focused regressions check diagnostics, acceptance,
 UI and private tools. Keep six legacy families and all release restrictions.
 Next: EKHO proportional-service legal evidence audit.
+
+### Phase 303 — EKHO proportional-service legal evidence audit
+
+Separate tax-election eligibility, pension earnings conversion, historical
+cap consumption and the amount-specific service ratio. Recheck Tny §§22,
+39,43, Vhr §56, historical EKHO Act and ELTE textbook pp. 90–91,98. No
+explicit EKHO service numerator established. Two test-only sensitivity
+regressions compare ordinary, converted and original-base arithmetic and
+partition 49 low-wage discrepancies (7 complex, 30 pre-floor, 12 modern
+floor); existing compatibility counts unchanged. The 2015 ordinary
+bonus-inclusive full-service candidate does not depend on the EKHO
+numerator. No production calculation, evidence status, release or export
+change. Next investigate that narrower ordinary base evidence before
+conditional EKHO proportional-service composition.

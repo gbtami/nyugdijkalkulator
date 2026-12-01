@@ -1157,3 +1157,16 @@ rather than evidence of a particular historical regime. The Phase 301 matrix
 shows 51 deliberately withheld legacy-only labelled observations with every
 other observation unchanged. Independent authority and authentic-document
 validation, proportional-service evidence and release gates remain open.
+
+Phase 303 **EKHO / SRV / ORD (D/U unchanged)**: for a 2026 award, distinguish
+EKHO Act §3 tax eligibility, Tny §22(1)(g) pension earnings conversion, and
+Tny §39 / Vhr §56 amount-service ratio. See EKHO and PROPORTIONAL-SERVICE
+Phase 303 for versioned NJT references and ELTE pp. 90–91,98. Neither the
+historical cap consumption nor the 50%/61% earnings conversion uniquely
+establishes the service numerator for concurrent or separately insured
+EKHO. The ordinary taxable/contributory bonus threshold is a narrower
+candidate supported by the textbook's discussion of eligible regular and
+nonregular income; verify source/base semantics before implementation.
+Post-August 2020 contribution floor and historical eligibility remain
+separate. Synthetic numerator sensitivity is not legal validation or
+an actual pension estimate. No new rule, runtime, release or export gate.

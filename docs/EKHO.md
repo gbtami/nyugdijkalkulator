@@ -841,3 +841,51 @@ amounts differ. See LEGACY-RETIREMENT Phase 302 for the immutable matrix
 comparison and confirmation/export checks. No change to conversion, netting,
 service, statutory rates, or release gates. Proportional-service and owner
 ceiling evidence remain unresolved.
+
+## Phase 303 — distinguish EKHO pension earnings from service bases
+
+Audit only, for the existing 2026 award and 2006–2026 EKHO income-year
+scope. Relevant sources (no new evidence promotion):
+
+- [Tny, 2026-09-27 text](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103),
+  §§4(1)(c), 22(1)(g)–(h), 39(1), 43(1): the 50% (2006–07) / 61%
+  (from 2008) pension earnings rule for the 15% individual EKHO is explicit
+  in §22. The §39 test concerns the applicable contribution-bearing earnings
+  and underlying insurance relationship, not explicitly the §22 conversion.
+- [Vhr §56(1)–(2), 2026-01-01 text](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.100):
+  relationship/year minimum reference and upward rounding. No EKHO-specific
+  service numerator is expressly identified in this provision.
+- [EKHO Act, original text](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.0),
+  §§4, 8–9, 12–14; [2012 historical text](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.13),
+  §§3(4), 3(7), 12, 13(7); [consolidated text](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00).
+  Tax election limits, contribution assessment, historical contribution cap
+  consumption and pension earnings conversion serve different purposes.
+  The historical 50% capped treatment, and original-base cap consumption
+  after 2007, do not establish the proportional-service numerator.
+  Section 3(4) allows a proportionately reduced annual revenue limit when
+  ordinarily taxed income falls below the annual minimum; §3(7) addresses
+  monthly employment minimums separately, with exceptions. Low annual
+  ordinary wages alone do not prove an invalid EKHO election. Do not infer
+  monthly payroll allocation, declarations or eligibility from annual data.
+- [Koncz–Pánczél, ELTE textbook (2021)](https://www.eltereader.hu/media/2021/01/Koncz_Panczel_Bevezetes-a-magyar-tarsadalombiztositasi-nyugellatasok-rendszerebe_WEB.pdf),
+  printed pp. 90–91 (eligible concurrent proportional earnings pooled;
+  ordinary regular and nonregular earnings; full nonproportional coverage
+  independently protects service), p. 98 (EKHO earnings conversion). No
+  explicit worked EKHO proportional-service example located in this audit.
+
+Neither inclusion of the entire original EKHO base, inclusion of the
+converted pension earnings nor categorical exclusion from the §39 numerator
+has been uniquely established by these sources. The converted-base analogy
+is a hypothesis, not a statutory formula. Do not confuse an EKHO tax regime
+with an underlying insured relationship. For independently insured EKHO,
+first establish the actual relationship category, recognised dates and
+qualifying bases; for earnings-only records, do not create new insurance
+or infer payment dates. Preserve the existing converted-earnings and ceiling
+screens and separate entitlement, amount service and divisor. The Tbj.
+(2019 CXXII) §27(2)–(3) employment floor and §104(7) 2020 transition, alongside
+Tny §22(1)(h), require a separate historical monthly evidence audit; do not
+extrapolate the pre-floor annual base to September 2020 onwards.
+
+See PROPORTIONAL-SERVICE and LEGACY-RETIREMENT Phase 303 for arithmetic
+sensitivity and audit partition. No new runtime service assumption, rates,
+calculation path, document provenance requirement or release approval.

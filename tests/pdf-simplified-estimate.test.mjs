@@ -9499,3 +9499,51 @@ for(const [y,label,reason] of [
   assert.equal(!!previewFind(view,n=>n.tag==='button'&&['EKHO feltételes számítása',`${y}: EKHO feltételes számítása`].includes(n.textContent)),false);
   assert.deepEqual(r,copy);
 });
+
+// Phase 303: arithmetic sensitivity only, NOT an EKHO service-base rule.
+// A different numerator must not be silently selected by migration.
+test('phase 303 hypothetical EKHO service-base sensitivity',()=>{
+  const cases=[
+    [2007,600000,200000,100000,786000,365,[279,326,365]],
+    [2008,600000,200000,122000,828000,366,[266,320,354]],
+    [2017,600000,1000000,610000,1530000,365,[144,289,365]],
+    [2015,1300000,1000000,610000,1260000,365,[365,365,365]],
+  ];
+  for(const [y,ordinary,original,converted,minimum,insured,expected] of cases) {
+    const traces=[0,converted,original].map(extra=>wholeMonthService(`${y}-01-01`,`${y}-12-31`,ordinary+extra));
+    assert.ok(traces.every(t=>t.minimumWageTotal===minimum&&t.insuredDays===insured));
+    assert.deepEqual(traces.map(t=>t.amountDays),expected,String(y));
+  }
+});
+
+test('phase 303 partition low-wage audit and pre-floor arithmetic sensitivity',()=>{
+  const baseline=JSON.parse(readFileSync(new URL('./fixtures/phase-301-ekho-observations.json',import.meta.url),'utf8'));
+  const groups={complex:0,preFloor:0,modernFloor:0,ownerCap:0};
+  const full=[0,0,0,0],distinct=[0,0,0,0];
+  const minima={2015:1260000,2016:1332000,2017:1530000,2018:1656000,2019:1788000};
+  for(const {y,label,l} of phase301EkhoCases()) {
+    if(!label.startsWith('wage/')||baseline.results[`${y}/${label}`].outcome!=='legacy-only')continue;
+    if(y===2011&&label==='wage/3600000/0'){groups.ownerCap++;continue;}
+    if(y<2015){groups.complex++;continue;}
+    if(y>=2020){groups.modernFloor++;continue;}
+    groups.preFloor++;
+    const wage=l.earnings.find(r=>r.start.startsWith(`${y}-`)&&r.category==='employee');
+    const ekho=l.earnings.find(r=>r.start.startsWith(`${y}-`)&&r.category==='ekho');
+    // These are synthetic amount variations, not corroborated payroll bases.
+    assert.equal(wage.paidPensionContribution,360000);
+    assert.equal(ekho.contributionBase,1000000);
+    const ordinary=wage.regular+wage.bonus,insured=y===2016?366:365;
+    const traces=[0,610000,1000000].map(extra=>wholeMonthService(`${y}-01-01`,`${y}-12-31`,ordinary+extra));
+    assert.ok(traces.every(t=>t.minimumWageTotal===minima[y]&&t.insuredDays===insured));
+    const values=traces.map(t=>t.amountDays);
+    full[values.filter(d=>d===insured).length]++;
+    distinct[new Set(values).size]++;
+    const r=get(l),entry=year(r,y);
+    assert.ok(ekhoScenario(r,entry));
+    assert.equal(composedEkhoPreparation(r,entry),undefined);
+    assert.equal(composedMixedRegimePreparation(r,entry),undefined);
+  }
+  assert.deepEqual(groups,{complex:7,preFloor:30,modernFloor:12,ownerCap:1});
+  assert.deepEqual(full,[13,6,10,1]);
+  assert.deepEqual(distinct,[0,1,10,19]);
+});
