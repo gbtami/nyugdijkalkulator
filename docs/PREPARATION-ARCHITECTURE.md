@@ -755,3 +755,27 @@ restrictions. No count-only allocation or unresolved partial recognition,
 no arbitrary wage anchor and no new legal formula. EFO/mixed integration
 and legacy fixtures with additional payment/absence conflicts remain open.
 See OVERLAPPING-EARNINGS and LEGACY-RETIREMENT.
+
+### Phase 268 — EFO and mixed distinct wage integration
+
+The EFO and mixed preparation paths now consume `distinctOverlappingWages`
+when there are more ordinary wage records than ordinary insurance anchors.
+Each path checks anchor-only minimums before adding extras to the ledger;
+extras do not supply coverage, service, or monthly-floor evidence. In mixed
+composition the wage/EKHO union minimum also excludes extra payments. Keep
+family-specific historical cap and payment restrictions, including the
+2006–07 EKHO half-base cap and EFO outside the cap. The same distinct wage
+and exact absence scopes are required; unknown absences retain their own
+scope and 1997–2012 boundary (within the caller's effective years).
+
+For mixed exact absences, require the distinct wage group, disjoint insurance
+relationships, and no special payment covering any absence date. Build the
+reviewed divisor from the matched anchor's paid intervals (subtract exact
+reconciled absences), and separately compute non-EFO paid coverage for the
+historical cap. Check the divisor against both the calendar geometry minus
+absence days and the incremental day accounting. Recognised service is not
+reduced twice. Mixed overlaps without absences still use the existing unique
+service reconciliation. Existing EFO disjoint insurance and exact independent
+EFO conditions remain unchanged. No general mixed single-wage absence path,
+count-only allocation, concurrent absence allocation, or adapter removal.
+See OVERLAPPING-EARNINGS. No new legal interpretation or release approval.

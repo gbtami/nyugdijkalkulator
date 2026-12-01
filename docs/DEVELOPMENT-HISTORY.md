@@ -903,3 +903,14 @@ sources, aggregate reference parity, coverage audit and official export.
 No new legal rule, evidence promotion or adapter removal. Original legacy
 fixtures with conflicting dates/recognition or ambiguous anchors remain
 blocked on the general path. See OVERLAPPING-EARNINGS and LEGACY-RETIREMENT.
+
+### Phase 268 — EFO and mixed-regime distinct wage integration
+
+Reuse the shared wage identity and exact absence preparation in the last two
+general income paths. Additional wages supply monetary cells but no paid days,
+minimum or monthly floor evidence. Mixed exact absence geometry requires
+disjoint insurance, rejects special payments covering absences and computes
+separate divisor and non-EFO ceiling unions. Retain all effective-date,
+service, family ceiling, acceptance and export safeguards. Add synthetic
+historical/modern comparisons, scope, UI, negative and cap-boundary tests.
+No adapter removal or new legal rule. See OVERLAPPING-EARNINGS.

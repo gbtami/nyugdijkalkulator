@@ -187,3 +187,33 @@ Do not treat their annual numeric results as proof of the additional
 payment or absence hypotheses. All legacy adapters remain. New synthetic
 comparisons to equivalent single-payment reference histories establish
 software netting parity, not authentic record identity or award validation.
+
+## Phase 268 — EFO and mixed-regime integration
+
+All five general preparation paths (ordinary, mandate, EKHO, EFO and mixed)
+now reuse the phase 265/267 distinct wage component. For EFO the applicable
+income interval remains August 2010–2026; for mixed composition 2006–2026
+with the existing family-specific effective dates and at least two special
+income families. A 2026 award remains required. Extra wage payments contribute
+money only; the unique anchors establish minimum, floor and paid-day evidence.
+The original wage reports and monetary source references remain intact.
+
+Mixed absence support is intentionally limited to the exact distinct-wage
+hypothesis with disjoint insurance intervals and no special payment crossing
+any absence date. Subtract the reconciled dates from each owner's earning
+intervals in the existing reviewed divisor and from the non-EFO cap union;
+leave recognised entitlement service unchanged. Historical unknown absences
+remain amount-free, exactly dated, and separately scoped. EFO standalone
+retains its existing disjoint insurance restrictions and rejects any EFO
+payment overlapping an ordinary absence. The separate modern floor scopes
+include the matching anchor and absence records where applicable.
+
+Tests compare aggregate reference histories and check independently invented
+historical/modern years, reduced-cap boundaries, missing scopes, malformed
+records, low anchors, exact and unidentified absence treatment, independent
+source accounting, mixed overlap without absence, UI, coverage audit and
+blocked official export. These are software checks, not independent legal
+validation. Same-window anchors, additional payments spanning absences,
+concurrent insurance with absences, unresolved recognition and the original
+legacy-specific conflicts remain open. No D/U evidence promotion or release
+change; no new legal sources needed for this composition-only extension.

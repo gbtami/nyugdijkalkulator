@@ -2,7 +2,8 @@ import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
 import {emptyOrZero,positiveMoney,inclusiveSpan,withinCalendarYear} from './preparation-evidence.js';
-import {combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship} from './ordinary-absence.js';
+import {combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship,ordinaryAbsenceRows,unidentifiedAbsenceCandidate,unidentifiedAbsenceScope} from './ordinary-absence.js';
+import {distinctOverlappingWages,type DistinctWageAbsenceTrace} from './overlapping-wage-composition.js';
 import {ordinaryDailyCeiling} from './ordinary-money.js';
 import {efoIntervalBaseCandidates} from './casual-employment-reference.js';
 import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision,type AccountedMonetaryCell} from './preparation-contracts.js';
@@ -10,6 +11,7 @@ import {reconciledConcurrentService} from './concurrent-baseline.js';
 import type {PensionRow} from '../pension.js';
 
 export interface ComposedEfoTrace {
+  wageOverlapDays?:number;wageAbsences?:DistinctWageAbsenceTrace;assumedUnidentifiedAbsenceDays?:number;
   salary:number;bonus:number;efoBase:number;efoDays:number;records:number;days:number;
   monetaryCells:readonly AccountedMonetaryCell[];assumedOrdinaryFloor:boolean;
   additionalEfoDays?:number;historicalCeiling?:{ordinaryGross:number;ordinaryDays:number;ordinaryLimit:number};
@@ -41,15 +43,17 @@ export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview)
   const {year,issues}=entry;
   const capped=year>=2010&&year<=2012;
   if(year<2010||year>2026||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&(!reconciledConcurrentService(review,true,true,true)||review.concurrentService!.overlapYears.includes(year)))||entry.conditionalSources.length||
-    !issues.includes('casual-employment-unresolved')||issues.some(i=>!['casual-employment-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','partial-document-year','missing-earnings',...(capped?['mixed-ceiling']:[])].includes(i)))return;
-  const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'),efo=earnings.filter(r=>r.category==='casual-employment');
+    !issues.includes('casual-employment-unresolved')||issues.some(i=>!['casual-employment-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','unpaid-unmatched','partial-document-year','missing-earnings',...(capped?['mixed-ceiling']:[])].includes(i)))return;
+  const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),efo=earnings.filter(r=>r.category==='casual-employment');
+  const {absences,unidentified}=ordinaryAbsenceRows(year,earnings);
   const ordinaryInsurance=insurance.filter(i=>i.category==='employee'),efoInsurance=insurance.filter(i=>i.category==='casual-employment');
-  if(ordinaryInsurance.length!==wages.length||ordinaryInsurance.length+efoInsurance.length!==insurance.length||!efo.length||wages.length+absences.length+efo.length!==earnings.length||
+  const wageGroup=wages.length>ordinaryInsurance.length?distinctOverlappingWages(year,ordinaryInsurance,wages,absences):undefined;
+  if((ordinaryInsurance.length!==wages.length&&!wageGroup)||((unidentified.length||issues.includes('unpaid-unmatched'))&&!wageGroup)||ordinaryInsurance.length+efoInsurance.length!==insurance.length||!efo.length||wages.length+absences.length+efo.length!==earnings.length||
     insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
     [...insurance,...earnings].some(r=>special(r)||!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start)||
     insurance.some(i=>absenceHint(i)||!emptyOrZero(i.tenHourWorkdays??null)||
       (i.category==='employee'?i.casualEmploymentEvidence:!i.casualEmploymentEvidence||i.recognisedDays!==inclusiveSpan(i)))||
-    wages.some(w=>w.casualEmploymentEvidence||absenceHint(w)||!emptyOrZero(w.unpaidDays)||(capped&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!ordinaryAbsenceKind(a)))return;
+    wages.some(w=>w.casualEmploymentEvidence||absenceHint(w)||!emptyOrZero(w.unpaidDays)||(capped&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!ordinaryAbsenceKind(a)&&!unidentifiedAbsenceCandidate(year,a)))return;
   const allOrdered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
   if(allOrdered.some((i,k)=>k>0&&i.start<=allOrdered[k-1]!.end))return;
   const ordered=allOrdered.filter(i=>i.category==='employee');
@@ -57,10 +61,10 @@ export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview)
   let salary=0,days=0,efoBase=0,efoDays=0,additionalEfoDays=0,ordinaryBonus=0,ordinaryCalendarDays=0,ordinaryNonContributoryDays=0;
   const usedEfoInsurance=new Set<SourceRow>(),additionalSources:AssumptionScope['sources'][number][]=[];
   for(const i of ordered) {
-    const matching=wages.filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
+    const matching=(wageGroup?.anchors??wages).filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(matching.length!==1||[...matching,...owned].some(r=>used.has(r)))return;
     const w=matching[0]!;
-    const component=prepareOrdinaryRelationship(year,i,w,owned,capped);
+    const component=prepareOrdinaryRelationship(year,i,w,owned,capped||!!wageGroup,!!wageGroup);
     if(component.status!=='prepared'||component.proportionalService)return;
     [w,...owned].forEach(r=>used.add(r));
     decisions.push(...component.trace.monetaryCells);salary+=component.row.regular;days+=component.row.days;
@@ -72,8 +76,9 @@ export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview)
     paidPeriods.push(w);
     if(component.trace.modernFloor?.mode==='assumed-no-monthly-uplift')floorSources.push({table:'insurance',page:i.page,serial:i.serial},...[w,...owned].map(({page,serial})=>({table:'earnings' as const,page,serial})));
   }
-  if(used.size!==wages.length+absences.length)return;
   if(!combinedOrdinaryMinimum(year,ordered,salary))return;
+  if(wageGroup) {wageGroup.extras.forEach(w=>used.add(w));decisions.push(...wageGroup.decisions);salary+=wageGroup.extraRegular;}
+  if(used.size!==wages.length+absences.length)return;
   let last='';
   for(const r of [...efo].sort((a,b)=>a.start.localeCompare(b.start))) {
     const component=efoMonetaryComponent(r);
@@ -101,10 +106,12 @@ export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview)
   const ledger=accountMonetaryCells(earnings,decisions);
   if(ledger.status!=='complete'||ledger.totals.regular+ledger.totals.bonus+ledger.totals.exempt>1e12)return;
   const scopes:AssumptionScope[]=[{year,rule:'composed-efo-netting',sources:annualSourceRefs(review,year)}];
+  if(wageGroup) {scopes.push(wageGroup.scope);if(wageGroup.absenceScope)scopes.push(wageGroup.absenceScope);}
+  if(unidentified.length)scopes.push(unidentifiedAbsenceScope(review,year));
   if(historicalCeiling)scopes.push({year,rule:'composed-efo-historical-ceiling',sources:annualSourceRefs(review,year)});
   if(additionalSources.length)scopes.push({year,rule:'composed-efo-independent-days',sources:additionalSources});
   if(floorSources.length)scopes.push({year,rule:'composed-efo-ordinary-floor',sources:floorSources});
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:ledger.totals.regular,bonus:ledger.totals.bonus,exempt:ledger.totals.exempt,days,...(historicalCeiling?{capAlreadyApplied:true,capDays:historicalCeiling.ordinaryDays,assumedEfoOutsideCap:efoBase}:{})},
-    trace:{salary,bonus:ledger.totals.bonus,efoBase,efoDays,records:efo.length,days,monetaryCells:ledger.cells,assumedOrdinaryFloor:floorSources.length>0,...(historicalCeiling?{historicalCeiling}:{}),...(additionalEfoDays?{additionalEfoDays}:{})},scopes};
+    trace:{salary,...(wageGroup?{wageOverlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),bonus:ledger.totals.bonus,efoBase,efoDays,records:efo.length,days,monetaryCells:ledger.cells,assumedOrdinaryFloor:floorSources.length>0,...(historicalCeiling?{historicalCeiling}:{}),...(additionalEfoDays?{additionalEfoDays}:{})},scopes};
 }

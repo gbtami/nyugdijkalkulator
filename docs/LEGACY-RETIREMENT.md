@@ -216,3 +216,14 @@ still have independent blockers; see OVERLAPPING-EARNINGS phase 267.
 No adapter removed, evidence promotion or release change. Next: EFO and
 mixed-regime integration with the reusable wage-payment component, then
 revisit the remaining payment ownership and absence coverage gaps.
+
+## Phase 268 — integrate distinct wages into EFO and mixed preparation
+
+The two remaining general callers now consume the shared distinct-wage
+component with its existing acceptance scopes, including exactly reconciled
+absences under the restrictions in OVERLAPPING-EARNINGS phase 268. No
+legacy adapter has been removed. The original 2003 wage anchor ambiguity,
+2010 mandate and 2011–2013 EKHO payment/absence conflicts remain unresolved.
+Next: audit same-window wage ownership and payments spanning absence dates
+before any further adapter retirement. Retain the evidence classifications
+and official-export/public-release gates.

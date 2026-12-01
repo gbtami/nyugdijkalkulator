@@ -229,7 +229,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
   if(years.some(y=>y.status==='partial-insurance-baseline'&&y.trace.modernFloor)) assumptions.push('confirmed-modern-ordinary-absence');
   if(years.some(y=>y.status==='partial-insurance-baseline'&&y.trace.transitionCeiling)) assumptions.push('confirmed-transition-ordinary-absence');
   if(years.some(y=>y.status==='partial-insurance-baseline'&&y.trace.ceilingDays!==undefined)) assumptions.push('confirmed-capped-ordinary-absence');
-  if(years.some(y=>((y.status==='partial-insurance-baseline'&&y.trace.ceilingDays!==undefined)||y.status==='overlapping-wage-scenario'||y.status==='composed-mandate-scenario'||y.status==='ekho-scenario'&&!!y.trace.monetaryCells)&&y.trace.assumedUnidentifiedAbsenceDays!==undefined)) assumptions.push('confirmed-unidentified-non-earning-absence');
+  if(years.some(y=>((y.status==='partial-insurance-baseline'&&y.trace.ceilingDays!==undefined)||y.status==='overlapping-wage-scenario'||y.status==='composed-mandate-scenario'||y.status==='mixed-regime-scenario'||y.status==='concurrent-efo-scenario'||y.status==='ekho-scenario'&&!!y.trace.monetaryCells)&&y.trace.assumedUnidentifiedAbsenceDays!==undefined)) assumptions.push('confirmed-unidentified-non-earning-absence');
   if(years.some(y=>y.status==='mixed-benefit-baseline'&&!y.trace.exclusionOnly)) assumptions.push('mixed-benefit');
   if(years.some(y=>y.status==='mixed-benefit-baseline'&&y.trace.exclusionOnly)) assumptions.push('historical-gyes-exclusion');
   if(years.some(y=>y.status==='benefit-baseline'&&!y.trace.exclusionOnly)) assumptions.push('isolated-benefit');
@@ -267,7 +267,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
   if(years.some(y=>y.status==='concurrent-efo-scenario'))assumptions.push('confirmed-concurrent-efo-scenario');
   if(years.some(y=>y.status==='concurrent-efo-scenario'&&y.trace.historicalCeiling))assumptions.push('confirmed-efo-historical-ceiling');
   if(years.some(y=>y.status==='concurrent-efo-scenario'&&(y.trace.additionalEfoDays??0)>0))assumptions.push('confirmed-independent-efo-days');
-  if(years.some(y=>(y.status==='overlapping-wage-scenario'||y.status==='composed-mandate-scenario'||y.status==='ekho-scenario')&&y.trace.wageAbsences))assumptions.push('confirmed-distinct-wage-exact-absences');
+  if(years.some(y=>(y.status==='overlapping-wage-scenario'||y.status==='composed-mandate-scenario'||y.status==='ekho-scenario'||y.status==='mixed-regime-scenario'||y.status==='concurrent-efo-scenario')&&y.trace.wageAbsences))assumptions.push('confirmed-distinct-wage-exact-absences');
   if(years.some(y=>y.status==='overlapping-wage-scenario'))assumptions.push('confirmed-overlapping-wage-scenario');
   if(years.some(y=>y.status==='ekho-scenario'&&!y.trace.monetaryCells))assumptions.push('confirmed-ekho-scenario');
   if(years.some(y=>y.status==='ekho-scenario'&&y.trace.monetaryCells))assumptions.push('confirmed-composed-ekho-scenario');

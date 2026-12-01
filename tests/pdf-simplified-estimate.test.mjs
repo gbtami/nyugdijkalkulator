@@ -7379,3 +7379,89 @@ test('phase 267 modern floor scope includes absence evidence and rejects wrong c
   assert.ok(c.scopes.find(s=>s.rule==='distinct-wage-ordinary-floor').sources.some(s=>s.table==='earnings'&&s.serial===990));
   l.serviceStatements[0].days++;const wrong=get(l);assert.equal(composedOverlappingWagePreparation(wrong,year(wrong,2024)),undefined);
 });
+
+// Phase 268: reuse wage anchors, monetary ledger and exact absence evidence
+// in EFO and mixed preparation; extra money never adds days or cap capacity.
+function phase268Career(y,kind,family) {
+  const l=kind?wageAbsenceCareer(y,kind,family==='mixed'?'ekho':'ordinary'):distinctWageCareer(y);
+  if(!kind&&family==='mixed')l.earnings.push(wage(y,{serial:991,category:'ekho',ekhoEvidence:true,start:`${y}-06-01`,end:`${y}-09-30`,regular:null,contributionBase:1000000,paidPensionContribution:y<=2007?40000:39000}));
+  const from=`${y}-08-01`,to=`${y}-08-02`,base=efoIntervalBaseCandidates(from,to).at(-1);
+  l.earnings.push(wage(y,{serial:995,category:'casual-employment',casualEmploymentEvidence:true,start:from,end:to,regular:null,contributionBase:base,paidPensionContribution:base/10}));
+  if(family==='mixed')l.earnings.push(wage(y,{serial:996,category:'contractor',start:`${y}-06-01`,end:`${y}-06-30`,regular:null,contributionBase:100000,paidPensionContribution:10000}));
+  return l;
+}
+const phase268Prepare={efo:composedEfoPreparation,mixed:composedMixedRegimePreparation};
+for(const family of ['efo','mixed'])for(const [y,kind] of [[2010,null],[2012,'unknown'],[2018,'leave'],[2020,null],[2024,'sickness']])test(`phase 268 ${family} distinct wages ${y} ${kind}`,()=>{
+  const l=phase268Career(y,kind,family),r=get(l),entry=year(r,y),c=phase268Prepare[family](r,entry);assert.ok(c,JSON.stringify(entry.issues));
+  const expected=days(`${y}-01-01`,`${y}-12-31`)-(kind?10:0);
+  assert.equal(c.trace.salary,3900000);assert.equal(c.row.days,expected);assert.equal(c.trace.wageOverlapDays,92);
+  assert.equal(c.row.regular,3900000+l.earnings.find(e=>e.serial===995).contributionBase+(family==='mixed'?710000:0));
+  assert.equal(c.trace.monetaryCells.length,entry.sources.length*monetaryFields.length);
+  if(y<=2012)assert.equal(c.row.capDays,expected);
+  assert.equal(c.scopes.some(s=>s.rule===wageAbsenceRule),!!kind);
+  assert.ok(c.scopes.some(s=>s.rule==='distinct-overlapping-wage-payments'));
+  assert.equal(c.scopes.some(s=>s.rule===unknownRule),kind==='unknown');
+  for(const scope of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable',scope.rule);
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.deepEqual(year(p,y).row,c.row);
+  assert.equal(p.input.amountServiceDays,r.recognisedDays);assert.equal(p.input.serviceDays,r.recognisedDays);
+  assert.equal(p.assumptions.includes('confirmed-distinct-wage-exact-absences'),!!kind);
+  assert.equal(p.assumptions.includes('confirmed-unidentified-non-earning-absence'),kind==='unknown');
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.throws(()=>privateMakFill(r,a));
+});
+for(const family of ['efo','mixed'])for(const [name,mutate] of [
+  ['extra crosses leave',l=>l.earnings.find(e=>e.serial===986).end='2012-10-01'],
+  ['EFO crosses leave',l=>Object.assign(l.earnings.find(e=>e.serial===995),{start:'2012-10-01',end:'2012-10-02'})],
+  ['duplicate anchor',l=>Object.assign(l.earnings.find(e=>e.serial===986),{start:'2012-01-01',end:'2012-12-31'})],
+  ['low anchor',l=>l.earnings.find(e=>e.start==='2012-01-01').regular=100],
+  ['duplicate source',l=>l.earnings.find(e=>e.serial===995).serial=986],
+  ['unreconciled service',l=>{l.insurance.find(i=>i.start==='2012-01-01').recognisedDays--;resetComposedService(l);}],
+])test(`phase 268 ${family} rejects ${name}`,()=>{
+  const l=phase268Career(2012,'leave',family);mutate(l);const r=get(l);assert.equal(phase268Prepare[family](r,year(r,2012)),undefined);
+});
+for(const family of ['efo','mixed'])test(`phase 268 ${family} matches equivalent aggregate wage without absences`,()=>{
+  const l=phase268Career(2018,null,family),r=get(l),c=phase268Prepare[family](r,year(r,2018));assert.ok(c);
+  const p=estimatePdfComparison(r,accepted(r,...c.scopes));assert.equal(p.status,'calculated');
+  l.earnings=l.earnings.filter(e=>![985,986].includes(e.serial));l.earnings.find(e=>e.start==='2018-01-01').regular=3900000;
+  const q=get(l),d=phase268Prepare[family](q,year(q,2018));assert.ok(d);assert.deepEqual(c.row,d.row);
+  const v=estimatePdfComparison(q,accepted(q,...d.scopes));assert.equal(v.status,'calculated');assert.deepEqual(p.result.simplified,v.result.simplified);assert.deepEqual(p.result.detailed.calculation,v.result.detailed.calculation);
+});
+for(const family of ['efo','mixed'])test(`phase 268 ${family} reduced cap at exact boundary`,()=>{
+  const l=phase268Career(2012,'leave',family),w=l.earnings.find(e=>e.start==='2012-01-01'),cap=356*21700;
+  w.regular=cap-300000-(family==='mixed'?1100000:0);
+  let r=get(l),c=phase268Prepare[family](r,year(r,2012));assert.ok(c);assert.equal(c.row.capDays,356);assert.equal(netEarnings(c.row).ceiling,cap);
+  w.regular++;r=get(l);assert.equal(phase268Prepare[family](r,year(r,2012)),undefined);
+});
+for(const y of [2006,2007,2008,2009])test(`phase 268 historical mixed distinct wages without EFO ${y}`,()=>{
+  const l=distinctWageCareer(y),e=historicalMixedCareer(y,['contractor','ekho']).earnings.filter(e=>e.category!=='employee');l.earnings.push(...e);
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.equal(c.trace.salary,3900000);assert.equal(c.row.regular,4150000+(y<=2007?500000:610000));
+  assert.equal(c.row.capDays,days(`${y}-01-01`,`${y}-12-31`));assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+for(const family of ['efo','mixed'])test(`phase 268 ${family} UI discloses and accepts distinct wage and absence scopes`,async()=>{
+  const r=get(phase268Career(2012,'unknown',family)),view=await renderPreview(r),label=family==='efo'?'2012: EFO feltételes számítása':'2012: vegyes keresetek feltételes számítása',action=previewFind(view,n=>n.tag==='button'&&n.textContent===label);assert.ok(action);
+  assert.match(previewText(view),/külön kifizetésnek tekintjük, nem helyesbítésnek/);assert.match(previewText(view),/a további munkabérsorok nem fedhetik ezeket a napokat/);assert.match(previewText(view),/a távollét jogcíme nem igazolt/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/10 nap nem azonosított távollét/);assert.match(previewText(view.replacement),/Feltételes számítás: 2012/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('phase 268 mixed overlap with distinct wages still reconciles unique service',()=>{
+  const l=overlappingMixedCareer(2021);l.earnings.push(wage(2021,{serial:985,start:'2021-03-01',end:'2021-04-30',regular:200000,paidPensionContribution:20000}));
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,2021));assert.ok(c,JSON.stringify(year(r,2021).issues));assert.equal(c.trace.salary,2000000);assert.equal(c.row.days,244);assert.equal(c.trace.overlapDays,62);assert.equal(c.trace.wageOverlapDays,61);
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,...c.scopes)).status,'prepared');
+});
+for(const family of ['efo','mixed'])test(`phase 268 ${family} independent EFO days do not enlarge reduced historical ceiling`,()=>{
+  const l=phase268Career(2012,'leave',family),w=l.earnings.find(e=>e.start==='2012-01-01'),i=l.insurance.find(e=>e.start===w.start),e=l.earnings.find(e=>e.serial===995);
+  w.end='2012-11-30';i.end=w.end;i.recognisedDays=days(i.start,i.end)-10;
+  Object.assign(e,{start:'2012-12-01',end:'2012-12-02'});l.insurance.push(insurance(e,{category:'casual-employment',casualEmploymentEvidence:true}));resetComposedService(l);
+  const capDays=325,cap=capDays*21700;w.regular=cap-300000-(family==='mixed'?1100000:0);
+  let r=get(l),c=phase268Prepare[family](r,year(r,2012));assert.ok(c,JSON.stringify(year(r,2012).issues));assert.equal(c.row.days,327);assert.equal(c.row.capDays,capDays);assert.equal(netEarnings(c.row).ceiling,cap);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  w.regular++;r=get(l);assert.equal(phase268Prepare[family](r,year(r,2012)),undefined);
+});
+test('phase 268 mixed exact absences do not relax cross-category insurance overlap guard',()=>{
+  const l=phase268Career(2012,'leave','mixed'),m=l.earnings.find(e=>e.serial===996);
+  m.contributionBase=200000;m.paidPensionContribution=20000;
+  l.insurance.push(insurance(m,{category:'contractor'}));resetEkhoUniqueService(l);
+  const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2012)),undefined);
+});
