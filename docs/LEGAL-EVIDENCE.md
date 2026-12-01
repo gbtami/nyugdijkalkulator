@@ -862,3 +862,13 @@ and scoped timing hypothesis are unchanged. Implementation:
 and UI; synthetic regression tests in `pdf-simplified-estimate.test.mjs`.
 No independent official amount comparison or authentic PDF validation;
 legal evidence and release/export gates unchanged.
+
+Phase 266 **SRV / ORD-42 / ORD-25 (D/U unchanged)**: generalise the Phase
+170/171 exact unidentified non-earning absence hypothesis within the existing
+1997–2012 daily-cap ordinary income interval (EKHO from 2006), for 2026 awards.
+See [PARTIAL-INSURANCE phase 266](PARTIAL-INSURANCE.md#phase-266--scoped-unidentified-non-earning-interval-composition)
+for source links, exact acceptance and ownership conditions, effective-interval
+limitations, exclusions and tests. Reuse the historical cap and award-date
+service/divisor provisions; no new verified legal rule, rate, actual absence
+classification or historical withholding settlement. Independent authentic
+and official comparison outstanding, release/export restrictions unchanged.

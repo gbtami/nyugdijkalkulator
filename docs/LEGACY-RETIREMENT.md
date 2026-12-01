@@ -186,3 +186,18 @@ rather than choosing an anchor by amount/order. No adapter is deleted.
 The 2011–2013 EKHO and 2010 mandate absence/payment combinations still need
 absence and payment reconciliation. EFO/mixed composition integration remains
 pending. See [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md#phase-265--reusable-distinct-wage-payment-component).
+
+## Phase 266 — unidentified absence composition
+
+The 2007 historical unpaid-leave and 2004 concurrent mandate reference
+fixtures now have composed alternatives. Annual netting, divisor, service
+and final simplified/detailed calculation parity is regression-tested; the
+composed annual cap days and separate scoped assumptions remain explicit.
+Retain both legacy adapters until a compatibility audit and acceptance
+migration. The unidentified 2012 EKHO reference still has overlapping wage
+reports and an EKHO envelope overlapping leave; it is not yet a common case.
+New simpler EKHO cases support exact unidentified ordinary absences only
+outside EKHO payment periods. No statutory reclassification, guessed residual
+absence dates or weakened minimum/ceiling guard. Next: combine distinct wage
+payment identity with absence reconciliation (including unresolved ownership
+and special-payment overlap). See PARTIAL-INSURANCE phase 266.

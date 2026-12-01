@@ -6848,7 +6848,6 @@ for(const y of [1997,1998,2006])test(`legacy retirement audit: mandate common di
 });
 for(const [y,rule,fixture,legacy,composed] of [
   ...[1997,1998,2006].map(y=>[y,'concurrent-mandate',()=>concurrentMandateCareer(y),concurrentMandateScenario,composedMandatePreparation]),
-  [2004,'concurrent-mandate',partialMandateCareer,concurrentMandateScenario,composedMandatePreparation],
   [2010,'concurrent-mandate',mixed2010Career,concurrentMandateScenario,composedMandatePreparation],
   [2011,'ekho',mixedEkho2011Career,ekhoScenario,composedEkhoPreparation],
   [2012,'ekho',cappedEkhoCareer,ekhoScenario,composedEkhoPreparation],
@@ -6882,7 +6881,6 @@ for(const [y,fixture] of [[2000,leave2000Career],[2009,historicalLeaveCareer]])t
 // These families are outside the current general components. Check all
 // remaining LegacyAssumptionRule values, not just the monetary families.
 for(const [y,rule,fixture,status] of [
-  [2007,'historical-unpaid-leave',unidentifiedAbsenceCareer,'partial-insurance-baseline'],
   [2002,'overlapping-wages',()=>overlapWageCareer(2002),'overlapping-wage-scenario'],
   [1995,'cooperative',()=>cooperativeCareer(1995),'cooperative-scenario'],
   [1996,'sequential-1996',sequentialHistory,'sequential-1996-scenario'],
@@ -7177,4 +7175,105 @@ test('distinct wage scope and Hungarian UI offer agree, modern floor separately 
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {button.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2024/);assert.match(previewText(view.replacement),/Átfedő munkabér \(feltételes\)/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Phase 266: exact, non-earning unidentified intervals; never relabel the PDF.
+const unknownRule='unidentified-non-earning-absence';
+function unidentifiedOrdinaryFixture(y,category='other') {
+  const l=partialLeaveCareer(y),w=l.earnings.find(w=>w.start===`${y}-01-01`);
+  w.regular=3600000;w.paidPensionContribution=300000;
+  const a=l.earnings.at(-1);delete a.unpaidLeave;a.category=category;
+  return l;
+}
+for(const y of [2006,2008,2012])for(const category of ['other','unpaid'])test(`phase 266 exact unidentified ${category} ${y}`,()=>{
+  const l=unidentifiedOrdinaryFixture(y,category),r=get(l),copy=structuredClone(r),entry=year(r,y),c=ordinaryAbsencePreparation(r,entry),scope=ordinaryAbsenceScope(r,entry);
+  assert.equal(c.status,'prepared',JSON.stringify({issues:entry.issues,c}));assert.equal(scope.rule,unknownRule);
+  assert.equal(c.row.days,days(`${y}-01-01`,`${y}-12-31`)-10);assert.equal(c.row.capDays,c.row.days);
+  assert.equal(c.trace.assumedUnidentifiedAbsenceDays,10);assert.equal(c.trace.monetaryCells.length,2*monetaryFields.length);
+  assert.equal(c.proportionalService,undefined);
+  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,{...scope,rule:'capped-ordinary-absence'})),y).status,'unavailable');
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,{...scope,sources:scope.sources.slice(1)})),y).status,'unavailable');
+  const a=accepted(r,scope),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.ok(p.assumptions.includes('confirmed-unidentified-non-earning-absence'));
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.throws(()=>privateMakFill(r,a),/Historical unpaid leave scenario/);assert.deepEqual(r,copy);
+});
+test('phase 266 legacy 2007 unknown absence agrees with composed calculation',()=>{
+  const r=get(unidentifiedAbsenceCareer()),entry=year(r,2007),old=partialInsuranceBaseline(r,entry,true),next=ordinaryAbsencePreparation(r,entry),scope=ordinaryAbsenceScope(r,entry);
+  assert.equal(next.status,'prepared');assert.equal(scope.rule,unknownRule);assert.equal(next.trace.assumedUnidentifiedAbsenceDays,5);
+  assert.deepEqual(netEarnings(old.row),netEarnings(next.row));assert.equal(old.trace.historicalCeiling,next.trace.historicalCeiling);
+  const a=estimatePdfComparison(r,[2007]),b=estimatePdfComparison(r,accepted(r,scope));
+  assert.equal(a.status,'calculated');assert.equal(b.status,'calculated');assert.deepEqual(a.result.simplified,b.result.simplified);assert.deepEqual(a.result.detailed.calculation,b.result.detailed.calculation);
+});
+test('phase 266 legacy 2004 mandate agrees with composed calculation',()=>{
+  const r=get(partialMandateCareer()),{next}=auditComparable(r,2004,'concurrent-mandate',concurrentMandateScenario,composedMandatePreparation);
+  assert.equal(next.trace.assumedUnidentifiedAbsenceDays,10);assert.ok(next.scopes.some(s=>s.rule===unknownRule));
+});
+for(const y of [2006,2007,2008,2012])test(`phase 266 EKHO and independent unidentified wage absence ${y}`,()=>{
+  const l=ekhoCareer(y),i=l.insurance.find(r=>r.start===`${y}-01-01`),e=l.earnings.at(-1);
+  i.recognisedDays-=5;resetComposedService(l);
+  l.earnings.push(wage(y,{serial:91,category:'unpaid',start:`${y}-10-01`,end:`${y}-10-05`,regular:null,unpaidDays:5}));
+  e.paidPensionContribution=y<=2007?40000:39000;
+  const r=get(l),c=composedEkhoPreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.equal(c.trace.assumedUnidentifiedAbsenceDays,5);assert.equal(c.row.days,i.recognisedDays);
+  const scope=c.scopes.find(s=>s.rule===unknownRule);assert.ok(scope);assert.equal(c.trace.monetaryCells.length,3*monetaryFields.length);
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,p.input.amountServiceDays);
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.throws(()=>privateMakFill(r,a),/EKHO scenario not representable/);
+  e.end=`${y}-10-01`;const overlap=get(l);assert.equal(composedEkhoPreparation(overlap,year(overlap,y)),undefined);
+});
+test('phase 266 rejects malformed or insufficient unknown absence evidence',()=>{
+  for(const modify of [
+    l=>l.earnings.at(-1).unpaidDays--,
+    l=>l.earnings.at(-1).regular=1,
+    l=>l.earnings.at(-1).paidPensionContribution=1,
+    l=>l.earnings.at(-1).sicknessBenefit=true,
+    l=>l.earnings.at(-1).cooperativeSubtype='member',
+    l=>l.earnings.at(-1).category='ambiguous',
+    l=>l.earnings.at(-1).start='2008-02-30',
+    l=>l.earnings.push({...l.earnings.at(-1),serial:51}),
+    l=>{l.insurance.find(i=>i.start==='2008-01-01').recognisedDays++;resetComposedService(l);},
+    l=>{l.earnings.find(w=>w.start==='2008-01-01').regular=10000;},
+    l=>{l.earnings.find(w=>w.start==='2008-01-01').regular=1e9;},
+    l=>{l.serviceStatements[0].days++;},
+    l=>{l.earnings.pop();},
+  ]) {
+    const l=unidentifiedOrdinaryFixture(2008);modify(l);const r=get(l);
+    assert.equal(ordinaryAbsenceScope(r,year(r,2008)),undefined,modify.toString());assert.equal(year(prepareSimplifiedPdf(r),2008).status,'unavailable');
+  }
+});
+test('phase 266 unidentified absorption does not leak into modern or early regimes',()=>{
+  for(const y of [2013,2021]) {
+    const r=get(unidentifiedOrdinaryFixture(y));assert.equal(ordinaryAbsenceScope(r,year(r,y)),undefined);
+    assert.notEqual(ordinaryAbsencePreparation(r,year(r,y)).status,'prepared');
+  }
+});
+test('phase 266 unknown absence offer explicitly discloses the unresolved cause',async()=>{
+  const r=get(unidentifiedOrdinaryFixture(2008)),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2008: nem azonosított távollét – feltételes számítás');assert.ok(action);
+  assert.match(previewText(view),/a távollét jogcíme nem igazolt/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/10 nap nem azonosított távollét/);assert.match(previewText(view.replacement),/Feltételes számítás: 2008/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('phase 266 first supported year, previous year and partial-period cap boundary',()=>{
+  for(const y of [1996,1997,2012]) {
+    const l=cappedAbsenceCareer(y,'leave','exact',{partial:true,bonus:0}),a=l.earnings.at(-1),w=l.earnings.find(e=>e.serial===80);
+    delete a.unpaidLeave;a.category='other';
+    const cap=(days(w.start,w.end)-7)*dailyLimits229[y-1994];w.regular=cap;
+    const r=get(l),scope=ordinaryAbsenceScope(r,year(r,y));
+    if(y===1996){assert.equal(scope,undefined);continue;}
+    assert.equal(scope.rule,unknownRule);const c=ordinaryAbsencePreparation(r,year(r,y));assert.equal(c.trace.historicalCeiling,cap);
+    w.regular++;const excess=get(l);assert.equal(ordinaryAbsenceScope(excess,year(excess,y)),undefined);
+  }
+});
+test('phase 266 disjoint ordinary owners with exact sickness retain separate recognised and divisor days',()=>{
+  const l=cappedComposedCareer(2008,'exact'),a=l.earnings.find(e=>e.serial===904);delete a.unpaidLeave;a.category='other';
+  const r=get(l),scope=ordinaryAbsenceScope(r,year(r,2008)),c=ordinaryAbsencePreparation(r,year(r,2008));
+  assert.equal(scope.rule,unknownRule);assert.equal(c.status,'prepared');assert.equal(c.trace.assumedUnidentifiedAbsenceDays,4);
+  assert.equal(c.trace.recognisedDays-c.row.days,6);assert.equal(c.trace.relationships.length,3);assert.equal(c.trace.relationships[0].absences[0].serial,904);
+  assert.equal(c.trace.monetaryCells.length,5*monetaryFields.length);
+  assert.equal(estimatePdfComparison(r,accepted(r,scope)).status,'calculated');
+  a.end='2008-05-15';a.unpaidDays=days(a.start,a.end);const unowned=get(l);assert.equal(ordinaryAbsenceScope(unowned,year(unowned,2008)),undefined);
 });

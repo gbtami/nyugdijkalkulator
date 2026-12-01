@@ -730,3 +730,14 @@ Standalone, mandate and EKHO preparation reuse it; their annual ceiling and
 netting calculations remain independent of payment identity. Distinct-payment
 confirmation is record-scoped, not proof of correction provenance. No change
 to the legacy adapters or public release gates. See [OVERLAPPING-EARNINGS](OVERLAPPING-EARNINGS.md).
+
+### Phase 266 — unidentified absence component
+
+`ordinary-absence` can select an exact amount-free, unqualified absence
+interval for the post-1996 capped ordinary regime under a new annual-source
+scoped hypothesis. Ownership and the recognised deficit must reconcile within
+one matched relationship; all monetary cells retain original references.
+Standalone, mandate and EKHO preparation reuse the relationship helper,
+with explicit additional acceptance for the special-income paths. No parser
+reclassification, guessed dates, relaxed payment-overlap guards or new rates.
+See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-266--scoped-unidentified-non-earning-interval-composition).

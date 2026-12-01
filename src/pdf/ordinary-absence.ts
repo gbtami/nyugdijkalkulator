@@ -2,7 +2,7 @@ import type {CalendarInterval} from '../divisor-days.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow,InsuranceRow} from './registry-layout.js';
 import {emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear,validDay,DAY_MS} from './preparation-evidence.js';
-import {annualSourceRefs,preparationScopeValid,accountMonetaryCells,type AccountedMonetaryCell,type AssumptionScope} from './preparation-contracts.js';
+import {annualSourceRefs,preparationScopeValid,accountMonetaryCells,monetaryFields,type AccountedMonetaryCell,type AssumptionScope} from './preparation-contracts.js';
 import {ordinaryDailyCeiling,ordinaryGrossAccounting,ordinaryTransitionCeiling,ordinaryTransitionComposition,ordinaryModernFloor,type TransitionCeilingComponent,type TransitionAllocationBucket} from './ordinary-money.js';
 import {proportionalPeriodService,type ProportionalServiceTrace} from './proportional-service.js';
 import {supportedSickness} from './sickness-evidence.js';
@@ -58,6 +58,7 @@ export interface OrdinaryAbsenceTrace {
   monetaryCells:readonly AccountedMonetaryCell[];
   relationships?:readonly {insurance:{page:number;serial:number};wage:{page:number;serial:number};absences:readonly {page:number;serial:number}[];calendarDays:number;recognisedDays:number;divisorDays:number;paidPeriodMinimum?:number;minimumIsUpperBound?:true;modernFloor?:NonNullable<ReturnType<typeof ordinaryModernFloor>>}[];
   combinedMinimumUpperBound?:number;
+  assumedUnidentifiedAbsenceDays?:number;
 }
 export type OrdinaryAbsencePreparation={status:'not-applicable'}|{status:'unresolved';reason:AbsenceFailure}|{
   status:'prepared';row:PensionRow;trace:OrdinaryAbsenceTrace;proportionalService?:ProportionalServiceTrace;
@@ -66,6 +67,28 @@ const special=(r:SourceRow)=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.ag
 const absenceHint=(r:SourceRow)=>r.unpaidLeave||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit;
 export const ordinaryAbsenceKind=(r:EarningsRow):OrdinaryAbsence['kind']|undefined=>special(r)||r.category!=='unpaid'?undefined:
   supportedSickness(r)?'sickness':r.unpaidLeave&&!r.sicknessBenefit&&!r.accidentSicknessBenefit&&!r.childCareSicknessBenefit?'leave':undefined;
+
+/** A narrow hypothesis about an exact, explicitly reported non-earning
+ * interval, not a parser classification. Neither a missing row nor a
+ * service deficit alone establishes its dates or cause. */
+export const unidentifiedAbsenceRule='unidentified-non-earning-absence';
+export function unidentifiedAbsenceCandidate(year:number,r:EarningsRow):boolean {
+  return year>=1997&&year<=2012&&(r.category==='other'||r.category==='unpaid')&&
+    !special(r)&&!absenceHint(r)&&!r.cooperativeSubtype&&withinCalendarYear(r,year)&&
+    Number.isSafeInteger(r.unpaidDays)&&r.unpaidDays!>0&&r.unpaidDays===inclusiveSpan(r)&&
+    monetaryFields.every(f=>emptyOrZero(r[f]));
+}
+export function ordinaryAbsenceRows(year:number,earnings:readonly EarningsRow[]) {
+  const unidentified=earnings.filter(r=>unidentifiedAbsenceCandidate(year,r));
+  const absences=earnings.filter(r=>r.category==='unpaid'||unidentified.includes(r));
+  return {absences,unidentified};
+}
+export function unidentifiedAbsenceScope(review:RegistryReview,year:number):AssumptionScope {
+  return {year,rule:unidentifiedAbsenceRule,sources:annualSourceRefs(review,year)};
+}
+// Extra diagnostics are permitted only on the explicit unidentified path;
+// callers still account for every source and validate all other categories.
+export const unidentifiedAbsenceIssues=['unrecognised-category','missing-regular','missing-earnings','unpaid-unmatched'];
 
 /** Ordinary regimes (1988–91, 1992–2012 conditional, 2013–19, 2020–26 conditional), 2026 award.
  * These are implementation intervals, not statutory absence cutoffs.
@@ -78,24 +101,25 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
   const early=year>=1988&&year<=1991,capped=year>=1994&&year<=2012,transition=year===1992||year===1993;
   if((!early&&!transition&&!capped&&(year<2013||year>2026))||!review.start.startsWith('2026-')||!issues.some(i=>i==='partially-recognised-insurance'||i==='unpaid-ambiguous'||transition&&i==='early-ceiling'))return {status:'not-applicable'};
   const {insurance,earnings}=sourceRecordsForYear(review,year);
-  const absences=earnings.filter(r=>r.category==='unpaid'),wages=earnings.filter(r=>r.category==='employee');
-  if(!absences.some(a=>absenceHint(a)))return {status:'not-applicable'};
+  const {absences,unidentified}=ordinaryAbsenceRows(year,earnings),wages=earnings.filter(r=>r.category==='employee');
+  if(unidentified.length>1)return fail('unsupported-source');
+  if(!unidentified.length&&!absences.some(a=>absenceHint(a)))return {status:'not-applicable'};
   if(insurance.length!==1||wages.length!==1) {
-    return composeDisjointOrdinary(review,entry,insurance,wages,absences,earnings);
+    return composeDisjointOrdinary(review,entry,insurance,wages,absences,earnings,unidentified.length>0);
   }
   const i=insurance[0]!,w=wages[0]!;
   if(!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
-    issues.some(code=>!['partially-recognised-insurance','insurance-coverage','partial-document-year','unpaid-ambiguous',...(capped?['mixed-ceiling']:[]),...(transition?['early-ceiling']:[])].includes(code))||
+    issues.some(code=>!['partially-recognised-insurance','insurance-coverage','partial-document-year','unpaid-ambiguous',...(capped?['mixed-ceiling']:[]),...(transition?['early-ceiling']:[]),...(unidentified.length?unidentifiedAbsenceIssues:[])].includes(code))||
     insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||wages.length+absences.length!==earnings.length||
     i.category!=='employee'||(i.tenHourWorkdays!==undefined&&!emptyOrZero(i.tenHourWorkdays))||w.start<review.coverage.start||w.end>review.coverage.end||w.end>=review.start||
     [i,w,...absences].some(special)||[i,w].some(absenceHint)||!positiveMoney(w.regular)||!emptyOrZero(w.unpaidDays)||
-    ((capped||transition)&&!positiveMoney(w.paidPensionContribution))||absences.some(a=>!ordinaryAbsenceKind(a)))return fail('unsupported-source');
-  return prepareOrdinaryRelationship(year,i,w,absences);
+    ((capped||transition)&&!positiveMoney(w.paidPensionContribution))||absences.some(a=>!ordinaryAbsenceKind(a)&&!unidentified.includes(a)))return fail('unsupported-source');
+  return prepareOrdinaryRelationship(year,i,w,absences,false,unidentified.length>0);
 }
 
 /** A matched relationship, independent of how many other relationships the
  * annual caller has established. Never annualise tax at this level. */
-export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferAnnualCeiling=false):OrdinaryAbsencePreparation {
+export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferAnnualCeiling=false,allowUnidentified=false):OrdinaryAbsencePreparation {
   const early=year>=1988&&year<=1991,capped=year>=1994&&year<=2012,transition=year===1992||year===1993,modern=year>=2020&&year<=2026;
   // A fully recognised multi-year insurance row can establish the exact
   // annual recognised days by clipping. Never distribute a service deficit
@@ -107,7 +131,13 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
       w.end!== (i.end>`${year}-12-31`?`${year}-12-31`:i.end))return fail('unsupported-source');
     recognised=inclusiveSpan(w);
   }
-  const d=reconcileOrdinaryAbsences(w,recognised,absences.map(a=>({start:a.start,end:a.end,kind:ordinaryAbsenceKind(a)!,days:a.unpaidDays??0})));
+  const unidentified=allowUnidentified?absences.filter(a=>unidentifiedAbsenceCandidate(year,a)):[];
+  if(absences.some(a=>!ordinaryAbsenceKind(a)&&!unidentified.includes(a)))return fail('unsupported-source');
+  // Require exact ownership and a real recognised-service deficit; never
+  // mix an unidentified interval with a count-only envelope.
+  if(unidentified.length&&(unidentified.length!==1||i.start!==w.start||i.end!==w.end||
+    recognised>=inclusiveSpan(w)||absences.some(a=>a.unpaidDays!==inclusiveSpan(a))))return fail('unsupported-source');
+  const d=reconcileOrdinaryAbsences(w,recognised,absences.map(a=>({start:a.start,end:a.end,kind:unidentified.includes(a)?'leave':ordinaryAbsenceKind(a)!,days:a.unpaidDays??0})));
   if(d.status==='unresolved')return d;
   const ledger=ordinaryGrossAccounting(year,w,absences);
   if(!ledger)return fail('unsupported-source');
@@ -123,6 +153,7 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
   if(transition&&!deferAnnualCeiling&&!hybrid)return fail('early-ceiling-period-unresolved');
   if(hybrid&&!hybrid.withinCeiling)return fail('early-ceiling-allocation');
   const trace={calendarDays:d.calendarDays,recognisedDays:d.recognisedDays,unpaidLeaveDays:d.unpaidLeaveDays,sicknessDays:d.sicknessDays,monetaryCells:ledger.cells,
+    ...(unidentified.length?{assumedUnidentifiedAbsenceDays:inclusiveSpan(unidentified[0]!)}:{}),
     ...(hybrid?{transitionCeiling:hybrid}:{}),
     ...(cap?{historicalCeiling:cap.ceiling,ceilingDays:cap.ceilingDays}:{}),
     ...(d.countOnlyAbsenceDays?{countOnlyAbsenceDays:d.countOnlyAbsenceDays}:{}),
@@ -172,18 +203,18 @@ export function combinedOrdinaryMinimum(year:number,ordered:readonly CalendarInt
  * unambiguous ownership, not employer identity. For capped years defer the
  * cap until all nonoverlapping periods and monetary cells are accounted for.
  * Concurrent service and above-cap allocation remain unresolved. */
-function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insurance:readonly InsuranceRow[],wages:readonly EarningsRow[],absences:readonly EarningsRow[],earnings:readonly EarningsRow[]):OrdinaryAbsencePreparation {
+function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insurance:readonly InsuranceRow[],wages:readonly EarningsRow[],absences:readonly EarningsRow[],earnings:readonly EarningsRow[],allowUnidentified=false):OrdinaryAbsencePreparation {
   const {year,issues}=entry,capped=year>=1994&&year<=2012,transition=year===1992||year===1993,modern=year>=2020&&year<=2026;
   if(insurance.length<2||insurance.length!==wages.length)return fail('ambiguous-owner');
   const ordered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
   if(ordered.some((i,k)=>k>0&&i.start<=ordered[k-1]!.end))return fail('ambiguous-owner');
   if(!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
     !preparationScopeValid(review,{year,rule:'ordinary-component-evidence',sources:annualSourceRefs(review,year)})||
-    issues.some(code=>!['partially-recognised-insurance','insurance-coverage','partial-document-year','unpaid-ambiguous',...(capped?['mixed-ceiling']:[]),...(transition?['early-ceiling']:[])].includes(code))||
+    issues.some(code=>!['partially-recognised-insurance','insurance-coverage','partial-document-year','unpaid-ambiguous',...(capped?['mixed-ceiling']:[]),...(transition?['early-ceiling']:[]),...(allowUnidentified?unidentifiedAbsenceIssues:[])].includes(code))||
     insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||wages.length+absences.length!==earnings.length||
     [...insurance,...earnings].some(r=>!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start||special(r))||
     insurance.some(i=>i.category!=='employee'||!emptyOrZero(i.tenHourWorkdays??null))||
-    [...insurance,...wages].some(absenceHint)||wages.some(w=>!positiveMoney(w.regular)||!emptyOrZero(w.unpaidDays)||((capped||transition)&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!ordinaryAbsenceKind(a)))return fail('unsupported-source');
+    [...insurance,...wages].some(absenceHint)||wages.some(w=>!positiveMoney(w.regular)||!emptyOrZero(w.unpaidDays)||((capped||transition)&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!ordinaryAbsenceKind(a)&&!(allowUnidentified&&unidentifiedAbsenceCandidate(year,a))))return fail('unsupported-source');
   const components:Extract<OrdinaryAbsencePreparation,{status:'prepared'}>[]=[];
   const relationships:NonNullable<OrdinaryAbsenceTrace['relationships']>[number][]=[];
   const used=new Set<EarningsRow>(),transitionComponents:TransitionCeilingComponent[]=[];
@@ -193,7 +224,7 @@ function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insura
     const w=matching[0]!,owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if([w,...owned].some(r=>used.has(r)))return fail('ambiguous-owner');
     [w,...owned].forEach(r=>used.add(r));
-    const component=prepareOrdinaryRelationship(year,i,w,owned,capped||transition);
+    const component=prepareOrdinaryRelationship(year,i,w,owned,capped||transition,allowUnidentified);
     if(component.status!=='prepared')return component;
     // Annual amount-service aggregation for multiple low-pay relationships
     // is not yet established. Each regular-pay component must independently
@@ -214,7 +245,7 @@ function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insura
   // just the union of successful components. Tax/netting is applied once.
   const ledger=accountMonetaryCells(earnings,components.flatMap(c=>c.trace.monetaryCells));
   if(ledger.status!=='complete'||Object.values(ledger.totals).some(n=>n>1e12))return fail('unsupported-source');
-  const sum=(field:'calendarDays'|'recognisedDays'|'unpaidLeaveDays'|'sicknessDays'|'countOnlyAbsenceDays'|'historicalProfitShareGross')=>components.reduce((n,c)=>n+(c.trace[field]??0),0);
+  const sum=(field:'calendarDays'|'recognisedDays'|'unpaidLeaveDays'|'sicknessDays'|'countOnlyAbsenceDays'|'historicalProfitShareGross'|'assumedUnidentifiedAbsenceDays')=>components.reduce((n,c)=>n+(c.trace[field]??0),0);
   const {regular,bonus,exempt}=ledger.totals,countOnly=sum('countOnlyAbsenceDays'),profitShare=sum('historicalProfitShareGross');
   // Disjoint periods make the summed contributing days unique. Do not clip
   // or enforce an independent per-employer sub-cap; the conditional annual
@@ -242,7 +273,7 @@ function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insura
   return {status:'prepared',row:{year,regular,bonus,exempt,days:components.reduce((n,c)=>n+c.row.days,0),...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:hybrid?{capAlreadyApplied:true}:{})},trace:{
     calendarDays:sum('calendarDays'),recognisedDays:sum('recognisedDays'),unpaidLeaveDays:sum('unpaidLeaveDays'),sicknessDays:sum('sicknessDays'),
     ...(countOnly?{countOnlyAbsenceDays:countOnly}:{}),...(profitShare?{historicalProfitShareGross:profitShare}:{}),
-    monetaryCells:ledger.cells,relationships,...(hybrid?{transitionCeiling:hybrid}:{}),...(modernFloor?{modernFloor}:{}),...(cap?{historicalCeiling:cap.ceiling,ceilingDays:cap.ceilingDays}:{}),...(combinedMinimumUpperBound!==undefined?{combinedMinimumUpperBound}:{})}};
+    monetaryCells:ledger.cells,relationships,...(sum('assumedUnidentifiedAbsenceDays')?{assumedUnidentifiedAbsenceDays:sum('assumedUnidentifiedAbsenceDays')}:{}),...(hybrid?{transitionCeiling:hybrid}:{}),...(modernFloor?{modernFloor}:{}),...(cap?{historicalCeiling:cap.ceiling,ceilingDays:cap.ceilingDays}:{}),...(combinedMinimumUpperBound!==undefined?{combinedMinimumUpperBound}:{})}};
 }
 
 /** Issueable scope for the new capped component only. Year-wide legacy
@@ -251,7 +282,7 @@ export function cappedOrdinaryAbsenceScope(review:RegistryReview,entry:AnnualRev
   if(entry.year<1992||entry.year>2012)return;
   const prepared=ordinaryAbsencePreparation(review,entry);
   if(prepared.status==='prepared'&&(prepared.trace.ceilingDays!==undefined||prepared.trace.transitionCeiling)) {
-    const scope={year:entry.year,rule:prepared.trace.transitionCeiling?'transition-ordinary-absence':'capped-ordinary-absence',sources:annualSourceRefs(review,entry.year)};
+    const scope=prepared.trace.assumedUnidentifiedAbsenceDays?unidentifiedAbsenceScope(review,entry.year):{year:entry.year,rule:prepared.trace.transitionCeiling?'transition-ordinary-absence':'capped-ordinary-absence',sources:annualSourceRefs(review,entry.year)};
     if(preparationScopeValid(review,scope))return scope;
   }
 }

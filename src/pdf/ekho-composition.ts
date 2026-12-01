@@ -5,7 +5,7 @@ import type {SourceRow,EarningsRow} from './registry-layout.js';
 import type {PensionRow} from '../pension.js';
 import {sourceRecordsForYear} from './source-records.js';
 import {DAY_MS,emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear} from './preparation-evidence.js';
-import {combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship} from './ordinary-absence.js';
+import {combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship,ordinaryAbsenceRows,unidentifiedAbsenceScope} from './ordinary-absence.js';
 import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision} from './preparation-contracts.js';
 import {plausibleFullRate} from './ekho-reference.js';
 import type {EkhoScenarioTrace} from './ekho-scenario.js';
@@ -63,16 +63,19 @@ export function historicalEkhoCeiling(year:number,days:number,ordinaryGross:numb
  * capped period requires a distinct historical full-rate/ceiling assumption. */
 export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:EkhoScenarioTrace;scopes:AssumptionScope[]}|undefined {
   const {year,issues}=entry,capped=year<=2012,regime=ekhoRegime(year);
+  const {insurance,earnings}=sourceRecordsForYear(review,year);
+  const {absences,unidentified}=ordinaryAbsenceRows(year,earnings);
+  if(unidentified.length>1)return;
   if(!regime||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&!reconciledConcurrentService(review,true,true))||entry.conditionalSources.length||
     !issues.includes('ekho-unresolved')||issues.some(i=>!['ekho-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','unpaid-unmatched','partial-document-year','missing-earnings',...(capped?['mixed-ceiling']:[])].includes(i)))return;
-  const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),absences=earnings.filter(r=>r.category==='unpaid'),ekho=earnings.filter(r=>r.category==='ekho');
+  const wages=earnings.filter(r=>r.category==='employee'),ekho=earnings.filter(r=>r.category==='ekho');
   const ordinaryInsurance=insurance.filter(i=>i.category==='employee'),ekhoInsurance=insurance.filter(i=>i.category==='ekho');
   if(!wages.length||ordinaryInsurance.length>wages.length||!ekho.length||wages.length+absences.length+ekho.length!==earnings.length||
     insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
     [...insurance,...earnings].some(r=>special(r)||!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start)||
     insurance.some(i=>!((i.category==='employee'&&!i.ekhoEvidence)||(i.category==='ekho'&&i.ekhoEvidence))||absenceHint(i)||!emptyOrZero(i.tenHourWorkdays??null))||
     wages.some(w=>w.ekhoEvidence||absenceHint(w)||!emptyOrZero(w.unpaidDays)||!positiveMoney(w.paidPensionContribution))||
-    absences.some(a=>a.ekhoEvidence||!ordinaryAbsenceKind(a)))return;
+    absences.some(a=>a.ekhoEvidence||!ordinaryAbsenceKind(a)&&!unidentified.includes(a)))return;
   const wageGroup=wages.length>ordinaryInsurance.length&&!absences.length?distinctOverlappingWages(year,ordinaryInsurance,wages):undefined;
   if(wages.length!==ordinaryInsurance.length&&!wageGroup)return;
   const allOrdered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
@@ -87,7 +90,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   for(const i of ordered) {
     const matching=(wageGroup?.anchors??wages).filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(matching.length!==1||[...matching,...owned].some(r=>used.has(r))||owned.some(a=>ekho.some(e=>overlaps(a,e))))return;
-    const w=matching[0]!,component=prepareOrdinaryRelationship(year,i,w,owned,capped);
+    const w=matching[0]!,component=prepareOrdinaryRelationship(year,i,w,owned,capped,unidentified.length>0);
     if(component.status!=='prepared'||component.proportionalService||component.row.exempt)return;
     [w,...owned].forEach(r=>used.add(r));
     decisions.push(...component.trace.monetaryCells);salary+=component.row.regular;days+=component.row.days;
@@ -164,7 +167,8 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(crossOverlap)scopes.push({year,rule:'composed-ekho-overlap-paid',sources:annualSourceRefs(review,year)});
   if(floorSources.length)scopes.push({year,rule:'composed-ekho-ordinary-floor',sources:floorSources});
   if(wageGroup)scopes.push(wageGroup.scope);
+  if(unidentified.length)scopes.push(unidentifiedAbsenceScope(review,year));
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:salary+gross,bonus:ledger.totals.bonus,exempt:0,days,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})},
-    trace:{salary,...(wageGroup?{overlapDays:wageGroup.overlapDays}:{}),bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
+    trace:{salary,...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),...(wageGroup?{overlapDays:wageGroup.overlapDays}:{}),bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
 }

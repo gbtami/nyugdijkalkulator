@@ -880,3 +880,14 @@ Retain legacy adapters for ambiguous anchors and absence combinations; no
 source identity or actual payroll ceiling validation claimed. Synthetic tests
 cover legacy equivalence, monetary accounting, threshold/cap boundaries,
 confirmation, UI and coverage audit. See OVERLAPPING-EARNINGS and LEGACY-RETIREMENT.
+
+### Phase 266 — unidentified non-earning absence composition
+
+Reuse a scoped exact-interval absence hypothesis for capped post-1996 ordinary
+relationships, including mandate and EKHO preparation. Preserve source
+classification, recognised totals, minimum screens and cap guards. Compare
+2007 absence and 2004 mandate reference calculations, add independent boundary,
+ownership, malformed-source, scope, UI and export regressions. Retain the
+legacy 2012 EKHO wage-overlap/absence scenario and all other adapters. No
+new legal rate, evidence promotion or release approval. See PARTIAL-INSURANCE
+and LEGACY-RETIREMENT.

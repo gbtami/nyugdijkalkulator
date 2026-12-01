@@ -542,3 +542,59 @@ and public gates. Synthetic complete careers exercise uncapped-only, monthly,
 daily-only and mixed regimes, crossing gross, equality/excess, exact/count-only
 parity, service, ordering, incomplete scope and unsupported partial months.
 Independent official pension validation remains outstanding (D).
+
+## Phase 266 — scoped unidentified non-earning interval composition
+
+Income interval 1997-01-01–2012-12-31, 2026 award preview. Reuse the
+conditional Phase 170/171 absence hypothesis, existing daily-ceiling
+ordinary components, ORD-08, MW-01 and SRV-01/05; see Phase 176 for capped
+EKHO. No new statutory rate or legal cutoff is established here. The interval
+is a conservative implementation boundary for the existing post-1996 capped
+ordinary regime. The original [old Tbj §24(3)](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0)
+non-contributory-day exclusion and award-date Tny §§39, 43 / Vhr §§16, 56
+research are already recorded above and in LEGAL-EVIDENCE. Historical
+consolidations, withholding settlement, exemptions, and source-field meaning
+remain incompletely established. In particular, matching counts do not prove
+that the unidentified period was unpaid leave or legally excluded.
+
+`ordinaryAbsenceRows` selects at most one explicitly reported exact interval
+per annual preparation with category `other` or unqualified `unpaid`, a
+positive integer absence count equal to its inclusive date span, no conflicting
+classification/benefit flags, and all monetary cells absent/zero. This is a
+local hypothesis, not a change to parser categories, original records or
+service statements. The interval must belong to one uniquely matched same-year
+ordinary wage/insurance relationship with partial recognition. In that
+relationship all absence dates must be exact and disjoint; their non-recognised
+count must reconcile precisely with the authority's recognition deficit.
+Labelled sickness is distinct and remains recognised. Do not locate missing
+service days from counts alone, manufacture a missing absence record, or
+assume money is zero merely because earnings are not reported. Count-only
+absences in the same relationship, multiple unidentified intervals, special
+flags, ambiguous owners, overlapping absence or special-payment envelopes,
+and unresolved low pay remain blocked.
+
+The shared `prepareOrdinaryRelationship` consumes the source once and uses
+its existing leave-day arithmetic under the explicit non-earning/non-recognised
+hypothesis. Ordinary and distinct-disjoint mandate/EKHO preparation reuse
+this component without reclassifying the record. The existing monetary
+minimum checks, historical cap and all specialised earnings screens remain.
+The ordinary path uses `unidentified-non-earning-absence` scoped to every
+annual source (including the ordinary capped hypothesis); mandate and EKHO
+require it in addition to all existing family scopes. Preserve separate
+entitlement/amount-service and divisor/cap accounting; no repeated deduction
+from authority-recognised days. No public estimate without acceptance and no
+private official-form export. UI displays the unresolved cause before and
+after confirmation. All legacy alternatives remain available under their
+original contracts.
+
+Synthetic tests compare 2007 ordinary and 2004 mandate legacy calculations,
+exercise exact/partial/disjoint ordinary owners, the 1996/97 and 2012/13
+implementation boundaries, exact cap and one-forint excess, EKHO original
+regimes, zero-money ledger ownership, scope completeness, UI and official
+export rejection. The Phase 176 legacy 2012 EKHO fixture still needs
+additional wage-payment/absence reconciliation (including special income
+windows overlapping an absence); no retirement on the basis of these cases.
+Modern/early unidentified intervals, other-work classification, unexplained
+residual service deficits, and combined overlapping wage payments with
+absences remain outside this extension. Evidence D/U, independent validation
+and public release gates unchanged.
