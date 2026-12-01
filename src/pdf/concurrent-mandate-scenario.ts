@@ -5,6 +5,7 @@ import type {SourceRow} from './registry-layout.js';
 import {proportionalPeriodService} from './proportional-service.js';
 import {sourceRecordsForYear} from './source-records.js';
 import {annualSourceRefs,preparationScopeValid} from './preparation-contracts.js';
+import {conservativePaidEnvelopeDays} from './special-absence-envelope.js';
 import {hasStandardOtherWorkContribution} from './other-work-composition.js';
 
 import {DAY_MS as DAY,emptyOrZero as zero,positiveMoney as positive,inclusiveSpan as span,withinCalendarYear as valid} from './preparation-evidence.js';
@@ -62,6 +63,14 @@ export function concurrentMandateScenario(review:RegistryReview,entry:AnnualRevi
   }
   const annualLimit=dailyLimit*days,regular=w.regular+mandateBase;
   if(!positive(regular)||regular>annualLimit)return;
+  // Even if every reported mandate base were eligible, the unreduced
+  // legacy amount-service result cannot be justified below this boundary.
+  // Do not infer eligibility or apply a reduction here: only the composed
+  // path may do so with its explicit pooled-service confirmation.
+  if(!partial) {
+    const upper=proportionalPeriodService(i.start,i.end,regular);
+    if(!upper||upper.insuredDays!==days||upper.amountDays!==days)return;
+  }
   return {row:{year,regular,bonus:0,exempt:0,days,capAlreadyApplied:true},trace:{salary:w.regular,mandateBase,records:mandates.length,days,dailyLimit,annualLimit,...(absence?{assumedUnidentifiedAbsenceDays:span(absence)}:{})}};
 }
 
@@ -80,6 +89,7 @@ type Mandate2010Failure=
   |'primary-wage'
   |'wage-fields'
   |'additional-wage-overlaps-leave'
+  |'additional-wage-reduced-cap'
   |'duplicate-wage'
   |'paid-period-service'
   |'primary-wage-minimum'
@@ -137,6 +147,10 @@ function concurrent2010Scenario(review:RegistryReview,entry:AnnualReview,reportF
   for(const w of wages) {
     if(!positive(w.regular)||!zero(w.contributionBase)||!(zero(w.bonus)||positive(w.bonus)))return fail('wage-fields');
     if(w!==main&&w.start<=a.end&&w.end>=a.start)return fail('additional-wage-overlaps-leave');
+    if(w!==main&&unexplainedExcludedDays) {
+      const paid=conservativePaidEnvelopeDays(w,[a],unexplainedExcludedDays);
+      if(paid<=0||w.regular!+(w.bonus??0)>dailyLimit*paid)return fail('additional-wage-reduced-cap');
+    }
     const key=[w.start,w.end,w.regular,w.bonus??0].join('/');
     if(keys.has(key))return fail('duplicate-wage');keys.add(key);
     salary+=w.regular;bonus+=w.bonus??0;

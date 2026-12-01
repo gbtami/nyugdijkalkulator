@@ -709,3 +709,77 @@ All seven legacy families remain. Next: reassess the full dispatch and
 acceptance surfaces and additional unsampled legacy cases before retiring
 the concurrent mandate adapter; do not infer exhaustive coverage from a
 finite synthetic matrix. Audit the separate legacy EKHO family later.
+
+## Phase 290 — expanded concurrent mandate retirement reassessment
+
+Retirement deferred. The original 290-input matrix has zero legacy-only
+cases but fixed the number/shape of payments and sampled residual deficits
+of only 0, 1 and 4 days. Before changing the adapter, execute the expanded
+756-input domain in `pdf-simplified-estimate.test.mjs`: 432 full-year
+1997/1998/2006 cases (three wages, four last-mandate windows, four bases,
+one/two/three payments), 108 2004 cases (three wages, four absence
+intervals, three bases, one/two/three payments), and 216 2010 cases (four
+deficits, two bonuses, three bases, two/three/four wages, three mandate
+windows). These independently constructed shapes are synthetic controls,
+not claims about genuine payroll plausibility.
+
+| Year | Both | Legacy only | Composed only | Neither |
+|---|---:|---:|---:|---:|
+| 1997 | 66 | 42 | 12 | 24 |
+| 1998 | 66 | 45 | 12 | 21 |
+| 2004 | 27 | 49 | 0 | 32 |
+| 2006 | 66 | 45 | 6 | 27 |
+| 2010 | 90 | 24 | 6 | 96 |
+| Total | 315 | 205 | 36 | 200 |
+
+Common raw proposals agree on the annual row apart from explicit cap
+days. Of 205 legacy-only cases, 181 have different mandate bases in
+identical reporting windows. The legacy duplicate key includes the amount,
+whereas `overlappingMandatePaymentScope` rejects every exact-window pair.
+Do not simply remove the latter guard: corrections, replacement reports
+and payer identity are unresolved. The other 24 legacy-only cases have 30
+unexplained days and an extra wage reported over the 30 days of June.
+The composed lower bound is zero, even when the annual and mandate caps
+pass. The legacy adapter checked that extra against the known leave but
+not against the residual deficit.
+
+Reuse `conservativePaidEnvelopeDays` in the legacy 2010 guard, including
+regular and bonus on each non-anchor wage, only when unexplained days are
+present. Return the amount-free `additional-wage-reduced-cap` reason.
+A separate safety correction for the full-year 1997/1998/2006 legacy
+adapter: under the existing conditional pooled-service interpretation,
+even the sum of all eligible-looking wage and mandate bases may not
+support full amount service after exact upward rounding. Reject the old
+unreduced alternative in this case, even if the composed path is itself
+unavailable (e.g. same-window payments). This is a conservative upper
+bound under the proportional hypothesis, not proof that the bases are
+eligible or a new automatic proportional-service rule. Phase 288's
+previous legacy results remain frozen historical software observations,
+not an obtainable alternative. Only the scoped composed path calculates
+a reduced service result. No assumption token overrides these guards;
+UI, dispatch and probe all use the guarded legacy function. Private MÁK
+export restrictions remain intact.
+
+After the corrections:
+
+| Year | Both | Legacy only | Composed only | Neither |
+|---|---:|---:|---:|---:|
+| 1997 | 46 | 34 | 32 | 32 |
+| 1998 | 44 | 36 | 34 | 30 |
+| 2004 | 27 | 49 | 0 | 32 |
+| 2006 | 29 | 25 | 43 | 47 |
+| 2010 | 90 | 0 | 6 | 120 |
+| Total | 236 | 144 | 115 | 261 |
+
+The 79 newly composed-only cases previously had an unjustified full-day
+legacy result; 37 legacy-only same-window cases also fail the optimistic
+pooled-service bound, and 24 legacy-only 2010 cases fail the residual wage
+window guard. No change to composed eligibility or monetary rules. The
+original 290-input matrix now contains 47 both, 34 composed-only (six
+explicitly reduced), zero legacy-only and 209 neither. All six original
+numerical checkpoints remain. Preserve the 144 remaining legacy-only
+same-window samples pending review of payment identity and scope; do not
+claim that distinct amounts establish independent payments. Next: audit
+same-window mandate reports and their shared cap/absence/pooled-service
+constraints. Seven legacy families remain. No new legal source, rate,
+independent validation, evidence promotion or public release approval.

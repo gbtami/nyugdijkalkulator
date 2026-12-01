@@ -8394,13 +8394,14 @@ function mandateAuditOutcome(l,y) {
     const {capDays,...row}=next.row;assert.deepEqual(row,old.row);assert.equal(capDays,old.row.days);
     assert.equal(old.trace.mandateBase,next.trace.mandateBase);assert.equal(old.trace.annualLimit,next.trace.historicalCeiling);
     assert.equal(next.trace.monetaryCells.length,sourceRecordsForYear(r,y).earnings.length*monetaryFields.length);
-    const pooled=next.trace.pooledService;
-    if(pooled&&pooled.amountDays<pooled.insuredDays) {
-      const p=prepareSimplifiedPdf(r,accepted(r,legacyAuditScope(r,y,'concurrent-mandate'))),q=prepareSimplifiedPdf(r,accepted(r,...next.scopes));
-      assert.equal(p.status,'prepared');assert.equal(q.status,'prepared');assert.equal(p.input.serviceDays,q.input.serviceDays);
-      assert.equal(p.input.amountServiceDays-q.input.amountServiceDays,pooled.insuredDays-pooled.amountDays);
-      return 'both-reduced'; // shared monetary coverage, intentional amount-service divergence
-    }
+  }
+  const pooled=next?.trace.pooledService;
+  if(pooled&&pooled.amountDays<pooled.insuredDays) {
+    assert.equal(old,undefined);
+    const p=prepareSimplifiedPdf(r,accepted(r,legacyAuditScope(r,y,'concurrent-mandate'))),q=prepareSimplifiedPdf(r,accepted(r,...next.scopes));
+    assert.equal(year(p,y).status,'unavailable');assert.equal(q.status,'prepared');
+    assert.equal(q.input.serviceDays-q.input.amountServiceDays,pooled.insuredDays-pooled.amountDays);
+    return 'composed-reduced';
   }
   return old?(next?'both':'legacy-only'):(next?'composed-only':'neither');
 }
@@ -8420,8 +8421,8 @@ for(const [y,minimum] of [[1997,204000],[1998,234000],[2006,750000]])test(`phase
       byVariant[variant]??={};byVariant[variant][outcome]=(byVariant[variant][outcome]??0)+1;
     }
   const common=y===2006?4:5; // adequate wages, without pooling
-  assert.deepEqual(counts,{neither:y===2006?43:41,both:12,'both-reduced':2,'composed-only':y===2006?7:9});
-  for(const variant of ['overlap','disjoint'])assert.deepEqual(byVariant[variant],{both:6,'both-reduced':1,neither:1});
+  assert.deepEqual(counts,{neither:y===2006?43:41,both:12,'composed-reduced':2,'composed-only':y===2006?7:9});
+  for(const variant of ['overlap','disjoint'])assert.deepEqual(byVariant[variant],{both:6,'composed-reduced':1,neither:1});
   assert.deepEqual(byVariant['above-window'],{neither:8-common,'composed-only':common});
   for(const variant of ['duplicate-payment','duplicate-ref','missing-contribution','negative-workdays'])assert.deepEqual(byVariant[variant],{neither:8});
   assert.deepEqual(byVariant['wage-bonus'],{neither:y===2006?5:4,'composed-only':y===2006?3:4});
@@ -8739,16 +8740,21 @@ test('phase 288 reduced service changes multiplier, not earnings, divisor or ent
   const l=concurrentMandateCareer(2006),w=l.earnings.find(e=>e.start==='2006-01-01');w.regular=550000;
   const r=get(l),c=composedMandatePreparation(r,year(r,2006)),a=accepted(r,...c.scopes),legacy=accepted(r,legacyAuditScope(r,2006,'concurrent-mandate'));
   assert.equal(c.trace.pooledService.amountDays,341);
-  const old=prepareSimplifiedPdf(r,legacy),next=prepareSimplifiedPdf(r,a);
-  assert.equal(old.input.serviceDays,7305);assert.equal(next.input.serviceDays,7305);assert.equal(old.input.amountServiceDays,7305);assert.equal(next.input.amountServiceDays,7281);
-  const before=estimatePdfComparison(r,legacy),after=estimatePdfComparison(r,a);
-  for(const [x,y] of [[before.result.simplified,after.result.simplified],[before.result.detailed.calculation,after.result.detailed.calculation]]) {
-    assert.equal(x.total,y.total);assert.equal(x.days,y.days);assert.equal(x.monthly,y.monthly);assert.equal(x.serviceYears,20);assert.equal(y.serviceYears,19);
-    assert.equal(x.percent,53);assert.equal(y.percent,51);assert.ok(y.final<x.final);
+  const next=prepareSimplifiedPdf(r,a);
+  assert.equal(next.input.serviceDays,7305);assert.equal(next.input.amountServiceDays,7281);
+  const after=estimatePdfComparison(r,a);assert.equal(after.status,'calculated');
+  for(const calc of [after.result.simplified,after.result.detailed.calculation]) {
+    assert.equal(calc.serviceYears,19);assert.equal(calc.percent,51);
   }
-  assert.deepEqual([before.result.simplified.final,after.result.simplified.final,before.result.detailed.calculation.final,after.result.detailed.calculation.final],[260870,251030,260885,251040]);
-  assert.equal(year(prepareSimplifiedPdf(r,[2006]),2006).status,'concurrent-mandate-scenario');
-  assert.equal(year(prepareSimplifiedPdf(r),2006).status,'unavailable');
+  // Frozen Phase 288 legacy checkpoints (260870/260885) are deliberately
+  // no longer obtainable through the old confirmation API.
+  assert.deepEqual([after.result.simplified.final,after.result.detailed.calculation.final],[251030,251040]);
+  assert.equal(concurrentMandateScenario(r,year(r,2006)),undefined);
+  for(const acceptance of [[],[2006],{confirmations:[],legacyYears:[2006]},legacy]) {
+    assert.equal(year(prepareSimplifiedPdf(r,acceptance),2006).status,'unavailable');
+    assert.equal(estimatePdfComparison(r,acceptance).status,'unavailable');
+    assert.throws(()=>privateMakFill(r,acceptance),/Preparation unavailable/);
+  }
 });
 test('phase 288 pooled reductions sum once across distinct years, with separate scopes',()=>{
   const l=concurrentMandateCareer(2006),extra=concurrentMandateCareer(2008);
@@ -8806,4 +8812,98 @@ for(const [base,contribution,available] of [[200000,19000,true],[200001,19000,tr
   const r=get(l),entry=year(r,2010),old=concurrentMandateScenario(r,entry),next=composedMandatePreparation(r,entry);
   assert.equal(!!old,available);assert.equal(!!next,available);
   if(available){const {capDays,...row}=next.row;assert.deepEqual(row,old.row);assert.equal(next.trace.mandateBase,base);}
+});
+
+// Expanded retirement matrix: vary cardinality, exact/contained reporting
+// windows, absence placement and larger unexplained deficits. The pre-change
+// observations are frozen in LEGACY-RETIREMENT.md, not a second executable path.
+test('phase 290 expanded concurrent mandate domain',()=>{
+  const counts={},byYear={};
+  function check(l,y) {
+    const r=get(l),entry=year(r,y),old=concurrentMandateScenario(r,entry),next=composedMandatePreparation(r,entry);
+    const outcome=old?(next?'both':'legacy-only'):(next?'composed-only':'neither');
+    counts[outcome]=(counts[outcome]??0)+1;byYear[y]??={};byYear[y][outcome]=(byYear[y][outcome]??0)+1;
+    if(old&&next) {
+      const {capDays,...row}=next.row;assert.deepEqual(row,old.row);assert.equal(capDays,old.row.days);
+      assert.equal(next.trace.historicalCeiling,old.trace.annualLimit);
+      assert.equal(next.trace.mandateBase,old.trace.mandateBase);
+      assert.equal(next.trace.monetaryCells.length,sourceRecordsForYear(r,y).earnings.length*monetaryFields.length);
+      assert.ok(!next.trace.pooledService||next.trace.pooledService.amountDays===next.trace.pooledService.insuredDays);
+    }
+    if(old&&!next) {
+      // All remaining legacy-only samples have different bases in an
+      // identical reporting interval. Do not equate distinctness with dates.
+      const ms=l.earnings.filter(e=>e.start.startsWith(String(y))&&e.category==='contractor');
+      assert.ok(ms.some((x,i)=>ms.slice(i+1).some(z=>x.start===z.start&&x.end===z.end&&x.contributionBase!==z.contributionBase)));
+    }
+  }
+  for(const y of [1997,1998,2006])for(const gross of [1,600000,900000])for(const dates of [['01-01','12-31'],['02-01','02-01'],['02-01','04-30'],['04-01','06-30']])for(const base of [1,60000,90000,150000])for(const count of [1,2,3]) {
+    const l=concurrentMandateCareer(y),w=l.earnings.find(e=>e.start===`${y}-01-01`);w.regular=gross;
+    const m=l.earnings.at(-1);Object.assign(m,{start:`${y}-${dates[0]}`,end:`${y}-${dates[1]}`,contributionBase:base});
+    if(count===1)l.earnings.splice(-2,1);
+    if(count===3)l.earnings.push({...m,serial:83,contributionBase:base+1});
+    check(l,y);
+  }
+  for(const gross of [600000,1200000,4000000])for(const absence of [['01-01','01-10'],['02-01','02-10'],['12-22','12-31'],['02-01','02-29']])for(const base of [1,100000,500000])for(const count of [1,2,3]) {
+    const l=partialMandateCareer(gross),a=l.earnings.at(-2),m=l.earnings.at(-1);
+    Object.assign(a,{start:`2004-${absence[0]}`,end:`2004-${absence[1]}`});a.unpaidDays=days(a.start,a.end);
+    l.insurance.at(-1).recognisedDays=366-a.unpaidDays;resetComposedService(l);m.contributionBase=base;
+    for(let i=1;i<count;i++)l.earnings.push({...m,serial:73+i,contributionBase:base+i});
+    check(l,2004);
+  }
+  for(const extra of [0,1,4,30])for(const bonus of [0,100000])for(const base of [1,200000,1000000])for(const count of [2,3,4])for(const dates of [['01-11','08-31'],['06-01','06-30'],['01-11','12-31']]) {
+    const l=mixed2010UnexplainedCareer(extra),w=l.earnings.find(e=>e.start==='2010-01-01'),m=l.earnings.at(-2),e=l.earnings.at(-1);w.bonus=bonus;
+    Object.assign(m,{start:`2010-${dates[0]}`,end:`2010-${dates[1]}`,contributionBase:base,paidPensionContribution:Math.max(1,Math.round(base*.095))});
+    for(let i=2;i<count;i++)l.earnings.push({...e,serial:83+i,regular:e.regular+i});
+    check(l,2010);
+  }
+  assert.deepEqual(counts,{both:236,'legacy-only':144,'composed-only':115,neither:261});
+  assert.deepEqual(byYear,{
+    1997:{both:46,'legacy-only':34,'composed-only':32,neither:32},
+    1998:{both:44,'legacy-only':36,'composed-only':34,neither:30},
+    2004:{both:27,'legacy-only':49,neither:32},
+    2006:{both:29,'legacy-only':25,'composed-only':43,neither:47},
+    2010:{both:90,'composed-only':6,neither:120},
+  });
+});
+
+// A legacy confirmation must not grant an unreduced service result even when
+// a same-window group prevents the composed alternative from being offered.
+for(const y of [1997,1998,2006])test(`phase 290 same-window low-pay legacy guard ${y}`,async()=>{
+  const l=concurrentMandateCareer(y),w=l.earnings.find(e=>e.start===`${y}-01-01`),a=l.earnings.at(-2),b=l.earnings.at(-1);
+  Object.assign(b,{start:a.start,end:a.end});w.regular=1;
+  const r=get(l),entry=year(r,y),copy=structuredClone(r);
+  assert.equal(composedMandatePreparation(r,entry),undefined);
+  assert.equal(concurrentMandateScenario(r,entry),undefined);
+  for(const acceptance of [[y],{confirmations:[],legacyYears:[y]},accepted(r,legacyAuditScope(r,y,'concurrent-mandate'))]) {
+    assert.equal(year(prepareSimplifiedPdf(r,acceptance),y).status,'unavailable');
+    assert.equal(estimatePdfComparison(r,acceptance).status,'unavailable');
+  }
+  assert.equal(year(blockedYearProbe(r),y).concurrentMandateScenarioAvailable,false);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+  const view=await renderPreview(r);assert.equal(!!previewFind(view,n=>n.tag==='button'&&n.textContent==='Megbízási jövedelem feltételes számítása'),false);
+  assert.deepEqual(r,copy);
+  // Higher ordinary wages do not establish that the same-window rows are
+  // separate payments, but the existing legacy assumption remains available
+  // pending the next phase; no composed scope is invented here.
+  w.regular=900000;const q=get(l);assert.ok(concurrentMandateScenario(q,year(q,y)));assert.equal(composedMandatePreparation(q,year(q,y)),undefined);
+});
+
+// Unknown dates could occupy all of the extra wage window. Its complete
+// monetary amount, including bonus, must fit the conservative lower bound.
+for(const [extra,regular,bonus,available] of [[22,150000,0,true],[23,150000,0,false],[29,20420,0,true],[29,20419,1,true],[29,20420,1,false],[30,1,0,false]])test(`phase 290 residual wage cap ${extra}/${regular}/${bonus}`,async()=>{
+  const l=mixed2010UnexplainedCareer(extra),w=l.earnings.at(-1);Object.assign(w,{regular,bonus});resetComposedService(l);
+  const r=get(l),entry=year(r,2010),copy=structuredClone(r),next=composedMandatePreparation(r,entry);
+  assert.equal(!!concurrentMandateScenario(r,entry),available);assert.equal(!!next,available);
+  const probe=year(blockedYearProbe(r),2010);assert.equal(probe.mandate2010ScenarioCheck,available?'available':'additional-wage-reduced-cap');
+  assert.equal(probe.concurrentMandateScenarioAvailable,available);
+  for(const acceptance of [[2010],{confirmations:[],legacyYears:[2010]},accepted(r,legacyAuditScope(r,2010,'concurrent-mandate'))]) {
+    assert.equal(year(prepareSimplifiedPdf(r,acceptance),2010).status,available?'concurrent-mandate-scenario':'unavailable');
+  }
+  assert.equal(coverageAudit(r).allExistingScenarios.status,available?'calculated':'unavailable');
+  if(next) {assert.equal(estimatePdfComparison(r,accepted(r,...next.scopes)).status,'calculated');assert.throws(()=>privateMakFill(r,accepted(r,...next.scopes)),/mandate scenario/i);}
+  else {
+    const view=await renderPreview(r);assert.equal(!!previewFind(view,n=>n.tag==='button'&&['Megbízási jövedelem feltételes számítása','2010: megbízás feltételes számítása'].includes(n.textContent)),false);
+  }
+  assert.deepEqual(r,copy);
 });

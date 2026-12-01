@@ -1014,3 +1014,18 @@ bypass of this check. Nine contradictory synthetic samples now fail both
 paths; existing original checkpoints unchanged. Other valid but unresolved
 regimes, the separate mixed EKHO adapter, full amendment chain, authentic
 field semantics and independent validation remain open. No release approval.
+
+Phase 290 **SRV-04 / ORD-38 / ORD-42 (existing D/U)**: retain the
+Phase 286–288 pooled-service legal basis (2026 award, Tny §§39,43 and
+Vhr §56, ELTE supporting commentary) and Phase 285 conservative
+unknown-day payment-window screen. The full-year 1997/1998/2006 legacy
+adapter no longer offers full amount service when the optimistic combined
+base implies fewer rounded days under the documented hypothesis. The
+2010 legacy adapter now checks extra wage envelopes against the same
+residual-day lower bound as composition, including bonuses. These are
+fail-closed preparation guards, not new statutory rates or legal rules.
+Same-window mandate payment identity remains unresolved; 144 sampled
+legacy-only cases remain after the corrections. No new eligibility,
+source-field, independent authority or authentic-document evidence, and
+no public release approval. See PROPORTIONAL-SERVICE,
+CONTRACTUAL-ELIGIBILITY and LEGACY-RETIREMENT Phase 290.

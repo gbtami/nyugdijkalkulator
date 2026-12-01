@@ -1157,3 +1157,18 @@ and six intentional amount-service divergences from Phase 288. This is
 not exhaustive proof of retirement readiness; retain seven adapters and
 all legal/release restrictions. See CONTRACTUAL-ELIGIBILITY, LEGAL-EVIDENCE
 and LEGACY-RETIREMENT.
+
+### Phase 290 — expanded concurrent mandate retirement reassessment
+
+The larger 756-input synthetic matrix discovers 205 previously unsampled
+legacy-only cases: 181 exact-window mandate groups with different bases,
+24 2010 residual deficits consuming an extra wage's paid window. Retain
+the adapter pending the exact-window payment-identity audit. Align the
+legacy 2010 residual wage ceiling with the composed conservative bound
+and prevent unreduced full-year legacy service when even the pooled base
+implies a rounded reduction under the Phase 286–288 hypothesis. The
+original 290-input matrix preserves all six checkpoints; the expanded
+matrix now has 144 legacy-only, 236 both, 115 composed-only and 261 neither.
+Check year-only and scoped acceptance, UI, diagnostic and export surfaces;
+no new statutory rule, evidence promotion or release gate change. See
+LEGACY-RETIREMENT, PROPORTIONAL-SERVICE and CONTRACTUAL-ELIGIBILITY.

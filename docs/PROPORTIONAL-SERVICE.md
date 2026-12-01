@@ -361,3 +361,24 @@ regimes. Synthetic contribution fields corroborate existence only, not
 actual payroll or monthly eligibility. D conditional implementation;
 authoritative validation and general automatic overlap preparation remain
 U (SRV-04). Real PDF validation and public/export restrictions unchanged.
+
+## Phase 290 — reject the unreduced legacy bypass
+
+The preceding Phase 288 section describes the pre-change behaviour.
+For the existing absence-free, full-year 1997/1998/2006 legacy concurrent
+mandate adapter, reuse `proportionalPeriodService` on the total ordinary
+wage plus all reported mandate bases. Under the existing Phase 286–288
+conditional proportional-service hypothesis (Tny §§39, 43 and Vhr §56,
+ELTE textbook pp. 90–91, as documented above), if even that optimistic
+eligible-base sum produces fewer rounded amount-service days than full
+recognised days, withhold the unreduced legacy proposal. Do not calculate
+reduced service in the legacy path or claim actual eligibility or absence
+of a statutory exception. The scope-confirmed composed component is still
+the only path for the reduced result. The monetary reference and upward
+rounding remain distinct; full rounded days do not establish the minimum
+was reached. The guard also protects cases where composition is unavailable
+because of ambiguous same-window payment evidence. Preserve the Phase 288
+historical software checkpoints, including the former 260870/260885 Ft
+results, but reject attempts to obtain them via legacy year arrays,
+legacyYears or exact legacy tokens. No new award-date, eligibility,
+minimum-wage or legal evidence claim; SRV-04 D/U and release gates unchanged.

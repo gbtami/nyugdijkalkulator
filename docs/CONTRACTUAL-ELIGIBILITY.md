@@ -442,3 +442,28 @@ The separate 2011 legacy mixed EKHO adapter is not changed here and its
 other-work evidence requires its own retirement audit. D/U unchanged;
 no new statutory formula, full historical amendment audit, independent
 award validation, authentic-document claim or public release approval.
+
+## Phase 290 — same-window mandate identity and residual wage ceilings
+
+Expanded synthetic audit: different amounts in exactly the same mandate
+reporting interval pass the legacy duplicate-key test but are rejected by
+`overlappingMandatePaymentScope`. Distinct amounts do not prove separate
+payments rather than corrections or replacement reports. Retain the
+composed rejection and record the coverage gap instead of silently
+accepting it under the existing overlap scope. See LEGACY-RETIREMENT for
+pre/post matrices. Further review must address separate source-scoped
+payment identity, duplicate-looking rows, annual and reporting-window
+screens, absence ownership and pooled service without inferring payer IDs.
+
+The 2010 legacy other-work scenario now also applies the existing Phase
+285 conservative residual-day payment-envelope check to additional wage
+rows. Reuse `conservativePaidEnvelopeDays` with exact documented leave
+and residual unexplained recognition deficits; include the entire regular
+and bonus total. No date assignment or additional days. Withhold where
+there is no guaranteed potentially earning day or the reduced reference
+is exceeded; diagnostic `additional-wage-reduced-cap`. This is a
+conservative evidence screen, not proof of a separate statutory per-row
+ceiling. No change to standard contribution corroboration, the 2010
+payment-date assumption, rates or statutory annual cap rules. The Phase
+290 proportional-service guard is separately documented in
+PROPORTIONAL-SERVICE. No new legal evidence or release approval.
