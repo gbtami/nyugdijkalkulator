@@ -1256,3 +1256,15 @@ legacy EKHO adapter or mixed-income floor guards; the Phase 301 low-wage
 observations remain annual aggregates and their unresolved service
 numerator is not settled by this component. Independent validation remains
 outstanding; next review mixed-income integration.
+
+## Phase 310 — modern mixed monthly floor integration
+
+Support one fully recognised ordinary owner with a complete month-resolved
+wage partition and contained special payments when the adjusted ordinary
+base independently establishes full amount-service. Keep the existing
+family scopes and require the monthly floor scope; the legacy EKHO
+confirmation cannot bypass a newly available monthly proposal. No reduced
+mixed service or special-base pooling. The remaining annual low-wage
+legacy probes are not fixed by this slice. Reassess the defensibility of
+remaining legacy low-wage and owner-window ceiling acceptance separately
+before retirement. No adapter removal or release-gate change.

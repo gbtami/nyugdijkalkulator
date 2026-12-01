@@ -1411,3 +1411,18 @@ Tests cover 2020 and 2021 transitions, partial/leap months, threshold, scope,
 invalid partitions and monetary ledger. Existing annual fallback remains,
 no mixed-income uplift or unknown monthly allocation. Next integrate the
 ordinary component in mixed preparation where independently supported.
+
+### Phase 310 — mixed-income contribution-floor integration
+
+Extract the complete monthly wage partition from the ordinary-only
+proposal and reuse it for single-owner, absence-free EKHO, mandate, EFO
+and multi-family payment-only compositions. Screen the full-period minimum
+using adjusted ordinary earnings alone and keep the original wage ledger
+and additional pension base separate. Exact scoped acceptance, both mode
+calculations and UI disclosure; no legacy EKHO bypass, separate special
+service, proportional EKHO numerator or public/private MÁK release change.
+51 new focused tests cover all seven special-income combinations, modern
+transitions, partial months, bounds, monetary accounting, confirmations and
+UI/export behavior. Next reassess the remaining legacy-only low-wage and
+owner-window ceiling cases, rather than preserve unsupported full-service
+calculations solely for compatibility.

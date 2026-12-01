@@ -1021,3 +1021,17 @@ redistributing actual reported wages or retaining them solely for parity.
 ## Phase 308 — modern ordinary floor evidence
 
 See [PROPORTIONAL-SERVICE Phase 308](PROPORTIONAL-SERVICE.md#phase-308--modern-contribution-floor-evidence-reassessment). Tbj §23(3) strengthens the ordinary employee adjusted-base interpretation, and 2008/2108 reporting instructions distinguish the employer-funded difference. Tbj §38(1) separately governs EKHO contribution fulfilment; no verified mixed §39 numerator or PDF field mapping follows. The twelve remaining 2020–2021 low-wage audit variations cannot reach ordinary full service even under the maximum hypothetical monthly floor adjustment. These are unchanged synthetic probes, not corroborated payroll histories. Do not use the annual aggregate as a monthly base, count an adjustment twice, or relax the full-service guard to reproduce legacy results. Next investigate month-resolved ordinary floor composition independently of EKHO service pooling. No runtime, rate or release change.
+
+## Phase 310 — monthly ordinary floor in EKHO composition
+
+Reuse the Phase 309 monthly ordinary partition for 2020–2026 EKHO and
+other special-payment compositions where one fully recognised ordinary
+owner's adjusted ordinary base alone reaches its full-period minimum.
+No inference of EKHO proportional-service numerator, contribution-floor
+exemption or actual monthly settlement. The special bases and pension
+conversion are unchanged, the floor adjustment is separate from original
+source cells, and the annual scope is required alongside the existing
+family scopes. A below-minimum ordinary adjusted base remains outside this
+extension, even if an EKHO amount would reach the minimum. Annual aggregate
+low-wage legacy probes still require their own resolution. See
+PROPORTIONAL-SERVICE Phase 310 and the synthetic mixed monthly tests.

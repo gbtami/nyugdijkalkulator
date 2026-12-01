@@ -1,3 +1,4 @@
+import {monthlyFloorForSpecialPayments,type MonthlyFloorTrace} from './monthly-floor.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
@@ -11,6 +12,7 @@ import {reconciledConcurrentService} from './concurrent-baseline.js';
 import type {PensionRow} from '../pension.js';
 
 export interface ComposedEfoTrace {
+  monthlyFloor?:MonthlyFloorTrace;
   wageOverlapDays?:number;crossOwnerEnvelopes?:number;partitionGroups?:number;sameWindowGroups?:number;wageAbsences?:DistinctWageAbsenceTrace;assumedUnidentifiedAbsenceDays?:number;
   salary:number;bonus:number;efoBase:number;efoDays:number;records:number;days:number;
   monetaryCells:readonly AccountedMonetaryCell[];assumedOrdinaryFloor:boolean;
@@ -47,8 +49,9 @@ export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview)
   const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),efo=earnings.filter(r=>r.category==='casual-employment');
   const {absences,unidentified}=ordinaryAbsenceRows(year,earnings);
   const ordinaryInsurance=insurance.filter(i=>i.category==='employee'),efoInsurance=insurance.filter(i=>i.category==='casual-employment');
-  const wageGroup=wages.length>=ordinaryInsurance.length?distinctOverlappingWages(year,ordinaryInsurance,wages,absences):undefined;
-  if((ordinaryInsurance.length!==wages.length&&!wageGroup)||((unidentified.length||issues.includes('unpaid-unmatched'))&&!wageGroup)||ordinaryInsurance.length+efoInsurance.length!==insurance.length||!efo.length||wages.length+absences.length+efo.length!==earnings.length||
+  const monthlyFloor=monthlyFloorForSpecialPayments(review,year,insurance,wages,absences);
+  const wageGroup=!monthlyFloor&&wages.length>=ordinaryInsurance.length?distinctOverlappingWages(year,ordinaryInsurance,wages,absences):undefined;
+  if((ordinaryInsurance.length!==wages.length&&!wageGroup&&!monthlyFloor)||((unidentified.length||issues.includes('unpaid-unmatched'))&&!wageGroup)||ordinaryInsurance.length+efoInsurance.length!==insurance.length||!efo.length||wages.length+absences.length+efo.length!==earnings.length||
     insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
     [...insurance,...earnings].some(r=>special(r)||!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start)||
     insurance.some(i=>absenceHint(i)||!emptyOrZero(i.tenHourWorkdays??null)||
@@ -61,6 +64,12 @@ export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview)
   let salary=0,days=0,efoBase=0,efoDays=0,additionalEfoDays=0,ordinaryBonus=0,ordinaryCalendarDays=0,ordinaryNonContributoryDays=0;
   const usedEfoInsurance=new Set<SourceRow>(),additionalSources:AssumptionScope['sources'][number][]=[];
   for(const i of ordered) {
+    if(monthlyFloor) {
+      wages.forEach(w=>used.add(w));decisions.push(...monthlyFloor.monetaryCells);
+      salary+=monthlyFloor.reportedWage;days+=monthlyFloor.service.insuredDays;
+      ordinaryCalendarDays+=monthlyFloor.service.insuredDays;paidPeriods.push(i);
+      continue;
+    }
     const matching=wageGroup?.anchorOwners.get(i)??wages.filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(!matching.length||(!wageGroup&&matching.length!==1)||[...matching,...owned].some(r=>used.has(r)))return;
     const w=matching[0]!;
@@ -104,14 +113,15 @@ export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview)
   const historicalCeiling=capped?{ordinaryGross:salary+ordinaryBonus,ordinaryDays:ordinaryCap?.ceilingDays??0,ordinaryLimit:ordinaryCap?.ceiling??0}:undefined;
   days+=additionalEfoDays;
   const ledger=accountMonetaryCells(earnings,decisions);
-  if(ledger.status!=='complete'||ledger.totals.regular+ledger.totals.bonus+ledger.totals.exempt>1e12)return;
+  if(ledger.status!=='complete'||(monthlyFloor&&ledger.totals.regular+ledger.totals.bonus+ledger.totals.exempt+monthlyFloor.adjustment>1e12)||ledger.totals.regular+ledger.totals.bonus+ledger.totals.exempt>1e12)return;
   const scopes:AssumptionScope[]=[{year,rule:'composed-efo-netting',sources:annualSourceRefs(review,year)}];
   if(wageGroup) {scopes.push(wageGroup.scope);if(wageGroup.crossOwnerScope)scopes.push(wageGroup.crossOwnerScope);if(wageGroup.partitionScope)scopes.push(wageGroup.partitionScope);if(wageGroup.sameWindowScope)scopes.push(wageGroup.sameWindowScope);if(wageGroup.absenceScope)scopes.push(wageGroup.absenceScope);if(wageGroup.absenceEnvelopeScope)scopes.push(wageGroup.absenceEnvelopeScope);}
   if(unidentified.length)scopes.push(unidentifiedAbsenceScope(review,year));
   if(historicalCeiling)scopes.push({year,rule:'composed-efo-historical-ceiling',sources:annualSourceRefs(review,year)});
   if(additionalSources.length)scopes.push({year,rule:'composed-efo-independent-days',sources:additionalSources});
+  if(monthlyFloor)scopes.push({year,rule:'ordinary-monthly-contribution-floor',sources:annualSourceRefs(review,year)});
   if(floorSources.length)scopes.push({year,rule:'composed-efo-ordinary-floor',sources:floorSources});
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
-  return {row:{year,regular:ledger.totals.regular,bonus:ledger.totals.bonus,exempt:ledger.totals.exempt,days,...(historicalCeiling?{capAlreadyApplied:true,capDays:historicalCeiling.ordinaryDays,assumedEfoOutsideCap:efoBase}:{})},
-    trace:{salary,...(wageGroup?{...(wageGroup.crossOwnerEnvelopes?{crossOwnerEnvelopes:wageGroup.crossOwnerEnvelopes}:{}),...(wageGroup.partitionGroups?{partitionGroups:wageGroup.partitionGroups}:{}),...(wageGroup.sameWindowGroups?{sameWindowGroups:wageGroup.sameWindowGroups}:{}),wageOverlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),bonus:ledger.totals.bonus,efoBase,efoDays,records:efo.length,days,monetaryCells:ledger.cells,assumedOrdinaryFloor:floorSources.length>0,...(historicalCeiling?{historicalCeiling}:{}),...(additionalEfoDays?{additionalEfoDays}:{})},scopes};
+  return {row:{year,regular:ledger.totals.regular+(monthlyFloor?.adjustment??0),bonus:ledger.totals.bonus,exempt:ledger.totals.exempt,days,...(historicalCeiling?{capAlreadyApplied:true,capDays:historicalCeiling.ordinaryDays,assumedEfoOutsideCap:efoBase}:{})},
+    trace:{salary,...(monthlyFloor?{monthlyFloor}:{}),...(wageGroup?{...(wageGroup.crossOwnerEnvelopes?{crossOwnerEnvelopes:wageGroup.crossOwnerEnvelopes}:{}),...(wageGroup.partitionGroups?{partitionGroups:wageGroup.partitionGroups}:{}),...(wageGroup.sameWindowGroups?{sameWindowGroups:wageGroup.sameWindowGroups}:{}),wageOverlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),bonus:ledger.totals.bonus,efoBase,efoDays,records:efo.length,days,monetaryCells:ledger.cells,assumedOrdinaryFloor:floorSources.length>0,...(historicalCeiling?{historicalCeiling}:{}),...(additionalEfoDays?{additionalEfoDays}:{})},scopes};
 }

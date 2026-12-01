@@ -1,3 +1,4 @@
+import {monthlyFloorForSpecialPayments,type MonthlyFloorTrace} from './monthly-floor.js';
 import {specialCrossRelationshipScope} from './special-cross-relationship.js';
 import {assumedOtherWorkPayments} from './other-work-composition.js';
 import {specialAbsenceEnvelopeScope} from './special-absence-envelope.js';
@@ -31,7 +32,7 @@ const overlaps=(a:SourceRow,b:SourceRow)=>a.start<=b.end&&b.start<=a.end;
 // additionalDays is incremental after wages and earlier family records;
 // attribution is trace-only, never an allocation of legal service or cap.
 export interface MixedIndependentPeriod {category:Family;start:string;end:string;days:number;amountDays:number;additionalDays:number;insurance:{page:number;serial:number};earnings:{page:number;serial:number}}
-export interface MixedRegimeTrace {recognitionPreservedLeaveDays?:number;assumedOtherWorkRegime?:true;specialCrossRelationship?:true;specialAbsenceEnvelope?:true;overlappingMandatePayments?:number;sameWindowMandateGroups?:number;wageOverlapDays?:number;crossOwnerEnvelopes?:number;partitionGroups?:number;sameWindowGroups?:number;wageAbsences?:DistinctWageAbsenceTrace;assumedUnidentifiedAbsenceDays?:number;salary:number;bonus:number;mandateBase:number;longTerm?:readonly LongTermMandateTrace[];oldLawBase?:number;efoBase:number;ekhoOriginalBase:number;ekhoGross:number;days:number;overlapDays?:number;independentPeriods?:readonly MixedIndependentPeriod[];historicalCeiling?:number;mandateWindowExcesses?:readonly MandateWindowExcess[];mandateRateTenths?:number;assumedOrdinaryFloor:boolean;monetaryCells:readonly AccountedMonetaryCell[]}
+export interface MixedRegimeTrace {monthlyFloor?:MonthlyFloorTrace;recognitionPreservedLeaveDays?:number;assumedOtherWorkRegime?:true;specialCrossRelationship?:true;specialAbsenceEnvelope?:true;overlappingMandatePayments?:number;sameWindowMandateGroups?:number;wageOverlapDays?:number;crossOwnerEnvelopes?:number;partitionGroups?:number;sameWindowGroups?:number;wageAbsences?:DistinctWageAbsenceTrace;assumedUnidentifiedAbsenceDays?:number;salary:number;bonus:number;mandateBase:number;longTerm?:readonly LongTermMandateTrace[];oldLawBase?:number;efoBase:number;ekhoOriginalBase:number;ekhoGross:number;days:number;overlapDays?:number;independentPeriods?:readonly MixedIndependentPeriod[];historicalCeiling?:number;mandateWindowExcesses?:readonly MandateWindowExcess[];mandateRateTenths?:number;assumedOrdinaryFloor:boolean;monetaryCells:readonly AccountedMonetaryCell[]}
 
 /** Capped and uncapped cross-family composition. Payment-only special records require independently established ordinary coverage.
  * Separately recognised, distinct-category periods may add unique days under scoped hypotheses.
@@ -46,7 +47,8 @@ export function composedMixedRegimePreparation(review:RegistryReview,entry:Annua
   const {earnings}=otherWork,wages=earnings.filter(r=>r.category==='employee');
   const {absences,unidentified}=ordinaryAbsenceRows(year,earnings);
   const ordinaryInsurance=insurance.filter(i=>i.category==='employee');
-  const wageGroup=wages.length>=ordinaryInsurance.length?distinctOverlappingWages(year,ordinaryInsurance,wages,absences,false,insurance.length===ordinaryInsurance.length&&earnings.some(r=>r.category==='ekho')):undefined;
+  const monthlyFloor=monthlyFloorForSpecialPayments(review,year,insurance,wages,absences);
+  const wageGroup=!monthlyFloor&&wages.length>=ordinaryInsurance.length?distinctOverlappingWages(year,ordinaryInsurance,wages,absences,false,insurance.length===ordinaryInsurance.length&&earnings.some(r=>r.category==='ekho')):undefined;
   // Exact disjoint anchors do not require a fictitious overlapping-payment
   // hypothesis. Keep the same evidence screens as the distinct wage group;
   // the new path is confined to ordinary insurance owners before the modern
@@ -54,7 +56,7 @@ export function composedMixedRegimePreparation(review:RegistryReview,entry:Annua
   const exactAbsences=absences.length>0&&!wageGroup;
   if(exactAbsences&&(year>2019||insurance.length!==ordinaryInsurance.length||unidentified.length>1||
     absences.some(a=>a.unpaidDays!==inclusiveSpan(a)||(!ordinaryAbsenceKind(a)&&!unidentified.includes(a)))))return;
-  if((wages.length!==ordinaryInsurance.length&&!wageGroup)||(!absences.length&&issues.some(i=>['partially-recognised-insurance','unpaid-ambiguous','unpaid-unmatched'].includes(i))))return;
+  if((wages.length!==ordinaryInsurance.length&&!wageGroup&&!monthlyFloor)||(!absences.length&&issues.some(i=>['partially-recognised-insurance','unpaid-ambiguous','unpaid-unmatched'].includes(i))))return;
   const groups=new Map(families.map(f=>[f,earnings.filter(r=>r.category===f)]));
   const active=families.filter(f=>groups.get(f)!.length>0);
   const activeIncomeFamilies=new Set(active.map(f=>f==='long-term-mandate'?'contractor':f));
@@ -95,6 +97,12 @@ export function composedMixedRegimePreparation(review:RegistryReview,entry:Annua
   let salary=0,ordinaryDays=0,recognitionPreservedLeaveDays=0,leaveDays=0,sicknessDays=0;
   const covered=new Set<number>(),owners=new Map<InsuranceRow,EarningsRow[]>();
   for(const i of ordered) {
+    if(monthlyFloor) {
+      wages.forEach(w=>used.add(w));decisions.push(...monthlyFloor.monetaryCells);
+      salary+=monthlyFloor.reportedWage;ordinaryDays+=monthlyFloor.service.insuredDays;owners.set(i,wages);
+      for(let d=Date.parse(i.start);d<=Date.parse(i.end);d+=DAY_MS)covered.add(d);
+      continue;
+    }
     const matches=wageGroup?.anchorOwners.get(i)??wages.filter(w=>w.start===i.start&&w.end===i.end);
     if(!matches.length||(!wageGroup&&matches.length!==1)||matches.some(r=>used.has(r)))return;
     const w=matches[0]!,owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end),c=wageGroup?.components.get(i)??prepareOrdinaryRelationship(year,i,w,owned,capped||!!wageGroup,exactAbsences||!!wageGroup,[],false,exactAbsences&&active.includes('ekho'));
@@ -246,7 +254,7 @@ export function composedMixedRegimePreparation(review:RegistryReview,entry:Annua
   if(divisor.excludedDays!==absenceDays||days!==geometry.insuranceDays-absenceDays||days!==covered.size||ordinaryDays+independentPeriods.reduce((n,p)=>n+p.additionalDays,0)!==days)return;
   if(crossOverlap)scopes.push({year,rule:'mixed-regime-overlap-paid',sources:refs});
   const ledger=accountMonetaryCells(original.earnings,decisions),mandateBase=totals.contractor+totals['long-term-mandate'],efoBase=totals['casual-employment'],ekhoOriginalBase=totals.ekho;
-  if(ledger.status!=='complete'||ledger.totals.regular!==salary+mandateBase+efoBase+ekhoOriginalBase||ledger.totals.exempt||!positiveMoney(ledger.totals.regular+ledger.totals.bonus))return;
+  if(ledger.status!=='complete'||(monthlyFloor&&ledger.totals.regular+ledger.totals.bonus+ledger.totals.exempt+monthlyFloor.adjustment>1e12)||ledger.totals.regular!==salary+mandateBase+efoBase+ekhoOriginalBase||ledger.totals.exempt||!positiveMoney(ledger.totals.regular+ledger.totals.bonus))return;
   const ekhoGross=roundProduct(ekhoOriginalBase,regime.grossPercent,100);
   if(ekhoOriginalBase&&!positiveMoney(ekhoGross))return;
   // Share the ordinary cap across wage, bonus and mandate; EFO does not
@@ -259,8 +267,9 @@ export function composedMixedRegimePreparation(review:RegistryReview,entry:Annua
   const windowExcesses=mandateWindowExcesses(year,groups.get('contractor')!),windowScope=mandateWindowScope(year,windowExcesses);
   if(windowScope)scopes.push(windowScope);
   if(timingSources.length)scopes.push({year,rule:'mixed-regime-2020-timing',sources:timingSources});
+  if(monthlyFloor)scopes.push({year,rule:'ordinary-monthly-contribution-floor',sources:annualSourceRefs(review,year)});
   if(floorSources.length)scopes.push({year,rule:'mixed-regime-ordinary-floor',sources:floorSources});
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
-  return {row:{year,regular:salary+mandateBase+efoBase+ekhoGross,bonus:ledger.totals.bonus,exempt:0,days,...(capped?{capAlreadyApplied:true,capDays,assumedCappedMixedRegime:true as const,...(independentEfoDays?{assumedMixedIndependentEfoDays:independentEfoDays}:{}),...(efoBase?{assumedEfoOutsideCap:efoBase}:{})}:{}),...(ekhoOriginalBase?{assumedEkhoBase:ekhoOriginalBase}:{})},
-    trace:{salary,...(recognitionPreservedLeaveDays?{recognitionPreservedLeaveDays}:{}),...(sameWindow?{sameWindowMandateGroups:sameWindow.groups}:{}),...(otherWork.scope?{assumedOtherWorkRegime:true as const}:{}),...(absenceEnvelope?{specialAbsenceEnvelope:true as const}:{}),...(crossPayment.scope?{specialCrossRelationship:true as const}:{}),...(overlapScope?{overlappingMandatePayments:overlapScope.sources.filter(s=>s.table==='earnings').length}:{}),...(wageGroup?{...(wageGroup.crossOwnerEnvelopes?{crossOwnerEnvelopes:wageGroup.crossOwnerEnvelopes}:{}),...(wageGroup.partitionGroups?{partitionGroups:wageGroup.partitionGroups}:{}),...(wageGroup.sameWindowGroups?{sameWindowGroups:wageGroup.sameWindowGroups}:{}),wageOverlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),...(exactAbsences?{wageAbsences:{leaveDays,sicknessDays}}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),bonus:ledger.totals.bonus,mandateBase,...(windowExcesses.length?{mandateWindowExcesses:windowExcesses}:{}),...(longTerm.length?{longTerm}:{}),...(timingSources.length?{oldLawBase}:{}),efoBase,ekhoOriginalBase,ekhoGross,days,...(crossOverlap?{overlapDays:divisor.concurrentDays}:{}),...(independentPeriods.length?{independentPeriods}:{}),...(capped?{historicalCeiling,mandateRateTenths}:{}),assumedOrdinaryFloor:floorSources.length>0,monetaryCells:ledger.cells},scopes};
+  return {row:{year,regular:salary+(monthlyFloor?.adjustment??0)+mandateBase+efoBase+ekhoGross,bonus:ledger.totals.bonus,exempt:0,days,...(capped?{capAlreadyApplied:true,capDays,assumedCappedMixedRegime:true as const,...(independentEfoDays?{assumedMixedIndependentEfoDays:independentEfoDays}:{}),...(efoBase?{assumedEfoOutsideCap:efoBase}:{})}:{}),...(ekhoOriginalBase?{assumedEkhoBase:ekhoOriginalBase}:{})},
+    trace:{salary,...(monthlyFloor?{monthlyFloor}:{}),...(recognitionPreservedLeaveDays?{recognitionPreservedLeaveDays}:{}),...(sameWindow?{sameWindowMandateGroups:sameWindow.groups}:{}),...(otherWork.scope?{assumedOtherWorkRegime:true as const}:{}),...(absenceEnvelope?{specialAbsenceEnvelope:true as const}:{}),...(crossPayment.scope?{specialCrossRelationship:true as const}:{}),...(overlapScope?{overlappingMandatePayments:overlapScope.sources.filter(s=>s.table==='earnings').length}:{}),...(wageGroup?{...(wageGroup.crossOwnerEnvelopes?{crossOwnerEnvelopes:wageGroup.crossOwnerEnvelopes}:{}),...(wageGroup.partitionGroups?{partitionGroups:wageGroup.partitionGroups}:{}),...(wageGroup.sameWindowGroups?{sameWindowGroups:wageGroup.sameWindowGroups}:{}),wageOverlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),...(exactAbsences?{wageAbsences:{leaveDays,sicknessDays}}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),bonus:ledger.totals.bonus,mandateBase,...(windowExcesses.length?{mandateWindowExcesses:windowExcesses}:{}),...(longTerm.length?{longTerm}:{}),...(timingSources.length?{oldLawBase}:{}),efoBase,ekhoOriginalBase,ekhoGross,days,...(crossOverlap?{overlapDays:divisor.concurrentDays}:{}),...(independentPeriods.length?{independentPeriods}:{}),...(capped?{historicalCeiling,mandateRateTenths}:{}),assumedOrdinaryFloor:floorSources.length>0,monetaryCells:ledger.cells},scopes};
 }

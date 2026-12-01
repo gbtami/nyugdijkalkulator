@@ -119,24 +119,25 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     }
     const mixedRegime=composedMixedRegimePreparation(review,entry);
     if(mixedRegime) {
-      if('confirmations' in acceptance&&missingPreparationAssumptions(review,mixedRegime.scopes,acceptance).length===0)years.push({year,status:'mixed-regime-scenario',row:mixedRegime.row,trace:mixedRegime.trace});
+      if('confirmations' in acceptance&&missingPreparationAssumptions(review,mixedRegime.scopes,acceptance).length===0)years.push({year,status:'mixed-regime-scenario',row:mixedRegime.row,trace:mixedRegime.trace,...(mixedRegime.trace.monthlyFloor?{monthlyContributionFloor:mixedRegime.trace.monthlyFloor}:{})});
       else years.push({year,status:'unavailable',issues:[...issues]});
       continue;
     }
     if([...source.insurance,...source.earnings].some(r=>r.category==='long-term-mandate')) {
       const composed='confirmations' in acceptance?composedMandatePreparation(review,entry):undefined;
-      if(composed&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composed.scopes,acceptance).length===0)years.push({year,status:'composed-mandate-scenario',row:composed.row,trace:composed.trace});
+      if(composed&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composed.scopes,acceptance).length===0)years.push({year,status:'composed-mandate-scenario',row:composed.row,trace:composed.trace,...(composed.trace.monthlyFloor?{monthlyContributionFloor:composed.trace.monthlyFloor}:{})});
       else years.push({year,status:'unavailable',issues:[...issues]});
       continue;
     }
     const composedEfo='confirmations' in acceptance?composedEfoPreparation(review,entry):undefined;
     if(composedEfo&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composedEfo.scopes,acceptance).length===0) {
-      const {row,trace}=composedEfo;years.push({year,status:'concurrent-efo-scenario',row,trace});continue;
+      const {row,trace}=composedEfo;years.push({year,status:'concurrent-efo-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
     }
-    const composedEkho='confirmations' in acceptance?composedEkhoPreparation(review,entry):undefined;
+    const composedEkho='confirmations' in acceptance||year>=2020?composedEkhoPreparation(review,entry):undefined;
     if(composedEkho&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composedEkho.scopes,acceptance).length===0) {
-      const {row,trace}=composedEkho;years.push({year,status:'ekho-scenario',row,trace});continue;
+      const {row,trace}=composedEkho;years.push({year,status:'ekho-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
     }
+    if(composedEkho?.trace.monthlyFloor) {years.push({year,status:'unavailable',issues:[...issues]});continue;}
     const ekho=legacyAssumptionAccepted(review,year,'ekho',acceptance)?ekhoScenario(review,entry):undefined;
     if(ekho) {years.push({year,status:'ekho-scenario',...ekho});continue;}
     const wageGroup='confirmations' in acceptance?composedOverlappingWagePreparation(review,entry):undefined;
@@ -145,7 +146,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     }
     const composedMandate='confirmations' in acceptance?composedMandatePreparation(review,entry):undefined;
     if(composedMandate&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composedMandate.scopes,acceptance).length===0) {
-      const {row,trace}=composedMandate;years.push({year,status:'composed-mandate-scenario',row,trace});continue;
+      const {row,trace}=composedMandate;years.push({year,status:'composed-mandate-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
     }
     const cooperative=legacyAssumptionAccepted(review,year,'cooperative',acceptance)?cooperativeScenario(review,entry):undefined;
     if(cooperative) {years.push({year,status:'cooperative-scenario',...cooperative});continue;}

@@ -554,3 +554,42 @@ semantics, applicability of exemptions, actual settlements and independent
 legal/authority validation remain outstanding. Annual aggregates remain
 unresolved for exact floor uplift; next integrate month-resolved ordinary
 components into mixed histories only where amount-service remains supported.
+
+## Phase 310 — mixed-income monthly contribution-floor integration
+
+Reuse Phase 309's `monthlyOrdinaryPartition()` and its Phase 308 legal
+basis (Tbj §§23(3),27(2–3),104(7), Tny §§22(1)(h),39, Vhr §56; 2026
+award). The initial special-income caller requires exactly one fully
+recognised ordinary insurance owner, no absences, a complete disjoint
+monthly partition of the regular wage and positive reported ordinary
+contribution corroboration. All special-income payments must be contained
+within that owner's coverage and pass their existing evidence screens;
+no separately insured special relationship. No bonus or additional reported
+base field is accepted by the new monthly component. The report's month
+is conditionally treated as the contribution month, the regular wage as
+the complete pre-floor ordinary base, with no applicable floor exemption.
+
+The adjusted **ordinary** base alone must reach the monetary minimum for
+the entire employment interval. Rounded full days alone are insufficient.
+No mandate/EFO/EKHO base is pooled into this screen. The original source
+ledger retains the reported wage; the hypothetical floor difference is
+added once to pension earnings, not to the source ledger or special bases.
+Both estimate modes share the adjustment and unchanged service/divisor days.
+Retain separate special-income scopes, original-base conversion and timing
+assumptions, including the 2020 H1 mandate distinction. Require the exact
+annual `ordinary-monthly-contribution-floor` scope; existing legacy EKHO
+acceptance cannot replace a newly available monthly proposal. Existing
+annual aggregate/no-uplift alternatives are not reinterpreted.
+
+Synthetic Jan–Feb 2021: 278,180 + 41,920 HUF reported, 8,300 uplift,
+328,400 ordinary adjusted base equal to the combined minimum, 59 amount-
+service and divisor days. A one-forint lower adjusted base is withheld
+from this mixed preparation even when upward rounding yields 59 days.
+`tests/pdf-mixed-monthly-floor.test.mjs` covers all seven combinations of
+EKHO, ordinary mandates and EFO, sampled 2020/2021/2024/2026 dates, partial
+months, no-uplift, 2020 timing, invalid partitions, monetary ledger, exact
+scope, UI and export restrictions. Private MÁK form export stays blocked;
+the already-supported scoped multi-family private comparison remains local.
+No new legal rule, rate, actual payroll mapping, release approval or
+independent authority validation. Reduced mixed service, multiple owners,
+absences and unknown monthly allocation remain outside this extension.

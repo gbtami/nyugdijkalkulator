@@ -1123,3 +1123,20 @@ records; use one annual relationship service calculation rather than summing
 monthly rounded days. No automatic adjustment of annual aggregates, no
 new deduction from the actual contribution column, no inferred exemption or
 extra service/divisor days. Existing baseline fallback and public gates remain.
+
+### Phase 310 — month-resolved floor in special-income composition
+
+Extract the ordinary monthly partition evidence/ledger as a reusable
+component. The standalone monthly preparation retains its existing scope
+and proportional-service calculation. EKHO, mandate, EFO and mixed-regime
+callers may use the same component for one fully recognised employee owner
+with all special payments money-only, no absences, and exact monthly wage
+coverage. Require the actual adjusted ordinary monetary minimum, not a
+rounded full-day result. Keep the reported wage in each caller's ledger and
+add the adjustment exactly once to the prepared regular pension earnings.
+The ordinary monthly scope is additional to the existing special-income
+scopes, not an overlapping-wage or no-uplift hypothesis. The yearly trace
+carries the monthly evidence for the UI, service bookkeeping and private
+MÁK export guard. No independent special insurance, new service days or
+new EKHO proportional-service rule. Existing automatic/conditional paths
+outside this slice remain unchanged.
