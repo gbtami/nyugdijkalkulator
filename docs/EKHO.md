@@ -754,3 +754,15 @@ export can bypass the guard. All four original Phase 293 checkpoints
 remain intact. The original 2011–13 recognition conflicts, cross-owner
 absence composition, field semantics and independent validation remain
 open. See CONTRACTUAL-ELIGIBILITY Phase 295; D/U and release gates unchanged.
+
+## Phase 298 — recognition-preserving leave
+
+Composed ordinary-plus-EKHO preparation now supports the narrow documented
+recognition conflict in the 2012/13 originals under `recognition-preserving-leave`.
+The reported entitlement is retained independently of the shorter divisor;
+regular pay alone must meet the full employment envelope minimum. See
+PARTIAL-INSURANCE Phase 298 for scope and legal limitations. The historical
+original-base and reduced-cap checks and all monetary accounting remain
+binding. The 2011 mixed adapter is not migrated by this change. No new EKHO
+rate or legal exception is established; release and export restrictions
+remain unchanged.

@@ -8068,8 +8068,8 @@ test('phase 276 group reaches exact reduced historical ceiling, not the full-cal
   let r=get(l),c=composedOverlappingWagePreparation(r,year(r,2012));assert.ok(c);assert.equal(c.row.regular,cap);assert.equal(c.trace.annualLimit,cap);
   b.regular++;r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2012)),undefined);
 });
-test('phase 276 original 2013 legacy EKHO recognition conflict remains blocked',()=>{
-  const l=ekhoLeaveCareer(),r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2013)),undefined);assert.equal(estimatePdfComparison(r,[2013]).status,'calculated');
+test('phase 276 original 2013 EKHO recognition conflict requires a separate assumption',()=>{
+  const l=ekhoLeaveCareer(),r=get(l);assert.ok(composedEkhoPreparation(r,year(r,2013)).scopes.some(s=>s.rule==='recognition-preserving-leave'));assert.equal(estimatePdfComparison(r,[2013]).status,'calculated');
   l.insurance.find(i=>i.start==='2013-01-01').recognisedDays-=8;resetComposedService(l);
   const q=get(l),c=composedEkhoPreparation(q,year(q,2013));assert.ok(c,JSON.stringify(year(q,2013).issues));assert.equal(c.row.days,357);assert.equal(c.trace.salary,4000000);assert.equal(c.trace.originalBase,1200000);
   assert.equal(estimatePdfComparison(q,accepted(q,...c.scopes)).status,'calculated');
@@ -8181,7 +8181,7 @@ for(const [y,make,expected,recognised,divisor] of [
 ])test(`phase 278 ${y} recognition discrepancy is descriptive, not a preparation decision`,()=>{
   const r=get(make()),before=structuredClone(r),probe=year(blockedYearProbe(r),y);
   assert.deepEqual(probe.absenceRecognitionCheck,{status:'compared',relationships:expected});
-  assert.equal(probe.composedEkhoAvailable,false);
+  assert.equal(probe.composedEkhoAvailable,y!==2011);
   assert.equal(estimatePdfComparison(r).status,'unavailable');
   const p=prepareSimplifiedPdf(r,[y]);assert.equal(p.status,'prepared');assert.equal(year(p,y).row.days,divisor);
   assert.equal(r.sourceRecords.insurance.filter(i=>i.start.startsWith(String(y))).reduce((n,i)=>n+i.recognisedDays,0),recognised);
@@ -9052,13 +9052,14 @@ for(const [y,fixture,owner,leave,service,divisor] of [
   [2013,ekhoLeaveCareer,'2013-01-01',8,7297,357],
 ])test(`phase 293 EKHO recognition-conflict isolation ${y}`,()=>{
   const l=fixture(),original=get(l),entry=year(original,y),old=ekhoScenario(original,entry);
-  assert.ok(old);assert.equal(composedEkhoPreparation(original,entry),undefined);
+  assert.ok(old);assert.ok(composedEkhoPreparation(original,entry).scopes.some(s=>s.rule==='recognition-preserving-leave'));
   const i=l.insurance.find(i=>i.start===owner);assert.equal(i.recognisedDays,days(i.start,i.end));
   i.recognisedDays-=leave;
   const total=l.insurance.reduce((n,i)=>n+i.recognisedDays,0);
   Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
   const r=get(l),copy=structuredClone(r),next=composedEkhoPreparation(r,year(r,y));assert.ok(next);
   assert.deepEqual(next.row,old.row);assert.equal(next.row.days,divisor);
+  assert.ok(!next.scopes.some(s=>s.rule==='recognition-preserving-leave'));
   const a=accepted(r,...next.scopes),p=prepareSimplifiedPdf(r,a);
   assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,service);assert.equal(p.input.amountServiceDays,service);
   assert.ok(next.scopes.some(s=>s.rule==='distinct-wage-exact-absences'));
@@ -9135,4 +9136,69 @@ for(const [base,contribution,available] of [
   const withoutLeave=get(l),next=composedMixedRegimePreparation(withoutLeave,year(withoutLeave,y));
   assert.equal(!!next,available);
   if(available)assert.equal(next.trace.mandateBase,base+160000);
+});
+
+// Phase 298: document-neutral estimation, not a statutory leave exception.
+for(const x of ekhoRetirementCheckpoints.filter(x=>[2012,2013].includes(x.y)))test(`phase 298 original EKHO ${x.y} preserves reported service through composed scopes`,()=>{
+  const {y,fixture,service,days,cap}=x,r=get(fixture()),copy=structuredClone(r),c=composedEkhoPreparation(r,year(r,y));assert.ok(c);
+  assert.deepEqual(c.row,ekhoScenario(r,year(r,y)).row);
+  assert.equal(c.trace.recognitionPreservedLeaveDays,y===2012?3:8);
+  assert.equal(c.trace.historicalCeiling??null,cap);
+  assert.equal(c.row.days,days);
+  assert.equal(c.trace.monetaryCells.length,sourceRecordsForYear(r,y).earnings.length*monetaryFields.length);
+  const scope=c.scopes.find(s=>s.rule==='recognition-preserving-leave');assert.ok(scope);assert.deepEqual(scope.sources,annualSourceRefs(r,y));
+  for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(t=>t!==s))),y).status,'unavailable',s.rule);
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a),q=estimatePdfComparison(r,a);
+  assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,service);assert.equal(p.input.amountServiceDays,service);
+  assert.ok(p.assumptions.includes('confirmed-recognition-preserving-leave'));
+  assert.equal(q.status,'calculated');
+  for(const [calc,expected] of [[q.result.simplified,x.simplified],[q.result.detailed.calculation,x.detailed]]){
+    const annual=year({years:calc.annual},y);assert.deepEqual([annual.net,annual.valorised,calc.final],expected);
+  }
+  assert.throws(()=>privateMakFill(r,a),/EKHO scenario not representable/);
+  assert.equal(prepareSimplifiedPdf(get(fixture()),a).status,'unavailable');
+  assert.deepEqual(r,copy);
+});
+function recognitionPreservingEkhoCareer(y){
+  const l=ekhoCareer(y);if(y<=2007)l.earnings.at(-1).paidPensionContribution=40000;
+  l.earnings.push(wage(y,{serial:91,category:'unpaid',unpaidLeave:true,start:`${y}-04-08`,end:`${y}-04-12`,regular:null,unpaidDays:5}));
+  return l;
+}
+for(const y of [2006,2007,2008,2010,2012,2013,2016,2019])test(`phase 298 recognition preservation ${y}`,()=>{
+  const r=get(recognitionPreservingEkhoCareer(y)),c=composedEkhoPreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.equal(c.trace.recognitionPreservedLeaveDays,5);assert.equal(c.row.days,days(`${y}-01-01`,`${y}-12-31`)-5);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+});
+for(const [name,mutate] of [
+  ['count-only leave',l=>{l.earnings.at(-1).unpaidDays=4;}],
+  ['monetary leave',l=>{l.earnings.at(-1).paidPensionContribution=1;}],
+  ['overlapping leave',l=>{l.earnings.push({...l.earnings.at(-1),serial:92});}],
+  ['partial recognition mismatch',l=>{l.insurance.find(i=>i.start==='2013-01-01').recognisedDays--;resetComposedService(l);}],
+  ['unidentified leave',l=>{l.earnings.at(-1).unpaidLeave=false;}],
+  ['additional independent insurance',l=>{l.insurance.push(insurance(l.earnings.find(e=>e.category==='ekho'),{category:'ekho',ekhoEvidence:true}));resetComposedService(l);}],
+  ['regular pay reaches reduced minimum only',l=>{l.earnings.find(e=>e.start==='2013-01-01').regular=1170000;}],
+  ['bonus cannot establish full service',l=>{const w=l.earnings.find(e=>e.start==='2013-01-01');w.regular=1170000;w.bonus=100000;}],
+])test(`phase 298 rejects ${name}`,()=>{
+  const l=recognitionPreservingEkhoCareer(2013);mutate(l);const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2013)),undefined);
+});
+test('phase 298 modern floor regime remains outside the new assumption',()=>{
+  const r=get(recognitionPreservingEkhoCareer(2021));assert.equal(composedEkhoPreparation(r,year(r,2021)),undefined);
+});
+test('phase 298 recognition conflict is disclosed before and after composed confirmation',async()=>{
+  const r=get(ekhoLeaveCareer()),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2013: EKHO feltételes számítása');assert.ok(action);
+  assert.match(previewText(view),/8 nap eltérés\. A közölt elismert szolgálati idő/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try{action.click();assert.match(previewText(view.replacement),/8 nap eltérés\. A közölt elismert szolgálati idő/);}
+  finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('phase 298 full-period regular minimum is an exact monetary boundary',()=>{
+  const l=recognitionPreservingEkhoCareer(2013),w=l.earnings.find(e=>e.start==='2013-01-01');w.regular=12*98000;
+  let r=get(l),c=composedEkhoPreparation(r,year(r,2013));assert.ok(c);assert.equal(c.trace.recognitionPreservedLeaveDays,5);
+  w.regular--;r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2013)),undefined);
+});
+test('phase 298 historical ceiling is reduced even when reported service is preserved',()=>{
+  const l=recognitionPreservingEkhoCareer(2012),w=l.earnings.find(e=>e.start==='2012-01-01'),cap=361*21700;
+  w.regular=cap-1000000;
+  let r=get(l),c=composedEkhoPreparation(r,year(r,2012));assert.ok(c);assert.equal(c.trace.historicalCeiling,cap);
+  w.regular++;r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2012)),undefined);
 });

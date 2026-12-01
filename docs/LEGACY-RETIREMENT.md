@@ -987,3 +987,16 @@ amount-service, divisor and cap screens. Next: narrowly scoped conditional
 recognition-preserving absence composition, then cross-owner wage and special
 payment envelopes and expanded EKHO retirement audit. All six legacy families
 retained; no runtime or release gate change.
+
+## Phase 298 — recognition-preserving absence composition
+
+The unchanged 2012 and 2013 EKHO originals now compose with an additional
+annual source-scoped `recognition-preserving-leave` assumption; both frozen
+pension amounts, divisor and service totals match. The corrected-recognition
+counterfactuals still compose without this assumption. Full-envelope regular
+minimum, exact leave and independent owner reconciliation are required.
+No document-type classifier. Legacy adapter and confirmation compatibility
+are retained pending retirement audit (including the old UI action); new
+composed paths require their own scopes. The 2011 mixed case still needs
+cross-owner wage and special-payment envelopes with absences. Next: Phase
+299 cross-owner wage envelopes with absences. No release gate change.

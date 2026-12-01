@@ -888,3 +888,25 @@ must be treated equally. The 2011–2013 conflicts remain unresolved in the
 current composed implementation; a future scoped recognition-preserving
 hypothesis must independently account for amount service, absence ownership,
 divisor and cap days. No new leave exception or runtime change.
+
+## Phase 298 — recognition-preserving leave estimate
+
+For the 2026 award and 2006–2019 income years, the composed EKHO caller
+may explicitly opt into the shared relationship reconciliation for a
+fully recognised, exactly matched ordinary employment envelope with
+exact, disjoint, explicitly labelled unpaid-leave intervals. No independent
+EKHO insurance, unknown absence in the conflicting owner, count-only leave,
+partial recognition discrepancy or modern floor hypothesis is admitted.
+Other owners must reconcile independently. No source rows are altered.
+Recognised days are preserved; divisor and capped-regime ceiling days
+exclude the exact absence days once. The existing monetary, ownership,
+payment-window and annual ceiling screens still apply. The regular wage
+anchor/group alone must reach the full-envelope minimum (not merely the
+paid-period minimum); no reduced amount-service inference is made here.
+The annual `recognition-preserving-leave` scope covers all contributing
+records and is disclosed before and after acceptance. No document-heading
+or administrative-finality requirement. See Phases 294–297 for Tny §§22(10),
+39, 42, 67, Vhr §56, MÁK guidance and the limits of the legal evidence.
+This is a D/U conditional estimate, not a post-1997 unpaid-leave exception
+or verification of official recognition. Implementation boundaries are
+not legal effective dates. Legacy compatibility remains separately available.

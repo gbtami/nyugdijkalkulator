@@ -1253,3 +1253,15 @@ and parser characterization tests. Do not require administrative finality.
 Next: investigate a conditional recognition-preserving absence component
 with independent amount-service, divisor and ceiling treatment. Documentation
 only; no calculation, evidence-status or release gate change.
+
+### Phase 298 — recognition-preserving absence composition
+
+Added opt-in exact leave reconciliation preserving fully reported service
+for composed EKHO (2006–2019, 2026 award). Full-envelope ordinary regular
+pay must reach the minimum; earnings and ceiling days exclude documented
+leave, without adding or removing recognised days. Added a source-scoped
+assumption and Hungarian disclosure. The original 2012/13 pension and
+service checkpoints match, bringing three of four original EKHO fixtures
+into composition. The remaining 2011 mixed case requires cross-owner absence
+composition. No provenance prerequisite, statutory rule change or release
+approval. See PARTIAL-INSURANCE and LEGACY-RETIREMENT Phase 298.

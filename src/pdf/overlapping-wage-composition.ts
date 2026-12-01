@@ -78,7 +78,7 @@ function crossOwnerWageRelationship(year:number,i:InsuranceRow,w:EarningsRow):Pr
  * Extra reports may span adjacent anchors but never
  * create days. The caller must confirm the distinct-payment hypothesis and
  * check the combined annual ceiling, including any other income families. */
-export function distinctOverlappingWages(year:number,insurance:readonly InsuranceRow[],wages:readonly EarningsRow[],absences:readonly EarningsRow[]=[],allowRecognitionDeficit=false) {
+export function distinctOverlappingWages(year:number,insurance:readonly InsuranceRow[],wages:readonly EarningsRow[],absences:readonly EarningsRow[]=[],allowRecognitionDeficit=false,allowRecognitionPreservation=false) {
   if(year<1997||year>2026||!insurance.length||wages.length<insurance.length||
     [...insurance,...wages].some(r=>r.category!=='employee'||special(r)||!withinCalendarYear(r,year))||
     insurance.some(i=>!emptyOrZero(i.tenHourWorkdays??null))||
@@ -126,7 +126,7 @@ export function distinctOverlappingWages(year:number,insurance:readonly Insuranc
     if(!matched.length)return;
     const w=matched[0]!,owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(owned.some(a=>usedAbsences.has(a)))return;
-    const component=crossOwner?crossOwnerWageRelationship(year,i,w):partition?partitionedWageRelationship(year,i,matched):prepareOrdinaryRelationship(year,i,w,owned,true,true,matched.slice(1),allowRecognitionDeficit&&insurance.length===1);
+    const component=crossOwner?crossOwnerWageRelationship(year,i,w):partition?partitionedWageRelationship(year,i,matched):prepareOrdinaryRelationship(year,i,w,owned,true,true,matched.slice(1),allowRecognitionDeficit&&insurance.length===1,allowRecognitionPreservation);
     // Compare MONEY, not rounded proportional days. Only the exact-window
     // group, complete screened partition or scoped cross-owner envelope
     // establishes the minimum/floor, using regular wages alone. Bonuses and

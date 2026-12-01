@@ -1100,3 +1100,15 @@ administrative heading, with the same structural and reconciliation checks.
 Tny §67's legal scope is unchanged. No promotion of disputed unpaid-leave
 recognition, amount-service, divisor or ceiling treatment. See PDF-IMPORT
 and ESTIMATION-MODES Phase 297. No runtime or release change.
+
+Phase 298 **SRV / ORD / EKHO (D/U unchanged)**: conditional recognition-
+preserving leave in composed EKHO, 2026 award, 2006–2019 income years only
+(implementation boundary). Tny §§22(10),39,42,67 and Vhr §56 context and
+limitations remain as in Phases 294–297; no new statutory leave exception,
+rate or verified legal classification. Preserve reported recognition under
+the document-neutral estimation policy; independently require the full
+employment minimum and reduce earning/ceiling days for exact leave. See
+PARTIAL-INSURANCE Phase 298 for conditions and exclusions. Synthetic
+regressions cover original 2012/13 checkpoints, eight income years, monetary
+boundaries and scoped confirmation; independent and authentic validation
+remain outstanding. Public release and export restrictions unchanged.
