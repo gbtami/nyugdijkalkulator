@@ -9,7 +9,6 @@ import {cooperativeScenario} from './cooperative-scenario.js';
 import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
 import {partialInsuranceBaseline} from './partial-insurance-baseline.js';
 import {concurrentMandateScenario} from './concurrent-mandate-scenario.js';
-import {overlappingWageScenario} from './overlapping-wage-scenario.js';
 import {ekhoScenario} from './ekho-scenario.js';
 import {forecastEmploymentWindow,recentEmploymentWindow,type RecentEmploymentPeriod} from './recent-employment.js';
 import {mixed1998Scenario} from './mixed-1998.js';
@@ -201,7 +200,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     const warning=el('p',`2010: ${accepted2010.trace.unexplainedExcludedDays} további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek. Az elismert szolgálati idő nem változik.`);
     warning.className='notice';section.append(warning);
   }
-  const ekhoYears:number[]=[],overlapYears:number[]=[],mandateYears:number[]=[];
+  const ekhoYears:number[]=[],mandateYears:number[]=[];
   let unexplained2010Days=0;
   for(const entry of estimate.years) {
     if(entry.status!=='unavailable')continue;
@@ -238,10 +237,6 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       const explanation='Az átfedő munkabérsorokat külön kifizetésnek tekintjük, nem helyesbítésnek; az egyező biztosítási időszakok napjait egyszer számoljuk. A levonások és a teljes összegszámítási szolgálati idő feltételezettek.'+(wageGroup.trace.annualLimit!==null?' A történeti közös plafon elszámolása feltételezett.':'')+(wageGroup.trace.assumedOrdinaryFloor?' A havi járulékalap-emelés hiánya külön feltételezés.':'')+(wageGroup.trace.sameWindowGroups?' '+sameWindowWageExplanation:'')+wageAbsenceDisclosure(wageGroup.trace)+(wageGroup.trace.assumedUnidentifiedAbsenceDays?' '+unidentifiedAbsenceExplanation:'');
       offerComponents(entry.year,explanation,wageGroup.scopes);
       scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: átfedő munkabérek – külön kifizetések`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...wageGroup.scopes.map(s=>confirmPreparationAssumption(review,s))])));
-    }
-    if(source&&overlappingWageScenario(review,source)) {
-      overlapYears.push(entry.year);
-      offerLegacy(entry.year,'Az átfedő munkabérsorokat külön kifizetésnek tekintjük, a napokat egyszer számoljuk. A levonások és a plafonos évek plafonelszámolása feltételezettek.');
     }
     const composedMandate=source?composedMandatePreparation(review,source):undefined;
     if(composedMandate) {
@@ -303,10 +298,6 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
   if(ekhoYears.length) {
     scenarioActions.append(el('p',`EKHO (${ekhoYears.join(', ')}): az alap 61%-a, feltételezett 5,5%-os levonással.${ekhoYears.includes(2011)?" 2011: az egyéb munkavégzési alapot biztosított megbízásnak, az átfedő sorokat külön kifizetésnek, a fizetés nélküli napokat minden jogviszonyban kereset nélkülinek feltételezzük; a teljes eredeti alapokat a csökkentett plafonhoz mérjük.":""}${ekhoYears.includes(2012)?" 2012: külön kifizetéseket, minden közölt távolléti napra kereset nélküli időt és a 2012-es rendes fizetési szabályokat feltételezzük; a teljes eredeti EKHO-alapot a csökkentett plafonhoz mérjük.":""}${ekhoYears.includes(2013)?" 2013: az átfedő munkabérsorokat külön kifizetésnek, a fizetés nélküli szabadság napjait minden párhuzamos keresetnél kereset nélkülinek tekintjük.":""}${ekhoYears.includes(2014)?" 2014: az átfedő munkabérsorokat külön kifizetésnek tekintjük, nem helyesbítésnek.":""} A szolgálati idő nem változik.`),
       button('EKHO feltételes számítása',()=>showScenario([...new Set([...confirmedScenarioYears,...ekhoYears])].sort((a,b)=>a-b))));
-  }
-  if(overlapYears.length) {
-    scenarioActions.append(el('p',`Átfedő munkabér (${overlapYears.join(', ')}): a sorokat külön kifizetésnek tekintjük, a napokat egyszer számoljuk. A levonások és a plafonos évek plafonelszámolása feltételezettek.`),
-      button('Átfedő munkabérek feltételes számítása',()=>showScenario([...new Set([...confirmedScenarioYears,...overlapYears])].sort((a,b)=>a-b))));
   }
   if(mandateYears.length) {
     scenarioActions.append(el('p',`Megbízás (${mandateYears.join(', ')}): a közölt alap beszámíthatósága és a levonások feltételezettek. A szolgálati idő nem változik.${mandateYears.includes(2004)?" 2004: a nem azonosított kereset nélküli időszakot nem elismert távollétnek feltételezzük; az osztó- és plafonnapokat csökkentjük.":""}${mandateYears.includes(2010)?" 2010: a munkabérsorok külön kifizetések, a megbízási kifizetés január 10. utáni; a fizetés nélküli szabadság alatt nem feltételezünk további kereseti napokat.":""}${unexplained2010Days>0?` 2010: ${unexplained2010Days} további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek.`:""}`),

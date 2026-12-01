@@ -937,3 +937,15 @@ references, missing acceptance, historical one-forint boundaries, multiple
 absence intersections and confirmation UI. No new statutory formula, source
 identity proof, release promotion or legacy removal. See OVERLAPPING-EARNINGS
 and LEGACY-RETIREMENT.
+
+### Phase 271 — retire legacy overlapping wages
+
+Compared the old and composed paths in 432 synthetic variants: 31 common
+identical rows, 98 legacy-only (86 malformed, ten low wage, two combined
+window-cap discrepancies), 303 neither. Freeze the three old pension
+checkpoints and common-domain matrix; retire `overlapping-wages` and the
+fallback rather than translate old acceptance into new scopes or bypass
+minimum/cap/identity guards. Existing supported composed cases retain
+calculation results; the old-only well-formed cases are explicitly
+unresolved. Eight legacy rule IDs remain. See LEGACY-RETIREMENT phase 271.
+No legal evidence upgrade or public/official-export gate changes.

@@ -253,3 +253,76 @@ same-window anchors with absences and inconsistent recognition remain
 independent blockers. No adapter removed; the 2002/2003/2019 overlapping
 wage family is still the next retirement candidate, subject to acceptance
 and broader boundary audit. See OVERLAPPING-EARNINGS phase 270.
+
+## Phase 271 — legacy overlapping wages retired
+
+The second legacy rule ID (`overlapping-wages`) and its implementation
+`overlapping-wage-scenario.ts` are removed. Eight legacy rule IDs remain.
+`composedOverlappingWagePreparation` is now the sole wage-only overlapping
+payment path. Its trace owns mandatory monetary cells and the ordinary-floor
+flag. Keep `overlapping-wage-scenario`, `confirmed-overlapping-wage-scenario`,
+`overlappingWageScenarioAvailable` and `composedOverlappingWageAvailable`
+as existing result/diagnostic identifiers; none authorizes a year-only
+confirmation. UI and probe no longer offer the retired fallback.
+
+### Compatibility and safety decisions
+
+Before removal, compare both paths on the three synthetic phase 165/2019
+fixtures, varying the first anchor amount (1, 100000, 500000, 900000,
+1800000, 2500000), extra payment (1, 100000, 300000, 900000), and six
+record variants (normal, duplicate earnings source reference, negative
+insurance ten-hour workday count, duplicate dates and amount, missing paid
+contribution, bonus). This gives 432 samples. Observed before removal:
+
+| Acceptance | Cases |
+|---|---:|
+| Both, identical prepared annual row | 31 |
+| Legacy only | 98 |
+| Composed only | 0 |
+| Neither | 303 |
+
+This matrix fixes the original insurance geometry; other already-supported
+composed geometries (multiple extras, spanning adjacent relationships,
+partial months, same-window groups and later years) were not sampled by
+this matrix. The 98 legacy-only samples split into 43 duplicate-reference,
+43 negative-workday and 12 otherwise well-formed normal samples. Of the
+latter, ten fail the existing monetary minimum screen (2002: eight;
+2003: two), and two fail the existing combined same-window cap screen
+(2003 first anchor 1800000, extra 300000 or 900000). The legacy adapter
+did not establish full amount-service for the low-pay samples, and its
+individual-row and annual cap checks did not establish the combined
+matched-window screen. Do not retain a bypass to those guards. The 12
+otherwise well-formed cases intentionally become unresolved, not zero
+income, rather than automatically applying a full-service hypothesis or
+loosening conservative historical cap checks. The group cap screen is a
+conservative implementation restriction, not a separately verified
+statutory rule. Revisit these cases if reliable proportional-service or
+payer-level settlement evidence permits a more complete component.
+
+The 432-case regression freezes the common acceptance set and annual
+rows; the other 401 cases must remain rejected on the current composed
+path. Preserve original invalid-record controls and test already supported
+2019 geometries which were excluded by the old narrow adapter.
+
+Actual legacy calculation checkpoints captured before deletion:
+
+| Year | Regular | Divisor | Career entitlement/amount days | Annual net | Valorised net | Simplified/detailed final |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2002 | 2300000 | 365 | 7670 | 1487750 | 9311827 | 289615 |
+| 2003 | 2300000 | 365 | 7670 | 1558266 | 8540856 | 288270 |
+| 2019 | 3600000 | 365 | 7305 | 2493900 | 4927946 | 274490 |
+
+These are synthetic local results, not independent legal validation.
+
+The year-array API, `legacyYears` and even an exact issued old
+`overlapping-wages` token cannot approve this path. Use the actual composed
+scopes, including `distinct-wage-historical-ceiling`,
+`distinct-wage-same-window`, `distinct-wage-ordinary-floor`, and any
+absence scopes as required; never synthesize acceptance of omitted scopes.
+The browser uses these scoped offers, and the coverage audit may evaluate
+hypothetical scopes. The local private CLI's `--confirm-years` is not a
+scope acceptance mechanism; it no longer supports wage-only overlap
+comparison on these legacy years. The official MÁK export restriction
+remains unchanged, including with all new scopes. Other legacy adapters
+are untouched. No new legal rule, rate, evidence upgrade or release gate
+change; unresolved ORD-27 evidence remains D/U.

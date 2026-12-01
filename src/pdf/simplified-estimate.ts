@@ -1,4 +1,4 @@
-import {composedOverlappingWagePreparation} from './overlapping-wage-composition.js';
+import {composedOverlappingWagePreparation,type OverlappingWageTrace} from './overlapping-wage-composition.js';
 import {composedMixedRegimePreparation,type MixedRegimeTrace} from './mixed-regime-composition.js';
 import {composedEkhoPreparation} from './ekho-composition.js';
 import {composedMandatePreparation,type ComposedMandateTrace} from './mandate-composition.js';
@@ -7,7 +7,6 @@ import {ordinaryAbsenceScope,ordinaryAbsencePreparation,type AbsenceFailure} fro
 import {legacyAssumptionAccepted,missingPreparationAssumptions,type PreparationAcceptance} from './preparation-contracts.js';
 import {cooperativeScenario,type CooperativeScenarioTrace} from './cooperative-scenario.js';
 import {concurrentMandateScenario,type ConcurrentMandateTrace} from './concurrent-mandate-scenario.js';
-import {overlappingWageScenario,type OverlappingWageTrace} from './overlapping-wage-scenario.js';
 import {ekhoScenario,type EkhoScenarioTrace} from './ekho-scenario.js';
 import {forecast2027,forecastSensitivityRates,type ForecastScenario,type ForecastAnnual} from './retirement-forecast.js';
 import {netEarnings} from '../net-earnings.js';
@@ -141,8 +140,6 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     if(wageGroup&&'confirmations' in acceptance&&missingPreparationAssumptions(review,wageGroup.scopes,acceptance).length===0) {
       years.push({year,status:'overlapping-wage-scenario',row:wageGroup.row,trace:wageGroup.trace});continue;
     }
-    const overlap=legacyAssumptionAccepted(review,year,'overlapping-wages',acceptance)?overlappingWageScenario(review,entry):undefined;
-    if(overlap) {years.push({year,status:'overlapping-wage-scenario',...overlap});continue;}
     const composedMandate='confirmations' in acceptance?composedMandatePreparation(review,entry):undefined;
     if(composedMandate&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composedMandate.scopes,acceptance).length===0) {
       const {row,trace}=composedMandate;years.push({year,status:'composed-mandate-scenario',row,trace});continue;

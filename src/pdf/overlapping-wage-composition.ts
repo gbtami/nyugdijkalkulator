@@ -7,7 +7,6 @@ import {ordinaryGrossAccounting,ordinaryDailyCeiling} from './ordinary-money.js'
 import {combinedOrdinaryMinimum,prepareOrdinaryRelationship,ordinaryAbsenceRows,ordinaryAbsenceKind,unidentifiedAbsenceCandidate,unidentifiedAbsenceScope,unidentifiedAbsenceIssues} from './ordinary-absence.js';
 import {accountMonetaryCells,annualSourceRefs,preparationScopeValid,type AssumptionScope,type AccountedMonetaryCell} from './preparation-contracts.js';
 import {sourceRecordsForYear} from './source-records.js';
-import type {OverlappingWageTrace} from './overlapping-wage-scenario.js';
 
 const overlaps=(a:SourceRow,b:SourceRow)=>a.start<=b.end&&b.start<=a.end;
 const special=(r:SourceRow)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
@@ -16,6 +15,11 @@ export const sameWindowWageRule='distinct-wage-same-window';
 export const distinctWageAbsenceRule='distinct-wage-exact-absences';
 export const distinctWageAbsenceEnvelopeRule='distinct-wage-absence-envelope';
 export interface DistinctWageAbsenceTrace {leaveDays:number;sicknessDays:number;spanningPayments?:number}
+export interface OverlappingWageTrace {
+  sameWindowGroups?:number;wageAbsences?:DistinctWageAbsenceTrace;assumedUnidentifiedAbsenceDays?:number;
+  monetaryCells:readonly AccountedMonetaryCell[];assumedOrdinaryFloor:boolean;
+  regular:number;records:number;days:number;overlapDays:number;dailyLimit:number|null;annualLimit:number|null;
+}
 
 /** Exact matched wage group for each disjoint ordinary relationship
  * establishes day evidence; multiple exact matches require no absences and

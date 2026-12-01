@@ -296,3 +296,17 @@ results with separate equivalent-money, equivalent-day references; check
 historical reduced-window cap boundaries, multiple absence intersections,
 source scope, missing acceptance, UI, coverage and blocked official export.
 No independent award validation, adapter retirement or release promotion.
+
+## Phase 271 — retire wage-only legacy adapter
+
+For the 2026 preview, the conditional 1997–2026 composed wage-payment
+component replaces the old 2002/03/2019 adapter. Its exact record-scoped
+acceptance, minimum-wage, matched-window and shared historical cap screens
+remain unchanged. The old fallback could accept below-minimum historical
+anchors or groups and some groups exceeding the conservative combined
+window screen, despite passing individual and annual ceilings. Those
+cases are now unresolved, pending more reliable evidence; no new statutory
+cap or service interpretation is claimed. Duplicate source references and
+negative workday counts must remain rejected. See the matrix and checkpoints
+in [LEGACY-RETIREMENT](LEGACY-RETIREMENT.md#phase-271--legacy-overlapping-wages-retired).
+ORD-27 remains D/U, and public release and official export remain blocked.

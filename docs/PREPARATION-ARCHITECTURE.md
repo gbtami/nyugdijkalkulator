@@ -812,3 +812,17 @@ diagnostic may pass only with a reconciled wage group or existing scoped
 unidentified absence path; other special-payment and ownership guards
 remain. Same-window groups with absences and cross-owner spanning extras
 are not generalized. See OVERLAPPING-EARNINGS phase 270; D/U unchanged.
+
+### Phase 271 — retire legacy overlapping wages
+
+The wage-only overlap path is exclusively composed; the old rule and
+fallback, UI action and diagnostic fallback are removed. Preserve result
+and diagnostic names, but never accept the retired year-only or scoped
+legacy rule as component confirmation. `OverlappingWageTrace` is owned by
+`overlapping-wage-composition.ts` and requires complete monetary accounting.
+A pre-removal synthetic matrix and independent captured checkpoints are
+recorded in [LEGACY-RETIREMENT](LEGACY-RETIREMENT.md#phase-271--legacy-overlapping-wages-retired).
+Low historical wage and same-window-cap discrepancies intentionally remain
+unresolved; malformed references and impossible workday counts cannot
+bypass the composed guards. No change in composition formulas, ORD-27 D/U
+status, official export restrictions or release gates.

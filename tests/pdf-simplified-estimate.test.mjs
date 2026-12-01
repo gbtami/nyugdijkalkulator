@@ -3274,19 +3274,19 @@ test('overlapping ordinary wages remain blocked by default; opt-in sums distinct
     assert.deepEqual(year(r,y).issues,['overlapping-earnings']);
     assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
     assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).overlappingWageScenarioAvailable,true);
-    const p=prepareSimplifiedPdf(r,[y]);assert.equal(p.status,'prepared');
+    const a=wageConfirmation(r,y),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');
     const e=year(p,y);assert.equal(e.status,'overlapping-wage-scenario');assert.equal(e.row.regular,2300000);assert.equal(e.row.days,365);
     assert.equal(e.trace.overlapDays,y===2002?245:181);assert.equal(e.trace.records,3);
     assert.equal(p.input.serviceDays,7670);assert.equal(p.input.amountServiceDays,7670);
     assert.ok(p.assumptions.includes('confirmed-overlapping-wage-scenario'));
-    const result=estimatePdfComparison(r,[y]);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+    const result=estimatePdfComparison(r,a);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
     assert.equal(result.result.simplified.annual.find(a=>a.year===y).net,netEarnings(e.row).net);
-    assert.throws(()=>privateMakFill(r,[y]),/Overlapping wage scenario/);assert.deepEqual(r,original);
+    assert.throws(()=>privateMakFill(r,a),/Overlapping wage scenario/);assert.deepEqual(r,original);
   }
 });
 test('overlapping wage scenario refuses duplicate amounts, missing contribution, special fields and uncovered intervals',()=>{
   for(const modify of [l=>{Object.assign(l.earnings.at(-1),{start:l.earnings.at(-3).start,end:l.earnings.at(-3).end,regular:l.earnings.at(-3).regular});},l=>l.earnings.at(-1).paidPensionContribution=null,l=>l.earnings.at(-1).bonus=1,l=>l.earnings.at(-1).ekhoEvidence=true,l=>l.earnings.at(-1).unpaidDays=1,l=>l.insurance.at(-1).recognisedDays--,l=>l.earnings.at(-2).start='2002-07-02',l=>l.earnings.at(-1).regular=4000000]) {
-    const l=overlapWageCareer();modify(l);const r=get(l);assert.equal(year(prepareSimplifiedPdf(r,[2002]),2002).status,'unavailable');
+    const l=overlapWageCareer();modify(l);const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2002)),undefined);assert.equal(year(prepareSimplifiedPdf(r,[2002]),2002).status,'unavailable');
   }
 });
 test('overlapping wages cannot exceed combined historical cap even if each separate row is below its own cap',()=>{
@@ -3294,11 +3294,12 @@ test('overlapping wages cannot exceed combined historical cap even if each separ
   const r=get(l);assert.equal(blockedYearProbe(r).years.find(e=>e.year===2002).overlappingWageScenarioAvailable,false);
   assert.equal(year(prepareSimplifiedPdf(r,[2002]),2002).status,'unavailable');
 });
-test('overlap scenario is not available in other years and can be activated alongside EKHO',async()=>{
-  const other=overlapWageCareer(2004);assert.equal(year(prepareSimplifiedPdf(get(other),[2004]),2004).status,'unavailable');
+test('composed overlap is available beyond legacy years and can be activated alongside EKHO',async()=>{
+  const other=get(distinctWageCareer(2006));assert.ok(composedOverlappingWagePreparation(other,year(other,2006)));assert.equal(year(prepareSimplifiedPdf(other,[2006]),2006).status,'unavailable');
   const l=overlapWageCareer();const ekho=ekhoCareer();l.earnings.find(r=>r.start==='2021-01-01').paidPensionContribution=360000;l.earnings.push(ekho.earnings.at(-1));
   const r=get(l),view=await renderPreview(r);
-  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='Átfedő munkabérek feltételes számítása');assert.ok(action);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2002: átfedő munkabérek – külön kifizetések');assert.ok(action);
+  assert.ok(!previewFind(view,n=>n.tag==='button'&&n.textContent==='Átfedő munkabérek feltételes számítása'));
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {action.click();const next=view.replacement;assert.match(previewText(next),/Feltételes számítás: 2002/);assert.match(previewText(next),/Nem előkészíthető évek: 2021/);
     previewFind(next,n=>n.tag==='button'&&n.textContent==='EKHO feltételes számítása').click();assert.match(previewText(next.replacement),/Feltételes számítás: 2002, 2021/);assert.match(previewText(next.replacement),/Átfedő munkabér \(feltételes\)/);
@@ -4220,41 +4221,46 @@ test('2019 nested wage is conditional only, uncapped and has no additional divis
   assert.deepEqual(year(r,2019).issues,['overlapping-earnings']);
   assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
   assert.equal(blockedYearProbe(r).years.find(e=>e.year===2019).overlappingWageScenarioAvailable,true);
-  const p=prepareSimplifiedPdf(r,[2019]);assert.equal(p.status,'prepared');
+  const a=wageConfirmation(r,2019),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');
   const e=year(p,2019);assert.equal(e.status,'overlapping-wage-scenario');
   assert.deepEqual(e.row,{year:2019,regular:3600000,bonus:0,exempt:0,days:365});
-  assert.deepEqual(e.trace,{regular:3600000,records:3,days:365,overlapDays:59,dailyLimit:null,annualLimit:null});
+  assert.deepEqual({...e.trace,monetaryCells:undefined},{regular:3600000,records:3,days:365,overlapDays:59,dailyLimit:null,annualLimit:null,assumedOrdinaryFloor:false,monetaryCells:undefined});assert.equal(e.trace.monetaryCells.length,21);
   assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
-  assert.equal(estimatePdfComparison(r,[2019]).result.detailed.status,'conditional-calculated');
-  assert.throws(()=>privateMakFill(r,[2019]),/Overlapping wage scenario/);assert.deepEqual(r,original);
+  assert.equal(estimatePdfComparison(r,a).result.detailed.status,'conditional-calculated');
+  assert.throws(()=>privateMakFill(r,a),/Overlapping wage scenario/);assert.deepEqual(r,original);
 });
-test('2019 nested wage refuses partial months, inadequate anchor wages, straddling or extra rows',()=>{
+test('2019 composed wages retain monetary and insurance evidence guards',()=>{
   for(const modify of [
-    l=>{l.earnings.at(-1).end='2019-05-01';},
     l=>{l.earnings.at(-3).regular=500000;},
-    l=>{l.earnings.at(-1).end='2019-04-30';},
-    l=>{l.earnings.push({...l.earnings.at(-1),serial:83,regular:12345});},
     l=>{l.earnings.at(-1).bonus=100;},
     l=>{l.earnings.at(-1).paidPensionContribution=null;},
     l=>{l.insurance.at(-1).start='2019-05-02';},
+  ]) {const l=nested2019Career();modify(l);const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2019)),undefined);}
+});
+test('2019 composed wages allow previously excluded distinct payment geometries',()=>{
+  for(const modify of [
+    l=>{l.earnings.at(-1).end='2019-05-01';},
+    l=>{l.earnings.at(-1).end='2019-04-30';},
+    l=>{l.earnings.push({...l.earnings.at(-1),serial:83,regular:12345});},
     l=>{l.earnings.at(-3).end=l.insurance.at(-2).end='2019-04-29';l.earnings.at(-2).start=l.insurance.at(-1).start='2019-04-30';l.insurance.at(-2).recognisedDays--;l.insurance.at(-1).recognisedDays++;}
-  ]) {const l=nested2019Career();modify(l);assert.equal(year(prepareSimplifiedPdf(get(l),[2019]),2019).status,'unavailable');}
+  ]) {const l=nested2019Career();modify(l);const r=get(l),c=composedOverlappingWagePreparation(r,year(r,2019));assert.ok(c);assert.equal(c.row.days,365);assert.equal(prepareSimplifiedPdf(r,wageConfirmation(r,2019)).status,'prepared');}
 });
 
 // Phase 226: scope acceptance to independent assumptions, not a calendar year.
 const scope=(review,year,rule,sources=annualSourceRefs(review,year))=>({year,rule,sources});
 const accepted=(review,...scopes)=>({confirmations:scopes.map(s=>confirmPreparationAssumption(review,s))});
-test('scoped EFO and legacy overlapping-wage confirmations are independently enforced through the annual preparer',()=>{
+function wageConfirmation(r,y) {const c=composedOverlappingWagePreparation(r,year(r,y));assert.ok(c);return accepted(r,...c.scopes);}
+test('scoped EFO and composed overlapping-wage confirmations are independently enforced through the annual preparer',()=>{
   const a=concurrentEfoFixture(2021).layout,b=nested2019Career();
   a.earnings=a.earnings.filter(r=>!r.start.startsWith('2019')).concat(b.earnings.filter(r=>r.start.startsWith('2019')));
   a.insurance=a.insurance.filter(r=>!r.start.startsWith('2019')).concat(b.insurance.filter(r=>r.start.startsWith('2019')));
-  const r=get(a),efo=composedEfoPreparation(r,year(r,2021)).scopes,overlap=scope(r,2019,'overlapping-wages');
-  const onlyEfo=prepareSimplifiedPdf(r,accepted(r,...efo)),onlyOverlap=prepareSimplifiedPdf(r,accepted(r,overlap));
+  const r=get(a),efo=composedEfoPreparation(r,year(r,2021)).scopes,overlap=composedOverlappingWagePreparation(r,year(r,2019)).scopes;
+  const onlyEfo=prepareSimplifiedPdf(r,accepted(r,...efo)),onlyOverlap=prepareSimplifiedPdf(r,accepted(r,...overlap));
   assert.equal(onlyEfo.status,'unavailable');assert.equal(year(onlyEfo,2021).status,'concurrent-efo-scenario');assert.equal(year(onlyEfo,2019).status,'unavailable');
   assert.equal(onlyOverlap.status,'unavailable');assert.equal(year(onlyOverlap,2021).status,'unavailable');assert.equal(year(onlyOverlap,2019).status,'overlapping-wage-scenario');
-  const combined=accepted(r,...efo,overlap);
+  const combined=accepted(r,...efo,...overlap);
   assert.equal(prepareSimplifiedPdf(r,combined).status,'prepared');
-  assert.deepEqual(prepareSimplifiedPdf(r,combined),prepareSimplifiedPdf(r,{...accepted(r,...efo),legacyYears:[2019]}));
+  assert.equal(prepareSimplifiedPdf(r,{...accepted(r,...efo),legacyYears:[2019]}).status,'unavailable');
   assert.equal(estimatePdfComparison(r,combined).status,'calculated');
   assert.equal(prepareSimplifiedPdf(r,[2019,2021]).status,'unavailable');
 });
@@ -4586,15 +4592,15 @@ test('capped exact leave plus sickness reconciles all three day measures indepen
   assert.equal(e.trace.historicalCeiling,14500*354);assert.equal(e.trace.monetaryCells.length,21);
   assert.equal(p.input.amountServiceDays,p.input.serviceDays);
 });
-test('scoped capped component and legacy overlap in a different year can be accepted independently',()=>{
+test('scoped capped component and composed overlap in a different year can be accepted independently',()=>{
   const l=cappedAbsenceCareer(2008,'leave','count'),nested=nested2019Career();
   l.earnings=l.earnings.filter(e=>!e.start.startsWith('2019')).concat(nested.earnings.filter(e=>e.start.startsWith('2019')).map(e=>({...e,serial:e.serial+100})));
   l.insurance=l.insurance.filter(e=>!e.start.startsWith('2019')).concat(nested.insurance.filter(e=>e.start.startsWith('2019')).map(e=>({...e,serial:e.serial+100})));
-  const r=get(l),accepted=cappedConfirmation(r,2008);
-  for(const [a,unresolved] of [[accepted,2019],[[2019],2008]]) {
+  const r=get(l),accepted=cappedConfirmation(r,2008),wages=wageConfirmation(r,2019);
+  for(const [a,unresolved] of [[accepted,2019],[wages,2008]]) {
     const p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'unavailable');assert.equal(year(p,unresolved).status,'unavailable');
   }
-  assert.equal(estimatePdfComparison(r,{...accepted,legacyYears:[2019]}).status,'calculated');
+  assert.equal(estimatePdfComparison(r,{confirmations:[...accepted.confirmations,...wages.confirmations]}).status,'calculated');
   assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
 });
 test('capped component review UI accepts only the new scoped assumption and can reset it',async()=>{
@@ -6881,7 +6887,6 @@ for(const [y,fixture] of [[2000,leave2000Career],[2009,historicalLeaveCareer]])t
 // These families are outside the current general components. Check all
 // remaining LegacyAssumptionRule values, not just the monetary families.
 for(const [y,rule,fixture,status] of [
-  [2002,'overlapping-wages',()=>overlapWageCareer(2002),'overlapping-wage-scenario'],
   [1995,'cooperative',()=>cooperativeCareer(1995),'cooperative-scenario'],
   [1996,'sequential-1996',sequentialHistory,'sequential-1996-scenario'],
   [1998,'mixed-1998',mixed1998History,'mixed-1998-scenario'],
@@ -7118,11 +7123,24 @@ for(const y of [2006,2012,2013,2018,2020,2024])test(`distinct wage composition w
   assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
   assert.throws(()=>privateMakFill(r,a),/Overlapping wage scenario/);
 });
-for(const [y,fixture] of [[2002,()=>overlapWageCareer(2002)],[2019,nested2019Career]])test(`distinct wage scoped replacement agrees with legacy ${y}`,()=>{
+// Captured from the actual legacy implementation before phase 271 retirement.
+for(const [y,fixture,regular,service,net,valorised,final] of [
+  [2002,()=>overlapWageCareer(2002),2300000,7670,1487750,9311827,289615],
+  [2003,()=>overlapWageCareer(2003),2300000,7670,1558266,8540856,288270],
+  [2019,nested2019Career,3600000,7305,2493900,4927946,274490],
+])test(`phase 271 retired wage adapter checkpoints ${y}`,()=>{
   const r=get(fixture()),c=composedOverlappingWagePreparation(r,year(r,y));assert.ok(c);
-  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a),q=prepareSimplifiedPdf(r,[y]);
-  assert.deepEqual(year(p,y).row,year(q,y).row);assert.deepEqual(estimatePdfComparison(r,a).result.simplified,estimatePdfComparison(r,[y]).result.simplified);
-  assert.deepEqual(estimatePdfComparison(r,a).result.detailed.calculation,estimatePdfComparison(r,[y]).result.detailed.calculation);
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a),result=estimatePdfComparison(r,a);
+  assert.equal(p.status,'prepared');assert.deepEqual(year(p,y).row,{year:y,regular,bonus:0,exempt:0,days:365});
+  assert.equal(p.input.serviceDays,service);assert.equal(p.input.amountServiceDays,service);assert.equal(c.trace.monetaryCells.length,21);
+  assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  for(const calc of [result.result.simplified,result.result.detailed.calculation]) {
+    assert.equal(calc.final,final);const annual=calc.annual.find(e=>e.year===y);assert.equal(annual.net,net);assert.equal(annual.valorised,valorised);
+  }
+  for(const acceptance of [[y],{confirmations:[],legacyYears:[y]},accepted(r,scope(r,y,'overlapping-wages')),...c.scopes.map(s=>accepted(r,...c.scopes.filter(t=>s!==t)))]) {
+    assert.equal(year(prepareSimplifiedPdf(r,acceptance),y).status,'unavailable');
+  }
+  assert.throws(()=>privateMakFill(r,a),/Overlapping wage scenario/);assert.throws(()=>privateModeComparison(r,[y]),/Comparison unavailable/);assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
 });
 test('distinct wages generalize 2014 EKHO while retaining separate scoped confirmation',()=>{
   const r=get(overlappingEkhoCareer()),c=composedEkhoPreparation(r,year(r,2014));assert.ok(c);
@@ -7497,9 +7515,10 @@ for(const family of ['ordinary','mandate','ekho','efo','mixed'])for(const y of [
   const ref=get(q),d=phase269Prepare[family](ref,year(ref,y));assert.ok(d);assert.deepEqual(c.row,d.row);
   const result=estimatePdfComparison(ref,accepted(ref,...d.scopes));assert.equal(result.status,'calculated');assert.deepEqual(p.result.simplified,result.result.simplified);assert.deepEqual(p.result.detailed.calculation,result.result.detailed.calculation);
 });
-test('phase 269 legacy 2003 same-window case has scoped numerical replacement',()=>{
+test('phase 269 same-window 2003 group retains its separate evidence scope',()=>{
   const r=get(overlapWageCareer(2003)),c=composedOverlappingWagePreparation(r,year(r,2003));assert.ok(c);assert.equal(c.trace.sameWindowGroups,1);assert.equal(c.trace.overlapDays,181);
-  const a=accepted(r,...c.scopes),p=estimatePdfComparison(r,a),q=estimatePdfComparison(r,[2003]);assert.equal(p.status,'calculated');assert.equal(q.status,'calculated');assert.deepEqual(year(prepareSimplifiedPdf(r,a),2003).row,year(prepareSimplifiedPdf(r,[2003]),2003).row);assert.deepEqual(p.result.simplified,q.result.simplified);assert.deepEqual(p.result.detailed.calculation,q.result.detailed.calculation);
+  assert.ok(c.scopes.some(s=>s.rule==='distinct-wage-same-window'));
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s.rule!=='distinct-wage-same-window'))).status,'unavailable');
 });
 test('phase 269 same-window group minimum is a monetary threshold and excludes narrower extras',()=>{
   const l=sameWindowCareer(2018),w=l.earnings.find(e=>e.start==='2018-01-01'),b=l.earnings.find(e=>e.serial===986),minimum=138000*12;
@@ -7594,4 +7613,54 @@ for(const family of ['ordinary','mandate','ekho','efo','mixed'])test(`phase 270 
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {action.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2012/);assert.match(previewText(view.replacement),/közlési időszaka nem igazolja a kereset napjait/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Phase 271: valid-looking low-pay legacy inputs cannot bypass the monetary
+// minimum, and malformed source identity/workdays cannot bypass the ledger.
+for(const [y,fixture] of [[2002,()=>overlapWageCareer(2002)],[2003,()=>overlapWageCareer(2003)],[2019,nested2019Career]])for(const variant of ['duplicate source','negative workdays'])test(`phase 271 retired wage guard ${y}: ${variant}`,()=>{
+  const l=fixture();if(variant==='duplicate source')l.earnings.at(-1).serial=l.earnings.at(-3).serial;else l.insurance.find(e=>e.serial===80).tenHourWorkdays=-1;
+  const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,y)),undefined);
+  assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).overlappingWageScenarioAvailable,false);
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+});
+for(const y of [2002,2003])test(`phase 271 legacy low wage cannot establish full amount-service ${y}`,()=>{
+  const l=overlapWageCareer(y);l.earnings.find(e=>e.serial===80).regular=1;l.earnings.find(e=>e.serial===82).regular=100000;
+  const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,y)),undefined);assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+});
+
+// Freeze the common domain of the pre-retirement 432-case synthetic audit.
+// A same-window group above its shared window limit stays unresolved even
+// when each original report and the annual sum separately fit their limits.
+test('phase 271 sampled legacy compatibility and conservative exclusions',()=>{
+  const common={
+    2002:{500000:[1,100000,300000],900000:[1,100000,300000]},
+    2003:{1:[300000,900000],100000:[300000,900000],500000:[1,100000,300000,900000],900000:[1,100000,300000],1800000:[1,100000]},
+    2019:{900000:[1,100000,300000,900000],1800000:[1,100000,300000,900000],2500000:[1,100000,300000,900000]},
+  };
+  let matched=0,blocked=0;
+  for(const [y,fixture] of [[2002,()=>overlapWageCareer(2002)],[2003,()=>overlapWageCareer(2003)],[2019,nested2019Career]]) {
+    for(const first of [1,100000,500000,900000,1800000,2500000])for(const extra of [1,100000,300000,900000])for(const variant of ['normal','duplicate-ref','negative-workdays','duplicate-amount','missing-contribution','bonus']) {
+      const l=fixture(),a=l.earnings.find(e=>e.serial===80),b=l.earnings.find(e=>e.serial===82);a.regular=first;b.regular=extra;
+      if(variant==='duplicate-ref')b.serial=a.serial;
+      if(variant==='negative-workdays')l.insurance.find(e=>e.serial===80).tenHourWorkdays=-1;
+      if(variant==='duplicate-amount')Object.assign(b,{start:a.start,end:a.end,regular:a.regular});
+      if(variant==='missing-contribution')b.paidPensionContribution=null;
+      if(variant==='bonus')b.bonus=1;
+      const r=get(l),entry=year(r,y),c=composedOverlappingWagePreparation(r,entry),expected=variant==='normal'&&common[y][first]?.includes(extra);
+      if(expected) {
+        assert.ok(c);assert.deepEqual(c.row,{year:y,regular:first+extra+(y===2019?2400000:1100000),bonus:0,exempt:0,days:365});
+        assert.equal(c.trace.monetaryCells.length,21);matched++;
+      } else {assert.equal(c,undefined,`${y}/${first}/${extra}/${variant}`);blocked++;}
+    }
+  }
+  assert.equal(matched,31);assert.equal(blocked,401);
+});
+test('phase 271 legacy-only 2003 same-window group excess stays unresolved',()=>{
+  for(const extra of [300000,900000]) {
+    const l=overlapWageCareer(2003),a=l.earnings.find(e=>e.serial===80),b=l.earnings.find(e=>e.serial===82);a.regular=1800000;b.regular=extra;
+    const limit=mixedDailyCeiling(2003);assert.ok(a.regular<=181*limit&&b.regular<=181*limit);assert.ok(a.regular+b.regular>181*limit);assert.ok(a.regular+b.regular+1100000<=365*limit);
+    const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2003)),undefined);
+    assert.equal(year(prepareSimplifiedPdf(r,[2003]),2003).status,'unavailable');
+  }
 });
