@@ -9079,10 +9079,13 @@ for(const [y,fixture,owner,leave,service,divisor] of [
 test('phase 293 mixed EKHO 2011 absence-free counterfactual already composes cross-owner payments',()=>{
   const l=mixedEkho2011Career(),original=get(l),y=2011;
   assert.ok(composedMixedRegimePreparation(original,year(original,y)));
-  // Exact non-overlapping wage anchors with absences in the mixed path
-  // still need an independent reconciliation component.
+  // Exact non-overlapping wage anchors now reconcile without an
+  // overlapping-wage or cross-owner wage hypothesis.
   const exact=structuredClone(l);exact.earnings.find(e=>e.serial===301).start='2011-05-01';
-  const q=get(exact);assert.equal(composedMixedRegimePreparation(q,year(q,y)),undefined);
+  const q=get(exact),exactPrepared=composedMixedRegimePreparation(q,year(q,y));assert.ok(exactPrepared);
+  assert.deepEqual(exactPrepared.row,composedMixedRegimePreparation(original,year(original,y)).row);
+  assert.ok(exactPrepared.scopes.some(s=>s.rule==='distinct-wage-exact-absences'));
+  assert.ok(!exactPrepared.scopes.some(s=>s.rule===crossOwnerRule||s.rule==='distinct-overlapping-wage-payments'));
   l.earnings=l.earnings.filter(e=>!(e.start.startsWith('2011')&&e.category==='unpaid'));
   const r=get(l),next=composedMixedRegimePreparation(r,year(r,y));assert.ok(next);
   assert.equal(next.row.days,365);assert.equal(next.row.regular,4610000);
@@ -9644,4 +9647,88 @@ test('phase 305 low-wage service ambiguity survives ordinary contribution corrob
   }
   assert.deepEqual(outcomes,{legacyOnly:24,composedOnly:1,neither:5});
   assert.equal(multiplierSensitive.length,16);
+});
+
+// Phase 306: exact wage anchors, not an overlapping-wage hypothesis.
+function exactMixedAbsenceCareer(y,kind='leave') {
+  const l=crossSpecialAbsenceCareer(y,'mixed',kind==='preserved'?'sickness':kind);
+  l.earnings.find(e=>e.serial===986).start=`${y}-07-01`;
+  if(kind==='preserved')for(const a of l.earnings.filter(e=>[998,999].includes(e.serial))) {
+    delete a.sicknessBenefit;a.unpaidLeave=true;
+  }
+  return l;
+}
+for(const [y,kind] of [[2007,'leave'],[2008,'leave'],[2012,'leave'],[2013,'sickness'],[2016,'sickness'],[2019,'leave'],[2011,'preserved'],[2018,'preserved']])test(`phase 306 exact mixed wage anchors ${y}/${kind}`,()=>{
+  const l=exactMixedAbsenceCareer(y,kind),r=get(l),entry=year(r,y),before=structuredClone(r),c=composedMixedRegimePreparation(r,entry);
+  assert.ok(c,JSON.stringify(entry.issues));
+  const calendar=days(`${y}-01-01`,`${y}-12-31`);
+  assert.equal(c.row.days,calendar-4);assert.equal(c.trace.salary,3600000);
+  assert.deepEqual(c.trace.wageAbsences,{leaveDays:kind==='sickness'?0:4,sicknessDays:kind==='sickness'?4:0});
+  assert.equal(c.trace.recognitionPreservedLeaveDays,kind==='preserved'?4:undefined);
+  assert.equal(c.trace.monetaryCells.length,entry.sources.length*monetaryFields.length);
+  assert.ok(!c.scopes.some(s=>[crossOwnerRule,'distinct-overlapping-wage-payments',partitionRule].includes(s.rule)));
+  const scope=c.scopes.find(s=>s.rule==='distinct-wage-exact-absences');assert.ok(scope);assert.equal(scope.sources.length,6);
+  for(const serial of [998,999])assert.ok(scope.sources.some(s=>s.table==='earnings'&&s.serial===serial));
+  assert.ok(c.scopes.some(s=>s.rule===specialCrossRule));assert.ok(c.scopes.some(s=>s.rule===specialEnvelopeRule));
+  for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(t=>t!==s))),y).status,'unavailable',s.rule);
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);
+  assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.ok(p.assumptions.includes('confirmed-distinct-wage-exact-absences'));
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.throws(()=>privateMakFill(r,a));
+  // Only the reporting geometry differs from the already-supported wage spill.
+  const q=structuredClone(l);q.earnings.find(e=>e.serial===986).start=`${y}-06-15`;
+  const other=get(q),d=composedMixedRegimePreparation(other,year(other,y));assert.ok(d);assert.deepEqual(c.row,d.row);
+  assert.deepEqual(estimatePdfComparison(r,a).result,estimatePdfComparison(other,accepted(other,...d.scopes)).result);
+  assert.deepEqual(r,before);
+});
+for(const [label,mutate] of [
+  ['count-only',l=>{l.earnings.find(e=>e.serial===998).unpaidDays=1;}],
+  ['overlapping absence',l=>l.earnings.push({...l.earnings.find(e=>e.serial===998),serial:997})],
+  ['cross-owner absence',l=>Object.assign(l.earnings.find(e=>e.serial===998),{start:'2012-06-30',end:'2012-07-01'})],
+  ['positive absence money',l=>{l.earnings.find(e=>e.serial===998).bonus=1;}],
+  ['unexplained service deficit',l=>{l.insurance.find(i=>i.start==='2012-01-01').recognisedDays--;}],
+  ['low ordinary pay',l=>{l.earnings.find(e=>e.start==='2012-01-01').regular=100;}],
+  ['missing wage contribution',l=>{l.earnings.find(e=>e.serial===986).paidPensionContribution=null;}],
+  ['separate special insurance',l=>{const e=l.earnings.find(e=>e.category==='contractor');l.insurance.push(insurance(e,{category:e.category}));}],
+  ['owner ceiling exceeded',l=>{l.earnings.find(e=>e.start==='2012-01-01').regular=180*21700+1;}],
+])test(`phase 306 exact anchors reject ${label}`,()=>{
+  const l=exactMixedAbsenceCareer(2012);mutate(l);resetComposedService(l);const r=get(l);
+  assert.equal(composedMixedRegimePreparation(r,year(r,2012)),undefined);
+});
+test('phase 306 modern exact absence path remains out of scope',()=>{
+  const r=get(exactMixedAbsenceCareer(2021));assert.equal(composedMixedRegimePreparation(r,year(r,2021)),undefined);
+});
+test('phase 306 exact absence disclosure and acceptance in mixed UI',async()=>{
+  const r=get(exactMixedAbsenceCareer(2018,'preserved')),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2018: vegyes keresetek feltételes számítása');assert.ok(action);
+  assert.match(previewText(view),/4 nap eltérés\. A közölt elismert szolgálati idő/);
+  assert.match(previewText(view),/pontosan dátumozott, egyeztetett távolléti napokat/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/4 nap eltérés\. A közölt elismert szolgálati idő/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('phase 306 single exact owner with a documented absence and multiple special families',()=>{
+  const y=2012,l=exactMixedAbsenceCareer(y),a=l.earnings.find(e=>e.start===`${y}-01-01`),b=l.earnings.find(e=>e.serial===986),i=l.insurance.find(i=>i.start===a.start),j=l.insurance.find(i=>i.start===b.start);
+  a.end=b.end;a.regular+=b.regular;a.paidPensionContribution+=b.paidPensionContribution;i.end=j.end;i.recognisedDays+=j.recognisedDays;
+  l.earnings=l.earnings.filter(e=>e!==b);l.insurance=l.insurance.filter(e=>e!==j);
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c);assert.equal(c.row.days,362);assert.equal(c.trace.salary,3600000);
+  assert.ok(c.scopes.some(s=>s.rule==='distinct-wage-exact-absences'));assert.ok(!c.scopes.some(s=>s.rule===specialCrossRule));
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+test('phase 306 exact unidentified absence needs its own confirmation',()=>{
+  const y=2012,l=exactMixedAbsenceCareer(y),a=l.earnings.find(e=>e.serial===998);delete a.unpaidLeave;a.category='other';
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c);assert.equal(c.trace.assumedUnidentifiedAbsenceDays,2);
+  const s=c.scopes.find(s=>s.rule===unknownRule);assert.ok(s);assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(t=>t!==s))),y).status,'unavailable');
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+test('phase 306 preserved leave needs the full ordinary owner minimum',()=>{
+  const y=2018,l=exactMixedAbsenceCareer(y,'preserved'),w=l.earnings.find(e=>e.start===`${y}-01-01`);
+  w.regular=828000;w.paidPensionContribution=82800;
+  let r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c);assert.equal(c.trace.recognitionPreservedLeaveDays,4);
+  w.regular--;r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,y)),undefined);
+});
+test('phase 306 exact owner historical ceiling includes bonuses and rejects one forint excess',()=>{
+  const y=2012,l=exactMixedAbsenceCareer(y),w=l.earnings.find(e=>e.start===`${y}-01-01`);
+  w.bonus=100000;w.regular=180*21700-w.bonus;
+  let r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c);assert.equal(c.row.bonus,100000);assert.equal(c.row.capDays,362);
+  w.bonus++;r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,y)),undefined);
 });

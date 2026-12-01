@@ -1090,3 +1090,24 @@ time and disclose the residual assumption; no diagnostic exports of the
 private count are added. Existing legacy acceptance is unchanged, and the
 new component cannot be confirmed by a year-only token. See LEGACY-RETIREMENT
 and LEGAL-EVIDENCE for synthetic parity and remaining blockers.
+
+## Phase 306 — exact mixed anchors with absences
+
+When the distinct overlapping-wage component is unavailable, the mixed
+preparation may use one exact wage record for each disjoint ordinary
+insurance relationship in 2006–2019. This extension requires all insurance
+owners to be ordinary employees, each absence to have an exact dated count
+and one owner, and all monetary cells to be consumed once. Use the existing
+ordinary relationship preparation and insist on the actual regular-pay
+minimum, not merely a rounded full-service result; retain the conservative
+per-owner paid-window ceiling (regular plus bonus) in capped years and the
+combined minimum and shared annual ceiling checks. Require the existing
+`distinct-wage-exact-absences` scope over the wage, insurance and absence
+records, without a fictitious overlapping-wage or cross-owner wage scope.
+Existing special-payment envelope scopes are independent. If the existing
+EKHO recognition-preserving hypothesis applies, require the full owner
+minimum and its separate scope, retaining the reported service and excluding
+leave only from paid-day geometry. A single supported unidentified interval
+still needs its own scope. No count-only or unexplained residual dates,
+separately insured special periods or modern exact-anchor floor extension.
+These are implementation/evidence boundaries, not statutory cutoffs.

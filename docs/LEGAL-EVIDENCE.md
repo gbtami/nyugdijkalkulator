@@ -1197,3 +1197,17 @@ proportional-service worked example. Independent validation remains
 outstanding; synthetic corroboration and multiplier sensitivity do not
 promote evidence status. No rates, calculation rules, document-neutral
 policy or release/export changes.
+
+Phase 306 **DIV / ORD / EKHO / CAP (D conditional, U unchanged)**:
+composition only, reusing Tny §§22(10),39,42, Vhr §§16,56 and the
+historical cap and special-payment evidence already recorded in Phases
+294–300 and the earlier regime-specific documents (2026 award). The
+2006–2019 exact mixed-anchor boundary is an implementation restriction,
+not a new statutory absence or floor cutoff. No change to rates, EKHO
+service numerator, or source-field legal status. Require independent
+ordinary regular-pay minimum and conservative owner/annual cap checks,
+exact absence ownership and separate scoped recognition-preservation
+when applicable. The existing document-neutral policy remains. Synthetic
+parity does not establish historical payroll plausibility, individual
+cap allocation or independent official validation. No public release or
+private export changes.

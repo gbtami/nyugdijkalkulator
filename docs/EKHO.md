@@ -962,3 +962,20 @@ that change if the EKHO income is from the same relationship or a separately
 insured relationship, and what field in the registry records establishes the
 service numerator? This is a hypothetical question, not an assertion that
 these amounts establish lawful EKHO election in every such relationship.
+
+## Phase 306 — exact mixed ordinary wage anchors
+
+The Phase 293/300 2011 counterfactual with its second wage report starting
+on the exact second insurance start now composes with the same annual row
+as the original cross-owner envelope. The original source records are not
+changed. The new path uses the existing ordinary absence and mixed special
+payment hypotheses; it does not imply a new EKHO service-base rule. It is
+limited to exact disjoint ordinary insurance owners in 2006–2019, with
+regular wages independently passing the minimum and historical paid-window
+ceiling screens. Preserve the annual service statement and separate the
+paid-day divisor and ceiling. Exact absences require the existing scoped
+confirmation, with recognition-preserving and unidentified evidence scoped
+separately when applicable. No document-heading requirement, no post-2019
+floor extension, no inferred separate EKHO coverage. See PREPARATION-
+ARCHITECTURE and Phase 306 tests. The Phase 301 compatibility matrix and
+its original four pension checkpoints are unchanged.

@@ -1213,3 +1213,15 @@ Proceed with independent exact mixed wage anchors with absences and
 owner-window ceiling evidence while the EKHO service question remains
 open. Review unsupported legacy low-wage dispatch before retirement; no
 blanket confirmation bypass or inferred payroll allocations.
+
+## Phase 306 — exact mixed wage anchors
+
+The independently invented exact-anchor 2011 mixed variant (previously
+withheld despite matching each ordinary owner) now composes; no new
+legacy adapter or legacy confirmation path. The original four EKHO
+checkpoints and all 1,347 Phase 301/302 labelled observations remain
+unchanged (803 both, 54 legacy-only, 57 composed-only, 433 neither).
+Retain all six legacy families. The 49 low-wage discrepancies and five
+owner-window ceiling discrepancies remain unresolved; the separate modern
+contribution-floor task is not addressed here. Next audit the conservative
+owner-window ceiling assumption against applicable law and field evidence.

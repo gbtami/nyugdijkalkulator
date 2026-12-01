@@ -1362,3 +1362,21 @@ hypothetical completed-service-year sensitivity. Continue independent
 mixed-wage/absence and owner-window ceiling work, then revisit the remaining
 unsupported low-wage legacy path before retirement. No evidence promotion,
 public release or private export changes.
+
+### Phase 306 — exact mixed wage anchors with absences
+
+Allow the mixed-regime preparation to reconcile exactly matching wage and
+insurance intervals even when no overlapping/partitioned wage proposal
+exists. Reuse ordinary absence reconciliation, exact ownership, regular-only
+full-service screening, the conservative owner paid-window ceiling and the
+annual monetary ledger/ceiling. Issue the existing exact-absence scope with
+all ordinary owner, wage and absence references, without inventing a distinct
+wage overlap. Preserve the existing recognition-preserving leave and
+unidentified-absence scopes. Initial extension: 2006–2019, ordinary insurance
+owners only; no count-only/residual dates, independent special insurance,
+modern contribution floors or new proportional-service numerator. The 2011
+exact-anchor counterfactual now agrees with the unchanged original mixed EKHO
+row. Twenty-three new synthetic regressions cover eight years, single and
+successive owners, special envelopes, source-scoped acceptance, recognition,
+minimum/ceiling boundaries and UI. Phase 301 observations remain immutable.
+Next: owner-window ceiling evidence audit.
