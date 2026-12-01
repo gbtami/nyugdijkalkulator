@@ -58,7 +58,11 @@ for(const y of [2020,2021,2024,2026])for(const fs of combinations)test(`phase 31
   assert.equal(result.result.simplified.annual.find(x=>x.year===y).net,netEarnings(p.row).net);
   assert.equal(result.result.detailed.calculation.annual.find(x=>x.year===y).net,netEarnings(p.row).net);
   assert.throws(()=>privateMakFill(r,a),/Monthly contribution floor/);
-  if(fs.length>1)assert.equal(privateModeComparison(r,a).makForm.status,'not-supported-by-private-helper');
+  if(fs.length>1||fs.includes('ekho')) {
+    const report=privateModeComparison(r,a);assert.equal(report.makForm.status,'not-supported-by-private-helper');
+    assert.equal(report.simplified.final,result.result.simplified.final);
+    assert.equal(report.detailed.final,result.result.detailed.calculation.final);
+  }
   else assert.throws(()=>privateModeComparison(r,a),/Unmatched confirmation/);
   assert.deepEqual(r,before);
 });

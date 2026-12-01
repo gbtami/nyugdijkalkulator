@@ -1054,3 +1054,17 @@ proposals. Tny §39/Vhr §56 EKHO numerator, historical settlement and
 registry field semantics remain unresolved. Do not equate withholding
 with invalidity. The next phase should retire the redundant adapter and
 its obsolete acceptance contract after final caller and regression audit.
+
+## Phase 312 — composed preparation only
+
+The legacy EKHO preparation adapter and its year-only/legacy confirmation
+routes are retired. For the 2026 award preview, use `composedEkhoPreparation`
+or `composedMixedRegimePreparation` with all issued record-scoped assumptions.
+The Phase 311 observations and original four pension checkpoints are frozen
+regression evidence; the remaining low-wage and ceiling-discrepant probes
+are withheld, not adjudicated invalid. The composed `ekho-scenario` status
+and pension engine deduction markers remain. No change to historical
+conversion, netting, contribution floor, service rules or PDF field evidence.
+The Tny §39/Vhr §56 EKHO numerator, authentic field semantics and independent
+award validation remain unresolved. Private scoped comparison is available;
+private MÁK form export and public release restrictions remain unchanged.

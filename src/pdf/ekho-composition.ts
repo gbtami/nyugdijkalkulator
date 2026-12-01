@@ -11,12 +11,18 @@ import {DAY_MS,emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear} from 
 import {combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship,ordinaryAbsenceRows,unidentifiedAbsenceScope} from './ordinary-absence.js';
 import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision} from './preparation-contracts.js';
 import {plausibleFullRate,ambiguousCappedEkhoRatio} from './ekho-reference.js';
-import type {EkhoScenarioTrace} from './ekho-scenario.js';
+import type {MonthlyFloorTrace} from './monthly-floor.js';
+import type {ProportionalServiceTrace} from './proportional-service.js';
+import type {DistinctWageAbsenceTrace} from './overlapping-wage-composition.js';
+import type {AccountedMonetaryCell} from './preparation-contracts.js';
+
 import {roundProduct} from '../rounding.js';
 import {ordinaryDailyCeiling} from './ordinary-money.js';
 import {dailyCeiling} from '../historical.js';
 import {reconciledConcurrentService} from './concurrent-baseline.js';
 import {proportionalPeriodService} from './proportional-service.js';
+
+export interface ComposedEkhoTrace {monthlyFloor?:MonthlyFloorTrace;bonusService?:ProportionalServiceTrace;recognitionPreservedLeaveDays?:number;specialCrossRelationship?:true;specialAbsenceEnvelope?:true;crossOwnerEnvelopes?:number;partitionGroups?:number;sameWindowGroups?:number;wageAbsences?:DistinctWageAbsenceTrace;assumedUnidentifiedAbsenceDays?:number;independentService?:{screenGross:number;minimumWageTotal:number;days:number;additionalDays:number;overlapDays:number}[];monetaryCells:readonly AccountedMonetaryCell[];assumedOrdinaryFloor?:boolean;salary:number;bonus:number;originalBase:number;gross:number;afterContributions:number;records:number;days:number;overlapDays?:number;historicalCeiling?:number}
 
 const special=(r:SourceRow)=>r.benefitKind||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit;
 const absenceHint=(r:SourceRow)=>r.unpaidLeave||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit;
@@ -64,7 +70,7 @@ export function historicalEkhoCeiling(year:number,days:number,ordinaryGross:numb
  * EKHO periods under an explicit paid/full amount-service hypothesis.
  * Use the income-year conversion and provisional deduction. The
  * capped period requires a distinct historical full-rate/ceiling assumption. */
-export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:EkhoScenarioTrace;scopes:AssumptionScope[]}|undefined {
+export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ComposedEkhoTrace;scopes:AssumptionScope[]}|undefined {
   const {year,issues}=entry,capped=year<=2012,regime=ekhoRegime(year);
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   const {absences,unidentified}=ordinaryAbsenceRows(year,earnings);
@@ -91,7 +97,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(crossOverlap&&(!reconciledConcurrentService(review,true,true)||!review.concurrentService!.overlapYears.includes(year)||absences.length||insurance.some(i=>i.recognisedDays!==inclusiveSpan(i))))return;
   const used=new Set<EarningsRow>(),decisions:MonetaryDecision[]=[],covered=new Set<number>(),floorSources:AssumptionScope['sources'][number][]=[];
   let salary=0,days=0,originalBase=0,recognitionPreservedLeaveDays=0;
-  let bonusService:EkhoScenarioTrace['bonusService'];
+  let bonusService:ComposedEkhoTrace['bonusService'];
   for(const i of ordered) {
     if(monthlyFloor) {
       wages.forEach(w=>used.add(w));decisions.push(...monthlyFloor.monetaryCells);
@@ -122,7 +128,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   // paid days. Only exact, exclusive matches to separately recognised records
   // may add days. The converted gross minimum is a conservative no-reduction
   // screen, not an adjudication of the underlying employment category.
-  const independent=new Set<EarningsRow>(),independentSources:AssumptionScope['sources'][number][]=[],independentService:NonNullable<EkhoScenarioTrace['independentService']>=[];
+  const independent=new Set<EarningsRow>(),independentSources:AssumptionScope['sources'][number][]=[],independentService:NonNullable<ComposedEkhoTrace['independentService']>=[];
   for(const i of ekhoInsurance) {
     const matching=ekho.filter(e=>overlaps(e,i));
     if(i.recognisedDays!==inclusiveSpan(i)||matching.length!==1||absences.some(a=>overlaps(a,i)))return;

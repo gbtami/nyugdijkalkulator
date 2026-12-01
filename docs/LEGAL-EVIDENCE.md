@@ -1232,3 +1232,13 @@ Phase 309 **SRV / ORD (D/U unchanged)**: reuse Phase 308 Tbj §§23(3),27(2–3)
 Phase 310 **SRV / ORD / EKHO (D/U unchanged)**: reuse Phase 308–309 Tbj §§23(3),27(2–3),104(7), Tny §§22(1)(h),39, Vhr §56 (2026 award). The shared monthly ordinary component also supports single-owner, absence-free 2020–2026 special-payment histories when the adjusted ordinary base independently reaches the complete relationship minimum. Scope the pre-floor base, reporting-month and exemption assumptions separately from special-payment evidence. Retain the source ledger, service and divisor counts, special bases and their existing netting/timing. No EKHO proportional-service numerator, new rate, annual allocation, authentic field mapping or independent validation. See PROPORTIONAL-SERVICE Phase 310 and `pdf-mixed-monthly-floor.test.mjs`. No release or private MÁK export approval.
 
 Phase 311 **SRV / CAP / EKHO (D/U unchanged)**: no new statutory evidence or effective-date rule. Enforce the existing conservative composed eligibility, amount-service and owner-window screens on the legacy EKHO adapter (2011–2021 income, 2026 award). See EKHO Phases 303, 305, 307–310 and PROPORTIONAL-SERVICE for Tny §39, Vhr §56, historic Tbj §§24,31, EKHO Act §4(2) and modern Tbj §§23,27,104 evidence and unresolved boundaries. Equivalent composed annual row required before legacy acceptance; do not infer an EKHO service numerator, unused employer ceiling transfer, exemption or monthly earnings distribution. Withholding 54 synthetic legacy-only observations and 24 separately corroborated sensitivity cases does not adjudicate authentic earnings. Preserve the immutable observations and original four pension checkpoints. Independent legal and authentic field/award validation remain outstanding. No public release or private MÁK export approval.
+
+
+Phase 312 **EKHO / SRV / CAP (D/U unchanged)**: remove the redundant legacy
+adapter and its assumption ID, not any statutory rule. For the 2026 award,
+all accepted EKHO preparations now use the scoped composed components. Freeze
+Phase 311 synthetic proposals and keep the original Phase 301 audit and four
+pension checkpoints. Existing evidence and unresolved boundaries in Phases
+303, 305, 307–311 remain unchanged; no EKHO proportional-service numerator,
+new rate, independent authentic-document or legal validation, public release
+or private MÁK export approval.

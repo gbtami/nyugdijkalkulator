@@ -1441,3 +1441,15 @@ UI, amount-free diagnostics, coverage and private export routes. No new
 legal rule or evidence promotion; no new payroll or document-provenance
 requirements. Retain six legacy families until the separate EKHO adapter
 retirement audit. Existing release gates remain.
+
+### Phase 312 — EKHO adapter retirement
+
+Freeze 1,077 Phase 311 synthetic review/year observations before deleting the
+legacy EKHO adapter. Preserve all 1,347 labelled matrix observations (860
+composed available, 487 withheld) and four original pension checkpoints;
+verify full composed proposal hashes, including scope and ledger. Remove
+legacy dispatch, assumption ID, detailed branch and batch UI; keep composed
+status and pure-engine arithmetic fixtures. Private comparison accepts exact
+issued standalone EKHO and mixed scopes only, while MÁK export remains
+blocked. Diagnostics now reflect composed availability. Five legacy families
+remain. No new legal rules, evidence promotion or release changes.

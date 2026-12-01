@@ -1140,3 +1140,14 @@ carries the monthly evidence for the UI, service bookkeeping and private
 MÁK export guard. No independent special insurance, new service days or
 new EKHO proportional-service rule. Existing automatic/conditional paths
 outside this slice remain unchanged.
+
+## Phase 312 — EKHO compatibility path retired
+
+The legacy `ekho` assumption and `ekho-scenario.ts` are removed. The prepared
+`ekho-scenario` status now refers exclusively to scoped composed EKHO; mixed
+histories use the composed mixed status. The mandatory monetary ledger and
+all record scopes remain intact. Private comparison accepts the exact issued
+EKHO/mixed scopes and cannot translate legacy year selections into them.
+Five original legacy assumption families remain (cooperative, missing
+earnings, sequential 1996, mixed 1998, JENYI sickness). See LEGACY-RETIREMENT
+Phase 312 for immutable synthetic observations and remaining evidence gaps.

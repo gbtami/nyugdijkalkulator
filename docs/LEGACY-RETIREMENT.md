@@ -1310,3 +1310,40 @@ plausibility or independent legal/award validation. No release or private
 MÁK export permission changes. Next inventory all remaining EKHO adapter
 callers and freeze the composed proposals and numerical checkpoints before
 retirement, following Phase 292.
+
+## Phase 312 — retire the EKHO compatibility adapter
+
+The Phase 311 compatibility restriction made the old path redundant. Before
+removal, execute 373 selected synthetic regressions on the unchanged
+implementation; freeze 1,077 distinct review/year observations, including
+all 1,030 inputs of the 1,347-labelled Phase 301 matrix, in
+`tests/fixtures/phase-311-ekho-retirement-observations.json`. Each observation
+contains the old row/trace or rejection reason and a SHA-256 digest of the
+complete composed proposal (row, trace, ledger and scopes), or null. These
+are synthetic software observations, not authority data. Retain the original
+Phase 301 observations unchanged. Verify composed proposals against the
+frozen digests, and retain the original four pension checkpoints. The matrix
+has 860 available composed observations and 487 withheld; former legacy-only
+cases remain withheld. No legacy implementation is used by the tests.
+
+Remove `ekho-scenario.ts`, its legacy rule/dispatch, detailed mandate branch
+and UI batch action. Move the composed trace to `ekho-composition.ts`; the
+monetary ledger is required. The `ekho-scenario` prepared status and pure
+engine deduction markers remain for the composed calculation and independent
+arithmetic fixtures. Obsolete year-only and `ekho` tokens do not authorise
+preparation; all applicable issued component scopes must be supplied. The
+private mode comparison accepts exact issued standalone EKHO or mixed scopes;
+no year-to-token conversion. MÁK form export remains unavailable. Coverage
+continues using composed scopes. `composedEkhoCheck` reports availability or
+generic unresolved evidence; the older year-specific check keys are retained
+as compatibility aliases, no longer legacy first-failure reasons. The
+existing earnings-row ratio diagnostics remain separate. The Phase 264
+above-reporting-window mandate hypothesis remains separately scoped, rather
+than becoming a new rejection at retirement.
+
+Five legacy families remain: `cooperative`, `missing-earnings`,
+`sequential-1996`, `mixed-1998`, `jenyi-sickness`. The retirement is an
+implementation change, not legal validation of EKHO. The unresolved EKHO
+proportional-service numerator, historical settlement and authentic field
+semantics remain open; no public release or private MÁK export change.
+Next inventory one remaining adapter's evidence and preparation domain.
