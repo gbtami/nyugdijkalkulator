@@ -1058,3 +1058,35 @@ unchanged. All prior source-scoped acceptance and floor hypotheses apply,
 with the actual bonus cells included in the review binding. No new legal
 parameter or automatic eligibility. The original 2010 exact-leave legacy
 mandate fixture now composes with numerical parity; see LEGACY-RETIREMENT.
+
+### Phase 285 — count-only residual recognition deficit
+
+Keep default ordinary reconciliation exact. The opt-in residual component
+requires positive recognised days below the span less disjoint, exactly dated
+unpaid leave. The residual is a count, not a new absence row, a date allocation
+or a classification. Do not mix it with sickness, an unidentified absence
+record, count-only leave, a partition or a same-window group. The matched
+wage's regular money must meet the paid-period minimum calculated using only
+known leave (an upper bound for any placement of the residual days); no
+proportional service is reconstructed from that bound.
+
+The initial caller is the existing 1997–2012 capped ordinary mandate
+composition for a single ordinary insurance owner, exact wage anchor and
+additional overlapping wage payments, without separately insured mandates.
+This is an implementation boundary, not a statutory interval for residual
+days. Other special-income, uncapped and standalone wage callers do not opt
+in. Keep the original contribution corroboration, eligibility, timing,
+source uniqueness and all monetary-cell checks. Both the additional wage
+(regular plus bonus) and mandate windows must pass the conservative daily
+ceiling screen using max(0, window days minus intersecting known leave minus
+residual days). Reject empty paid windows and do not use the reporting-window
+excess exception for this path. The annual combined ceiling uses the reduced
+count; it does not allocate amounts among payments. No payment adds days.
+
+Require the additional `unexplained-recognition-deficit` assumption with
+all annual source references, separate from the exact-absence, eligibility
+and historical ceiling scopes. Both estimate modes keep the reported service
+time and disclose the residual assumption; no diagnostic exports of the
+private count are added. Existing legacy acceptance is unchanged, and the
+new component cannot be confirmed by a year-only token. See LEGACY-RETIREMENT
+and LEGAL-EVIDENCE for synthetic parity and remaining blockers.

@@ -16,14 +16,14 @@ export interface OrdinaryAbsence extends CalendarInterval {
 export type AbsenceFailure = 'ambiguous-owner'|'invalid-interval-or-count'|'overlapping-absences'|'service-deficit'|'missing-date-for-minimum'|'bonus-service-base-unresolved'|'unsupported-source'|'above-daily-ceiling'|'historical-low-pay'|'early-ceiling-allocation'|'early-ceiling-period-unresolved'|'monthly-floor-unresolved'|'multiple-service-unresolved';
 export type AbsenceReconciliation = {status:'unresolved';reason:AbsenceFailure}|{
   status:'reconciled';calendarDays:number;recognisedDays:number;unpaidLeaveDays:number;sicknessDays:number;divisorDays:number;
-  countOnlyAbsenceDays:number;exactLeave:CalendarInterval[];exactSickness:CalendarInterval[];
+  countOnlyAbsenceDays:number;unexplainedExcludedDays:number;exactLeave:CalendarInterval[];exactSickness:CalendarInterval[];
 };
 const fail=(reason:AbsenceFailure)=>({status:'unresolved' as const,reason});
 
 /** Calendar evidence, not a legal regime selector. A count-only row describes
  * a reporting envelope, not an interval of absence. One such row with no
  * other absences avoids guessing overlap or ownership within that envelope. */
-export function reconcileOrdinaryAbsences(period:CalendarInterval,recognisedDays:number,absences:readonly OrdinaryAbsence[]):AbsenceReconciliation {
+export function reconcileOrdinaryAbsences(period:CalendarInterval,recognisedDays:number,absences:readonly OrdinaryAbsence[],allowRecognitionDeficit=false):AbsenceReconciliation {
   const year=Number(period.start.slice(0,4)),calendarDays=inclusiveSpan(period);
   if(!withinCalendarYear(period,year)||!Number.isSafeInteger(recognisedDays)||recognisedDays<=0||recognisedDays>calendarDays)return fail('invalid-interval-or-count');
   const ordered=[...absences].sort((a,b)=>a.start.localeCompare(b.start));
@@ -40,10 +40,13 @@ export function reconcileOrdinaryAbsences(period:CalendarInterval,recognisedDays
     } else (a.kind==='leave'?exactLeave:exactSickness).push({start:a.start,end:a.end});
     if(a.kind==='leave')unpaidLeaveDays+=a.days;else sicknessDays+=a.days;
   }
-  if(calendarDays-unpaidLeaveDays!==recognisedDays)return fail('service-deficit');
+  const unexplainedExcludedDays=calendarDays-unpaidLeaveDays-recognisedDays;
+  // A residual count is not a dated absence. Only the opted-in, exact-leave
+  // hypothesis may treat it as additional non-earning days.
+  if(unexplainedExcludedDays!==0&&(!allowRecognitionDeficit||unexplainedExcludedDays<0||!exactLeave.length||sicknessDays||countOnlyAbsenceDays))return fail('service-deficit');
   const divisorDays=recognisedDays-sicknessDays;
   if(divisorDays<=0)return fail('invalid-interval-or-count');
-  return {status:'reconciled',calendarDays,recognisedDays,unpaidLeaveDays,sicknessDays,divisorDays,countOnlyAbsenceDays,exactLeave,exactSickness};
+  return {status:'reconciled',calendarDays,recognisedDays,unpaidLeaveDays,sicknessDays,divisorDays,countOnlyAbsenceDays,unexplainedExcludedDays,exactLeave,exactSickness};
 }
 
 export interface OrdinaryAbsenceTrace {
@@ -59,6 +62,7 @@ export interface OrdinaryAbsenceTrace {
   relationships?:readonly {insurance:{page:number;serial:number};wage:{page:number;serial:number};absences:readonly {page:number;serial:number}[];calendarDays:number;recognisedDays:number;divisorDays:number;paidPeriodMinimum?:number;minimumIsUpperBound?:true;modernFloor?:NonNullable<ReturnType<typeof ordinaryModernFloor>>}[];
   combinedMinimumUpperBound?:number;
   assumedUnidentifiedAbsenceDays?:number;
+  unexplainedExcludedDays?:number;
 }
 export type OrdinaryAbsencePreparation={status:'not-applicable'}|{status:'unresolved';reason:AbsenceFailure}|{
   status:'prepared';row:PensionRow;trace:OrdinaryAbsenceTrace;proportionalService?:ProportionalServiceTrace;
@@ -119,7 +123,7 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
 
 /** A matched relationship, independent of how many other relationships the
  * annual caller has established. Never annualise tax at this level. */
-export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferAnnualCeiling=false,allowUnidentified=false,sameWindowPayments:readonly EarningsRow[]=[]):OrdinaryAbsencePreparation {
+export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferAnnualCeiling=false,allowUnidentified=false,sameWindowPayments:readonly EarningsRow[]=[],allowRecognitionDeficit=false):OrdinaryAbsencePreparation {
   const early=year>=1988&&year<=1991,capped=year>=1994&&year<=2012,transition=year===1992||year===1993,modern=year>=2020&&year<=2026;
   // A fully recognised multi-year insurance row can establish the exact
   // annual recognised days by clipping. Never distribute a service deficit
@@ -137,7 +141,7 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
   // mix an unidentified interval with a count-only envelope.
   if(unidentified.length&&(unidentified.length!==1||i.start!==w.start||i.end!==w.end||
     recognised>=inclusiveSpan(w)||absences.some(a=>a.unpaidDays!==inclusiveSpan(a))))return fail('unsupported-source');
-  const d=reconcileOrdinaryAbsences(w,recognised,absences.map(a=>({start:a.start,end:a.end,kind:unidentified.includes(a)?'leave':ordinaryAbsenceKind(a)!,days:a.unpaidDays??0})));
+  const d=reconcileOrdinaryAbsences(w,recognised,absences.map(a=>({start:a.start,end:a.end,kind:unidentified.includes(a)?'leave':ordinaryAbsenceKind(a)!,days:a.unpaidDays??0})),allowRecognitionDeficit&&capped&&year>=1997&&!unidentified.length&&!sameWindowPayments.length&&i.start===w.start&&i.end===w.end);
   if(d.status==='unresolved')return d;
   // Same-window payments share one reconciled relationship. The first row
   // supplies only the common interval; account every original monetary cell
@@ -158,7 +162,7 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
   // contribution-liable earnings. With multiple disjoint components the
   // annual caller MUST check the combined cap before emitting a pension row.
   // No above-cap allocation is inferred.
-  const cap=capped&&!deferAnnualCeiling?ordinaryDailyCeiling(year,d.calendarDays,d.unpaidLeaveDays+d.sicknessDays,regular+bonus+exempt):undefined;
+  const cap=capped&&!deferAnnualCeiling?ordinaryDailyCeiling(year,d.calendarDays,d.unpaidLeaveDays+d.sicknessDays+d.unexplainedExcludedDays,regular+bonus+exempt):undefined;
   if(capped&&!deferAnnualCeiling&&(!cap||!cap.withinCeiling))return fail('above-daily-ceiling');
   const hybrid=transition&&!deferAnnualCeiling?ordinaryTransitionCeiling(year,w,[...d.exactLeave,...d.exactSickness],d.countOnlyAbsenceDays,regular+bonus+exempt):undefined;
   if(transition&&!deferAnnualCeiling&&!hybrid)return fail('early-ceiling-period-unresolved');
@@ -168,6 +172,7 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
     ...(hybrid?{transitionCeiling:hybrid}:{}),
     ...(cap?{historicalCeiling:cap.ceiling,ceilingDays:cap.ceilingDays}:{}),
     ...(d.countOnlyAbsenceDays?{countOnlyAbsenceDays:d.countOnlyAbsenceDays}:{}),
+    ...(d.unexplainedExcludedDays?{unexplainedExcludedDays:d.unexplainedExcludedDays}:{}),
     ...(early&&w.profitShare?{historicalProfitShareGross:w.profitShare}:{})};
   // Tny 39(1) amount-specific proportional service starts after 1996.
   // The existing 1988–91 ordinary monetary policy has no ceiling; exact
@@ -179,8 +184,8 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
   // 31-day month is 30 thirtieths, and removing any day leaves at most 30.
   // Do not fabricate dates or calculate a low-pay ratio from an upper bound.
   const reachesMinimum=regular>=service.minimumWageTotal;
-  if(d.countOnlyAbsenceDays&&!reachesMinimum)return fail('missing-date-for-minimum');
-  if(!d.countOnlyAbsenceDays&&(service.insuredDays!==d.recognisedDays||(service.paidPeriod?.days??service.insuredDays)!==d.divisorDays))return fail('service-deficit');
+  if((d.countOnlyAbsenceDays||d.unexplainedExcludedDays)&&!reachesMinimum)return fail('missing-date-for-minimum');
+  if(!d.countOnlyAbsenceDays&&(service.insuredDays!==d.recognisedDays+d.unexplainedExcludedDays||(service.paidPeriod?.days??service.insuredDays)!==d.divisorDays+d.unexplainedExcludedDays))return fail('service-deficit');
   // A bonus may itself contribute to the minimum comparison. Do not ignore it
   // in a low-pay case; regular pay alone must establish full amount service.
   if(bonus&&!reachesMinimum)return fail('bonus-service-base-unresolved');
@@ -192,7 +197,7 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
   if(modern&&!modernFloor)return fail('monthly-floor-unresolved');
   return {status:'prepared',row:{year,regular,bonus,exempt,days:d.divisorDays,...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:{})},trace:{...trace,paidPeriodMinimum:service.minimumWageTotal,
     ...(modernFloor?{modernFloor}:{}),
-    ...(d.countOnlyAbsenceDays?{minimumIsUpperBound:true as const}:{})},
+    ...(d.countOnlyAbsenceDays||d.unexplainedExcludedDays?{minimumIsUpperBound:true as const}:{})},
     ...(!d.countOnlyAbsenceDays&&service.amountDays<service.insuredDays?{proportionalService:service}:{})};
 }
 

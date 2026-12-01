@@ -1091,3 +1091,17 @@ The original 2010 exact-leave mandate fixture now composes with numerical
 parity; 33 of the 290 Phase 283 samples compose through both paths, 29 remain
 legacy-only. Retain the seven legacy families. See PREPARATION-ARCHITECTURE,
 LEGAL-EVIDENCE and LEGACY-RETIREMENT.
+
+### Phase 285 — unexplained recognition deficit composition
+
+Add opt-in residual recognition reconciliation to the ordinary relationship
+component, initially only for capped single-owner overlapping wage/mandate
+compositions. Retain the known-leave minimum upper bound and check additional
+wage and mandate envelopes under worst-case residual placement, as well as
+the reduced annual ceiling. Require exact annual source-scoped confirmation,
+disclose the assumption before and after acceptance, and preserve reported
+service and original monetary cells. The original 2010 additional-deficit
+fixture now composes with numerical parity, leaving 23 legacy-only samples
+in the unchanged 290-case audit. Retain all seven legacy families and
+existing legal/evidence/release gates. See PREPARATION-ARCHITECTURE,
+LEGAL-EVIDENCE and LEGACY-RETIREMENT.

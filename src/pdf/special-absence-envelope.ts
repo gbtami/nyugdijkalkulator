@@ -14,6 +14,12 @@ export function paidEnvelopeDays(period:Interval,absences:readonly Interval[]):n
     start:a.start>period.start?a.start:period.start,end:a.end<period.end?a.end:period.end}),0);
 }
 
+/** Lower bound: every residual non-earning day could lie in this payment
+ * envelope, outside the already documented absences. No dates are assigned. */
+export function conservativePaidEnvelopeDays(period:Interval,absences:readonly Interval[],unexplainedExcludedDays:number):number {
+  return Math.max(0,paidEnvelopeDays(period,absences)-unexplainedExcludedDays);
+}
+
 /** The caller must independently reconcile ordinary absences and account for
  * every monetary cell. Only money-only ordinary mandates and EKHO envelopes
  * in one ordinary relationship are eligible. No new insured/paid days. */

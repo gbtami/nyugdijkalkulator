@@ -610,3 +610,29 @@ recognition deficits with explicit count-only evidence and the conservative
 reduced mandate-window screen; do not infer missing dates or weaken other
 screens. The original 2006 and 2010 additional-deficit fixtures remain blocked
 in composition. All counts describe synthetic software compatibility only.
+
+## Phase 285 — residual recognition deficit composition
+
+The unchanged 2010 additional-deficit fixture now composes: 10 documented
+leave days, four additional unexplained non-recognised days, 351 divisor and
+cap days, 7,167,420 Ft ceiling and 7,291 days of both service measures. The
+2,150,000 Ft regular (including 200,000 Ft mandate base), 100,000 Ft bonus
+and all frozen simplified/detailed checkpoints remain unchanged (259,060 /
+259,075 Ft final). The residual count requires its own scoped hypothesis;
+no dates, absence categories, or extra service reductions are manufactured.
+The known-leave minimum and worst-case reduced mandate-window ceiling
+remain mandatory; additional wage windows also undergo that conservative
+screen. The legacy compatibility API is retained, not used to authorise
+this new component.
+
+The unchanged 290-case matrix now gives 39 both, 23 legacy-only, 28
+composed-only and 200 neither. Six previously legacy-only 2010 cases gain
+parity, with no sampled common case lost. Five of the six original fixtures
+now have composed equivalents. The original 2006 below-minimum wage case
+remains blocked, as do the other low-wage cases (14 in the matrix) and
+contradictory 2010 other-work contribution evidence (nine). Do not relax
+these guards simply to retire the adapter. Review whether the available
+historical source evidence justifies an amount-service/low-pay preparation
+or an explicitly documented limitation, and independently address the
+contribution discrepancy before making a retirement decision. Synthetic
+software compatibility only; all legal, privacy and release gates remain.

@@ -1,3 +1,4 @@
+import {conservativePaidEnvelopeDays} from './special-absence-envelope.js';
 import {dailyCeiling} from '../historical.js';
 import type {PensionRow} from '../pension.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
@@ -77,7 +78,7 @@ function crossOwnerWageRelationship(year:number,i:InsuranceRow,w:EarningsRow):Pr
  * Extra reports may span adjacent anchors but never
  * create days. The caller must confirm the distinct-payment hypothesis and
  * check the combined annual ceiling, including any other income families. */
-export function distinctOverlappingWages(year:number,insurance:readonly InsuranceRow[],wages:readonly EarningsRow[],absences:readonly EarningsRow[]=[]) {
+export function distinctOverlappingWages(year:number,insurance:readonly InsuranceRow[],wages:readonly EarningsRow[],absences:readonly EarningsRow[]=[],allowRecognitionDeficit=false) {
   if(year<1997||year>2026||!insurance.length||wages.length<insurance.length||
     [...insurance,...wages].some(r=>r.category!=='employee'||special(r)||!withinCalendarYear(r,year))||
     insurance.some(i=>!emptyOrZero(i.tenHourWorkdays??null))||
@@ -100,7 +101,7 @@ export function distinctOverlappingWages(year:number,insurance:readonly Insuranc
   const sameWindowSources:AssumptionScope['sources'][number][]=[];
   const partitionSources:AssumptionScope['sources'][number][]=[];
   let sameWindowGroups=0,partitionGroups=0,crossOwnerEnvelopes=0;
-  let leaveDays=0,sicknessDays=0;
+  let leaveDays=0,sicknessDays=0,unexplainedExcludedDays=0;
   for(const i of ordered) {
     let matched=wages.filter(w=>w.start===i.start&&w.end===i.end);
     let partition=!matched.length,crossOwner=false;
@@ -125,7 +126,7 @@ export function distinctOverlappingWages(year:number,insurance:readonly Insuranc
     if(!matched.length)return;
     const w=matched[0]!,owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(owned.some(a=>usedAbsences.has(a)))return;
-    const component=crossOwner?crossOwnerWageRelationship(year,i,w):partition?partitionedWageRelationship(year,i,matched):prepareOrdinaryRelationship(year,i,w,owned,true,true,matched.slice(1));
+    const component=crossOwner?crossOwnerWageRelationship(year,i,w):partition?partitionedWageRelationship(year,i,matched):prepareOrdinaryRelationship(year,i,w,owned,true,true,matched.slice(1),allowRecognitionDeficit&&insurance.length===1);
     // Compare MONEY, not rounded proportional days. Only the exact-window
     // group, complete screened partition or scoped cross-owner envelope
     // establishes the minimum/floor, using regular wages alone. Bonuses and
@@ -133,6 +134,7 @@ export function distinctOverlappingWages(year:number,insurance:readonly Insuranc
     if(!component||component.status!=='prepared'||component.proportionalService||component.trace.paidPeriodMinimum===undefined||component.row.regular<component.trace.paidPeriodMinimum)return;
     if(dailyLimit!==null&&component.row.regular+component.row.bonus>dailyLimit*component.row.days)return;
     owned.forEach(a=>usedAbsences.add(a));
+    unexplainedExcludedDays+=component.trace.unexplainedExcludedDays??0;
     leaveDays+=component.trace.unpaidLeaveDays;sicknessDays+=component.trace.sicknessDays;
     anchors.push(...matched);components.set(i,component);anchorOwners.set(i,matched);
     if(partition) {
@@ -159,6 +161,10 @@ export function distinctOverlappingWages(year:number,insurance:readonly Insuranc
     if(paidWindowDays<=0||dailyLimit!==null&&w.regular!+(w.bonus??0)>dailyLimit*paidWindowDays)return;
   }
   for(const w of extras) {
+    if(unexplainedExcludedDays) {
+      const paid=conservativePaidEnvelopeDays(w,absences,unexplainedExcludedDays);
+      if(paid<=0||dailyLimit===null||w.regular!+(w.bonus??0)>dailyLimit*paid)return;
+    }
     const ledger=ordinaryGrossAccounting(year,w,[]);
     if(!ledger)return;
     decisions.push(...ledger.cells);
@@ -171,7 +177,7 @@ export function distinctOverlappingWages(year:number,insurance:readonly Insuranc
   const sameWindowScope:AssumptionScope|undefined=sameWindowGroups?{year,rule:sameWindowWageRule,sources:sameWindowSources}:undefined;
   const crossOwnerScope:AssumptionScope|undefined=crossOwnerEnvelopes?{year,rule:crossOwnerWageRule,sources:scope.sources}:undefined;
   const partitionScope:AssumptionScope|undefined=partitionGroups&&coverage.overlappingEarningsDays?{year,rule:partitionWageRule,sources:partitionSources}:undefined;
-  return {anchors,anchorOwners,components,extras,decisions,crossOwnerScope,crossOwnerEnvelopes,partitionScope,partitionGroups,sameWindowScope,sameWindowGroups,absenceScope,absenceEnvelopeScope,absenceTrace:absences.length?{leaveDays,sicknessDays,...(spanning.length?{spanningPayments:spanning.length}:{})}:undefined,extraRegular:extras.reduce((n,w)=>n+w.regular!,0),extraBonus:extras.reduce((n,w)=>n+(w.bonus??0),0),overlapDays:coverage.overlappingEarningsDays,scope};
+  return {anchors,anchorOwners,components,extras,decisions,unexplainedExcludedDays,crossOwnerScope,crossOwnerEnvelopes,partitionScope,partitionGroups,sameWindowScope,sameWindowGroups,absenceScope,absenceEnvelopeScope,absenceTrace:absences.length?{leaveDays,sicknessDays,...(spanning.length?{spanningPayments:spanning.length}:{})}:undefined,extraRegular:extras.reduce((n,w)=>n+w.regular!,0),extraBonus:extras.reduce((n,w)=>n+(w.bonus??0),0),overlapDays:coverage.overlappingEarningsDays,scope};
 }
 
 export function composedOverlappingWagePreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:OverlappingWageTrace;scopes:AssumptionScope[]}|undefined {

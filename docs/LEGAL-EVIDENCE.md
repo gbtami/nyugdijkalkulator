@@ -928,3 +928,26 @@ settlement or service determination is claimed. See PREPARATION-ARCHITECTURE
 phase 284 for implementation and exclusions. Synthetic comparisons preserve
 the Phase 283 original 2010 exact-leave checkpoints; independent authentic
 or official award validation remains outstanding. No release/export change.
+
+Phase 285 **ORD-38 / ORD-42 / SRV (D, conditional; U for authoritative
+attribution and cap settlement, unchanged)**: reuse Phase 174's residual-day
+hypothesis in the composed daily-cap mandate preparation (income 1997–2012,
+2026 award, existing rate-specific windows unchanged). The recognition
+deficit is inferred as a count from the reported insurance span, recognised
+days and exactly dated unpaid leave, not as evidence of its cause or actual
+non-earning dates. Tny §22(10) / Vhr §§16–17 supply divisor context; Tny §39
+and Vhr §56 supply the separate amount-service/minimum context. Phase 174
+and the existing historical ceiling evidence remain the basis; no new
+verified effective interval, deduction or statutory rule is claimed.
+Restrict this initial composition to one ordinary owner, an exact anchor,
+extra wage payments and money-only mandates with conservative reduced
+window and combined ceiling checks; regular anchor wages must meet the
+known-leave minimum upper bound. The residual does not reduce reported
+service again. No opt-in for other regimes, unidentified or count-only
+leave, sickness, multiple owners or independent insured mandates. See
+PREPARATION-ARCHITECTURE Phase 285. A distinct annual source-scoped
+confirmation and UI disclosure are required; all existing guards remain.
+The original 2010 additional-deficit synthetic fixture reproduces both legacy
+results. Actual historical dates, attribution, cap settlement, independent
+legal review and authentic-document validation remain unresolved. No release
+approval or evidence promotion follows from local synthetic tests.

@@ -6884,7 +6884,6 @@ for(const y of [1997,1998,2006])test(`legacy retirement audit: mandate common di
 });
 for(const [y,rule,fixture,legacy,composed] of [
   [2006,'concurrent-mandate',()=>concurrentMandateCareer(2006),concurrentMandateScenario,composedMandatePreparation],
-  [2010,'concurrent-mandate',mixed2010UnexplainedCareer,concurrentMandateScenario,composedMandatePreparation],
   [2011,'ekho',mixedEkho2011Career,ekhoScenario,composedEkhoPreparation],
   [2012,'ekho',cappedEkhoCareer,ekhoScenario,composedEkhoPreparation],
   [2013,'ekho',ekhoLeaveCareer,ekhoScenario,composedEkhoPreparation],
@@ -6895,6 +6894,12 @@ for(const [y,rule,fixture,legacy,composed] of [
   assert.equal(p.status,'prepared');assert.deepEqual(year(p,y).row,old.row);
   assert.equal(estimatePdfComparison(r,accepted(r,legacyAuditScope(r,y,rule))).status,'calculated');
   assert.equal(year(prepareSimplifiedPdf(r,{confirmations:[]}),y).status,'unavailable');
+});
+
+test('legacy retirement audit: newly composed concurrent-mandate case 2010 residual deficit',()=>{
+  const r=get(mixed2010UnexplainedCareer()),{old,next}=auditComparable(r,2010,'concurrent-mandate',concurrentMandateScenario,composedMandatePreparation);
+  assert.equal(old.trace.unexplainedExcludedDays,next.trace.unexplainedExcludedDays);
+  assert.equal(old.trace.annualLimit,next.trace.historicalCeiling);
 });
 
 // These families are outside the current general components. Check all
@@ -8345,7 +8350,7 @@ const mandateRetirementCheckpoints=[
   ['original',2004,partialMandateCareer,true,1300000,0,356,5162000,7661,[272405,999430,5178047],[272410,1000170,5181881]],
   ['original',2006,()=>concurrentMandateCareer(2006),false,750000,0,365,6325450,7305,[261145,635670,2780421],[261155,637023,2786339]],
   ['original',2010,mixed2010Career,true,2150000,100000,355,7249100,7295,[258955,1640542,5984697],[258970,1642894,5993277]],
-  ['unexplained deficit',2010,mixed2010UnexplainedCareer,false,2150000,100000,351,7167420,7291,[259060,1638557,5977456],[259075,1640908,5986032]],
+  ['unexplained deficit',2010,mixed2010UnexplainedCareer,true,2150000,100000,351,7167420,7291,[259060,1638557,5977456],[259075,1640908,5986032]],
   ['no bonus',2010,()=>{const l=mixed2010Career();l.earnings.find(w=>w.start==='2010-01-01').bonus=0;return l;},true,2150000,0,355,7249100,7295,[258550,1575462,5747285],[258565,1577815,5755869]],
   ['adequate wage',2006,()=>{const l=concurrentMandateCareer(2006);l.earnings.find(w=>w.start==='2006-01-01').regular=900000;return l;},true,1050000,0,365,6325450,7305,[262775,846738,3703632],[262785,848091,3709550]],
 ];
@@ -8440,8 +8445,8 @@ test('phase 283 2010 bonus and unidentified deficit domain',()=>{
     if(variant==='mandate-reduced-cap'){m.contributionBase=4800000;m.paidPensionContribution=456000;}
     const outcome=mandateAuditOutcome(l,2010);counts[outcome]=(counts[outcome]??0)+1;byVariant[variant]??={};byVariant[variant][outcome]=(byVariant[variant][outcome]??0)+1;
   }
-  assert.deepEqual(counts,{both:3,neither:45,'legacy-only':15});
-  assert.deepEqual(byVariant.normal,{both:3,'legacy-only':6});
+  assert.deepEqual(counts,{both:9,neither:45,'legacy-only':9});
+  assert.deepEqual(byVariant.normal,{both:9});
   assert.deepEqual(byVariant['contradictory-contribution'],{'legacy-only':9});
   for(const variant of ['transition','missing-contribution','duplicate-ref','below-minimum','mandate-reduced-cap'])assert.deepEqual(byVariant[variant],{neither:9});
 });
@@ -8537,5 +8542,85 @@ test('phase 284 ordinary UI discloses bonus separately after scoped confirmation
   const r=get(l),view=await renderPreview(r),button=previewFind(view,n=>n.tag==='button'&&n.textContent==='2018: átfedő munkabérek – külön kifizetések');assert.ok(button);
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {button.click();assert.match(previewText(view.replacement),/10\s000 Ft jutalom/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Phase 285: a known recognition deficit is not a dated absence. The
+// conditional component is opt-in and currently used only by capped mandates.
+function recognitionDeficitCareer(y,extra=4) {
+  const l=career();
+  let w=l.earnings.find(e=>e.start===`${y}-01-01`);
+  if(!w) {
+    w=wage(y,{serial:970});l.earnings.push(w);l.insurance.push(insurance(w));
+    l.serviceStatements[0].start=w.start;
+  }
+  Object.assign(w,{regular:y<2000?500000:y<2007?1200000:1800000,bonus:10000,paidPensionContribution:100000});
+  const i=l.insurance.find(e=>e.start===w.start);i.recognisedDays-=10+extra;
+  l.earnings.push(wage(y,{serial:971,category:'unpaid',start:`${y}-04-01`,end:`${y}-04-10`,regular:null,unpaidDays:10,unpaidLeave:true}),
+    wage(y,{serial:972,category:'contractor',start:`${y}-02-01`,end:`${y}-08-31`,regular:null,contributionBase:50000,paidPensionContribution:5000}),
+    wage(y,{serial:973,start:`${y}-06-01`,end:`${y}-06-30`,regular:20000,bonus:1000,paidPensionContribution:2000}));
+  resetComposedService(l);return l;
+}
+for(const y of [1997,2004,2006,2008,2010,2012])for(const extra of [1,4])test(`phase 285 capped mandate ${y} residual ${extra}`,()=>{
+  const l=recognitionDeficitCareer(y,extra),r=get(l),copy=structuredClone(r),c=composedMandatePreparation(r,year(r,y));
+  assert.ok(c,JSON.stringify(year(r,y).issues));
+  const expected=days(`${y}-01-01`,`${y}-12-31`)-10-extra;
+  assert.equal(c.trace.unexplainedExcludedDays,extra);assert.equal(c.trace.wageAbsences.leaveDays,10);
+  assert.equal(c.row.days,expected);assert.equal(c.row.capDays,expected);assert.equal(c.trace.historicalCeiling,mixedDailyCeiling(y)*expected);
+  assert.equal(c.row.bonus,11000);assert.equal(c.trace.monetaryCells.length,4*monetaryFields.length);
+  const scope=c.scopes.find(s=>s.rule==='unexplained-recognition-deficit');assert.ok(scope);assert.deepEqual(scope.sources,annualSourceRefs(r,y));
+  for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(t=>t!==s))),y).status,'unavailable',s.rule);
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(t=>t!==scope),{...scope,sources:scope.sources.slice(1)})),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.deepEqual(year(p,y).row,c.row);
+  assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.ok(p.assumptions.includes('confirmed-unexplained-recognition-deficit'));
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.equal(year(prepareSimplifiedPdf(get(l),a),y).status,'unavailable');assert.deepEqual(r,copy);
+});
+test('phase 285 residual reconciliation retains exact leave only',()=>{
+  const period={start:'2008-01-01',end:'2008-12-31'},leave={start:'2008-04-01',end:'2008-04-10',kind:'leave',days:10};
+  assert.equal(reconcileOrdinaryAbsences(period,352,[leave]).reason,'service-deficit');
+  const d=reconcileOrdinaryAbsences(period,352,[leave],true);assert.equal(d.status,'reconciled');assert.equal(d.unexplainedExcludedDays,4);
+  assert.equal(d.divisorDays,352);assert.deepEqual(d.exactLeave,[{start:leave.start,end:leave.end}]);assert.deepEqual(d.exactSickness,[]);
+  for(const [recognised,absences] of [[357,[leave]],[352,[]],[352,[{...period,kind:'leave',days:10}]],[352,[{...leave,kind:'sickness'}]],[352,[leave,{...leave}]],[0,[leave]]])
+    assert.equal(reconcileOrdinaryAbsences(period,recognised,absences,true).status,'unresolved');
+});
+for(const [name,mutate] of [
+  ['no dated leave',l=>{l.earnings=l.earnings.filter(e=>e.serial!==971);}],
+  ['unidentified leave',l=>Object.assign(l.earnings.find(e=>e.serial===971),{category:'other',unpaidLeave:false})],
+  ['count-only leave',l=>Object.assign(l.earnings.find(e=>e.serial===971),{start:'2012-01-01',end:'2012-12-31'})],
+  ['sickness',l=>Object.assign(l.earnings.find(e=>e.serial===971),{unpaidLeave:false,sicknessBenefit:true})],
+  ['same-window wage',l=>Object.assign(l.earnings.find(e=>e.serial===973),{start:'2012-01-01',end:'2012-12-31'})],
+  ['absence money',l=>{l.earnings.find(e=>e.serial===971).regular=1;}],
+  ['low primary wage',l=>{l.earnings.find(e=>e.start==='2012-01-01').regular=100000;}],
+  ['duplicate reference',l=>{l.earnings.find(e=>e.serial===973).serial=972;}],
+  ['mandate wholly inside possible absence',l=>Object.assign(l.earnings.find(e=>e.serial===972),{start:'2012-06-01',end:'2012-06-04'})],
+  ['extra wholly inside possible absence',l=>Object.assign(l.earnings.find(e=>e.serial===973),{start:'2012-06-01',end:'2012-06-04'})],
+  ['annual cap excess',l=>{l.earnings.find(e=>e.start==='2012-01-01').regular=21700*352-50000-20000-11000+1;}],
+  ['wrong career statement',l=>{l.serviceStatements[0].days++;}],
+])test(`phase 285 rejects ${name}`,()=>{
+  const l=recognitionDeficitCareer(2012);mutate(l);const r=get(l);assert.equal(composedMandatePreparation(r,year(r,2012)),undefined);
+});
+for(const kind of ['mandate','extra'])test(`phase 285 worst-case ${kind} window inclusive cap`,()=>{
+  const l=recognitionDeficitCareer(2012),e=l.earnings.find(e=>e.serial===(kind==='mandate'?972:973));
+  Object.assign(e,{start:'2012-04-01',end:'2012-04-20'});
+  // 20 days less ten documented and four potentially missing = six days.
+  const limit=6*21700;
+  if(kind==='mandate')e.contributionBase=limit;else e.regular=limit-e.bonus;
+  let r=get(l),c=composedMandatePreparation(r,year(r,2012));assert.ok(c,JSON.stringify(year(r,2012).issues));
+  if(kind==='mandate')e.contributionBase++;else e.regular++;
+  r=get(l);assert.equal(composedMandatePreparation(r,year(r,2012)),undefined);
+});
+test('phase 285 other callers and uncapped years do not opt in',()=>{
+  const l=recognitionDeficitCareer(2013),r=get(l);assert.equal(composedMandatePreparation(r,year(r,2013)),undefined);
+  const ordinary=recognitionDeficitCareer(2012);ordinary.earnings=ordinary.earnings.filter(e=>e.serial!==972);
+  const q=get(ordinary);assert.equal(composedOverlappingWagePreparation(q,year(q,2012)),undefined);
+});
+test('phase 285 scoped UI discloses count before and after acceptance',async()=>{
+  const view=await renderPreview(get(mixed2010UnexplainedCareer())),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2010: megbízás feltételes számítása');assert.ok(action);
+  const explanation=/4 további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek/;
+  assert.match(previewText(view),explanation);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),explanation);assert.match(previewText(view.replacement),/351 osztónap/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
