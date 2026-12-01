@@ -9358,3 +9358,99 @@ test('phase 300 unchanged mixed 2011 has full scoped parity and no legacy bypass
   assert.throws(()=>privateModeComparison(r,{confirmations:[...a.confirmations,a.confirmations[0]]}),/Unmatched confirmation/);assert.throws(()=>privateMakFill(r,a),/EKHO scenario not representable/);
   assert.deepEqual(r,copy);
 });
+
+// Phase 301: finite synthetic EKHO domain audit. Vary one group of evidence
+// at a time; the direct legacy function is deliberately distinguished from
+// the public preparation dispatcher (mixed preparation takes precedence).
+function* phase301EkhoCases() {
+  const originals=[[2011,mixedEkho2011Career],[2012,cappedEkhoCareer],[2013,ekhoLeaveCareer],[2014,overlappingEkhoCareer],...[2015,2016,2017,2018,2019,2020,2021].map(y=>[y,()=>ekhoCareer(y)])];
+  for(const [y,fixture] of originals) {
+    const make=()=>{const l=fixture();return {l,e:l.earnings.filter(r=>r.start.startsWith(`${y}-`)&&r.category==='ekho'),w:l.earnings.filter(r=>r.start.startsWith(`${y}-`)&&r.category==='employee'),i:l.insurance.filter(r=>r.start.startsWith(`${y}-`)),a:l.earnings.filter(r=>r.start.startsWith(`${y}-`)&&r.category==='unpaid')};};
+    const emit=(label,change)=>{const x=make();change(x);const total=x.l.insurance.reduce((n,i)=>n+i.recognisedDays,0);Object.assign(x.l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});return {y,label,l:x.l};};
+    for(const shape of ['original','same-window','nested','disjoint','cross-owner','one-day'])for(const count of [1,2,3])for(const ratio of [39,150])yield emit(`payments/${shape}/${count}/${ratio}`,({l,e})=>{
+      l.earnings=l.earnings.filter(r=>!e.includes(r));
+      for(let k=0;k<count;k++) {
+        const [from,to]=shape==='original'?[e[k%e.length].start.slice(5),e[k%e.length].end.slice(5)]:shape==='same-window'?['02-01','09-30']:shape==='nested'?[`0${2+k}-01`,`0${9-k}-28`]:shape==='disjoint'?[`0${2+k*2}-01`,`0${3+k*2}-28`]:shape==='cross-owner'?['04-01','08-31']:['08-15','08-15'];
+        const base=shape==='one-day'?5000+k*2000:200000+k*100000;
+        l.earnings.push({...e[0],serial:500+k,start:`${y}-${from}`,end:`${y}-${to}`,contributionBase:base,paidPensionContribution:Math.round(base*ratio/1000)});
+      }
+    });
+    for(const base of [1,4,5,10,26,100,1000,1000000])for(const ratio of [1,38,39,95,111,150])yield emit(`ratio/${base}/${ratio}`,({e})=>{Object.assign(e[0],{contributionBase:base,paidPensionContribution:Math.max(1,Math.round(base*ratio/1000))});});
+    for(const bonus of [0,100000])for(const regular of [1,600000,1200000,3600000,7200000])yield emit(`wage/${regular}/${bonus}`,({w})=>Object.assign(w[0],{regular,bonus}));
+    for(const kind of ['missing-marker','duplicate-same-base','duplicate-source','ten-hour','bad-contribution'])yield emit(`structure/${kind}`,({l,e,i})=>{
+      if(kind==='missing-marker')e[0].ekhoEvidence=false;
+      if(kind==='duplicate-same-base')l.earnings.push({...e[0],serial:599,paidPensionContribution:Math.round(e[0].contributionBase*(e[0].paidPensionContribution===Math.round(e[0].contributionBase*.039)?.15:.039))});
+      if(kind==='duplicate-source')l.earnings.push({...e[0],contributionBase:e[0].contributionBase+100000,paidPensionContribution:Math.round((e[0].contributionBase+100000)*.039)});
+      if(kind==='ten-hour')i[0].tenHourWorkdays=1;
+      if(kind==='bad-contribution')e[0].paidPensionContribution=1;
+    });
+    if(y<=2013)for(const mode of ['preserved','exact','extra-deficit','partial-mismatch'])for(const placement of ['original','inside-payment','owner-boundary','multiple-unidentified'])yield emit(`absence/${mode}/${placement}`,({l,a,i})=>{
+      if(placement==='inside-payment')Object.assign(a[0],{start:`${y}-03-10`,end:`${y}-03-12`,unpaidDays:3});
+      if(placement==='owner-boundary')Object.assign(a[0],{start:`${y}-${y===2011?'04-29':'06-29'}`,end:`${y}-${y===2011?'05-02':'07-02'}`,unpaidDays:4});
+      if(placement==='multiple-unidentified')a.forEach(r=>delete r.unpaidLeave);
+      for(const owner of i) {const absent=a.filter(r=>r.start>=owner.start&&r.end<=owner.end).reduce((n,r)=>n+r.unpaidDays,0);owner.recognisedDays=days(owner.start,owner.end)-(mode==='preserved'?0:mode==='exact'?absent:mode==='extra-deficit'?absent+4:Math.max(0,absent-1));}
+    });
+    // Cross-factor subset: payment counts, bonuses and exact or preserved
+    // recognition on the same invented absence histories.
+    if(y<=2013)for(const count of [1,2,3])for(const bonus of [0,100000])for(const mode of ['original','exact','preserved'])for(const window of ['original','crossing'])yield emit(`interaction/${count}/${bonus}/${mode}/${window}`,({l,e,w,i,a})=>{
+      w[0].bonus=bonus;
+      if(mode!=='original')for(const owner of i)owner.recognisedDays=days(owner.start,owner.end)-(mode==='exact'?a.filter(r=>r.start>=owner.start&&r.end<=owner.end).reduce((n,r)=>n+r.unpaidDays,0):0);
+      l.earnings=l.earnings.filter(r=>!e.includes(r));
+      for(let k=0;k<count;k++) {const base=200000+k*100000;const template=e[k%e.length];l.earnings.push({...template,serial:510+k,...(window==='crossing'?{start:`${y}-03-01`,end:`${y}-09-30`}:{}),contributionBase:base,paidPensionContribution:Math.round(base*.039)});}
+    });
+    // Later legacy years also accept disjoint exact wage/insurance owners;
+    // exercise actual gaps rather than only the original full-year owner.
+    if(y>=2015)for(const gap of [false,true])for(const window of ['contained','crossing','gap'])for(const bonus of [0,100000])yield emit(`owners/${gap}/${window}/${bonus}`,({l,e,w,i})=>{
+      w[0].end=`${y}-06-30`;w[0].regular=1800000;w[0].paidPensionContribution=180000;w[0].bonus=bonus;
+      i[0].end=w[0].end;i[0].recognisedDays=days(i[0].start,i[0].end);
+      const second=wage(y,{serial:520,start:`${y}-${gap?'08':'07'}-01`,regular:1800000,paidPensionContribution:180000});l.earnings.push(second);l.insurance.push(insurance(second));
+      Object.assign(e[0],{start:`${y}-${window==='contained'?'02':window==='crossing'?'05':'07'}-01`,end:`${y}-${window==='contained'?'04':window==='crossing'?'09':'07'}-31`});
+      if(window==='contained')e[0].end=`${y}-04-30`;
+      if(window==='crossing')e[0].end=`${y}-09-30`;
+    });
+    if(y<=2012)for(const window of ['annual','short','same-window'])for(const delta of [-1,0,1])yield emit(`cap/${window}/${delta}`,({e,w,a})=>{
+      const limit=y===2011?21000:21700;
+      if(window==='annual') {const cap=limit*(days(`${y}-01-01`,`${y}-12-31`)-a.reduce((n,r)=>n+r.unpaidDays,0));const mandates=y===2011?400000:0;w[0].regular=cap-mandates-e.reduce((n,r)=>n+r.contributionBase,0)-w.slice(1).reduce((n,r)=>n+r.regular,0)+delta;}
+      else {Object.assign(e[0],{start:`${y}-08-15`,end:`${y}-08-15`});if(window==='same-window')Object.assign(e[1],{start:e[0].start,end:e[0].end,contributionBase:5000,paidPensionContribution:195});e[0].contributionBase=limit-(window==='same-window'?5000:0)+delta;e[0].paidPensionContribution=Math.round(e[0].contributionBase*.039);}
+    });
+  }
+}
+function phase301EkhoObservation(r,y) {
+  const entry=year(r,y),old=ekhoScenario(r,entry),next=composedMixedRegimePreparation(r,entry)??composedEkhoPreparation(r,entry);
+  const normalize=({capDays,assumedCappedMixedRegime,...row})=>row;
+  if(old&&next) {
+    assert.deepEqual(normalize(next.row),normalize(old.row),`annual row mismatch ${y}`);
+    assert.deepEqual(netEarnings(next.row),netEarnings(old.row),`simplified annual netting mismatch ${y}`);
+  }
+  return {outcome:old?(next?'both':'legacy-only'):(next?'composed-only':'neither'),old:old?.row??null,next:next?.row??null};
+}
+test('phase 301 expanded EKHO synthetic compatibility audit',()=>{
+  const expected=JSON.parse(readFileSync(new URL('./fixtures/phase-301-ekho-observations.json',import.meta.url),'utf8'));
+  const results={};const counts={};const legacyOnly={};const inputs=new Set();const dispatch={available:0,withheld:0};
+  for(const {y,label,l} of phase301EkhoCases()) {
+    const r=get(l),o=phase301EkhoObservation(r,y);inputs.add(mandateHash([r,y]));const key=`${y}/${label}`;
+    assert.ok(!(key in results));results[key]=o;
+    const group=counts[y]??={both:0,'legacy-only':0,'composed-only':0,neither:0};group[o.outcome]++;
+    if(o.outcome==='legacy-only'){const p=prepareSimplifiedPdf(r,[y]);dispatch[year(p,y).status==='ekho-scenario'?'available':'withheld']++;const k=`${y}/${label.split('/')[0]}`;legacyOnly[k]=(legacyOnly[k]??0)+1;}
+  }
+  assert.equal(inputs.size,1030);
+  assert.deepEqual(dispatch,{available:105,withheld:0});
+  assert.deepEqual(counts,expected.counts);
+  assert.deepEqual(legacyOnly,expected.legacyOnly);
+  assert.deepEqual(results,expected.results);
+});
+
+// A legacy annual-cap success need not establish each ordinary owner's
+// conservative paid-window cap. Keep the aggregate unchanged and redistribute
+// ONLY invented wages to isolate the stricter owner-level screen.
+for(const [y,ownerCap] of [[2011,115*21000],[2012,177*21700]])test(`phase 301 ${y} annual-cap versus owner-window screen`,()=>{
+  const {l}=Array.from(phase301EkhoCases()).find(x=>x.y===y&&x.label==='cap/annual/0');
+  const oldReview=get(l),entry=year(oldReview,y),old=ekhoScenario(oldReview,entry);assert.ok(old);
+  assert.equal(composedMixedRegimePreparation(oldReview,entry)??composedEkhoPreparation(oldReview,entry),undefined);
+  const first=l.earnings.find(r=>r.start===`${y}-01-01`),second=l.earnings.find(r=>r.serial===(y===2011?301:201));
+  assert.ok(first.regular>ownerCap);second.regular+=first.regular-ownerCap;first.regular=ownerCap;
+  const r=get(l),e=year(r,y),next=composedMixedRegimePreparation(r,e)??composedEkhoPreparation(r,e);assert.ok(next);
+  assert.equal(next.trace.historicalCeiling,old.trace.historicalCeiling);
+  assert.deepEqual(netEarnings(next.row),netEarnings(old.row));
+  assert.equal(estimatePdfComparison(r,accepted(r,...next.scopes)).status,'calculated');
+});

@@ -1136,3 +1136,13 @@ Conditional source-scoped estimation only. Synthetic tests cover multiple
 owners, exact leave and sickness, shared capped references and original
 2011 pension parity. Independent authority and authentic-document validation
 remain outstanding; public release and official-form export gates unchanged.
+
+Phase 301 **EKHO / ORD / SRV (D/U unchanged)**: audit-only comparison of
+1,347 labelled synthetic variants within the 2011–21 legacy income-year
+interval (2026 award). See LEGACY-RETIREMENT and EKHO Phase 301. Existing
+Tny §§22,39,42, Vhr §56, historical Tbj. and EKHO Act sources/intervals are
+unchanged. Capped ratio ambiguity, missing/duplicate source evidence, low
+ordinary wage and owner-level ceiling discrepancies remain unresolved;
+synthetic compatibility is not evidence that these legacy assumptions are
+legally valid. No change to rates, classifications, calculation, independent
+validation status or release gates.

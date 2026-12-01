@@ -1032,3 +1032,84 @@ wage group. Next: broader EKHO compatibility audit before retirement,
 including independent recognition, payment counts, envelope permutations,
 ratio boundaries and intentional rejection of unsafe legacy behaviour.
 All six legacy families and release gates remain in place.
+
+## Phase 301 — expanded EKHO compatibility audit
+
+Audit-only phase: retain all six legacy families. Compare the direct
+`ekhoScenario` result to mixed-regime-first / standalone EKHO composition
+for the legacy income-year interval 2011–21 (2026 award). Do not confuse
+an available direct legacy function with dispatch: Phase 300 already
+requires composed scopes when mixed preparation is available. The audit
+also calls actual year-only preparation for every legacy-only observation.
+The existing four original Phase 293 pension checkpoints stay frozen.
+
+The new labelled matrix contains 1,347 variations (1,030 distinct synthetic
+review/year inputs). Some ratio probes round to the same positive reported
+forint amount; some interaction combinations repeat original evidence.
+The counts are observations of labelled variants, not independent samples
+or a prevalence estimate. Payment counts (1–3), equal/nested/disjoint/
+crossing/one-day windows, contribution corroboration, regular pay and bonus,
+missing/duplicated evidence, recognised days and exact absence placement,
+annual and short-window cap boundaries, a selected payment/bonus/recognition
+interaction grid, and later disjoint owners with and without gaps are tested.
+All prepared annual rows are frozen per case; common cases also compare the
+complete simplified annual netting result. Normalise only the two explicit
+mixed-cap markers (`capDays`, `assumedCappedMixedRegime`) for row comparison;
+netting is compared without normalisation. This is not exhaustive coverage
+of all possible histories or independent legal validation.
+
+| Income year | Both | Legacy only | Composed only | Neither |
+| --- | ---: | ---: | ---: | ---: |
+| 2011 | 69 | 17 | 28 | 46 |
+| 2012 | 71 | 17 | 14 | 58 |
+| 2013 | 93 | 2 | 15 | 41 |
+| 2014 | 66 | 6 | 0 | 27 |
+| 2015–21 (each year) | 72 | 9 | 0 | 30 |
+| Total | 803 | 105 | 57 | 382 |
+
+Legacy-only differences (labelled observations):
+
+- 29 structural cases: 11 category/explicit EKHO marker inconsistencies,
+  11 duplicate source references, and seven post-2014 same-window/same-base
+  reports with different reported contribution amounts. The later legacy
+  duplicate key includes the contribution amount; the composed key does not.
+  Different contribution-field values do not prove independent payments.
+  Duplicate references also invalidate scoped tokens, but the year-only API
+  can still reach the legacy annual branch. Review and close these bypasses
+  first; no basis to relax composed monetary/source identity evidence.
+- 22 capped ratio observations (11 each in 2011/12), concentrated at invented
+  bases of 5, 26 and 100 Ft. Several labels round to identical positive
+  reported amounts. The capped composed component additionally rejects
+  coincident rounding matches to alternative contribution regimes. Retain
+  this ambiguity screen; a positive full-rate match alone is insufficient.
+- 50 wage variations: 49 below the individual ordinary full-service screen,
+  one 2011 anchor exceeding its own conservative ceiling. A low wage does
+  not prove reduced service or establish how EKHO/mandate bases may pool.
+  The legacy full-service assumption must not be used as evidence for
+  migration. Investigate proportional-service and modern floor treatment
+  separately, including the interaction of converted EKHO earnings and
+  eligibility. Do not extrapolate Phase 287/288 mandate pooling to EKHO.
+- Four annual-cap variations in 2011/12 (exact and one forint below) fail
+  the ordinary owner-window ceiling, not the shared annual cap itself.
+  A separate counterfactual per year preserves the exact annual cap and all
+  other amounts except redistribution of invented wages between the two
+  owners: 2011 first owner capped at 2,415,000 Ft (115 paid days); 2012 first
+  owner capped at 3,840,900 Ft (177 paid days). Both then compose and net
+  identically. This is an isolation experiment, never a repair of actual
+  records. Keep conservative ownership/cap checks pending evidence review.
+
+All 105 direct legacy-only observations reach `ekho-scenario` in year-only
+annual dispatch. This does not certify the whole career or the legal
+validity of the result. The 57 composed-only observations include bonus
+and reconciled-recognition combinations not admitted by the original
+adapter. The mixed exact nonoverlapping wage-anchor plus absence case
+identified in Phase 300 remains separately unresolved; the legacy 2011
+adapter itself requires overlapping earnings, so zero legacy-only cases
+would not by itself establish complete composed coverage.
+
+Next: structural and capped-ratio legacy corroboration audit/guards, then
+EKHO full/partial amount-service evidence (including modern floor), owner
+ceiling evidence and exact mixed-anchor absence composition. Reassess the
+remaining domain, confirmations, diagnostics, private exports and retirement
+only after those audits. No statutory rule, runtime, evidence status or
+release gate change in Phase 301.

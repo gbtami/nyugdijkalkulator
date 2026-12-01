@@ -808,3 +808,22 @@ shared ceiling. The frozen simplified/detailed net amounts and pensions
 requires all scoped assumptions; its dispatch no longer permits the old
 confirmation to authorize this fixture. The remaining six legacy families
 are retained pending broader audit. No change to rates or evidence status.
+
+## Phase 301 — expanded legacy compatibility audit
+
+See LEGACY-RETIREMENT Phase 301 for the 1,347 labelled synthetic variations
+(1,030 distinct review/year inputs) covering the 2011–21 legacy interval.
+The 803 common cases agree on annual rows and simplified netting; 105
+legacy-only and 57 composed-only observations remain. These are software
+observations, not new evidence of the original-base mapping, distinct payment
+identity, statutory pension-specific deduction or eligibility. The capped
+ratio ambiguity screen distinguishes coincident rounded alternative-rate
+matches; missing explicit EKHO evidence and duplicate source/payment
+identity remain unresolved. Low ordinary wages and per-owner cap failures
+require separate review, not a blanket full-service assumption or inferred
+allocation across employers. Phase 286–288 mandate pooling is not an EKHO
+service rule. The document-neutral policy remains. No runtime change or new
+legal rule; all six legacy families retained, with existing release and
+private export restrictions. The original four pension checkpoints remain
+regressions; independent authority and authentic-document validation remain
+outstanding.

@@ -1292,3 +1292,16 @@ than legacy year-only acceptance. The private mode comparison function can
 consume already-issued mixed scopes; the year-only CLI cannot authorize them.
 Exact non-overlapping mixed wage anchors with absences remain an outstanding
 combination. No new legal rule, independent validation or release approval.
+
+### Phase 301 — expanded EKHO compatibility audit
+
+Freeze per-case legacy/composed observations for 1,347 labelled synthetic
+variations (1,030 distinct review/year inputs) in the legacy 2011–21 domain.
+803 common cases agree on annual amounts, days and simplified netting;
+105 legacy-only, 57 composed-only and 382 withheld by both. Actual year-only
+annual dispatch still admits all 105 legacy-only cases. Isolate historical
+annual vs owner-window cap with two counterfactuals; do not alter original
+fixtures or use counterfactual redistribution in production. Remaining
+structural/ratio guards, amount-service/minimum/floor and owner ceilings
+need separate review before retirement. See LEGACY-RETIREMENT Phase 301.
+No runtime code, statutory rates or release restrictions changed.
