@@ -89,13 +89,13 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   const used=new Set<EarningsRow>(),decisions:MonetaryDecision[]=[],covered=new Set<number>(),floorSources:AssumptionScope['sources'][number][]=[];
   let salary=0,days=0,originalBase=0;
   for(const i of ordered) {
-    const matching=(wageGroup?.anchors??wages).filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
+    const matching=wageGroup?.anchorOwners.get(i)??wages.filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(!matching.length||(!wageGroup&&matching.length!==1)||[...matching,...owned].some(r=>used.has(r)))return;
     const w=matching[0]!,component=wageGroup?.components.get(i)??prepareOrdinaryRelationship(year,i,w,owned,capped,unidentified.length>0);
     if(component.status!=='prepared'||component.proportionalService||component.row.exempt)return;
     [...matching,...owned].forEach(r=>used.add(r));
     decisions.push(...component.trace.monetaryCells);salary+=component.row.regular;days+=component.row.days;
-    for(let d=Date.parse(w.start);d<=Date.parse(w.end);d+=DAY_MS)covered.add(d);
+    for(const period of matching)for(let d=Date.parse(period.start);d<=Date.parse(period.end);d+=DAY_MS)covered.add(d);
     if(component.trace.modernFloor?.mode==='assumed-no-monthly-uplift')floorSources.push({table:'insurance',page:i.page,serial:i.serial},...[...matching,...owned].map(({page,serial})=>({table:'earnings' as const,page,serial})));
   }
   if(wageGroup) {
@@ -168,9 +168,9 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(independentSources.length)scopes.push({year,rule:'composed-ekho-independent-service',sources:independentSources});
   if(crossOverlap)scopes.push({year,rule:'composed-ekho-overlap-paid',sources:annualSourceRefs(review,year)});
   if(floorSources.length)scopes.push({year,rule:'composed-ekho-ordinary-floor',sources:floorSources});
-  if(wageGroup) {scopes.push(wageGroup.scope);if(wageGroup.sameWindowScope)scopes.push(wageGroup.sameWindowScope);if(wageGroup.absenceScope)scopes.push(wageGroup.absenceScope);if(wageGroup.absenceEnvelopeScope)scopes.push(wageGroup.absenceEnvelopeScope);}
+  if(wageGroup) {scopes.push(wageGroup.scope);if(wageGroup.partitionScope)scopes.push(wageGroup.partitionScope);if(wageGroup.sameWindowScope)scopes.push(wageGroup.sameWindowScope);if(wageGroup.absenceScope)scopes.push(wageGroup.absenceScope);if(wageGroup.absenceEnvelopeScope)scopes.push(wageGroup.absenceEnvelopeScope);}
   if(unidentified.length)scopes.push(unidentifiedAbsenceScope(review,year));
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:salary+gross,bonus:ledger.totals.bonus,exempt:0,days,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})},
-    trace:{salary,...(absenceEnvelope?{specialAbsenceEnvelope:true as const}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),...(wageGroup?{...(wageGroup.sameWindowGroups?{sameWindowGroups:wageGroup.sameWindowGroups}:{}),overlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
+    trace:{salary,...(absenceEnvelope?{specialAbsenceEnvelope:true as const}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),...(wageGroup?{...(wageGroup.partitionGroups?{partitionGroups:wageGroup.partitionGroups}:{}),...(wageGroup.sameWindowGroups?{sameWindowGroups:wageGroup.sameWindowGroups}:{}),overlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
 }

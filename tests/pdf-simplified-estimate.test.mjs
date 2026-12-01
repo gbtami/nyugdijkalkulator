@@ -7856,3 +7856,99 @@ test('phase 274 EKHO spanning absence across adjacent owners remains unresolved'
   Object.assign(e,{start:'2013-06-01',end:'2013-09-30'});
   const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2013)),undefined);
 });
+
+// Phase 275: month-aligned, disjoint reports may jointly establish the
+// complete paid envelope of one fully recognised ordinary relationship.
+const partitionRule='distinct-wage-partition-coverage';
+function partitionWageCareer(y,family) {
+  const l=family==='efo'||family==='mixed'?phase268Career(y,null,family):sameWindowCareer(y,family);
+  l.earnings=l.earnings.filter(e=>![985,986].includes(e.serial));
+  const w=l.earnings.find(e=>e.start===`${y}-01-01`);
+  Object.assign(w,{end:`${y}-06-30`,regular:1800000,paidPensionContribution:180000});
+  l.earnings.push(wage(y,{serial:986,start:`${y}-07-01`,regular:1800000,paidPensionContribution:180000}));
+  return l;
+}
+for(const family of ['mandate','ekho','efo','mixed'])for(const y of [2012,2018,2021])test(`phase 275 ${family} partition ${y}`,()=>{
+  const l=partitionWageCareer(y,family),r=get(l),entry=year(r,y),prepare=phase269Prepare[family],c=prepare(r,entry);
+  assert.ok(c,JSON.stringify(entry.issues));assert.equal(c.trace.partitionGroups,1);assert.equal(c.trace.salary,3600000);assert.equal(c.row.days,days(`${y}-01-01`,`${y}-12-31`));
+  assert.equal(c.trace.monetaryCells.length,entry.sources.length*monetaryFields.length);
+  const scope=c.scopes.find(s=>s.rule===partitionRule);assert.ok(scope);assert.equal(scope.sources.length,3);assert.ok(!c.scopes.some(s=>s.rule==='distinct-overlapping-wage-payments'));
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=estimatePdfComparison(r,a);assert.equal(p.status,'calculated');assert.ok(prepareSimplifiedPdf(r,a).assumptions.includes('confirmed-distinct-wage-partition-coverage'));
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,a));
+  if(y>=2020)assert.ok(c.scopes.find(s=>s.rule.endsWith('ordinary-floor')).sources.some(s=>s.serial===986&&s.table==='earnings'));
+  // Separate synthetic reference with a single complete wage report.
+  const q=structuredClone(l);q.earnings=q.earnings.filter(e=>e.serial!==986);Object.assign(q.earnings.find(e=>e.start===`${y}-01-01`),{end:`${y}-12-31`,regular:3600000,paidPensionContribution:360000});
+  const ref=get(q),d=prepare(ref,year(ref,y));assert.ok(d);assert.deepEqual(c.row,d.row);
+  const result=estimatePdfComparison(ref,accepted(ref,...d.scopes));assert.equal(result.status,'calculated');assert.deepEqual(p.result.simplified,result.result.simplified);assert.deepEqual(p.result.detailed.calculation,result.result.detailed.calculation);
+});
+for(const [name,mutate] of [
+  ['one-day gap',(l,a,b)=>{b.start='2018-07-02';}],
+  ['one-day overlap',(l,a,b)=>{b.start='2018-06-30';}],
+  ['mid-month partition',(l,a,b)=>{a.end='2018-06-15';b.start='2018-06-16';}],
+  ['missing contribution',(l,a,b)=>{b.paidPensionContribution=null;}],
+  ['insufficient segment',(l,a,b)=>{a.regular=138000*6-1;b.regular=3600000-a.regular;}],
+  ['bonus',(l,a,b)=>{b.bonus=1;}],
+  ['duplicate reference',(l,a,b)=>{b.serial=a.serial;}],
+  ['partial recognition',(l,a,b)=>{l.insurance.find(i=>i.start==='2018-01-01').recognisedDays--;resetComposedService(l);}],
+  ['absence',(l,a,b)=>{l.earnings.push(wage(2018,{serial:990,category:'unpaid',unpaidLeave:true,start:'2018-06-01',end:'2018-06-03',regular:null,unpaidDays:3}));l.insurance.find(i=>i.start==='2018-01-01').recognisedDays-=3;resetComposedService(l);}],
+])test(`phase 275 rejects ${name}`,()=>{
+  const l=partitionWageCareer(2018,'ekho');mutate(l,l.earnings.find(e=>e.start==='2018-01-01'),l.earnings.find(e=>e.serial===986));const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2018)),undefined);
+});
+test('phase 275 historical per-segment ceiling and shared annual ceiling',()=>{
+  const l=partitionWageCareer(2012,'mandate'),a=l.earnings.find(e=>e.start==='2012-01-01'),b=l.earnings.find(e=>e.serial===986),m=l.earnings.find(e=>e.category==='contractor');
+  a.regular=182*21700;b.regular=184*21700-m.contributionBase;
+  let r=get(l);assert.ok(composedMandatePreparation(r,year(r,2012)));
+  b.regular++;r=get(l);assert.equal(composedMandatePreparation(r,year(r,2012)),undefined);
+  b.regular-=2;a.regular++;r=get(l);assert.equal(composedMandatePreparation(r,year(r,2012)),undefined);
+});
+test('phase 275 EFO payment spanning partition boundary adds no days',()=>{
+  const l=partitionWageCareer(2021,'efo'),e=l.earnings.find(r=>r.category==='casual-employment');
+  e.start='2021-06-30';e.end='2021-07-01';e.contributionBase=efoIntervalBaseCandidates(e.start,e.end).at(-1);e.paidPensionContribution=e.contributionBase/10;
+  const r=get(l),c=composedEfoPreparation(r,year(r,2021));assert.ok(c);assert.equal(c.row.days,365);assert.equal(c.trace.additionalEfoDays,undefined);
+});
+test('phase 275 ordinary overlapping wage path can combine partition and exact owner',()=>{
+  const l=partitionWageCareer(2018,'ordinary'),a=l.earnings.find(e=>e.start==='2018-01-01'),b=l.earnings.find(e=>e.serial===986),i=l.insurance.find(i=>i.start==='2018-01-01');
+  a.end='2018-03-31';a.regular=900000;b.start='2018-04-01';b.end='2018-06-30';b.regular=900000;i.end=b.end;i.recognisedDays=181;
+  const w=wage(2018,{serial:987,start:'2018-07-01',regular:1800000,paidPensionContribution:180000});l.earnings.push(w,wage(2018,{serial:988,start:'2018-08-01',end:'2018-08-31',regular:100000,paidPensionContribution:10000}));l.insurance.push(insurance(w));resetComposedService(l);
+  const r=get(l),c=composedOverlappingWagePreparation(r,year(r,2018));assert.ok(c);assert.equal(c.trace.partitionGroups,1);assert.equal(c.row.regular,3700000);assert.equal(c.row.days,365);assert.equal(c.trace.overlapDays,31);assert.ok(c.scopes.some(s=>s.rule===partitionRule));assert.ok(c.scopes.some(s=>s.rule==='distinct-overlapping-wage-payments'));
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s.rule!==partitionRule))),2018).status,'unavailable');
+});
+test('phase 275 split wages alone retain existing ordinary baseline',()=>{
+  const l=partitionWageCareer(2018,'ordinary'),r=get(l),p=prepareSimplifiedPdf(r);assert.equal(p.status,'prepared');assert.equal(year(p,2018).row.regular,3600000);assert.equal(year(p,2018).row.days,365);
+});
+test('phase 275 EKHO confirmation discloses collective coverage',async()=>{
+  const r=get(partitionWageCareer(2018,'ekho')),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2018: EKHO feltételes számítása');assert.ok(action);assert.match(previewText(view),/Minden szakasz külön eléri a rá vonatkozó minimálbért/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/Minden szakasz külön eléri a rá vonatkozó minimálbért/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+for(const y of [2006,2007,2008,2020,2024])test(`phase 275 EKHO partition regime boundary ${y}`,()=>{
+  const r=get(partitionWageCareer(y,'ekho')),c=composedEkhoPreparation(r,year(r,y));assert.ok(c);assert.equal(c.trace.partitionGroups,1);assert.equal(c.trace.gross,y<=2007?500000:610000);assert.equal(c.row.days,days(`${y}-01-01`,`${y}-12-31`));
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+test('phase 275 historical 1997 concurrent mandate partition preserves legacy result',()=>{
+  const l=concurrentMandateCareer(1997),r=get(l),legacy=estimatePdfComparison(r,[1997]);assert.equal(legacy.status,'calculated');
+  const w=l.earnings.find(e=>e.start==='1997-01-01');Object.assign(w,{end:'1997-06-30',regular:300000,paidPensionContribution:21000});
+  l.earnings.push(wage(1997,{serial:986,start:'1997-07-01',regular:300000,paidPensionContribution:21000}));
+  const q=get(l),c=composedMandatePreparation(q,year(q,1997));assert.ok(c);assert.equal(c.trace.partitionGroups,1);assert.equal(c.row.days,365);
+  const result=estimatePdfComparison(q,accepted(q,...c.scopes));assert.equal(result.status,'calculated');assert.deepEqual(result.result.simplified,legacy.result.simplified);assert.deepEqual(result.result.detailed.calculation,legacy.result.detailed.calculation);
+});
+test('phase 275 three segments with partial exterior months and no source mutation',()=>{
+  const l=partitionWageCareer(2021,'ekho'),a=l.earnings.find(e=>e.start==='2021-01-01'),b=l.earnings.find(e=>e.serial===986),i=l.insurance.find(e=>e.start===a.start);
+  Object.assign(a,{start:'2021-02-10',end:'2021-04-30',regular:1000000});Object.assign(b,{start:'2021-05-01',end:'2021-08-31',regular:1200000});
+  l.earnings.push(wage(2021,{serial:987,start:'2021-09-01',end:'2021-11-20',regular:1000000,paidPensionContribution:100000}));
+  Object.assign(i,{start:a.start,end:'2021-11-20',recognisedDays:days(a.start,'2021-11-20')});resetComposedService(l);
+  const r=get(l),copy=structuredClone(r),c=composedEkhoPreparation(r,year(r,2021));assert.ok(c);assert.equal(c.trace.partitionGroups,1);assert.equal(c.trace.salary,3200000);assert.equal(c.row.days,i.recognisedDays);assert.deepEqual(r,copy);
+  const token=accepted(r,...c.scopes);l.earnings.reverse();const q=get(l),d=composedEkhoPreparation(q,year(q,2021));assert.ok(d);assert.deepEqual(c.row,d.row);assert.equal(prepareSimplifiedPdf(q,token).status,'unavailable');
+  assert.equal(estimatePdfComparison(q,accepted(q,...d.scopes)).status,'calculated');
+  l.serviceStatements[0].days++;const wrong=get(l);assert.equal(composedEkhoPreparation(wrong,year(wrong,2021)),undefined);
+});
+test('phase 275 original 2011 cross-owner wage report remains unresolved in general composition',()=>{
+  const r=get(mixedEkho2011Career());assert.equal(composedEkhoPreparation(r,year(r,2011)),undefined);assert.equal(composedMixedRegimePreparation(r,year(r,2011)),undefined);assert.equal(estimatePdfComparison(r,[2011]).status,'calculated');
+});
+test('phase 275 mixed 2020 retains old-law mandate subtotal across partition',()=>{
+  const l=partitionWageCareer(2020,'mixed'),r=get(l),c=composedMixedRegimePreparation(r,year(r,2020));assert.ok(c);assert.equal(c.trace.oldLawBase,100000);assert.equal(c.row.days,366);assert.ok(c.scopes.some(s=>s.rule==='mixed-regime-2020-timing'));
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});

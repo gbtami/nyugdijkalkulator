@@ -872,3 +872,18 @@ limitations, exclusions and tests. Reuse the historical cap and award-date
 service/divisor provisions; no new verified legal rule, rate, actual absence
 classification or historical withholding settlement. Independent authentic
 and official comparison outstanding, release/export restrictions unchanged.
+
+Phase 275 **SRV / ORD-42 / ORD-24 / ORD-25 (D/U unchanged)**: extend the
+existing conditional ordinary wage preparation evidence to exact month-aligned
+partitions of a fully recognised ordinary insurance relationship (1997–2026
+income, 2026 award; special-family effective intervals unchanged). Reuse
+Tny §22, §39 and §43, Vhr §16 and §56 and previously audited wage/minimum,
+cap, modern floor and source-field hypotheses. No statutory requirement for
+month-aligned reporting is asserted: this is a conservative preparation
+restriction. Dates alone do not prove payment ownership or eligible earning
+days. See PREPARATION-ARCHITECTURE phase 275 for exclusions, acceptance and
+implementation (`pdf/overlapping-wage-composition.ts` and all consumers).
+Synthetic tests include segment and combined ceiling/minimum boundaries,
+missing/stale confirmation, both pension branches, source immutability and
+legacy reference equivalence. No independent authentic PDF or award
+validation, legal promotion or release/export change.

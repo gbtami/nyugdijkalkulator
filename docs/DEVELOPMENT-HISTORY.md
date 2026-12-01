@@ -980,3 +980,16 @@ scoped reporting-envelope component, reduced historical mandate and EKHO
 window checks, and Hungarian disclosures in standalone and mixed preparation.
 Keep all legacy adapters, legal classifications and export gates. See
 CONTRACTUAL-ELIGIBILITY, EKHO, PREPARATION-ARCHITECTURE and LEGACY-RETIREMENT.
+
+### Phase 275 — collective wage coverage
+
+Extend shared wage-group preparation to fully recognised, absence-free
+insurance intervals exactly partitioned by consecutive regular earnings
+records with month-start interior boundaries. Screen each segment's
+monetary minimum, historical cap reference and modern floor; account for
+original cells, reconcile days once and require scoped confirmation. Pass
+matched wage groups to all five preparation paths instead of rematching
+individual exact-date rows. Preserve the uncomplicated ordinary split-wage
+baseline. The original 2011 cross-owner wage envelope remains unresolved;
+no new legal rule, legacy retirement or release change. See
+PREPARATION-ARCHITECTURE and LEGACY-RETIREMENT.

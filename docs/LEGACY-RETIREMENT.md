@@ -419,3 +419,26 @@ wage anchors, bonus or special payment ownership, ambiguous recognition,
 same-window wage groups with absences). Retain all seven legacy families.
 No evidence/release promotion. Next: nonmatching wage and insurance reporting
 windows, without inferring which dates actually carried earnings.
+
+## Phase 275 — collective ordinary wage coverage
+
+Regular wage records can jointly cover one longer, fully recognised
+ordinary insurance period without an exact-window wage anchor. Require a
+month-aligned disjoint partition, per-segment monetary minimum and window
+cap checks, complete monetary accounting, no absences and a scoped
+ownership/paid-period hypothesis. Reuse across mandate, EKHO, EFO, mixed
+preparation and the ordinary overlapping-wage path (where a different owner
+has overlapping wage payments). The clean split-wage baseline is unchanged.
+Synthetic single-report equivalents establish identical annual rows and
+both pension calculations across the tested families; the 1997 concurrent
+mandate legacy reference also agrees after splitting its ordinary wages.
+
+The original 2011 EKHO fixture is **not** migrated: its second wage report
+starts April 15 but its purported insurance owner starts May 1, crossing
+the preceding relationship. It also contains full recognition despite
+reported unpaid leave and unresolved `other-work` classification. The
+partition rule cannot establish the owner or allocate that report across
+relationships. The 2010 and 2012/13 blockers from phase 274 also remain.
+Keep all seven remaining legacy adapters and separate confirmation
+contracts. Synthetic software validation only; D/U and release restrictions
+unchanged. Next candidate: same-window wage groups with exact absences.

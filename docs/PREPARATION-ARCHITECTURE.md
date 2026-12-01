@@ -870,3 +870,40 @@ wage-group path for absences. Distinct overlap and ordinary absence scopes
 remain required where applicable; Hungarian offer and accepted assumptions
 disclose the new hypothesis. No legal formula or release change. See
 CONTRACTUAL-ELIGIBILITY and EKHO phase 274; D/U unchanged.
+
+### Phase 275 — collective wage coverage of one insurance relationship
+
+The shared wage-group component also accepts a nonmatching collection of
+regular wage records when every record touching a fully recognised ordinary
+insurance interval belongs wholly to that interval and the records form an
+exact, disjoint, gap-free partition. Internal boundaries must be month
+starts; partial exterior months are permitted. Require each reported
+segment independently to meet its existing period-specific monetary minimum,
+positive reported contribution, supported ordinary monetary fields and
+historical daily window limit. The group must also meet the existing
+relationship and annual screens. Do not select a primary record, synthesise
+a source row, allocate earnings, or compensate a low segment with another
+segment's earnings. Aggregate original monetary decisions and count the
+relationship days once. Modern multi-month segments still require a scoped
+no-monthly-uplift hypothesis where applicable.
+
+Return the actual anchor records by insurance owner so all consumers use
+the reconciled group, not a reconstructed exact-date match. EKHO covers all
+matched segment dates; EFO may lie across a segment boundary within the
+same ordinary owner, without additional days; mixed preparation uses all
+segments in `reviewedDivisorDays`. The new `distinct-wage-partition-coverage`
+scope covers the affected owners and original records (all ordinary sources
+when no overlapping wage scope is required). If another owner has overlapping
+wage reports, retain both assumptions. Disclose the partition hypothesis in
+Hungarian before acceptance and in the result. Uncomplicated split wages
+already accepted by the ordinary baseline keep their original path.
+
+The shared wage component's existing 1997–2026 interval, 2026 award preview,
+and narrower family effective intervals remain in force. No partition with
+absences, partially recognised or overlapping ordinary insurance, mid-month
+internal splits, crossing owner boundaries, incomplete coverage or extra
+payments touching the partitioned owner. Calendar geometry is not proof of
+payroll identity or of actual paid dates. Existing Tny §22, §39, §43, Vhr
+§16 and §56 evidence and phase 218 NYENYI observations apply; no new verified
+legal rule or statutory rate, evidence D/U and all release/export gates
+unchanged. See LEGACY-RETIREMENT phase 275 for migration limitations.

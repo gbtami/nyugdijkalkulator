@@ -2,27 +2,60 @@ import {dailyCeiling} from '../historical.js';
 import type {PensionRow} from '../pension.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {EarningsRow,InsuranceRow,SourceRow} from './registry-layout.js';
-import {calendarCoverage,emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear} from './preparation-evidence.js';
-import {ordinaryGrossAccounting,ordinaryDailyCeiling} from './ordinary-money.js';
+import {calendarCoverage,DAY_MS,emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear} from './preparation-evidence.js';
+import {ordinaryGrossAccounting,ordinaryDailyCeiling,ordinaryModernFloor} from './ordinary-money.js';
 import {combinedOrdinaryMinimum,prepareOrdinaryRelationship,ordinaryAbsenceRows,ordinaryAbsenceKind,unidentifiedAbsenceCandidate,unidentifiedAbsenceScope,unidentifiedAbsenceIssues} from './ordinary-absence.js';
 import {accountMonetaryCells,annualSourceRefs,preparationScopeValid,type AssumptionScope,type AccountedMonetaryCell} from './preparation-contracts.js';
+import {proportionalPeriodService} from './proportional-service.js';
 import {sourceRecordsForYear} from './source-records.js';
 
 const overlaps=(a:SourceRow,b:SourceRow)=>a.start<=b.end&&b.start<=a.end;
 const special=(r:SourceRow)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
 export const distinctWageRule='distinct-overlapping-wage-payments';
+export const partitionWageRule='distinct-wage-partition-coverage';
 export const sameWindowWageRule='distinct-wage-same-window';
 export const distinctWageAbsenceRule='distinct-wage-exact-absences';
 export const distinctWageAbsenceEnvelopeRule='distinct-wage-absence-envelope';
 export interface DistinctWageAbsenceTrace {leaveDays:number;sicknessDays:number;spanningPayments?:number}
 export interface OverlappingWageTrace {
-  sameWindowGroups?:number;wageAbsences?:DistinctWageAbsenceTrace;assumedUnidentifiedAbsenceDays?:number;
+  partitionGroups?:number;sameWindowGroups?:number;wageAbsences?:DistinctWageAbsenceTrace;assumedUnidentifiedAbsenceDays?:number;
   monetaryCells:readonly AccountedMonetaryCell[];assumedOrdinaryFloor:boolean;
   regular:number;records:number;days:number;overlapDays:number;dailyLimit:number|null;annualLimit:number|null;
 }
 
+type PreparedRelationship=Extract<ReturnType<typeof prepareOrdinaryRelationship>,{status:'prepared'}>;
+
+/** A complete, disjoint, month-aligned partition of one fully recognised
+ * relationship. Each segment must independently meet its monetary minimum.
+ * Do not allocate money across records or invent a full-window wage source. */
+function partitionedWageRelationship(year:number,i:InsuranceRow,records:readonly EarningsRow[]):PreparedRelationship|undefined {
+  const ordered=[...records].sort((a,b)=>a.start.localeCompare(b.start));
+  if(ordered.length<2||i.recognisedDays!==inclusiveSpan(i)||ordered[0]!.start!==i.start||ordered.at(-1)!.end!==i.end||
+    ordered.some((w,k)=>w.start<i.start||w.end>i.end||k>0&&(Date.parse(w.start)!==Date.parse(ordered[k-1]!.end)+DAY_MS||!w.start.endsWith('-01'))))return;
+  let minimum=0,assumedFloor=false;
+  const decisions:AccountedMonetaryCell[]=[];
+  for(const w of ordered) {
+    const service=proportionalPeriodService(w.start,w.end,w.regular!);
+    if(!service||w.regular!<service.minimumWageTotal)return;
+    minimum+=service.minimumWageTotal;
+    if(year>=2020) {
+      const floor=ordinaryModernFloor(w,inclusiveSpan(w),w.regular!,true);
+      if(!floor)return;
+      if(floor.mode==='assumed-no-monthly-uplift')assumedFloor=true;
+    }
+    const ledger=ordinaryGrossAccounting(year,w,[]);
+    if(!ledger)return;
+    decisions.push(...ledger.cells);
+  }
+  const ledger=accountMonetaryCells(ordered,decisions),days=inclusiveSpan(i);
+  if(ledger.status!=='complete'||!positiveMoney(ledger.totals.regular))return;
+  return {status:'prepared',row:{year,regular:ledger.totals.regular,bonus:0,exempt:0,days},trace:{calendarDays:days,recognisedDays:days,unpaidLeaveDays:0,sicknessDays:0,paidPeriodMinimum:minimum,monetaryCells:ledger.cells,
+    ...(assumedFloor?{modernFloor:{mode:'assumed-no-monthly-uplift' as const}}:{})}};
+}
+
 /** Exact matched wage group for each disjoint ordinary relationship
- * establishes day evidence; multiple exact matches require no absences and
+ * or a complete disjoint month-aligned partition establishes day evidence;
+ * multiple exact matches require no absences and
  * explicit group acceptance.
  * Extra reports may span adjacent anchors but never
  * create days. The caller must confirm the distinct-payment hypothesis and
@@ -34,7 +67,7 @@ export function distinctOverlappingWages(year:number,insurance:readonly Insuranc
     absences.some(a=>!withinCalendarYear(a,year)||a.unpaidDays!==inclusiveSpan(a)||(!ordinaryAbsenceKind(a)&&!unidentifiedAbsenceCandidate(year,a)))||
     absences.filter(a=>unidentifiedAbsenceCandidate(year,a)).length>1)return;
   const coverage=calendarCoverage(year,insurance,wages);
-  if(!coverage||coverage.overlappingInsuranceDays||coverage.uncoveredInsuranceDays||coverage.uncoveredEarningsDays||!coverage.overlappingEarningsDays)return;
+  if(!coverage||coverage.overlappingInsuranceDays||coverage.uncoveredInsuranceDays||coverage.uncoveredEarningsDays)return;
   const dailyLimit=dailyCeiling(year),keys=new Set<string>();
   for(const w of wages) {
     const key=[w.start,w.end,w.regular].join('/');
@@ -44,29 +77,41 @@ export function distinctOverlappingWages(year:number,insurance:readonly Insuranc
     keys.add(key);
   }
   const anchors:EarningsRow[]=[],ordered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
-  const usedAbsences=new Set<EarningsRow>(),components=new Map<InsuranceRow,Extract<ReturnType<typeof prepareOrdinaryRelationship>,{status:'prepared'}>>();
+  const usedAbsences=new Set<EarningsRow>(),components=new Map<InsuranceRow,PreparedRelationship>(),anchorOwners=new Map<InsuranceRow,EarningsRow[]>();
   const sameWindowSources:AssumptionScope['sources'][number][]=[];
-  let sameWindowGroups=0;
+  const partitionSources:AssumptionScope['sources'][number][]=[];
+  let sameWindowGroups=0,partitionGroups=0;
   let leaveDays=0,sicknessDays=0;
   for(const i of ordered) {
-    const matched=wages.filter(w=>w.start===i.start&&w.end===i.end);
-    if(!matched.length||matched.length>1&&absences.length)return;
+    let matched=wages.filter(w=>w.start===i.start&&w.end===i.end);
+    const partition=!matched.length;
+    if(partition) {
+      if(absences.length)return;
+      // All wages touching this owner must be contained and form the partition.
+      // No narrower extra or cross-owner payment may be used to fill a gap.
+      matched=wages.filter(w=>overlaps(w,i));
+    }
+    if(!matched.length||!partition&&matched.length>1&&absences.length)return;
     const w=matched[0]!,owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(owned.some(a=>usedAbsences.has(a)))return;
-    const component=prepareOrdinaryRelationship(year,i,w,owned,true,true,matched.slice(1));
+    const component=partition?partitionedWageRelationship(year,i,matched):prepareOrdinaryRelationship(year,i,w,owned,true,true,matched.slice(1));
     // Compare MONEY, not rounded proportional days. Only the exact-window
-    // group, never narrower extra payments, establishes the minimum/floor.
-    if(component.status!=='prepared'||component.proportionalService||component.trace.paidPeriodMinimum===undefined||component.row.regular<component.trace.paidPeriodMinimum)return;
+    // group or the complete screened partition establishes the minimum/floor.
+    // Money-only extra payments never establish either.
+    if(!component||component.status!=='prepared'||component.proportionalService||component.trace.paidPeriodMinimum===undefined||component.row.regular<component.trace.paidPeriodMinimum)return;
     if(dailyLimit!==null&&component.row.regular>dailyLimit*component.row.days)return;
     owned.forEach(a=>usedAbsences.add(a));
     leaveDays+=component.trace.unpaidLeaveDays;sicknessDays+=component.trace.sicknessDays;
-    anchors.push(...matched);components.set(i,component);
-    if(matched.length>1) {
+    anchors.push(...matched);components.set(i,component);anchorOwners.set(i,matched);
+    if(partition) {
+      partitionGroups++;
+      partitionSources.push({table:'insurance',page:i.page,serial:i.serial},...matched.map(({page,serial})=>({table:'earnings' as const,page,serial})));
+    } else if(matched.length>1) {
       sameWindowGroups++;
       sameWindowSources.push({table:'insurance',page:i.page,serial:i.serial},...matched.map(({page,serial})=>({table:'earnings' as const,page,serial})));
     }
   }
-  if(usedAbsences.size!==absences.length||!combinedOrdinaryMinimum(year,ordered,anchors.reduce((n,w)=>n+w.regular!,0)))return;
+  if((!coverage.overlappingEarningsDays&&!partitionGroups)||usedAbsences.size!==absences.length||!combinedOrdinaryMinimum(year,ordered,anchors.reduce((n,w)=>n+w.regular!,0)))return;
   const extras=wages.filter(w=>!anchors.includes(w)),decisions:AccountedMonetaryCell[]=[];
   // The anchor, not a money-only extra, establishes paid days. An extra
   // spanning an exact absence can be additive money only under a separate
@@ -86,13 +131,14 @@ export function distinctOverlappingWages(year:number,insurance:readonly Insuranc
     if(!ledger)return;
     decisions.push(...ledger.cells);
   }
-  const scope:AssumptionScope={year,rule:distinctWageRule,sources:[...insurance.map(({page,serial})=>({table:'insurance' as const,page,serial})),...wages.map(({page,serial})=>({table:'earnings' as const,page,serial}))]};
+  const scope:AssumptionScope={year,rule:coverage.overlappingEarningsDays?distinctWageRule:partitionWageRule,sources:[...insurance.map(({page,serial})=>({table:'insurance' as const,page,serial})),...wages.map(({page,serial})=>({table:'earnings' as const,page,serial}))]};
   const absenceScope:AssumptionScope|undefined=absences.length?{year,rule:distinctWageAbsenceRule,sources:[...scope.sources,...absences.map(({page,serial})=>({table:'earnings' as const,page,serial}))]}:undefined;
   // The hypothesis depends on the matched anchors, all relevant absence
   // records and the extra payment ledger; retain the complete wage scope.
   const absenceEnvelopeScope:AssumptionScope|undefined=spanning.length?{year,rule:distinctWageAbsenceEnvelopeRule,sources:absenceScope!.sources}:undefined;
   const sameWindowScope:AssumptionScope|undefined=sameWindowGroups?{year,rule:sameWindowWageRule,sources:sameWindowSources}:undefined;
-  return {anchors,components,extras,decisions,sameWindowScope,sameWindowGroups,absenceScope,absenceEnvelopeScope,absenceTrace:absences.length?{leaveDays,sicknessDays,...(spanning.length?{spanningPayments:spanning.length}:{})}:undefined,extraRegular:extras.reduce((n,w)=>n+w.regular!,0),overlapDays:coverage.overlappingEarningsDays,scope};
+  const partitionScope:AssumptionScope|undefined=partitionGroups&&coverage.overlappingEarningsDays?{year,rule:partitionWageRule,sources:partitionSources}:undefined;
+  return {anchors,anchorOwners,components,extras,decisions,partitionScope,partitionGroups,sameWindowScope,sameWindowGroups,absenceScope,absenceEnvelopeScope,absenceTrace:absences.length?{leaveDays,sicknessDays,...(spanning.length?{spanningPayments:spanning.length}:{})}:undefined,extraRegular:extras.reduce((n,w)=>n+w.regular!,0),overlapDays:coverage.overlappingEarningsDays,scope};
 }
 
 export function composedOverlappingWagePreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:OverlappingWageTrace;scopes:AssumptionScope[]}|undefined {
@@ -107,7 +153,7 @@ export function composedOverlappingWagePreparation(review:RegistryReview,entry:A
   const decisions=[...group.decisions],floorSources:AssumptionScope['sources'][number][]=[];
   let days=0;
   for(const i of insurance) {
-    const matching=group.anchors.filter(w=>w.start===i.start&&w.end===i.end);
+    const matching=group.anchorOwners.get(i)!;
     const owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     const component=group.components.get(i)!;
     if(component.status!=='prepared')return;
@@ -119,6 +165,7 @@ export function composedOverlappingWagePreparation(review:RegistryReview,entry:A
   const regular=ledger.totals.regular,cap=year<=2012?ordinaryDailyCeiling(year,days,0,regular):undefined;
   if(year<=2012&&!cap?.withinCeiling)return;
   const scopes=[group.scope];
+  if(group.partitionScope)scopes.push(group.partitionScope);
   if(group.sameWindowScope)scopes.push(group.sameWindowScope);
   if(group.absenceScope)scopes.push(group.absenceScope);
   if(group.absenceEnvelopeScope)scopes.push(group.absenceEnvelopeScope);
@@ -126,5 +173,5 @@ export function composedOverlappingWagePreparation(review:RegistryReview,entry:A
   if(cap)scopes.push({year,rule:'distinct-wage-historical-ceiling',sources:annualSourceRefs(review,year)});
   if(floorSources.length)scopes.push({year,rule:'distinct-wage-ordinary-floor',sources:floorSources});
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
-  return {row:{year,regular,bonus:0,exempt:0,days},trace:{regular,...(group.sameWindowGroups?{sameWindowGroups:group.sameWindowGroups}:{}),records:wages.length,days,...(group.absenceTrace?{wageAbsences:group.absenceTrace}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),overlapDays:group.overlapDays,dailyLimit:cap?.dailyLimit??null,annualLimit:cap?.ceiling??null,monetaryCells:ledger.cells,assumedOrdinaryFloor:floorSources.length>0},scopes};
+  return {row:{year,regular,bonus:0,exempt:0,days},trace:{regular,...(group.partitionGroups?{partitionGroups:group.partitionGroups}:{}),...(group.sameWindowGroups?{sameWindowGroups:group.sameWindowGroups}:{}),records:wages.length,days,...(group.absenceTrace?{wageAbsences:group.absenceTrace}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),overlapDays:group.overlapDays,dailyLimit:cap?.dailyLimit??null,annualLimit:cap?.ceiling??null,monetaryCells:ledger.cells,assumedOrdinaryFloor:floorSources.length>0},scopes};
 }

@@ -21,13 +21,14 @@ import {baselineAuditRows, estimatePdfComparison, estimateSupplementedPdf, forec
 import type { RegistryReview, ReviewCode } from './annual-review.js';
 import { FormError, validStart, type FormFields, type RowFields } from '../form-data.js';
 import { hasEnteredValues, PrefillSession, type YearStatus } from './prefill.js';
+const partitionWageExplanation='Az egymást követő, hiány és átfedés nélküli munkabérsorokat egy teljesen elismert jogviszony kereseti szakaszainak feltételezzük. Minden szakasz külön eléri a rá vonatkozó minimálbért; a napokat egyszer számoljuk. A sorok jogviszonyhoz tartozása és a kereseti napok feltételezettek.';
 const sameWindowWageExplanation='Az azonos időszakra közölt külön munkabéreket egy jogviszonyhoz tartozó, összeadandó kifizetéseknek feltételezzük. A minimálbért az összegükhöz mérjük; a napokat egyszer számoljuk. A sorok nem igazolják, hogy nem helyesbítések.';
 const distinctWageAbsenceExplanation='A pontosan dátumozott, egyeztetett távolléti napokat az osztó- és (ha van) plafonnapokból kizárjuk; külön feltételezés nélkül a további munkabérsorok nem fedhetik ezeket a napokat. A közölt elismert szolgálati idő nem változik.';
 const absenceEnvelopeExplanation='A távollétet átfedő további munkabérsorok összegeit külön, beszámítható kifizetésnek feltételezzük, amelyek közlési időszaka nem igazolja a kereset napjait. A távolléti napok továbbra is kimaradnak az osztó- és plafonnapokból; az összegeket nem osztjuk szét napokra.';
-function wageAbsenceDisclosure(t:{wageAbsences?:{leaveDays:number;sicknessDays:number;spanningPayments?:number}}) {
-  return t.wageAbsences?` ${t.wageAbsences.leaveDays} nap nem elismert távollét, ${t.wageAbsences.sicknessDays} nap betegségi távollét. ${distinctWageAbsenceExplanation}`+(t.wageAbsences.spanningPayments?` ${t.wageAbsences.spanningPayments} érintett munkabérsor. ${absenceEnvelopeExplanation}`:''):'';
+function wageAbsenceDisclosure(t:{partitionGroups?:number;wageAbsences?:{leaveDays:number;sicknessDays:number;spanningPayments?:number}}) {
+  return (t.partitionGroups?' '+partitionWageExplanation:'')+(t.wageAbsences?` ${t.wageAbsences.leaveDays} nap nem elismert távollét, ${t.wageAbsences.sicknessDays} nap betegségi távollét. ${distinctWageAbsenceExplanation}`+(t.wageAbsences.spanningPayments?` ${t.wageAbsences.spanningPayments} érintett munkabérsor. ${absenceEnvelopeExplanation}`:''):'');
 }
-function wageGroupDisclosure(t:{wageOverlapDays?:number;sameWindowGroups?:number;wageAbsences?:{leaveDays:number;sicknessDays:number;spanningPayments?:number};assumedUnidentifiedAbsenceDays?:number}) {
+function wageGroupDisclosure(t:{partitionGroups?:number;wageOverlapDays?:number;sameWindowGroups?:number;wageAbsences?:{leaveDays:number;sicknessDays:number;spanningPayments?:number};assumedUnidentifiedAbsenceDays?:number}) {
   return (t.wageOverlapDays?' Az átfedő munkabérsorokat külön kifizetésnek tekintjük, nem helyesbítésnek.':'')+(t.sameWindowGroups?' '+sameWindowWageExplanation:'')+wageAbsenceDisclosure(t)+(t.assumedUnidentifiedAbsenceDays?` ${t.assumedUnidentifiedAbsenceDays} nap nem azonosított távollét; ${unidentifiedAbsenceExplanation}`:'');
 }
 const unidentifiedAbsenceExplanation='A nem azonosított, összeg nélküli és pontosan dátumozott időszakot nem elismert, járulékalap nélküli távollétnek feltételezzük; a távollét jogcíme nem igazolt. Az osztó- és plafonnapokat csökkentjük, az elismert szolgálati idő változatlan.';
@@ -84,6 +85,7 @@ const specialAbsenceEnvelopeExplanation='A megbízási vagy EKHO-kifizetés köz
 const baselineAssumptions:Record<BaselineAssumption,string>={
   'confirmed-special-payment-absence-envelope':specialAbsenceEnvelopeExplanation,
   'confirmed-distinct-wage-absence-envelope':absenceEnvelopeExplanation,
+  'confirmed-distinct-wage-partition-coverage':partitionWageExplanation,
   'confirmed-distinct-wage-same-window':sameWindowWageExplanation,
   'confirmed-distinct-wage-exact-absences':distinctWageAbsenceExplanation,
   'confirmed-unidentified-non-earning-absence':unidentifiedAbsenceExplanation,
