@@ -9080,10 +9080,59 @@ test('phase 293 mixed EKHO 2011 absence-free counterfactual already composes cro
   for(const rule of ['other-work-standard-mandate-regime','distinct-wage-cross-owner-envelope','special-payment-cross-relationship','distinct-overlapping-mandate-payments','mixed-regime-historical-ceiling'])assert.ok(next.scopes.some(s=>s.rule===rule),rule);
   const p=prepareSimplifiedPdf(r,accepted(r,...next.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);
   assert.equal(estimatePdfComparison(r,accepted(r,...next.scopes)).status,'calculated');
-  // The legacy adapter accepts a positive but contradictory contribution;
-  // the otherwise composable absence-free counterfactual must not do so.
+  // Neither the legacy adapter nor the otherwise composable absence-free
+  // counterfactual may accept a positive but contradictory contribution.
   const bad=mixedEkho2011Career();bad.earnings.find(e=>e.serial===302).paidPensionContribution=1;
-  const b=get(bad);assert.ok(ekhoScenario(b,year(b,y)));
+  const b=get(bad);assert.equal(ekhoScenario(b,year(b,y)),undefined);
   bad.earnings=bad.earnings.filter(e=>!(e.start.startsWith('2011')&&e.category==='unpaid'));
   const s=get(bad);assert.equal(composedMixedRegimePreparation(s,year(s,y)),undefined);
+});
+
+// Phase 295: the 2011 legacy mixed EKHO adapter shares the exact rounded
+// standard other-work screen. Neither acceptance API can repair evidence.
+for(const [serial,contribution] of [
+  [302,1],[302,3600],[302,19200],[302,22800],[302,23999],[302,24001],
+  [303,1],[303,15999],[303,16001],[303,24000],
+])test(`phase 295 mixed EKHO unresolved other-work ${serial}/${contribution}`,async()=>{
+  const l=mixedEkho2011Career(),y=2011;
+  l.earnings.find(e=>e.serial===serial).paidPensionContribution=contribution;
+  const r=get(l),entry=year(r,y),copy=structuredClone(r);
+  let reason;assert.equal(ekhoScenario(r,entry,x=>{reason=x;}),undefined);
+  assert.equal(reason,'mandate-contribution-unresolved');
+  const d=year(blockedYearProbe(r),y);
+  assert.equal(d.ekho2011ScenarioCheck,reason);assert.equal(d.ekhoScenarioAvailable,false);
+  assert.ok(!('paidPensionContribution' in d));
+  assert.equal(composedEkhoPreparation(r,entry),undefined);
+  assert.equal(composedMixedRegimePreparation(r,entry),undefined);
+  for(const a of [[y],{confirmations:[],legacyYears:[y]},accepted(r,legacyAuditScope(r,y,'ekho'))]) {
+    assert.equal(year(prepareSimplifiedPdf(r,a),y).status,'unavailable');
+    assert.equal(estimatePdfComparison(r,a).status,'unavailable');
+    assert.throws(()=>privateMakFill(r,a),/Preparation unavailable/);
+    assert.throws(()=>privateModeComparison(r,a),/Comparison unavailable/);
+  }
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+  const view=await renderPreview(r);
+  assert.equal(!!previewFind(view,n=>n.tag==='button'&&['EKHO feltételes számítása','2011: EKHO feltételes számítása'].includes(n.textContent)),false);
+  assert.deepEqual(r,copy);
+  // Isolate corroboration from the still-unresolved leave issue.
+  l.earnings=l.earnings.filter(e=>!(e.start.startsWith('2011')&&e.category==='unpaid'));
+  const withoutLeave=get(l);
+  assert.equal(composedMixedRegimePreparation(withoutLeave,year(withoutLeave,y)),undefined);
+});
+for(const [base,contribution,available] of [
+  [240000,24000,true],[240004,24000,true],[240005,24001,true],
+  [240005,24000,false],[240004,24001,false],
+])test(`phase 295 mixed EKHO exact other-work rounding ${base}/${contribution}`,()=>{
+  const l=mixedEkho2011Career(),y=2011;
+  Object.assign(l.earnings.find(e=>e.serial===302),{contributionBase:base,paidPensionContribution:contribution});
+  const r=get(l),entry=year(r,y),old=ekhoScenario(r,entry);
+  assert.equal(!!old,available);
+  if(available) {
+    assert.equal(old.trace.mandateBase,base+160000);assert.equal(old.row.days,360);
+    assert.equal(estimatePdfComparison(r,accepted(r,legacyAuditScope(r,y,'ekho'))).status,'calculated');
+  }
+  l.earnings=l.earnings.filter(e=>!(e.start.startsWith('2011')&&e.category==='unpaid'));
+  const withoutLeave=get(l),next=composedMixedRegimePreparation(withoutLeave,year(withoutLeave,y));
+  assert.equal(!!next,available);
+  if(available)assert.equal(next.trace.mandateBase,base+160000);
 });

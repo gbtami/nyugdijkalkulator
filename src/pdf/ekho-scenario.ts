@@ -1,5 +1,6 @@
 import type {DistinctWageAbsenceTrace} from './overlapping-wage-composition.js';
 import {plausibleFullRate} from './ekho-reference.js';
+import {hasStandardOtherWorkContribution} from './other-work-composition.js';
 import type {AccountedMonetaryCell} from './preparation-contracts.js';
 import type {PensionRow} from '../pension.js';
 import type {AnnualReview,RegistryReview,ReviewCode} from './annual-review.js';
@@ -127,6 +128,10 @@ export function ekhoScenario(review:RegistryReview,entry:AnnualReview,onFailure?
       if(mandateBase>dailyCeiling(year)!*mandateDays.size)return fail('mandate-union-cap');
     }
   }
+  // Preserve structural/ceiling diagnostic precedence. Every other-work
+  // payment must corroborate the assumed standard pension component, not
+  // merely report a positive amount. This is not a payroll reconstruction.
+  if(mixed&&mandateRows.some(r=>!hasStandardOtherWorkContribution(year,r)))return fail('mandate-contribution-unresolved');
   const gross=roundProduct(originalBase,61,100),regular=salary+gross+mandateBase;
   if(!positive(gross)||!positive(regular+bonus))return fail('amount-range');
   return {row:{year,regular,bonus,exempt:0,days:paid.size,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})},

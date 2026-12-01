@@ -1071,3 +1071,14 @@ ordinary leave in the original EKHO fixtures. Distinguish a decision from
 an interim registry extract and entitlement from amount service. No new
 legal rule, assumption or rate; independent authority and field validation
 remain open. Source URLs, dates and restrictions: [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-294--fully-recognised-non-earning-periods-evidence-audit).
+
+Phase 295 **ORD-38 / ORD-42 / EKHO (existing D/U)**: apply the existing
+Phase 280/289 standard other-work contribution corroboration to the
+legacy 2011 mixed EKHO hypothesis (2011 income / 2026 award). Old Tbj
+§§5,19,24,25/A,31 and Tny §22(6), with the historical checkpoint and
+limitations in CONTRACTUAL-ELIGIBILITY Phase 295. No new rate, date,
+classification or deduction rule. A positive mismatch is unresolved;
+no confirmation bypass or inferred alternative regime. Four original
+EKHO numerical observations unchanged; recognition/absence provenance,
+authentic field semantics and independent legal/award validation remain
+open. No public release approval.

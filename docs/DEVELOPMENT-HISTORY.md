@@ -1220,3 +1220,16 @@ leave rows. Preserve strict preparation and frozen legacy observations; no
 runtime change. Next: source provenance review before a decision-reliance
 hypothesis, with independent mixed other-work contribution corroboration
 available first. See PARTIAL-INSURANCE Phase 294.
+
+### Phase 295 — mixed EKHO contribution corroboration
+
+Reuse the Phase 280/289 exact rounded standard other-work contribution
+screen in the 2011 legacy mixed EKHO adapter. Reject positive mismatches
+without inferring an alternative regime; retain structural/ceiling
+failure precedence and the amount-free diagnostic. Fifteen new synthetic
+regressions cover both payment records, rounding, acceptance, private
+exports and the absence-free composed counterpart. All four Phase 293
+numerical checkpoints unchanged. No new rate, legal evidence promotion,
+recognition rule or release approval. Next: authority decision/service
+statement provenance audit (Phase 296). See LEGACY-RETIREMENT and
+CONTRACTUAL-ELIGIBILITY Phase 295.

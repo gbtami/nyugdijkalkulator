@@ -946,3 +946,21 @@ recognition are addressed; otherwise withhold disputed cases on retirement.
 The 2011 contribution bypass can be addressed first without changing the
 recognition decision. All six legacy families retained, with legacy EKHO
 leave hypotheses still explicitly unresolved; no production/export changes.
+
+## Phase 295 — mixed EKHO contribution corroboration
+
+Close the positive-only contribution bypass identified in Phase 293 by
+sharing `hasStandardOtherWorkContribution()` with the legacy 2011 mixed
+adapter. The original two reported bases (240000 and 160000 Ft) and
+contributions (24000 and 16000 Ft) pass unchanged; the synthetic 1 Ft
+contradiction is now withheld. Preserve the four frozen numerical
+checkpoints and existing structural/ceiling diagnostics. Test ten positive
+mismatch variations and five exact-rounding variations, including the
+otherwise composable absence-free counterpart. Neither year-only nor
+source-scoped legacy acceptance, UI action, all-existing-scenarios audit
+or private export bypasses the check. No new legal eligibility or
+recognition-preserving assumption. All six legacy families retained.
+Next: service statement provenance and decision-reliance evidence review
+before attempting the disputed 2011–13 leave migration; cross-owner
+absence combinations remain separate. See EKHO and CONTRACTUAL-ELIGIBILITY
+Phase 295. Release restrictions unchanged.

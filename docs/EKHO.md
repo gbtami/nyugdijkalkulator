@@ -738,3 +738,19 @@ inference of sickness, benefit entitlement or independent mandate/EKHO
 insurance; no new legacy migration or evidence promotion. A provenance
 review must precede any decision-reliance hypothesis. The mixed 2011
 other-work contribution corroboration can proceed independently.
+
+## Phase 295 — mixed other-work contribution corroboration
+
+The 2011 legacy mixed adapter now reuses the Phase 280/289
+`hasStandardOtherWorkContribution()` screen on every other-work payment,
+requiring the reported positive pension contribution to equal the rounded
+10% standard state component of the positive reported base. Preserve
+existing structural and ceiling failure precedence. A positive mismatch
+reports `mandate-contribution-unresolved` in the amount-free probe. No
+new rate, payment-date rule, eligibility inference or tolerance; no
+replacement of statutory notional deductions by the observed amounts.
+Neither legacy acceptance route, the UI, coverage audit nor private
+export can bypass the guard. All four original Phase 293 checkpoints
+remain intact. The original 2011–13 recognition conflicts, cross-owner
+absence composition, field semantics and independent validation remain
+open. See CONTRACTUAL-ELIGIBILITY Phase 295; D/U and release gates unchanged.

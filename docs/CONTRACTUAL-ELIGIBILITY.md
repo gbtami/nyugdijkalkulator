@@ -519,3 +519,24 @@ The other-work contribution screen, residual-day and same-window ceiling
 bounds, proportional-service conditions and historical timing assumptions
 remain unchanged. No new historical source or independent validation.
 See LEGACY-RETIREMENT Phase 292 for the frozen numerical/matrix controls.
+
+## Phase 295 — mixed EKHO corroboration
+
+Reuse the Phase 280 exact rounded standard pension-component screen and
+Phase 289 fail-closed approach for the retained 2011 mixed EKHO adapter
+(2011 income, 2026 award preview). The existing historical basis is old
+Tbj [2011-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.48)
+§§5(1)(g), 5(2), 19(2)–(3), 24, 25/A and 31, with the qualifications in
+Phase 280. No extension of the effective interval or new amendment-chain
+audit is claimed. The 10% state component corroborates the standard
+regime; it does not establish insurance, payment dates, exemptions,
+actual field semantics or separate payment identity. Alternative rates,
+private-fund components, refunds and separately rounded payments are
+not inferred from a discrepancy. Tny §22(6) netting remains separate.
+Check every other-work row, not only the total, after the existing
+structural/ceiling screens. Positive mismatches are unresolved, not
+necessarily invalid payroll. Synthetic tests include both other-work
+rows, near-rate and tiny mismatches, exact whole-forint rounding,
+absence-free composed counterfactuals, both acceptance routes, UI and
+private tools. No independent official or authentic-document validation;
+existing D/U classification and public release restrictions unchanged.
