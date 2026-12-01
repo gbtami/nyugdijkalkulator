@@ -1105,3 +1105,14 @@ fixture now composes with numerical parity, leaving 23 legacy-only samples
 in the unchanged 290-case audit. Retain all seven legacy families and
 existing legal/evidence/release gates. See PREPARATION-ARCHITECTURE,
 LEGAL-EVIDENCE and LEGACY-RETIREMENT.
+
+### Phase 286 — concurrent mandate proportional-service evidence audit
+
+Recheck Tny §39/43 and Vhr §56 for the 2026 award and 316/2005 minimum
+wage; locate and inspect the 2021 ELTE law textbook pp. 90–91, which
+explicitly supports pooling overlapping eligible proportional incomes.
+Document the distinction from historical insurance eligibility, the 2006
+fixture's missing mandate insurance records, and exact threshold/rounding
+arithmetic. No executable changes or fixture edits. Retain all guards,
+legacy adapters, checkpoints and release restrictions. See PROPORTIONAL-SERVICE,
+LEGAL-EVIDENCE and LEGACY-RETIREMENT for the conditional implementation handoff.

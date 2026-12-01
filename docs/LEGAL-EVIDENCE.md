@@ -951,3 +951,16 @@ The original 2010 additional-deficit synthetic fixture reproduces both legacy
 results. Actual historical dates, attribution, cap settlement, independent
 legal review and authentic-document validation remain unresolved. No release
 approval or evidence promotion follows from local synthetic tests.
+
+Phase 286 **SRV-04 (D for the documented pooling interpretation; U for
+independent authority validation and general automatic overlap preparation)**:
+Tny §§39(1),43(1) (2026-09-27), Vhr §56(1)–(2) (2026-07-01),
+316/2005 §§2(1)(a),6(1) (2006 general minimum); see [PROPORTIONAL-SERVICE](PROPORTIONAL-SERVICE.md)
+Phase 286 for precise links, eligibility and timing boundaries, and the 2021
+ELTE law textbook pp. 90–91 supporting pooled eligible proportional income
+and separate treatment of partial non-proportional overlap. This is new
+supporting commentary, not independent official validation or new law. The
+2006 mandate earnings-only fixture still requires scoped eligibility/base
+assumptions; no proof of insurance, working time or historical exception
+status. No executable change, no altered checkpoints, no promotion of the
+existing automatic SRV-04 fallback, no new rate or release approval.

@@ -636,3 +636,22 @@ historical source evidence justifies an amount-service/low-pay preparation
 or an explicitly documented limitation, and independently address the
 contribution discrepancy before making a retirement decision. Synthetic
 software compatibility only; all legal, privacy and release gates remain.
+
+## Phase 286 — proportional-service evidence audit
+
+The original 2006 concurrent mandate fixture's 600,000 Ft ordinary wage
+and two contained 60,000 / 90,000 Ft mandate bases total exactly the
+750,000 Ft general annual minimum. The new ELTE legal textbook evidence
+supports pooling eligible proportional incomes (PROPORTIONAL-SERVICE Phase
+286, SRV-04), consistent with the award-date primary rules. It does not
+establish that earnings-only mandate records prove insurance, or that all
+reported amounts are eligible service bases. The 365-day result is
+conditional on those facts. The wage-only monetary guard is a coverage
+boundary, not a demonstrated prohibition on pooling. No general relaxation
+of that shared guard, new automatic service reduction or adapter retirement
+in this evidence-only phase. The 290-case matrix remains at 39 both, 23
+legacy-only, 28 composed-only, 200 neither; original checkpoints unchanged.
+Next: a narrow scoped pooled-service composition for eligible full-year
+anchors reaching the minimum, then reassess below-total-minimum cases and
+contradictory 2010 other-work contribution evidence separately. Retain all
+seven legacy families and release/export restrictions.

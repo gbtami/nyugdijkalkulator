@@ -216,3 +216,39 @@ retain recognised amount-service days for this category, not the ordinary
 mandate ratio. No new recognised service is inferred; overlapping days
 are reconciled once. Ordinary 2026 mandates retain their existing ratio.
 Authentic registry semantics and authority comparison remain open (D).
+
+## Phase 286 — concurrent mandate proportional-service evidence audit (2026-12-01)
+
+### New interpretation evidence (SRV-04)
+
+Rechecked [Tny §§39(1), 43(1), version effective 2026-09-27](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103) and [Vhr §56(1)–(2), version effective 2026-07-01](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.100) for the corresponding 2026 commencement-date windows. They establish the proportional amount-service rule for post-1996 insurance, exceptions (including full statutory working time), unique calendar days, reference minimum, period ratio and upward rounding. Neither provision explicitly specifies a pooling/overlap algorithm. The separate historical insurance and contribution rules still apply. The general 2006 minimum of 62,500 Ft/month is confirmed by [316/2005 (XII. 25.) Korm. rendelet §§2(1)(a), 6(1)](https://njt.jog.gov.hu/jogszabaly/2005-316-20-22), effective 2006-01-01. The 2006 reference is 750,000 Ft for a complete year. See MW-01 and CONTRACTUAL-ELIGIBILITY for historical base and eligibility limitations; the complete 2006 Tbj effective-version/exception chain was not re-established in this phase.
+
+New supporting source: Koncz István and Pánczél Áron, *Bevezetés a magyar társadalombiztosítási nyugellátások rendszerébe*, ELTE Eötvös Kiadó, Budapest, 2021, pp. 90–91, section on proportional service. [Publisher description](https://www.eltereader.hu/kiadvanyok/koncz-istvan-panczel-aron-bevezetes-a-magyar-tarsadalombiztositasi-nyugellatasok-rendszerebe/) identifies the authors as pension-insurance specialists and co-authors of the Tny major commentary. [Original textbook](https://www.eltereader.hu/media/2021/01/Koncz_Panczel_Bevezetes-a-magyar-tarsadalombiztositasi-nyugellatasok-rendszerebe_WEB.pdf#page=92), printed pages 90–91 (PDF pages 91–92), visually checked on 2026-12-01. The text explains that overlapping eligible proportional incomes are pooled even for partial overlap; full coverage by a non-proportional period makes reduction unnecessary, whereas partial non-proportional coverage requires separate income calculations for the covered and uncovered portions. Both regular and nonregular pension-contribution-bearing earnings matter. The textbook is legal commentary, not an enacted rule or an independent authority checkpoint; its 2021 publication does not independently establish a 2026 award interpretation or all historical exceptions.
+
+The [MÁK service guidance](https://www.allamkincstar.gov.hu/nyugdij/nyugdijbiztositasi-nyilvantartas/nyugellatasra-jogosito-szolgalati-ido) confirms the applicable categories and entitlement/amount distinction, but does not state the pooling procedure. No independent official concurrent worked example or binding decision resolving pooling was located. The 2025 Kúria decision and the 2003 transition evidence from Phase 76 remain applicable to their respective narrower questions. The new textbook supports a documented conditional interpretation (D); authoritative validation, general overlap allocation, applicability to particular PDF records and exceptions remain unresolved (U). Do not treat the textbook as establishing a new statutory rate or as permission to combine arbitrary special-regime bases.
+
+### Original 2006 checkpoint: what the records establish
+
+The synthetic `concurrentMandateCareer(2006)` contains a fully recognised Jan 1–Dec 31 employee interval and matching ordinary wage of 600,000 Ft; Feb 1–Apr 30 mandate base 60,000 Ft; Mar 1–May 31 mandate base 90,000 Ft. The mandate rows are earnings-only: no separate mandate insurance records exist. Reported positive pension contributions are corroboration, not proof of eligibility, complete bases, or actual payroll rates. No evidence establishes full/part-time employment. Do not infer insurance from the aggregate, or add mandate dates to entitlement or divisor days. The historical Tbj §5(1)(g), §9 eligibility question is distinct from Tny §39 pooling of already eligible bases (see CONTRACTUAL-ELIGIBILITY).
+
+Under the existing conditional ordinary-insured mandate hypothesis and the textbook pooling interpretation, the full-year wage covers the union and the three eligible bases sum to the full annual minimum. Hypothetical amount-service days = 365 (not 365 plus separate mandate days). If proportional service were applicable and only the employee base counted for that calculation, the illustrative wage-only result would be 292 days; this is not a decision to exclude the other income from pension earnings. The existing frozen legacy result (7,305 entitlement and amount days, 365 annual divisor days, 261,145/261,155 Ft final) remains a software observation, not an authority result.
+
+Discriminating arithmetic for a hypothetical fully recognised 365-day union with no absences and ordinary eligible bases (not implemented or independently validated):
+
+| Total eligible base | General minimum | Pooled ratio | Rounded amount days |
+|---:|---:|---:|---:|
+| 600,000 | 750,000 | 0.8 | 292 |
+| 700,000 | 750,000 | 0.933333… | 341 |
+| 749,999 | 750,000 | <1 | 365 |
+| 750,000 | 750,000 | 1 | 365 |
+| 750,001 | 750,000 | >1 | 365 |
+
+A rounded full day count is not evidence that the monetary threshold has been met. Preserve a distinct exact monetary threshold and arithmetic trace. The Phase 76 example with two coextensive 600,000 Ft bases in 2019 (245 pooled versus 246 separately rounded) remains a useful discriminating test for future implementation.
+
+### Implementation handoff (no executable changes in Phase 286)
+
+In `mandate-composition.ts`, `prepareOrdinaryRelationship()`'s proportional trace is rejected before mandate money is accounted for, and `combinedOrdinaryMinimum()` screens regular wages alone. `distinctOverlappingWages()` also has anchor/partition minimum checks shared with EFO/EKHO and other mixed paths. These are existing conservative coverage restrictions, not a finding that Tny prohibits pooling. Do not remove them globally.
+
+A next-stage development-only candidate should start with one fully recognised, exactly matched, absence-free ordinary wage anchor covering the whole calendar year, fully contained distinct ordinary mandate payment envelopes, existing historical regime and contribution/ceiling safeguards, and an exact new annual record-scoped hypothesis that the ordinary and mandate amounts are the complete qualifying bases for pooled service. For an initial no-reduction slice, require aggregate eligible bases to actually reach the general reference, not merely round to all days. Keep the existing special-regime, payment ownership, full-time exception, absences, monthly eligibility, post-2020 floor, and ambiguous or conflicting-source boundaries. Do not reuse the annual confirmation bypass for a new hypothesis. Keep all monetary cells accounted for once, no extra days, and existing netting/cap accounting and export/release restrictions. Consider genuinely reduced pooled service in a separate slice, including exact period/rounding and partial non-proportional coverage; no allocation from unproven payment windows. A qualifying bonus may enter the service base only once its contribution-bearing status is established; do not lower ordinary wage/floor evidence checks in unrelated regimes. No new historical questionnaire.
+
+Phase 286 retains SRV-04's unresolved authoritative/automatic status and records the new documented interpretation separately. All existing calculations, conditional acceptances and the 290-case matrix expectations remain unchanged.
