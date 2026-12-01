@@ -1211,3 +1211,16 @@ when applicable. The existing document-neutral policy remains. Synthetic
 parity does not establish historical payroll plausibility, individual
 cap allocation or independent official validation. No public release or
 private export changes.
+
+Phase 307 **CAP / EKHO (D/U unchanged)**: sampled 2011-01-01,
+2011-12-01 and 2012-09-01 Tbj §§24(2)–(4),31(1)–(2); 2010-12-23
+Tbj implementing decree §§4/A,7/A; 2011/2012 EKHO Act §4(2) historical
+versions. NAV 1108 p. 96 and 1208 p. 95 support payroll duration and
+non-earning exclusions. See CONCURRENT-CONTRIBUTIONS Phase 307 for links
+and limitations. Distinguish shared annual cap, relationship-specific
+payroll cap and the conservative registry earnings-window screen. No
+verified unrestricted successive-employer pooling, no verified final
+settlement mapping, no independent 2026 award validation. Five synthetic
+legacy-only cases fail both reduced and unreduced first-owner references;
+no new deduction, cap allocation, service formula, acceptance or release
+policy. Exact historical amendment/transition audit remains outstanding.

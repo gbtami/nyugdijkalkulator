@@ -1380,3 +1380,18 @@ row. Twenty-three new synthetic regressions cover eight years, single and
 successive owners, special envelopes, source-scoped acceptance, recognition,
 minimum/ceiling boundaries and UI. Phase 301 observations remain immutable.
 Next: owner-window ceiling evidence audit.
+
+### Phase 307 — owner-window ceiling evidence audit
+
+Recheck Tbj §§24,31, implementing decree §§4/A,7/A, historical EKHO §4(2)
+and contemporary NAV 1108/1208 instructions. Distinguish annual pooling
+from a relationship-duration cap and conservative PDF window checks. No
+verified basis for unrestricted successive-owner pooling. Isolate all five
+remaining owner-cap observations: each exceeds even the unreduced first
+owner's calendar cap, and the first ordinary contribution is inherited
+from a lower-wage synthetic control. Add five focused regressions including
+hypothetical contribution sensitivity; keep Phase 301 observations and
+runtime guards unchanged. No legal evidence promotion, new payroll
+allocation, adapter retirement or public/export approval. Next: modern
+contribution-floor evidence and composition, then reassess unresolved legacy
+full-service/ceiling acceptance before retirement.

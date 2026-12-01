@@ -979,3 +979,41 @@ separately when applicable. No document-heading requirement, no post-2019
 floor extension, no inferred separate EKHO coverage. See PREPARATION-
 ARCHITECTURE and Phase 306 tests. The Phase 301 compatibility matrix and
 its original four pension checkpoints are unchanged.
+
+## Phase 307 — annual versus ordinary owner ceiling (D/U unchanged)
+
+For 2026 award development, the Phase 301 five remaining owner-ceiling
+conflicts are in 2011–2012. In each, the first ordinary wage matches its
+insurance owner's calendar interval exactly. The annual sum of ordinary
+wages, mandates where present, and ORIGINAL EKHO bases fits the reduced
+annual cap, but the first wage exceeds even its unreduced calendar reference.
+
+| Matrix key | First wage | First owner calendar / earning days | Reduced owner reference | Combined original bases | Annual reference |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 2011/wage/3600000/0 | 3600000 | 120 / 115 | 2415000 | 7400000 | 7560000 |
+| 2011/cap/annual/-1 | 3759999 | 120 / 115 | 2415000 | 7559999 | 7560000 |
+| 2011/cap/annual/0 | 3760000 | 120 / 115 | 2415000 | 7560000 | 7560000 |
+| 2012/cap/annual/-1 | 4368599 | 182 / 177 | 3840900 | 7768599 | 7768600 |
+| 2012/cap/annual/0 | 4368600 | 182 / 177 | 3840900 | 7768600 | 7768600 |
+
+Unreduced first-owner references are 2520000 and 3949400 HUF. Thus this
+is not merely an uncertainty about whether to exclude absence days. The
+first wage retains 120000 / 180000 HUF reported pension contribution from
+the original 1200000 / 1800000 HUF wage control: these mutated records
+are not independently corroborated payroll examples. Five new regression
+cases also try a hypothetical ordinary 10% of the increased wage or 10%
+of the reduced owner cap. Neither synthetic contribution replacement
+alone establishes a valid full-gross composed preparation. Do not alter
+the frozen Phase 301 inputs or infer an eligible base by dividing the paid
+contribution by a rate.
+
+See CONCURRENT-CONTRIBUTIONS Phase 307 for the sampled Tbj §§24,31,
+implementing decree §§4/A,7/A and the original-base relationship-specific
+EKHO rate rule under EKHO Act §4(2). NAV contemporary instructions confirm
+proportional payroll caps, not registry field mapping or arbitrary pooling
+between successive owners. Preserve both the individual conservative
+screens and shared annual screen. No new statutory formula or provenance
+requirement. Owner-specific allocation, payment timing, refunds and
+independent award validation remain open. Consider removing unsupported
+legacy acceptance in a later separately tested change rather than
+redistributing actual reported wages or retaining them solely for parity.

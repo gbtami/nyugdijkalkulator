@@ -1225,3 +1225,21 @@ Retain all six legacy families. The 49 low-wage discrepancies and five
 owner-window ceiling discrepancies remain unresolved; the separate modern
 contribution-floor task is not addressed here. Next audit the conservative
 owner-window ceiling assumption against applicable law and field evidence.
+
+## Phase 307 — owner-window ceiling evidence
+
+All five owner-cap legacy-only observations (three 2011 and two 2012)
+exceed the first ordinary owner's unreduced calendar reference as well as
+its reduced paid-day reference, despite satisfying the annual original-base
+cap. Their first wage contribution is unchanged from the lower-wage control;
+these are synthetic probes, not verified historical payroll data. Five
+regressions preserve these exact observations and show that independently
+invented 10% contribution variants do not resolve the composed cap guard.
+See EKHO and CONCURRENT-CONTRIBUTIONS Phase 307. The statutory annual and
+relationship-duration rules do not justify simply removing all owner screens;
+the actual eligible-base mapping and successive settlement remain unverified.
+No runtime change, no altered Phase 301 observations, no adapter retirement.
+The matrix expectation remains 803 both, 54 legacy-only (49 low ordinary
+wage, five owner cap), 57 composed-only, 433 neither. Next investigate the
+modern contribution floor independently; then reassess unsupported legacy
+acceptance before retirement. Preserve all six families and release gates.

@@ -678,3 +678,59 @@ legacy year-only acceptance, or weaken the minimum-wage guard. The original
 annual excess, UI and official export are covered by synthetic tests.
 Independent legal validation and authentic field semantics remain pending;
 no evidence promotion or release gate changes.
+
+## Phase 307 — successive ordinary owner ceiling evidence (D/U unchanged)
+
+Research 2026-12-01; 2026 award development only. Revisit Phase 264 for
+successive, nonoverlapping ordinary insurance owners in capped EKHO histories.
+The distinction is between an annual personal ceiling, a relationship's
+payroll ceiling, and the calendar envelope of a reported earnings record.
+
+Primary sources, sampled effective versions (not a complete amendment audit):
+
+- [Tbj 2011-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.48),
+  [2011-12-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.55),
+  [2012-09-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.63),
+  §§24(2)–(4),31(1)–(2): annual daily-reference ceiling, proportionate
+  relationship duration, non-contributory day exclusions, and shared
+  concurrent liability/declaration/refund. The heading and subsection (1)
+  of §31 address concurrent insurance. Do not infer unrestricted transfers
+  of unused cap between successive independent employers from subsection (2).
+- [Tbj implementing decree, 2010-12-23 version](https://njt.jog.gov.hu/jogszabaly/1997-195-20-22.36),
+  §§4/A(1)–(5),7/A(1)–(3): payment-year/period and post-termination timing,
+  concurrent settlement and refund by the continuing or higher-paying
+  employer. The refund procedure does not establish a general successive
+  owner pooling rule. This is a sampled pre-2011 checkpoint; do not extend
+  the procedure to every later payment without checking its effective text.
+- [EKHO Act 2011-12-31 text](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.12)
+  and [2012-01-01 text](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.13),
+  §4(2): the reduced 11.1% rate applied to the excess under the shared-cap
+  conditions and also to the part exceeding the relationship-specific
+  insured-day reference at payment. This is an EKHO rate rule, not an
+  independent proof of an ordinary salary row's final settled base.
+- Budget Acts 2010 CLXIX §58(1) and 2011 CLXXXVIII §55(1) (as already
+  recorded in EKHO phases 176–177): daily 21,000 and 21,700 HUF respectively.
+
+Supporting contemporary sources: NAV [1108 instructions, p. 96](https://nav.gov.hu/pfile/file?path=%2Fnyomtatvanyok%2Fletoltesek%2Fnyomtatvanykitolto_programok%2Farchiv_programok%2Fnyomtatvanykitolto_2011%2F1108%2F1108#page=96)
+ and [1208 instructions, p. 95](https://nav.gov.hu/pfile/file?path=%2Fnyomtatvanyok%2Fletoltesek%2Fnyomtatvanykitolto_programok%2Farchiv_programok%2Fnyomtatvanykitolto_2012%2F1208%2F1208#page=95).
+Both page images inspected: confirm the annual and proportional payroll
+ceiling and reduction for no-income days. The 2011 manual also notes the
+prior-year January payment transition. Neither manual establishes the
+modern registry's mapping of settled contribution bases nor a worked
+successive-owner allocation. No independent official pension example found.
+
+Award-date distinction: [Tny 2026-09-27 text](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103),
+§22(1)(b),(g) and (6) require the applicable historical pension-bearing
+earnings and subsequent statutory netting; §96/B-related registry data
+are not a new payroll reconstruction mechanism. In particular, the
+annual netting calculation cannot establish a relationship's eligible
+base merely by summing reported gross and applying a shared cap.
+
+Interpretation: a daily reference is not a daily wage maximum, and a
+shared annual cap is not a sufficient check of every eligible gross base.
+Retain existing owner-window screens for now, but describe them as
+conservative preparation restrictions, not a statutory cap on every PDF
+row. No clipping, redistribution, invented payment dates or inversion of
+paid contribution amounts. A genuinely corroborated eligible-base field
+or a verified settlement example may justify a narrower future rule.
+See EKHO and LEGACY-RETIREMENT Phase 307 for the five synthetic conflicts.

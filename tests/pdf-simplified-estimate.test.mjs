@@ -9732,3 +9732,45 @@ test('phase 306 exact owner historical ceiling includes bonuses and rejects one 
   let r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c);assert.equal(c.row.bonus,100000);assert.equal(c.row.capDays,362);
   w.bonus++;r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,y)),undefined);
 });
+
+// Phase 307: annual ceiling success does not establish a complete, eligible
+// ordinary base for a shorter insurance owner. Preserve the original matrix;
+// the contribution sensitivity variant is independently synthetic, not a
+// correction to a registry record or an assertion of the actual settled base.
+for(const [y,label,firstGross,reportedContribution,calendar,paid,annualGross,annualCap] of [
+  [2011,'wage/3600000/0',3600000,120000,120,115,7400000,7560000],
+  [2011,'cap/annual/-1',3759999,120000,120,115,7559999,7560000],
+  [2011,'cap/annual/0',3760000,120000,120,115,7560000,7560000],
+  [2012,'cap/annual/-1',4368599,180000,182,177,7768599,7768600],
+  [2012,'cap/annual/0',4368600,180000,182,177,7768600,7768600],
+])test(`phase 307 ${y}/${label} annual and individual ceiling evidence`,()=>{
+  const {l}=Array.from(phase301EkhoCases()).find(x=>x.y===y&&x.label===label);
+  const first=l.earnings.find(w=>w.start===`${y}-01-01`),owner=l.insurance.find(i=>i.start===first.start);
+  assert.equal(first.end,owner.end);assert.equal(days(owner.start,owner.end),calendar);
+  const absenceDays=l.earnings.filter(a=>a.category==='unpaid'&&a.start>=owner.start&&a.end<=owner.end).reduce((n,a)=>n+a.unpaidDays,0);
+  assert.equal(calendar-absenceDays,paid);
+  assert.equal(first.regular,firstGross);assert.equal(first.paidPensionContribution,reportedContribution);
+  const rawWindow=ordinaryDailyCeiling(y,calendar,0,firstGross),paidWindow=ordinaryDailyCeiling(y,calendar,absenceDays,firstGross);
+  assert.equal(rawWindow.withinCeiling,false);assert.equal(paidWindow.withinCeiling,false);
+  assert.equal(paidWindow.ceiling,paid*mixedDailyCeiling(y));
+  const r=get(l),copy=structuredClone(r),entry=year(r,y),old=ekhoScenario(r,entry);assert.ok(old);
+  assert.equal(old.trace.historicalCeiling,annualCap);
+  assert.equal(old.trace.salary+old.trace.bonus+old.trace.originalBase+(old.trace.mandateBase??0),annualGross);
+  assert.ok(annualGross<=annualCap);
+  assert.equal(composedEkhoPreparation(r,entry),undefined);
+  assert.equal(composedMixedRegimePreparation(r,entry),undefined);
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'ekho-scenario');
+  assert.deepEqual(r,copy);
+  // The unchanged contribution was copied from the original low-gross
+  // control. Neither a hypothetical uncapped 10% contribution nor a
+  // hypothetical contribution at the owner's reduced ceiling supplies
+  // evidence that the full reported gross is eligible for pension earnings.
+  for(const amount of [Math.round(firstGross/10),Math.round(paidWindow.ceiling/10)]) {
+    assert.notEqual(amount,reportedContribution);
+    const alternative=structuredClone(l);
+    alternative.earnings.find(w=>w.start===first.start).paidPensionContribution=amount;
+    const q=get(alternative),e=year(q,y);
+    assert.equal(composedEkhoPreparation(q,e),undefined);
+    assert.equal(composedMixedRegimePreparation(q,e),undefined);
+  }
+});
