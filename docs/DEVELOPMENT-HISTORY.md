@@ -891,3 +891,15 @@ ownership, malformed-source, scope, UI and export regressions. Retain the
 legacy 2012 EKHO wage-overlap/absence scenario and all other adapters. No
 new legal rate, evidence promotion or release approval. See PARTIAL-INSURANCE
 and LEGACY-RETIREMENT.
+
+### Phase 267 — overlapping wage payments with exact absences
+
+Compose the phase 265 wage identity hypothesis with the phase 266 and
+existing ordinary absence reconciliation. Add exact record-scoped acceptance
+and trace/UI disclosure, keep all minimum, cap, service and special-payment
+screens. Test independent histories, multiple anchors, reduced ceiling and
+minimum guards, exact/unknown absence acceptance, malformed or conflicting
+sources, aggregate reference parity, coverage audit and official export.
+No new legal rule, evidence promotion or adapter removal. Original legacy
+fixtures with conflicting dates/recognition or ambiguous anchors remain
+blocked on the general path. See OVERLAPPING-EARNINGS and LEGACY-RETIREMENT.

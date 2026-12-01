@@ -741,3 +741,17 @@ Standalone, mandate and EKHO preparation reuse the relationship helper,
 with explicit additional acceptance for the special-income paths. No parser
 reclassification, guessed dates, relaxed payment-overlap guards or new rates.
 See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-266--scoped-unidentified-non-earning-interval-composition).
+
+### Phase 267 — distinct wage and exact absence composition
+
+`distinctOverlappingWages` accepts optional exact absence rows, checks
+unique ownership and uses `prepareOrdinaryRelationship` for each anchor.
+Extra wages are accounted separately and cannot cover absence dates or
+supply additional day evidence. Require both the distinct-payment scope and
+`distinct-wage-exact-absences` with all involved refs; unidentified and
+monthly-floor scopes are retained. The standalone, mandate and EKHO callers
+use the same helper and enforce their own annual caps and special-income
+restrictions. No count-only allocation or unresolved partial recognition,
+no arbitrary wage anchor and no new legal formula. EFO/mixed integration
+and legacy fixtures with additional payment/absence conflicts remain open.
+See OVERLAPPING-EARNINGS and LEGACY-RETIREMENT.

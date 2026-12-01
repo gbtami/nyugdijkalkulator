@@ -201,3 +201,18 @@ outside EKHO payment periods. No statutory reclassification, guessed residual
 absence dates or weakened minimum/ceiling guard. Next: combine distinct wage
 payment identity with absence reconciliation (including unresolved ownership
 and special-payment overlap). See PARTIAL-INSURANCE phase 266.
+
+## Phase 267 — combine exact absence and distinct wage components
+
+Standalone ordinary, mandate and EKHO preparation can now use a unique
+exact wage anchor with reconciled leave/sickness (including the existing
+scoped unidentified absence regime) and distinct additional payments on
+other dates. Scope absence evidence separately. The existing annual cap,
+minimum, service and special-payment overlap guards remain; exact absence
+dates cannot be inferred inside an additional payment envelope. Regression
+comparisons use synthetic single-payment reference histories with identical
+aggregate gross and days. The original 2010 and 2011–2013 legacy fixtures
+still have independent blockers; see OVERLAPPING-EARNINGS phase 267.
+No adapter removed, evidence promotion or release change. Next: EFO and
+mixed-regime integration with the reusable wage-payment component, then
+revisit the remaining payment ownership and absence coverage gaps.

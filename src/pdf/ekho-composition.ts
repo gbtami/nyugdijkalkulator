@@ -76,7 +76,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
     insurance.some(i=>!((i.category==='employee'&&!i.ekhoEvidence)||(i.category==='ekho'&&i.ekhoEvidence))||absenceHint(i)||!emptyOrZero(i.tenHourWorkdays??null))||
     wages.some(w=>w.ekhoEvidence||absenceHint(w)||!emptyOrZero(w.unpaidDays)||!positiveMoney(w.paidPensionContribution))||
     absences.some(a=>a.ekhoEvidence||!ordinaryAbsenceKind(a)&&!unidentified.includes(a)))return;
-  const wageGroup=wages.length>ordinaryInsurance.length&&!absences.length?distinctOverlappingWages(year,ordinaryInsurance,wages):undefined;
+  const wageGroup=wages.length>ordinaryInsurance.length?distinctOverlappingWages(year,ordinaryInsurance,wages,absences):undefined;
   if(wages.length!==ordinaryInsurance.length&&!wageGroup)return;
   const allOrdered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
   const ordered=allOrdered.filter(i=>i.category==='employee');
@@ -166,9 +166,9 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(independentSources.length)scopes.push({year,rule:'composed-ekho-independent-service',sources:independentSources});
   if(crossOverlap)scopes.push({year,rule:'composed-ekho-overlap-paid',sources:annualSourceRefs(review,year)});
   if(floorSources.length)scopes.push({year,rule:'composed-ekho-ordinary-floor',sources:floorSources});
-  if(wageGroup)scopes.push(wageGroup.scope);
+  if(wageGroup) {scopes.push(wageGroup.scope);if(wageGroup.absenceScope)scopes.push(wageGroup.absenceScope);}
   if(unidentified.length)scopes.push(unidentifiedAbsenceScope(review,year));
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:salary+gross,bonus:ledger.totals.bonus,exempt:0,days,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})},
-    trace:{salary,...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),...(wageGroup?{overlapDays:wageGroup.overlapDays}:{}),bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
+    trace:{salary,...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),...(wageGroup?{overlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
 }

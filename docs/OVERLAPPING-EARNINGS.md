@@ -139,3 +139,51 @@ occupation, same-category insurance overlap and EFO/mixed integration remain
 outside this new path. Legacy adapters and their existing opt-ins remain.
 Tests establish synthetic software behaviour only; evidence remains D/U,
 no independent award validation, no release or MÁK export change.
+
+## Phase 267 — distinct wage payments with exact absences
+
+For the same 2026 award preview and 1997–2026 income-year implementation
+interval as phase 265, compose the existing ordinary absence relationship
+preparation with distinct wage payments. No statutory rate, entitlement
+rule, historical effective-date audit or payment-date allocation is added.
+The legal references remain Tny §§22,39,43 and Vhr §§15–16,56 (see
+ORD-05/06/12/27 and PARTIAL-INSURANCE). This is a conservative conditional
+extension (D/U), not independent legal validation.
+
+Each disjoint employee insurance envelope must have one unique exact wage
+anchor. Every absence must be explicitly dated, amount-free, owned by
+exactly one anchor and reconciled with that relationship's recognised days.
+Use the existing leave/sickness classifiers and relationship minimum/floor
+checks; count-only absence envelopes are not supported here. The phase 266
+unidentified interval hypothesis is available only in 1997–2012, with its
+own scope and exact deficit reconciliation. Preserve source classification.
+Each anchor's regular pay alone must meet its paid-period monetary minimum;
+extra payments cannot remedy an unresolved minimum, floor or service
+reduction. Preserve the combined split-month upper-bound screen.
+
+Extra wage envelopes may cover adjacent paid anchors, but must not overlap
+any absence date. They supply money only, with no added divisor, cap or
+service days. Historical anchor gross must also fit the reduced paid-day
+reference; retain the individual extra payment-window and combined annual
+ceiling screens. For ordinary wages the cap uses the reconciled divisor
+days, excluding both leave and sickness. Recognised service excludes leave
+but retains recognised sickness days; do not reduce it again. The mandate
+and EKHO callers retain their separate restriction against payment envelopes
+covering absences and their existing special insurance/day restrictions.
+
+Require `distinct-wage-exact-absences` over the insurance, wage and absence
+refs, in addition to `distinct-overlapping-wage-payments` and the relevant
+historical cap, modern floor, unidentified absence and special-family
+scopes. Modern ordinary floor scopes now include the owning absence refs.
+All cells are accounted once; UI and trace disclose the assumption and
+separate leave/sickness counts. No automatic acceptance or release changes.
+
+The 2010 mandate and 2011–2013 EKHO legacy fixtures still require their
+old alternatives: bonus and special payment overlaps (2010), nonmatching
+anchors and overlapping mandates (2011), additional wages/EKHO across
+leave plus an inconsistent second recognised-day deficit (2012), and
+same-window anchors with full recognised service despite leave (2013).
+Do not treat their annual numeric results as proof of the additional
+payment or absence hypotheses. All legacy adapters remain. New synthetic
+comparisons to equivalent single-payment reference histories establish
+software netting parity, not authentic record identity or award validation.

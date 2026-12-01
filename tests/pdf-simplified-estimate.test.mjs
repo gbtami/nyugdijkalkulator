@@ -7277,3 +7277,105 @@ test('phase 266 disjoint ordinary owners with exact sickness retain separate rec
   assert.equal(estimatePdfComparison(r,accepted(r,scope)).status,'calculated');
   a.end='2008-05-15';a.unpaidDays=days(a.start,a.end);const unowned=get(l);assert.equal(ordinaryAbsenceScope(unowned,year(unowned,2008)),undefined);
 });
+
+// Phase 267: combine distinct extra wage money with independently reconciled
+// day evidence. No absence-date allocation from additional payment reports.
+const wageAbsenceRule='distinct-wage-exact-absences';
+function wageAbsenceCareer(y,kind='leave',family='ordinary') {
+  const l=distinctWageCareer(y),i=l.insurance.find(w=>w.start===`${y}-01-01`);
+  l.earnings.push(wage(y,{serial:990,category:kind==='unknown'?'other':'unpaid',start:`${y}-10-01`,end:`${y}-10-10`,regular:null,unpaidDays:10,
+    ...(kind==='leave'?{unpaidLeave:true}:kind==='sickness'?{sicknessBenefit:true}:{})}));
+  if(kind!=='sickness')i.recognisedDays-=10;
+  resetComposedService(l);
+  if(family==='mandate')l.earnings.push(wage(y,{serial:991,category:'contractor',start:`${y}-06-01`,end:`${y}-06-30`,regular:null,contributionBase:100000,paidPensionContribution:10000}));
+  if(family==='ekho')l.earnings.push(wage(y,{serial:991,category:'ekho',ekhoEvidence:true,start:`${y}-06-01`,end:`${y}-09-30`,regular:null,contributionBase:1000000,paidPensionContribution:y<=2007?40000:39000}));
+  return l;
+}
+const wageAbsencePrepare={ordinary:composedOverlappingWagePreparation,mandate:composedMandatePreparation,ekho:composedEkhoPreparation};
+for(const [y,kind,family] of [
+  [2006,'leave','ordinary'],[2008,'sickness','ordinary'],[2012,'unknown','ordinary'],[2013,'leave','ordinary'],[2018,'sickness','ordinary'],[2024,'leave','ordinary'],
+  [2006,'leave','mandate'],[2012,'unknown','mandate'],[2018,'sickness','mandate'],[2020,'leave','mandate'],
+  [2007,'leave','ekho'],[2012,'unknown','ekho'],[2013,'leave','ekho'],[2024,'sickness','ekho'],
+])test(`phase 267 distinct wage and exact absence ${y} ${kind} ${family}`,()=>{
+  const l=wageAbsenceCareer(y,kind,family),r=get(l),copy=structuredClone(r),entry=year(r,y),c=wageAbsencePrepare[family](r,entry);
+  assert.ok(c,JSON.stringify(entry.issues));
+  const expectedDays=days(`${y}-01-01`,`${y}-12-31`)-10;
+  const gross=3900000+(family==='mandate'?100000:family==='ekho'?(y<=2007?500000:610000):0);
+  assert.equal(c.row.regular,gross);assert.equal(c.row.days,expectedDays);
+  assert.deepEqual(c.trace.wageAbsences,{leaveDays:kind==='sickness'?0:10,sicknessDays:kind==='sickness'?10:0});
+  assert.equal(c.trace.monetaryCells.length,entry.sources.length*monetaryFields.length);
+  assert.equal(c.trace.monetaryCells.filter(x=>x.source.serial===990&&x.value!==null&&x.value!==0).length,0);
+  assert.equal(c.trace.assumedUnidentifiedAbsenceDays,kind==='unknown'?10:undefined);
+  if(y<=2012)assert.equal(c.trace.historicalCeiling??c.trace.annualLimit,expectedDays*mixedDailyCeiling(y));
+  const scope=c.scopes.find(s=>s.rule===wageAbsenceRule);assert.ok(scope);assert.ok(scope.sources.some(s=>s.table==='earnings'&&s.serial===990));
+  assert.ok(c.scopes.some(s=>s.rule==='distinct-overlapping-wage-payments'));
+  assert.equal(c.scopes.some(s=>s.rule===unknownRule),kind==='unknown');
+  for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(t=>t!==s))),y).status,'unavailable',s.rule);
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.deepEqual(year(p,y).row,c.row);
+  assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.ok(p.assumptions.includes('confirmed-distinct-wage-exact-absences'));
+  if(kind==='unknown')assert.ok(p.assumptions.includes('confirmed-unidentified-non-earning-absence'));
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.throws(()=>privateMakFill(r,a),/(Overlapping wage|Concurrent mandate|EKHO) scenario/);assert.deepEqual(r,copy);
+});
+for(const [name,mutate] of [
+  ['extra touches absence',l=>l.earnings.find(w=>w.serial===986).end='2012-10-01'],
+  ['unreconciled recognition',l=>{l.insurance.find(i=>i.start==='2012-01-01').recognisedDays--;resetComposedService(l);}],
+  ['count-only absence',l=>l.earnings.find(w=>w.serial===990).end='2012-10-11'],
+  ['monetary absence',l=>l.earnings.find(w=>w.serial===990).regular=1],
+  ['ambiguous anchor',l=>Object.assign(l.earnings.find(w=>w.serial===986),{start:'2012-01-01',end:'2012-12-31'})],
+  ['low anchor cannot be cured by extra wage',l=>l.earnings.find(w=>w.start==='2012-01-01').regular=100],
+  ['duplicate absence',l=>l.earnings.push({...l.earnings.find(w=>w.serial===990),serial:992})],
+  ['duplicate source reference',l=>l.earnings.find(w=>w.serial===990).serial=986],
+])test(`phase 267 distinct wages reject ${name}`,()=>{
+  const l=wageAbsenceCareer(2012);mutate(l);const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2012)),undefined);
+});
+for(const family of ['mandate','ekho'])test(`phase 267 special payment crossing exact absence remains blocked ${family}`,()=>{
+  const l=wageAbsenceCareer(2012,'leave',family);l.earnings.at(-1).end='2012-10-01';const r=get(l);
+  assert.equal(wageAbsencePrepare[family](r,year(r,2012)),undefined);
+});
+test('phase 267 reduced historical ceiling exact boundary; extra wages do not restore cap days',()=>{
+  const l=wageAbsenceCareer(2012),w=l.earnings.find(w=>w.start==='2012-01-01'),cap=356*21700;
+  w.regular=cap-300000;
+  let r=get(l),c=composedOverlappingWagePreparation(r,year(r,2012));assert.ok(c);assert.equal(c.trace.annualLimit,cap);assert.equal(c.row.regular,cap);
+  w.regular++;r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2012)),undefined);
+});
+test('phase 267 UI discloses exact and unidentified absences with distinct wage acceptance',async()=>{
+  const r=get(wageAbsenceCareer(2012,'unknown')),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2012: átfedő munkabérek – külön kifizetések');assert.ok(action);
+  assert.match(previewText(view),/a további munkabérsorok nem fedhetik ezeket a napokat/);assert.match(previewText(view),/a távollét jogcíme nem igazolt/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/10 nap nem azonosított távollét/);assert.match(previewText(view.replacement),/Feltételes számítás: 2012/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+test('phase 267 disjoint wage anchors reconcile each absence; extras can bridge adjacent paid anchors',()=>{
+  const l=wageAbsenceCareer(2012,'unknown'),w=l.earnings.find(w=>w.start==='2012-01-01'),i=l.insurance.find(w=>w.start==='2012-01-01');
+  Object.assign(w,{end:'2012-06-30',regular:1800000});Object.assign(i,{end:w.end,recognisedDays:182});
+  const second=wage(2012,{serial:993,start:'2012-07-01',regular:1800000,paidPensionContribution:180000});
+  l.earnings.push(second);l.insurance.push(insurance(second,{recognisedDays:174}));
+  l.earnings.push(wage(2012,{serial:994,category:'unpaid',sicknessBenefit:true,start:'2012-02-01',end:'2012-02-04',regular:null,unpaidDays:4}));
+  Object.assign(l.earnings.find(e=>e.serial===986),{start:'2012-06-15',end:'2012-07-15'});resetComposedService(l);
+  let r=get(l),c=composedOverlappingWagePreparation(r,year(r,2012));assert.ok(c);assert.equal(c.row.days,352);assert.equal(c.row.regular,3900000);
+  assert.deepEqual(c.trace.wageAbsences,{leaveDays:10,sicknessDays:4});assert.equal(c.trace.annualLimit,352*21700);
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,...c.scopes)).input.serviceDays,r.recognisedDays);
+  // An exact absence straddling two separate owners is not attributable.
+  Object.assign(l.earnings.find(e=>e.serial===990),{start:'2012-06-26',end:'2012-07-05'});
+  r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2012)),undefined);
+});
+for(const family of ['ordinary','mandate','ekho'])test(`phase 267 ${family} agrees with equivalent single-payment reference netting`,()=>{
+  // Synthetic reference only: a separate record set with the same known
+  // aggregate amounts and day evidence, not a reconstruction in production.
+  const l=wageAbsenceCareer(2012,'unknown',family),r=get(l),c=wageAbsencePrepare[family](r,year(r,2012));assert.ok(c);
+  const a=accepted(r,...c.scopes),p=estimatePdfComparison(r,a);assert.equal(p.status,'calculated');
+  const q=structuredClone(l);q.earnings=q.earnings.filter(e=>![985,986].includes(e.serial));q.earnings.find(e=>e.start==='2012-01-01').regular=3900000;
+  const reference=get(q),entry=year(reference,2012);
+  const scopes=family==='ordinary'?[ordinaryAbsenceScope(reference,entry)]:wageAbsencePrepare[family](reference,entry).scopes;
+  const b=estimatePdfComparison(reference,accepted(reference,...scopes));assert.equal(b.status,'calculated');
+  assert.deepEqual(p.result.simplified,b.result.simplified);assert.deepEqual(p.result.detailed.calculation,b.result.detailed.calculation);
+});
+test('phase 267 modern floor scope includes absence evidence and rejects wrong career total',()=>{
+  const l=wageAbsenceCareer(2024),r=get(l),c=composedOverlappingWagePreparation(r,year(r,2024));assert.ok(c);
+  assert.ok(c.scopes.find(s=>s.rule==='distinct-wage-ordinary-floor').sources.some(s=>s.table==='earnings'&&s.serial===990));
+  l.serviceStatements[0].days++;const wrong=get(l);assert.equal(composedOverlappingWagePreparation(wrong,year(wrong,2024)),undefined);
+});
