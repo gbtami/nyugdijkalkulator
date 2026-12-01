@@ -608,3 +608,73 @@ Its paid contribution is not used as a deduction or evidence of exemption.
 Existing historical contribution and cap rules apply only to included
 components. Part-time primary supplementation and unresolved 36-hour
 exemptions remain blocked. No new historical rate or verified source mapping.
+
+## Phase 264 — historical mandate reporting-window ceiling audit
+
+Research 2026-12-01; 2026 award development only. Separate the shared annual
+pension contribution ceiling, a payer's relationship-duration payroll
+calculation and the dates of an individual earnings report. A daily ceiling
+reference is not itself a maximum fee or a verified cap on each PDF row.
+
+Primary sources inspected:
+
+- [1996 LXXXVII](https://njt.jog.gov.hu/jogszabaly/1996-87-00-00), §12
+  (replacement of old T. §103/B(2)–(5)), §27(5): January 1997 contribution
+  period onward, annualised 3,300 HUF daily reference, exclusion of no-income
+  days, cumulative pension contributions across concurrent relationships.
+- [Original 1997 LXXX, 1998-01-01 text](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.0),
+  §24(2)–(4) distinguishes annual ceiling, start/end and no-income periods
+  and refunds; §31(1)–(3) establishes combined annual liability for
+  concurrent insured relationships, reduced for actual insurance duration
+  if none lasts the full year, with declaration/evidence and refund rules.
+- [2006 LXI](https://njt.jog.gov.hu/jogszabaly/2006-61-00-00.0), §148
+  (Tbj §31 replacement), §251: September 2006 version distinguishes
+  combined pension ceiling, proportional duration, declaration and refund.
+- [Historical Tbj, 2010-11-03](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.45)
+  §24(2)–(4), §31(1)–(2), and [2011-12-01 version](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.55)
+  retain annual and relationship-duration rules with combined liability.
+- [195/1997 (XI.5.) Korm., 2010-12-23 text](https://njt.jog.gov.hu/jogszabaly/1997-195-20-22.36),
+  §4/A addresses timing and post-termination payments; §7/A(1)–(3)
+  specifies declaration, overpayment settlement, and which continuing or
+  higher-paying employer settles the excess. Only days with contribution
+  income enter the annual amount. §7/A is not present in the original
+  decree; do not project its later settlement procedure backwards.
+
+The original and later texts support the shared-cap hypothesis in ORD-34
+and phases 243/257. They do **not** establish that each registry earnings
+window equals the full duration of that payer's insured relationship, or
+that a positive reported contribution proves the finally settled pension
+base. Some intervening NJT versions (including .1, .2, .20, .25) could not
+be reopened; this is not a complete amendment/effective-interval audit.
+Nor does the audit settle whether the relationship-specific limit was
+applied by each payer before reconciliation, especially for exact matched
+independent periods, or the separately hypothesised 2004/2010 absence cases.
+Do not use the combined annual check as proof of the absence of individual
+payroll restrictions. Independent service, payer identity, refunds, and
+pension-specific eligibility remain distinct. Evidence stays D/U.
+
+### Executable boundary (no new statutory formula)
+
+For already-supported 1997–2012 ordinary mandate rows, compare the reported
+base with `dailyCeiling(year) * inclusiveSpan(row)` solely as a diagnostic.
+When any such row exceeds this reference, both general composition paths
+require the new `mandate-reporting-window-ceiling` assumption, scoped to
+exactly the affected earnings references, in addition to the existing
+annual cap, eligibility and other requirements. The local trace records
+reported base and window reference; the Hungarian offer and accepted
+assumption label explain that individual payroll settlement is not proven.
+No extra days, clipping, payment allocation, changes to tax rates or new
+supported years are introduced. This is a more explicit condition for an
+existing development hypothesis, not a new independent legal validation.
+No new user input fields; the private development UI confirms the disclosed
+hypothesis with its other required scopes. No use of authentic input data.
+
+Preserve all legacy per-window guards, including reduced 2010 windows, as
+conservative restrictions until their remaining legacy-only cases are
+migrated. Do not equate the old rejection with a legal finding, broaden
+legacy year-only acceptance, or weaken the minimum-wage guard. The original
+1998 90,000 HUF one-day reproduction, equality and one-forint boundaries,
+1997/2006 cases, mixed-regime 2006–2012 and 2013 transition, omitted scope,
+annual excess, UI and official export are covered by synthetic tests.
+Independent legal validation and authentic field semantics remain pending;
+no evidence promotion or release gate changes.

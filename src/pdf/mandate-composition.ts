@@ -1,4 +1,5 @@
 import {assumed2020H1MandateRateTenths,ordinaryRegimeForYear,pre1997StandardMandateWindow} from '../ordinary-insured-contributions.js';
+import {dailyCeiling} from '../historical.js';
 import {ordinaryDailyCeiling,ordinaryTransitionComposition,type TransitionCeilingComponent} from './ordinary-money.js';
 import type {PensionRow} from '../pension.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
@@ -36,7 +37,25 @@ export function longTermMandateReportedFloor(r:EarningsRow):number|undefined {
 }
 export interface IndependentMandateService extends Pick<ProportionalServiceTrace,'gross'|'insuredDays'|'amountDays'>, Partial<Pick<ProportionalServiceTrace,'minimumWageTotal'|'months'|'paidPeriod'>> {start:string;end:string;insurance:{page:number;serial:number};earnings:{page:number;serial:number}}
 export interface LongTermMandateTrace {base:number;floor:number;days:number;additionalDays:number;insurance:{page:number;serial:number};earnings:{page:number;serial:number}}
-export interface ComposedMandateTrace {salary:number;bonus:number;mandateBase:number;days:number;records:number;rateTenths:number;oldLawBase?:number;oldLawRateTenths?:number;assumedOrdinaryFloor?:boolean;historicalCeiling?:number;longTerm?:readonly LongTermMandateTrace[];pre1997Primary?:true;excludedSecondaryBase?:number;independentService?:readonly IndependentMandateService[];monetaryCells:readonly AccountedMonetaryCell[]}
+export interface ComposedMandateTrace {salary:number;bonus:number;mandateBase:number;days:number;records:number;rateTenths:number;oldLawBase?:number;oldLawRateTenths?:number;assumedOrdinaryFloor?:boolean;historicalCeiling?:number;mandateWindowExcesses?:readonly MandateWindowExcess[];longTerm?:readonly LongTermMandateTrace[];pre1997Primary?:true;excludedSecondaryBase?:number;independentService?:readonly IndependentMandateService[];monetaryCells:readonly AccountedMonetaryCell[]}
+
+/** A reporting-window reference is not a verified relationship-specific
+ * payroll ceiling. Only the already supported post-1996 capped regime is
+ * considered; never clip a payment, invent days or waive the annual cap. */
+export interface MandateWindowExcess {page:number;serial:number;base:number;windowReference:number}
+export function mandateWindowExcesses(year:number,rows:readonly EarningsRow[]):MandateWindowExcess[] {
+  if(year<1997||year>2012)return [];
+  const daily=dailyCeiling(year);
+  if(daily===null)return [];
+  return rows.flatMap(r=>{
+    if(r.category!=='contractor'||!withinCalendarYear(r,year)||!positiveMoney(r.contributionBase))return [];
+    const windowReference=daily*inclusiveSpan(r);
+    return r.contributionBase>windowReference?[{page:r.page,serial:r.serial,base:r.contributionBase,windowReference}]:[];
+  });
+}
+export function mandateWindowScope(year:number,excesses:readonly MandateWindowExcess[]):AssumptionScope|undefined {
+  return excesses.length?{year,rule:'mandate-reporting-window-ceiling',sources:excesses.map(({page,serial})=>({table:'earnings',page,serial}))}:undefined;
+}
 
 /** Standard mandate windows; capped years require a shared annual check, with separately dated 2020 subsets.
  * Independent periods require an exactly matching fully recognised mandate record.
@@ -181,10 +200,12 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
   if(secondarySources.length)scopes.push({year,rule:'composed-mandate-pre1997-secondary-exclusion',sources:secondarySources});
   if(pre1997)scopes.push({year,rule:'composed-mandate-pre1997-primary',sources:annualSourceRefs(review,year)});
   if(capped||hybrid?.ceiling!=null)scopes.push({year,rule:'composed-mandate-historical-ceiling',sources:annualSourceRefs(review,year)});
+  const windowExcesses=mandateWindowExcesses(year,mandates),windowScope=mandateWindowScope(year,windowExcesses);
+  if(windowScope)scopes.push(windowScope);
   if(pre1997||capped||transition)scopes.push({year,rule:'composed-mandate-historical-standard',sources:annualSourceRefs(review,year)});
   if(timingSources.length)scopes.push({year,rule:'composed-mandate-2020-timing',sources:timingSources});
   if(floorSources.length)scopes.push({year,rule:'composed-mandate-ordinary-floor',sources:floorSources});
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:ledger.totals.regular,bonus:ledger.totals.bonus,exempt:ledger.totals.exempt,days,...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:hybrid?{capAlreadyApplied:true}:{})},
-    trace:{salary,bonus:ledger.totals.bonus,mandateBase,days,records:mandates.length,rateTenths:regime.rateTenths,...(longTerm.length?{longTerm}:{}),...(cap?{historicalCeiling:cap.ceiling}:hybrid?.ceiling!=null?{historicalCeiling:hybrid.ceiling}:{}),...(pre1997?{pre1997Primary:true as const}:{}),...(secondarySources.length?{excludedSecondaryBase}:{}),...(year===2020?{oldLawBase,oldLawRateTenths:assumed2020H1MandateRateTenths}:{}),...(modern?{assumedOrdinaryFloor:floorSources.length>0}:{}),...(independentService.length?{independentService}:{}),monetaryCells:ledger.cells},scopes};
+    trace:{salary,bonus:ledger.totals.bonus,mandateBase,days,...(windowExcesses.length?{mandateWindowExcesses:windowExcesses}:{}),records:mandates.length,rateTenths:regime.rateTenths,...(longTerm.length?{longTerm}:{}),...(cap?{historicalCeiling:cap.ceiling}:hybrid?.ceiling!=null?{historicalCeiling:hybrid.ceiling}:{}),...(pre1997?{pre1997Primary:true as const}:{}),...(secondarySources.length?{excludedSecondaryBase}:{}),...(year===2020?{oldLawBase,oldLawRateTenths:assumed2020H1MandateRateTenths}:{}),...(modern?{assumedOrdinaryFloor:floorSources.length>0}:{}),...(independentService.length?{independentService}:{}),monetaryCells:ledger.cells},scopes};
 }

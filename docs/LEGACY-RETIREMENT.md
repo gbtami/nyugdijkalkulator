@@ -159,3 +159,18 @@ formula, evidence classification or release gates. The remaining unresolved
 legal questions in CASUAL-EMPLOYMENT remain unresolved. Next: investigate
 historical mandate payment-envelope ceiling discrepancies before retiring
 that adapter.
+
+## Phase 264 — historical mandate ceiling guard audit
+
+See [CONCURRENT-CONTRIBUTIONS](CONCURRENT-CONTRIBUTIONS.md#phase-264--historical-mandate-reporting-window-ceiling-audit)
+for the primary-source audit. The annual shared ceiling is established in
+principle, but source dates do not settle the relationship-specific payroll
+cap or subsequent refunds. The difference is now explicitly represented in
+the general mandate and mixed paths: 1997–2012 above-window reported bases
+require the extra `mandate-reporting-window-ceiling` scope. The old adapter
+retains its more conservative screen; no new year-only acceptance is
+allowed, no cap allocation is inferred and no amount/day formula changes.
+This resolves the undisclosed acceptance difference, not the underlying
+historical source-field uncertainty. Keep the mandate adapter until distinct
+payment identity, absence and low-wage gaps have been addressed. Next:
+reusable distinct overlapping wage-payment preparation.

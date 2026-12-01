@@ -858,3 +858,15 @@ EFO acceptance, including the modern floor assumption where applicable.
 Keep result status and diagnostic names, all other legacy adapters and the
 EFO official export guard. No new legal rule, evidence promotion or release
 approval. See [LEGACY-RETIREMENT](LEGACY-RETIREMENT.md).
+
+### Phase 264 — historical mandate ceiling guard audit
+
+Recheck old T. and Tbj annual shared cap, relationship-duration and refund
+provisions. Preserve the legacy reporting-window restriction; add explicit
+record-scoped acceptance and trace/UI disclosure when the already supported
+post-1996 capped composition uses a mandate base above its reporting-window
+reference. Both standalone and mixed paths retain their existing shared
+annual ceiling and monetary/day formulas. Add synthetic boundary and
+acceptance regressions. Historical payroll settlement and source-field
+semantics remain unresolved; no legal evidence promotion, adapter removal
+or release approval. See CONCURRENT-CONTRIBUTIONS and LEGACY-RETIREMENT.

@@ -46,6 +46,9 @@ export function concurrentMandateScenario(review:RegistryReview,entry:AnnualRevi
   let mandateBase=0;
   const keys=new Set<string>();
   for(const m of mandates) {
+    // Legacy conservative reporting-window screen, not proof of a separate
+    // statutory per-payment ceiling. The composed alternative explicitly
+    // scopes above-window evidence; do not broaden this year-only adapter.
     if(!zero(m.regular)||!positive(m.contributionBase)||m.contributionBase>dailyLimit*span(m))return;
     const key=[m.start,m.end,m.contributionBase].join('/');
     if(keys.has(key))return;keys.add(key);

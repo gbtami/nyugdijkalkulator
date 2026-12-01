@@ -7043,3 +7043,58 @@ test('retired EFO preserves the 2021 common rejection controls',()=>{
     assert.equal(prepareSimplifiedPdf(r,accepted(r,scope(r,2021,'concurrent-efo'))).status,'unavailable');
   }
 });
+
+// Phase 264: the daily amount times the reported window is a reference,
+// not an established per-payment pension cap. Preserve the legacy guard.
+for(const y of [1997,1998,2006])for(const delta of [-1,0,1,100000])test(`mandate reporting window ${y}: daily reference plus ${delta}`,()=>{
+  const l=concurrentMandateCareer(y),m=l.earnings.at(-1),daily=mixedDailyCeiling(y);
+  if(y===2006)l.earnings.find(w=>w.start===`${y}-01-01`).regular=900000;
+  Object.assign(m,{start:`${y}-05-01`,end:`${y}-05-01`,contributionBase:daily+delta});
+  const r=get(l),entry=year(r,y),c=composedMandatePreparation(r,entry);assert.ok(c);
+  const scope=c.scopes.find(s=>s.rule==='mandate-reporting-window-ceiling');
+  assert.equal(!!concurrentMandateScenario(r,entry),delta<=0);
+  assert.equal(!!scope,delta>0);
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');
+  assert.equal(year(p,y).row.regular,l.earnings.find(w=>w.start===`${y}-01-01`).regular+60000+m.contributionBase);
+  assert.equal(year(p,y).row.days,365);assert.equal(year(p,y).row.capDays,365);
+  assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  assert.equal(p.assumptions.includes('confirmed-mandate-reporting-window-ceiling'),delta>0);
+  if(delta>0) {
+    assert.deepEqual(scope.sources,[{table:'earnings',page:m.page,serial:m.serial}]);
+    assert.deepEqual(c.trace.mandateWindowExcesses,[{page:m.page,serial:m.serial,base:m.contributionBase,windowReference:daily}]);
+    assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes.filter(s=>s!==scope))).status,'unavailable');
+    assert.equal(estimatePdfComparison(r,[y]).status,'unavailable');
+  } else assert.equal(c.trace.mandateWindowExcesses,undefined);
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.throws(()=>privateMakFill(r,accepted(r,...c.scopes)),/Concurrent mandate scenario/);
+});
+for(const y of [2006,2007,2008,2010,2012,2013])test(`mixed mandate reporting window ${y}: scope without cap enlargement`,()=>{
+  const l=y===2013?mixedRegimeCareer(y,['contractor','ekho']):historicalMixedCareer(y,['contractor','ekho']);
+  const m=l.earnings.find(e=>e.category==='contractor');Object.assign(m,{start:`${y}-05-01`,end:`${y}-05-01`});
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c);
+  const scope=c.scopes.find(s=>s.rule==='mandate-reporting-window-ceiling');
+  assert.equal(!!scope,y<=2012);assert.equal(c.row.days,days(`${y}-01-01`,`${y}-12-31`));
+  if(scope) {
+    assert.deepEqual(scope.sources,[{table:'earnings',page:m.page,serial:m.serial}]);
+    assert.equal(c.trace.historicalCeiling,c.row.days*mixedDailyCeiling(y));
+    assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes.filter(s=>s!==scope))).status,'unavailable');
+    const w=l.earnings.find(e=>e.start===`${y}-01-01`);
+    w.regular=c.trace.historicalCeiling-c.trace.mandateBase-(y<=2007?500000:1000000)-c.trace.bonus+1;
+    const over=get(l);assert.equal(composedMixedRegimePreparation(over,year(over,y)),undefined);
+  }
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+  assert.throws(()=>privateMakFill(r,accepted(r,...c.scopes)),/(Mixed regime|EKHO) scenario/);
+});
+test('1998 short mandate window: original audit reproduction and explicit UI offer',async()=>{
+  const l=concurrentMandateCareer(1998);Object.assign(l.earnings.at(-1),{start:'1998-05-01',end:'1998-05-01'});
+  const r=get(l),c=composedMandatePreparation(r,year(r,1998));assert.ok(c);
+  assert.equal(c.row.regular,750000);assert.equal(c.trace.historicalCeiling,1565850);
+  assert.equal(c.trace.mandateWindowExcesses[0].windowReference,4290);
+  const view=await renderPreview(r),offer=previewFind(view,n=>n.className==='pdf-scenario-offer');assert.ok(offer);
+  assert.match(previewText(offer),/tényleges jogviszonyi plafonelszámolás nem igazolt/);
+  const action=previewFind(offer,n=>n.tag==='button');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.ok(view.replacement);assert.match(previewText(view.replacement),/tényleges jogviszonyi plafonelszámolás nem igazolt/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
