@@ -913,3 +913,18 @@ unverified. See PREPARATION-ARCHITECTURE phase 282 for scope, exclusions and
 implementation. Synthetic regression comparisons include exact cap and
 2007–08 conversion and July 2020 timing boundaries. No independent authentic
 or official award validation, no evidence promotion or release/export change.
+
+Phase 284 **ORD-24 / ORD-25 / ORD-42 / SRV (D/U unchanged)**: include
+reported taxable ordinary bonuses in existing conditional distinct wage
+composition for 1997–2026 earnings and 2026 awards (special-family effective
+intervals unchanged). Reuse Tny §22(1), (6–10), §39 and §43, Vhr §§15–16
+and §56, the historical daily-cap evidence and ordinary gross-cell/minimum
+screens documented for phases 265–277 and in CONTRACTUAL-ELIGIBILITY and
+PROPORTIONAL-SERVICE. Regular pay alone must meet the existing conservative
+minimum/floor screen. Bonuses are included in each applicable historical
+gross ceiling and remain distinct for the existing annual netting rules.
+No new statutory interpretation, actual payment identity, contribution
+settlement or service determination is claimed. See PREPARATION-ARCHITECTURE
+phase 284 for implementation and exclusions. Synthetic comparisons preserve
+the Phase 283 original 2010 exact-leave checkpoints; independent authentic
+or official award validation remains outstanding. No release/export change.

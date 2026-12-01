@@ -1035,3 +1035,26 @@ windows are not supported. Standalone EKHO previously accepted contiguous
 ordinary coverage; it now additionally requires the explicit crossing scope.
 The original 2011 legacy EKHO fixture still conflicts with absence/recognition
 evidence; do not migrate it by silently changing the authority's recognition.
+
+### Phase 284 — bonus-bearing distinct ordinary wage groups
+
+Reuse the existing ordinary gross-cell ledger for taxable ordinary bonuses
+on exact anchors, same-window groups, narrower money-only payments, complete
+month-aligned partitions and scoped cross-owner reports. The regular wage
+alone must still meet each paid-period minimum and the combined ordinary
+minimum; bonus money cannot establish full amount service or a modern
+no-uplift floor. Standalone bonus-only records, profit sharing, exempt
+payments, ambiguous duplicates (including equal regular amounts with
+unequal bonuses), missing contribution evidence and unresolved absence
+geometry remain excluded. No payment-date or monthly allocation is inferred.
+
+For the 1997–2012 daily-cap period, screen regular plus bonus at the original
+reporting window, the actual paid owner or segment, reduced paid absence
+windows and the annual shared ceiling. EFO's ordinary-only ceiling must
+include the extra wage bonus as well as the anchor bonus; the other special
+families already use the full bonus ledger. Preserve the existing separate
+EKHO original-base, mandate and EFO cap treatment. Days and service are
+unchanged. All prior source-scoped acceptance and floor hypotheses apply,
+with the actual bonus cells included in the review binding. No new legal
+parameter or automatic eligibility. The original 2010 exact-leave legacy
+mandate fixture now composes with numerical parity; see LEGACY-RETIREMENT.

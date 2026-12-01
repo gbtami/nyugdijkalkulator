@@ -588,3 +588,25 @@ other-work evidence guards to obtain compatibility. All seven legacy families
 remain, with their existing confirmation contracts. No new legal rules,
 evidence upgrade, public release, or official export change. Matrix parity is
 software validation only, not a proof over all source shapes.
+
+## Phase 284 — bonus-bearing overlapping wages
+
+The Phase 283 checkpoints above remain immutable observations. The original
+2010 exact-leave fixture now has a composed equivalent with its original
+100,000 Ft bonus, 2,150,000 Ft regular (including mandate base), 355 divisor
+and ceiling days, 7,249,100 Ft ceiling and 7,295 service days in both measures.
+The complete simplified and detailed calculations agree with their respective
+legacy observations (258,955 / 258,970 Ft final pensions). The explicit
+composed deduction marker and cap days remain distinct from the legacy
+contract. No year-only acceptance is added to the composed path.
+
+Rerunning the same 290-case mandate matrix gives 33 both, 29 legacy-only,
+28 composed-only and 200 neither. The two gained cases are 2010 exact
+leave with positive bonus; no previous common case is lost. Remaining legacy
+only: 14 low-wage cases, six unexplained recognition deficits with otherwise
+compatible contribution evidence, nine contradictory other-work contribution
+cases. Retain the adapter. The next migration target is unexplained
+recognition deficits with explicit count-only evidence and the conservative
+reduced mandate-window screen; do not infer missing dates or weaken other
+screens. The original 2006 and 2010 additional-deficit fixtures remain blocked
+in composition. All counts describe synthetic software compatibility only.

@@ -1079,3 +1079,15 @@ ordinary ten-hour workday counts even on the legacy path; 53 previously
 legacy-only matrix cases are now rejected by both. Retain the seven legacy
 families, existing scoped and year-only compatibility contracts, legal
 evidence statuses and release/export gates. See LEGACY-RETIREMENT.
+
+### Phase 284 — bonus-bearing overlapping wage composition
+
+Generalise the shared distinct ordinary wage ledger to preserve taxable
+bonuses independently of regular pay. Maintain regular-only minimum/floor
+checks and include bonuses in reporting-window, paid-owner and annual
+ceilings, including EFO's ordinary-only ceiling. Keep original source-cell
+accounting, scoped acceptance, all day/service decisions and release gates.
+The original 2010 exact-leave mandate fixture now composes with numerical
+parity; 33 of the 290 Phase 283 samples compose through both paths, 29 remain
+legacy-only. Retain the seven legacy families. See PREPARATION-ARCHITECTURE,
+LEGAL-EVIDENCE and LEGACY-RETIREMENT.

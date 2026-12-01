@@ -77,7 +77,7 @@ export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview)
     if(component.trace.modernFloor?.mode==='assumed-no-monthly-uplift')floorSources.push({table:'insurance',page:i.page,serial:i.serial},...[...matching,...owned].map(({page,serial})=>({table:'earnings' as const,page,serial})));
   }
   if(!combinedOrdinaryMinimum(year,ordered,salary))return;
-  if(wageGroup) {wageGroup.extras.forEach(w=>used.add(w));decisions.push(...wageGroup.decisions);salary+=wageGroup.extraRegular;}
+  if(wageGroup) {wageGroup.extras.forEach(w=>used.add(w));decisions.push(...wageGroup.decisions);salary+=wageGroup.extraRegular;ordinaryBonus+=wageGroup.extraBonus;}
   if(used.size!==wages.length+absences.length)return;
   let last='';
   for(const r of [...efo].sort((a,b)=>a.start.localeCompare(b.start))) {

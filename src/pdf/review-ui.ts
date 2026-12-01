@@ -550,7 +550,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       text+=wageGroupDisclosure(t);
     } else if(year.status==='overlapping-wage-scenario') {
       const t=year.trace;
-      text=`Átfedő munkabér (feltételes): ${t.records} külön kifizetésnek tekintett sor, ${number.format(t.regular)} Ft kereset; ${t.days} osztónap, ebből ${t.overlapDays} átfedő nap egyszer számolva. ${t.annualLimit===null?"Nincs járulékfizetési felső határ.":`Éves közös plafon: ${number.format(t.annualLimit)} Ft.`} A szolgálati idő változatlan.${t.assumedOrdinaryFloor?' A havi járulékalap-emelés hiánya feltételezett.':''}`;
+      text=`Átfedő munkabér (feltételes): ${t.records} külön kifizetésnek tekintett sor, ${number.format(t.regular)} Ft rendszeres kereset${t.bonus?`, ${number.format(t.bonus)} Ft jutalom`:""}; ${t.days} osztónap, ebből ${t.overlapDays} átfedő nap egyszer számolva. ${t.annualLimit===null?"Nincs járulékfizetési felső határ.":`Éves közös plafon: ${number.format(t.annualLimit)} Ft.`} A szolgálati idő változatlan.${t.assumedOrdinaryFloor?' A havi járulékalap-emelés hiánya feltételezett.':''}`;
       if(t.sameWindowGroups)text+=' '+sameWindowWageExplanation;
       text+=wageAbsenceDisclosure(t);
       if(t.assumedUnidentifiedAbsenceDays)text+=` ${t.assumedUnidentifiedAbsenceDays} nap nem azonosított távollét; ${unidentifiedAbsenceExplanation}`;
