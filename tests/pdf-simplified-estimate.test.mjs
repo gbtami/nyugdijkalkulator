@@ -409,7 +409,7 @@ function concurrentCareer(y=2019) {
   return layout; // authority service total unchanged; additional days overlap.
 }
 function concurrentAbsence(y=2019,startDate='02-01',endDate='02-05') {
-  return wage(y,{serial:32,start:`${y}-${startDate}`,end:`${y}-${endDate}`,category:'unpaid',regular:null,unpaidDays:days(`${y}-${startDate}`,`${y}-${endDate}`)});
+  return wage(y,{serial:32,start:`${y}-${startDate}`,end:`${y}-${endDate}`,category:'unpaid',sicknessBenefit:true,regular:null,unpaidDays:days(`${y}-${startDate}`,`${y}-${endDate}`)});
 }
 test('concurrent mandate and salary: aggregate all earnings, reconcile service once and refine mandate only',()=>{
   const layout=concurrentCareer();layout.earnings.push(concurrentAbsence());
@@ -422,6 +422,33 @@ test('concurrent mandate and salary: aggregate all earnings, reconcile service o
   assert.equal(e.result.detailed.status,'calculated');assert.equal(e.result.detailed.calculation.days,7300);
   assert.equal(e.result.detailed.calculation.annual.find(a=>a.year===2019).assumedMandateContribution.gross,2400000);
   assert.deepEqual(r,copy);assert.ok(e.assumptions.includes('concurrent-ordinary'));
+});
+for(const [name,rows] of [
+ ['unclassified absence',[{...concurrentAbsence(),sicknessBenefit:undefined}]],
+ ['explicit unpaid leave',[{...concurrentAbsence(),sicknessBenefit:undefined,unpaidLeave:true}]],
+ ['conflicting hints',[{...concurrentAbsence(),unpaidLeave:true}]],
+ ['duplicate sickness',[concurrentAbsence(),{...concurrentAbsence(),serial:33}]],
+ ['overlapping sickness',[concurrentAbsence(),{...concurrentAbsence(2019,'02-03','02-07'),serial:33}]],
+ ['sickness intersecting another insurance relationship',[concurrentAbsence(2019,'03-30','04-03')]],
+])test(`phase 281 concurrent baseline withholds ${name}`,()=>{
+ const l=concurrentCareer();
+ l.earnings.push(...rows);const r=get(l),before=structuredClone(r);
+ const p=prepareSimplifiedPdf(r);assert.equal(p.status,'unavailable');
+ assert.equal(year(p,2019).status,'unavailable');assert.equal(r.recognisedDays,7305);
+ const e=withheld(r,'service-unavailable');assert.deepEqual(estimatePdfComparison(r),e);
+ const audit=coverageAudit(r);assert.equal(audit.automatic.status,'unavailable');assert.equal(audit.allExistingScenarios.status,'unavailable');
+ assert.deepEqual(r,before);
+});
+for(const [y,hint,ok] of [[2013,'accidentSicknessBenefit',true],[2019,'accidentSicknessBenefit',true],[2021,'accidentSicknessBenefit',false],[2024,'sicknessBenefit',true]])test(`phase 281 concurrent sickness classification ${y} ${hint}`,()=>{
+ const l=concurrentCareer(y);l.earnings.push({...concurrentAbsence(y),sicknessBenefit:undefined,[hint]:true});
+ const r=get(l),p=prepareSimplifiedPdf(r);
+ assert.equal(p.status,ok?'prepared':'unavailable');
+ if(ok){assert.equal(year(p,y).status,'concurrent-baseline');assert.equal(year(p,y).row.days,days(`${y}-01-01`,`${y}-12-31`)-5);assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);}
+ else {assert.equal(year(p,y).status,'unavailable');assert.equal(estimatePdfComparison(r).status,'unavailable');}
+});
+test('phase 281 concurrent baseline rejects a duplicate table-local source reference',()=>{
+ const l=concurrentCareer();const w=l.earnings.find(w=>w.start==='2019-01-01');l.earnings.push({...concurrentAbsence(),serial:w.serial});
+ const r=get(l);withheld(r,'service-unavailable');assert.equal(year(prepareSimplifiedPdf(r),2019).status,'unavailable');
 });
 for(const y of [2013,2019,2021,2025])test(`concurrent full paid days and standard regime in ${y}`,()=>{
   const e=estimatePdfComparison(get(concurrentCareer(y)));assert.equal(e.status,'calculated');

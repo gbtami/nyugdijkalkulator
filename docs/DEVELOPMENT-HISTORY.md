@@ -1048,3 +1048,13 @@ references, reuse mandate/mixed preparation, require ordinary coverage and
 all existing day/cap/identity guards. Compare equivalent labelled mandate
 histories; retain legacy contracts and D/U/release restrictions. See
 CONTRACTUAL-ELIGIBILITY and PREPARATION-ARCHITECTURE.
+
+### Phase 281 — concurrent baseline absence consistency
+
+Share phase-279 fully recognised employee sickness evidence with the
+relationship-level divisor draft and hence the concurrent automatic baseline.
+Reject unclassified/full-recognition leave, duplicate/overlapping sickness,
+ambiguous ownership and invalid source geometry before counting days. Preserve
+classified sickness and fully paid reference calculations, capped restrictions,
+service reconciliation and dedicated legacy/composed paths. No new rule,
+evidence upgrade or adapter retirement; see PARTIAL-INSURANCE.

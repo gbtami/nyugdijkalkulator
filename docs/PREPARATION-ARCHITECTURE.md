@@ -997,3 +997,16 @@ insurance is fabricated and no additional days are inferred. See
 CONTRACTUAL-ELIGIBILITY for the legal references, exact ratio screen and
 limitations. General composition still requires its original annual and
 relationship-level evidence. No legacy retirement or release-gate change.
+
+### Phase 281 — shared fully recognised sickness evidence
+
+Move the phase-279 generic evidence check into `pdf/sickness-evidence.ts`
+and reuse it in the standalone divisor draft consumed by the ordinary
+concurrent baseline. Classification, monetary emptiness, unique employee
+ownership and disjointness must be established before the calendar union;
+reject duplicate table-local source references, missing source rows and
+invalid calendar intervals there as well. Keep the existing stricter capped
+and transition guards, service reconciliation and concurrent proportional
+service disclosure. Dedicated composed and legacy paths retain their existing
+contracts, and no recognition counts or pension formulas change. See
+[PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-281--concurrent-baseline-and-divisor-draft-absence-consistency).

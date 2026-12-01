@@ -52,6 +52,7 @@ export function reconciledConcurrentService(review:RegistryReview,allowHistorica
 /** Distinct category relationships only, all money accounted for.
  * Reuse the conservative divisor draft for owner association and day counting.
  * No assumed identity for same-family records, no missing-pay inference,
+ * only supported employee sickness outside simultaneous relationships,
  * no ambiguous absence or 2020 regime transition. Capped years require
  * fully paid periods and an unchanged aggregate within one shared ceiling. */
 export function concurrentBaseline(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ConcurrentBaselineTrace}|undefined {

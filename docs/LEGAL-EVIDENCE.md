@@ -887,3 +887,14 @@ Synthetic tests include segment and combined ceiling/minimum boundaries,
 missing/stale confirmation, both pension branches, source immutability and
 legacy reference equivalence. No independent authentic PDF or award
 validation, legal promotion or release/export change.
+
+Phase 281 **SRV / ORD (D/U unchanged)**: apply existing phase 278–279
+absence/recognition evidence to the standalone reviewed divisor draft and
+ordinary concurrent baseline. Reuse Tny §22, §39, §§42–43, Vhr §16 and
+historical Tbj §8; no new legal interpretation or extension of supported
+income/award dates. The source classification and exact relationship evidence
+remain preparation screens, not a determination of actual benefit eligibility.
+See [PARTIAL-INSURANCE phase 281](PARTIAL-INSURANCE.md#phase-281--concurrent-baseline-and-divisor-draft-absence-consistency)
+for effective windows, source checks, exclusions and regression controls.
+Independent authentic and award validation and all public release/export
+restrictions remain unchanged.

@@ -3,6 +3,8 @@ import {availableDays,type RowFields} from '../form-data.js';
 import type {RegistryReview} from './annual-review.js';
 import type {CategoryHint,EarningsRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
+import {withinCalendarYear} from './preparation-evidence.js';
+import {fullyRecognisedEmployeeSicknessEvidence} from './sickness-evidence.js';
 
 const DAY=86_400_000;
 const span=(r:CalendarInterval)=>(Date.parse(r.end)-Date.parse(r.start))/DAY+1;
@@ -24,6 +26,12 @@ export function divisorDraft(review:RegistryReview,year:number) {
   if(year<1997||!entry||entry.candidate||entry.issues.some(i=>['absence-recognition-unresolved','overlapping-earnings','ekho-unresolved','kata-unresolved','agricultural-producer-unresolved','agricultural-cooperative-unresolved','casual-employment-unresolved','paid-sick-leave-unresolved','passive-sickness-review','partially-recognised-insurance','layout-issues','coverage-unconfirmed','outside-document','partial-document-year','conditional-benefit','conditional-overlap','unrecognised-category','contractual-coverage-unconfirmed','cross-year-record','after-start'].includes(i)))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   if(!insurance.length||!earnings.length||insurance.length+earnings.length>500)return;
+  // Review references are table-local; reject duplicate or missing records
+  // rather than let the set-based source lookup hide them.
+  const unique=(rows:readonly {page:number;serial:number}[])=>new Set(rows.map(r=>`${r.page}/${r.serial}`)).size===rows.length;
+  if(insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
+    !unique(insurance)||!unique(earnings)||![...insurance,...earnings].every(r=>withinCalendarYear(r,year)))return;
+  if(!fullyRecognisedEmployeeSicknessEvidence(year,earnings.filter(r=>r.category==='unpaid'),insurance))return;
   const length=availableDays(year,review.start);
   if(!length)return;
   const period={start:`${year}-01-01`,end:new Date(Date.UTC(year,0,length)).toISOString().slice(0,10)};
@@ -34,9 +42,7 @@ export function divisorDraft(review:RegistryReview,year:number) {
   for(const r of earnings) {
     if(!contains(period,r)||fields(r).some(n=>!zero(n)&&!positive(n)))return;
     const absent=r.category==='unpaid';
-    if(absent) {
-      if(r.unpaidDays!==span(r)||!fields(r).every(zero)||!zero(r.paidPensionContribution))return;
-    } else {
+    if(!absent) {
       if(!ordinary(r.category)||!zero(r.unpaidDays)||![r.profitShare,r.exemptRegular,r.exemptBonus].every(zero))return;
       // No bonus-only or ambiguous alternative base. This is a timing draft,
       // not a finding that a contribution base is eligible taxable income.

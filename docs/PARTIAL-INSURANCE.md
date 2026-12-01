@@ -724,3 +724,48 @@ with bonus/multiple wages is not redefined. Audit those separately before
 claiming universal equivalence. No statutory rate, evidence upgrade,
 recognition adjustment, new assumption or adapter retirement. D/U and all
 release restrictions unchanged. No additional NJT versions were needed.
+
+### Phase 281 — concurrent baseline and divisor-draft absence consistency
+
+Phase 279 closed the generic wage-proposal bypass, but `divisorDraft()`
+was still accepting any amount-free `unpaid` row with matching dates/counts
+in fully recognised ordinary insurance, including explicit leave and rows
+without a legal absence hint. Its calendar union also hid overlapping or
+duplicate absence reports. The automatic concurrent baseline consumes that
+same draft, so a clean unique service union alone could release an annual
+estimate using unsupported divisor days.
+
+Extract the phase-279 guard into `fullyRecognisedEmployeeSicknessEvidence()`
+in `pdf/sickness-evidence.ts`, and apply it in both generic review and divisor
+preparation before day accounting. Require valid dated, disjoint, amount-free
+supported sickness with exactly one containing fully recognised employee
+insurance owner, and no competing insurance on the absence dates. Sickness
+assigned to a nonemployee owner, unclassified absences, full-recognition
+leave and conflicting hints do not qualify. Ordinary sickness retains its
+existing window; the pre-floor 2013–2019 accident/child-care lexical screen
+and the additional child-care annual guards remain unchanged. The draft's
+other conditions (1997–2026, date/coverage and family matching) remain in
+force. Capped concurrent/sequential preparation (1997–2012, existing
+exclusions) still requires fully paid periods; the ordinary concurrent
+baseline still excludes 2020. A supported employee sickness interval may
+account for an explicitly reported wage gap in the timing draft, but cannot
+justify missing pay on other days. Reject duplicate table-local source
+references, missing referenced rows and invalid calendar intervals before
+constructing day arrays.
+
+The 2019 concurrent wage/mandate and standalone divisor examples formerly
+used an unclassified absence; explicitly mark their five-day absence as
+sickness to preserve the intended positive checkpoints, and test the original
+unclassified form as a rejection. Recognised service remains 7,305 days in
+the career example, the 2019 divisor remains 360, and the annual gross and
+both netting branches remain unchanged for the supported case. Duplicate
+and overlapping sickness, invalid dates, ambiguous ownership, conflicting
+hints, unsupported accident-sickness windows, and coverage audit bypasses
+have regression tests. No inferred exceptions to unpaid-leave recognition;
+no change to `reviewedDivisorDays()` arithmetic, generic partial-candidate
+scope, dedicated reconciled absence/legacy contracts, or the concurrent
+amount-service fallback. The last remains a disclosed unresolved assumption
+(see PROPORTIONAL-SERVICE). Existing legal evidence (Tny §§22, 39, 42–43,
+Vhr §16, historical Tbj §8; phase 278–279 audits) is reused; no statutory
+rule or rate newly verified, 2026 awards only, D/U and all release/export
+gates unchanged. No additional archived NJT material needed for this audit.

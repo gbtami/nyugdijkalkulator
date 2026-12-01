@@ -46,7 +46,7 @@ const wage=(extra={})=>({page:2,serial:1,...full,category:'employee',regular:150
 const business=wage({serial:2,...middle,category:'self-employed',regular:null,contributionBase:300000});
 const insured=(extra={})=>({page:1,serial:1,...full,category:'employee',recognisedDays:365,...extra});
 const bi=insured({serial:2,...middle,category:'self-employed',recognisedDays:183});
-const absence=wage({serial:3,start:'2019-02-01',end:'2019-02-05',category:'unpaid',regular:null,unpaidDays:5});
+const absence=wage({serial:3,start:'2019-02-01',end:'2019-02-05',category:'unpaid',sicknessBenefit:true,regular:null,unpaidDays:5});
 const layout=(earnings=[wage(),business],insurance=[insured(),bi],extra={})=>({earnings,insurance,issues:[],serviceStatements:[{...full,years:1,days:0}],requiresReview:true,...extra});
 const start='2026-12-01';
 const review=(...args)=>reviewRegistry(layout(...args),start);
@@ -55,6 +55,46 @@ test('PDF separate draft for uniquely associated ordinary concurrent records',()
  const r=review();assert.equal(r.years.find(y=>y.year===2019).candidate,null);
  assert.deepEqual(divisorDraft(r,2019),{days:365,insuredDays:365,concurrentDays:183,excludedDays:0});
  assert.equal(draft([wage(),business,absence]).days,360);
+});
+// Phase 281: classification/recognition must precede the calendar union.
+for(const [name,rows] of [
+ ['unclassified absence',[{...absence,sicknessBenefit:undefined}]],
+ ['explicit unpaid leave',[{...absence,sicknessBenefit:undefined,unpaidLeave:true}]],
+ ['conflicting sickness and leave',[{...absence,unpaidLeave:true}]],
+ ['conflicting sickness hints',[{...absence,accidentSicknessBenefit:true}]],
+ ['duplicate sickness',[absence,{...absence,serial:4}]],
+ ['overlapping sickness',[absence,{...absence,serial:4,start:'2019-02-04',end:'2019-02-08'}]],
+ ['nonzero contribution',[{...absence,paidPensionContribution:1}]],
+ ['negative monetary cell',[{...absence,regular:-1}]],
+ ['unsupported benefit evidence',[{...absence,kataEvidence:true}]],
+])test(`phase 281 divisor draft rejects ${name}`,()=>{
+ const r=review([wage(),business,...rows]);
+ assert.equal(divisorDraft(r,2019),undefined);
+ const row=emptyRows().find(r=>r.year===2019);
+ assert.throws(()=>planDivisorDraft(r,start,row),/Cannot stage divisor draft/);
+});
+test('phase 281 divisor draft preserves disjoint supported sickness with unique ownership',()=>{
+ const second={...absence,serial:4,start:'2019-02-06',end:'2019-02-08',unpaidDays:3};
+ const r=review([wage(),business,second,absence]),before=structuredClone(r);
+ assert.deepEqual(divisorDraft(r,2019),{days:357,insuredDays:365,concurrentDays:183,excludedDays:8});
+ assert.deepEqual(r,before); // order-independent, no recognised-service rewrite
+});
+test('phase 281 supported employee sickness can fill an explicitly reported wage gap in a timing draft',()=>{
+ const a=wage({end:'2019-01-31'}),b=wage({serial:4,start:'2019-02-06'});
+ assert.deepEqual(draft([a,b,business,absence]),{days:360,insuredDays:365,concurrentDays:183,excludedDays:5});
+});
+test('phase 281 supported sickness requires employee insurance, not only a unique nonemployee owner',()=>{
+ const self=wage({category:'self-employed',regular:null,contributionBase:1500000});
+ const other={...business,category:'contractor'};
+ assert.equal(draft([self,other,absence],[insured({category:'self-employed'}),{...bi,category:'contractor'}]),undefined);
+});
+test('phase 281 source identity and invalid calendar intervals cannot be hidden by timing draft',()=>{
+ assert.equal(draft([wage(),business,{...absence,serial:1}]),undefined);
+ assert.equal(draft([wage(),{...business,serial:1}]),undefined);
+ assert.equal(draft([wage(),business],[insured(),{...bi,serial:1}]),undefined);
+ const r=review();r.sourceRecords.earnings.pop();assert.equal(divisorDraft(r,2019),undefined);
+ const invalid=review([wage(),business,{...absence,start:'2019-02-30',end:'2019-03-04',unpaidDays:3}]);
+ assert.equal(divisorDraft(invalid,2019),undefined);
 });
 test('PDF rejects absences in concurrent relationships without identity',()=>{
  assert.equal(draft([wage(),business,{...absence,start:'2019-05-01',end:'2019-05-05'}]),undefined);
