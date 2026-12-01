@@ -898,3 +898,18 @@ See [PARTIAL-INSURANCE phase 281](PARTIAL-INSURANCE.md#phase-281--concurrent-bas
 for effective windows, source checks, exclusions and regression controls.
 Independent authentic and award validation and all public release/export
 restrictions remain unchanged.
+
+Phase 282 **ORD-24 / ORD-25 / ORD-27 / SRV (D/U unchanged)**: reuse the
+existing conditional mandate and EKHO preparation hypotheses, Tny §22(1),
+(6–10), §43, Vhr §16, the old Tbj ceiling and contractual rules documented in
+CONTRACTUAL-ELIGIBILITY (phases 264, 273, 274, 280), and the original-base
+conversion/window rules in EKHO. No new statutory rate, effective boundary
+or formula is asserted. For 2026 awards, ordinary mandates 1997–2026 and
+EKHO 2006–2026 retain their existing narrower transition/exemption screens;
+the broader label remains restricted to 2010–12 (2010 from January 11).
+Consecutive ordinary coverage is only a conservative preparation screen;
+actual payment ownership, dates, eligibility and historical settlement are
+unverified. See PREPARATION-ARCHITECTURE phase 282 for scope, exclusions and
+implementation. Synthetic regression comparisons include exact cap and
+2007–08 conversion and July 2020 timing boundaries. No independent authentic
+or official award validation, no evidence promotion or release/export change.

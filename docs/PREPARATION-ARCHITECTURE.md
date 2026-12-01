@@ -1010,3 +1010,28 @@ and transition guards, service reconciliation and concurrent proportional
 service disclosure. Dedicated composed and legacy paths retain their existing
 contracts, and no recognition counts or pension formulas change. See
 [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-281--concurrent-baseline-and-divisor-draft-absence-consistency).
+
+### Phase 282 — special payment envelopes across successive employment
+
+After independently preparing every ordinary relationship, use
+`pdf/special-cross-relationship.ts` to recognise payment-only ordinary mandate
+and EKHO records spanning two or more consecutive, non-overlapping ordinary
+insurance intervals. Their entire reporting window must be covered; no gap,
+intersecting absence or competing special insurance is accepted in the new
+cross-relationship path. Exact separately insured records continue through
+their existing exact-match paths. The shared geometry is not evidence of
+payment dates, payer identity or simultaneous earnings. The new
+`special-payment-cross-relationship` scope covers each crossing earnings
+record and all intersected ordinary insurance records. The family-specific
+scopes, wage/minimum/floor checks, historical cap and window checks, and 2020
+timing restrictions remain mandatory. No amount is split across owners; no
+additional divisor, ceiling or service days arise from this envelope.
+
+Reuse this geometry for the phase-280 corroborated broad work label in its
+existing 2010–12 window and for overlapping ordinary mandate envelopes with
+separate distinct-payment confirmation. Same-window mandate corrections,
+EFO and long-term mandate crossing extensions, and cross-owner absence
+windows are not supported. Standalone EKHO previously accepted contiguous
+ordinary coverage; it now additionally requires the explicit crossing scope.
+The original 2011 legacy EKHO fixture still conflicts with absence/recognition
+evidence; do not migrate it by silently changing the authority's recognition.

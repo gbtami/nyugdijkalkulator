@@ -1,3 +1,4 @@
+import {specialCrossRelationshipScope} from './special-cross-relationship.js';
 import {specialAbsenceEnvelopeScope,paidEnvelopeDays} from './special-absence-envelope.js';
 import {distinctOverlappingWages} from './overlapping-wage-composition.js';
 import {ekhoRegime} from '../ekho-regime.js';
@@ -104,6 +105,8 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(used.size!==wages.length+absences.length||!combinedOrdinaryMinimum(year,ordered,salary))return;
   const absenceEnvelope=specialAbsenceEnvelopeScope(year,ekho,ordered,ekhoInsurance,absences);
   if(absenceEnvelope===null)return;
+  const crossPayment=specialCrossRelationshipScope(year,ekho,ordered,ekhoInsurance,absences);
+  if(!crossPayment)return;
   // An earnings envelope alone is not evidence of additional insurance or
   // paid days. Only exact, exclusive matches to separately recognised records
   // may add days. The converted gross minimum is a conservative no-reduction
@@ -164,6 +167,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(!positiveMoney(gross))return;
   const scopes:AssumptionScope[]=[{year,rule:'composed-ekho-netting',sources:annualSourceRefs(review,year)}];
   if(absenceEnvelope)scopes.push(absenceEnvelope);
+  if(crossPayment.scope)scopes.push(crossPayment.scope);
   if(capped)scopes.push({year,rule:'composed-ekho-historical-ceiling',sources:annualSourceRefs(review,year)});
   if(independentSources.length)scopes.push({year,rule:'composed-ekho-independent-service',sources:independentSources});
   if(crossOverlap)scopes.push({year,rule:'composed-ekho-overlap-paid',sources:annualSourceRefs(review,year)});
@@ -172,5 +176,5 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(unidentified.length)scopes.push(unidentifiedAbsenceScope(review,year));
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:salary+gross,bonus:ledger.totals.bonus,exempt:0,days,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})},
-    trace:{salary,...(absenceEnvelope?{specialAbsenceEnvelope:true as const}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),...(wageGroup?{...(wageGroup.crossOwnerEnvelopes?{crossOwnerEnvelopes:wageGroup.crossOwnerEnvelopes}:{}),...(wageGroup.partitionGroups?{partitionGroups:wageGroup.partitionGroups}:{}),...(wageGroup.sameWindowGroups?{sameWindowGroups:wageGroup.sameWindowGroups}:{}),overlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
+    trace:{salary,...(absenceEnvelope?{specialAbsenceEnvelope:true as const}:{}),...(crossPayment.scope?{specialCrossRelationship:true as const}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),...(wageGroup?{...(wageGroup.crossOwnerEnvelopes?{crossOwnerEnvelopes:wageGroup.crossOwnerEnvelopes}:{}),...(wageGroup.partitionGroups?{partitionGroups:wageGroup.partitionGroups}:{}),...(wageGroup.sameWindowGroups?{sameWindowGroups:wageGroup.sameWindowGroups}:{}),overlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
 }

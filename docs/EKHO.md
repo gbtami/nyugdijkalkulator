@@ -698,3 +698,16 @@ Tests compare equivalent-money/day histories, cap boundaries and missing
 scopes, including 2006/07 versus 2008. Separate insurance overlaps with
 absences and partial recognition conflicts remain unresolved. No independent
 award validation; evidence D and public/official export restrictions unchanged.
+
+### Phase 282 — special payment windows across successive employment
+
+The already supported standalone adjacent-employment EKHO case now discloses
+and requires a separate crossing scope, shared with mixed preparation.
+Require independently reconciled ordinary intervals covering the entire
+payment envelope, without any intersecting absence or competing special
+insurance for the payment-only crossing hypothesis. Retain original base
+accounting, historical window and union checks (half base in 2006–07, full
+base in 2008–12), and the existing provisional pension deductions. No
+inferred days or relationship-specific amount allocation. The original
+2011–13 recognition conflicts are not resolved. D/U and all release gates
+remain unchanged; see PREPARATION-ARCHITECTURE phase 282.

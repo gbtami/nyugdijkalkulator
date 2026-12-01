@@ -381,3 +381,15 @@ ratio, special flags, independent insurance, duplicate references, absence
 reconciliation, exact ceilings, overlap and boundary tests. Original 2011
 EKHO fixture still needs recognition and cross-relationship evidence.
 D/U and all release restrictions unchanged.
+
+### Phase 282 — special payment windows across successive employment
+
+Reuse phase 264 and 273–274 conditional eligibility, distinct-payment and
+historical ceiling hypotheses for contiguous, independently established
+ordinary coverage. Crossing payments must not intersect an absence or
+competing special insurance. Scope the affected payment and all ordinary
+owners separately; do not allocate bases, reconstruct payer identity or
+infer insured days. The phase-280 broad label retains its exact contribution
+corroboration and 2010–12 interval, with the same crossing confirmation.
+No change to the actual legal rules, contribution settlement uncertainty,
+pre-1997 exclusion or 2020 timing boundary. See PREPARATION-ARCHITECTURE.

@@ -8253,3 +8253,78 @@ test('phase 280 differently labelled overlapping payments still require distinct
   const l=otherWorkCareer(2011,'mandate'),m=l.earnings.find(e=>e.category==='other-work');l.earnings.push({...m,category:'contractor',serial:999,start:'2011-03-15',end:'2011-04-30',contributionBase:100000,paidPensionContribution:10000});
   const r=get(l),c=composedMandatePreparation(r,year(r,2011));assert.ok(c);assert.equal(c.trace.mandateBase,350000);assert.equal(c.trace.overlappingMandatePayments,2);assert.ok(c.scopes.some(s=>s.rule==='distinct-overlapping-mandate-payments'));assert.equal(c.row.days,365);
 });
+
+// Phase 282: payment-only mandate/EKHO envelopes span consecutive ordinary
+// owners without splitting money or adding insurance/earning days.
+const specialCrossRule='special-payment-cross-relationship';
+function specialCrossCareer(y,family) {
+  const l=partitionWageCareer(y,family),a=l.earnings.find(e=>e.start===`${y}-01-01`),b=l.earnings.find(e=>e.serial===986),i=l.insurance.find(i=>i.start===a.start);
+  Object.assign(i,{end:a.end,recognisedDays:days(a.start,a.end)});l.insurance.push(insurance(b));
+  for(const e of l.earnings.filter(e=>['contractor','ekho'].includes(e.category)))Object.assign(e,{start:`${y}-06-01`,end:`${y}-08-31`});
+  // Avoid the 2020 rate boundary for the positive case; use a different
+  // ordinary relationship boundary for that year's first-half mandate.
+  if(y===2020) {
+    a.end=i.end='2020-03-31';i.recognisedDays=91;a.regular=900000;
+    b.start='2020-04-01';b.regular=2700000;
+    const j=l.insurance.find(i=>i.serial===b.serial&&i.start==='2020-07-01');j.start=b.start;j.recognisedDays=275;
+    for(const e of l.earnings.filter(e=>['contractor','ekho'].includes(e.category)))Object.assign(e,{start:'2020-02-01',end:'2020-06-30'});
+  }
+  resetComposedService(l);return l;
+}
+for(const family of ['mandate','ekho','mixed'])for(const y of [2012,2018,2021])test(`phase 282 ${family} cross-relationship payment ${y}`,()=>{
+  const l=specialCrossCareer(y,family),r=get(l),entry=year(r,y),prepare=phase269Prepare[family],c=prepare(r,entry);
+  assert.ok(c,JSON.stringify(entry.issues));assert.equal(c.trace.specialCrossRelationship,true);assert.equal(c.trace.salary,3600000);assert.equal(c.row.days,days(`${y}-01-01`,`${y}-12-31`));
+  const s=c.scopes.find(s=>s.rule===specialCrossRule);assert.ok(s);assert.equal(s.sources.filter(s=>s.table==='insurance').length,2);assert.equal(s.sources.filter(s=>s.table==='earnings').length,family==='mixed'?2:1);
+  assert.equal(c.trace.monetaryCells.length,entry.sources.length*monetaryFields.length);
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(t=>t!==s))),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a),result=estimatePdfComparison(r,a);assert.equal(p.status,'prepared');assert.ok(p.assumptions.includes('confirmed-special-payment-cross-relationship'));assert.equal(result.status,'calculated');assert.equal(p.input.amountServiceDays,r.recognisedDays);assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,a));
+  // Separate reference: same two owners, special records wholly inside one.
+  const q=structuredClone(l);for(const e of q.earnings.filter(e=>['contractor','ekho'].includes(e.category)))e.start=`${y}-07-01`;
+  const ref=get(q),d=prepare(ref,year(ref,y));assert.ok(d);assert.deepEqual(c.row,d.row);assert.ok(!d.scopes.some(s=>s.rule===specialCrossRule));
+  const expected=estimatePdfComparison(ref,accepted(ref,...d.scopes));assert.equal(expected.status,'calculated');assert.deepEqual(result.result.simplified,expected.result.simplified);assert.deepEqual(result.result.detailed.calculation,expected.result.detailed.calculation);
+});
+for(const family of ['mandate','ekho','mixed'])for(const [name,mutate] of [
+  ['one-day uninsured gap',(l,a,b)=>{b.start='2018-07-02';const i=l.insurance.find(i=>i.serial===b.serial&&i.start==='2018-07-01');i.start=b.start;i.recognisedDays--; }],
+  ['unreconciled recognition',(l,a,b)=>{l.insurance.find(i=>i.start===a.start).recognisedDays--;}],
+  ['absence in payment window',(l,a,b)=>{l.earnings.push(wage(2018,{serial:999,category:'unpaid',unpaidLeave:true,start:'2018-06-10',end:'2018-06-12',regular:null,unpaidDays:3}));l.insurance.find(i=>i.start===a.start).recognisedDays-=3;}],
+  ['insufficient first wage',(l,a,b)=>{a.regular=1;}],
+])test(`phase 282 ${family} rejects ${name}`,()=>{
+  const l=specialCrossCareer(2018,family);mutate(l,l.earnings.find(e=>e.start==='2018-01-01'),l.earnings.find(e=>e.serial===986));resetComposedService(l);const r=get(l);assert.equal(phase269Prepare[family](r,year(r,2018)),undefined);
+});
+for(const family of ['mandate','mixed'])test(`phase 282 ${family} 2020 preserves timing and rejects July crossing`,()=>{
+  const l=specialCrossCareer(2020,family),prepare=phase269Prepare[family];let r=get(l),c=prepare(r,year(r,2020));assert.ok(c);assert.equal(c.trace.oldLawBase,c.trace.mandateBase);assert.equal(c.row.days,366);assert.ok(c.scopes.some(s=>s.rule===specialCrossRule));
+  l.earnings.find(e=>e.category==='contractor').end='2020-07-01';r=get(l);assert.equal(prepare(r,year(r,2020)),undefined);
+});
+test('phase 282 mixed 2011 broad overlapping payments across owners retain classification and two separate scopes',()=>{
+  const l=specialCrossCareer(2011,'mixed'),m=l.earnings.find(e=>e.category==='contractor');m.category='other-work';m.paidPensionContribution=Math.round(m.contributionBase/10);
+  l.earnings.push({...m,serial:997,start:'2011-05-01',end:'2011-07-31',contributionBase:100000,paidPensionContribution:10000});
+  const r=get(l),copy=structuredClone(r),c=composedMixedRegimePreparation(r,year(r,2011));assert.ok(c);assert.equal(c.trace.overlappingMandatePayments,2);assert.equal(c.trace.specialCrossRelationship,true);assert.ok(c.trace.assumedOtherWorkRegime);assert.equal(c.row.days,365);assert.ok(c.scopes.some(s=>s.rule===otherWorkRule));assert.ok(c.scopes.some(s=>s.rule==='distinct-overlapping-mandate-payments'));assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');assert.deepEqual(r,copy);
+});
+test('phase 282 original 2011 fixture still fails general preparation',()=>{
+  const r=get(mixedEkho2011Career());assert.equal(composedMixedRegimePreparation(r,year(r,2011)),undefined);assert.equal(estimatePdfComparison(r,[2011]).status,'calculated');
+});
+for(const y of [2007,2008])test(`phase 282 mixed ${y} original EKHO base ceiling across owners`,()=>{
+  const l=specialCrossCareer(y,'mixed');l.earnings=l.earnings.filter(e=>e.category!=='casual-employment');
+  const e=l.earnings.find(e=>e.category==='ekho'),m=l.earnings.find(e=>e.category==='contractor');
+  // 20 days across the boundary: original EKHO base uses half before 2008.
+  Object.assign(e,{start:`${y}-06-21`,end:`${y}-07-10`,contributionBase:20*mixedDailyCeiling(y)*(y===2007?2:1)});e.paidPensionContribution=Math.round(e.contributionBase*(y===2007?.04:.039));
+  m.contributionBase=100000;
+  let r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c);assert.ok(c.scopes.some(s=>s.rule===specialCrossRule));assert.equal(c.row.capDays,c.row.days);
+  e.contributionBase++;r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,y)),undefined);
+});
+test('phase 282 mixed shared annual cap remains binding across owners',()=>{
+  const l=specialCrossCareer(2012,'mixed'),a=l.earnings.find(e=>e.start==='2012-01-01'),b=l.earnings.find(e=>e.serial===986),e=l.earnings.find(e=>e.category==='ekho'),m=l.earnings.find(e=>e.category==='contractor');
+  a.regular=182*21700;b.regular=184*21700-e.contributionBase-m.contributionBase;
+  let r=get(l),c=composedMixedRegimePreparation(r,year(r,2012));assert.ok(c);assert.equal(c.row.capDays,366);assert.equal(c.trace.historicalCeiling,366*21700);
+  b.regular++;r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2012)),undefined);
+});
+test('phase 282 mixed does not broaden EFO cross-relationship envelope',()=>{
+  const l=specialCrossCareer(2021,'mixed'),e=l.earnings.find(e=>e.category==='casual-employment');Object.assign(e,{start:'2021-06-30',end:'2021-07-01'});const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2021)),undefined);
+});
+for(const family of ['mandate','ekho','mixed'])test(`phase 282 ${family} UI discloses cross-relationship hypothesis`,async()=>{
+  const r=get(specialCrossCareer(2012,family)),view=await renderPreview(r),label={mandate:'megbízás feltételes számítása',ekho:'EKHO feltételes számítása',mixed:'vegyes keresetek feltételes számítása'}[family];
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent===`2012: ${label}`);assert.ok(action);assert.match(previewText(view),/a jogviszonyok között nem osztjuk fel/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/a jogviszonyok között nem osztjuk fel/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

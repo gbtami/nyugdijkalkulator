@@ -1,3 +1,4 @@
+import {ordinaryEnvelopeOwners} from './special-cross-relationship.js';
 import type {SourceRecords} from './source-records.js';
 import type {EarningsRow} from './registry-layout.js';
 import type {AssumptionScope} from './preparation-contracts.js';
@@ -18,10 +19,9 @@ export function assumedOtherWorkPayments(year:number,sources:SourceRecords):{ear
       r.paidPensionContribution!==roundProduct(r.contributionBase,year===2010?95:100,1000)||
       ![r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.unpaidDays].every(emptyOrZero)||
       r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.cooperativeSubtype||r.casualEmploymentEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit||r.unpaidLeave||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit)return;
-    const owners=sources.insurance.filter(i=>i.start<=r.start&&r.end<=i.end);
-    if(owners.length!==1)return;
-    const i=owners[0]!;
-    refs.set(`insurance/${i.page}/${i.serial}`,{table:'insurance',page:i.page,serial:i.serial});
+    const owners=ordinaryEnvelopeOwners(year,r,sources.insurance);
+    if(!owners)return;
+    for(const i of owners)refs.set(`insurance/${i.page}/${i.serial}`,{table:'insurance',page:i.page,serial:i.serial});
     refs.set(`earnings/${r.page}/${r.serial}`,{table:'earnings',page:r.page,serial:r.serial});
   }
   // Local calculation view only; the original source snapshot is unchanged.

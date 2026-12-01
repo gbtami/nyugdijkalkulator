@@ -1058,3 +1058,13 @@ ambiguous ownership and invalid source geometry before counting days. Preserve
 classified sickness and fully paid reference calculations, capped restrictions,
 service reconciliation and dedicated legacy/composed paths. No new rule,
 evidence upgrade or adapter retirement; see PARTIAL-INSURANCE.
+
+### Phase 282 — special-income envelopes spanning successive employment
+
+Add a shared contiguous ordinary coverage screen and record-scoped crossing
+hypothesis for payment-only ordinary mandate and EKHO envelopes, including
+corroborated 2010–12 other-work and distinct overlapping mandates. No money
+allocation or new days; preserve historical cap, contribution transition,
+absence and separate-insurance guards. Existing standalone cross-job EKHO
+now requires the explicit scope. Retain original 2011 legacy fixture and
+all release restrictions; see PREPARATION-ARCHITECTURE and LEGAL-EVIDENCE.

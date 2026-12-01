@@ -507,3 +507,14 @@ No automatic relabelling or independent service. Original 2010 mandate and
 2011 EKHO fixtures still require separate compatibility work; in particular,
 the 2011 cross-owner special payment windows and recognition discrepancy are
 not resolved. All seven legacy families retained. See CONTRACTUAL-ELIGIBILITY.
+
+### Phase 282 — special-income envelopes spanning successive employment
+
+The shared crossing scope now supports payment-only mandate and EKHO
+records across contiguous independently prepared ordinary relationships;
+corroborated other-work records (2010–12) and distinct overlapping mandate
+payments may use it with their additional scopes. The original 2011 fixture
+still has the full-recognition/leave conflict and cross-owner wage/absence
+combination. Crossing payments intersecting absence dates are deliberately
+not supported. Retain all seven legacy assumption families; equivalent
+synthetic annual rows and pension calculations are software evidence only.
