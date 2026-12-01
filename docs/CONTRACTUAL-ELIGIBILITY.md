@@ -393,3 +393,52 @@ infer insured days. The phase-280 broad label retains its exact contribution
 corroboration and 2010–12 interval, with the same crossing confirmation.
 No change to the actual legal rules, contribution settlement uncertainty,
 pre-1997 exclusion or 2020 timing boundary. See PREPARATION-ARCHITECTURE.
+
+## Phase 289 — unresolved other-work contribution discrepancies
+
+Rechecked on 2026-12-01: old Tbj [2010-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.41)
+and [2010-03-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.42),
+§§19(2)–(3), 24(2)–(4), 25/A, 31(1)–(3),(7), 33(1)–(2), and
+[2010 CI §§1–2,6](https://njt.jog.gov.hu/jogszabaly/2010-101-00-00)
+(promulgated November 2, effective November 3, with the contribution
+transition expressly applying to liabilities due from November 1).
+For the existing 2010-01-11–2010-12-31 standard-mandate preparation window
+and 2026 award preview, the ordinary pension component is 9.5%. Before
+the private-fund transition the corresponding state component for members
+was 1.5%, with a separate 8% membership fee; for 2010 liabilities falling
+due November 1 onward the components become 9.5% and 0%. This is a
+liability-due-date boundary, not a proof of payment timing from a source
+interval. Do not extrapolate the transition's original 2011 end date or
+rate into later amended law. Tbj §31(3) concerns the cash health contribution,
+not a reduction of the pension rate; §31(7) exempts specified professional
+service members' additional income from pension contribution. §§24 and 31
+provide a shared ceiling and refund rules. These are possible alternative
+contexts, not proof that any one applies to the reported records.
+
+The nine remaining synthetic legacy-only samples all have a 200,000 HUF
+base and a 1 HUF contribution (rather than the ordinary 19,000 HUF), across
+three bonus values and three recognition-deficit counts. They are below
+the assumed annual and payment-window caps and do not establish any special
+status, settlement, alternate contribution base or separate fee. A genuine
+1.5% state-only amount would be 3,000 HUF on that base, not 1 HUF. No
+inference of private-fund status from the amount alone; the modern PDF
+field mapping, payment-level rounding and actual refund/settlement are
+unverified. Reported contributions are corroboration, not the statutory
+pension netting deduction (Tny §22(6), [2026 text](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)).
+
+Extract the existing Phase 280 exact rounded standard-rate screen into
+`hasStandardOtherWorkContribution()` and reuse it in the legacy 2010
+concurrent mandate adapter, without changing its other guards or the
+composed 2010–12 screen. A positive mismatch with otherwise valid inputs
+now reports `mandate-contribution-unresolved` (amount-free diagnostic).
+Retain earlier structural and ceiling failure precedence. No tolerance,
+rate inference, omitted income or alternative deduction. Reject even under
+legacy year-only or source-scoped confirmation; do not offer a conditional
+calculation through that adapter. Test private-fund component/fee amounts,
+one-forint mismatches, exact rounding boundaries, deficit and no-deficit
+cases, source immutability, UI and coverage audit. Actual alternative
+regimes may be valid but remain unresolved without appropriate evidence.
+The separate 2011 legacy mixed EKHO adapter is not changed here and its
+other-work evidence requires its own retirement audit. D/U unchanged;
+no new statutory formula, full historical amendment audit, independent
+award validation, authentic-document claim or public release approval.

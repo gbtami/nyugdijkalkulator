@@ -691,3 +691,21 @@ not offer its unreduced fallback in the UI for an available reduced pooled
 case. The nine 2010 other-work contribution discrepancies are next; do
 not relax the corroboration screen solely to retire the adapter. All seven
 legacy families remain. No release approval or evidence status promotion.
+
+## Phase 289 — other-work contribution discrepancies
+
+Close the nine remaining legacy-only cases by refusing unresolved
+other-work contribution evidence in the legacy 2010 mandate adapter,
+using the same exact rounded standard component as Phase 280 composition.
+See CONTRACTUAL-ELIGIBILITY Phase 289 for private-fund, exemption,
+ceiling/settlement and source-field limitations. All nine synthetic cases
+report 1 HUF on a 200,000 HUF base; no alternative regime is established.
+The 290-input matrix now contains 47 both with amount-service parity,
+six both with intentional composed reduction, zero legacy-only, 28
+composed-only and 209 neither. No previously common sampled case is lost;
+all six original numerical checkpoints remain. The change deliberately
+withholds uncorroborated legacy estimates, not a new coverage claim.
+All seven legacy families remain. Next: reassess the full dispatch and
+acceptance surfaces and additional unsampled legacy cases before retiring
+the concurrent mandate adapter; do not infer exhaustive coverage from a
+finite synthetic matrix. Audit the separate legacy EKHO family later.

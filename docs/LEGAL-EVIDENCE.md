@@ -999,3 +999,18 @@ API does not implement this reduction; the UI no longer offers the old
 fallback when the scoped pooled calculation reduces service. Historical
 insurance and exception evidence, official comparison and authentic
 PDF validation remain unresolved. No public release approval.
+
+Phase 289 **ORD-38 / ORD-42 (D conservative corroboration; U for actual
+alternative regime and source semantics)**: old Tbj §§19,24,25/A,31,33
+and 2010 CI §§1–2,6 provide historical contribution context for the 2010
+income / 2026 award preview. See CONTRACTUAL-ELIGIBILITY Phase 289 for
+exact historical texts and liability-due-date boundary. Share the existing
+Phase 280 rounded standard state-component screen with the legacy 2010
+mandate adapter. A mismatch does not establish private-fund membership,
+exemption, settlement, actual eligibility or PDF field meaning. The
+observed contribution is not a deduction input under Tny §22(6). No
+new rate, broad classification or tolerance; no source-scoped or year-only
+bypass of this check. Nine contradictory synthetic samples now fail both
+paths; existing original checkpoints unchanged. Other valid but unresolved
+regimes, the separate mixed EKHO adapter, full amendment chain, authentic
+field semantics and independent validation remain open. No release approval.

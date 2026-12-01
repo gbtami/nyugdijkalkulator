@@ -8456,9 +8456,9 @@ test('phase 283 2010 bonus and unidentified deficit domain',()=>{
     if(variant==='mandate-reduced-cap'){m.contributionBase=4800000;m.paidPensionContribution=456000;}
     const outcome=mandateAuditOutcome(l,2010);counts[outcome]=(counts[outcome]??0)+1;byVariant[variant]??={};byVariant[variant][outcome]=(byVariant[variant][outcome]??0)+1;
   }
-  assert.deepEqual(counts,{both:9,neither:45,'legacy-only':9});
+  assert.deepEqual(counts,{both:9,neither:54});
   assert.deepEqual(byVariant.normal,{both:9});
-  assert.deepEqual(byVariant['contradictory-contribution'],{'legacy-only':9});
+  assert.deepEqual(byVariant['contradictory-contribution'],{neither:9});
   for(const variant of ['transition','missing-contribution','duplicate-ref','below-minimum','mandate-reduced-cap'])assert.deepEqual(byVariant[variant],{neither:9});
 });
 
@@ -8774,4 +8774,36 @@ for(const [gross,amount,threshold] of [[700000,341,false],[749999,365,false],[75
     assert.match(text,new RegExp(`Feltételezett arányos szolgálatiidő-csökkentés: ${365-amount} nap`));
     assert.match(text,amount<365?/szolgálati idő: 19 év 346 nap/:/szolgálati idő: 20 év 5 nap/);
   } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Phase 289: no speculative alternative regime from the broad source label.
+// A private-fund rate, possible separate fee, rounding difference or tiny
+// positive amount cannot bypass the shared standard-contribution screen.
+for(const contribution of [1,3000,16000,18999,19001,20000])for(const extra of [0,4])test(`phase 289 other-work contribution ${contribution}, deficit ${extra} stays unresolved`,async()=>{
+  const l=mixed2010UnexplainedCareer(extra),m=l.earnings.at(-2);m.paidPensionContribution=contribution;
+  const r=get(l),copy=structuredClone(r),entry=year(r,2010);
+  assert.equal(concurrentMandateScenario(r,entry),undefined);
+  assert.equal(composedMandatePreparation(r,entry),undefined);
+  assert.equal(composedMixedRegimePreparation(r,entry),undefined);
+  const d=year(blockedYearProbe(r),2010);
+  assert.equal(d.mandate2010ScenarioCheck,'mandate-contribution-unresolved');
+  assert.equal(d.concurrentMandateScenarioAvailable,false);
+  assert.ok(!('paidPensionContribution' in d));
+  const scope=legacyAuditScope(r,2010,'concurrent-mandate');
+  for(const a of [[2010],{confirmations:[],legacyYears:[2010]},accepted(r,scope)]) {
+    assert.equal(year(prepareSimplifiedPdf(r,a),2010).status,'unavailable');
+    assert.equal(estimatePdfComparison(r,a).status,'unavailable');
+  }
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+  const view=await renderPreview(r);
+  assert.equal(!!previewFind(view,n=>n.tag==='button'&&['Megbízási jövedelem feltételes számítása','2010: megbízás feltételes számítása'].includes(n.textContent)),false);
+  assert.deepEqual(r,copy);
+});
+// An exact rounded rate remains a screen, not proof; neither path uses the
+// observed contribution as a replacement for statutory notional deductions.
+for(const [base,contribution,available] of [[200000,19000,true],[200001,19000,true],[200005,19000,true],[200006,19001,true],[200006,19000,false]])test(`phase 289 rounded other-work corroboration ${base}/${contribution}`,()=>{
+  const l=mixed2010Career(),m=l.earnings.at(-2);Object.assign(m,{contributionBase:base,paidPensionContribution:contribution});
+  const r=get(l),entry=year(r,2010),old=concurrentMandateScenario(r,entry),next=composedMandatePreparation(r,entry);
+  assert.equal(!!old,available);assert.equal(!!next,available);
+  if(available){const {capDays,...row}=next.row;assert.deepEqual(row,old.row);assert.equal(next.trace.mandateBase,base);}
 });

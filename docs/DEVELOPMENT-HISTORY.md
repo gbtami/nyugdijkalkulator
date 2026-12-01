@@ -1142,3 +1142,18 @@ with intentional service divergence, not pension parity. Add independent
 ratio, rounding, leap-year, cumulative-reduction, multiplier, UI and
 acceptance regressions. See PROPORTIONAL-SERVICE, LEGAL-EVIDENCE and
 LEGACY-RETIREMENT for boundaries; release/export restrictions unchanged.
+
+### Phase 289 — other-work contribution discrepancies
+
+Recheck 2010 state/private-fund pension components, the November due-date
+transition, health-only 36-hour exemption, special service exemption and
+shared cap/refund rules. Do not infer the cause of an unsupported reported
+ratio. Reuse the Phase 280 corroboration screen in the legacy 2010 mandate
+adapter; preserve existing diagnostic precedence and add an amount-free
+unresolved-contribution reason. Test both acceptance contracts and UI,
+coverage audit, exact rounding and original checkpoints. The 290-input
+matrix now has zero legacy-only cases, nine intentional new rejections,
+and six intentional amount-service divergences from Phase 288. This is
+not exhaustive proof of retirement readiness; retain seven adapters and
+all legal/release restrictions. See CONTRACTUAL-ELIGIBILITY, LEGAL-EVIDENCE
+and LEGACY-RETIREMENT.

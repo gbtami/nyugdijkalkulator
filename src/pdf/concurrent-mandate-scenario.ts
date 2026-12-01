@@ -5,6 +5,7 @@ import type {SourceRow} from './registry-layout.js';
 import {proportionalPeriodService} from './proportional-service.js';
 import {sourceRecordsForYear} from './source-records.js';
 import {annualSourceRefs,preparationScopeValid} from './preparation-contracts.js';
+import {hasStandardOtherWorkContribution} from './other-work-composition.js';
 
 import {DAY_MS as DAY,emptyOrZero as zero,positiveMoney as positive,inclusiveSpan as span,withinCalendarYear as valid} from './preparation-evidence.js';
 const allowed:readonly ReviewCode[]=['insured-income-regime','contribution-base','contractual-coverage-unconfirmed','overlapping-earnings'];
@@ -84,6 +85,7 @@ type Mandate2010Failure=
   |'primary-wage-minimum'
   |'mandate-window'
   |'mandate-fields'
+  |'mandate-contribution-unresolved'
   |'mandate-reduced-cap'
   |'annual-reduced-cap';
 
@@ -154,5 +156,8 @@ function concurrent2010Scenario(review:RegistryReview,entry:AnnualReview,reportF
   if(m.contributionBase>dailyLimit*conservativeMandateDays)return fail('mandate-reduced-cap');
   const regular=salary+m.contributionBase,annualLimit=dailyLimit*days;
   if(!positive(regular)||!Number.isSafeInteger(bonus)||regular+bonus>annualLimit)return fail('annual-reduced-cap');
+  // The broad other-work label alone cannot establish the assumed standard
+  // regime. Retain the earlier structural/cap diagnostic precedence.
+  if(!hasStandardOtherWorkContribution(year,m))return fail('mandate-contribution-unresolved');
   return {row:{year,regular,bonus,exempt:0,days,capAlreadyApplied:true},trace:{salary,mandateBase:m.contributionBase,records:1,days,dailyLimit,annualLimit,unpaidLeaveDays:span(a),salaryBonus:bonus,mandateOverlapsLeave:overlap>0,unexplainedExcludedDays}};
 }
