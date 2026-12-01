@@ -303,3 +303,14 @@ obtained. The generic MÁK online form lacks a separate EFO deduction field,
 so matching its ordinary gross input cannot distinguish these interpretations.
 Defer further speculative EFO netting changes pending better evidence and
 prioritise other reusable applicant-relevant components. Release gates unchanged.
+
+## Phase 263 — legacy adapter retirement
+
+The old year-limited concurrent EFO scenario is retired in favour of the
+existing general component. The scoped assumptions, dated base references,
+ordinary-floor and historical ceiling screens, provisional independent-day
+interpretation and simplified annual netting are unchanged. Old year-only
+confirmations no longer authorise EFO. See [LEGACY-RETIREMENT](LEGACY-RETIREMENT.md)
+for the compatibility boundary and synthetic regression comparisons. No
+new legal evidence or MÁK export permission; the open pension-specific
+netting question remains unresolved.

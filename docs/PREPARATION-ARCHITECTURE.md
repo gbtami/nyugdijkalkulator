@@ -705,3 +705,18 @@ No new statutory rate, award rule, independent legal validation, authentic
 PDF observation or release permission. Preserve the phase 261 historical
 mandate cap discrepancy and all legacy adapters. Next: EFO retirement audit
 and compatibility work only after these corrective checks.
+
+### Phase 263 — retire legacy concurrent EFO
+
+The single-family EFO path now exclusively uses `composedEfoPreparation`
+with exact component scopes. Remove the old narrow annual adapter and
+`concurrent-efo` legacy rule ID; move the trace definition into the composed
+module with mandatory ledger and floor fields. Keep stable diagnostic and
+result status names to avoid unnecessary downstream migrations. Do not
+convert a year-only or old record token into new scopes. Other legacy
+acceptance contracts remain unchanged. The private official export guard
+continues to reject EFO; the hypothetical coverage audit already uses the
+scoped path. See [LEGACY-RETIREMENT](LEGACY-RETIREMENT.md#phase-263--concurrent-efo-retired)
+for the pre-removal synthetic matrix, frozen calculation checkpoints and
+explicitly rejected malformed old-domain records. No new legal rule or
+release approval. Nine legacy assumption families remain.

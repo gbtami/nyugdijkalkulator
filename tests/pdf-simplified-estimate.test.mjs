@@ -4150,25 +4150,29 @@ function concurrentEfoFixture(y=2021) {
   layout.earnings.push(efo);
   return {layout,efo};
 }
+function efoConfirmation(r,y) {
+  const c=composedEfoPreparation(r,year(r,y));assert.ok(c,'composed EFO available');
+  return accepted(r,...c.scopes);
+}
 for(const y of [2017,2021,2022])test(`EFO pension base and ordinary wage use the same calendar days in ${y} only by explicit confirmation`,()=>{
   const {layout}=concurrentEfoFixture(y),r=get(layout);
   assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
   assert.equal(blockedYearProbe(r).years.find(e=>e.year===y).concurrentEfoScenarioAvailable,true);
-  const p=prepareSimplifiedPdf(r,[y]),e=year(p,y);
+  const acceptance=efoConfirmation(r,y),p=prepareSimplifiedPdf(r,acceptance),e=year(p,y);
   assert.equal(p.status,'prepared');assert.equal(e.status,'concurrent-efo-scenario');
   assert.deepEqual(e.row,{year:y,regular:3605480,bonus:40000,exempt:0,days:365});
   assert.equal(e.trace.efoBase,5480);assert.equal(e.trace.efoDays,2);
   assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
   assert.ok(p.assumptions.includes('confirmed-concurrent-efo-scenario'));
-  const estimate=estimatePdfComparison(r,[y]);assert.equal(estimate.status,'calculated');
+  const estimate=estimatePdfComparison(r,acceptance);assert.equal(estimate.status,'calculated');
   assert.equal(estimate.result.detailed.status,'conditional-calculated');
   assert.equal(estimate.result.detailed.years.find(e=>e.year===y).status,'simplified');
-  assert.throws(()=>privateMakFill(r,[y]),/EFO scenario/);
+  assert.throws(()=>privateMakFill(r,acceptance),/EFO scenario/);
 });
 test('EFO accepts the 1370 daily base and checks inclusive dates separately from contributions',()=>{
   const {layout,efo}=concurrentEfoFixture(2022);
   Object.assign(efo,{start:'2022-06-29',end:'2022-06-30',contributionBase:2740,paidPensionContribution:274});
-  const e=year(prepareSimplifiedPdf(get(layout),[2022]),2022);
+  const r=get(layout),e=year(prepareSimplifiedPdf(r,efoConfirmation(r,2022)),2022);
   assert.equal(e.status,'concurrent-efo-scenario');assert.equal(e.trace.efoBase,2740);assert.equal(e.trace.efoDays,2);
 });
 for(const [name,mutate] of [
@@ -4178,16 +4182,26 @@ for(const [name,mutate] of [
   ['extra remuneration',({efo})=>efo.regular=1000],
   ['ambiguous label',({efo})=>efo.category='ambiguous'],
   ['duplicate EFO row',({layout,efo})=>layout.earnings.push({...efo,serial:71})],
-  ['sickness',({layout})=>layout.earnings.push(wage(2022,{serial:72,category:'unpaid',sicknessBenefit:true,start:'2022-04-01',end:'2022-04-01',regular:null,unpaidDays:1}))],
   ['uncovered EFO days',({layout})=>{layout.insurance.find(i=>i.start==='2022-01-01').start='2022-04-01';}],
   ['low ordinary wage',({layout})=>layout.earnings.find(w=>w.start==='2022-01-01').regular=1000000],
 ])test(`EFO conditional scenario rejects ${name}`,()=>{
-  const f=concurrentEfoFixture(2022);mutate(f);
-  assert.equal(year(prepareSimplifiedPdf(get(f.layout),[2022]),2022).status,'unavailable');
+  const f=concurrentEfoFixture(2022);mutate(f);const r=get(f.layout);
+  assert.equal(composedEfoPreparation(r,year(r,2022)),undefined);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+  assert.equal(year(prepareSimplifiedPdf(r,[2022]),2022).status,'unavailable');
 });
-test('2020 EFO remains unsupported by the narrow concurrent annual-wage scenario',()=>{
-  const {layout}=concurrentEfoFixture(2020);
-  assert.equal(year(prepareSimplifiedPdf(get(layout),[2020]),2020).status,'unavailable');
+test('2020 full-year EFO requires scoped confirmation, never a year-only permission',()=>{
+  const {layout}=concurrentEfoFixture(2020),r=get(layout);
+  assert.equal(year(prepareSimplifiedPdf(r,[2020]),2020).status,'unavailable');
+  assert.equal(prepareSimplifiedPdf(r,efoConfirmation(r,2020)).status,'prepared');
+});
+test('previously legacy-rejected nonoverlapping exact sickness is handled by the existing EFO composition',()=>{
+  const {layout}=concurrentEfoFixture(2022);
+  layout.earnings.push(wage(2022,{serial:72,category:'unpaid',sicknessBenefit:true,start:'2022-04-01',end:'2022-04-01',regular:null,unpaidDays:1}));
+  const r=get(layout),p=prepareSimplifiedPdf(r,efoConfirmation(r,2022));
+  assert.equal(p.status,'prepared');assert.equal(year(p,2022).row.days,364);
+  assert.equal(p.input.serviceDays,7305);
+  assert.equal(year(prepareSimplifiedPdf(r,[2022]),2022).status,'unavailable');
 });
 
 // Phase 224: invented values, nested uncapped wage record and two exact anchors.
@@ -4229,41 +4243,45 @@ test('2019 nested wage refuses partial months, inadequate anchor wages, straddli
 // Phase 226: scope acceptance to independent assumptions, not a calendar year.
 const scope=(review,year,rule,sources=annualSourceRefs(review,year))=>({year,rule,sources});
 const accepted=(review,...scopes)=>({confirmations:scopes.map(s=>confirmPreparationAssumption(review,s))});
-test('scoped EFO and overlapping-wage confirmations are independently enforced through the annual preparer',()=>{
+test('scoped EFO and legacy overlapping-wage confirmations are independently enforced through the annual preparer',()=>{
   const a=concurrentEfoFixture(2021).layout,b=nested2019Career();
   a.earnings=a.earnings.filter(r=>!r.start.startsWith('2019')).concat(b.earnings.filter(r=>r.start.startsWith('2019')));
   a.insurance=a.insurance.filter(r=>!r.start.startsWith('2019')).concat(b.insurance.filter(r=>r.start.startsWith('2019')));
-  const r=get(a),efo=scope(r,2021,'concurrent-efo'),overlap=scope(r,2019,'overlapping-wages');
-  const onlyEfo=prepareSimplifiedPdf(r,accepted(r,efo)),onlyOverlap=prepareSimplifiedPdf(r,accepted(r,overlap));
+  const r=get(a),efo=composedEfoPreparation(r,year(r,2021)).scopes,overlap=scope(r,2019,'overlapping-wages');
+  const onlyEfo=prepareSimplifiedPdf(r,accepted(r,...efo)),onlyOverlap=prepareSimplifiedPdf(r,accepted(r,overlap));
   assert.equal(onlyEfo.status,'unavailable');assert.equal(year(onlyEfo,2021).status,'concurrent-efo-scenario');assert.equal(year(onlyEfo,2019).status,'unavailable');
   assert.equal(onlyOverlap.status,'unavailable');assert.equal(year(onlyOverlap,2021).status,'unavailable');assert.equal(year(onlyOverlap,2019).status,'overlapping-wage-scenario');
-  assert.deepEqual(prepareSimplifiedPdf(r,accepted(r,efo,overlap)),prepareSimplifiedPdf(r,[2019,2021]));
-  assert.deepEqual(estimatePdfComparison(r,accepted(r,efo,overlap)),estimatePdfComparison(r,[2019,2021]));
+  const combined=accepted(r,...efo,overlap);
+  assert.equal(prepareSimplifiedPdf(r,combined).status,'prepared');
+  assert.deepEqual(prepareSimplifiedPdf(r,combined),prepareSimplifiedPdf(r,{...accepted(r,...efo),legacyYears:[2019]}));
+  assert.equal(estimatePdfComparison(r,combined).status,'calculated');
+  assert.equal(prepareSimplifiedPdf(r,[2019,2021]).status,'unavailable');
 });
-test('same-year unrelated assumption does not unlock a legacy adapter',()=>{
-  const r=get(concurrentEfoFixture(2021).layout),efo=scope(r,2021,'concurrent-efo'),overlap=scope(r,2021,'overlapping-wages');
+test('same-year unrelated assumption does not unlock EFO or overlapping wages',()=>{
+  const r=get(concurrentEfoFixture(2021).layout),efo=composedEfoPreparation(r,year(r,2021)).scopes,overlap=scope(r,2021,'overlapping-wages');
   const acceptance=accepted(r,overlap);
   assert.equal(prepareSimplifiedPdf(r,acceptance).status,'unavailable');
-  assert.deepEqual(missingPreparationAssumptions(r,[efo,overlap],acceptance),[efo]);
-  assert.deepEqual(missingPreparationAssumptions(r,[efo,overlap],accepted(r,efo)),[overlap]);
-  assert.deepEqual(missingPreparationAssumptions(r,[efo,overlap],accepted(r,efo,overlap)),[]);
+  assert.deepEqual(missingPreparationAssumptions(r,[...efo,overlap],acceptance),efo);
+  assert.deepEqual(missingPreparationAssumptions(r,[...efo,overlap],accepted(r,...efo)),[overlap]);
+  assert.deepEqual(missingPreparationAssumptions(r,[...efo,overlap],accepted(r,...efo,overlap)),[]);
   const both=get({...concurrentEfoFixture(2021).layout,earnings:[...concurrentEfoFixture(2021).layout.earnings,wage(2021,{serial:81,start:'2021-01-01',end:'2021-02-28',regular:240000,paidPensionContribution:24000})]});
-  assert.equal(prepareSimplifiedPdf(both,accepted(both,scope(both,2021,'concurrent-efo'))).status,'unavailable');
+  const refs=annualSourceRefs(both,2021),hypothetical=efo.map(s=>scope(both,2021,s.rule,refs));
+  assert.equal(composedEfoPreparation(both,year(both,2021)),undefined);
+  assert.equal(prepareSimplifiedPdf(both,accepted(both,...hypothetical)).status,'unavailable');
   assert.equal(prepareSimplifiedPdf(both,accepted(both,scope(both,2021,'overlapping-wages'))).status,'unavailable');
-  // Even both legacy permissions cannot yet compose two incompatible annual adapters.
-  assert.equal(prepareSimplifiedPdf(both,accepted(both,scope(both,2021,'concurrent-efo'),scope(both,2021,'overlapping-wages'))).status,'unavailable');
+  assert.equal(prepareSimplifiedPdf(both,accepted(both,...hypothetical,scope(both,2021,'overlapping-wages'))).status,'unavailable');
 });
 test('scope includes the exact table-specific source set and belongs to one review session',()=>{
-  const r=get(concurrentEfoFixture(2021).layout),full=scope(r,2021,'concurrent-efo');
-  const partial=scope(r,2021,'concurrent-efo',full.sources.filter(s=>s.table==='earnings'));
-  assert.equal(prepareSimplifiedPdf(r,accepted(r,partial)).status,'unavailable');
-  const a=accepted(r,{...full,sources:[...full.sources].reverse()});
+  const r=get(concurrentEfoFixture(2021).layout),[full,floor]=composedEfoPreparation(r,year(r,2021)).scopes;
+  const partial={...full,sources:full.sources.filter(s=>s.table==='earnings')};
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,partial,floor)).status,'unavailable');
+  const a=accepted(r,{...full,sources:[...full.sources].reverse()},floor);
   assert.equal(prepareSimplifiedPdf(r,a).status,'prepared');
   assert.equal(prepareSimplifiedPdf(structuredClone(r),a).status,'unavailable');
   assert.equal(prepareSimplifiedPdf(r,structuredClone(a)).status,'unavailable');
   assert.throws(()=>accepted(r,{...full,sources:[...full.sources,full.sources[0]]}),/Invalid preparation assumption scope/);
   assert.throws(()=>accepted(r,{...full,sources:[{table:'insurance',page:999,serial:1}]}),/Invalid preparation assumption scope/);
-  assert.throws(()=>accepted(r,scope(r,2021,'concurrent-efo',[])),/Invalid preparation assumption scope/);
+  assert.throws(()=>accepted(r,{...full,sources:[]}),/Invalid preparation assumption scope/);
 });
 function efoAccountingFixture() {
   const r=get(concurrentEfoFixture(2021).layout),rows=sourceRecordsForYear(r,2021).earnings;
@@ -4275,7 +4293,7 @@ test('field ledger accounts for wages, bonus, statutory base and theoretical con
   const {r,rows,decisions}=efoAccountingFixture(),ledger=accountMonetaryCells(rows,decisions);
   assert.equal(ledger.status,'complete');assert.equal(ledger.cells.length,14);
   assert.deepEqual(ledger.totals,{regular:3605480,bonus:40000,exempt:0,deduction:0});
-  const p=prepareSimplifiedPdf(r,accepted(r,scope(r,2021,'concurrent-efo'))),row=year(p,2021).row;
+  const p=prepareSimplifiedPdf(r,efoConfirmation(r,2021)),row=year(p,2021).row;
   assert.deepEqual(row,{year:2021,regular:ledger.totals.regular,bonus:ledger.totals.bonus,exempt:ledger.totals.exempt,days:365});
   assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
   assert.deepEqual(accountMonetaryCells([...rows].reverse(),[...decisions].reverse()).totals,ledger.totals);
@@ -5169,11 +5187,22 @@ for(const [name,mutate] of [
   const l=generalEfoCareer(2018);mutate(l);const r=get(l);
   assert.equal(composedEfoPreparation(r,year(r,2018)),undefined);assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
 });
-test('migrated full-year EFO preserves legacy pension amount in old scenario years',()=>{
+test('retired EFO year-only and exact old tokens do not unlock any former scenario year',()=>{
   for(const y of [2017,2021,2022]) {
     const r=get(concurrentEfoFixture(y).layout),c=composedEfoPreparation(r,year(r,y));assert.ok(c);
-    const old=estimatePdfComparison(r,[y]),next=estimatePdfComparison(r,accepted(r,...c.scopes));
-    assert.deepEqual(next.result,old.result);
+    const old=scope(r,y,'concurrent-efo');
+    for(const a of [[y],{legacyYears:[y],confirmations:[]},accepted(r,old),{...accepted(r,old),legacyYears:[y]}]) {
+      assert.equal(prepareSimplifiedPdf(r,a).status,'unavailable');
+      assert.equal(estimatePdfComparison(r,a).status,'unavailable');
+    }
+    for(const required of c.scopes) {
+      const a={...accepted(r,old,...c.scopes.filter(s=>s!==required)),legacyYears:[y]};
+      assert.equal(prepareSimplifiedPdf(r,a).status,'unavailable',required.rule);
+    }
+    assert.throws(()=>privateMakFill(r,[y]),/Preparation unavailable/);
+    assert.throws(()=>privateModeComparison(r,[y]),/Comparison unavailable/);
+    assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+    assert.equal(estimatePdfComparison(r,efoConfirmation(r,y)).status,'calculated');
   }
 });
 
@@ -6741,7 +6770,6 @@ test('mixed overlap: matched EFO inside wages adds no divisor days, requires ove
 });
 
 // Phase 261: explicit legacy/composed path comparisons on synthetic fixtures.
-import {concurrentEfoScenario} from '../dist/pdf/concurrent-efo-scenario.js';
 import {ekhoScenario} from '../dist/pdf/ekho-scenario.js';
 import {concurrentMandateScenario} from '../dist/pdf/concurrent-mandate-scenario.js';
 const legacyAuditScope=(r,y,rule)=>({year:y,rule,sources:annualSourceRefs(r,y)});
@@ -6784,13 +6812,25 @@ function auditComparable(r,y,rule,legacy,composed) {
   assert.equal(next.trace.monetaryCells.length,sourceRecordsForYear(r,y).earnings.length*monetaryFields.length);
   return {old,next,p,q};
 }
-for(const y of [2017,2021,2022])test(`legacy retirement audit: EFO common case ${y}`,()=>{
-  const r=get(concurrentEfoFixture(y).layout),{old,next}=auditComparable(r,y,'concurrent-efo',concurrentEfoScenario,composedEfoPreparation);
-  assert.deepEqual(old.row,next.row);
-  assert.equal(old.trace.efoBase,next.trace.efoBase);
-  assert.equal(old.trace.efoDays,next.trace.efoDays);
-  assert.equal(old.trace.days,next.trace.days);
+// Frozen synthetic observations from phase 262, captured by executing the
+// old adapter before deletion. These are regression checkpoints, not MÁK data.
+for(const [y,final,valorised] of [[2017,274625,6187245],[2021,274580,4184598],[2022,274565,3560822]])test(`legacy retirement audit: frozen EFO calculation ${y}`,()=>{
+  const r=get(concurrentEfoFixture(y).layout),next=composedEfoPreparation(r,year(r,y));assert.ok(next);
+  const a=efoConfirmation(r,y),p=prepareSimplifiedPdf(r,a),e=estimatePdfComparison(r,a);
+  assert.equal(p.status,'prepared');assert.equal(e.status,'calculated');
+  assert.deepEqual(year(p,y).row,{year:y,regular:3605480,bonus:40000,exempt:0,days:365});
+  assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
+  assert.equal(next.trace.efoBase,5480);assert.equal(next.trace.efoDays,2);assert.equal(next.trace.days,365);
   assert.equal(next.trace.assumedOrdinaryFloor,y>=2020);
+  assert.equal(next.trace.monetaryCells.length,14);
+  assert.equal(e.result.detailed.status,'conditional-calculated');assert.equal(year(e.result.detailed,y).status,'simplified');
+  for(const calc of [e.result.simplified,e.result.detailed.calculation]) {
+    assert.equal(calc.final,final);
+    const annual=year({years:calc.annual},y);
+    assert.equal(annual.eligibleGross,3645480);assert.equal(annual.regularAfterContributions,2938466);
+    assert.equal(annual.bonusAfterContributions,32600);assert.equal(annual.tax,445660);
+    assert.equal(annual.net,2525406);assert.equal(annual.valorised,valorised);
+  }
 });
 for(const y of [2015,2016,2017,2018,2019,2020,2021])test(`legacy retirement audit: EKHO common case ${y}`,()=>{
   const r=get(ekhoCareer(y)),{old,next}=auditComparable(r,y,'ekho',ekhoScenario,composedEkhoPreparation);
@@ -6878,9 +6918,8 @@ test('legacy retirement audit: 2006 below ordinary wage screen still requires le
   assert.ok(concurrentMandateScenario(r,entry));assert.equal(composedMandatePreparation(r,entry),undefined);
 });
 
-test('legacy retirement audit: common EFO and EKHO rejection cases',()=>{
+test('legacy retirement audit: common EKHO rejection cases',()=>{
   for(const [y,rule,fixture,legacy,composed] of [
-    [2021,'concurrent-efo',()=>concurrentEfoFixture(2021).layout,concurrentEfoScenario,composedEfoPreparation],
     [2021,'ekho',()=>ekhoCareer(2021),ekhoScenario,composedEkhoPreparation],
   ])for(const mutate of [l=>l.earnings.at(-1).paidPensionContribution=null,l=>l.earnings.at(-1).regular=1,l=>l.earnings.push({...l.earnings.at(-1),serial:999})]) {
     const l=fixture();mutate(l);const r=get(l),entry=year(r,y);
@@ -6953,4 +6992,54 @@ test('handoff 261: private mode comparison distinguishes automatic and historica
   const modern=get(absenceCareer(2018,'leave','count')),a=privateModeComparison(modern);assert.deepEqual(a.confirmedYears,[]);assert.equal(a.comparisonBasis,'unchanged-baseline');assert.ok(Object.values(a.delta).every(n=>n===0));assert.equal(estimatePdfComparison(modern).result.detailed.status,'not-prepared');assert.equal(a.annual.find(y=>y.year===2018).preparation,'partial-insurance-baseline');assert.throws(()=>privateModeComparison(modern,[2018]),/Unmatched confirmation/);
   const historical=get(leave2000Career()),b=privateModeComparison(historical,[2000]);assert.deepEqual(b.confirmedYears,[2000]);assert.equal(b.comparisonBasis,'prepared-detailed');assert.equal(b.annual.find(y=>y.year===2000).preparation,'partial-insurance-baseline');assert.throws(()=>privateModeComparison(historical,[2000,2001]),/Unmatched confirmation/);
   for(const report of [a,b])assert.equal(report.annual.reduce((n,y)=>n+y.delta.valorised,0),report.delta.total);
+});
+
+// Phase 263: retain the valid old-domain matrix and reject malformed legacy
+// inputs. The old implementation was run against these variants before removal.
+for(const y of [2017,2021,2022])test(`retired EFO valid full-year source matrix ${y}`,()=>{
+  const minimum=({2017:127500*12,2021:161000+167400*11,2022:200000*12})[y];
+  for(const bonus of [null,0,1,40000])for(const paid of [1,364000])for(const variant of ['ordinary','minimum','two-payments','one-day']) {
+    const {layout,efo}=concurrentEfoFixture(y),w=layout.earnings.find(w=>w.start===`${y}-01-01`);
+    Object.assign(w,{bonus,paidPensionContribution:paid});
+    if(variant==='minimum')w.regular=minimum;
+    if(variant==='two-payments')layout.earnings.push({...efo,serial:71,start:`${y}-06-01`,end:`${y}-06-02`,contributionBase:2740,paidPensionContribution:274});
+    if(variant==='one-day')Object.assign(efo,{end:efo.start,contributionBase:1370,paidPensionContribution:137});
+    const r=get(layout),c=composedEfoPreparation(r,year(r,y));assert.ok(c,variant);
+    const base=variant==='two-payments'?8220:variant==='one-day'?1370:5480;
+    assert.deepEqual(c.row,{year:y,regular:w.regular+base,bonus:bonus??0,exempt:0,days:365});
+    assert.equal(c.trace.monetaryCells.length,variant==='two-payments'?21:14);
+    assert.equal(prepareSimplifiedPdf(r,efoConfirmation(r,y)).status,'prepared');
+  }
+});
+for(const y of [2017,2021,2022])test(`retired EFO rejects malformed old-domain source records ${y}`,()=>{
+  for(const variant of ['duplicate-ref','bad-ten-hour']) {
+    const {layout,efo}=concurrentEfoFixture(y);
+    if(variant==='duplicate-ref')layout.earnings.push({...efo,start:`${y}-06-01`,end:`${y}-06-02`,contributionBase:2740,paidPensionContribution:274});
+    else layout.insurance.find(i=>i.start===`${y}-01-01`).tenHourWorkdays=-1;
+    const r=get(layout);
+    assert.equal(composedEfoPreparation(r,year(r,y)),undefined,variant);
+    assert.equal(year(blockedYearProbe(r),y).concurrentEfoScenarioAvailable,false);
+    assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+    assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+  }
+});
+for(const y of [2017,2021,2022])test(`retired EFO UI exposes only the composed offer ${y}`,async()=>{
+  const r=get(concurrentEfoFixture(y).layout),view=await renderPreview(r);
+  const button=previewFind(view,n=>n.tag==='button'&&n.textContent===`${y}: EFO feltételes számítása`);assert.ok(button);
+  const combined=previewFind(view,n=>n.className==='primary pdf-scenario-primary');assert.ok(combined);
+  assert.match(previewText(view),/EFO-alapokat külön kifizetéseknek tekintjük/);
+  assert.match(previewText(view),/EFO külön nettósítása nem igazolt/);
+  if(y>=2020)assert.match(previewText(view),/havi járulékalapjának emelését külön feltételezésként kizárjuk/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {combined.click();assert.ok(previewFind(view.replacement,n=>n.className==='pdf-estimate-comparison'));}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+test('retired EFO preserves the 2021 common rejection controls',()=>{
+  for(const mutate of [l=>l.earnings.at(-1).paidPensionContribution=null,l=>l.earnings.at(-1).regular=1,l=>l.earnings.push({...l.earnings.at(-1),serial:999})]) {
+    const l=concurrentEfoFixture(2021).layout;mutate(l);const r=get(l);
+    assert.equal(composedEfoPreparation(r,year(r,2021)),undefined);
+    assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+    assert.equal(prepareSimplifiedPdf(r,accepted(r,scope(r,2021,'concurrent-efo'))).status,'unavailable');
+  }
 });

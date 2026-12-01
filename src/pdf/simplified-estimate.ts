@@ -1,10 +1,9 @@
 import {composedMixedRegimePreparation,type MixedRegimeTrace} from './mixed-regime-composition.js';
 import {composedEkhoPreparation} from './ekho-composition.js';
 import {composedMandatePreparation,type ComposedMandateTrace} from './mandate-composition.js';
-import {composedEfoPreparation} from './efo-composition.js';
+import {composedEfoPreparation,type ComposedEfoTrace} from './efo-composition.js';
 import {ordinaryAbsenceScope,ordinaryAbsencePreparation,type AbsenceFailure} from './ordinary-absence.js';
 import {legacyAssumptionAccepted,missingPreparationAssumptions,type PreparationAcceptance} from './preparation-contracts.js';
-import {concurrentEfoScenario,type ConcurrentEfoTrace} from './concurrent-efo-scenario.js';
 import {cooperativeScenario,type CooperativeScenarioTrace} from './cooperative-scenario.js';
 import {concurrentMandateScenario,type ConcurrentMandateTrace} from './concurrent-mandate-scenario.js';
 import {overlappingWageScenario,type OverlappingWageTrace} from './overlapping-wage-scenario.js';
@@ -51,7 +50,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'mixed-regime-scenario'; row:PensionRow; trace:MixedRegimeTrace}
   | {status:'composed-mandate-scenario'; row:PensionRow; trace:ComposedMandateTrace}
   | {status:'concurrent-mandate-scenario'; row:PensionRow; trace:ConcurrentMandateTrace}
-  | {status:'concurrent-efo-scenario'; row:PensionRow; trace:ConcurrentEfoTrace}
+  | {status:'concurrent-efo-scenario'; row:PensionRow; trace:ComposedEfoTrace}
   | {status:'overlapping-wage-scenario'; row:PensionRow; trace:OverlappingWageTrace}
   | {status:'ekho-scenario'; row:PensionRow; trace:EkhoScenarioTrace}
   | {status:'mixed-1998-scenario'; row:PensionRow; trace:Mixed1998Trace}
@@ -131,8 +130,6 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     if(composedEfo&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composedEfo.scopes,acceptance).length===0) {
       const {row,trace}=composedEfo;years.push({year,status:'concurrent-efo-scenario',row,trace});continue;
     }
-    const efo=legacyAssumptionAccepted(review,year,'concurrent-efo',acceptance)?concurrentEfoScenario(review,entry):undefined;
-    if(efo) {years.push({year,status:'concurrent-efo-scenario',...efo});continue;}
     const composedEkho='confirmations' in acceptance?composedEkhoPreparation(review,entry):undefined;
     if(composedEkho&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composedEkho.scopes,acceptance).length===0) {
       const {row,trace}=composedEkho;years.push({year,status:'ekho-scenario',row,trace});continue;

@@ -5,10 +5,15 @@ import {emptyOrZero,positiveMoney,inclusiveSpan,withinCalendarYear} from './prep
 import {combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship} from './ordinary-absence.js';
 import {ordinaryDailyCeiling} from './ordinary-money.js';
 import {efoIntervalBaseCandidates} from './casual-employment-reference.js';
-import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision} from './preparation-contracts.js';
-import type {ConcurrentEfoTrace} from './concurrent-efo-scenario.js';
+import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision,type AccountedMonetaryCell} from './preparation-contracts.js';
 import {reconciledConcurrentService} from './concurrent-baseline.js';
 import type {PensionRow} from '../pension.js';
+
+export interface ComposedEfoTrace {
+  salary:number;bonus:number;efoBase:number;efoDays:number;records:number;days:number;
+  monetaryCells:readonly AccountedMonetaryCell[];assumedOrdinaryFloor:boolean;
+  additionalEfoDays?:number;historicalCeiling?:{ordinaryGross:number;ordinaryDays:number;ordinaryLimit:number};
+}
 
 const special=(r:SourceRow)=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit;
 const absenceHint=(r:SourceRow)=>r.unpaidLeave||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit;
@@ -32,7 +37,7 @@ export function efoMonetaryComponent(r:EarningsRow):MonetaryDecision[]|undefined
  * service from an earnings row or proportionally reduce the EFO base. Counting
  * such earning days despite non-insured EFO status is a separate provisional
  * interpretation, not a verified statutory divisor rule. */
-export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ConcurrentEfoTrace;scopes:AssumptionScope[]}|undefined {
+export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ComposedEfoTrace;scopes:AssumptionScope[]}|undefined {
   const {year,issues}=entry;
   const capped=year>=2010&&year<=2012;
   if(year<2010||year>2026||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&(!reconciledConcurrentService(review,true,true,true)||review.concurrentService!.overlapYears.includes(year)))||entry.conditionalSources.length||

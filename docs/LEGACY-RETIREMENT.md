@@ -98,3 +98,64 @@ retirement. See [PREPARATION-ARCHITECTURE](PREPARATION-ARCHITECTURE.md#phase-262
 The EFO cross-year fix does not establish legacy compatibility or justify
 removing the separate modern floor confirmation. The mandate payment-window
 and minimum-wage discrepancies remain open.
+
+## Phase 263 — concurrent EFO retired
+
+The table above describes phase 261, not the current adapter inventory.
+`concurrent-efo` is now removed from `LegacyAssumptionRule`, leaving nine
+legacy rule IDs. Delete `concurrent-efo-scenario.ts`, the old dispatch,
+UI fallback and diagnostic fallback. The composed trace is owned by
+`efo-composition.ts`; complete monetary accounting and the ordinary-floor
+flag are required. The existing diagnostic/status names
+`concurrentEfoScenarioAvailable`, `concurrent-efo-scenario` and
+`confirmed-concurrent-efo-scenario` remain stable for downstream tools;
+they no longer indicate a year-only legacy assumption. Mixed EFO continues
+to use the existing mixed-regime component.
+
+### Compatibility boundary
+
+The old development-only acceptance contract is deliberately retired, not
+translated. A number array, `legacyYears`, an exact old `concurrent-efo`
+record token, or any combination of these cannot authorise EFO. A caller
+must display the current `composedEfoPreparation(review, entry).scopes` and
+obtain explicit acceptance before issuing each scoped confirmation. In the
+modern multi-month wage case this includes `composed-efo-ordinary-floor`
+separately. The existing browser offer already follows this policy. The
+hypothetical local coverage audit may evaluate existing scopes, but does
+not constitute applicant acceptance. The year-only private CLI is not a
+scope acceptance API; EFO export to the official form remains blocked even
+with valid component confirmations. Other legacy adapters are unaffected.
+
+Before removal, a local synthetic matrix compared 384 variations: the three
+old years, four bonus values (blank, zero, 1, 40,000), four ordinary paid
+contribution values (1, 364,000, zero, blank), and eight source variations
+(ordinary, exact annual minimum, minimum minus one, two payments, duplicate
+source reference, negative workday count, missing EFO evidence flag,
+one-day payment). The old path accepted 144; 96 were accepted by both with
+identical prepared rows. All 48 old-only cases had duplicate source IDs
+or negative ten-hour workday counts. These malformed records must remain
+blocked; do not broaden monetary ownership or accept impossible workdays.
+104 cases were composed-only and 136 neither. These are sampled software
+observations, not a proof of legal coverage. The composed-only domain was
+already present before retirement and is not expanded in this phase.
+
+Retain the 96 valid sampled old-domain cases and malformed-source controls
+as regressions; preserve previous rejection controls and test exact
+sickness outside EFO dates on the already-existing composed path. Freeze
+actual phase 262 synthetic calculation checkpoints before deleting the old
+implementation (no self-comparison through the new engine):
+
+| EFO year | Annual eligible gross | Annual net | Valorised net | Simplified/detailed final |
+|---|---:|---:|---:|---:|
+| 2017 | 3645480 | 2525406 | 6187245 | 274625 |
+| 2021 | 3645480 | 2525406 | 4184598 | 274580 |
+| 2022 | 3645480 | 2525406 | 3560822 | 274565 |
+
+All use the invented full-year ordinary wage plus 5,480 EFO base, 365
+annual divisor days and 7,305 entitlement and amount-service days for the
+career. These are local regression checkpoints, not official observations.
+No change to the EFO statutory reference, netting, divisor, cap or service
+formula, evidence classification or release gates. The remaining unresolved
+legal questions in CASUAL-EMPLOYMENT remain unresolved. Next: investigate
+historical mandate payment-envelope ceiling discrepancies before retiring
+that adapter.

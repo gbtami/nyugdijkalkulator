@@ -4,7 +4,6 @@ import {composedMandatePreparation} from './mandate-composition.js';
 import {composedEfoPreparation} from './efo-composition.js';
 import {ordinaryAbsenceScope} from './ordinary-absence.js';
 import {confirmPreparationAssumption,type AssumptionConfirmation,type AssumptionScope,type PreparationAcceptance} from './preparation-contracts.js';
-import {concurrentEfoScenario} from './concurrent-efo-scenario.js';
 import {cooperativeScenario} from './cooperative-scenario.js';
 import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
 import {partialInsuranceBaseline} from './partial-insurance-baseline.js';
@@ -211,13 +210,9 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
     }
     const composedEfo=source?composedEfoPreparation(review,source):undefined;
     if(composedEfo) {
-      const explanation='A közölt EFO-alapot beszámítjuk; az átfedő napokat egyszer számoljuk. Az EFO külön nettósítása nem igazolt, ezért az egyszerűsített éves levonást használjuk.'+(composedEfo.trace.additionalEfoDays?' A munkaviszonyon kívüli, külön elismert EFO-napokat külön feltételezésként osztónapnak tekintjük; a szolgálati időt nem növeljük és nem arányosítjuk.':'')+(composedEfo.trace.historicalCeiling?' Az EFO-alap és a külön EFO-napok nem részei a munkaviszony feltételezett történeti járulékplafonjának.':'')+(composedEfo.trace.assumedOrdinaryFloor?' A munkaviszony havi járulékalapjának emelését külön feltételezésként kizárjuk.':'');
+      const explanation='A közölt EFO-alapokat külön kifizetéseknek tekintjük és beszámítjuk; az átfedő napokat egyszer számoljuk. Az EFO külön nettósítása nem igazolt, ezért az egyszerűsített éves levonást használjuk.'+(composedEfo.trace.additionalEfoDays?' A munkaviszonyon kívüli, külön elismert EFO-napokat külön feltételezésként osztónapnak tekintjük; a szolgálati időt nem növeljük és nem arányosítjuk.':'')+(composedEfo.trace.historicalCeiling?' Az EFO-alap és a külön EFO-napok nem részei a munkaviszony feltételezett történeti járulékplafonjának.':'')+(composedEfo.trace.assumedOrdinaryFloor?' A munkaviszony havi járulékalapjának emelését külön feltételezésként kizárjuk.':'');
       offerComponents(entry.year,explanation,composedEfo.scopes);
       scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: EFO feltételes számítása`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...composedEfo.scopes.map(s=>confirmPreparationAssumption(review,s))])));
-    } else if(source&&concurrentEfoScenario(review,source)) {
-      const explanation='A közölt EFO-alapot a munkabérhez adjuk; az átfedő napokat egyszer számoljuk. Az EFO külön nettósítása nem igazolt, ezért az egyszerűsített éves levonást használjuk.';
-      offerLegacy(entry.year,explanation);
-      scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: EFO feltételes számítása`,()=>showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b))));
     }
     if(source&&overlappingWageScenario(review,source)) {
       overlapYears.push(entry.year);

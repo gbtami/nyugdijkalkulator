@@ -846,3 +846,15 @@ comparison when no detailed refinement is prepared. Add independent
 boundary, confirmation, multi-year and diagnostic regressions. Document
 remaining global service guards in PREPARATION-ARCHITECTURE; no wholesale
 relaxation or adapter retirement. No new legal rules or release approval.
+
+### Phase 263 — retire the concurrent EFO adapter
+
+Compare the old and composed EFO implementations before removal; preserve
+valid sampled old-domain rows and frozen synthetic annual/final calculation
+checkpoints. Reject duplicate source references and impossible negative
+workday counts rather than preserve malformed legacy acceptance. Remove
+old dispatch, rule ID, UI and diagnostic fallbacks; require explicit scoped
+EFO acceptance, including the modern floor assumption where applicable.
+Keep result status and diagnostic names, all other legacy adapters and the
+EFO official export guard. No new legal rule, evidence promotion or release
+approval. See [LEGACY-RETIREMENT](LEGACY-RETIREMENT.md).
