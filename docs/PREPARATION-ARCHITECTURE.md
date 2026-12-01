@@ -851,3 +851,22 @@ calculation and original monetary cells, and disclose the extra hypothesis
 before and after confirmation. No same-window group, separate insured
 mandate overlap or absence-envelope extension for special payments.
 See CONTRACTUAL-ELIGIBILITY and LEGACY-RETIREMENT phase 273.
+
+### Phase 274 — special-income reporting envelopes and absences
+
+Share `specialAbsenceEnvelopeScope` and `paidEnvelopeDays` across mandate,
+EKHO and mixed preparation. Affected money-only ordinary mandates and EKHO
+payments must lie inside one ordinary insurance interval and span at least
+one paid day as well as exact, disjoint absence dates already reconciled by
+the ordinary preparation component. A new scope covers the affected
+payment, absence and owner references without consuming any extra monetary
+cell or day. Affected historical mandate windows must fit the reduced daily
+reference; historical EKHO union and grouped window screens use the reduced
+references while preserving each income year's cap fraction. Annual ceiling
+capacity and service/divisor days remain those established independently.
+No special insurance in the year with this new hypothesis; no EFO/long-term
+mandate absence envelopes. Mixed preparation still requires the existing
+wage-group path for absences. Distinct overlap and ordinary absence scopes
+remain required where applicable; Hungarian offer and accepted assumptions
+disclose the new hypothesis. No legal formula or release change. See
+CONTRACTUAL-ELIGIBILITY and EKHO phase 274; D/U unchanged.

@@ -677,3 +677,24 @@ insurance overlap, absences in overlapping years, ambiguous multiple
 payments in separately insured intervals, EKHO-only years and proportional
 low-base service remain unsupported. Authentic PDF semantics and independent
 statutory netting validation remain open; evidence D and release gates unchanged.
+
+## Phase 274 — conditional special payment absence envelopes
+
+Reuse `specialAbsenceEnvelopeScope` in standalone and mixed EKHO preparation
+for the already supported 2006–2026 income years, 2026 award preview. An
+original-base payment-only record spanning an exact, reconciled absence
+can be included under the separately accepted scope if contained by one
+ordinary relationship, with a nonempty paid part and no separately reported
+special insurance in that year. This does not allocate actual earning dates.
+`historicalEkhoCeiling` uses exact absence dates to reduce its original-base
+union and grouped-window references when the new assumption applies. Keep
+the 2006–07 half-base and 2008–12 full-base ceiling treatment, reduced
+shared annual cap, full-rate corroboration and original gross-conversion
+and provisional netting rules. No divisor or service restoration. Existing
+Tny §22(1)(g), Vhr §16 and historical Ekho Act §4(2) source audit remain
+applicable; the reduced window check is a conservative preparation screen,
+not a newly verified statutory cap allocation. No new effective-date claim.
+Tests compare equivalent-money/day histories, cap boundaries and missing
+scopes, including 2006/07 versus 2008. Separate insurance overlaps with
+absences and partial recognition conflicts remain unresolved. No independent
+award validation; evidence D and public/official export restrictions unchanged.

@@ -971,3 +971,12 @@ absence intersection. Compare original 1997/98 legacy histories and a
 minimum-compliant 2006 variant; retain low-wage, ambiguous and historical
 cap restrictions. No new legal rules or legacy retirement. See
 CONTRACTUAL-ELIGIBILITY, PREPARATION-ARCHITECTURE and LEGACY-RETIREMENT.
+
+### Phase 274 — special payment absence envelopes
+
+Separate monetary inclusion from paid-day evidence for ordinary mandate
+and EKHO records spanning reconciled exact ordinary absences. Add the shared
+scoped reporting-envelope component, reduced historical mandate and EKHO
+window checks, and Hungarian disclosures in standalone and mixed preparation.
+Keep all legacy adapters, legal classifications and export gates. See
+CONTRACTUAL-ELIGIBILITY, EKHO, PREPARATION-ARCHITECTURE and LEGACY-RETIREMENT.

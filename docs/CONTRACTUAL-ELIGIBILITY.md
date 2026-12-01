@@ -306,3 +306,32 @@ and special payments spanning absences remain outside the extension.
 The mixed path retains its existing separate-category insurance overlap
 support; it does not extend the new payment hypothesis to long-term mandates.
 No legal evidence upgrade, new legal source, or change in export/release gates.
+
+## Phase 274 — special payment reporting envelopes spanning absences
+
+For the 2026 award preview, extend the existing conditional ordinary mandate
+preparation interval (1997–2026), subject to its unchanged effective-date
+and regime screens, using `specialAbsenceEnvelopeScope`. This is a separate
+money-only hypothesis for a positive ordinary mandate base whose reporting
+window overlaps an exactly dated, independently reconciled ordinary absence.
+Require one ordinary insurance owner containing the payment and intersecting
+absences, at least one remaining paid-window day, and no separate special
+insurance records in that income year. All absence intervals must be exact
+and nonoverlapping. The new `special-payment-absence-envelope` scope includes
+only the affected payment, insurance and absence references, in addition to
+all existing family/annual/identity scopes. Overlapping mandates continue to
+need their separate phase 273 scope. Do not infer extra earning, ceiling,
+entitlement or amount-service days. For 1997–2012 require each affected
+mandate to fit the daily reference times its remaining paid-window days;
+phase 264's reporting-window excess confirmation does not waive this new
+conservative restriction. Shared annual ceiling, 2010 and 2020 timing,
+minimum-wage, duplicate and contribution safeguards remain.
+
+This is not a new statutory absence-allocation rule. Existing Tny §22(1)(b),
+§43(1), Vhr §16, the historical Tbj ceiling and payment-attribution evidence
+above and the phase 218 NYENYI manual observations remain the legal and
+source-field basis. They do not prove earning dates, payment identity or
+settled contributions. See EKHO and PREPARATION-ARCHITECTURE phase 274.
+No new legislation, rates, effective dates or independent award validation;
+D/U unchanged. Exact absence-only payments, count-only intervals, cross-owner
+windows, EFO and long-term mandate absence overlaps remain unresolved.

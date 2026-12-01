@@ -405,3 +405,17 @@ seven remaining legacy adapters, including their separate acceptance
 contracts, until their compatibility and evidence audits justify retirement.
 The phase 264 reporting-window caveat, conservative minimum guard, and
 all legal/export/release restrictions remain. Synthetic tests only.
+
+## Phase 274 — special-income payments spanning absences
+
+Ordinary mandate, EKHO and mixed preparation now accept money-only special
+payment envelopes overlapping exact ordinary absences under a separate
+record-scoped hypothesis and conservative reduced historical window screens.
+Synthetic equivalent-money/day references produce identical annual rows and
+both pension calculations; earlier rejection tests are narrowed to the
+remaining unsupported cases or explicit missing confirmations. The original
+2010 mandate and 2011–2013 EKHO fixtures still have other blockers (unmatched
+wage anchors, bonus or special payment ownership, ambiguous recognition,
+same-window wage groups with absences). Retain all seven legacy families.
+No evidence/release promotion. Next: nonmatching wage and insurance reporting
+windows, without inferring which dates actually carried earnings.

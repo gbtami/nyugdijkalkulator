@@ -1,3 +1,4 @@
+import {specialAbsenceEnvelopeScope,paidEnvelopeDays} from './special-absence-envelope.js';
 import {distinctOverlappingWages} from './overlapping-wage-composition.js';
 import {ekhoRegime} from '../ekho-regime.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
@@ -37,21 +38,21 @@ export function ekhoMonetaryComponent(r:EarningsRow):MonetaryDecision[]|undefine
  * and every group constrained to the same date window must fit even if all
  * payments belong to one relationship. The union check handles disjoint gaps.
  * This is not a reconstruction of payment dates or legal relationship IDs. */
-export function historicalEkhoCeiling(year:number,days:number,ordinaryGross:number,originalBase:number,rows:readonly EarningsRow[]) {
+export function historicalEkhoCeiling(year:number,days:number,ordinaryGross:number,originalBase:number,rows:readonly EarningsRow[],exactAbsences:readonly SourceRow[]=[]) {
   const regime=ekhoRegime(year);
   if(!regime)return;
   // Ceil the aggregate fraction for the integer annual threshold.
   const cap=ordinaryDailyCeiling(year,days,0,ordinaryGross+Math.ceil(originalBase/regime.capDivisor)),limit=dailyCeiling(year);
   if(!cap?.withinCeiling||limit===null)return;
   const union=new Set<number>();
-  for(const r of rows)for(let d=Date.parse(r.start);d<=Date.parse(r.end);d+=DAY_MS)union.add(d);
+  for(const r of rows)for(let d=Date.parse(r.start);d<=Date.parse(r.end);d+=DAY_MS)if(!exactAbsences.some(a=>d>=Date.parse(a.start)&&d<=Date.parse(a.end)))union.add(d);
   if(originalBase>regime.capDivisor*limit*union.size)return;
   const ordered=[...rows].sort((a,b)=>a.end.localeCompare(b.end));
   for(const start of new Set(rows.map(r=>r.start))) {
     let total=0;
     for(const r of ordered)if(r.start>=start) {
       total+=r.contributionBase!;
-      if(total>regime.capDivisor*limit*((Date.parse(r.end)-Date.parse(start))/DAY_MS+1))return;
+      if(total>regime.capDivisor*limit*paidEnvelopeDays({start,end:r.end},exactAbsences))return;
     }
   }
   return cap.ceiling;
@@ -89,20 +90,20 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   let salary=0,days=0,originalBase=0;
   for(const i of ordered) {
     const matching=(wageGroup?.anchors??wages).filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
-    if(!matching.length||(!wageGroup&&matching.length!==1)||[...matching,...owned].some(r=>used.has(r))||owned.some(a=>ekho.some(e=>overlaps(a,e))))return;
+    if(!matching.length||(!wageGroup&&matching.length!==1)||[...matching,...owned].some(r=>used.has(r)))return;
     const w=matching[0]!,component=wageGroup?.components.get(i)??prepareOrdinaryRelationship(year,i,w,owned,capped,unidentified.length>0);
     if(component.status!=='prepared'||component.proportionalService||component.row.exempt)return;
     [...matching,...owned].forEach(r=>used.add(r));
     decisions.push(...component.trace.monetaryCells);salary+=component.row.regular;days+=component.row.days;
     for(let d=Date.parse(w.start);d<=Date.parse(w.end);d+=DAY_MS)covered.add(d);
-    // Any absence envelope overlapping EKHO was rejected above, including
-    // count-only absence evidence whose actual dates are unknown.
     if(component.trace.modernFloor?.mode==='assumed-no-monthly-uplift')floorSources.push({table:'insurance',page:i.page,serial:i.serial},...[...matching,...owned].map(({page,serial})=>({table:'earnings' as const,page,serial})));
   }
   if(wageGroup) {
     wageGroup.extras.forEach(w=>used.add(w));decisions.push(...wageGroup.decisions);salary+=wageGroup.extraRegular;
   }
   if(used.size!==wages.length+absences.length||!combinedOrdinaryMinimum(year,ordered,salary))return;
+  const absenceEnvelope=specialAbsenceEnvelopeScope(year,ekho,ordered,ekhoInsurance,absences);
+  if(absenceEnvelope===null)return;
   // An earnings envelope alone is not evidence of additional insurance or
   // paid days. Only exact, exclusive matches to separately recognised records
   // may add days. The converted gross minimum is a conservative no-reduction
@@ -157,11 +158,12 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   }
   const ledger=accountMonetaryCells(earnings,decisions);
   if(ledger.status!=='complete'||ledger.totals.regular!==salary+originalBase||!positiveMoney(originalBase)||!positiveMoney(salary+originalBase+ledger.totals.bonus))return;
-  const historicalCeiling=capped?historicalEkhoCeiling(year,days,salary+ledger.totals.bonus,originalBase,ekho):undefined;
+  const historicalCeiling=capped?historicalEkhoCeiling(year,days,salary+ledger.totals.bonus,originalBase,ekho,absenceEnvelope?absences:[]):undefined;
   if(capped&&historicalCeiling===undefined)return;
   const gross=roundProduct(originalBase,regime.grossPercent,100);
   if(!positiveMoney(gross))return;
   const scopes:AssumptionScope[]=[{year,rule:'composed-ekho-netting',sources:annualSourceRefs(review,year)}];
+  if(absenceEnvelope)scopes.push(absenceEnvelope);
   if(capped)scopes.push({year,rule:'composed-ekho-historical-ceiling',sources:annualSourceRefs(review,year)});
   if(independentSources.length)scopes.push({year,rule:'composed-ekho-independent-service',sources:independentSources});
   if(crossOverlap)scopes.push({year,rule:'composed-ekho-overlap-paid',sources:annualSourceRefs(review,year)});
@@ -170,5 +172,5 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(unidentified.length)scopes.push(unidentifiedAbsenceScope(review,year));
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:salary+gross,bonus:ledger.totals.bonus,exempt:0,days,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})},
-    trace:{salary,...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),...(wageGroup?{...(wageGroup.sameWindowGroups?{sameWindowGroups:wageGroup.sameWindowGroups}:{}),overlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
+    trace:{salary,...(absenceEnvelope?{specialAbsenceEnvelope:true as const}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),...(wageGroup?{...(wageGroup.sameWindowGroups?{sameWindowGroups:wageGroup.sameWindowGroups}:{}),overlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
 }
