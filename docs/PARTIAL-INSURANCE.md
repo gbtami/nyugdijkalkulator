@@ -769,3 +769,96 @@ amount-service fallback. The last remains a disclosed unresolved assumption
 Vhr §16, historical Tbj §8; phase 278–279 audits) is reused; no statutory
 rule or rate newly verified, 2026 awards only, D/U and all release/export
 gates unchanged. No additional archived NJT material needed for this audit.
+
+## Phase 294 — fully recognised non-earning periods: evidence audit
+
+The Phase 293 EKHO recognition conflict is not a new general unpaid-leave
+rule. Rechecked Tny §§22(10), 37(1), 38(1)(c)–(g), 42(1), 43(1)–(3) in the
+[NJT 2026-07-01 version](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.101)
+and [2026-09-27 version](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103),
+and [Vhr §16(1)–(3), 2026-07-01](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101).
+Service recognition, amount-specific proportional service, eligible earnings
+and divisor are distinct. Ordinary unpaid leave without pension-bearing
+remuneration for that time is excluded from service under §42(1); §38
+provides separate service grounds. Concurrent service counts once under
+§43; Vhr §16(3) applies to simultaneously *insured* relationships, not to
+all overlapping payment envelopes. Do not equate an employment interval
+with uninterrupted insurance during suspension. The historical annual
+contribution ceiling is a further distinct measure (Phase 278).
+
+Historical Tbj §§8(a), (c), 9(1) snapshots reviewed again:
+[2011-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.48),
+[2012-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.58),
+[2012-07-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.61),
+[2013-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.65).
+Ordinary leave suspends insurance; named childcare benefit and sick-child
+care exceptions exist, with TGYÁS explicitly in the July 2012 and January
+2013 snapshots. An exception to suspension does not alone establish
+service recognition or the divisor. These are dated checkpoints, not a
+complete amendment chain or proof for an unclassified leave row.
+
+Supporting evidence, inspected 2026-12-01:
+
+- Koncz István – Pánczél Áron, *Bevezetés a magyar társadalombiztosítási
+  nyugellátások rendszerébe* (ELTE Eötvös Kiadó, 2021; manuscript closed
+  2020-11-16), [pp. 85–86](https://www.eltereader.hu/media/2021/01/Koncz_Panczel_Bevezetes-a-magyar-tarsadalombiztositasi-nyugellatasok-rendszerebe_WEB.pdf#page=86)
+  describes the historical pre-1998 leave recognition, including the first
+  thirty days; it is not a post-1997 general exception.
+  [p. 102](https://www.eltereader.hu/media/2021/01/Koncz_Panczel_Bevezetes-a-magyar-tarsadalombiztositasi-nyugellatasok-rendszerebe_WEB.pdf#page=103)
+  distinguishes earning days from proportionally recognised service and
+  discusses concurrent insured relationships. Secondary interpretation only.
+- MÁK [divisor guide, p. 1](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=%2Fnyugdij%2Fjogszabalyi-hivatkozasok%2Futmutato-az-osztonapok-kiszamitasahoz-es-rogzitesehez#page=1):
+  ordinary non-earning leave and sickness benefit are excluded; paid holiday,
+  rest days and paid sick leave are not. Example 1 gives 366−87=279 divisor
+  days for a full-year 2012 employment with sickness benefit. Not an example
+  of fully recognised ordinary unpaid leave.
+- MÁK [service guide, pp. 1, 3](https://www.allamkincstar.gov.hu/pfile/file?inline=true&path=%2Fnyugdij%2Fjogszabalyi-hivatkozasok%2Futmutato-a-figyelembe-veheto-szolgalati-ido-kiszamitasahoz#page=1):
+  start from service recognised in a decision, then add later service and
+  consider proportional reduction. Example 2 on p. 3 has 308 divisor days,
+  240 proportional wage days and 57 sickness days retained for amount
+  service (297 total). This supports independent day measures for supported
+  sickness, not ordinary leave. Use the existing independently reviewed
+  arithmetic and not the guide as an authority for any new rate or rounding.
+- MÁK [data reconciliation procedure](https://www.allamkincstar.gov.hu/nyugdij/nyugdijbiztositasi-nyilvantartas/nyugdijbiztositasi-adategyeztetesi-eljaras):
+  a preliminary registry statement can be corrected; the concluding decision
+  recognises service and entitlement periods. The two are not interchangeable.
+  Neither the guides nor the textbook provides a worked example establishing
+  the legal ground of the original 2011–2013 EKHO discrepancy.
+
+### Consequences for source provenance and preparation
+
+`registry-layout.ts` currently extracts an explicitly labelled entitlement
+`ServiceStatement {start,end,years,days}`; it does not certify decision
+finality, the legal ground of each recognised day or amount-specific service.
+`annual-review.ts` selects a unique covering statement. A row-level count
+and an aggregate statement agreeing numerically do not independently prove
+that the leave dates were recognised under a particular exception. A future
+conditional estimate must preserve the reported authority total rather than
+silently recalculate it, but explicitly distinguish reliance on a decision
+from inference of a statutory exception. Amount-service needs its own
+review; see Phase 91 in PROPORTIONAL-SERVICE. A separate source-scoped
+confirmation may express an evidence-backed estimate, not cure a missing
+legal ground, fabricate an absence classification or certify an official award.
+
+The original Phase 293 fixtures remain unchanged: 2011 has five leave days
+within the first fully recognised owner; 2012 has five reconciled days in
+its first owner and three conflicting leave days in its second; 2013 has
+eight conflicting leave days. The records contain no independent benefit
+or other insurance evidence for the conflicting days. Annual remuneration
+and empty absence monetary cells do not settle attribution of pay to the
+leave dates. Do not infer sickness from a leave label, pool the two 2012
+owners' deficits, assume that payment-only EKHO/mandate rows prove separate
+insurance, increase historical ceiling capacity or subtract leave again
+from the recognised statement. The counterfactuals from Phase 293 remain
+synthetic diagnostic observations, not repairs to an applicant's data.
+
+**Decision:** no new general recognition-preserving leave assumption yet.
+Audit the source provenance and positive supported sickness/benefit cases
+before considering a separate development-only decision-reliance
+hypothesis. If evidence remains insufficient, withhold the disputed legacy
+cases during retirement rather than force parity. The existing conditional
+legacy EKHO hypotheses are retained only for current research compatibility;
+this audit does not endorse them. The 2011 other-work contribution bypass
+can be fixed independently first. No runtime, rate, evidence-status or
+release/export gate change. Independent legal review, authentic field
+semantics and complete historical amendment coverage remain outstanding.

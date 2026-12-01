@@ -1209,3 +1209,14 @@ recognition conflicts in 2012/13 and cross-owner plus absence constraints
 in 2011; record the separate legacy other-work contribution discrepancy.
 No runtime code, confirmation, evidence status or release-gate change.
 See LEGACY-RETIREMENT Phase 293 for the observations and next steps.
+
+### Phase 294 — fully recognised non-earning periods legal evidence audit
+
+Recheck historical insurance suspension and 2026 award rules, ELTE textbook
+and MÁK calculator/decision guidance. Document the separate service/divisor
+measures and the distinction between an authority decision and preliminary
+registry data. No established exception for the conflicting 2011–2013 EKHO
+leave rows. Preserve strict preparation and frozen legacy observations; no
+runtime change. Next: source provenance review before a decision-reliance
+hypothesis, with independent mixed other-work contribution corroboration
+available first. See PARTIAL-INSURANCE Phase 294.

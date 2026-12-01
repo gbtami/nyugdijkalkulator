@@ -725,3 +725,16 @@ cross-owner/absence composition and an audit of the legacy other-work
 contribution bypass (compare Phase 289). The provisional EKHO deduction,
 full-rate original-base interpretation and independent legal/authentic
 validation limitations remain unchanged. No rate or eligibility change.
+
+## Phase 294 — recognition-preserving leave evidence boundary
+
+See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-294--fully-recognised-non-earning-periods-evidence-audit).
+Tny §42(1) and historical Tbj §8 do not establish full service for ordinary
+post-1997 unpaid leave. The ELTE textbook distinguishes the earlier
+regime; MÁK's separate service and divisor guides support independent day
+inputs but not the unresolved leave exception. Keep strict composition,
+original recognised statements and Phase 293 frozen observations. No
+inference of sickness, benefit entitlement or independent mandate/EKHO
+insurance; no new legacy migration or evidence promotion. A provenance
+review must precede any decision-reliance hypothesis. The mixed 2011
+other-work contribution corroboration can proceed independently.

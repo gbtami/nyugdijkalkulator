@@ -1062,3 +1062,12 @@ service and non-earning dates and the Phase 289 contribution corroboration
 requirements. Legacy full-recognition leave assumptions and 2011
 other-work acceptance are not independently validated by the numerical
 observations. See LEGACY-RETIREMENT Phase 293 and EKHO Phase 293.
+
+Phase 294 **SRV / ORD / EKHO (D/U unchanged)**: rechecked Tny §§22(10),
+37–38, 42–43, Vhr §16 and historical Tbj §8–9 checkpoints for 2011–2013.
+ELTE pp. 85–86, 102 and the separate MÁK divisor/service guides support
+distinct service and divisor evidence, but do not validate the conflicting
+ordinary leave in the original EKHO fixtures. Distinguish a decision from
+an interim registry extract and entitlement from amount service. No new
+legal rule, assumption or rate; independent authority and field validation
+remain open. Source URLs, dates and restrictions: [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-294--fully-recognised-non-earning-periods-evidence-audit).

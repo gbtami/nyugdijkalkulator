@@ -929,3 +929,20 @@ not support a legacy hypothesis, explicitly withhold it rather than
 forcing parity. Audit a wider legacy domain before retirement. All six
 remaining legacy families, official export restrictions and release gates
 are unchanged; no executable preparation or legal evidence change here.
+
+## Phase 294 — fully recognised non-earning periods evidence audit
+
+The Phase 293 recognition conflict is not established as a statutory
+exception. The ELTE textbook explains pre-1998 unpaid leave recognition;
+MÁK's guides support treating formally recognised service separately from
+the divisor, with positive sickness examples. Neither supports automatically
+preserving ordinary unpaid-leave service after 1997. See
+[PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-294--fully-recognised-non-earning-periods-evidence-audit).
+Retain strict composed guards and all frozen numerical observations. The
+existing parser does not certify finality or the specific service ground.
+Do not treat matching aggregate counts as independent evidence. Do not
+introduce a new generic confirmation until provenance and the source of
+recognition are addressed; otherwise withhold disputed cases on retirement.
+The 2011 contribution bypass can be addressed first without changing the
+recognition decision. All six legacy families retained, with legacy EKHO
+leave hypotheses still explicitly unresolved; no production/export changes.
