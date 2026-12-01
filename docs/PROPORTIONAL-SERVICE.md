@@ -295,3 +295,69 @@ primary provisions, applicability and ELTE pp. 90–91 secondary evidence;
 no new statutory rate or effective date is asserted. Historical eligibility,
 complete base semantics, authority validation and authentic-document evidence
 remain unresolved; public release and export restrictions unchanged.
+
+## Phase 288 — conditional below-minimum pooled mandate service
+
+Extend only the Phase 287 full-year, absence-free, single matched employee
+anchor with contained ordinary mandate earnings-only payments in the
+supported 1997–2012 capped standard regime. For a 2026 award use the same
+Phase 286 legal evidence: Tny §§39(1), 43(1) (2026-09-27 text), Vhr §56(1)–(2)
+(2026-07-01 text), existing historical general minimum wages (MW-01), and
+Koncz–Pánczél, ELTE textbook (2021), pp. 90–91, as supporting commentary for
+pooling eligible overlapping proportional incomes. No new rate, effective
+interval or authority observation is asserted. Earlier award-date versions,
+historical eligibility and exceptions still require independent review.
+
+The `composed-mandate-pooled-service` record-scoped hypothesis now explicitly
+assumes proportional treatment applies, that the regular wage and contained
+mandate bases are the complete qualifying contribution bases, and that no
+non-proportional exception applies. It no longer requires the sum to reach
+the annual monetary minimum. Apply `proportionalPeriodService` once to the
+accounted combined base and full-year interval: `min(insuredDays,
+ceil(gross * insuredDays / minimumWageTotal))`. The existing helper uses
+exact integer arithmetic. Retain the monetary reference and rounded days
+separately. Do not allocate money to the unverified reporting-window dates,
+round each mandate separately, or infer new insurance. The annual recognised,
+divisor and cap days are not reduced. Subtract the difference between the
+pooled insured and amount days once from the career amount-specific service,
+using the same shared reduction helper for calculation and UI disclosure.
+Both pension methods use that amount-specific service input. The shared
+ordinary wage screens, complete monetary accounting, distinct payment and
+scope validation, and historical ceiling checks are unchanged.
+
+2006 checkpoints (365 recognised days, 750,000 Ft annual reference):
+
+| Pooled gross | Amount days | Reduction |
+|---:|---:|---:|
+| 600,000 | 292 | 73 |
+| 700,000 | 341 | 24 |
+| 747,945 | 364 | 1 |
+| 747,946 | 365 | 0 |
+| 749,999 | 365 | 0 |
+| 750,000 | 365 | 0 |
+| 750,001 | 365 | 0 |
+
+A one-forint shortfall is accepted only under the scoped pooling hypothesis,
+not as evidence of meeting the monetary threshold. The UI distinguishes
+these outcomes and discloses the reduction and threshold before and after
+acceptance. Retain the original Phase 283 software observations unmodified.
+For a new synthetic variation of the 2006 career (550,000 wage + 150,000
+mandates), the old adapter assumes 7,305 amount-service days (20 completed
+years, 53%); the composed path uses 7,281 (19 completed years, 51%).
+Entitlement remains 7,305 days; both methods' earnings, netting and divisor
+are unchanged relative to their own legacy counterparts. Final simplified
+260,870 -> 251,030 Ft; detailed 260,885 -> 251,040 Ft. These are software
+checkpoints, not independently validated authority amounts. The reduced
+case is offered only through scoped preparation in the UI; the legacy
+compatibility API remains callable and still retains its old result.
+
+Test independently specified integer ratios, the precise day-rounding
+boundary, leap years, two reduced years together, scoped acceptance,
+unchanged entitlement/divisor/cap/netting, full-year multipliers and the
+UI in 1997–2012 sample histories. No extension to partial-year coverage,
+actual overlapping insurance records, absence/bonus/floor combinations,
+other-work classification, reporting-window excesses or exempt/uncapped
+regimes. Synthetic contribution fields corroborate existence only, not
+actual payroll or monthly eligibility. D conditional implementation;
+authoritative validation and general automatic overlap preparation remain
+U (SRV-04). Real PDF validation and public/export restrictions unchanged.

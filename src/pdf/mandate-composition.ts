@@ -44,6 +44,14 @@ export interface LongTermMandateTrace {base:number;floor:number;days:number;addi
 export interface PooledMandateServiceTrace extends ProportionalServiceTrace {salary:number;mandateBase:number}
 export interface ComposedMandateTrace {pooledService?:PooledMandateServiceTrace;assumedOtherWorkRegime?:true;specialCrossRelationship?:true;specialAbsenceEnvelope?:true;overlappingMandatePayments?:number;crossOwnerEnvelopes?:number;partitionGroups?:number;sameWindowGroups?:number;wageAbsences?:DistinctWageAbsenceTrace;assumedUnidentifiedAbsenceDays?:number;unexplainedExcludedDays?:number;wageOverlapDays?:number;salary:number;bonus:number;mandateBase:number;days:number;records:number;rateTenths:number;oldLawBase?:number;oldLawRateTenths?:number;assumedOrdinaryFloor?:boolean;historicalCeiling?:number;mandateWindowExcesses?:readonly MandateWindowExcess[];longTerm?:readonly LongTermMandateTrace[];pre1997Primary?:true;excludedSecondaryBase?:number;independentService?:readonly IndependentMandateService[];monetaryCells:readonly AccountedMonetaryCell[]}
 
+/** Pooled and independent periods are mutually exclusive by construction.
+ * Reduce amount-specific service only; the reported entitlement and divisor
+ * days remain intact. Shared by preparation and its UI audit. */
+export function composedMandateServiceReduction(trace:ComposedMandateTrace):number {
+  const pooled=trace.pooledService;
+  return (pooled?pooled.insuredDays-pooled.amountDays:0)+(trace.independentService?.reduce((sum,t)=>sum+t.insuredDays-t.amountDays,0)??0);
+}
+
 /** A reporting-window reference is not a verified relationship-specific
  * payroll ceiling. Only the already supported post-1996 capped regime is
  * considered; never clip a payment, invent days or waive the annual cap. */
@@ -259,10 +267,11 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
   if(ledger.status!=='complete'||ledger.totals.regular+ledger.totals.bonus>1e12||!Number.isSafeInteger(excludedSecondaryBase)||excludedSecondaryBase>1e12)return;
   if(pooledWage) {
     // Use only the fully accounted eligible bases, not reported contributions,
-    // and require the monetary threshold, not merely rounded full days.
+    // and calculate the reduction once over the full-year union. A rounded
+    // full day count need not imply that the monetary threshold was reached.
     const service=proportionalPeriodService(ordered[0]!.start,ordered[0]!.end,ledger.totals.regular);
     if(!service||ledger.totals.regular!==salary+mandateBase||ledger.totals.bonus||ledger.totals.exempt||
-      service.gross<service.minimumWageTotal||service.insuredDays!==days||service.amountDays!==days)return;
+      service.insuredDays!==days||service.amountDays<1||service.amountDays>days)return;
     pooledService={...service,salary,mandateBase};
   }
   const cap=capped?ordinaryDailyCeiling(year,calendarDays,calendarDays-days,ledger.totals.regular+ledger.totals.bonus):undefined;

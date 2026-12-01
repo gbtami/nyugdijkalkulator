@@ -1,7 +1,7 @@
 import {composedOverlappingWagePreparation,type OverlappingWageTrace} from './overlapping-wage-composition.js';
 import {composedMixedRegimePreparation,type MixedRegimeTrace} from './mixed-regime-composition.js';
 import {composedEkhoPreparation} from './ekho-composition.js';
-import {composedMandatePreparation,type ComposedMandateTrace} from './mandate-composition.js';
+import {composedMandatePreparation,composedMandateServiceReduction,type ComposedMandateTrace} from './mandate-composition.js';
 import {composedEfoPreparation,type ComposedEfoTrace} from './efo-composition.js';
 import {ordinaryAbsenceScope,ordinaryAbsencePreparation,type AbsenceFailure} from './ordinary-absence.js';
 import {legacyAssumptionAccepted,missingPreparationAssumptions,type PreparationAcceptance} from './preparation-contracts.js';
@@ -310,7 +310,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
       continue;
     }
     if(entry.status==='composed-mandate-scenario') {
-      reduction+=entry.trace.independentService?.reduce((sum,t)=>sum+t.insuredDays-t.amountDays,0)??0;
+      reduction+=composedMandateServiceReduction(entry.trace);
       continue;
     }
     if(entry.status==='partial-insurance-baseline') {

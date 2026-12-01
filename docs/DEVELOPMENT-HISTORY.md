@@ -1128,3 +1128,17 @@ Original 2006 numerical parity closes the last original fixture gap;
 eight matrix cases gain composed compatibility. Retain all seven legacy
 families and release/export restrictions. See PROPORTIONAL-SERVICE,
 LEGAL-EVIDENCE and LEGACY-RETIREMENT for boundaries and evidence status.
+
+### Phase 288 — below-minimum pooled proportional service
+
+Use the existing exact proportional-period helper for the same narrow,
+source-scoped annual pooled mandate cases below the monetary minimum.
+Share the amount-service reduction between preparation and UI; preserve
+recognised, divisor and ceiling days. Disclose monetary threshold and
+rounded days independently and hide the legacy UI fallback where the
+composed scenario reduces service. Preserve the legacy API and original
+checkpoints. Six more matrix cases gain monetary preparation coverage
+with intentional service divergence, not pension parity. Add independent
+ratio, rounding, leap-year, cumulative-reduction, multiplier, UI and
+acceptance regressions. See PROPORTIONAL-SERVICE, LEGAL-EVIDENCE and
+LEGACY-RETIREMENT for boundaries; release/export restrictions unchanged.

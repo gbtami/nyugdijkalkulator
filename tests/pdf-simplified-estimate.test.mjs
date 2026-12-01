@@ -6932,13 +6932,15 @@ test('legacy retirement audit: missing earnings is not an empty monetary ledger'
     assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
   }
 });
-test('legacy retirement audit: 2006 disjoint mandate payments require the pooled monetary threshold',()=>{
+test('legacy retirement audit: 2006 disjoint mandate payments preserve rounded full service',()=>{
   const l=concurrentMandateCareer(2006);l.earnings.at(-1).start='2006-05-01';
   const r=get(l),{next}=auditComparable(r,2006,'concurrent-mandate',concurrentMandateScenario,composedMandatePreparation);
   assert.equal(next.trace.pooledService.gross,750000);
   l.earnings.at(-1).contributionBase--;
   const q=get(l),entry=year(q,2006);
-  assert.ok(concurrentMandateScenario(q,entry));assert.equal(composedMandatePreparation(q,entry),undefined);
+  assert.ok(concurrentMandateScenario(q,entry));
+  const rounded=composedMandatePreparation(q,entry);assert.ok(rounded);
+  assert.equal(rounded.trace.pooledService.gross,749999);assert.equal(rounded.trace.pooledService.amountDays,365);
 });
 
 test('legacy retirement audit: common EKHO rejection cases',()=>{
@@ -8392,6 +8394,13 @@ function mandateAuditOutcome(l,y) {
     const {capDays,...row}=next.row;assert.deepEqual(row,old.row);assert.equal(capDays,old.row.days);
     assert.equal(old.trace.mandateBase,next.trace.mandateBase);assert.equal(old.trace.annualLimit,next.trace.historicalCeiling);
     assert.equal(next.trace.monetaryCells.length,sourceRecordsForYear(r,y).earnings.length*monetaryFields.length);
+    const pooled=next.trace.pooledService;
+    if(pooled&&pooled.amountDays<pooled.insuredDays) {
+      const p=prepareSimplifiedPdf(r,accepted(r,legacyAuditScope(r,y,'concurrent-mandate'))),q=prepareSimplifiedPdf(r,accepted(r,...next.scopes));
+      assert.equal(p.status,'prepared');assert.equal(q.status,'prepared');assert.equal(p.input.serviceDays,q.input.serviceDays);
+      assert.equal(p.input.amountServiceDays-q.input.amountServiceDays,pooled.insuredDays-pooled.amountDays);
+      return 'both-reduced'; // shared monetary coverage, intentional amount-service divergence
+    }
   }
   return old?(next?'both':'legacy-only'):(next?'composed-only':'neither');
 }
@@ -8411,8 +8420,8 @@ for(const [y,minimum] of [[1997,204000],[1998,234000],[2006,750000]])test(`phase
       byVariant[variant]??={};byVariant[variant][outcome]=(byVariant[variant][outcome]??0)+1;
     }
   const common=y===2006?4:5; // adequate wages, without pooling
-  assert.deepEqual(counts,{'legacy-only':2,neither:y===2006?43:41,both:12,'composed-only':y===2006?7:9});
-  for(const variant of ['overlap','disjoint'])assert.deepEqual(byVariant[variant],{'legacy-only':1,both:6,neither:1});
+  assert.deepEqual(counts,{neither:y===2006?43:41,both:12,'both-reduced':2,'composed-only':y===2006?7:9});
+  for(const variant of ['overlap','disjoint'])assert.deepEqual(byVariant[variant],{both:6,'both-reduced':1,neither:1});
   assert.deepEqual(byVariant['above-window'],{neither:8-common,'composed-only':common});
   for(const variant of ['duplicate-payment','duplicate-ref','missing-contribution','negative-workdays'])assert.deepEqual(byVariant[variant],{neither:8});
   assert.deepEqual(byVariant['wage-bonus'],{neither:y===2006?5:4,'composed-only':y===2006?3:4});
@@ -8636,7 +8645,7 @@ for(const [y,minimum] of [[1997,204000],[1998,234000],[2000,306000],[2004,636000
   for(const delta of [-1,0,1]) {
     const m=l.earnings.at(-1);m.contributionBase=90000+delta;
     const r=get(l),entry=year(r,y),c=composedMandatePreparation(r,entry);
-    if(delta<0) {assert.equal(c,undefined);continue;}
+    // A one-forint deficit rounds upward to the whole year, but is still below the monetary threshold.
     assert.ok(c,JSON.stringify(entry.issues));const t=c.trace.pooledService;
     assert.deepEqual(t,{gross:minimum+delta,minimumWageTotal:minimum,months:12,insuredDays:days(w.start,w.end),amountDays:days(w.start,w.end),salary:w.regular,mandateBase:150000+delta});
     assert.equal(c.row.regular,t.gross);assert.equal(c.row.days,t.insuredDays);assert.equal(c.row.capDays,t.insuredDays);
@@ -8648,10 +8657,12 @@ for(const [y,minimum] of [[1997,204000],[1998,234000],[2000,306000],[2004,636000
     const legacy=prepareSimplifiedPdf(r,[y]);assert.notEqual(year(legacy,y).status,'composed-mandate-scenario');
   }
 });
-test('phase 287 rounded full days do not establish monetary threshold',()=>{
+test('phase 288 rounded full days do not establish monetary threshold',()=>{
   const l=concurrentMandateCareer(2006);l.earnings.at(-1).contributionBase--;
   assert.equal(proportionalPeriodService('2006-01-01','2006-12-31',749999).amountDays,365);
-  const r=get(l);assert.equal(composedMandatePreparation(r,year(r,2006)),undefined);
+  const r=get(l),c=composedMandatePreparation(r,year(r,2006));assert.ok(c);
+  assert.ok(c.trace.pooledService.gross<c.trace.pooledService.minimumWageTotal);
+  assert.equal(c.trace.pooledService.amountDays,365);
 });
 for(const [label,mutate] of [
   ['bonus', (l,w)=>w.bonus=1],
@@ -8696,4 +8707,71 @@ test('phase 287 UI discloses pooling before and after confirmation',async()=>{
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {action.click();assert.match(previewText(view.replacement),explanation);assert.match(previewText(view.replacement),/365 osztónap/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Phase 288: compare the independently specified integer ratio, not the
+// implementation's proportionalPeriodService() result, to the career input.
+for(const [y,minimum] of [[1997,204000],[1998,234000],[2000,306000],[2004,636000],[2006,750000],[2008,828000],[2010,882000],[2012,1116000]])test(`phase 288 pooled proportional service ${y}`,()=>{
+  const l=concurrentMandateCareer(y),w=l.earnings.find(e=>e.start===`${y}-01-01`),m=l.earnings.at(-1),d=days(w.start,w.end);
+  resetComposedService(l);
+  // Valid positive bases, with the original contained windows. Check the
+  // exact last boundary between a lost day and rounded full service as well.
+  const lastReduced=Math.floor(minimum*(d-1)/d);
+  for(const gross of [Math.floor(minimum*0.8),lastReduced,lastReduced+1,minimum-1,minimum,minimum+1]) {
+    w.regular=gross-150000;assert.ok(w.regular>0);m.contributionBase=90000;
+    const r=get(l),copy=structuredClone(r),c=composedMandatePreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+    const expected=Math.min(d,Math.floor((gross*d+minimum-1)/minimum)),t=c.trace.pooledService;
+    assert.deepEqual(t,{gross,minimumWageTotal:minimum,months:12,insuredDays:d,amountDays:expected,salary:w.regular,mandateBase:150000});
+    assert.equal(c.row.regular,gross);assert.equal(c.row.days,d);assert.equal(c.row.capDays,d);assert.equal(c.trace.historicalCeiling,mixedDailyCeiling(y)*d);
+    assert.equal(c.trace.monetaryCells.length,3*monetaryFields.length);
+    const scope=c.scopes.find(s=>s.rule==='composed-mandate-pooled-service');assert.ok(scope);assert.deepEqual(scope.sources,annualSourceRefs(r,y));
+    const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,r.recognisedDays);
+    assert.equal(p.input.amountServiceDays,r.recognisedDays-d+expected);assert.ok(p.assumptions.includes('confirmed-mandate-pooled-service'));
+    assert.equal(p.assumptions.includes('assumed-proportional-service'),expected<d);
+    assert.equal(p.assumptions.includes('amount-service-equals-entitlement'),expected===d);
+    assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable');
+    const result=estimatePdfComparison(r,a);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+    assert.equal(result.result.simplified.serviceYears,Math.floor(p.input.amountServiceDays/365));assert.equal(result.result.detailed.calculation.serviceYears,result.result.simplified.serviceYears);
+    assert.throws(()=>privateMakFill(r,a),/mandate scenario/i);assert.deepEqual(r,copy);
+  }
+});
+test('phase 288 reduced service changes multiplier, not earnings, divisor or entitlement',()=>{
+  const l=concurrentMandateCareer(2006),w=l.earnings.find(e=>e.start==='2006-01-01');w.regular=550000;
+  const r=get(l),c=composedMandatePreparation(r,year(r,2006)),a=accepted(r,...c.scopes),legacy=accepted(r,legacyAuditScope(r,2006,'concurrent-mandate'));
+  assert.equal(c.trace.pooledService.amountDays,341);
+  const old=prepareSimplifiedPdf(r,legacy),next=prepareSimplifiedPdf(r,a);
+  assert.equal(old.input.serviceDays,7305);assert.equal(next.input.serviceDays,7305);assert.equal(old.input.amountServiceDays,7305);assert.equal(next.input.amountServiceDays,7281);
+  const before=estimatePdfComparison(r,legacy),after=estimatePdfComparison(r,a);
+  for(const [x,y] of [[before.result.simplified,after.result.simplified],[before.result.detailed.calculation,after.result.detailed.calculation]]) {
+    assert.equal(x.total,y.total);assert.equal(x.days,y.days);assert.equal(x.monthly,y.monthly);assert.equal(x.serviceYears,20);assert.equal(y.serviceYears,19);
+    assert.equal(x.percent,53);assert.equal(y.percent,51);assert.ok(y.final<x.final);
+  }
+  assert.deepEqual([before.result.simplified.final,after.result.simplified.final,before.result.detailed.calculation.final,after.result.detailed.calculation.final],[260870,251030,260885,251040]);
+  assert.equal(year(prepareSimplifiedPdf(r,[2006]),2006).status,'concurrent-mandate-scenario');
+  assert.equal(year(prepareSimplifiedPdf(r),2006).status,'unavailable');
+});
+test('phase 288 pooled reductions sum once across distinct years, with separate scopes',()=>{
+  const l=concurrentMandateCareer(2006),extra=concurrentMandateCareer(2008);
+  l.earnings.find(e=>e.start==='2006-01-01').regular=550000;
+  Object.assign(l.earnings.find(e=>e.start==='2008-01-01'),{regular:600000,paidPensionContribution:42000});
+  l.earnings.push(...extra.earnings.filter(e=>e.category==='contractor').map(e=>({...e,serial:e.serial+100})));
+  const r=get(l),a=composedMandatePreparation(r,year(r,2006)),b=composedMandatePreparation(r,year(r,2008));
+  assert.ok(a);assert.ok(b);assert.equal(a.trace.pooledService.amountDays,341);assert.equal(b.trace.pooledService.amountDays,332);
+  const p=prepareSimplifiedPdf(r,accepted(r,...a.scopes,...b.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305-24-34);
+  assert.equal(year(p,2006).row.days,365);assert.equal(year(p,2008).row.days,366);
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...a.scopes,...b.scopes.filter(s=>s.rule!=='composed-mandate-pooled-service'))),2008).status,'unavailable');
+});
+for(const [gross,amount,threshold] of [[700000,341,false],[749999,365,false],[750000,365,true]])test(`phase 288 pooled UI threshold ${gross}`,async()=>{
+  const l=concurrentMandateCareer(2006);l.earnings.find(e=>e.start==='2006-01-01').regular=gross-150000;
+  const view=await renderPreview(get(l)),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2006: megbízás feltételes számítása');assert.ok(action);
+  const thresholdText=threshold?/Az összeg eléri az éves minimálbért/:/Az összeg nem éri el az éves minimálbért/;
+  const daysText=new RegExp(`felfelé kerekítve: ${amount} nap`);
+  assert.match(previewText(view),thresholdText);assert.match(previewText(view),daysText);
+  const legacy=previewFind(view,n=>n.tag==='button'&&n.textContent==='Megbízási jövedelem feltételes számítása');
+  assert.equal(!!legacy,amount===365); // do not offer an unreduced fallback for a known reduction
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();const text=previewText(view.replacement);assert.match(text,thresholdText);assert.match(text,daysText);assert.match(text,/365 osztónap/);
+    assert.match(text,new RegExp(`Feltételezett arányos szolgálatiidő-csökkentés: ${365-amount} nap`));
+    assert.match(text,amount<365?/szolgálati idő: 19 év 346 nap/:/szolgálati idő: 20 év 5 nap/);
+  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

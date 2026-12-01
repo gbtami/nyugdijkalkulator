@@ -981,3 +981,21 @@ other-work relabelling, reporting-window exception, independent mandate
 insurance or modern-floor extension. Original 2006 legacy checkpoint and
 synthetic threshold tests are software evidence only; full historical
 eligibility and authority comparison remain unresolved. No release approval.
+
+Phase 288 **SRV-04 (D conditional implementation; U for authoritative
+validation and general automatic overlap preparation)**: extend the same
+Phase 286–287 interpretation of Tny §§39(1),43(1) and Vhr §56(1)–(2) for the
+supported 2026 award and 1997–2012 capped standard mandate windows to
+below-minimum combined eligible bases. See PROPORTIONAL-SERVICE Phase 288.
+Keep the existing exact annual record-scoped pooling confirmation and
+eligibility, complete-base, no-exception, distinctness and ceiling
+hypotheses; use the existing exact upward-rounding helper once across the
+full year. Reduce amount-service days only, not entitlement, divisor or
+cap days. A rounded full day count need not mean the reference was met.
+No new effective-date, classification or rate claims. The six old matrix
+cases with reduced pooled days intentionally diverge in amount service;
+all original full-service checkpoints remain unchanged. The retained legacy
+API does not implement this reduction; the UI no longer offers the old
+fallback when the scoped pooled calculation reduces service. Historical
+insurance and exception evidence, official comparison and authentic
+PDF validation remain unresolved. No public release approval.

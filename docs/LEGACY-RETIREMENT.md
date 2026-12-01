@@ -672,3 +672,22 @@ Retain all seven adapters, including their separate legacy acceptance
 contract, until the remaining evidence differences are resolved or
 explicitly retired. No legal evidence promotion, authentic-document
 validation or release approval.
+
+## Phase 288 — below-minimum pooled mandate service
+
+Extend the existing narrow Phase 287 pooled-service hypothesis to combined
+bases below the monetary reference. Reduce amount-specific service only;
+see PROPORTIONAL-SERVICE Phase 288. The unchanged 290-input matrix now
+contains 47 both with amount-service parity, six both with intentionally
+reduced composed amount-service days, nine legacy-only, 28 composed-only
+and 200 neither. The six new common cases preserve prepared monetary rows,
+divisor and cap days but must not be described as numerical pension parity.
+Their extreme synthetic wage/contribution combinations test preparation
+behaviour, not actual payroll plausibility or eligibility. All six original
+fixtures retain their full numerical checkpoints. Test a separate 700,000
+Ft combined-base 2006 career with genuine reduction crossing a completed
+service-year boundary. The legacy API remains for comparative audit; do
+not offer its unreduced fallback in the UI for an available reduced pooled
+case. The nine 2010 other-work contribution discrepancies are next; do
+not relax the corroboration screen solely to retire the adapter. All seven
+legacy families remain. No release approval or evidence status promotion.
