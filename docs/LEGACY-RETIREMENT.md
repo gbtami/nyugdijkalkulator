@@ -871,3 +871,61 @@ proof of the old adapter's domain or approval of the conditional legal
 interpretation. No changes to composed eligibility, accounting, rates,
 independent authority validation, authentic-document validation or public
 release restrictions. Next: reassess remaining capped/mixed EKHO cases.
+
+## Phase 293 — remaining EKHO compatibility reassessment
+
+Retain the EKHO adapter. Recheck the four original Phase 261 synthetic
+legacy-only cases against the Phase 292 standalone and mixed components.
+The 2014 case already composes with separate netting, distinct wage and
+cross-relationship scopes; the other three remain legacy-only. Freeze these
+observations as literal numerical checkpoints in the regression tests:
+
+| Year | Regular gross | EKHO original base | Divisor | Ceiling | Both service totals | Simplified net / final | Detailed net / final |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2011 | 4610000 | 1000000 | 360 | 7560000 | 7305 | 3231966 / 279010 | 3236747 / 279040 |
+| 2012 | 4732000 | 1200000 | 358 | 7768600 | 7300 | 3251174 / 279545 | 3251174 / 279545 |
+| 2013 | 4732000 | 1200000 | 357 | — | 7305 | 3319462 / 279580 | 3319462 / 279580 |
+| 2014 | 4732000 | 1200000 | 365 | — | 7305 | 3319462 / 279180 | 3319462 / 279180 |
+
+2011 regular includes 400000 Ft of broad other-work base; its detailed
+branch uses the legacy 2011–2012 concurrent-standard deduction marker.
+Freeze annual valorised earnings as well. These are legacy software
+observations, not official award data or a normative correctness claim.
+
+- 2012: first owner has 182 calendar/177 recognised days and five exact
+  absence days (three explicit, two unidentified); second has 184 calendar
+  and recognised days but three explicit leave days. The shared ordinary
+  relationship rejects the latter conflict. A separately invented
+  counterfactual reducing the second recognised count to 181 and updating
+  the synthetic statement composes the identical monetary row and divisor,
+  but both career service totals fall to 7297. This is not a source repair.
+- 2013: full recognition of 365 days conflicts with eight explicit leave
+  days. A counterfactual with 357 recognised days and corresponding service
+  statement composes the same monetary row and divisor, but 7297 career
+  service days. Existing same-window wages and absence scopes suffice once
+  recognition is consistent. No authority-recognised service may be changed
+  to manufacture compatibility.
+- 2011: full recognition plus five leave days, a wage envelope spilling
+  into the previous insurance owner, and two cross-owner other-work
+  payments intersecting leave. Removing the leave in a counterfactual
+  allows mixed composition with all the original monetary records and
+  365 divisor days, but does not migrate the 360-day original. Correcting
+  just the wage reporting window does not resolve it. The cross-owner wage
+  helper currently refuses absences; the special crossing and absence
+  helpers also refuse their combination. Mixed composition assumes the
+  relationship divisor equals recognition minus sickness; this would need
+  separate review for a full-recognition leave hypothesis. The legacy
+  other-work contribution check accepts any positive amount: a synthetic
+  1 Ft report for the 240000 Ft base still passes, while the otherwise
+  composable absence-free counterpart is rejected by the shared screen.
+
+Next: revisit Phase 278 recognition/absence evidence and assess whether
+full recognition with non-earning dates can be expressed safely with a
+separate scoped assumption that preserves both service totals. Do not
+relax generic reconciliation. Separately audit the 2011 contribution
+bypass and then cross-owner wage/payment envelopes with absences, including
+reduced historical cap capacity and mixed netting. If the evidence does
+not support a legacy hypothesis, explicitly withhold it rather than
+forcing parity. Audit a wider legacy domain before retirement. All six
+remaining legacy families, official export restrictions and release gates
+are unchanged; no executable preparation or legal evidence change here.

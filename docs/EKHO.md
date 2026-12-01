@@ -711,3 +711,17 @@ base in 2008–12), and the existing provisional pension deductions. No
 inferred days or relationship-specific amount allocation. The original
 2011–13 recognition conflicts are not resolved. D/U and all release gates
 remain unchanged; see PREPARATION-ARCHITECTURE phase 282.
+
+## Phase 293 — post-mandate migration compatibility audit
+
+The four original 2011–14 synthetic cases are rechecked in
+[LEGACY-RETIREMENT](LEGACY-RETIREMENT.md#phase-293--remaining-ekho-compatibility-reassessment).
+2014 has full composed numerical parity and explicit separate scopes.
+2012 and 2013 already have the required wage and EKHO payment components
+when recognition reconciles with leave; the unchanged originals still
+conflict with recognition. The counterfactual tests are diagnostic only,
+not a recommendation to change reported service. 2011 additionally needs
+cross-owner/absence composition and an audit of the legacy other-work
+contribution bypass (compare Phase 289). The provisional EKHO deduction,
+full-rate original-base interpretation and independent legal/authentic
+validation limitations remain unchanged. No rate or eligibility change.

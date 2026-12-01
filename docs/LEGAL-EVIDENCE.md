@@ -1054,3 +1054,11 @@ The pre-removal synthetic matrix observations and numerical checkpoints
 are frozen regression data, not authority evidence or authentic PDF
 validation. No rate, statutory interpretation, evidence classification or
 release gate changes. See LEGACY-RETIREMENT Phase 292.
+
+Phase 293 **EKHO / ORD / SRV (existing classifications unchanged)**:
+synthetic compatibility and numerical checkpoint audit only; no new
+primary-law evidence. Retain the Phase 278 distinction between recognised
+service and non-earning dates and the Phase 289 contribution corroboration
+requirements. Legacy full-recognition leave assumptions and 2011
+other-work acceptance are not independently validated by the numerical
+observations. See LEGACY-RETIREMENT Phase 293 and EKHO Phase 293.

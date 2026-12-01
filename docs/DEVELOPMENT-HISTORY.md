@@ -1199,3 +1199,13 @@ availability rather than the old first-failed guard; retain private MÁK
 export restrictions. Six legacy assumption families remain. No statutory
 change, independent validation or public release approval. See
 LEGACY-RETIREMENT Phase 292.
+
+### Phase 293 — remaining EKHO compatibility reassessment
+
+Freeze the four original legacy synthetic EKHO numerical checkpoints and
+recheck the current standalone/mixed alternatives. Only the unchanged
+2014 original currently composes. Diagnostic counterfactuals isolate
+recognition conflicts in 2012/13 and cross-owner plus absence constraints
+in 2011; record the separate legacy other-work contribution discrepancy.
+No runtime code, confirmation, evidence status or release-gate change.
+See LEGACY-RETIREMENT Phase 293 for the observations and next steps.
