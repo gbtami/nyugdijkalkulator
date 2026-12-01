@@ -1348,3 +1348,17 @@ partial period, separate base, exemptions, absence, multiple records,
 regime boundaries, scopes, private export and UI. No new legal rate,
 EKHO service numerator, release permission or document provenance rule.
 Next: EKHO-specific proportional-service evidence.
+
+### Phase 305 — EKHO-specific proportional-service evidence
+
+Broaden the Phase 303 source search to original EKHO amendments, Tbj,
+NAV/MÁK guidance and expert commentary. Record the separate benefit-specific
+rehabilitation earnings definition as a non-transferable analogy. No
+explicit §39 EKHO service numerator located; the original bill rationale
+was inaccessible. Preserve all runtime guards and observations. Add one
+synthetic regression over 30 independently corroborated pre-floor wage
+variants (24 legacy-only, one composed-only, five neither), including
+hypothetical completed-service-year sensitivity. Continue independent
+mixed-wage/absence and owner-window ceiling work, then revisit the remaining
+unsupported low-wage legacy path before retirement. No evidence promotion,
+public release or private export changes.

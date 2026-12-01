@@ -1197,3 +1197,19 @@ Existing uncorroborated legacy low-wage acceptance remains a known gap,
 not evidence of eligibility. Continue EKHO-specific service research,
 modern floor and owner-window work before retirement. See
 PROPORTIONAL-SERVICE Phase 304 for scope and exclusions.
+
+## Phase 305 — remaining EKHO numerator evidence
+
+No runtime change to the 1,347-case matrix. Additional authority and
+historical source checks in EKHO Phase 305 do not uniquely establish the
+service numerator. Independent corrected-contribution sensitivity inputs
+(30 simple pre-floor cases, not changes to the immutable observations)
+leave 24 legacy-only, one scoped composed-only and five rejected by both.
+Sixteen hypothetical service choices cross the synthetic career's 19/20
+completed-year boundary. Do not equate reported contribution corroboration
+with service eligibility or preserve the legacy full-service result solely
+for numerical parity. Keep six legacy families and release/export gates.
+Proceed with independent exact mixed wage anchors with absences and
+owner-window ceiling evidence while the EKHO service question remains
+open. Review unsupported legacy low-wage dispatch before retirement; no
+blanket confirmation bypass or inferred payroll allocations.

@@ -456,3 +456,33 @@ adapter, year-only or legacy scoped confirmation. Other unsupported legacy
 low-wage cases are not retired by this slice. No change to public release
 or private export restrictions; D conditional implementation, independent
 legal/official and authentic PDF field validation remain outstanding.
+
+## Phase 305 — additional EKHO evidence and multiplier sensitivity
+
+See EKHO Phase 305 for the original Act §14(2)–(3), historical Tbj
+§26(9), benefit-specific rehabilitation definition, NAV booklet and MÁK
+sources. None explicitly establishes the §39 EKHO service numerator.
+A contribution-bearing EKHO payment is not automatically an independent
+insurance interval, and neither the conversion nor the cap-consumption
+base can be transplanted into §39 merely because it is available.
+
+Repeat the 30 simple Phase 303 pre-floor synthetic wage sensitivities as
+new, independent 2015–2019 examples using a provisional rounded 10%
+ordinary contribution on regular plus bonus. Keep all original Phase 301
+observations immutable. The new test finds 24 legacy-only, one composed-only
+(the Phase 304 2015 bonus-inclusive threshold, now protected by scoped
+confirmation) and five neither (1 Ft regular pay, zero rounded ordinary
+contribution). The positive-contribution low-wage gap is therefore not
+merely an artifact of the original mismatched contribution fields.
+
+For illustration, assume the 7,305 entitlement days of the synthetic
+career and hypothetical proportional treatment in exactly one year, with
+all other days unchanged. Compare completed amount-service years using
+ordinary alone, ordinary plus converted EKHO, and ordinary plus original
+EKHO. Sixteen of the 30 observations cross the 19/20-year boundary between
+these hypotheses (51%/53% multiplier). This is arithmetic sensitivity,
+not a legal bound or actual pension result; even identical completed-year
+counts do not establish the correct day count. Exclusions, independently
+insured periods and multiple unresolved years may change the result.
+Do not choose a service numerator or preserve full service automatically
+on the basis of these examples. No production calculation change.

@@ -904,3 +904,61 @@ a 360,000 contribution and cannot establish the new hypothesis; do not
 alter that immutable observation. No new EKHO service numerator, no
 independent EKHO relationship extension, no historical cap, modern floor
 or reduced-service composition. No new rate or independent validation.
+
+## Phase 305 — additional proportional-service sources (research only)
+
+For a 2026 award, retain the Phase 303 distinction. Additional source
+checks on 2026-12-01:
+
+- [EKHO Act, 2006-01-01](https://njt.jog.gov.hu/jogszabaly/2005-120-00-00.0),
+  §14(2) inserted Tbj §26(9) (fulfil pension-contribution obligations via
+  EKHO); §14(3) separately inserted the 50% earnings rule in Tny §22(1)(g).
+  The amendment did not prescribe a service numerator in Tny §39. See also
+  §§8–9,12,13(7). The [2015-07-01 Tbj text](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.77),
+  §§4(k),26(9), still distinguishes ordinary contribution-base definitions
+  and the special manner of fulfilling the obligation. This is evidence
+  against treating EKHO as inherently non-contributory, but does not
+  establish the amount eligible under §39 or a separate insured period.
+- [2007 CXXVI §55(1), §57](https://njt.jog.gov.hu/jogszabaly/2007-126-00-00),
+  the original-base cap and pension contribution component amendments,
+  illustrate the distinction already recorded for the 2008 transition.
+  Neither the historical cap base nor contribution allocation establishes
+  a service numerator. No new historical rate/transition inferred here.
+- [2007 LXXXIV §1(c), 2010-01-01 text](https://njt.jog.gov.hu/jogszabaly/2007-84-00-00.6)
+  expressly includes the full qualifying EKHO base in the definition of
+  earnings for rehabilitation allowance purposes. This is a different
+  benefit-specific definition, not an old-age pension service rule. Do
+  not transplant it into Tny §39.
+- [NAV 2026 information booklet 7, dated 2026-01-14](https://nav.gov.hu/pfile/file?path=%2Fugyfeliranytu%2Fnezzen-utana%2Finf_fuz%2F2026%2F07_Az_egyszerusitett_kozteherviselesi_hozzajarulas_ekho_2026.01.14),
+  p. 12 (page image inspected; archived booklet), refers to Tny §22(1)(g)
+  for the benefit earnings calculation and separately explains continuing
+  insurance reporting duties. [MÁK pension calculation guidance](https://www.allamkincstar.gov.hu/nyugdij/sajat-jogu-ellatasok/az-oregsegi-nyugdij-osszegenek-szamitasa)
+  and [MÁK service guidance](https://www.allamkincstar.gov.hu/nyugdij/nyugdijbiztositasi-nyilvantartas/nyugellatasra-jogosito-szolgalati-ido)
+  do not provide a combined low-wage EKHO worked example.
+- [NyugdíjGuru 2023 explanation](https://www.nyugdijguru.hu/nyugdij/oregsegi-nyugdij/korbetoltott-oregsegi-nyugdij/netto-atlagkereset-szamitasa/hogyan-kell-figyelembe-venni-az-ekho-t-a-nyugdijszamitas-soran-2023-ban)
+  discusses benefit earnings and netting. A [separate FAQ response](https://www.nyugdijguru.hu/gyik/gyakran-ismetelt-kerdesek/oregsegi-nyugdijjal-kapcsolatos-kerdes?oldal=50)
+  describes converted earnings as pension contribution-base income in
+  discussing a pension estimate, but does not apply the §39 minimum test.
+  This is a supporting lead for converted pooling, not a worked service
+  example or authority decision.
+
+Searches for NAV/MÁK, expert and Kúria examples did not locate an explicit
+old-age amount-service calculation selecting among the three Phase 303
+numerators. The T/17548 proposal rationale could not be inspected in full
+(Parliament CAPTCHA and secondary source access restriction); no conclusion
+is drawn from it. The original-base and converted-base readings both have
+supporting analogies, not controlling proof. The full-time exception in
+Tny §39 remains separate; neither annual low wages nor an earnings-only
+EKHO marker proves the actual working-time category or independent insurance.
+No legal evidence promotion or runtime change. Retain the document-neutral
+policy; do not ask applicants to reconstruct historical payroll.
+
+A useful targeted authority question (not sent): for a 2026 pension award,
+with an explicitly part-time, fully recognised 2017 employment relationship,
+600,000 Ft ordinary eligible annual earnings and a separate qualifying
+1,000,000 Ft full-rate EKHO payment in a contained period, which base is used
+under Tny §39 and Vhr §56, assuming proportional treatment applies? How does
+that change if the EKHO income is from the same relationship or a separately
+insured relationship, and what field in the registry records establishes the
+service numerator? This is a hypothetical question, not an assertion that
+these amounts establish lawful EKHO election in every such relationship.

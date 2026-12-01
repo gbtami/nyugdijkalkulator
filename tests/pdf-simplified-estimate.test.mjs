@@ -9616,3 +9616,32 @@ test('phase 304 does not pool bonuses across multiple wage records',()=>{
   const l=bonusFullServiceCareer(2015,1200000,100000);l.earnings.push(wage(2015,{serial:999,regular:10000,paidPensionContribution:1000,start:'2015-06-01',end:'2015-06-30'}));
   const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2015)),undefined);
 });
+
+// Phase 305: independently invented, internally corroborated pre-floor
+// variants. Do not repair or replace the immutable Phase 301 observations.
+test('phase 305 low-wage service ambiguity survives ordinary contribution corroboration',()=>{
+  const baseline=JSON.parse(readFileSync(new URL('./fixtures/phase-301-ekho-observations.json',import.meta.url),'utf8'));
+  const outcomes={legacyOnly:0,composedOnly:0,neither:0};
+  const multiplierSensitive=[];
+  for(const {y,label,l} of phase301EkhoCases()) {
+    if(y<2015||y>2019||!label.startsWith('wage/')||baseline.results[`${y}/${label}`].outcome!=='legacy-only')continue;
+    const w=l.earnings.find(e=>e.start===`${y}-01-01`&&e.category==='employee');
+    const ordinary=w.regular+w.bonus;
+    const corrected=get(bonusFullServiceCareer(y,w.regular,w.bonus));
+    const entry=year(corrected,y),legacy=ekhoScenario(corrected,entry),composed=composedEkhoPreparation(corrected,entry);
+    assert.equal(composedMixedRegimePreparation(corrected,entry),undefined);
+    if(y===2015&&ordinary===1300000) {
+      assert.ok(composed?.trace.bonusService);assert.equal(legacy,undefined);outcomes.composedOnly++;
+    } else if(Math.round(ordinary/10)===0) {
+      assert.equal(legacy,undefined);assert.equal(composed,undefined);outcomes.neither++;
+    } else {
+      assert.ok(legacy,`${y}/${label}`);assert.equal(composed,undefined,`${y}/${label}`);outcomes.legacyOnly++;
+    }
+    const insured=days(`${y}-01-01`,`${y}-12-31`);
+    const years=[0,610000,1000000].map(extra=>Math.floor((7305-insured+wholeMonthService(`${y}-01-01`,`${y}-12-31`,ordinary+extra).amountDays)/365));
+    assert.ok(years.every(n=>n===19||n===20));
+    if(new Set(years).size>1)multiplierSensitive.push(`${y}/${label}`);
+  }
+  assert.deepEqual(outcomes,{legacyOnly:24,composedOnly:1,neither:5});
+  assert.equal(multiplierSensitive.length,16);
+});

@@ -1183,3 +1183,17 @@ pre-2013 cap or post-2019 floor inference. Scope-confirmed, no release
 or export approval. The Phase 301 observation with mismatched contribution
 remains unchanged; historical payroll completeness, transitional payments,
 exceptions and official calculation remain unverified.
+
+Phase 305 **EKHO / SRV (D/U unchanged)**: additional evidence recorded in
+EKHO Phase 305, including original EKHO Act §§13(7),14(2)–(3) (2006-01-01),
+Tbj §§4(k),26(9) (2015-07-01 sampled text), the benefit-specific definition
+in 2007 LXXXIV §1(c) (2010-01-01), and NAV booklet 7 (2026-01-14, p. 12).
+These distinguish contribution obligations, insurance registration and
+benefit earnings; no explicit old-age §39 numerator established for a
+2026 award. Do not import the rehabilitation definition, historical cap
+basis or the §22 conversion as a verified service rule. A separate
+expert description of converted pension earnings is not an authoritative
+proportional-service worked example. Independent validation remains
+outstanding; synthetic corroboration and multiplier sensitivity do not
+promote evidence status. No rates, calculation rules, document-neutral
+policy or release/export changes.
