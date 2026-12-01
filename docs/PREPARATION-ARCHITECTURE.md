@@ -779,3 +779,21 @@ service reconciliation. Existing EFO disjoint insurance and exact independent
 EFO conditions remain unchanged. No general mixed single-wage absence path,
 count-only allocation, concurrent absence allocation, or adapter removal.
 See OVERLAPPING-EARNINGS. No new legal interpretation or release approval.
+
+### Phase 269 — same-window wage groups
+
+The shared distinct-wage component now returns prepared relationship
+components and all original matching wage references. All five callers
+reuse them rather than rebuilding the relationship from a single selected
+wage. For fully recognised absence-free exact-window groups, the ordinary
+relationship preparation reconciles the common interval once and combines
+separately accounted source ledgers before the period minimum, floor and
+ceiling screens. Extra nonmatching wage payments remain money-only. Each
+matched group's original refs are retained in the additional
+`distinct-wage-same-window` scope and in applicable monthly-floor scopes.
+The mixed reviewed divisor receives all owned exact-window records as one
+relationship, not multiple insurance relationships. Duplicate date/amount
+records, ambiguous coverage, absences in grouped years and all existing
+family restrictions still fail closed. No synthetic source row or annual
+netting change; no evidence or release promotion. See OVERLAPPING-EARNINGS
+phase 269 and LEGACY-RETIREMENT.

@@ -217,3 +217,43 @@ validation. Same-window anchors, additional payments spanning absences,
 concurrent insurance with absences, unresolved recognition and the original
 legacy-specific conflicts remain open. No D/U evidence promotion or release
 change; no new legal sources needed for this composition-only extension.
+
+## Phase 269 — same-window distinct wage groups
+
+For the 2026 award preview and the existing 1997–2026 distinct-wage
+implementation interval, allow multiple different regular-pay records
+with exactly the same start/end as one uniquely matched ordinary insurance
+relationship. The whole wage-group year must be absence-free when any
+relationship has multiple exact matches. All individual phase 265 record,
+positive contribution, duplicate date/amount, unique source, disjoint
+ordinary insurance and coverage guards remain. No proof of payment identity
+or employer identity is inferred from amounts or date equality. Require a
+separate `distinct-wage-same-window` confirmation over each affected
+insurance record and all its exact-window wage records (in addition to
+`distinct-overlapping-wage-payments` and the existing family/cap/floor
+scopes). No year-only acceptance activates the composed path.
+
+The matched group's monetary cells are accounted for individually. Use the
+sum of its regular pay for the existing paid-period minimum and floor
+screen and historical reduced-window reference, with the shared annual
+ceiling still checked by the annual caller. The first row supplies only the
+identical date envelope, not a designated primary payment. No artificial
+aggregate source record, inferred payment date or extra divisor, ceiling or
+service day. Narrower extra payments cannot remedy an insufficient group
+minimum. Multi-month modern floor scopes include every group member; the
+same relationship's paid-day evidence is passed once to the reviewed
+divisor. Exact monetary minimums, not rounded proportional days, govern
+acceptance. Same-window records with equal regular pay remain unresolved
+regardless of contribution differences. Multiple exact-window matches with
+any absence in the year, bonus records, unclear ownership, incomplete
+recognition and duplicate/correction ambiguity remain unsupported.
+
+All five general paths consume the same prepared relationship component.
+Synthetic 2003 legacy parity covers annual rows, simplified and detailed
+calculations; separate constructed reference histories cover each family
+in historical, uncapped and modern years. The 2013 EKHO legacy case still
+has absence and recognition conflicts. Existing references (Tny §§22,39,43;
+Vhr §§15–16,56, ORD-05/06/12/27) remain unchanged; no new legal formula,
+rate, effective date or evidence promotion (D/U). Authentic source identity
+and statutory netting remain unresolved. No adapter removal, release or
+MÁK export change.

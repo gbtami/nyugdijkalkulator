@@ -227,3 +227,16 @@ legacy adapter has been removed. The original 2003 wage anchor ambiguity,
 Next: audit same-window wage ownership and payments spanning absence dates
 before any further adapter retirement. Retain the evidence classifications
 and official-export/public-release gates.
+
+## Phase 269 — same-window wage ownership
+
+The synthetic 2003 overlapping wage fixture now has a composed replacement
+with identical prepared annual rows and simplified/detailed calculations.
+Multiple exact-window wage records may jointly establish the period minimum
+under their own record-scoped hypothesis, without choosing a primary amount.
+All five preparation paths share the new grouped relationship result. Retain
+the legacy overlapping-wage adapter until its wider acceptance-contract and
+boundary audit is complete. Same-window groups with any absence in that year
+remain unsupported, so the 2013 EKHO fixture is still pending. No new legal
+rule or release change. Next: payment envelopes spanning absence dates.
+See OVERLAPPING-EARNINGS phase 269 for scope and exclusions.

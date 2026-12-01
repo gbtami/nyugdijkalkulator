@@ -7144,7 +7144,7 @@ test('distinct wages compose with ordinary mandate without extra days',()=>{
 for(const [name,mutate] of [
   ['duplicate-looking amounts',l=>l.earnings.push({...l.earnings.at(-1),serial:988,paidPensionContribution:9999})],
   ['duplicate source reference',l=>l.earnings.at(-1).serial=l.earnings.at(-2).serial],
-  ['ambiguous anchor',l=>Object.assign(l.earnings.at(-1),{start:'2018-01-01',end:'2018-12-31'})],
+  ['duplicate exact-window amount',l=>Object.assign(l.earnings.at(-1),{start:'2018-01-01',end:'2018-12-31',regular:3600000})],
   ['low anchor cannot be cured by extras',l=>{l.earnings.find(w=>w.start==='2018-01-01').regular=100;}],
   ['bonus',l=>l.earnings.at(-1).bonus=1],
   ['missing contribution',l=>l.earnings.at(-1).paidPensionContribution=null],
@@ -7464,4 +7464,71 @@ test('phase 268 mixed exact absences do not relax cross-category insurance overl
   m.contributionBase=200000;m.paidPensionContribution=20000;
   l.insurance.push(insurance(m,{category:'contractor'}));resetEkhoUniqueService(l);
   const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2012)),undefined);
+});
+
+// Phase 269: same-window payment groups (one insurance owner, no absences).
+const sameWindowRule='distinct-wage-same-window';
+function sameWindowCareer(y,family='ordinary') {
+  const l=family==='efo'||family==='mixed'?phase268Career(y,null,family):distinctWageCareer(y);
+  const w=l.earnings.find(e=>e.start===`${y}-01-01`);
+  // Neither exact-window row independently establishes the annual minimum
+  // in the 2021 fixture. Their group can; narrower extras cannot.
+  w.regular=1800000;
+  Object.assign(l.earnings.find(e=>e.serial===986),{start:w.start,end:w.end,regular:1800001,paidPensionContribution:180000});
+  if(family==='mandate')l.earnings.push(wage(y,{serial:996,category:'contractor',start:`${y}-06-01`,end:`${y}-06-30`,regular:null,contributionBase:100000,paidPensionContribution:10000}));
+  if(family==='ekho')l.earnings.push(wage(y,{serial:991,category:'ekho',ekhoEvidence:true,start:`${y}-06-01`,end:`${y}-09-30`,regular:null,contributionBase:1000000,paidPensionContribution:y<=2007?40000:39000}));
+  return l;
+}
+const phase269Prepare={...wageAbsencePrepare,...phase268Prepare};
+// 2024 minimum wage is higher than 3.6m; use 2021 for the modern test.
+for(const family of ['ordinary','mandate','ekho','efo','mixed'])for(const y of [2012,2018,2021])test(`phase 269 ${family} same-window group ${y}`,()=>{
+  const l=sameWindowCareer(y,family),r=get(l),entry=year(r,y),c=phase269Prepare[family](r,entry);assert.ok(c,JSON.stringify(entry.issues));
+  assert.equal(c.trace.sameWindowGroups,1);assert.equal(c.trace.salary??c.trace.regular,3800001);assert.equal(c.row.days,days(`${y}-01-01`,`${y}-12-31`));
+  assert.equal(c.trace.monetaryCells.length,entry.sources.length*monetaryFields.length);
+  const group=c.scopes.find(s=>s.rule===sameWindowRule);assert.ok(group);assert.equal(group.sources.length,3);assert.ok(group.sources.some(s=>s.serial===986));assert.ok(!group.sources.some(s=>s.serial===985&&s.table==='earnings'));
+  for(const scope of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable',scope.rule);
+  const a=accepted(r,...c.scopes),p=estimatePdfComparison(r,a);assert.equal(p.status,'calculated');
+  const prepared=prepareSimplifiedPdf(r,a);assert.ok(prepared.assumptions.includes('confirmed-distinct-wage-same-window'));assert.equal(prepared.input.serviceDays,prepared.input.amountServiceDays);assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.throws(()=>privateMakFill(r,a));
+  if(y>=2020)assert.ok(c.scopes.find(s=>s.rule.endsWith('ordinary-floor')).sources.some(s=>s.serial===986&&s.table==='earnings'));
+  // Independent reference: explicitly supplied single anchor with the known
+  // same-window total, not a synthetic production source row.
+  const q=structuredClone(l);q.earnings=q.earnings.filter(e=>e.serial!==986);q.earnings.find(e=>e.start===`${y}-01-01`).regular=3600001;
+  const ref=get(q),d=phase269Prepare[family](ref,year(ref,y));assert.ok(d);assert.deepEqual(c.row,d.row);
+  const result=estimatePdfComparison(ref,accepted(ref,...d.scopes));assert.equal(result.status,'calculated');assert.deepEqual(p.result.simplified,result.result.simplified);assert.deepEqual(p.result.detailed.calculation,result.result.detailed.calculation);
+});
+test('phase 269 legacy 2003 same-window case has scoped numerical replacement',()=>{
+  const r=get(overlapWageCareer(2003)),c=composedOverlappingWagePreparation(r,year(r,2003));assert.ok(c);assert.equal(c.trace.sameWindowGroups,1);assert.equal(c.trace.overlapDays,181);
+  const a=accepted(r,...c.scopes),p=estimatePdfComparison(r,a),q=estimatePdfComparison(r,[2003]);assert.equal(p.status,'calculated');assert.equal(q.status,'calculated');assert.deepEqual(year(prepareSimplifiedPdf(r,a),2003).row,year(prepareSimplifiedPdf(r,[2003]),2003).row);assert.deepEqual(p.result.simplified,q.result.simplified);assert.deepEqual(p.result.detailed.calculation,q.result.detailed.calculation);
+});
+test('phase 269 same-window group minimum is a monetary threshold and excludes narrower extras',()=>{
+  const l=sameWindowCareer(2018),w=l.earnings.find(e=>e.start==='2018-01-01'),b=l.earnings.find(e=>e.serial===986),minimum=138000*12;
+  w.regular=800000;b.regular=minimum-w.regular-1;
+  let r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2018)),undefined);
+  b.regular++;r=get(l);assert.ok(composedOverlappingWagePreparation(r,year(r,2018)));
+});
+test('phase 269 same-window group order does not change calculation',()=>{
+  const l=sameWindowCareer(2018),r=get(l),c=composedOverlappingWagePreparation(r,year(r,2018));assert.ok(c);
+  l.earnings.reverse();const q=get(l),d=composedOverlappingWagePreparation(q,year(q,2018));assert.ok(d);assert.deepEqual(c.row,d.row);
+});
+test('phase 269 historical same-window group cap is shared by the matched interval',()=>{
+  const l=overlapWageCareer(2003),a=l.earnings.find(e=>e.serial===80),b=l.earnings.find(e=>e.serial===82),other=l.earnings.find(e=>e.serial===81);
+  const limit=mixedDailyCeiling(2003)*181;other.regular=600000;a.regular=Math.floor(limit/2)-1;b.regular=limit-a.regular;
+  let r=get(l);assert.ok(composedOverlappingWagePreparation(r,year(r,2003)));
+  b.regular++;r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2003)),undefined);
+});
+for(const [name,mutate] of [
+  ['identical amounts',l=>l.earnings.find(e=>e.serial===986).regular=l.earnings.find(e=>e.start==='2018-01-01').regular],
+  ['missing contribution',l=>l.earnings.find(e=>e.serial===986).paidPensionContribution=null],
+  ['duplicate reference',l=>l.earnings.find(e=>e.serial===986).serial=l.earnings.find(e=>e.start==='2018-01-01').serial],
+  ['bonus',l=>l.earnings.find(e=>e.serial===986).bonus=1],
+  ['partial recognition',l=>{l.insurance.find(e=>e.start==='2018-01-01').recognisedDays--;resetComposedService(l);}],
+])test(`phase 269 rejects ${name}`,()=>{
+  const l=sameWindowCareer(2018);mutate(l);const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2018)),undefined);
+});
+test('phase 269 same-window offer discloses group minimum and accepts separate scope',async()=>{
+  const r=get(sameWindowCareer(2018)),view=await renderPreview(r),button=previewFind(view,n=>n.tag==='button'&&n.textContent==='2018: átfedő munkabérek – külön kifizetések');assert.ok(button);assert.match(previewText(view),/A minimálbért az összegükhöz mérjük/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {button.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2018/);assert.match(previewText(view.replacement),/A minimálbért az összegükhöz mérjük/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

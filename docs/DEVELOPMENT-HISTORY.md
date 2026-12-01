@@ -914,3 +914,14 @@ separate divisor and non-EFO ceiling unions. Retain all effective-date,
 service, family ceiling, acceptance and export safeguards. Add synthetic
 historical/modern comparisons, scope, UI, negative and cap-boundary tests.
 No adapter removal or new legal rule. See OVERLAPPING-EARNINGS.
+
+### Phase 269 — same-window wage-payment groups
+
+Generalize distinct wage matching to multiple exact-window records for one
+fully recognised relationship in absence-free years, with an additional
+record-scoped acceptance and group monetary minimum/ceiling screens. Reuse
+the prepared group in ordinary, mandate, EKHO, EFO and mixed preparation;
+include all original source cells and modern floor refs. Synthetic 2003
+legacy numerical parity and family-wide reference comparisons. No new
+statutory rates, legal interpretation, adapter removal, evidence promotion
+or release change. See OVERLAPPING-EARNINGS and LEGACY-RETIREMENT.

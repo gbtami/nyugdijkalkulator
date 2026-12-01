@@ -119,7 +119,7 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
 
 /** A matched relationship, independent of how many other relationships the
  * annual caller has established. Never annualise tax at this level. */
-export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferAnnualCeiling=false,allowUnidentified=false):OrdinaryAbsencePreparation {
+export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferAnnualCeiling=false,allowUnidentified=false,sameWindowPayments:readonly EarningsRow[]=[]):OrdinaryAbsencePreparation {
   const early=year>=1988&&year<=1991,capped=year>=1994&&year<=2012,transition=year===1992||year===1993,modern=year>=2020&&year<=2026;
   // A fully recognised multi-year insurance row can establish the exact
   // annual recognised days by clipping. Never distribute a service deficit
@@ -139,8 +139,18 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
     recognised>=inclusiveSpan(w)||absences.some(a=>a.unpaidDays!==inclusiveSpan(a))))return fail('unsupported-source');
   const d=reconcileOrdinaryAbsences(w,recognised,absences.map(a=>({start:a.start,end:a.end,kind:unidentified.includes(a)?'leave':ordinaryAbsenceKind(a)!,days:a.unpaidDays??0})));
   if(d.status==='unresolved')return d;
-  const ledger=ordinaryGrossAccounting(year,w,absences);
-  if(!ledger)return fail('unsupported-source');
+  // Same-window payments share a single fully recognised, absence-free
+  // relationship. The first row supplies only the common interval; account
+  // every original monetary cell separately before checking the group minimum.
+  if(sameWindowPayments.length&&(year<1997||absences.length||i.start!==w.start||i.end!==w.end||
+    sameWindowPayments.some(r=>r.start!==w.start||r.end!==w.end)))return fail('unsupported-source');
+  const firstLedger=ordinaryGrossAccounting(year,w,absences);
+  if(!firstLedger)return fail('unsupported-source');
+  const otherLedgers=sameWindowPayments.map(r=>ordinaryGrossAccounting(year,r,[]));
+  if(otherLedgers.some(l=>!l))return fail('unsupported-source');
+  const ledger=sameWindowPayments.length?accountMonetaryCells([w,...sameWindowPayments],
+    [...firstLedger.cells,...otherLedgers.flatMap(l=>l!.cells)]):firstLedger;
+  if(ledger.status!=='complete')return fail('unsupported-source');
   const {regular,bonus,exempt}=ledger.totals;
   // Cap days are not recognised service days. Under the ordinary assumption
   // every reconciled absence is non-contributory; all remaining days have
