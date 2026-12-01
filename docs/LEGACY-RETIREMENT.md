@@ -655,3 +655,20 @@ Next: a narrow scoped pooled-service composition for eligible full-year
 anchors reaching the minimum, then reassess below-total-minimum cases and
 contradictory 2010 other-work contribution evidence separately. Retain all
 seven legacy families and release/export restrictions.
+
+## Phase 287 — full-year pooled mandate service
+
+The unchanged 2006 original fixture now has a composed equivalent: all
+six original concurrent mandate fixtures have numerical parity. The
+new scoped hypothesis pools the ordinary wage and contained ordinary
+mandate bases only if the combined amount actually reaches the annual
+minimum; see PROPORTIONAL-SERVICE Phase 287. Do not relax the shared
+ordinary wage screens. The unchanged 290-case matrix gives 47 both,
+15 legacy-only, 28 composed-only and 200 neither (eight gained parity).
+The remaining six below-total-minimum samples and nine contradictory
+2010 other-work contribution samples are not migrated. A rounded full
+service day count is not evidence that the monetary minimum is met.
+Retain all seven adapters, including their separate legacy acceptance
+contract, until the remaining evidence differences are resolved or
+explicitly retired. No legal evidence promotion, authentic-document
+validation or release approval.

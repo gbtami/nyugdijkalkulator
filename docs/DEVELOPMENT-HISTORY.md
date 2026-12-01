@@ -1116,3 +1116,15 @@ fixture's missing mandate insurance records, and exact threshold/rounding
 arithmetic. No executable changes or fixture edits. Retain all guards,
 legacy adapters, checkpoints and release restrictions. See PROPORTIONAL-SERVICE,
 LEGAL-EVIDENCE and LEGACY-RETIREMENT for the conditional implementation handoff.
+
+### Phase 287 — pooled contribution-base service composition
+
+Implement the narrow Phase 286 conditional full-year threshold case in
+mandate composition, with complete monetary accounting, source-scoped
+pooling confirmation, explicit trace and Hungarian UI disclosures. Keep
+shared wage minimum guards and all existing eligibility and cap checks;
+reject even a one-forint shortfall in this first no-reduction slice.
+Original 2006 numerical parity closes the last original fixture gap;
+eight matrix cases gain composed compatibility. Retain all seven legacy
+families and release/export restrictions. See PROPORTIONAL-SERVICE,
+LEGAL-EVIDENCE and LEGACY-RETIREMENT for boundaries and evidence status.

@@ -964,3 +964,20 @@ supporting commentary, not independent official validation or new law. The
 assumptions; no proof of insurance, working time or historical exception
 status. No executable change, no altered checkpoints, no promotion of the
 existing automatic SRV-04 fallback, no new rate or release approval.
+
+Phase 287 **SRV-04 (D conditional implementation; U for authoritative
+validation and general automatic overlap preparation)**: apply the documented
+Phase 286 pooling interpretation of Tny §§39(1),43(1) and Vhr §56(1)–(2)
+for the supported 2026 award, historical standard mandate windows 1997–2012
+and existing minimum-wage evidence (MW-01). No new effective-date claim.
+See PROPORTIONAL-SERVICE Phase 287 for exact source and applicability
+boundaries. Require a fully recognised annual matched wage, contained
+ordinary mandate earnings-only rows, no absences/bonus/exempt money,
+separate annual record-scoped pooling confirmation and all existing
+eligibility, distinctness and ceiling checks. Compare combined eligible
+bases with the actual annual monetary minimum, not rounded days. No
+newly inferred insurance or service, no below-minimum pooled reduction,
+other-work relabelling, reporting-window exception, independent mandate
+insurance or modern-floor extension. Original 2006 legacy checkpoint and
+synthetic threshold tests are software evidence only; full historical
+eligibility and authority comparison remain unresolved. No release approval.

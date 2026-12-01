@@ -252,3 +252,46 @@ In `mandate-composition.ts`, `prepareOrdinaryRelationship()`'s proportional trac
 A next-stage development-only candidate should start with one fully recognised, exactly matched, absence-free ordinary wage anchor covering the whole calendar year, fully contained distinct ordinary mandate payment envelopes, existing historical regime and contribution/ceiling safeguards, and an exact new annual record-scoped hypothesis that the ordinary and mandate amounts are the complete qualifying bases for pooled service. For an initial no-reduction slice, require aggregate eligible bases to actually reach the general reference, not merely round to all days. Keep the existing special-regime, payment ownership, full-time exception, absences, monthly eligibility, post-2020 floor, and ambiguous or conflicting-source boundaries. Do not reuse the annual confirmation bypass for a new hypothesis. Keep all monetary cells accounted for once, no extra days, and existing netting/cap accounting and export/release restrictions. Consider genuinely reduced pooled service in a separate slice, including exact period/rounding and partial non-proportional coverage; no allocation from unproven payment windows. A qualifying bonus may enter the service base only once its contribution-bearing status is established; do not lower ordinary wage/floor evidence checks in unrelated regimes. No new historical questionnaire.
 
 Phase 286 retains SRV-04's unresolved authoritative/automatic status and records the new documented interpretation separately. All existing calculations, conditional acceptances and the 290-case matrix expectations remain unchanged.
+
+## Phase 287 — conditional full-year pooled mandate service
+
+Implement the narrow no-reduction slice of Phase 286 (SRV-04, D; 2026
+award, income years 1997–2012 in the already supported historical
+standard mandate windows, including the 2010 January 11 boundary).
+The ordinary relationship still rejects historical low pay. Only the
+mandate composition may defer that rejection when there is one exactly
+matched, fully recognised, absence-free annual employee anchor, positive
+regular wages, no bonuses or exempt earnings, no other-work relabelling,
+and contained ordinary mandate earnings-only records. The existing monetary
+ledger, payment distinctness, contribution corroboration, dates, source
+ownership and annual ceiling checks all still apply. In this initial slice
+also reject a mandate reporting-window ceiling excess rather than stacking
+that hypothesis with pooled service. No change to other callers of the
+ordinary minimum or proportional-service screens.
+
+Use the existing Vhr §56 arithmetic on the combined accounted regular
+wage and mandate bases. Require the exact monetary threshold (not merely
+an upward-rounded full day count), unchanged full recognised and divisor
+days, and the complete annual cap. No money or days are allocated to
+particular mandate months; no separate insurance is inferred. The
+`pooledService` trace records the two base components, reference minimum,
+months, recognised and amount-specific days. Require the separate
+`composed-mandate-pooled-service` annual record-scoped confirmation as
+well as all existing eligibility, historical-standard, ceiling and any
+payment-overlap confirmations. Disclose it in the UI before and after
+acceptance. Legacy year-only confirmation does not authorise this new
+component; the old adapter remains separately available.
+
+The original 2006 600,000 + 150,000 = 750,000 Ft case reproduces the
+261,145 / 261,155 Ft software checkpoints and 7,305 entitlement and amount
+service days. Independent synthetic annual thresholds are tested in 1997,
+1998, 2000, 2004, 2006, 2008, 2010 and 2012, including leap years and a
+one-forint deficit that rounds to full days but is not accepted. Do not
+infer that all eligible overlapping periods can be handled by this slice.
+Below-total-minimum pooling, bonuses, actual separate overlapping insurance,
+partial periods, non-proportional exceptions, absence allocation, uncapped
+regimes and the post-2020 floor remain outside it. See Phase 286 for the
+primary provisions, applicability and ELTE pp. 90–91 secondary evidence;
+no new statutory rate or effective date is asserted. Historical eligibility,
+complete base semantics, authority validation and authentic-document evidence
+remain unresolved; public release and export restrictions unchanged.
