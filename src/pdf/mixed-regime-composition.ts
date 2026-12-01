@@ -117,7 +117,7 @@ export function composedMixedRegimePreparation(review:RegistryReview,entry:Annua
   const absenceEnvelope=specialAbsenceEnvelopeScope(year,active.flatMap(f=>groups.get(f)!),ordered,specialInsurance,absences);
   if(absenceEnvelope===null)return;
   if(absenceEnvelope)scopes.push(absenceEnvelope);
-  const crossPayment=specialCrossRelationshipScope(year,active.flatMap(f=>groups.get(f)!),ordered,specialInsurance,absences);
+  const crossPayment=specialCrossRelationshipScope(year,active.flatMap(f=>groups.get(f)!),ordered,specialInsurance,absences,absenceEnvelope);
   if(!crossPayment)return;
   if(crossPayment.scope)scopes.push(crossPayment.scope);
   const overlapScope=overlappingMandatePaymentScope(year,groups.get('contractor')!,ordered,specialInsurance.filter(i=>i.category==='contractor'||i.category==='long-term-mandate'));

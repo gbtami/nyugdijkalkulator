@@ -1,3 +1,4 @@
+import {ordinaryEnvelopeOwners} from './special-cross-relationship.js';
 import {dailyCeiling} from '../historical.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
 import type {AssumptionScope} from './preparation-contracts.js';
@@ -22,7 +23,8 @@ export function conservativePaidEnvelopeDays(period:Interval,absences:readonly I
 
 /** The caller must independently reconcile ordinary absences and account for
  * every monetary cell. Only money-only ordinary mandates and EKHO envelopes
- * in one ordinary relationship are eligible. No new insured/paid days. */
+ * in contiguous ordinary relationships are eligible. Each absence must
+ * have one actual insurance owner. No new insured/paid days. */
 export function specialAbsenceEnvelopeScope(year:number,payments:readonly EarningsRow[],ordinary:readonly SourceRow[],specialInsurance:readonly SourceRow[],absences:readonly EarningsRow[]):AssumptionScope|undefined|null {
   const affected=payments.filter(r=>absences.some(a=>overlaps(a,r)));
   if(!affected.length)return;
@@ -33,17 +35,17 @@ export function specialAbsenceEnvelopeScope(year:number,payments:readonly Earnin
   const add=(table:'insurance'|'earnings',r:SourceRow)=>sources.set(`${table}/${r.page}/${r.serial}`,{table,page:r.page,serial:r.serial});
   for(const r of affected) {
     if((r.category!=='contractor'&&r.category!=='ekho')||!withinCalendarYear(r,year)||!positiveMoney(r.contributionBase))return null;
-    const owners=ordinary.filter(i=>contains(i,r));
+    const owners=ordinaryEnvelopeOwners(year,r,ordinary);
     const intersecting=sorted.filter(a=>overlaps(a,r));
     const paid=paidEnvelopeDays(r,intersecting);
-    if(owners.length!==1||paid<=0||intersecting.some(a=>!contains(owners[0]!,a)))return null;
+    if(!owners||paid<=0||intersecting.some(a=>owners.filter(i=>contains(i,a)).length!==1))return null;
     // Do not extend the phase-264 reporting-window excess hypothesis to
     // absence envelopes. Require the reduced reference for this new path.
     if(r.category==='contractor'&&year<=2012) {
       const limit=dailyCeiling(year);
       if(limit===null||r.contributionBase!>limit*paid)return null;
     }
-    add('insurance',owners[0]!);add('earnings',r);
+    for(const owner of owners)add('insurance',owner);add('earnings',r);
     for(const a of intersecting)add('earnings',a);
   }
   return {year,rule:'special-payment-absence-envelope',sources:[...sources.values()]};

@@ -781,3 +781,30 @@ into the second owner gives 360 divisor days, 7,560,000 Ft shared ceiling
 and the frozen 279,010/279,040 Ft simplified/detailed pensions. This is
 software isolation, not evidence that the actual payment dates differ.
 No change to the original records, statutory rates or release gates.
+
+## Phase 300 — cross-owner special-payment envelopes with absences
+
+Combine the Phase 274 exact absence envelope and Phase 282 contiguous
+ordinary-owner payment envelope hypotheses. All affected ordinary owners,
+payment rows and intersecting exact absence rows are referenced in the
+absence scope; the crossing scope is separately required. No independent
+special insurance, uninsured gap, cross-boundary absence, unknown dates,
+empty paid window or unsupported special category is admitted to this
+extension. All callers still establish wages, ordinary absence recognition,
+minimum/floor and full monetary accounting independently. The 2006–2026 EKHO
+income-year component and 2026 award limits remain, including the narrower
+existing absence/wage/recognition boundaries (no new modern floor support).
+For 2006–07, half the original EKHO base consumes the capped reference;
+2008–12 use the full original base, with exact absences excluded once from
+individual, grouped and union windows. The annual shared cap still applies.
+These are existing conservative conditional screens, not a reconstruction
+of legal payroll allocation or proof of insurance.
+
+The original 2011 mixed fixture now composes unchanged: 3,600,000 Ft wages,
+400,000 Ft other-work bases, 1,000,000 Ft original EKHO base, 610,000 Ft
+converted gross, 365 reported service days, 360 divisor days, 7,560,000 Ft
+shared ceiling. The frozen simplified/detailed net amounts and pensions
+(3,231,966 / 3,236,747 Ft and 279,010 / 279,040 Ft) match. The mixed component
+requires all scoped assumptions; its dispatch no longer permits the old
+confirmation to authorize this fixture. The remaining six legacy families
+are retained pending broader audit. No change to rates or evidence status.

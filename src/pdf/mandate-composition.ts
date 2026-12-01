@@ -226,7 +226,7 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
   if(used.size!==wages.length+absences.length||!combinedOrdinaryMinimum(year,ordered,salary))return;
   const absenceEnvelope=specialAbsenceEnvelopeScope(year,mandates,ordered,mandateInsurance,absences);
   if(absenceEnvelope===null)return;
-  const crossPayment=specialCrossRelationshipScope(year,mandates,ordered,mandateInsurance,absences);
+  const crossPayment=specialCrossRelationshipScope(year,mandates,ordered,mandateInsurance,absences,absenceEnvelope);
   if(!crossPayment)return;
   const overlapScope=overlappingMandatePaymentScope(year,mandates,ordered,mandateInsurance);
   if(overlapScope===null)return;

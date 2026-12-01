@@ -1278,3 +1278,17 @@ The original 2011 wage component composes; an isolated special-payment
 counterfactual reproduces the original pension amounts. Special payments
 crossing both owners and leave remain withheld. See PARTIAL-INSURANCE,
 EKHO and LEGACY-RETIREMENT Phase 299. No statutory rule or release change.
+
+### Phase 300 — cross-owner special-payment envelopes with absences
+
+Compose the existing cross-relationship and exact special-payment absence
+hypotheses (see EKHO, CONTRACTUAL-ELIGIBILITY and LEGACY-RETIREMENT Phase 300).
+Use a contiguous ordinary owner envelope, independently reconcile exact
+absences with one owner each, retain the original amounts and require both
+source scopes. The reduced payment-window and annual screens remain binding.
+All four original EKHO fixtures now have composed numerical equivalents;
+the unchanged 2011 mixed fixture requires the mixed component scopes rather
+than legacy year-only acceptance. The private mode comparison function can
+consume already-issued mixed scopes; the year-only CLI cannot authorize them.
+Exact non-overlapping mixed wage anchors with absences remain an outstanding
+combination. No new legal rule, independent validation or release approval.

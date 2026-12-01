@@ -1124,3 +1124,15 @@ regressions exercise five preparation families, exact source scopes,
 actual-owner ceilings, absence exclusions and the 2011 wage checkpoint.
 Special-income envelopes crossing both owners and absences remain unresolved.
 Independent legal and authentic-document validation remain outstanding.
+
+Phase 300 **ORD / SRV / CONTRACT / EKHO (D/U unchanged)**: joint composition
+of the existing Phase 274 and 282 payment-envelope hypotheses, within their
+previously supported income-year intervals (1997–2026 ordinary mandates,
+2006–2026 EKHO, 2026 award; narrower absence/wage/floor and timing restrictions
+remain). See CONTRACTUAL-ELIGIBILITY and EKHO Phase 300. Tny §§22(10),39,42,
+Vhr §56, historical Tbj. contribution and EKHO original-base references remain
+unchanged; no new statutory cutoff or per-window ceiling is established.
+Conditional source-scoped estimation only. Synthetic tests cover multiple
+owners, exact leave and sickness, shared capped references and original
+2011 pension parity. Independent authority and authentic-document validation
+remain outstanding; public release and official-form export gates unchanged.

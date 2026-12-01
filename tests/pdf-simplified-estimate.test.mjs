@@ -3781,20 +3781,23 @@ function mixedEkho2011Career() {
   l.earnings.push(wage(2011,{serial:307,category:'unpaid',unpaidLeave:true,start:'2011-03-04',end:'2011-03-05',regular:null,unpaidDays:2}));
   return l;
 }
+function acceptMixed2011(r) {
+  const c=composedMixedRegimePreparation(r,year(r,2011));assert.ok(c);return accepted(r,...c.scopes);
+}
 test('2011 mixed EKHO opts in with separate mandate netting and one reduced original-base ceiling',()=>{
-  const r=get(mixedEkho2011Career()),p=prepareSimplifiedPdf(r,[2011]);
+  const r=get(mixedEkho2011Career()),a=acceptMixed2011(r),p=prepareSimplifiedPdf(r,a);
   assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
   const probe=blockedYearProbe(r).years.find(y=>y.year===2011);
   assert.equal(probe.ekho2011ScenarioCheck,'available');assert.equal(probe.ekhoScenarioAvailable,true);
   assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
-  const e=year(p,2011);assert.equal(e.status,'ekho-scenario');assert.equal(e.row.days,360);assert.equal(e.trace.recognisedInsuranceDays,365);
+  const e=year(p,2011);assert.equal(e.status,'mixed-regime-scenario');assert.equal(e.row.days,360);assert.equal(e.trace.recognitionPreservedLeaveDays,5);
   assert.equal(e.trace.historicalCeiling,7560000);assert.equal(e.trace.mandateBase,400000);assert.equal(e.row.regular,4610000);
   const n=netEarnings(e.row);assert.equal(n.regularAfterContributions,3876450);
   const plan=prepareDetailedPlan(p.years,true,true).find(y=>y.year===2011);assert.equal(plan.status,'estimated');
   const d=netEarnings(plan.row);assert.equal(d.regularAfterContributions,3882450);assert.equal(d.assumedMandateContribution.rate,16);
   assert.equal(d.annualised,3936373);assert.equal(d.supplement,1062821);assert.equal(d.tax,645703);assert.equal(d.net,3236747);
-  const c=estimatePdfComparison(r,[2011]);assert.equal(c.status,'calculated');assert.equal(c.result.detailed.calculation.annual.find(a=>a.year===2011).net,d.net);
-  assert.throws(()=>privateMakFill(r,[2011]),/EKHO scenario not representable/);
+  const c=estimatePdfComparison(r,a);assert.equal(c.status,'calculated');assert.equal(c.result.detailed.calculation.annual.find(a=>a.year===2011).net,d.net);
+  assert.throws(()=>privateMakFill(r,a),/EKHO scenario not representable/);
 });
 test('2011 mixed EKHO rejects cap allocation, duplicate mandate, unsupported days and incompatible netting',()=>{
   for(const [mutate,reason] of [
@@ -3808,15 +3811,18 @@ test('2011 mixed EKHO rejects cap allocation, duplicate mandate, unsupported day
     assert.equal(probe.ekho2011ScenarioCheck,reason);assert.equal(probe.ekhoScenarioAvailable,false);
     assert.equal(year(prepareSimplifiedPdf(r,[2011]),2011).status,'unavailable');
   }
-  const p=prepareSimplifiedPdf(get(mixedEkho2011Career()),[2011]);
+  const r=get(mixedEkho2011Career()),p=prepareSimplifiedPdf(r,acceptMixed2011(r));
   const row=prepareDetailedPlan(p.years,true,true).find(y=>y.year===2011).row;
-  for(const change of [{capAlreadyApplied:undefined},{regular:7600000},{assumedMandateBase:4200000},{assumedMandatePeriod:'1997-2012-sequential-standard'},{year:2012}])assert.throws(()=>netEarnings({...row,...change}),RangeError);
+  const old=ekhoScenario(r,year(r,2011));assert.ok(old);
+  const legacyRow={...old.row,assumedMandateBase:old.trace.mandateBase,assumedMandatePeriod:'2011-2012-concurrent-standard'};
+  for(const change of [{capAlreadyApplied:undefined},{regular:7600000},{assumedMandateBase:4200000},{assumedMandatePeriod:'1997-2012-sequential-standard'},{year:2012}])assert.throws(()=>netEarnings({...legacyRow,...change}),RangeError);
+  assert.throws(()=>netEarnings({...row,capAlreadyApplied:undefined}),RangeError);
 });
 test('2011 EKHO confirmation discloses the mandate and absence assumptions',async()=>{
-  const view=await renderPreview(get(mixedEkho2011Career()));assert.match(previewText(view),/2011: az egyéb munkavégzési alapot biztosított megbízásnak/);
-  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='EKHO feltételes számítása');assert.ok(action);
+  const view=await renderPreview(get(mixedEkho2011Career()));assert.match(previewText(view),/A munkavégzésre irányuló egyéb jogviszony közölt alapját/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2011: vegyes keresetek feltételes számítása');assert.ok(action);
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
-  try {action.click();assert.match(previewText(view.replacement),/külön közölt megbízási alapot is beszámítunk/);assert.match(previewText(view.replacement),/5 nap fizetés nélküli szabadságot/);}
+  try {action.click();assert.match(previewText(view.replacement),/A munkavégzésre irányuló egyéb jogviszony közölt alapját/);assert.match(previewText(view.replacement),/5 nap eltérés/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
 
@@ -3829,11 +3835,11 @@ test('2011 mixed EKHO accepts exact rounded contributions even outside relative 
   assert.equal(probe.ekho2011ScenarioCheck,'available');
   assert.equal(probe.ekhoScenarioAvailable,true);
   assert.equal(prepareSimplifiedPdf(r).status,'unavailable');
-  const p=prepareSimplifiedPdf(r,[2011]),e=year(p,2011);
-  assert.equal(p.status,'prepared');assert.equal(e.trace.originalBase,20014);
-  assert.equal(e.trace.gross,12209);assert.equal(e.row.days,360);
+  const a=acceptMixed2011(r),p=prepareSimplifiedPdf(r,a),e=year(p,2011);
+  assert.equal(p.status,'prepared');assert.equal(e.trace.ekhoOriginalBase,20014);
+  assert.equal(e.trace.ekhoGross,12209);assert.equal(e.row.days,360);
   assert.equal(p.input.amountServiceDays,7305);
-  assert.equal(estimatePdfComparison(r,[2011]).status,'calculated');
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');
 });
 test('EKHO small-base rounding does not admit off-rounding amounts outside the aggregate tolerance',()=>{
   for(const [base,paid] of [[10003,1501],[10011,391],[1000000,150004],[1000000,39004]]) {
@@ -3908,8 +3914,8 @@ test('1993 partial-month aggregate cap accepts equality but rejects one forint e
 
 // Phase 181: compare existing calculation traces without changing any rules.
 test('private mode audit reconciles contribution savings, tax and valorisation with the actual comparison',()=>{
-  const r=get(mixedEkho2011Career()),before=structuredClone(r),report=privateModeComparison(r,[2011]);
-  const result=estimatePdfComparison(r,[2011]).result;
+  const r=get(mixedEkho2011Career()),before=structuredClone(r),a1=acceptMixed2011(r),report=privateModeComparison(r,a1);
+  const result=estimatePdfComparison(r,a1).result;
   assert.equal(report.simplified.final,result.simplified.final);assert.equal(report.detailed.final,result.detailed.calculation.final);
   assert.deepEqual(report.changedYears,[2011]);const a=year({years:report.annual},2011);
   assert.equal(a.delta.gross,0);assert.equal(a.delta.days,0);assert.equal(a.delta.contributions,-6000);
@@ -3920,7 +3926,8 @@ test('private mode audit reconciles contribution savings, tax and valorisation w
 });
 test('private mode audit rejects absent, duplicate or unused confirmations and preserves strict export guard',()=>{
   const r=get(mixedEkho2011Career());for(const years of [[],[2011,2011],[2011,2012]])assert.throws(()=>privateModeComparison(r,years));
-  assert.throws(()=>privateMakFill(r,[2011]),/EKHO scenario not representable/);
+  assert.throws(()=>privateMakFill(r,[2011]),/Preparation unavailable/);
+  assert.throws(()=>privateMakFill(r,acceptMixed2011(r)),/EKHO scenario not representable/);
   assert.throws(()=>privateModeComparison(normal()),/detailed comparison unavailable/);
 });
 
@@ -6908,15 +6915,11 @@ for(const y of [1997,1998,2006])test(`legacy retirement audit: mandate common di
   assert.equal(old.trace.mandateBase,next.trace.mandateBase);
   assert.equal(old.trace.annualLimit,next.trace.historicalCeiling);
 });
-for(const [y,rule,fixture,legacy,composed] of [
-  [2011,'ekho',mixedEkho2011Career,ekhoScenario,composedEkhoPreparation],
-])test(`legacy retirement audit: retain unmatched ${rule} case ${y}`,()=>{
-  const r=get(fixture()),entry=year(r,y),old=legacy(r,entry);
-  assert.ok(old);assert.equal(composed(r,entry),undefined);assert.equal(composedMixedRegimePreparation(r,entry),undefined);
-  const p=prepareSimplifiedPdf(r,accepted(r,legacyAuditScope(r,y,rule)));
-  assert.equal(p.status,'prepared');assert.deepEqual(year(p,y).row,old.row);
-  assert.equal(estimatePdfComparison(r,accepted(r,legacyAuditScope(r,y,rule))).status,'calculated');
-  assert.equal(year(prepareSimplifiedPdf(r,{confirmations:[]}),y).status,'unavailable');
+test('legacy retirement audit: mixed EKHO 2011 now requires composed scopes',()=>{
+  const r=get(mixedEkho2011Career()),y=2011,entry=year(r,y),old=ekhoScenario(r,entry),next=composedMixedRegimePreparation(r,entry);
+  assert.ok(old);assert.ok(next);assert.equal(composedEkhoPreparation(r,entry),undefined);
+  for(const a of [[y],accepted(r,legacyAuditScope(r,y,'ekho')),{confirmations:[]}])assert.equal(year(prepareSimplifiedPdf(r,a),y).status,'unavailable');
+  const a=accepted(r,...next.scopes);assert.equal(estimatePdfComparison(r,a).status,'calculated');
 });
 
 for(const [y,fixture] of [[2012,cappedEkhoCareer],[2013,ekhoLeaveCareer]])test(`legacy retirement audit: newly composed recognition-preserving EKHO ${y}`,()=>{
@@ -7925,13 +7928,13 @@ test('phase 274 shared annual cap remains binding with special absence envelope'
   let r=get(l),c=composedMandatePreparation(r,year(r,2012));assert.ok(c);assert.equal(c.row.regular,356*21700);assert.equal(c.row.capDays,356);
   w.regular++;r=get(l);assert.equal(composedMandatePreparation(r,year(r,2012)),undefined);
 });
-test('phase 274 EKHO spanning absence across adjacent owners remains unresolved',()=>{
+test('phase 274 EKHO spanning absence across adjacent owners now composes',()=>{
   const l=ekhoCareer(2013),w=l.earnings.find(e=>e.start==='2013-01-01'),i=l.insurance.find(e=>e.start===w.start),e=l.earnings.find(r=>r.category==='ekho');
   Object.assign(w,{end:'2013-06-30',regular:1800000});Object.assign(i,{end:w.end,recognisedDays:181});
   const w2=wage(2013,{serial:993,start:'2013-07-01',regular:1800000,paidPensionContribution:180000});l.earnings.push(w2);l.insurance.push(insurance(w2,{recognisedDays:180}));
   l.earnings.push(wage(2013,{serial:990,category:'unpaid',unpaidLeave:true,start:'2013-07-01',end:'2013-07-04',regular:null,unpaidDays:4}));resetComposedService(l);
   Object.assign(e,{start:'2013-06-01',end:'2013-09-30'});
-  const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2013)),undefined);
+  const r=get(l),c=composedEkhoPreparation(r,year(r,2013));assert.ok(c);assert.equal(c.row.days,361);assert.ok(c.scopes.some(s=>s.rule===specialEnvelopeRule));assert.ok(c.scopes.some(s=>s.rule===specialCrossRule));
 });
 
 // Phase 275: month-aligned, disjoint reports may jointly establish the
@@ -8022,8 +8025,8 @@ test('phase 275 three segments with partial exterior months and no source mutati
   assert.equal(estimatePdfComparison(q,accepted(q,...d.scopes)).status,'calculated');
   l.serviceStatements[0].days++;const wrong=get(l);assert.equal(composedEkhoPreparation(wrong,year(wrong,2021)),undefined);
 });
-test('phase 275 original 2011 cross-owner wage report remains unresolved in general composition',()=>{
-  const r=get(mixedEkho2011Career());assert.equal(composedEkhoPreparation(r,year(r,2011)),undefined);assert.equal(composedMixedRegimePreparation(r,year(r,2011)),undefined);assert.equal(estimatePdfComparison(r,[2011]).status,'calculated');
+test('phase 275 original 2011 cross-owner wage report now requires mixed composition',()=>{
+  const r=get(mixedEkho2011Career());assert.equal(composedEkhoPreparation(r,year(r,2011)),undefined);assert.ok(composedMixedRegimePreparation(r,year(r,2011)));assert.equal(estimatePdfComparison(r,acceptMixed2011(r)).status,'calculated');
 });
 test('phase 275 mixed 2020 retains old-law mandate subtotal across partition',()=>{
   const l=partitionWageCareer(2020,'mixed'),r=get(l),c=composedMixedRegimePreparation(r,year(r,2020));assert.ok(c);assert.equal(c.trace.oldLawBase,100000);assert.equal(c.row.days,366);assert.ok(c.scopes.some(s=>s.rule==='mixed-regime-2020-timing'));
@@ -8145,7 +8148,7 @@ for(const [name,mutate] of [
   ['low owner',(l,a,b)=>{b.regular=100;}],
   ['duplicate refs',(l,a,b)=>{b.serial=a.serial;}],
   ['partially recognised owner',(l,a,b)=>{l.insurance.find(i=>i.start==='2018-07-01').recognisedDays--;resetComposedService(l);}],
-  ['absence',(l,a,b)=>{l.earnings.push(wage(2018,{serial:990,category:'unpaid',unpaidLeave:true,start:'2018-06-01',end:'2018-06-03',regular:null,unpaidDays:3}));l.insurance.find(i=>i.start==='2018-01-01').recognisedDays-=3;resetComposedService(l);}],
+  ['count-only absence',(l,a,b)=>{l.earnings.push(wage(2018,{serial:990,category:'unpaid',unpaidLeave:true,start:'2018-06-01',end:'2018-06-03',regular:null,unpaidDays:2}));l.insurance.find(i=>i.start==='2018-01-01').recognisedDays-=2;resetComposedService(l);}],
 ])test(`phase 277 rejects ${name}`,()=>{
   const l=crossOwnerWageCareer(2018,'ekho');mutate(l,l.earnings.find(e=>e.start==='2018-01-01'),l.earnings.find(e=>e.serial===986));const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2018)),undefined);
 });
@@ -8188,7 +8191,7 @@ for(const [y,make,expected,recognised,divisor] of [
   assert.deepEqual(probe.absenceRecognitionCheck,{status:'compared',relationships:expected});
   assert.equal(probe.composedEkhoAvailable,y!==2011);
   assert.equal(estimatePdfComparison(r).status,'unavailable');
-  const p=prepareSimplifiedPdf(r,[y]);assert.equal(p.status,'prepared');assert.equal(year(p,y).row.days,divisor);
+  const p=prepareSimplifiedPdf(r,y===2011?acceptMixed2011(r):[y]);assert.equal(p.status,'prepared');assert.equal(year(p,y).row.days,divisor);
   assert.equal(r.sourceRecords.insurance.filter(i=>i.start.startsWith(String(y))).reduce((n,i)=>n+i.recognisedDays,0),recognised);
   assert.equal(p.input.serviceDays,r.recognisedDays);assert.deepEqual(r,before);
 });
@@ -8332,7 +8335,7 @@ for(const family of ['mandate','ekho','mixed'])for(const y of [2012,2018,2021])t
 for(const family of ['mandate','ekho','mixed'])for(const [name,mutate] of [
   ['one-day uninsured gap',(l,a,b)=>{b.start='2018-07-02';const i=l.insurance.find(i=>i.serial===b.serial&&i.start==='2018-07-01');i.start=b.start;i.recognisedDays--; }],
   ['unreconciled recognition',(l,a,b)=>{l.insurance.find(i=>i.start===a.start).recognisedDays--;}],
-  ['absence in payment window',(l,a,b)=>{l.earnings.push(wage(2018,{serial:999,category:'unpaid',unpaidLeave:true,start:'2018-06-10',end:'2018-06-12',regular:null,unpaidDays:3}));l.insurance.find(i=>i.start===a.start).recognisedDays-=3;}],
+  ['count-only absence in payment window',(l,a,b)=>{l.earnings.push(wage(2018,{serial:999,category:'unpaid',unpaidLeave:true,start:'2018-06-10',end:'2018-06-12',regular:null,unpaidDays:2}));l.insurance.find(i=>i.start===a.start).recognisedDays-=2;}],
   ['insufficient first wage',(l,a,b)=>{a.regular=1;}],
 ])test(`phase 282 ${family} rejects ${name}`,()=>{
   const l=specialCrossCareer(2018,family);mutate(l,l.earnings.find(e=>e.start==='2018-01-01'),l.earnings.find(e=>e.serial===986));resetComposedService(l);const r=get(l);assert.equal(phase269Prepare[family](r,year(r,2018)),undefined);
@@ -8346,8 +8349,8 @@ test('phase 282 mixed 2011 broad overlapping payments across owners retain class
   l.earnings.push({...m,serial:997,start:'2011-05-01',end:'2011-07-31',contributionBase:100000,paidPensionContribution:10000});
   const r=get(l),copy=structuredClone(r),c=composedMixedRegimePreparation(r,year(r,2011));assert.ok(c);assert.equal(c.trace.overlappingMandatePayments,2);assert.equal(c.trace.specialCrossRelationship,true);assert.ok(c.trace.assumedOtherWorkRegime);assert.equal(c.row.days,365);assert.ok(c.scopes.some(s=>s.rule===otherWorkRule));assert.ok(c.scopes.some(s=>s.rule==='distinct-overlapping-mandate-payments'));assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');assert.deepEqual(r,copy);
 });
-test('phase 282 original 2011 fixture still fails general preparation',()=>{
-  const r=get(mixedEkho2011Career());assert.equal(composedMixedRegimePreparation(r,year(r,2011)),undefined);assert.equal(estimatePdfComparison(r,[2011]).status,'calculated');
+test('phase 282 original 2011 fixture composes with both special-payment assumptions',()=>{
+  const r=get(mixedEkho2011Career()),c=composedMixedRegimePreparation(r,year(r,2011));assert.ok(c);assert.ok(c.scopes.some(s=>s.rule===specialCrossRule));assert.ok(c.scopes.some(s=>s.rule===specialEnvelopeRule));assert.equal(estimatePdfComparison(r,acceptMixed2011(r)).status,'calculated');
 });
 for(const y of [2007,2008])test(`phase 282 mixed ${y} original EKHO base ceiling across owners`,()=>{
   const l=specialCrossCareer(y,'mixed');l.earnings=l.earnings.filter(e=>e.category!=='casual-employment');
@@ -9026,10 +9029,10 @@ for(const x of ekhoRetirementCheckpoints)test(`phase 293 frozen original EKHO ch
   const {y,fixture,regular,originalBase,salary,mandateBase,days,cap,service}=x;
   const r=get(fixture()),copy=structuredClone(r),entry=year(r,y),legacy=ekhoScenario(r,entry);
   assert.ok(legacy);
-  const a=accepted(r,legacyAuditScope(r,y,'ekho')),p=prepareSimplifiedPdf(r,a),c=estimatePdfComparison(r,a);
+  const a=y===2011?acceptMixed2011(r):accepted(r,legacyAuditScope(r,y,'ekho')),p=prepareSimplifiedPdf(r,a),c=estimatePdfComparison(r,a);
   assert.equal(p.status,'prepared');assert.equal(c.status,'calculated');
   assert.equal(c.result.detailed.status,'conditional-calculated');
-  assert.deepEqual(year(p,y).row,{year:y,regular,bonus:0,exempt:0,days,assumedEkhoBase:originalBase,...(cap===null?{}:{capAlreadyApplied:true})});
+  assert.deepEqual(year(p,y).row,{year:y,regular,bonus:0,exempt:0,days,assumedEkhoBase:originalBase,...(cap===null?{}:{capAlreadyApplied:true}),...(y===2011?{capDays:days,assumedCappedMixedRegime:true}:{})});
   assert.equal(legacy.trace.salary,salary);assert.equal(legacy.trace.mandateBase??0,mandateBase);
   assert.equal(legacy.trace.historicalCeiling??null,cap);
   assert.equal(p.input.serviceDays,service);assert.equal(p.input.amountServiceDays,service);
@@ -9038,7 +9041,7 @@ for(const x of ekhoRetirementCheckpoints)test(`phase 293 frozen original EKHO ch
     assert.equal(annual.days,days);assert.equal(annual.ceiling,cap);assert.equal(annual.eligibleGross,regular);
     assert.deepEqual([annual.net,annual.valorised,calc.final],expected);
   }
-  if(y===2011)assert.equal(year(c.result.detailed,y).row.assumedMandatePeriod,'2011-2012-concurrent-standard');
+  if(y===2011)assert.equal(year(c.result.detailed,y).row.assumedMandatePeriod,'1997-2012-composed-standard');
   assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
   assert.throws(()=>privateMakFill(r,a),/EKHO scenario not representable/);
   assert.deepEqual(r,copy);
@@ -9075,8 +9078,9 @@ for(const [y,fixture,owner,leave,service,divisor] of [
 });
 test('phase 293 mixed EKHO 2011 absence-free counterfactual already composes cross-owner payments',()=>{
   const l=mixedEkho2011Career(),original=get(l),y=2011;
-  assert.equal(composedMixedRegimePreparation(original,year(original,y)),undefined);
-  // Fixing the wage reporting window alone does not resolve the leave.
+  assert.ok(composedMixedRegimePreparation(original,year(original,y)));
+  // Exact non-overlapping wage anchors with absences in the mixed path
+  // still need an independent reconciliation component.
   const exact=structuredClone(l);exact.earnings.find(e=>e.serial===301).start='2011-05-01';
   const q=get(exact);assert.equal(composedMixedRegimePreparation(q,year(q,y)),undefined);
   l.earnings=l.earnings.filter(e=>!(e.start.startsWith('2011')&&e.category==='unpaid'));
@@ -9135,7 +9139,7 @@ for(const [base,contribution,available] of [
   assert.equal(!!old,available);
   if(available) {
     assert.equal(old.trace.mandateBase,base+160000);assert.equal(old.row.days,360);
-    assert.equal(estimatePdfComparison(r,accepted(r,legacyAuditScope(r,y,'ekho'))).status,'calculated');
+    assert.equal(estimatePdfComparison(r,acceptMixed2011(r)).status,'calculated');
   }
   l.earnings=l.earnings.filter(e=>!(e.start.startsWith('2011')&&e.category==='unpaid'));
   const withoutLeave=get(l),next=composedMixedRegimePreparation(withoutLeave,year(withoutLeave,y));
@@ -9262,17 +9266,17 @@ test('phase 299 preserved service requires actual owner full-period minimum',()=
   let r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c);
   w.regular--;w.bonus=1;r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,y)),undefined);
 });
-test('phase 299 original 2011 wage records compose unchanged but special cross-absence payments remain unresolved',()=>{
+test('phase 299 original 2011 wage records compose unchanged with special cross-absence payments',()=>{
   const y=2011,l=mixedEkho2011Career(),r=get(l),before=structuredClone(r),records=sourceRecordsForYear(r,y);
   const wages=records.earnings.filter(e=>e.category==='employee'),absences=records.earnings.filter(e=>e.category==='unpaid');
   const group=distinctOverlappingWages(y,records.insurance,wages,absences,false,true);assert.ok(group);
   assert.equal(group.crossOwnerEnvelopes,1);assert.equal([...group.components.values()].reduce((n,c)=>n+c.row.days,0),360);
   assert.equal([...group.components.values()].reduce((n,c)=>n+(c.trace.recognitionPreservedLeaveDays??0),0),5);
-  assert.equal(composedMixedRegimePreparation(r,year(r,y)),undefined);assert.deepEqual(r,before);
+  const original=composedMixedRegimePreparation(r,year(r,y));assert.ok(original);assert.deepEqual(r,before);
   // Independently constructed counterfactual: both mandate reports start
   // inside the second owner and do not cross the five leave days.
   l.earnings.find(e=>e.serial===302).start='2011-05-01';l.earnings.find(e=>e.serial===303).start='2011-05-02';
-  const q=get(l),c=composedMixedRegimePreparation(q,year(q,y));assert.ok(c);assert.equal(c.row.days,360);assert.equal(c.row.regular,4610000);assert.equal(c.trace.historicalCeiling,7560000);
+  const q=get(l),c=composedMixedRegimePreparation(q,year(q,y));assert.ok(c);assert.equal(c.row.days,360);assert.equal(c.row.regular,4610000);assert.equal(c.trace.historicalCeiling,7560000);assert.deepEqual(c.row,original.row);
   const p=estimatePdfComparison(q,accepted(q,...c.scopes));assert.equal(p.status,'calculated');assert.equal(p.result.simplified.final,279010);assert.equal(p.result.detailed.calculation.final,279040);
 });
 test('phase 299 spill into neighbour leave does not restore paid days or consume absence twice',()=>{
@@ -9292,4 +9296,65 @@ test('phase 299 mixed recognition-preserving leave disclosed before and after co
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try{action.click();assert.match(previewText(view.replacement),/5 nap eltérés\. A közölt elismert szolgálati idő/);}
   finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Phase 300: compose the two existing money-only special-payment hypotheses.
+// Independent absences on each side of the owner boundary are not extra days.
+function crossSpecialAbsenceCareer(y,family,kind='leave') {
+  const l=crossOwnerWageCareer(y,family);
+  if(y<2010)l.earnings=l.earnings.filter(e=>e.category!=='casual-employment');
+  for(const [serial,start,end] of [[998,`${y}-06-29`,`${y}-06-30`],[999,`${y}-07-01`,`${y}-07-02`]]) {
+    l.earnings.push(wage(y,{serial,category:'unpaid',start,end,regular:null,unpaidDays:2,...(kind==='sickness'?{sicknessBenefit:true}:{unpaidLeave:true})}));
+    if(kind==='leave')l.insurance.find(i=>i.start<=start&&i.end>=end).recognisedDays-=2;
+  }
+  for(const e of l.earnings.filter(e=>['contractor','ekho'].includes(e.category)))Object.assign(e,{start:`${y}-06-20`,end:`${y}-07-10`,...(e.category==='ekho'?{contributionBase:200000,paidPensionContribution:y<=2007?8000:7800}:{})});
+  resetComposedService(l);return l;
+}
+for(const family of ['mandate','ekho','mixed'])for(const [y,kind] of [[2012,'leave'],[2018,'sickness']])test(`phase 300 ${family} ${y} ${kind} on both sides of the owner boundary`,()=>{
+  const l=crossSpecialAbsenceCareer(y,family,kind),r=get(l),copy=structuredClone(r),c=phase269Prepare[family](r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  const expected=days(`${y}-01-01`,`${y}-12-31`)-4;
+  assert.equal(c.row.days,expected);assert.equal(c.trace.salary,3600000);assert.ok(c.trace.specialCrossRelationship);assert.ok(c.trace.specialAbsenceEnvelope);
+  if(y<=2012)assert.equal(c.trace.historicalCeiling,expected*21700);
+  const cross=c.scopes.find(s=>s.rule===specialCrossRule),absence=c.scopes.find(s=>s.rule===specialEnvelopeRule);
+  assert.equal(cross.sources.filter(s=>s.table==='insurance').length,2);assert.equal(absence.sources.filter(s=>s.table==='insurance').length,2);
+  for(const serial of [998,999])assert.ok(absence.sources.some(s=>s.table==='earnings'&&s.serial===serial));
+  assert.equal(c.trace.monetaryCells.length,year(r,y).sources.length*monetaryFields.length);
+  for(const scope of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable',scope.rule);
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.ok(p.assumptions.includes('confirmed-special-payment-cross-relationship'));assert.ok(p.assumptions.includes('confirmed-special-payment-absence-envelope'));
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,a));assert.deepEqual(r,copy);
+});
+for(const family of ['mandate','ekho','mixed'])for(const [name,mutate] of [
+  ['fully absent special window',(l,e)=>Object.assign(e,{start:'2012-06-29',end:'2012-07-02'})],
+  ['cross-boundary absence',(l,e)=>{Object.assign(l.earnings.find(a=>a.serial===998),{start:'2012-06-30',end:'2012-07-01'});}],
+  ['count-only absence',(l,e)=>{l.earnings.find(a=>a.serial===998).unpaidDays=1;}],
+  ['one-day uninsured gap',(l,e)=>{const i=l.insurance.find(i=>i.start==='2012-07-01');i.start='2012-07-02';i.recognisedDays--; }],
+  ['separate special insurance',(l,e)=>l.insurance.push(insurance(e,{category:e.category,ekhoEvidence:e.ekhoEvidence}))],
+])test(`phase 300 ${family} rejects ${name}`,()=>{
+  const l=crossSpecialAbsenceCareer(2012,family),e=l.earnings.find(e=>e.category===(family==='ekho'?'ekho':'contractor'));mutate(l,e);resetComposedService(l);const r=get(l);assert.equal(phase269Prepare[family](r,year(r,2012)),undefined);
+});
+for(const [y,family] of [[2007,'ekho'],[2008,'ekho'],[2012,'mandate'],[2012,'ekho'],[2012,'mixed']])test(`phase 300 ${family} ${y} paid-window ceiling boundary`,()=>{
+  const l=crossSpecialAbsenceCareer(y,family),e=l.earnings.find(e=>e.category===(family==='mandate'?'contractor':'ekho'));
+  const cap=17*mixedDailyCeiling(y)*(e.category==='ekho'&&y<=2007?2:1);
+  Object.assign(e,{contributionBase:cap,paidPensionContribution:Math.round(cap*(e.category==='ekho'?(y<=2007?.04:.039):.1))});
+  let r=get(l),c=phase269Prepare[family](r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  e.contributionBase++;e.paidPensionContribution=Math.round(e.contributionBase*(e.category==='ekho'?(y<=2007?.04:.039):.1));r=get(l);assert.equal(phase269Prepare[family](r,year(r,y)),undefined);
+});
+test('phase 300 same-window mandate group across owners shares reduced ceiling',()=>{
+  const y=2012,l=crossSpecialAbsenceCareer(y,'mandate'),m=l.earnings.find(e=>e.category==='contractor');
+  const limit=17*21700;
+  Object.assign(m,{contributionBase:100000,paidPensionContribution:10000});const n={...m,serial:997,contributionBase:limit-100000,paidPensionContribution:Math.round((limit-100000)/10)};l.earnings.push(n);
+  let r=get(l),c=composedMandatePreparation(r,year(r,y));assert.ok(c);assert.equal(c.trace.mandateBase,limit);assert.equal(c.trace.sameWindowMandateGroups,1);
+  n.contributionBase++;r=get(l);assert.equal(composedMandatePreparation(r,year(r,y)),undefined);
+});
+test('phase 300 unchanged mixed 2011 has full scoped parity and no legacy bypass',()=>{
+  const y=2011,r=get(mixedEkho2011Career()),copy=structuredClone(r),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c);
+  assert.equal(c.trace.recognitionPreservedLeaveDays,5);assert.equal(c.trace.salary,3600000);assert.equal(c.trace.mandateBase,400000);assert.equal(c.trace.ekhoOriginalBase,1000000);assert.equal(c.trace.historicalCeiling,7560000);assert.equal(c.row.days,360);
+  for(const rule of [specialCrossRule,specialEnvelopeRule,'recognition-preserving-leave','other-work-standard-mandate-regime','distinct-overlapping-mandate-payments',crossOwnerRule])assert.ok(c.scopes.some(s=>s.rule===rule),rule);
+  for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(t=>t!==s))),y).status,'unavailable',s.rule);
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a),v=estimatePdfComparison(r,a);assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);assert.equal(v.status,'calculated');assert.equal(v.result.simplified.final,279010);assert.equal(v.result.detailed.calculation.final,279040);
+  for(const t of [[y],{confirmations:[],legacyYears:[y]},accepted(r,legacyAuditScope(r,y,'ekho')),accepted(get(mixedEkho2011Career()),...c.scopes)])assert.equal(year(prepareSimplifiedPdf(r,t),y).status,'unavailable');
+  const scope=c.scopes.find(s=>s.rule===specialEnvelopeRule);assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope),{...scope,sources:scope.sources.filter(s=>s.serial!==306)})),y).status,'unavailable');
+  assert.throws(()=>privateModeComparison(r,{confirmations:[...a.confirmations,a.confirmations[0]]}),/Unmatched confirmation/);assert.throws(()=>privateMakFill(r,a),/EKHO scenario not representable/);
+  assert.deepEqual(r,copy);
 });

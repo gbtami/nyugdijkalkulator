@@ -1012,3 +1012,23 @@ changed; original 2012–14 composed compatibility and all six legacy
 families are retained. Next: Phase 300 cross-owner special-payment envelopes
 with exact absences and conservative payment-window checks. No change in
 public release or private export restrictions.
+
+## Phase 300 — cross-owner special-payment envelopes with absences
+
+All four original outstanding EKHO fixtures (2011–2014) now compose. The
+original 2011 mixed case uses the Phase 280 other-work corroboration,
+Phase 298 recognition preservation, Phase 299 cross-owner wage reconciliation
+and both Phase 274/282 special-payment scopes. The scoped composed result
+reproduces the frozen Phase 293 annual gross/net/valorisation, cap, service
+and pension checkpoints. Neither the old year-only nor old scoped EKHO
+confirmation can activate it via preparation; the legacy function remains
+for broader audit. The old pure-engine netting marker is still tested
+separately. The private mode comparison function accepts only explicitly
+issued, complete and nonduplicate mixed scopes for the new path; the
+legacy year-only CLI does not mint these tokens. Official-form export
+remains blocked. Exact non-overlapping mixed wage anchors with absences
+are still withheld by the existing mixed preparation requirement for a
+wage group. Next: broader EKHO compatibility audit before retirement,
+including independent recognition, payment counts, envelope permutations,
+ratio boundaries and intentional rejection of unsafe legacy behaviour.
+All six legacy families and release gates remain in place.

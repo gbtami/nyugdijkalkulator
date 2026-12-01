@@ -106,7 +106,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(used.size!==wages.length+absences.length||!combinedOrdinaryMinimum(year,ordered,salary))return;
   const absenceEnvelope=specialAbsenceEnvelopeScope(year,ekho,ordered,ekhoInsurance,absences);
   if(absenceEnvelope===null)return;
-  const crossPayment=specialCrossRelationshipScope(year,ekho,ordered,ekhoInsurance,absences);
+  const crossPayment=specialCrossRelationshipScope(year,ekho,ordered,ekhoInsurance,absences,absenceEnvelope);
   if(!crossPayment)return;
   // An earnings envelope alone is not evidence of additional insurance or
   // paid days. Only exact, exclusive matches to separately recognised records

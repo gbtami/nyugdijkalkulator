@@ -540,3 +540,21 @@ rows, near-rate and tiny mismatches, exact whole-forint rounding,
 absence-free composed counterfactuals, both acceptance routes, UI and
 private tools. No independent official or authentic-document validation;
 existing D/U classification and public release restrictions unchanged.
+
+## Phase 300 — cross-owner mandate payments with exact absences
+
+The Phase 274 reduced reporting-window reference now also applies when a
+money-only ordinary mandate crosses contiguous employee owners under the
+Phase 282 scope. Supported component interval 1997–2026 income years for a
+2026 award, subject to all existing narrower wage, absence, other-work,
+minimum/floor and transition guards. Each intersecting absence is exact and
+belongs wholly to one screened ordinary owner; all crossed owners and
+intersecting absence rows enter the absence confirmation. No allocation of
+money or new service/day capacity. Require a positive paid remainder;
+1997–2012 individual and same-window group bases must fit their reduced
+reference (no reporting-window excess fallback); shared annual cap remains.
+No change to the Old Tbj. §§5, 9, 19, 25/A or New Tbj. §§6, 12 eligibility/rate
+evidence, payment timing, Tny §22(10) or Vhr §56 interpretation. In particular,
+2020 payment timing and independent mandate restrictions remain binding.
+Synthetic tests include 2012 and 2018 leave/sickness, cap boundaries and
+scoped acceptance. These do not independently establish legal eligibility.
