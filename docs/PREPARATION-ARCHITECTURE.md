@@ -967,3 +967,11 @@ trace, including the Hungarian explanation and confirmation summary. The
 original 2011 legacy EKHO history is still unresolved because its absence
 and other-work evidence is not addressed here. No new legal rules or
 release changes; D/U remains unchanged.
+
+### Phase 278 — recognition versus absence evidence
+
+Keep relationship-level recognition, assumed earning days and historical
+ceiling days distinct. The 2011–2013 legacy EKHO exceptions are not general
+composition rules. Diagnose the count discrepancy in the local blocked-year
+probe without modifying records, guessing benefit status, or issuing a new
+assumption. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-278--recognition-versus-absence-evidence-audit).

@@ -5,7 +5,7 @@ import {composedEkhoPreparation} from './ekho-composition.js';
 import {composedMandatePreparation} from './mandate-composition.js';
 import {efoReferenceRegime} from './casual-employment-reference.js';
 import {composedEfoPreparation} from './efo-composition.js';
-import {cappedOrdinaryAbsenceScope,ordinaryAbsenceScope,ordinaryAbsencePreparation} from './ordinary-absence.js';
+import {cappedOrdinaryAbsenceScope,ordinaryAbsenceScope,ordinaryAbsencePreparation,ordinaryAbsenceKind,unidentifiedAbsenceCandidate} from './ordinary-absence.js';
 import {cooperativeScenario} from './cooperative-scenario.js';
 import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
 import {concurrentMandateScenario,mandate2010ScenarioCheck} from './concurrent-mandate-scenario.js';
@@ -19,6 +19,7 @@ import {prepareSimplifiedPdf} from './simplified-estimate.js';
 import {dailyCeiling} from '../historical.js';
 import {FIRST_YEAR} from '../form-data.js';
 import {reconciledConcurrentService} from './concurrent-baseline.js';
+import {emptyOrZero,inclusiveSpan,withinCalendarYear} from './preparation-evidence.js';
 
 const DAY=86400000;
 const flags=['sicknessBenefit','accidentSicknessBenefit','childCareSicknessBenefit','passiveSicknessBenefit','unpaidLeave','ekhoEvidence','kataEvidence','agriculturalProducerEvidence','agriculturalCooperativeEvidence','cooperativeEvidence','casualEmploymentEvidence','paidSickLeaveEvidence'] as const;
@@ -96,6 +97,42 @@ function cooperativeChecks(review:RegistryReview,year:number,insurance:Insurance
   return {status:'isolated-source',incomeShape:shape,regularPresent:(e.regular??0)>0,
     paidContributionPresent:(e.paidPensionContribution??0)>0,
     salaryWithinDailyAggregate:screen(salary),baseWithinDailyAggregate:screen(base)};
+}
+
+// Descriptive comparison only, not a service, divisor or ceiling rule. A
+// recognition deficit can have other causes, and an exact count match does
+// not establish the legal treatment of an unidentified absence. Never
+// expose dates, counts or source references from this local probe.
+function absenceRecognitionCheck(year:number,insurance:readonly InsuranceRow[],earnings:readonly EarningsRow[]) {
+  if(year<1998)return;
+  const absences=earnings.filter(r=>r.category==='unpaid'||r.unpaidLeave||unidentifiedAbsenceCandidate(year,r));
+  if(!absences.length||!absences.some(r=>ordinaryAbsenceKind(r)!=='sickness'))return;
+  const validInsurance=(i:InsuranceRow)=>withinCalendarYear(i,year)&&Number.isSafeInteger(i.recognisedDays)&&i.recognisedDays>=0&&i.recognisedDays<=inclusiveSpan(i);
+  if(!insurance.every(validInsurance))return {status:'unresolved-insurance-interval-or-count'};
+  const owned=new Map<InsuranceRow,{row:EarningsRow;kind:'leave'|'sickness'|'unidentified'}[]>();
+  for(const a of absences) {
+    const kind=ordinaryAbsenceKind(a)??(unidentifiedAbsenceCandidate(year,a)?'unidentified':undefined);
+    if(!kind||!withinCalendarYear(a,year)||a.unpaidDays!==inclusiveSpan(a)||
+      !fields.filter(f=>f!=='unpaidDays').every(f=>emptyOrZero(a[f])))return {status:'unresolved-absence-fields'};
+    const owners=insurance.filter(i=>i.start<=a.end&&a.start<=i.end);
+    const owner=owners[0];
+    if(owners.length!==1||!owner||owner.category!=='employee'||owner.start>a.start||owner.end<a.end)return {status:'unresolved-absence-owner'};
+    const group=owned.get(owner)??[];
+    if(group.some(b=>b.row.start<=a.end&&a.start<=b.row.end))return {status:'overlapping-absence-intervals'};
+    group.push({row:a,kind});owned.set(owner,group);
+  }
+  return {status:'compared',relationships:insurance.map(i=>{
+    const group=owned.get(i)??[];
+    const leave=group.filter(a=>a.kind==='leave').reduce((n,a)=>n+inclusiveSpan(a.row),0);
+    const unidentified=group.filter(a=>a.kind==='unidentified').reduce((n,a)=>n+inclusiveSpan(a.row),0);
+    if(!leave&&!unidentified)return 'no-reported-leave';
+    const deficit=inclusiveSpan(i)-i.recognisedDays;
+    if(!deficit)return leave?'full-recognition-with-explicit-leave':'full-recognition-with-unidentified-absence';
+    if(deficit<leave)return 'deficit-smaller-than-explicit-leave';
+    if(deficit===leave)return unidentified?'deficit-matches-explicit-leave-only':'deficit-matches-explicit-leave';
+    if(unidentified&&deficit===leave+unidentified)return 'deficit-matches-with-unidentified';
+    return deficit>leave+unidentified?'deficit-larger-than-reported-leave':'deficit-unidentified-allocation-unresolved';
+  })};
 }
 
 // Calendar coverage only, not a finding of insured earnings or payable days.
@@ -199,6 +236,7 @@ export function blockedYearProbe(review:RegistryReview) {
     years:preparation.years.filter(y=>y.status==='unavailable').map(y=>{
       const {insurance,earnings}=sourceRecordsForYear(review,y.year);
       const checks=soleProprietorChecks(y.year,insurance,earnings);
+      const absenceRecognition=absenceRecognitionCheck(y.year,insurance,earnings);
       const lateBonus=lateBonusShape(review,y.year,insurance,earnings);
       const entry=review.years.find(e=>e.year===y.year);
       const sequential=y.year===1996&&entry?!!sequential1996Scenario(review,entry):undefined;
@@ -213,6 +251,7 @@ export function blockedYearProbe(review:RegistryReview) {
       const modernAbsence=entry&&y.year>=2020?ordinaryAbsencePreparation(review,entry):undefined;
       const modernAbsenceInfo=modernAbsence&&modernAbsence.status!=='not-applicable'?{modernOrdinaryAbsenceAvailable:!!(entry&&ordinaryAbsenceScope(review,entry)),modernOrdinaryAbsenceCheck:modernAbsence.status==='unresolved'?modernAbsence.reason:'scoped-confirmation-required'}:{};
       return {year:y.year,...(entry&&composedMixedRegimePreparation(review,entry)?{mixedRegimeAvailable:true}:{}),...cappedAbsenceInfo,...modernAbsenceInfo,...(entry?.issues.includes('casual-employment-unresolved')?{concurrentEfoScenarioAvailable:!!composedEfoPreparation(review,entry)}:{}),...(y.year===1993?{jenyi1993ScenarioAvailable:!!jenyi,jenyi1993ScenarioCheck:jenyiCheck}:{}),...(y.year===2012&&entry?.issues.includes('ekho-unresolved')?{ekho2012ScenarioCheck:ekhoCheck}:{}),...(y.year===2011&&entry?.issues.includes('ekho-unresolved')?{ekho2011ScenarioCheck:ekhoCheck}:{}),...(y.year===2010&&earnings.some(e=>e.category==='other-work')?{mandate2010SourceAfterJan10:earnings.filter(e=>e.category==='other-work').every(e=>e.start>='2010-01-11'&&e.end<='2010-12-31'),...(entry?{mandate2010ScenarioCheck:mandate2010ScenarioCheck(review,entry)}:{})}:{}),...([2000,2007,2009].includes(y.year)&&entry?.issues.includes('partially-recognised-insurance')?{historicalUnpaidLeaveScenarioAvailable:!!cappedOrdinaryAbsenceScope(review,entry)}:{}),...(entry&&(entry.issues.includes('contractual-coverage-unconfirmed')||earnings.some(e=>e.category==='contractor'||e.category==='long-term-mandate'))?{concurrentMandateScenarioAvailable:!!(composedMandatePreparation(review,entry)||concurrentMandateScenario(review,entry))}:{}),...(entry?.issues.includes('overlapping-earnings')?{overlappingWageScenarioAvailable:!!composedOverlappingWagePreparation(review,entry),composedOverlappingWageAvailable:!!composedOverlappingWagePreparation(review,entry)}:{}),...(entry?.issues.includes('ekho-unresolved')?{ekhoScenarioAvailable:!!(ekho||composedEkho),composedEkhoAvailable:!!composedEkho}:{}),...(y.year===1998?{mixed1998ScenarioAvailable:!!mixed,...(mixed?{mixed1998CombinedWithinLimit:mixed.trace.excludedByCeiling===0}:{})}:{}),insuranceCalendarCoverage:insurance.map(i=>intervalCoverage(i,earnings,y.year)),
+        ...(absenceRecognition?{absenceRecognitionCheck:absenceRecognition}:{}),
         // Reverse calendar coverage: historical payment-only rows may have no
         // insurance interval. This is not a decision on earnings eligibility.
         earningsInsuranceCalendarCoverage:earnings.map(e=>intervalCoverage(e,insurance,y.year)),

@@ -475,3 +475,15 @@ are compared with separately supplied exact-window references. For the
 ordinary exact-window reference that has no detailed refinement, compare
 the composed detailed calculation against the reference baseline. Retain
 all seven legacy assumption families and release restrictions.
+
+## Phase 278 — recognition/absence discrepancy audit
+
+The old Tbj §8 exceptions show why insurance suspension, recognition and
+absence from earnings must not be conflated. They do not prove an exception
+in the synthetic 2011–2013 EKHO histories. Keep the existing conditional
+legacy paths and the stricter general reconciliation; do not subtract days
+again from authority-recognised service or extend a ceiling from recognition
+alone. The new blocked-year diagnostic distinguishes the two relationships
+in the 2012 fixture and the full-recognition conflicts in 2011/2013; UI
+explicitly discloses the unresolved legal ground. No preparation calculation
+change, retirement or evidence promotion. See [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-278--recognition-versus-absence-evidence-audit).

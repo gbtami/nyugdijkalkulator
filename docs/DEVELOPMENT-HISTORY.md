@@ -1017,3 +1017,13 @@ ambiguous ownership, absence and partial recognition cases blocked in the new
 path. Original 2011 EKHO legacy fixture remains unresolved; all seven legacy
 adapters and D/U/release restrictions retained. See PREPARATION-ARCHITECTURE
 and LEGACY-RETIREMENT.
+
+### Phase 278 — recognition versus absence discrepancy audit
+
+Recheck historical insurance suspension exceptions and the award-date
+service/divisor provisions. Add amount-free, relationship-specific recognition
+comparison to blocked-year diagnostics and disclose the unresolved legal
+basis of full recognition despite unpaid leave in the legacy EKHO UI.
+Preserve the 2011–2013 legacy checkpoints and strict composed reconciliation;
+no new statutory rule, preparation arithmetic or retired adapter. See
+PARTIAL-INSURANCE and LEGACY-RETIREMENT. D/U and release restrictions unchanged.

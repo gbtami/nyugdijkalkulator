@@ -611,3 +611,79 @@ gate or evidence classification changes here. The old diagnostic name
 now reflects the scoped offer; the former assumption ID and year-only UI
 action are removed. The separate automatic 2013–2019 path is not retired
 in this phase. All capped cases continue to withhold official-form export.
+
+## Phase 278 — recognition versus absence evidence audit
+
+The legacy 2011–2013 EKHO fixtures contain an unresolved distinction between
+reported recognised time and presumed non-earning days. Rechecked the old
+Tbj (1997 LXXX) §§8(a), 9(1) at the dated NJT checkpoints
+[2011-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.48),
+[2012-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.58),
+[2012-07-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.61),
+[2013-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.65).
+Unpaid leave generally suspends insurance. The earlier texts expressly
+except leave accompanied by GYED, GYES or GYET and leave to care for a sick
+child under twelve; the July 2012 checkpoint also lists TGYÁS. Suspension
+is assessed separately for concurrent relationships. This is not a complete
+amendment-chain audit and insurance continuity alone does not establish
+pensionable service or eligible income. No exception is inferred in code.
+Old Tbj §24(2)–(3), checked at
+[2011-12-31](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.57) and
+[2012-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.58), separates
+annual ceiling capacity from non-contributory intervals.
+
+For the 2026 award preview, rechecked [Tny §§22(10), 37–39, 42(1), 43](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+(2026-09-27) and [Vhr §16(1)–(3)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101)
+(2026-07-01). Tny §42(1) excludes unpaid leave/release from work if no
+pension-contributory earnings were paid for that time; §38 provides separate
+recognition grounds, and §43 relies on the authority's records and counts
+calendar days only once. The divisor uses days with eligible earnings, not
+entitlement service; simultaneous insurance requires earnings in each
+relationship. Neither full recognition nor a wage reporting envelope proves
+eligible earnings or their absence on the leave dates. Conversely, an absence
+row with empty/zero money does not prove that no remuneration for those days
+appears elsewhere. See SRV-05/06 and ORD-08.
+
+The existing synthetic fixtures illustrate the relationship-level discrepancy:
+
+| Fixture | Calendar days | Explicit unpaid leave | Unidentified absence | Recognised days | Legacy divisor |
+|---|---:|---:|---:|---:|---:|
+| 2011 | 365 | 5 | 0 | 365 | 360 |
+| 2012 | 366 | 6 | 2 | 361 | 358 |
+| 2013 | 365 | 8 | 0 | 365 | 357 |
+
+2012: first relationship (182 calendar days) has a five-day recognition
+deficit matching three explicit leave days plus two unidentified days only
+under the existing hypothesis; the second (184 calendar days) is fully
+recognised despite three explicit leave days. Do not pool deficits across
+relationships. The 2011 and 2013 fixtures preserve full recognition while
+excluding all leave dates from the divisor under the legacy opt-in. Those
+synthetic checkpoints establish existing software behaviour, not evidence
+for a legal exception or the authority's actual field semantics.
+
+Add a descriptive `absenceRecognitionCheck` to the opt-in blocked-year
+probe only, for 1998 onward. Compare exact, disjoint, amount-free absence
+records with the uniquely containing ordinary insurance interval's reported
+recognition deficit. Use existing absence hints and the conservative
+1997–2012 unidentified-absence candidate screen (diagnostic starts 1998).
+Distinguish full recognition despite leave, equality with explicit leave,
+equality only with unidentified intervals, and smaller/larger or otherwise
+unresolved deficits. A count match is not legal reconciliation. Reject
+ambiguous owners, overlap, count-only, invalid dates or money rather than
+inferring placement. The projection contains fixed labels in insurance-array
+order, no dates, amounts, day counts or identifiers. The legacy EKHO UI now
+explicitly discloses the unresolved legal ground for full recognition.
+
+No change to the preparation or annual calculation engine, no new assumption
+scope, no adapter retirement, and no modification of reported service or
+recognition. The general relationship-level reconciliation remains strict.
+The legacy 2011–2013 conditional adapters remain research hypotheses, not a
+verified statutory resolution. Also audit the generic annual candidate path
+in a subsequent phase: `annual-review.ts` can subtract an exact unpaid row
+from the divisor without invoking `ordinaryAbsencePreparation` when full
+recognition produces no review issue. Its wider historical/label semantics
+were not changed here. Before general migration, obtain source-field guidance
+or an independent worked recognition/earnings example for the apparent
+conflict, rather than assuming a statutory exception. No additional archived
+NJT printouts are required for these checkpoints; full amendment and authentic
+field audits remain open (D/U), all release gates unchanged.

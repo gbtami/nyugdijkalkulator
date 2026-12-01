@@ -8100,3 +8100,41 @@ test('phase 277 Hungarian confirmation and result disclose whole-payment ownersh
   try {action.click();assert.match(previewText(view.replacement),/A két szomszédos jogviszony határát átfedő munkabérsort/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 278: recognition and absence counts are separate evidence. The
+// legacy hypotheses remain conditional; a count comparison never activates
+// general preparation or changes the authority's original service statement.
+for(const [y,make,expected,recognised,divisor] of [
+  [2011,mixedEkho2011Career,['full-recognition-with-explicit-leave','no-reported-leave'],365,360],
+  [2012,cappedEkhoCareer,['deficit-matches-with-unidentified','full-recognition-with-explicit-leave'],361,358],
+  [2013,ekhoLeaveCareer,['full-recognition-with-explicit-leave'],365,357],
+])test(`phase 278 ${y} recognition discrepancy is descriptive, not a preparation decision`,()=>{
+  const r=get(make()),before=structuredClone(r),probe=year(blockedYearProbe(r),y);
+  assert.deepEqual(probe.absenceRecognitionCheck,{status:'compared',relationships:expected});
+  assert.equal(probe.composedEkhoAvailable,false);
+  assert.equal(estimatePdfComparison(r).status,'unavailable');
+  const p=prepareSimplifiedPdf(r,[y]);assert.equal(p.status,'prepared');assert.equal(year(p,y).row.days,divisor);
+  assert.equal(r.sourceRecords.insurance.filter(i=>i.start.startsWith(String(y))).reduce((n,i)=>n+i.recognisedDays,0),recognised);
+  assert.equal(p.input.serviceDays,r.recognisedDays);assert.deepEqual(r,before);
+});
+test('phase 278 legacy EKHO confirmation discloses unresolved recognition title',async()=>{
+  const view=await renderPreview(get(ekhoLeaveCareer()));
+  assert.match(previewText(view),/Ha a közölt elismert idő a fizetés nélküli szabadság ellenére teljes, annak jogcíme nem igazolt/);
+});
+for(const [name,mutate,expected] of [
+  ['exact deficit',l=>{l.insurance.find(i=>i.start==='2013-01-01').recognisedDays-=8;},'deficit-matches-explicit-leave'],
+  ['insufficient deficit',l=>{l.insurance.find(i=>i.start==='2013-01-01').recognisedDays-=1;},'deficit-smaller-than-explicit-leave'],
+  ['excess deficit',l=>{l.insurance.find(i=>i.start==='2013-01-01').recognisedDays-=9;},'deficit-larger-than-reported-leave'],
+])test(`phase 278 ${name}`,()=>{
+  const l=ekhoLeaveCareer();mutate(l);resetComposedService(l);
+  assert.deepEqual(year(blockedYearProbe(get(l)),2013).absenceRecognitionCheck,{status:'compared',relationships:[expected]});
+});
+for(const [name,mutate,status] of [
+  ['absence amount',l=>{l.earnings.find(e=>e.serial===93).paidPensionContribution=1;},'unresolved-absence-fields'],
+  ['count-only leave',l=>{l.earnings.find(e=>e.serial===93).unpaidDays=4;},'unresolved-absence-fields'],
+  ['duplicate leave',l=>{l.earnings.push({...l.earnings.find(e=>e.serial===93),serial:95});},'overlapping-absence-intervals'],
+  ['ambiguous owner',l=>{l.insurance.push({...l.insurance.find(i=>i.start==='2013-01-01'),serial:95});},'unresolved-absence-owner'],
+])test(`phase 278 ${name} is not a recognition match`,()=>{
+  const l=ekhoLeaveCareer();mutate(l);resetComposedService(l);
+  assert.deepEqual(year(blockedYearProbe(get(l)),2013).absenceRecognitionCheck,{status});
+});

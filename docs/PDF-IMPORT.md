@@ -222,3 +222,13 @@ review locally and share only voluntarily selected non-identifying summaries.
 Phase 252: `ekhoRatioCheck` now covers 2006–2026, using 4% for 2006–07
 and 3.9% from 2008; `ekhoFullRateCheck` retains 15%. These are amount-free
 corroboration categories, not a mapping of actual contribution semantics.
+
+Phase 278: `--blocked-years` adds `absenceRecognitionCheck` for applicable
+post-1997 blocked years. Fixed categorical comparisons are returned in the
+insurance array's order when exact, disjoint, amount-free absence intervals
+have unique ordinary owners. Count-only/ambiguous/invalid evidence gives a
+fixed unresolved status. Unidentified candidates use the existing bounded
+historical screen, not an asserted absence category. This is a descriptive
+count comparison, not a service, divisor, cap or acceptance decision. The
+optional output remains private even without amounts or dates. See
+[PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-278--recognition-versus-absence-evidence-audit).
