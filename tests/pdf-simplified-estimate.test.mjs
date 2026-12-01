@@ -1,4 +1,4 @@
-import {composedOverlappingWagePreparation} from '../dist/pdf/overlapping-wage-composition.js';
+import {composedOverlappingWagePreparation,distinctOverlappingWages} from '../dist/pdf/overlapping-wage-composition.js';
 import {composedEkhoPreparation,ekhoMonetaryComponent} from '../dist/pdf/ekho-composition.js';
 import {composedMandatePreparation} from "../dist/pdf/mandate-composition.js";
 import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
@@ -9206,4 +9206,90 @@ test('phase 298 historical ceiling is reduced even when reported service is pres
   w.regular=cap-1000000;
   let r=get(l),c=composedEkhoPreparation(r,year(r,2012));assert.ok(c);assert.equal(c.trace.historicalCeiling,cap);
   w.regular++;r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2012)),undefined);
+});
+
+// Phase 299: a cross-owner wage envelope is money-only, including when
+// its actual owner or its exact-anchor neighbour has documented absences.
+function crossOwnerAbsenceCareer(y,family,kind,owner='neighbour') {
+  const l=crossOwnerWageCareer(y,family),start=owner==='neighbour'?`${y}-01-10`:`${y}-11-10`,end=start.slice(0,8)+'14';
+  l.earnings.push(wage(y,{serial:999,category:'unpaid',start,end,regular:null,unpaidDays:5,...(kind==='sickness'?{sicknessBenefit:true}:{unpaidLeave:true})}));
+  if(kind==='leave')l.insurance.find(i=>i.start===`${y}-${owner==='neighbour'?'01':'07'}-01`).recognisedDays-=5;
+  resetComposedService(l);
+  return l;
+}
+for(const family of ['ordinary','mandate','ekho','efo','mixed'])for(const [y,kind,owner] of [[2012,'leave','neighbour'],[2018,'sickness','owner']])test(`phase 299 ${family} ${y} ${kind} ${owner}`,()=>{
+  const l=crossOwnerAbsenceCareer(y,family,kind,owner),r=get(l),before=structuredClone(r),c=phase269Prepare[family](r,year(r,y));
+  assert.ok(c,JSON.stringify(year(r,y).issues));assert.equal(c.trace.crossOwnerEnvelopes,1);
+  assert.equal(c.trace.salary??c.trace.regular,3600000);assert.equal(c.row.days,days(`${y}-01-01`,`${y}-12-31`)-5);
+  assert.deepEqual(c.trace.wageAbsences,{leaveDays:kind==='leave'?5:0,sicknessDays:kind==='sickness'?5:0});
+  assert.equal(c.trace.monetaryCells.length,year(r,y).sources.length*monetaryFields.length);
+  assert.equal(c.trace.monetaryCells.filter(x=>x.source.serial===999).length,monetaryFields.length);
+  const scope=c.scopes.find(s=>s.rule===crossOwnerRule);assert.ok(scope.sources.some(s=>s.table==='earnings'&&s.serial===999));
+  for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(t=>t!==s))),y).status,'unavailable',s.rule);
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.deepEqual(year(p,y).row,c.row);
+  assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.throws(()=>privateMakFill(r,a));assert.deepEqual(r,before);
+});
+for(const owner of ['neighbour','owner'])for(const family of ['ekho','mixed'])test(`phase 299 ${family} recognition-preserving leave in ${owner}`,()=>{
+  const y=2012,l=crossOwnerAbsenceCareer(y,family,'preserved',owner),r=get(l),c=phase269Prepare[family](r,year(r,y));assert.ok(c);
+  assert.equal(c.row.days,361);assert.equal(c.trace.recognitionPreservedLeaveDays,5);
+  const scope=c.scopes.find(s=>s.rule==='recognition-preserving-leave');assert.deepEqual(scope.sources,annualSourceRefs(r,y));
+  const p=prepareSimplifiedPdf(r,accepted(r,...c.scopes));assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
+  assert.ok(p.assumptions.includes('confirmed-recognition-preserving-leave'));assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable');
+});
+for(const [name,mutate] of [
+  ['overlapping absence',l=>l.earnings.push({...l.earnings.at(-1),serial:998})],
+  ['unknown absence',l=>{l.earnings.at(-1).unpaidLeave=false;}],
+  ['count-only absence',l=>{l.earnings.at(-1).unpaidDays=4;}],
+  ['unexplained recognition deficit',l=>{l.insurance.find(i=>i.start==='2012-07-01').recognisedDays--;resetComposedService(l);}],
+  ['cross-boundary absence',l=>{Object.assign(l.earnings.at(-1),{start:'2012-06-29',end:'2012-07-03'});}],
+  ['positive absence money',l=>{l.earnings.at(-1).bonus=1;}],
+])test(`phase 299 rejects ${name}`,()=>{
+  const l=crossOwnerAbsenceCareer(2012,'mixed','leave');mutate(l);const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2012)),undefined);
+});
+test('phase 299 modern cross-owner absence floor remains unresolved',()=>{
+  const r=get(crossOwnerAbsenceCareer(2021,'ekho','leave'));assert.equal(composedEkhoPreparation(r,year(r,2021)),undefined);
+});
+test('phase 299 reduced actual owner ceiling includes bonus, not spill days',()=>{
+  const y=2012,l=crossOwnerAbsenceCareer(y,'ekho','leave','owner'),w=l.earnings.find(e=>e.serial===986);
+  w.regular=(184-5)*21700-1;w.bonus=1;
+  let r=get(l),c=composedEkhoPreparation(r,year(r,y));assert.ok(c);assert.equal(c.row.days,361);
+  w.bonus++;r=get(l);assert.equal(composedEkhoPreparation(r,year(r,y)),undefined);
+});
+test('phase 299 preserved service requires actual owner full-period minimum',()=>{
+  const y=2012,l=crossOwnerAbsenceCareer(y,'mixed','preserved','owner'),w=l.earnings.find(e=>e.serial===986);
+  w.regular=6*93000;
+  let r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c);
+  w.regular--;w.bonus=1;r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,y)),undefined);
+});
+test('phase 299 original 2011 wage records compose unchanged but special cross-absence payments remain unresolved',()=>{
+  const y=2011,l=mixedEkho2011Career(),r=get(l),before=structuredClone(r),records=sourceRecordsForYear(r,y);
+  const wages=records.earnings.filter(e=>e.category==='employee'),absences=records.earnings.filter(e=>e.category==='unpaid');
+  const group=distinctOverlappingWages(y,records.insurance,wages,absences,false,true);assert.ok(group);
+  assert.equal(group.crossOwnerEnvelopes,1);assert.equal([...group.components.values()].reduce((n,c)=>n+c.row.days,0),360);
+  assert.equal([...group.components.values()].reduce((n,c)=>n+(c.trace.recognitionPreservedLeaveDays??0),0),5);
+  assert.equal(composedMixedRegimePreparation(r,year(r,y)),undefined);assert.deepEqual(r,before);
+  // Independently constructed counterfactual: both mandate reports start
+  // inside the second owner and do not cross the five leave days.
+  l.earnings.find(e=>e.serial===302).start='2011-05-01';l.earnings.find(e=>e.serial===303).start='2011-05-02';
+  const q=get(l),c=composedMixedRegimePreparation(q,year(q,y));assert.ok(c);assert.equal(c.row.days,360);assert.equal(c.row.regular,4610000);assert.equal(c.trace.historicalCeiling,7560000);
+  const p=estimatePdfComparison(q,accepted(q,...c.scopes));assert.equal(p.status,'calculated');assert.equal(p.result.simplified.final,279010);assert.equal(p.result.detailed.calculation.final,279040);
+});
+test('phase 299 spill into neighbour leave does not restore paid days or consume absence twice',()=>{
+  const y=2012,l=crossOwnerAbsenceCareer(y,'ordinary','leave');Object.assign(l.earnings.at(-1),{start:'2012-06-20',end:'2012-06-24'});
+  const r=get(l),c=composedOverlappingWagePreparation(r,year(r,y));assert.ok(c);assert.equal(c.row.days,361);assert.equal(c.row.regular,3600000);
+  assert.equal(c.trace.monetaryCells.filter(x=>x.source.serial===999).length,monetaryFields.length);
+  assert.ok(c.scopes.find(s=>s.rule===crossOwnerRule).sources.some(s=>s.table==='earnings'&&s.serial===999));
+});
+test('phase 299 forward spill with leave uses unmatched first owner days',()=>{
+  const y=2012,l=crossOwnerAbsenceCareer(y,'ordinary','leave'),a=l.earnings.find(e=>e.start==='2012-01-01'),b=l.earnings.find(e=>e.serial===986);
+  a.end='2012-07-12';b.start='2012-07-01';const r=get(l),c=composedOverlappingWagePreparation(r,year(r,y));assert.ok(c);assert.equal(c.row.days,361);
+  a.regular=(182-5)*21700+1;const q=get(l);assert.equal(composedOverlappingWagePreparation(q,year(q,y)),undefined);
+});
+test('phase 299 mixed recognition-preserving leave disclosed before and after confirmation',async()=>{
+  const r=get(crossOwnerAbsenceCareer(2012,'mixed','preserved','owner')),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2012: vegyes keresetek feltételes számítása');assert.ok(action);
+  assert.match(previewText(view),/5 nap eltérés\. A közölt elismert szolgálati idő/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try{action.click();assert.match(previewText(view.replacement),/5 nap eltérés\. A közölt elismert szolgálati idő/);}
+  finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

@@ -1000,3 +1000,15 @@ are retained pending retirement audit (including the old UI action); new
 composed paths require their own scopes. The 2011 mixed case still needs
 cross-owner wage and special-payment envelopes with absences. Next: Phase
 299 cross-owner wage envelopes with absences. No release gate change.
+
+## Phase 299 — cross-owner wage envelopes with absences
+
+The original 2011 wage group now composes with the reported recognition
+preserved and all five leave days excluded from divisor and ceiling. The
+full fixture still fails the separate special-payment cross-absence screen.
+A counterfactual moving both mandate starts beyond the first owner gives
+the frozen 2011 monetary and pension checkpoints. No original fixture was
+changed; original 2012–14 composed compatibility and all six legacy
+families are retained. Next: Phase 300 cross-owner special-payment envelopes
+with exact absences and conservative payment-window checks. No change in
+public release or private export restrictions.

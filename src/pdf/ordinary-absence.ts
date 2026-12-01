@@ -125,13 +125,20 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
 
 /** A matched relationship, independent of how many other relationships the
  * annual caller has established. Never annualise tax at this level. */
-export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferAnnualCeiling=false,allowUnidentified=false,sameWindowPayments:readonly EarningsRow[]=[],allowRecognitionDeficit=false,allowRecognitionPreservation=false):OrdinaryAbsencePreparation {
+export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferAnnualCeiling=false,allowUnidentified=false,sameWindowPayments:readonly EarningsRow[]=[],allowRecognitionDeficit=false,allowRecognitionPreservation=false,useOwnerEnvelope=false):OrdinaryAbsencePreparation {
   const early=year>=1988&&year<=1991,capped=year>=1994&&year<=2012,transition=year===1992||year===1993,modern=year>=2020&&year<=2026;
   // A fully recognised multi-year insurance row can establish the exact
   // annual recognised days by clipping. Never distribute a service deficit
   // across years; require same-year source dates when recognition is partial.
+  // An independently screened cross-owner reporting envelope supplies only
+  // money. Use the actual insurance interval for all day/minimum decisions,
+  // but retain the original earnings record in the monetary ledger.
+  if(useOwnerEnvelope&&(year<1997||year>2019||!withinCalendarYear(i,year)||!withinCalendarYear(w,year)||
+    w.start>i.start||w.end<i.end||!deferAnnualCeiling||sameWindowPayments.length||allowRecognitionDeficit||
+    absences.some(a=>!ordinaryAbsenceKind(a)||a.unpaidDays!==inclusiveSpan(a))))return fail('unsupported-source');
+  const period=useOwnerEnvelope?i:w;
   let recognised=i.recognisedDays;
-  if(i.start!==w.start||i.end!==w.end) {
+  if(!useOwnerEnvelope&&(i.start!==w.start||i.end!==w.end)) {
     if(!validDay(i.start)||!validDay(i.end)||i.start>i.end||i.recognisedDays!==inclusiveSpan(i)||
       w.start!== (i.start<`${year}-01-01`?`${year}-01-01`:i.start)||
       w.end!== (i.end>`${year}-12-31`?`${year}-12-31`:i.end))return fail('unsupported-source');
@@ -143,7 +150,7 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
   // mix an unidentified interval with a count-only envelope.
   if(unidentified.length&&(unidentified.length!==1||i.start!==w.start||i.end!==w.end||
     recognised>=inclusiveSpan(w)||absences.some(a=>a.unpaidDays!==inclusiveSpan(a))))return fail('unsupported-source');
-  const d=reconcileOrdinaryAbsences(w,recognised,absences.map(a=>({start:a.start,end:a.end,kind:unidentified.includes(a)?'leave':ordinaryAbsenceKind(a)!,days:a.unpaidDays??0})),allowRecognitionDeficit&&capped&&year>=1997&&!unidentified.length&&!sameWindowPayments.length&&i.start===w.start&&i.end===w.end,allowRecognitionPreservation&&year>=2006&&year<=2019&&!unidentified.length&&i.start===w.start&&i.end===w.end);
+  const d=reconcileOrdinaryAbsences(period,recognised,absences.map(a=>({start:a.start,end:a.end,kind:unidentified.includes(a)?'leave':ordinaryAbsenceKind(a)!,days:a.unpaidDays??0})),allowRecognitionDeficit&&capped&&year>=1997&&!unidentified.length&&!sameWindowPayments.length&&i.start===w.start&&i.end===w.end,allowRecognitionPreservation&&year>=2006&&year<=2019&&!unidentified.length&&(useOwnerEnvelope||i.start===w.start&&i.end===w.end));
   if(d.status==='unresolved')return d;
   // Same-window payments share one reconciled relationship. The first row
   // supplies only the common interval; account every original monetary cell
@@ -181,7 +188,7 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
   // The existing 1988–91 ordinary monetary policy has no ceiling; exact
   // placement of reconciled sickness/leave days is immaterial to netting.
   if(early||year<1997)return {status:'prepared',row:{year,regular,bonus,exempt,days:d.divisorDays,...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:hybrid?{capAlreadyApplied:true}:{})},trace};
-  const service=proportionalPeriodService(w.start,w.end,regular,d.exactSickness,d.exactLeave);
+  const service=proportionalPeriodService(period.start,period.end,regular,d.exactSickness,d.exactLeave);
   if(!service)return fail('unsupported-source');
   // Removing paid days cannot increase the monthly minimum reference: a full
   // 31-day month is 30 thirtieths, and removing any day leaves at most 30.
@@ -189,7 +196,7 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
   // Recognition-preserving estimation does not establish a leave exception.
   // Require full-envelope regular pay to screen full amount-specific service,
   // independently of the shorter non-earning divisor.
-  const fullService=d.recognitionPreservedLeaveDays?proportionalPeriodService(w.start,w.end,regular):undefined;
+  const fullService=d.recognitionPreservedLeaveDays?proportionalPeriodService(period.start,period.end,regular):undefined;
   if(d.recognitionPreservedLeaveDays&&(!fullService||regular<fullService.minimumWageTotal))return fail('historical-low-pay');
   const reachesMinimum=regular>=service.minimumWageTotal;
   if((d.countOnlyAbsenceDays||d.unexplainedExcludedDays)&&!reachesMinimum)return fail('missing-date-for-minimum');

@@ -910,3 +910,29 @@ or administrative-finality requirement. See Phases 294–297 for Tny §§22(10),
 This is a D/U conditional estimate, not a post-1997 unpaid-leave exception
 or verification of official recognition. Implementation boundaries are
 not legal effective dates. Legacy compatibility remains separately available.
+
+## Phase 299 — cross-owner wage envelopes with exact absences
+
+Extend the Phase 277 whole-payment ownership hypothesis to 1997–2019
+income years for the 2026 award where disjoint ordinary insurance owners
+have exact, independently reconciled, explicitly classified leave or
+sickness intervals. Require the otherwise unmatched owner to be enclosed
+by a single wage envelope spilling into just one adjacent owner with its
+own unique exact report. No partition with absences, unidentified or
+count-only absence, cross-owner absence interval, unexplained recognition
+deficit or modern contribution-floor combination is admitted by this
+extension. Use the actual owner's interval for reconciliation, minimum
+and paid-day ceiling screens and the original source for all money; the
+spill establishes neither paid days nor additional cap capacity. Include
+absence records in the cross-owner scope as well as the existing exact
+absence scope. Other existing payment and annual ceiling checks apply.
+
+For EKHO and mixed EKHO with only ordinary insurance owners, the Phase 298
+recognition-preserving assumption may also be used (2006–2019, full
+employment minimum met by regular wages alone, exact unpaid leave,
+separately scoped acceptance). No new exception to Tny §§22(10), 39 or 42,
+Vhr §56, or to the previously documented daily ceiling rules. The ranges
+are implementation limits, not new statutory effective dates. Mixed
+composition constructs paid intervals on each actual owner, omitting
+exact absences even where a wage report spills across the boundary.
+No independent validation or administrative-status inference is implied.

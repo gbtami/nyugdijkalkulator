@@ -1112,3 +1112,15 @@ PARTIAL-INSURANCE Phase 298 for conditions and exclusions. Synthetic
 regressions cover original 2012/13 checkpoints, eight income years, monetary
 boundaries and scoped confirmation; independent and authentic validation
 remain outstanding. Public release and export restrictions unchanged.
+
+Phase 299 **SRV / ORD / EKHO / CONTRACT / EFO (D/U unchanged)**: extend
+existing cross-owner wage ownership and exact absence hypotheses to their
+joint composition (1997–2019 income, 2026 award); extend Phase 298
+recognition preservation to mixed EKHO with only ordinary insurance owners
+(2006–2019). See PARTIAL-INSURANCE Phase 299 for evidence/implementation
+boundaries. Retain Tny §§22(10),39,42,67 and Vhr §56 context and the existing
+historical cap screens; no new statutory rate or classification. Synthetic
+regressions exercise five preparation families, exact source scopes,
+actual-owner ceilings, absence exclusions and the 2011 wage checkpoint.
+Special-income envelopes crossing both owners and absences remain unresolved.
+Independent legal and authentic-document validation remain outstanding.

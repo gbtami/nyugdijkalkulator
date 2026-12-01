@@ -1265,3 +1265,16 @@ service checkpoints match, bringing three of four original EKHO fixtures
 into composition. The remaining 2011 mixed case requires cross-owner absence
 composition. No provenance prerequisite, statutory rule change or release
 approval. See PARTIAL-INSURANCE and LEGACY-RETIREMENT Phase 298.
+
+### Phase 299 — cross-owner wage envelopes with absences
+
+Use actual insurance owner dates for the shared ordinary absence component
+while retaining each original wage report in the monetary ledger. Extend
+cross-owner source scopes to include exact absence records; reconcile
+recognition, paid days, minimum and historical ceilings independently.
+Five composition families benefit; mixed EKHO additionally supports the
+Phase 298 recognition-preserving assumption and Hungarian disclosure.
+The original 2011 wage component composes; an isolated special-payment
+counterfactual reproduces the original pension amounts. Special payments
+crossing both owners and leave remain withheld. See PARTIAL-INSURANCE,
+EKHO and LEGACY-RETIREMENT Phase 299. No statutory rule or release change.

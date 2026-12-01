@@ -766,3 +766,18 @@ original-base and reduced-cap checks and all monetary accounting remain
 binding. The 2011 mixed adapter is not migrated by this change. No new EKHO
 rate or legal exception is established; release and export restrictions
 remain unchanged.
+
+## Phase 299 — cross-owner wage envelopes with absences
+
+The original 2011 mixed fixture's ordinary wage group now reconciles
+unchanged: 3,600,000 Ft wages, 365 reported recognised days, five exact
+leave days, 360 divisor days. The mixed preparation can preserve reported
+recognition under the same scoped Phase 298 assumption; require the full
+owner-period regular minimum and no independently insured special-income
+owner. See PARTIAL-INSURANCE Phase 299. The original complete 2011 fixture
+is still withheld by the composed special-payment cross-absence guard.
+A synthetic counterfactual moving only the two mandate reporting starts
+into the second owner gives 360 divisor days, 7,560,000 Ft shared ceiling
+and the frozen 279,010/279,040 Ft simplified/detailed pensions. This is
+software isolation, not evidence that the actual payment dates differ.
+No change to the original records, statutory rates or release gates.

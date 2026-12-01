@@ -272,7 +272,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
   if(years.some(y=>(y.status==='overlapping-wage-scenario'||y.status==='composed-mandate-scenario'||y.status==='ekho-scenario'||y.status==='mixed-regime-scenario'||y.status==='concurrent-efo-scenario')&&y.trace.crossOwnerEnvelopes))assumptions.push('confirmed-distinct-wage-cross-owner-envelope');
   if(years.some(y=>y.status==='overlapping-wage-scenario'))assumptions.push('confirmed-overlapping-wage-scenario');
   if(years.some(y=>y.status==='ekho-scenario'&&!y.trace.monetaryCells))assumptions.push('confirmed-ekho-scenario');
-  if(years.some(y=>y.status==='ekho-scenario'&&y.trace.recognitionPreservedLeaveDays))assumptions.push('confirmed-recognition-preserving-leave');
+  if(years.some(y=>(y.status==='ekho-scenario'||y.status==='mixed-regime-scenario')&&y.trace.recognitionPreservedLeaveDays))assumptions.push('confirmed-recognition-preserving-leave');
   if(years.some(y=>y.status==='ekho-scenario'&&y.trace.monetaryCells))assumptions.push('confirmed-composed-ekho-scenario');
   if(years.some(y=>y.status==='ekho-scenario'&&y.trace.monetaryCells&&y.trace.historicalCeiling!==undefined))assumptions.push('confirmed-ekho-historical-ceiling');
   if(years.some(y=>y.status==='ekho-scenario'&&y.trace.independentService?.length))assumptions.push('confirmed-ekho-independent-service');
