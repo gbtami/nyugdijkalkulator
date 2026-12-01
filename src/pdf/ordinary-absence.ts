@@ -139,16 +139,17 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
     recognised>=inclusiveSpan(w)||absences.some(a=>a.unpaidDays!==inclusiveSpan(a))))return fail('unsupported-source');
   const d=reconcileOrdinaryAbsences(w,recognised,absences.map(a=>({start:a.start,end:a.end,kind:unidentified.includes(a)?'leave':ordinaryAbsenceKind(a)!,days:a.unpaidDays??0})));
   if(d.status==='unresolved')return d;
-  // Same-window payments share a single fully recognised, absence-free
-  // relationship. The first row supplies only the common interval; account
-  // every original monetary cell separately before checking the group minimum.
-  if(sameWindowPayments.length&&(year<1997||absences.length||i.start!==w.start||i.end!==w.end||
+  // Same-window payments share one reconciled relationship. The first row
+  // supplies only the common interval; account every original monetary cell
+  // (including the absence rows) once before checking the group minimum.
+  // Never use count-only absence envelopes for a multi-payment group.
+  if(sameWindowPayments.length&&(year<1997||d.countOnlyAbsenceDays||i.start!==w.start||i.end!==w.end||
     sameWindowPayments.some(r=>r.start!==w.start||r.end!==w.end)))return fail('unsupported-source');
   const firstLedger=ordinaryGrossAccounting(year,w,absences);
   if(!firstLedger)return fail('unsupported-source');
   const otherLedgers=sameWindowPayments.map(r=>ordinaryGrossAccounting(year,r,[]));
   if(otherLedgers.some(l=>!l))return fail('unsupported-source');
-  const ledger=sameWindowPayments.length?accountMonetaryCells([w,...sameWindowPayments],
+  const ledger=sameWindowPayments.length?accountMonetaryCells([w,...sameWindowPayments,...absences],
     [...firstLedger.cells,...otherLedgers.flatMap(l=>l!.cells)]):firstLedger;
   if(ledger.status!=='complete')return fail('unsupported-source');
   const {regular,bonus,exempt}=ledger.totals;

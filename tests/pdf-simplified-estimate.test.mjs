@@ -7318,7 +7318,7 @@ for(const [name,mutate] of [
   ['unreconciled recognition',l=>{l.insurance.find(i=>i.start==='2012-01-01').recognisedDays--;resetComposedService(l);}],
   ['count-only absence',l=>l.earnings.find(w=>w.serial===990).end='2012-10-11'],
   ['monetary absence',l=>l.earnings.find(w=>w.serial===990).regular=1],
-  ['ambiguous anchor',l=>Object.assign(l.earnings.find(w=>w.serial===986),{start:'2012-01-01',end:'2012-12-31'})],
+  ['identical same-window anchor',l=>Object.assign(l.earnings.find(w=>w.serial===986),{start:'2012-01-01',end:'2012-12-31',regular:l.earnings.find(w=>w.start==='2012-01-01').regular})],
   ['low anchor cannot be cured by extra wage',l=>l.earnings.find(w=>w.start==='2012-01-01').regular=100],
   ['duplicate absence',l=>l.earnings.push({...l.earnings.find(w=>w.serial===990),serial:992})],
   ['duplicate source reference',l=>l.earnings.find(w=>w.serial===990).serial=986],
@@ -7406,7 +7406,7 @@ for(const family of ['efo','mixed'])for(const [y,kind] of [[2010,null],[2012,'un
 for(const family of ['efo','mixed'])for(const [name,mutate] of [
   ['extra entirely within leave',l=>Object.assign(l.earnings.find(e=>e.serial===986),{start:'2012-10-01',end:'2012-10-10'})],
   ['EFO crosses leave',l=>Object.assign(l.earnings.find(e=>e.serial===995),{start:'2012-10-01',end:'2012-10-02'})],
-  ['duplicate anchor',l=>Object.assign(l.earnings.find(e=>e.serial===986),{start:'2012-01-01',end:'2012-12-31'})],
+  ['identical same-window anchor',l=>Object.assign(l.earnings.find(e=>e.serial===986),{start:'2012-01-01',end:'2012-12-31',regular:l.earnings.find(e=>e.start==='2012-01-01').regular})],
   ['low anchor',l=>l.earnings.find(e=>e.start==='2012-01-01').regular=100],
   ['duplicate source',l=>l.earnings.find(e=>e.serial===995).serial=986],
   ['unreconciled service',l=>{l.insurance.find(i=>i.start==='2012-01-01').recognisedDays--;resetComposedService(l);}],
@@ -7577,9 +7577,11 @@ test('phase 270 extra crossing absence and adjacent owners remains unresolved',(
   const second=wage(2012,{serial:993,start:'2012-10-01',regular:900000,paidPensionContribution:90000});l.earnings.push(second);l.insurance.push(insurance(second,{recognisedDays:82}));resetComposedService(l);
   const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2012)),undefined);
 });
-test('phase 270 exact-window group with absence remains unresolved',()=>{
+test('phase 270 exact-window group with absence now requires both phase 276 scopes',()=>{
   const l=wageEnvelopeCareer(2018,'leave','ordinary');Object.assign(l.earnings.find(e=>e.serial===986),{start:'2018-01-01',end:'2018-12-31'});
-  const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2018)),undefined);
+  const r=get(l),c=composedOverlappingWagePreparation(r,year(r,2018));assert.ok(c);assert.equal(c.row.days,355);assert.equal(c.row.regular,3900000);
+  for(const rule of [sameWindowRule,wageAbsenceRule]) {assert.ok(c.scopes.some(s=>s.rule===rule));assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s.rule!==rule))),2018).status,'unavailable');}
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
 });
 for(const family of ['ordinary','mandate','ekho','efo','mixed'])test(`phase 270 ${family} UI discloses envelope scope before and after acceptance`,async()=>{
   const r=get(wageEnvelopeCareer(2012,'leave',family)),view=await renderPreview(r);
@@ -7951,4 +7953,85 @@ test('phase 275 original 2011 cross-owner wage report remains unresolved in gene
 test('phase 275 mixed 2020 retains old-law mandate subtotal across partition',()=>{
   const l=partitionWageCareer(2020,'mixed'),r=get(l),c=composedMixedRegimePreparation(r,year(r,2020));assert.ok(c);assert.equal(c.trace.oldLawBase,100000);assert.equal(c.row.days,366);assert.ok(c.scopes.some(s=>s.rule==='mixed-regime-2020-timing'));
   assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+
+// Phase 276: same-window wage groups with independently reconciled absences.
+function sameWindowAbsenceCareer(y,kind,family) {
+  const l=family==='efo'||family==='mixed'?phase268Career(y,kind,family):wageAbsenceCareer(y,kind,family);
+  const a=l.earnings.find(e=>e.start===`${y}-01-01`),b=l.earnings.find(e=>e.serial===986);
+  a.regular=1800000;
+  Object.assign(b,{start:a.start,end:a.end,regular:1800001,paidPensionContribution:180000});
+  return l;
+}
+for(const family of ['ordinary','mandate','ekho','efo','mixed'])for(const [y,kind] of [[2012,'unknown'],[2018,'sickness'],[2021,'leave']])test(`phase 276 ${family} ${y} ${kind} same-window group`,()=>{
+  const l=sameWindowAbsenceCareer(y,kind,family),r=get(l),entry=year(r,y),prepare=phase269Prepare[family],c=prepare(r,entry);
+  assert.ok(c,JSON.stringify(entry.issues));assert.equal(c.trace.sameWindowGroups,1);assert.equal(c.trace.salary??c.trace.regular,3800001);
+  assert.equal(c.row.days,days(`${y}-01-01`,`${y}-12-31`)-10);
+  assert.deepEqual(c.trace.wageAbsences,{leaveDays:kind==='sickness'?0:10,sicknessDays:kind==='sickness'?10:0});
+  assert.equal(c.trace.monetaryCells.length,entry.sources.length*monetaryFields.length);
+  assert.equal(c.trace.monetaryCells.filter(x=>x.source.serial===990).length,monetaryFields.length);
+  const group=c.scopes.find(s=>s.rule===sameWindowRule);assert.ok(group);assert.ok(group.sources.some(s=>s.table==='earnings'&&s.serial===990));
+  assert.ok(c.scopes.some(s=>s.rule===wageAbsenceRule));assert.equal(c.scopes.some(s=>s.rule===unknownRule),kind==='unknown');
+  for(const scope of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable',scope.rule);
+  const token=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,token);assert.equal(p.status,'prepared');assert.deepEqual(year(p,y).row,c.row);
+  assert.equal(p.input.amountServiceDays,r.recognisedDays);assert.equal(p.input.serviceDays,r.recognisedDays);
+  assert.throws(()=>privateMakFill(r,token));
+  const result=estimatePdfComparison(r,token);assert.equal(result.status,'calculated');
+  // Equivalent single-anchor reference, preserving a narrower extra payment.
+  l.earnings=l.earnings.filter(e=>e.serial!==986);l.earnings.find(e=>e.start===`${y}-01-01`).regular=3600001;
+  const q=get(l),d=prepare(q,year(q,y));assert.ok(d);assert.deepEqual(c.row,d.row);
+  const reference=estimatePdfComparison(q,accepted(q,...d.scopes));assert.equal(reference.status,'calculated');assert.deepEqual(result.result.simplified,reference.result.simplified);assert.deepEqual(result.result.detailed.calculation,reference.result.detailed.calculation);
+});
+for(const [name,mutate] of [
+  ['count-only absence',l=>{l.earnings.find(e=>e.serial===990).end='2018-10-11';}],
+  ['recognition inconsistent',l=>{l.insurance.find(e=>e.start==='2018-01-01').recognisedDays++;resetComposedService(l);}],
+  ['duplicate monetary amount',l=>{l.earnings.find(e=>e.serial===986).regular=1800000;}],
+  ['duplicate reference',l=>{l.earnings.find(e=>e.serial===986).serial=l.earnings.find(e=>e.start==='2018-01-01').serial;}],
+  ['monetary absence',l=>{l.earnings.find(e=>e.serial===990).paidPensionContribution=1;}],
+  ['overlapping absence',l=>{l.earnings.push({...l.earnings.find(e=>e.serial===990),serial:992});}],
+])test(`phase 276 rejects ${name}`,()=>{
+  const l=sameWindowAbsenceCareer(2018,'leave','ordinary');mutate(l);const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2018)),undefined);
+});
+test('phase 276 group reaches exact reduced historical ceiling, not the full-calendar limit',()=>{
+  const l=sameWindowAbsenceCareer(2012,'leave','ordinary'),a=l.earnings.find(e=>e.start==='2012-01-01'),b=l.earnings.find(e=>e.serial===986),cap=356*21700;
+  l.earnings=l.earnings.filter(e=>e.serial!==985);a.regular=cap/2-1;b.regular=cap-a.regular;
+  let r=get(l),c=composedOverlappingWagePreparation(r,year(r,2012));assert.ok(c);assert.equal(c.row.regular,cap);assert.equal(c.trace.annualLimit,cap);
+  b.regular++;r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2012)),undefined);
+});
+test('phase 276 original 2013 legacy EKHO recognition conflict remains blocked',()=>{
+  const l=ekhoLeaveCareer(),r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2013)),undefined);assert.equal(estimatePdfComparison(r,[2013]).status,'calculated');
+  l.insurance.find(i=>i.start==='2013-01-01').recognisedDays-=8;resetComposedService(l);
+  const q=get(l),c=composedEkhoPreparation(q,year(q,2013));assert.ok(c,JSON.stringify(year(q,2013).issues));assert.equal(c.row.days,357);assert.equal(c.trace.salary,4000000);assert.equal(c.trace.originalBase,1200000);
+  assert.equal(estimatePdfComparison(q,accepted(q,...c.scopes)).status,'calculated');
+});
+test('phase 276 exact paid-period minimum is monetary and excludes narrower extra payments',()=>{
+  const l=sameWindowAbsenceCareer(2018,'leave','ordinary'),a=l.earnings.find(e=>e.start==='2018-01-01'),b=l.earnings.find(e=>e.serial===986);
+  // October has 31 days; the ten exact leave days leave 21 thirtieths.
+  const minimum=11*138000+21*4600;a.regular=800000;b.regular=minimum-a.regular;
+  let r=get(l),c=composedOverlappingWagePreparation(r,year(r,2018));assert.ok(c);assert.equal(c.row.regular,minimum+200000);
+  b.regular--;r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2018)),undefined);
+});
+test('phase 276 exact group is order-independent without mutating sources',()=>{
+  const l=sameWindowAbsenceCareer(2021,'leave','mixed'),r=get(l),copy=structuredClone(r),c=composedMixedRegimePreparation(r,year(r,2021));assert.ok(c);assert.deepEqual(r,copy);
+  l.earnings.reverse();const q=get(l),d=composedMixedRegimePreparation(q,year(q,2021));assert.ok(d);assert.deepEqual(c.row,d.row);assert.equal(prepareSimplifiedPdf(q,accepted(r,...c.scopes)).status,'unavailable');
+  assert.equal(estimatePdfComparison(q,accepted(q,...d.scopes)).status,'calculated');
+});
+for(const y of [2006,2007,2008,2020,2024])test(`phase 276 EKHO regime boundary ${y}`,()=>{
+  const l=sameWindowAbsenceCareer(y,'leave','ekho');
+  if(y===2024)l.earnings.find(e=>e.serial===986).regular=2000001;
+  const r=get(l),c=composedEkhoPreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));assert.equal(c.trace.gross,y<=2007?500000:610000);assert.equal(c.row.days,days(`${y}-01-01`,`${y}-12-31`)-10);
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+test('phase 276 same-window groups and narrower absence envelopes compose without extra days',()=>{
+  const l=sameWindowAbsenceCareer(2012,'leave','ordinary'),w=l.earnings.find(e=>e.serial===985);Object.assign(w,{start:'2012-09-20',end:'2012-10-10',regular:238700});
+  let r=get(l),c=composedOverlappingWagePreparation(r,year(r,2012));assert.ok(c);assert.equal(c.row.days,356);assert.equal(c.trace.wageAbsences.spanningPayments,1);assert.ok(c.scopes.some(s=>s.rule==='distinct-wage-absence-envelope'));
+  w.regular++;r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2012)),undefined);
+});
+test('phase 276 2018 UI discloses group and exact absence together',async()=>{
+  const r=get(sameWindowAbsenceCareer(2018,'leave','ordinary')),view=await renderPreview(r),button=previewFind(view,n=>n.tag==='button'&&n.textContent==='2018: átfedő munkabérek – külön kifizetések');assert.ok(button);
+  const explanation=/csak a fennmaradó kereseti napokra vonatkozó minimálbért vizsgáljuk/;
+  assert.match(previewText(view),explanation);assert.match(previewText(view),/10 nap nem elismert távollét/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {button.click();assert.match(previewText(view.replacement),explanation);assert.match(previewText(view.replacement),/Feltételes számítás: 2018/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

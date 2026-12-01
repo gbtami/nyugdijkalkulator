@@ -442,3 +442,19 @@ relationships. The 2010 and 2012/13 blockers from phase 274 also remain.
 Keep all seven remaining legacy adapters and separate confirmation
 contracts. Synthetic software validation only; D/U and release restrictions
 unchanged. Next candidate: same-window wage groups with exact absences.
+
+## Phase 276 — same-window groups and absence reconciliation
+
+The ordinary, mandate, EKHO, EFO and mixed paths now compose an exact-window
+wage group with independently reconciled exact absences. Reuse existing
+scopes, include absence references in the group scope and check combined
+regular pay against the reduced paid-period minimum and historical cap.
+The original `ekhoLeaveCareer()` 2013 legacy fixture has eight explicitly
+unpaid days but full recognised service. It remains general-path-ineligible;
+a synthetic variant with eight fewer recognised days and matching career
+statement now prepares 4,000,000 Ft wages, 1,200,000 Ft original EKHO and
+357 divisor days. This is not numerical pension equivalence to the original
+legacy career, which preserves its different authority service total. Do not
+change source recognition to force migration. Retain all seven adapters,
+including EKHO. No statutory rule or evidence status change. Next: audit
+cross-owner wage envelopes; do not infer payment allocation from dates alone.

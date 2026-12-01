@@ -55,8 +55,8 @@ function partitionedWageRelationship(year:number,i:InsuranceRow,records:readonly
 
 /** Exact matched wage group for each disjoint ordinary relationship
  * or a complete disjoint month-aligned partition establishes day evidence;
- * multiple exact matches require no absences and
- * explicit group acceptance.
+ * multiple exact matches require explicit group acceptance and
+ * independently reconciled exact absences, if any.
  * Extra reports may span adjacent anchors but never
  * create days. The caller must confirm the distinct-payment hypothesis and
  * check the combined annual ceiling, including any other income families. */
@@ -91,7 +91,7 @@ export function distinctOverlappingWages(year:number,insurance:readonly Insuranc
       // No narrower extra or cross-owner payment may be used to fill a gap.
       matched=wages.filter(w=>overlaps(w,i));
     }
-    if(!matched.length||!partition&&matched.length>1&&absences.length)return;
+    if(!matched.length)return;
     const w=matched[0]!,owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(owned.some(a=>usedAbsences.has(a)))return;
     const component=partition?partitionedWageRelationship(year,i,matched):prepareOrdinaryRelationship(year,i,w,owned,true,true,matched.slice(1));
@@ -108,7 +108,7 @@ export function distinctOverlappingWages(year:number,insurance:readonly Insuranc
       partitionSources.push({table:'insurance',page:i.page,serial:i.serial},...matched.map(({page,serial})=>({table:'earnings' as const,page,serial})));
     } else if(matched.length>1) {
       sameWindowGroups++;
-      sameWindowSources.push({table:'insurance',page:i.page,serial:i.serial},...matched.map(({page,serial})=>({table:'earnings' as const,page,serial})));
+      sameWindowSources.push({table:'insurance',page:i.page,serial:i.serial},...[...matched,...owned].map(({page,serial})=>({table:'earnings' as const,page,serial})));
     }
   }
   if((!coverage.overlappingEarningsDays&&!partitionGroups)||usedAbsences.size!==absences.length||!combinedOrdinaryMinimum(year,ordered,anchors.reduce((n,w)=>n+w.regular!,0)))return;

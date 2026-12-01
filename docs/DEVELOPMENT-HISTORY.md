@@ -993,3 +993,14 @@ individual exact-date rows. Preserve the uncomplicated ordinary split-wage
 baseline. The original 2011 cross-owner wage envelope remains unresolved;
 no new legal rule, legacy retirement or release change. See
 PREPARATION-ARCHITECTURE and LEGACY-RETIREMENT.
+
+### Phase 276 — same-window wage groups with exact absences
+
+Combine exact-window payment groups with reconciled exact ordinary absences
+in all five preparation paths. Account all original monetary cells, reuse
+record-scoped acceptance with absence refs, screen paid-period minimum and
+reduced historical cap on the group before extras. Keep inconsistent service,
+count-only absences, ambiguous owners and duplicate-looking rows blocked.
+Original 2013 EKHO legacy recognition conflict persists; retain all seven
+adapters. See PREPARATION-ARCHITECTURE, OVERLAPPING-EARNINGS and
+LEGACY-RETIREMENT. D/U and all release restrictions unchanged.

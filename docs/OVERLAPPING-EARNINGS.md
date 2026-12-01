@@ -310,3 +310,21 @@ cap or service interpretation is claimed. Duplicate source references and
 negative workday counts must remain rejected. See the matrix and checkpoints
 in [LEGACY-RETIREMENT](LEGACY-RETIREMENT.md#phase-271--legacy-overlapping-wages-retired).
 ORD-27 remains D/U, and public release and official export remain blocked.
+
+## Phase 276 — same-window groups with exact absences
+
+The phase 269 group may now include independently reconciled exact absences
+within its single ordinary insurance owner (1997–2026, 2026 preview).
+Account each absence's monetary cells once with the whole wage group. The
+combined exact-window pay must reach the paid-period minimum independently
+of narrower extra payments, and the historical group and annual cap screens
+use reduced paid days. No restoration of leave/sickness days or double
+service deduction. The same-window scope includes absence refs; require
+both distinct-payment and exact-absence scopes and all other applicable
+scopes. Unidentified absence remains 1997–2012 only. The phase 267/270
+restrictions on date ownership, exact reconciliation, nonmonetary absences
+and narrower envelopes remain in force. Original payment versus correction
+identity is still unresolved (ORD-27 D/U). Synthetic equivalence tests across
+all five preparation families, monetary threshold and ceiling boundaries,
+missing scopes, reversed source ordering, UI disclosure and legacy 2013
+recognition conflict are software checks, not independent legal validation.

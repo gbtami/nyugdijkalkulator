@@ -907,3 +907,33 @@ payroll identity or of actual paid dates. Existing Tny §22, §39, §43, Vhr
 §16 and §56 evidence and phase 218 NYENYI observations apply; no new verified
 legal rule or statutory rate, evidence D/U and all release/export gates
 unchanged. See LEGACY-RETIREMENT phase 275 for migration limitations.
+
+### Phase 276 — same-window wage groups with exact absences
+
+Combine the phase 269 exact-window group with the phase 267 reconciled
+absence component. For 1997–2026 income in the 2026 preview, each group
+still belongs to one disjoint ordinary insurance owner. The first wage row
+supplies the common interval, not a uniquely identified primary payment.
+The ordinary relationship ledger now accounts for all exact-window wages
+and each owned absence row exactly once. The existing
+`distinct-wage-same-window` scope includes the relevant absence references;
+`distinct-overlapping-wage-payments` and `distinct-wage-exact-absences`
+remain separately required, along with applicable unidentified-absence,
+modern floor, historical ceiling and narrower-envelope scopes. No new
+assumption ID or annual netting path. The UI discloses the reduced paid-period
+minimum and unchanged absence treatment.
+
+Use the combined exact-window regular earnings alone to check the paid-period
+minimum. Do not use rounded service days to pass a low group or narrower
+extras to rescue it. Keep the reduced group-window and annual historical cap
+screens, exact recognition reconciliation, existing family-specific absence
+restrictions and full monetary ledger. Count-only/overlapping/monetary
+absences, inconsistent recognition, identical-looking payments, ambiguous
+owners, wage partitions with absences and low groups remain unresolved.
+Narrower extras spanning absences still need the phase 270 scope.
+Unidentified absences remain limited to 1997–2012. No new evidence
+about payment identity, legal eligibility, payroll timing or settlement;
+existing ORD-27, SRV-01/05/06 and phase 218 evidence apply, D/U unchanged.
+The original 2013 legacy EKHO fixture still conflicts with recognised-day
+evidence; a synthetic variant reducing recognised days by its eight exact
+unpaid-leave days is composable. Preserve the legacy adapter and release gates.
