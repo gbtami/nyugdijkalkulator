@@ -1039,3 +1039,12 @@ older regression expectations that accepted unclassified or duplicate
 absences and accident sickness outside its implementation window. No new
 legal rule, evidence upgrade or retirement; see PARTIAL-INSURANCE and
 PREPARATION-ARCHITECTURE.
+
+### Phase 280 — ambiguous other-work classification
+
+Add a scoped ordinary contractual regime alternative for corroborated
+payment-only broad labels in 2010–12. Preserve source category and monetary
+references, reuse mandate/mixed preparation, require ordinary coverage and
+all existing day/cap/identity guards. Compare equivalent labelled mandate
+histories; retain legacy contracts and D/U/release restrictions. See
+CONTRACTUAL-ELIGIBILITY and PREPARATION-ARCHITECTURE.

@@ -335,3 +335,49 @@ settled contributions. See EKHO and PREPARATION-ARCHITECTURE phase 274.
 No new legislation, rates, effective dates or independent award validation;
 D/U unchanged. Exact absence-only payments, count-only intervals, cross-owner
 windows, EFO and long-term mandate absence overlaps remain unresolved.
+
+## Phase 280 — scoped standard-regime hypothesis for broad work labels
+
+For 2026 awards, permit a narrow payment-only composition hypothesis for
+2010-01-11–2012-12-31, reusing ORD-38 and the existing mandate netting
+windows. Rechecked old Tbj [2010-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.41),
+[2010-03-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.42),
+[2011-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.48),
+[2012-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.58) and
+[2012-07-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.61),
+§§5(1)(g), 5(2), 9, 18(5), 19(2)–(3), 24, 25/A and 31.
+The category encompasses more than mandates, including non-entrepreneurial
+contracts and specified elected officeholders. Standard insured persons in
+§5(1)(g) and (2) share the labour-market contribution exemption in §25/A.
+The ordinary state pension contribution is 9.5% in 2010 and 10% in 2011–12;
+combined standard mandate deductions (assuming no other exemptions) remain
+15.5%, 16% and 17%, respectively. Private-fund, timing and concurrent
+36-hour exceptions are not established by this category or the contribution
+ratio. The January 11 boundary is the existing implementation restriction,
+not a claim that §25/A first took effect on that date. No complete new
+amendment-chain audit or independent official pension validation is claimed.
+
+Require positive reported base and pension contribution equal to the rounded
+standard state pension component; this is a conservative corroboration
+screen, not proof of the actual legal regime or monthly eligibility. Require
+other monetary fields and absence count empty/zero, no special regime flags,
+and containment within one ordinary insurance interval. Only employee
+insurance records are permitted in the affected year. No independent
+other-work insurance, allocation, inferred threshold, additional service or
+divisor days. Existing wage, absence, overlap, timing, cap and monetary-cell
+checks remain mandatory, including the reduced cap for absence envelopes.
+Exact ratio matching is intentionally restrictive: rounding across multiple
+payments or final settlement can cause genuine records to remain unresolved.
+
+`assumedOtherWorkPayments()` makes a calculation-local view of the affected
+payment records, not a change to the original registry category. The ledger
+accounts for original source cells. New scope `other-work-standard-mandate-regime`
+contains the affected earnings references and their ordinary coverage
+references. Standalone and mixed composition require the scope as well as
+all existing assumptions; the Hungarian offer and accepted trace disclose
+it. Legacy scenarios retain their existing separate contracts. Synthetic
+comparison against equivalent explicitly labelled mandate histories, wrong
+ratio, special flags, independent insurance, duplicate references, absence
+reconciliation, exact ceilings, overlap and boundary tests. Original 2011
+EKHO fixture still needs recognition and cross-relationship evidence.
+D/U and all release restrictions unchanged.

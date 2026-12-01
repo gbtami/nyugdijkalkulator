@@ -8160,3 +8160,69 @@ test('phase 279 low pay with unclassified absence cannot retain full service via
  l.earnings.push(wage(2017,{serial:99,category:'unpaid',start:'2017-02-01',end:'2017-02-05',regular:null,unpaidDays:5}));
  const r=get(l);assert.ok(year(r,2017).issues.includes('absence-recognition-unresolved'));withheld(r,'unresolved-years');
 });
+
+// Phase 280: broad work label is preserved; only the calculation view
+// conditionally assumes the ordinary insured contractual contribution regime.
+const otherWorkRule='other-work-standard-mandate-regime';
+function otherWorkCareer(y,family) {
+  const l=historicalMixedCareer(y,family==='mixed'?['contractor','ekho','casual-employment']:['contractor']);
+  const m=l.earnings.find(e=>e.category==='contractor');
+  Object.assign(m,{category:'other-work',end:`${y}-03-31`,paidPensionContribution:y===2010?23750:25000});
+  return l;
+}
+for(const y of [2010,2011,2012])for(const family of ['mandate','mixed'])test(`phase 280 ${family} other-work ${y}`,()=>{
+  const l=otherWorkCareer(y,family),r=get(l),copy=structuredClone(r),prepare=family==='mixed'?composedMixedRegimePreparation:composedMandatePreparation;
+  const c=prepare(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));assert.equal(c.trace.assumedOtherWorkRegime,true);assert.equal(c.trace.mandateBase,250000);assert.equal(c.row.days,days(`${y}-01-01`,`${y}-12-31`));
+  const scope=c.scopes.find(s=>s.rule===otherWorkRule);assert.ok(scope);assert.deepEqual(scope.sources.map(s=>s.table).sort(),['earnings','insurance']);
+  assert.equal(c.trace.monetaryCells.length,year(r,y).sources.length*monetaryFields.length);
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.ok(p.assumptions.includes('confirmed-other-work-standard-mandate-regime'));
+  const comparison=estimatePdfComparison(r,a);assert.equal(comparison.status,'calculated');assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,a));
+  assert.deepEqual(r,copy);assert.equal(sourceRecordsForYear(r,y).earnings.find(e=>e.serial===91).category,'other-work');
+  const q=structuredClone(l);q.earnings.find(e=>e.category==='other-work').category='contractor';const ref=get(q),d=prepare(ref,year(ref,y));assert.ok(d);assert.deepEqual(c.row,d.row);
+  const result=estimatePdfComparison(ref,accepted(ref,...d.scopes));assert.equal(result.status,'calculated');assert.deepEqual(comparison.result.simplified,result.result.simplified);assert.deepEqual(comparison.result.detailed.calculation,result.result.detailed.calculation);
+});
+for(const family of ['mandate','mixed'])for(const [name,mutate] of [
+  ['wrong ratio',(l,m)=>m.paidPensionContribution--],
+  ['missing contribution',(l,m)=>m.paidPensionContribution=null],
+  ['EKHO hint',(l,m)=>m.ekhoEvidence=true],
+  ['competing money',(l,m)=>m.regular=1],
+  ['separate insurance',(l,m)=>{l.insurance.push(insurance(m,{category:'other-work'}));resetComposedService(l);}],
+  ['duplicate reference',(l,m)=>l.earnings.push({...m})],
+  ['same-window correction',(l,m)=>l.earnings.push({...m,serial:998,contributionBase:200000,paidPensionContribution:20000})],
+])test(`phase 280 ${family} rejects ${name}`,()=>{
+  const l=otherWorkCareer(2012,family),m=l.earnings.find(e=>e.category==='other-work');mutate(l,m);const r=get(l);assert.equal((family==='mixed'?composedMixedRegimePreparation:composedMandatePreparation)(r,year(r,2012)),undefined);
+});
+test('phase 280 retains 2010 January 11 boundary',()=>{
+  const l=otherWorkCareer(2010,'mandate'),m=l.earnings.find(e=>e.category==='other-work');m.start='2010-01-10';let r=get(l);assert.equal(composedMandatePreparation(r,year(r,2010)),undefined);m.start='2010-01-11';r=get(l);assert.ok(composedMandatePreparation(r,year(r,2010)));
+});
+for(const y of [2009,2013,2020,2026])test(`phase 280 outside audited window ${y}`,()=>{
+  const l=historicalMixedCareer(y,['contractor','ekho']),m=l.earnings.find(e=>e.category==='contractor');m.category='other-work';const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,y)),undefined);
+});
+for(const family of ['mandate','mixed'])test(`phase 280 ${family} UI discloses classification hypothesis`,async()=>{
+  const r=get(otherWorkCareer(2012,family)),view=await renderPreview(r),label=family==='mixed'?'vegyes keresetek feltételes számítása':'megbízás feltételes számítása';
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent===`2012: ${label}`);assert.ok(action);assert.match(previewText(view),/A munkavégzésre irányuló egyéb jogviszony közölt alapját/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/A munkavégzésre irányuló egyéb jogviszony közölt alapját/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+for(const family of ['mandate','mixed'])test(`phase 280 ${family} other-work with exact absence`,()=>{
+  const l=specialEnvelopeCareer(2012,'leave',family),m=l.earnings.find(e=>e.category==='contractor');
+  m.category='other-work';m.paidPensionContribution=Math.round(m.contributionBase/10);
+  const r=get(l),prepare=family==='mixed'?composedMixedRegimePreparation:composedMandatePreparation,c=prepare(r,year(r,2012));assert.ok(c);assert.equal(c.row.days,356);assert.ok(c.trace.specialAbsenceEnvelope);assert.ok(c.scopes.some(s=>s.rule===otherWorkRule));
+  const q=structuredClone(l);q.earnings.find(e=>e.category==='other-work').category='contractor';const ref=get(q);assert.deepEqual(c.row,prepare(ref,year(ref,2012)).row);
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+  l.insurance.find(i=>i.start==='2012-01-01').recognisedDays++;resetComposedService(l);const bad=get(l);assert.equal(prepare(bad,year(bad,2012)),undefined);
+});
+test('phase 280 mixed other-work respects combined original-base ceiling',()=>{
+  const l=otherWorkCareer(2012,'mixed'),w=l.earnings.find(e=>e.start==='2012-01-01');w.regular=366*21700-250000-1000000;
+  let r=get(l),c=composedMixedRegimePreparation(r,year(r,2012));assert.ok(c);assert.equal(c.row.capDays,366);w.regular++;r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2012)),undefined);
+});
+test('phase 280 broad payment outside ordinary coverage cannot create days',()=>{
+  const l=otherWorkCareer(2012,'mandate'),i=l.insurance.find(i=>i.start==='2012-01-01'),w=l.earnings.find(e=>e.start===i.start);i.start=w.start='2012-04-01';i.recognisedDays=275;resetComposedService(l);const r=get(l);assert.equal(composedMandatePreparation(r,year(r,2012)),undefined);
+});
+test('phase 280 differently labelled overlapping payments still require distinct-payment scope',()=>{
+  const l=otherWorkCareer(2011,'mandate'),m=l.earnings.find(e=>e.category==='other-work');l.earnings.push({...m,category:'contractor',serial:999,start:'2011-03-15',end:'2011-04-30',contributionBase:100000,paidPensionContribution:10000});
+  const r=get(l),c=composedMandatePreparation(r,year(r,2011));assert.ok(c);assert.equal(c.trace.mandateBase,350000);assert.equal(c.trace.overlappingMandatePayments,2);assert.ok(c.scopes.some(s=>s.rule==='distinct-overlapping-mandate-payments'));assert.equal(c.row.days,365);
+});

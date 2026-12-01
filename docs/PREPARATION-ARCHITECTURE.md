@@ -986,3 +986,14 @@ blocked (or the affected wage omitted from an explicitly incomplete subset).
 Preserve the separate reconciled absence, composed and legacy paths; do not
 reinterpret reported recognition or infer a legal exception. See
 [PARTIAL-INSURANCE](PARTIAL-INSURANCE.md#phase-279--generic-annual-absence-reconciliation).
+
+### Phase 280 — explicit other-work regime alternative
+
+A calculation-local category view allows the existing mandate and mixed
+components to consume a narrowly corroborated broad work payment in 2010–12.
+The original review, source category and ledger references remain unchanged.
+A separate scope binds the regime hypothesis to the affected records; no
+insurance is fabricated and no additional days are inferred. See
+CONTRACTUAL-ELIGIBILITY for the legal references, exact ratio screen and
+limitations. General composition still requires its original annual and
+relationship-level evidence. No legacy retirement or release-gate change.

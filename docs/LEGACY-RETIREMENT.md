@@ -498,3 +498,12 @@ and mandate hypotheses remain unchanged; the 2011–2013 recognition conflicts
 are not legally resolved by this correction. The concurrent ordinary
 baseline's independent divisor-draft assumptions warrant a separate audit.
 All seven legacy assumption families retained.
+
+### Phase 280 — other-work regime hypothesis
+
+Corroborated payment-only broad work records in 2010–12 can now enter
+standalone mandate and mixed composition under a separate scoped hypothesis.
+No automatic relabelling or independent service. Original 2010 mandate and
+2011 EKHO fixtures still require separate compatibility work; in particular,
+the 2011 cross-owner special payment windows and recognition discrepancy are
+not resolved. All seven legacy families retained. See CONTRACTUAL-ELIGIBILITY.
