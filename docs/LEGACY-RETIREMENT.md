@@ -518,3 +518,73 @@ still has the full-recognition/leave conflict and cross-owner wage/absence
 combination. Crossing payments intersecting absence dates are deliberately
 not supported. Retain all seven legacy assumption families; equivalent
 synthetic annual rows and pension calculations are software evidence only.
+
+## Phase 283 — concurrent mandate retirement audit
+
+**Retain the adapter.** The original 1997, 1998 and 2004 fixtures have
+composed equivalents without changing source records. Their two calculation
+branches agree separately (the simplified and detailed branches need not
+agree with each other). The original 2006 and both 2010 fixtures remain
+legacy-only. Freeze these pre-change synthetic checkpoints:
+
+| Fixture | Regular | Bonus | Divisor | Both service totals | Simplified net / valorised / final | Detailed net / valorised / final |
+|---|---:|---:|---:|---:|---|---|
+| 1997 | 750000 | 0 | 365 | 7670 | 526637 / 6812050 / 285255 | 528100 / 6830974 / 285285 |
+| 1998 | 750000 | 0 | 365 | 7670 | 545453 / 5959074 / 283765 | 546955 / 5975483 / 283795 |
+| 2004 | 1300000 | 0 | 356 | 7661 | 999430 / 5178047 / 272405 | 1000170 / 5181881 / 272410 |
+| 2006 | 750000 | 0 | 365 | 7305 | 635670 / 2780421 / 261145 | 637023 / 2786339 / 261155 |
+| 2010 exact leave | 2150000 | 100000 | 355 | 7295 | 1640542 / 5984697 / 258955 | 1642894 / 5993277 / 258970 |
+| 2010 additional deficit | 2150000 | 100000 | 351 | 7291 | 1638557 / 5977456 / 259060 | 1640908 / 5986032 / 259075 |
+
+Two controlled modifications isolate the gaps: 900,000 Ft ordinary wages
+instead of 600,000 in 2006, and removal of the 100,000 Ft ordinary wage
+bonus in the exact-leave 2010 history. Both then compose with numerical
+parity, but neither establishes coverage of its original input. The 2010
+no-bonus path combines eligibility, historical cap and standard deductions,
+other-work classification, special-payment absence envelope, distinct wage
+payments and exact absence scopes. The overlapping-wage helper currently
+requires zero/absent bonus on every wage; independently reconciled leave
+alone does not remove that restriction. The additional unidentified deficit
+remains blocked even without bonus: recognition is not reconciled by the
+documented leave. Preserve the legacy worst-case reduced mandate-window
+screen when eventually representing this hypothesis, without inventing
+absence dates or reducing recognised service twice.
+
+The 290-variation synthetic audit covers 192 full-year cases (three years,
+eight wage values, eight source/payment variants), 35 cases in 2004 and
+63 in 2010. Before the structural correction: 31 both, 84 legacy-only,
+28 composed-only, 147 neither. Of the 84 legacy-only cases, 53 had duplicate
+source references or inappropriate negative ten-hour workday counts.
+After the correction:
+
+| Year | Both | Legacy only | Composed only | Neither |
+|---|---:|---:|---:|---:|
+| 1997 | 10 | 4 | 9 | 41 |
+| 1998 | 10 | 4 | 9 | 41 |
+| 2004 | 2 | 0 | 3 | 30 |
+| 2006 | 8 | 6 | 7 | 43 |
+| 2010 | 1 | 17 | 0 | 45 |
+| Total | 31 | 31 | 28 | 200 |
+
+Validate the complete annual source-reference scope and require blank/zero
+historical ten-hour workdays on ordinary insurance even through the legacy
+year-only entry point. This closes malformed-source acceptance, not the
+legacy confirmation API. No valid sampled common case is lost. Invalid
+source references, including zero IDs, cannot be authorised by `legacyYears`
+or the number-array API. The 2010 diagnostic uses its existing source-rows
+failure (or an earlier review-issues failure). The 31 remaining legacy-only
+samples comprise 14 low-wage cases, eight 2010 bonus/deficit combinations,
+and nine 2010 cases with deliberately mismatched reported contribution
+(positive but different from the composed other-work corroboration screen).
+That last difference is a guard discrepancy, not proof of the actual legal
+contribution due; do not broaden the composed classification by fitting a
+positive amount. The composed-only domain already existed: scoped reporting
+window excess, overlapping absence envelope and ordinary bonus cases.
+
+Next: migrate the bonus-bearing wage group with independently established
+regular-pay minimum and cap accounting; address unidentified recognition
+and contribution corroboration separately. Do not remove the minimum or
+other-work evidence guards to obtain compatibility. All seven legacy families
+remain, with their existing confirmation contracts. No new legal rules,
+evidence upgrade, public release, or official export change. Matrix parity is
+software validation only, not a proof over all source shapes.

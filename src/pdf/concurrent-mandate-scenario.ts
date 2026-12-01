@@ -4,6 +4,7 @@ import type {AnnualReview,RegistryReview,ReviewCode} from './annual-review.js';
 import type {SourceRow} from './registry-layout.js';
 import {proportionalPeriodService} from './proportional-service.js';
 import {sourceRecordsForYear} from './source-records.js';
+import {annualSourceRefs,preparationScopeValid} from './preparation-contracts.js';
 
 import {DAY_MS as DAY,emptyOrZero as zero,positiveMoney as positive,inclusiveSpan as span,withinCalendarYear as valid} from './preparation-evidence.js';
 const allowed:readonly ReviewCode[]=['insured-income-regime','contribution-base','contractual-coverage-unconfirmed','overlapping-earnings'];
@@ -23,6 +24,10 @@ export function concurrentMandateScenario(review:RegistryReview,entry:AnnualRevi
     !review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
     review.coverage.start>`${year}-01-01`||review.coverage.end<`${year}-12-31`||review.start<=`${year}-12-31`)return;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
+  // Even the development-only year acceptance must not bypass source identity
+  // or accept a historical ten-hour workday count on ordinary employment.
+  if(!preparationScopeValid(review,{year,rule:'concurrent-mandate',sources:annualSourceRefs(review,year)})||
+    insurance.some(i=>!zero(i.tenHourWorkdays??null)))return;
   if(insurance.length!==1||insurance.length!==entry.insuranceSources.length||earnings.length<2||earnings.length!==entry.sources.length||
     [...insurance,...earnings].some(r=>!valid(r,year)||special(r)))return;
   const i=insurance[0]!;
@@ -103,6 +108,8 @@ function concurrent2010Scenario(review:RegistryReview,entry:AnnualReview,reportF
   if(entry.conditionalSources.length)return fail('conditional-sources');
   if(!review.coverage||review.coverage.start>'2010-01-01'||review.coverage.end<'2010-12-31'||review.start<='2010-12-31')return fail('review-coverage');
   const {insurance,earnings}=sourceRecordsForYear(review,year);
+  if(!preparationScopeValid(review,{year,rule:'concurrent-mandate',sources:annualSourceRefs(review,year)})||
+    insurance.some(i=>!zero(i.tenHourWorkdays??null)))return fail('source-rows');
   if(insurance.length!==1||insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
     [...insurance,...earnings].some(r=>!valid(r,year)))return fail('source-rows');
   const i=insurance[0]!;

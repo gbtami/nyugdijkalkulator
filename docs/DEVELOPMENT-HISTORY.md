@@ -1068,3 +1068,14 @@ allocation or new days; preserve historical cap, contribution transition,
 absence and separate-insurance guards. Existing standalone cross-job EKHO
 now requires the explicit scope. Retain original 2011 legacy fixture and
 all release restrictions; see PREPARATION-ARCHITECTURE and LEGAL-EVIDENCE.
+
+### Phase 283 — concurrent mandate retirement audit
+
+Freeze eight legacy calculation checkpoints and a 290-variation synthetic
+compatibility matrix. Three unchanged original histories compose; 2006
+low pay and 2010 bonus/recognition/contribution discrepancies still prevent
+retirement. Reject malformed annual source references and inappropriate
+ordinary ten-hour workday counts even on the legacy path; 53 previously
+legacy-only matrix cases are now rejected by both. Retain the seven legacy
+families, existing scoped and year-only compatibility contracts, legal
+evidence statuses and release/export gates. See LEGACY-RETIREMENT.
