@@ -507,3 +507,50 @@ Assume ordinary non-exempt employment throughout one calendar year, all ordinary
 All twelve remaining modern low-wage Phase 301 variations (six each year) have ordinary wages plus bonus at most 1,300,000 HUF; even the hypothetical maximum floor-adjusted base stays below the monetary minimum and produces fewer than the full insured days under the ordinary-only proportional arithmetic. Their contribution fields are unchanged from the high-wage control; the examples do not establish actual floor applicability, exemption status, monthly allocation or a lawful EKHO election. Floor adjustment alone cannot establish ordinary full service in these observations. EKHO pooling remains unresolved (Phases 303/305).
 
 Current code: `assumedContributionFloor()` handles an isolated exact ordinary complete month, not mixed histories; `ordinaryModernFloor()` handles a no-uplift screen for a reconciled single month, and a separate conditional no-monthly-uplift assumption for multi-month full-service wages. The EKHO/mixed paths do not apply an actual floor uplift and reject ordinary proportional traces. Do not silently relax these guards. Next investigate reusable month-resolved ordinary floor evidence independently of EKHO pooling, with source-cell accounting and distinct pension-base adjustment; test no uplift, month-specific exceptions/absence and transition, and only extend mixed preparation where amount-service remains independently supported. Preserve the document-neutral policy, legacy matrix and public/private export restrictions. Independent legal and authentic PDF field validation remain outstanding.
+
+## Phase 309 — month-resolved ordinary floor composition
+
+Reuse the Phase 308 historical evidence (Tbj §§23(3),27(2–3),104(7),
+Tny §§22(1)(h),39 and Vhr §56; 2026 award). `monthlyFloorComponent()`
+extracts the existing single-month adjustment and extends the arithmetic to
+exact partial employment months: zero adjustment through August 2020; from
+September 2020, monthly minimum wage × 30% for a full calendar month, or
+minimum wage / 100 × covered days for a partial month. No new rates or legal
+evidence promotions. The January/February 2021 boundary and later minima
+use the existing effective-date minimum wage table.
+
+`monthlyFloorPreparation()` requires one fully recognised, same-year ordinary
+employment relationship in 2020–2026 with 2–12 positive regular-wage rows,
+each covering part or all of one calendar month, partitioning its complete
+insurance interval without gaps, overlap, repeated months or duplicate
+source references. No absences, bonuses, additional base fields, special
+regimes, multiple owners or independently inferred monthly payment dates.
+A complete source-cell ledger preserves the reported wage; a separate
+monthly trace records the floor, uplift and adjusted pension base. The
+assumption is that reported wages are complete pre-floor contribution bases,
+no Tbj §27(3) exemption applies, the reporting month is the applicable
+contribution month, and the adjusted base is applicable under Tny §39/Vhr
+§56 (ordinary proportional-service treatment, no applicable exception).
+Use the sum of adjusted bases and the complete recognised relationship's
+minimum reference in one proportional calculation, with one upward rounding
+per period; do not sum monthly rounded service days. Divisor and entitlement
+days remain unchanged. The new record-scoped `ordinary-monthly-contribution-floor`
+confirmation covers every insurance and earnings record; year-only or another
+review's token cannot select it. Hungarian UI discloses assumptions and each
+monthly adjustment. Existing automatic baseline remains available where it
+was already supported, with its unresolved-floor disclosure; no silent uplift
+without scoped acceptance. Existing isolated full-month behavior is unchanged.
+Private MÁK export and scoped private comparison reject the new conditional
+alternative; public release gates are unchanged.
+
+Synthetic transition case Aug 1–Oct 11 2020: 20,000 + 40,000 + 20,000 HUF
+reported, 8,300 HUF adjustment, 88,300 HUF pension base, 72 recognised
+and divisor days, 17 amount-service days under the conditional arithmetic.
+Jan–Feb 2021: 40,000 + 50,220 reported, 8,300 adjustment, 98,520 base, 59
+recognised days and 18 amount-service days (not the sum of monthly roundings).
+See `tests/pdf-monthly-floor.test.mjs` for transitions, exact threshold,
+partial and leap months, ledger, scope and negative tests. Authentic PDF field
+semantics, applicability of exemptions, actual settlements and independent
+legal/authority validation remain outstanding. Annual aggregates remain
+unresolved for exact floor uplift; next integrate month-resolved ordinary
+components into mixed histories only where amount-service remains supported.

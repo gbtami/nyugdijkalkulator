@@ -1,3 +1,4 @@
+import {monthlyFloorComponent} from './ordinary-money.js';
 import {supportedSickness} from './sickness-evidence.js';
 import {minimumWage} from '../historical.js';
 import type {PensionRow} from '../pension.js';
@@ -85,8 +86,9 @@ export function assumedContributionFloor(review:RegistryReview,row:PensionRow):C
   if(e.start<'2020-09-01'||absences.length||e.start.slice(0,7)!==e.end.slice(0,7))return;
   const original=wholeMonthService(e.start,e.end,row.regular);
   if(!original||original.insuredDays!==i.recognisedDays||original.insuredDays!==row.days)return;
-  const floor=minimumWage(e.start)*3/10;
-  const pensionBase=Math.max(row.regular,floor);
+  const component=monthlyFloorComponent(e,row.regular);
+  if(!component)return;
+  const {floor,pensionBase}=component;
   const service=wholeMonthService(e.start,e.end,pensionBase)!;
   return {month:e.start.slice(0,7),reportedWage:row.regular,floor,pensionBase,service};
 }

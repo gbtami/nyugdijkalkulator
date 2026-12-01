@@ -1247,3 +1247,12 @@ acceptance before retirement. Preserve all six families and release gates.
 ## Phase 308 — modern contribution-floor evidence reassessment
 
 Twelve remaining legacy-only low-wage observations (six 2020, six 2021) fail the ordinary full-service screen even under maximum hypothetical floor uplift. See PROPORTIONAL-SERVICE Phase 308. Employer-funded difference has primary-law benefit-payment support and separate NAV reporting fields; annual source totals do not determine actual monthly top-ups. The EKHO service numerator remains unresolved. The immutable matrix remains 803 both, 54 legacy-only, 57 composed-only, 433 neither. No change to production preparation or confirmation paths. Next investigate month-resolved ordinary floor composition; do not require preserving unsupported legacy full-service results. Retain all six families and release gates.
+
+## Phase 309 — month-resolved ordinary floor
+
+Reusable ordinary-only floor proposal supports contiguous month-resolved
+regular wage records within one fully recognised owner. No change to the
+legacy EKHO adapter or mixed-income floor guards; the Phase 301 low-wage
+observations remain annual aggregates and their unresolved service
+numerator is not settled by this component. Independent validation remains
+outstanding; next review mixed-income integration.

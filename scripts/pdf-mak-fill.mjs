@@ -7,6 +7,7 @@ import { fillOfficialForm } from './official-form.mjs';
 export function privateMakFill(review, confirmedYears=[]) {
   const p=prepareSimplifiedPdf(review,confirmedYears);
   if(p.status!=='prepared')throw Error('Preparation unavailable');
+  if(p.years.some(y=>y.monthlyContributionFloor))throw Error('Monthly contribution floor scenario not independently verified for official form');
   if(p.input.earnings.some(r=>r.assumedEkhoBase!==undefined))throw Error('EKHO scenario not representable on official form');
   if(p.years.some(y=>y.status==='mixed-regime-scenario'))throw Error('Mixed regime scenario not independently verified for official form');
   if(p.years.some(y=>y.status==='cooperative-scenario'))throw Error('Cooperative scenario not independently verified for official form');

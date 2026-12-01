@@ -2,7 +2,7 @@ import type {CalendarInterval} from '../divisor-days.js';
 import {earlyAggregateCeiling} from './early-baseline.js';
 import {dailyCeiling,minimumWage,yearDays} from '../historical.js';
 import type {EarningsRow} from './registry-layout.js';
-import {emptyOrZero,positiveMoney,withinCalendarYear} from './preparation-evidence.js';
+import {emptyOrZero,positiveMoney,withinCalendarYear,inclusiveSpan} from './preparation-evidence.js';
 import {accountMonetaryCells,monetaryFields,type MonetaryDecision} from './preparation-contracts.js';
 const yearOf=(s:string)=>Number(s.slice(0,4));
 // Phase 82: the two explicitly contribution-liable tax-exempt columns
@@ -136,4 +136,21 @@ export function ordinaryModernFloor(period:CalendarInterval,paidDays:number,regu
     return {mode:'single-month-no-uplift' as const,floor};
   }
   if(fullService)return {mode:'assumed-no-monthly-uplift' as const};
+}
+
+export interface MonthlyFloorComponent {
+  month:string; start:string; end:string; days:number;
+  reportedWage:number; floor:number; adjustment:number; pensionBase:number;
+}
+/** Tbj 27(2), 104(7): exact absence-free monthly period, ordinary non-exempt
+ * employment. The caller establishes ownership and completeness of the pre-floor
+ * wage. No monthly allocation, no inference of exemption or actual payment. */
+export function monthlyFloorComponent(period:CalendarInterval,reportedWage:number):MonthlyFloorComponent|undefined {
+  const year=Number(period.start.slice(0,4));
+  if(year<2020||year>2026||!withinCalendarYear(period,year)||period.start.slice(0,7)!==period.end.slice(0,7)||!positiveMoney(reportedWage))return;
+  const month=period.start.slice(0,7),days=inclusiveSpan(period);
+  const monthDays=new Date(Date.UTC(year,Number(month.slice(5)),0)).getUTCDate();
+  const floor=period.end<'2020-09-01'?0:minimumWage(`${month}-01`)*(days===monthDays?30:days)/100;
+  const pensionBase=Math.max(reportedWage,floor);
+  return {month,start:period.start,end:period.end,days,reportedWage,floor,adjustment:pensionBase-reportedWage,pensionBase};
 }

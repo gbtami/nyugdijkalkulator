@@ -1111,3 +1111,15 @@ leave only from paid-day geometry. A single supported unidentified interval
 still needs its own scope. No count-only or unexplained residual dates,
 separately insured special periods or modern exact-anchor floor extension.
 These are implementation/evidence boundaries, not statutory cutoffs.
+
+### Phase 309 — month-resolved ordinary floor
+
+`monthlyFloorComponent()` is a reusable monthly statutory-adjustment arithmetic
+component. Keep original regular cells and hypothetical additional base distinct.
+`monthlyFloorPreparation()` requires a single fully recognised ordinary owner
+and an exact, disjoint month-resolved partition, without absences or other
+monetary regimes. `ordinary-monthly-contribution-floor` scopes all source
+records; use one annual relationship service calculation rather than summing
+monthly rounded days. No automatic adjustment of annual aggregates, no
+new deduction from the actual contribution column, no inferred exemption or
+extra service/divisor days. Existing baseline fallback and public gates remain.

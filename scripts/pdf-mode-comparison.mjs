@@ -5,7 +5,7 @@ import {missingPreparationAssumptions} from '../dist/pdf/preparation-contracts.j
 import {privateMakFill} from './pdf-mak-fill.mjs';
 
 function confirmed(entry) {
-  return ['mixed-regime-scenario','cooperative-scenario','missing-earnings-scenario','sequential-1996-scenario','mixed-1998-scenario','ekho-scenario','overlapping-wage-scenario'].includes(entry.status)||
+  return !!entry.monthlyContributionFloor||['mixed-regime-scenario','cooperative-scenario','missing-earnings-scenario','sequential-1996-scenario','mixed-1998-scenario','ekho-scenario','overlapping-wage-scenario'].includes(entry.status)||
     entry.status==='partial-insurance-baseline'&&(entry.trace.historicalCeiling!==undefined||entry.trace.transitionCeiling!==undefined)||
     entry.status==='jenyi-baseline'&&entry.trace.assumedSicknessDays!==undefined;
 }
