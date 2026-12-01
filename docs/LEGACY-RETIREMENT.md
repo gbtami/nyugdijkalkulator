@@ -818,3 +818,56 @@ controls. Synthetic compatibility is not evidence that genuine reporting
 corrections or payroll are resolved. Seven legacy families remain pending
 the final retirement/dispatch audit. Independent authority and authentic
 PDF field validation remain open; no release approval.
+
+## Phase 292 — concurrent mandate adapter retirement
+
+Remove the year-specific `concurrent-mandate` preparation adapter and its
+legacy dispatch, assumption ID, prepared-year status, detailed-plan branch
+and Hungarian year-wide action. Ordinary recognised concurrent/sequential
+baseline paths, mixed-regime composition and the separate EKHO adapter
+are not retired here. Retain the pure-engine historical deduction markers
+and their direct arithmetic tests; they are not preparation permissions.
+Six legacy assumption families remain: `ekho`, `cooperative`,
+`missing-earnings`, `sequential-1996`, `mixed-1998` and `jenyi-sickness`.
+No old token is translated into a component token. The generic confirmation
+issuer can still create an arbitrary rule-labelled object for a valid
+scope; a retired rule label has no consumer and authorises nothing.
+
+Freeze the Phase 291 raw observations from the synthetic review/year
+inputs before deleting the executable adapter. The test-only
+`tests/fixtures/phase-291-mandate-observations.json` contains 1,076 distinct
+review/year keys (SHA-256 of JSON.stringify([review, year])), the old raw
+row/trace or null, and the SHA-256 of the entire composed proposal (row,
+trace, scopes) or null. It includes both audit matrices and additional
+boundary/comparison inputs. These are frozen software observations, not
+new official fixtures, and contain no authentic registry data. The
+fingerprint intentionally detects even scope or ledger changes on the
+same synthetic inputs; if the fixture/schema or composed evidence
+changes, review the affected cases and document the reason before
+updating it. No legacy computation is executed by the test fixture.
+
+| Matrix | Composed available | Composed unavailable | Former legacy-only |
+|---|---:|---:|---:|
+| Original 290 | 81 | 209 | 0 |
+| Expanded 756 | 517 | 239 | 0 |
+
+All original six and two additional Phase 283 numerical checkpoints now
+run exclusively through scoped composition. Verify old annual/legacy
+scope acceptance, partial/stale component scopes, the individual and
+combined UI actions, reduced amount service and private export denial.
+The 15 intentionally rejected Phase 291 same-window cases remain withheld.
+The diagnostic `concurrentMandateScenarioAvailable` remains an availability
+field for the composed proposal only. Replace the old first-failed-guard
+`mandate2010ScenarioCheck` with `composedMandateCheck` (available,
+mandate-contribution-unresolved if the standard other-work corroboration
+screen fails, otherwise unresolved). This is not a full composed failure
+trace and emits no amounts or dates. The source-window boolean remains.
+The private year-only `--compare-modes` and `--mak-fill` interfaces cannot
+select the retired scenario; scoped composed mandate MÁK export is still
+explicitly forbidden. Coverage audit already uses the composed scopes.
+
+Retirement is a software/evidence-boundary decision, not an exhaustive
+proof of the old adapter's domain or approval of the conditional legal
+interpretation. No changes to composed eligibility, accounting, rates,
+independent authority validation, authentic-document validation or public
+release restrictions. Next: reassess remaining capped/mixed EKHO cases.

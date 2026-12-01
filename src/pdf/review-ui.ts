@@ -7,7 +7,6 @@ import {ordinaryAbsenceScope,unidentifiedAbsenceRule} from './ordinary-absence.j
 import {confirmPreparationAssumption,type AssumptionConfirmation,type AssumptionScope,type PreparationAcceptance} from './preparation-contracts.js';
 import {cooperativeScenario} from './cooperative-scenario.js';
 import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
-import {concurrentMandateScenario} from './concurrent-mandate-scenario.js';
 import {ekhoScenario} from './ekho-scenario.js';
 import {forecastEmploymentWindow,recentEmploymentWindow,type RecentEmploymentPeriod} from './recent-employment.js';
 import {mixed1998Scenario} from './mixed-1998.js';
@@ -118,7 +117,6 @@ const baselineAssumptions:Record<BaselineAssumption,string>={
   'confirmed-mandate-long-term-reported-base':'2026: a külön megjelölt tartós megbízás közölt alapja feltételezetten a teljes nyugdíjalap, az esetleges járulékfizetési alsó határ összegével együtt. A havi alapok és a kivételek nem igazoltak; az elismert kereseti napokat nem arányosítjuk (Tny. 39. §).',
   'confirmed-mandate-ordinary-floor':'A munkaviszony havi járulékalapjának alsó határ miatti emelését külön feltételezésként kizárjuk.',
   'confirmed-composed-mandate-scenario':'A beszámított megbízási alapot külön biztosított kifizetésnek feltételezzük, a levonást a szokásos szabály szerint számítjuk. A munkabér napjait egyszer számoljuk.',
-  'confirmed-concurrent-mandate-scenario':'Korábbi fejlesztői számítás: a közölt megbízási alapot beszámíthatónak, a sorokat külön kifizetésnek tekintjük. A munkabér napjait egyszer számoljuk. A biztosítás, a közös plafon és a levonások feltételezettek; a heti 36 órás mentességet nem alkalmazzuk. Ez a változat nem arányosítja az összevont szolgálati időt.',
   'confirmed-concurrent-efo-scenario':'EFO: beszámítjuk a közölt, napi törvényi alappal egyező EFO-alapot, külön kifizetéseket feltételezve. A már lefedett kereseti napokat egyszer számoljuk. Az EFO-ra is az egyszerűsített éves levonást alkalmazzuk; a külön nettósítás nem igazolt.',
   'confirmed-efo-historical-ceiling':'Az EFO ellátási alapját és külön napjait nem számítjuk a munkaviszony járulékplafonjába. A történeti nyugdíjszámítási alkalmazás feltételezett; a munkabér és jutalom együttes plafonját ellenőrizzük.',
   'confirmed-independent-efo-days':'A külön elismert, munkaviszonyon kívüli EFO-napokat osztónapként vesszük figyelembe; ennek pontos jogszabályi értelmezése még nem igazolt. Az elismert szolgálati időt nem növeljük és az EFO-napokra nem alkalmazunk minimálbér-arányos csökkentést.',
@@ -216,13 +214,7 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
   if(scenario) {
     const warning=el('p',`Feltételes számítás: ${confirmedYears.join(', ')}. Az eredmény magasabb vagy alacsonyabb is lehet.`);warning.className='notice';section.append(warning,button('Vissza az automatikus tesztszámításhoz',()=>showScenario([],[])));
   }
-  const accepted2010=estimate.years.find(y=>y.year===2010&&y.status==='concurrent-mandate-scenario');
-  if(accepted2010?.status==='concurrent-mandate-scenario'&&(accepted2010.trace.unexplainedExcludedDays??0)>0) {
-    const warning=el('p',`2010: ${accepted2010.trace.unexplainedExcludedDays} további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek. Az elismert szolgálati idő nem változik.`);
-    warning.className='notice';section.append(warning);
-  }
-  const ekhoYears:number[]=[],mandateYears:number[]=[];
-  let unexplained2010Days=0;
+  const ekhoYears:number[]=[];
   for(const entry of estimate.years) {
     if(entry.status!=='unavailable')continue;
     const source=review.years.find(y=>y.year===entry.year);
@@ -266,15 +258,6 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       offerComponents(entry.year,disclosedExplanation,composedMandate.scopes);
       scenarioActions.append(el('p',`${entry.year}: ${disclosedExplanation}`),button(`${entry.year}: megbízás feltételes számítása`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...composedMandate.scopes.map(s=>confirmPreparationAssumption(review,s))])));
     }
-    const mandate=source?concurrentMandateScenario(review,source):undefined;
-    // Keep the legacy calculation for compatibility audits, but do not offer
-    // its unreduced fallback where the scoped pooled path computes a reduction.
-    const pooled=composedMandate?.trace.pooledService;
-    if(mandate&&(!pooled||pooled.amountDays===pooled.insuredDays)) {
-      if(entry.year===2010)unexplained2010Days=mandate.trace.unexplainedExcludedDays??0;
-      mandateYears.push(entry.year);
-      offerLegacy(entry.year,'A közölt megbízási alapot beszámíthatónak, a sorokat külön kifizetésnek feltételezzük. A munkabér napjait egyszer számoljuk.'+(entry.year===2004?' A nem azonosított kereset nélküli időszakot nem elismert távollétnek feltételezzük, napjait az osztó- és plafonnapokból kivonjuk.':'')+(entry.year===2010?' A munkabérsorok külön kifizetések; a megbízás január 10. utáni kifizetés, nem jelent további kereseti napot a fizetés nélküli szabadság alatt.':'')+(entry.year===2010&&unexplained2010Days>0?` ${unexplained2010Days} további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek.`:''));
-    }
     const cappedScope=source?ordinaryAbsenceScope(review,source):undefined;
     if(cappedScope) {
       const explanation=cappedScope.rule===unidentifiedAbsenceRule?unidentifiedAbsenceExplanation+' A közölt munkabért és jutalmat teljes beszámítható alapnak feltételezzük, a csökkentett közös plafont ellenőrizzük.':cappedScope.rule==='modern-ordinary-absence'?'A közölt kereset teljes beszámítható alap. A távolléti napokat az osztónapokból levonjuk. Ha a havi adatok hiányoznak, feltételezzük, hogy a járulékfizetési alsó határ nem növeli a közölt alapot; a havi elszámolás nem igazolt.':cappedScope.rule==='transition-ordinary-absence'?'A közölt munkabér és jutalom beszámítható alap; a távollét járulékalap nélküli idő. Az egyes plafonrészekhez tartozó lehetséges legnagyobb összeg belefér az adott határba; a havi kifizetések nem igazoltak. A szolgálati idő változatlan.':'A közölt munkabér és jutalom teljes beszámítható alap; a távollét járulékalap nélküli idő. Az összesített kereset nem haladja meg az együttes járulékfizetési napok alapján csökkentett éves plafont. Az elismert szolgálati idő változatlan; a történeti kivételek nem igazoltak.';
@@ -316,10 +299,6 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
   if(ekhoYears.length) {
     scenarioActions.append(el('p',`EKHO (${ekhoYears.join(', ')}): az alap 61%-a, feltételezett 5,5%-os levonással.${ekhoYears.includes(2011)?" 2011: az egyéb munkavégzési alapot biztosított megbízásnak, az átfedő sorokat külön kifizetésnek, a fizetés nélküli napokat minden jogviszonyban kereset nélkülinek feltételezzük; a teljes eredeti alapokat a csökkentett plafonhoz mérjük.":""}${ekhoYears.includes(2012)?" 2012: külön kifizetéseket, minden közölt távolléti napra kereset nélküli időt és a 2012-es rendes fizetési szabályokat feltételezzük; a teljes eredeti EKHO-alapot a csökkentett plafonhoz mérjük.":""}${ekhoYears.includes(2013)?" 2013: az átfedő munkabérsorokat külön kifizetésnek, a fizetés nélküli szabadság napjait minden párhuzamos keresetnél kereset nélkülinek tekintjük.":""}${ekhoYears.includes(2014)?" 2014: az átfedő munkabérsorokat külön kifizetésnek tekintjük, nem helyesbítésnek.":""} A szolgálati idő nem változik.${ekhoYears.some(y=>y>=2011&&y<=2013)?" Ha a közölt elismert idő a fizetés nélküli szabadság ellenére teljes, annak jogcíme nem igazolt; a szolgálati és kereseti napokat külön feltételezéssel kezeljük.":""}`),
       button('EKHO feltételes számítása',()=>showScenario([...new Set([...confirmedScenarioYears,...ekhoYears])].sort((a,b)=>a-b))));
-  }
-  if(mandateYears.length) {
-    scenarioActions.append(el('p',`Megbízás (${mandateYears.join(', ')}): a közölt alap beszámíthatósága és a levonások feltételezettek. A szolgálati idő nem változik.${mandateYears.includes(2004)?" 2004: a nem azonosított kereset nélküli időszakot nem elismert távollétnek feltételezzük; az osztó- és plafonnapokat csökkentjük.":""}${mandateYears.includes(2010)?" 2010: a munkabérsorok külön kifizetések, a megbízási kifizetés január 10. utáni; a fizetés nélküli szabadság alatt nem feltételezünk további kereseti napokat.":""}${unexplained2010Days>0?` 2010: ${unexplained2010Days} további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek.`:""}`),
-      button('Megbízási jövedelem feltételes számítása',()=>showScenario([...new Set([...confirmedScenarioYears,...mandateYears])].sort((a,b)=>a-b))));
   }
   const calculationDetails=el('details');calculationDetails.className='pdf-calculation-details';calculationDetails.append(el('summary','Részletes számítás – éves adatok és feltételezések'));
   const expert=el('details');expert.className='pdf-expert-details';expert.append(el('summary','Szakértői nézet – kutatási diagnosztika'));
@@ -557,9 +536,6 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       if(t.sameWindowMandateGroups)text+=' '+baselineAssumptions['confirmed-distinct-mandate-same-window'];
       if(t.sameWindowGroups)text+=' '+sameWindowWageExplanation;
       text+=wageAbsenceDisclosure(t);
-    } else if(year.status==='concurrent-mandate-scenario') {
-      const t=year.trace;
-      text=`Megbízás (feltételes): ${number.format(t.salary)} Ft munkabér és ${number.format(t.mandateBase)} Ft közölt alap; ${t.days} osztónap.${t.assumedUnidentifiedAbsenceDays!==undefined?` ${t.assumedUnidentifiedAbsenceDays} nap nem azonosított távollét feltételezetten kizárva; csökkentett plafon: ${number.format(t.annualLimit)} Ft.`:""}${t.unpaidLeaveDays!==undefined?` ${t.unpaidLeaveDays} nap fizetés nélküli szabadság kizárva; ${number.format(t.salaryBonus??0)} Ft jutalom, csökkentett plafon: ${number.format(t.annualLimit)} Ft. A megbízás nem ad további osztónapot, a kifizetést január 10. utáninak feltételezzük.`:""}${(t.unexplainedExcludedDays??0)>0?` ${t.unexplainedExcludedDays} további, nem elismert napot kereset nélkülinek feltételezünk; az ok és a dátumok ismeretlenek. Az osztó- és plafonnapokat ennek megfelelően csökkentjük.`:""} A szolgálati idő változatlan.`;
     } else if(year.status==='concurrent-efo-scenario') {
       const t=year.trace;
       text=`EFO (feltételes): ${number.format(t.salary)} Ft munkabér, ${number.format(t.bonus)} Ft jutalom, ${number.format(t.efoBase)} Ft EFO-alap (${t.efoDays} nap). Összesen ${t.days} osztónap; az elismert szolgálati idő nem változik. Az EFO külön nettósítása nem igazolt.${t.additionalEfoDays?` Ebből ${t.additionalEfoDays} külön elismert EFO-nap feltételezett osztónap; az EFO szolgálati idejét nem arányosítjuk.`:''}${t.historicalCeiling?` A munkaviszony ${t.historicalCeiling.ordinaryDays} járulékplafon-napja, plafonja ${number.format(t.historicalCeiling.ordinaryLimit)} Ft; az EFO-alap külön feltételezéssel a plafonon kívül marad.`:''}${t.assumedOrdinaryFloor?' A havi járulékalap-emelés hiánya feltételezett.':''}`;

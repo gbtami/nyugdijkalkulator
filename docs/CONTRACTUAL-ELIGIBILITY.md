@@ -506,3 +506,16 @@ identities, correction history or a separate statutory per-window limit.
 Existing legal evidence (including SRV-04) and release gates are unchanged;
 no new source independently establishes payment distinctness. See the
 Phase 291 compatibility audit in LEGACY-RETIREMENT.
+
+## Phase 292 — retirement of the year-specific concurrent mandate path
+
+The standalone conditional mandate preparation now uses only the composed
+components and their exact-source scopes; the older year-based hypothesis
+cannot be selected. The previous `mandate2010ScenarioCheck` first-failure
+labels described the retired implementation, not general legal criteria.
+For current 2010 other-work diagnostics use `composedMandateCheck` and the
+availability boolean; an unresolved result is not proof of invalid income.
+The other-work contribution screen, residual-day and same-window ceiling
+bounds, proportional-service conditions and historical timing assumptions
+remain unchanged. No new historical source or independent validation.
+See LEGACY-RETIREMENT Phase 292 for the frozen numerical/matrix controls.

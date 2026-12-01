@@ -1177,3 +1177,12 @@ and pooled service assumptions remain required. No extra days or ceiling
 capacity and no legacy confirmation bypass. The assumption is disclosed
 before and after acceptance. Private MÁK export and public-release gates
 remain unchanged. See CONTRACTUAL-ELIGIBILITY Phase 291.
+
+Phase 292: retire the concurrent mandate legacy alternative. The individual
+mandate action and combined offer now use only the applicable exact-source
+component confirmations. A year-only acceptance or the old
+`concurrent-mandate` rule cannot prepare these cases; there is no silent
+translation to new assumptions. The private year-only comparison helper
+cannot select this alternative, and composed mandate export to MÁK remains
+unsupported. Existing recognised concurrent baseline paths and the separate
+legacy EKHO alternative are unaffected. See LEGACY-RETIREMENT Phase 292.

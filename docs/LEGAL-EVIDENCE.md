@@ -1045,3 +1045,12 @@ unchanged. For uncapped years no new monetary cap is introduced. Legacy
 confirmation cannot bypass the new assumption. No authentic-document or
 independent legal validation, evidence promotion or public release
 approval. See CONTRACTUAL-ELIGIBILITY and LEGACY-RETIREMENT Phase 291.
+
+Phase 292 **ORD-38 / ORD-42 / SRV-04 (existing D/U)**: retirement of the
+concurrent mandate compatibility adapter is a software consolidation only.
+All prepared mandate alternatives still require the composed eligibility,
+identity, timing, shared-ceiling, absence and service scopes as applicable.
+The pre-removal synthetic matrix observations and numerical checkpoints
+are frozen regression data, not authority evidence or authentic PDF
+validation. No rate, statutory interpretation, evidence classification or
+release gate changes. See LEGACY-RETIREMENT Phase 292.

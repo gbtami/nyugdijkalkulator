@@ -1185,3 +1185,17 @@ confirmation bypass; disclose the new assumption in Hungarian. In the
 intentionally withheld (combined window excess), 37 formerly unsupported
 cases gain composition, and no existing composed annual row changes.
 Reassess retirement next; no legal rate or release-gate change.
+
+### Phase 292 — concurrent mandate adapter retirement
+
+Remove the legacy concurrent-mandate preparation, dispatch, confirmation
+ID, UI action and detailed-plan branch. Keep the composed proposal and
+all record-scoped assumptions unchanged. Freeze pre-removal synthetic
+observations as data (not an executable legacy path), including the
+290- and 756-input matrices, and exercise the eight Phase 283 numerical
+checkpoints through composed acceptance only. Reject the obsolete
+confirmation API for these years. Update diagnostics to report composed
+availability rather than the old first-failed guard; retain private MÁK
+export restrictions. Six legacy assumption families remain. No statutory
+change, independent validation or public release approval. See
+LEGACY-RETIREMENT Phase 292.
