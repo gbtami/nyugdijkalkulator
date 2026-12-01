@@ -57,7 +57,8 @@ export function concurrentMandateScenario(review:RegistryReview,entry:AnnualRevi
     // statutory per-payment ceiling. The composed alternative explicitly
     // scopes above-window evidence; do not broaden this year-only adapter.
     if(!zero(m.regular)||!positive(m.contributionBase)||m.contributionBase>dailyLimit*span(m))return;
-    const key=[m.start,m.end,m.contributionBase].join('/');
+    // Same-window payments now require their own composed confirmation.
+    const key=[m.start,m.end].join('/');
     if(keys.has(key))return;keys.add(key);
     mandateBase+=m.contributionBase;
   }

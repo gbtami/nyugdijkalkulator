@@ -1172,3 +1172,16 @@ matrix now has 144 legacy-only, 236 both, 115 composed-only and 261 neither.
 Check year-only and scoped acceptance, UI, diagnostic and export surfaces;
 no new statutory rule, evidence promotion or release gate change. See
 LEGACY-RETIREMENT, PROPORTIONAL-SERVICE and CONTRACTUAL-ELIGIBILITY.
+
+### Phase 291 — same-window mandate payment composition
+
+Separate exact-window payment identity from different-window overlap via
+`distinct-mandate-same-window` in standalone and mixed preparations. Reject
+identical bases, independent overlapping insurance and above-reference
+combined payments; use exact absence and residual-deficit bounds, retain
+one annual cap and all existing eligibility/service scopes. Prevent legacy
+confirmation bypass; disclose the new assumption in Hungarian. In the
+756-input Phase 290 domain 129 legacy-only cases migrate, 15 are
+intentionally withheld (combined window excess), 37 formerly unsupported
+cases gain composition, and no existing composed annual row changes.
+Reassess retirement next; no legal rate or release-gate change.

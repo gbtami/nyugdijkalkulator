@@ -783,3 +783,38 @@ claim that distinct amounts establish independent payments. Next: audit
 same-window mandate reports and their shared cap/absence/pooled-service
 constraints. Seven legacy families remain. No new legal source, rate,
 independent validation, evidence promotion or public release approval.
+
+## Phase 291 — same-window mandate payment composition
+
+Introduce `distinct-mandate-same-window` as a separate exact-source
+assumption shared by the standalone mandate and mixed-regime components.
+Require distinct positive bases, validated ordinary owners, no overlapping
+independent mandate insurance, exact absence evidence, complete ledger and
+a single conservative group-window reference in capped years. Keep the
+annual cap, the residual-day check, different-window overlap and pooled
+service scopes; never add days or cap capacity because there are more
+reports. The legacy adapter now rejects same-window groups instead of
+letting the compatibility confirmation bypass the new scope.
+
+Direct before/after comparison of the Phase 290 756-input domain:
+
+| Year | Both | Legacy only | Composed only | Neither |
+|---|---:|---:|---:|---:|
+| 1997 | 46 | 0 | 72 | 26 |
+| 1998 | 44 | 0 | 79 | 21 |
+| 2004 | 27 | 0 | 36 | 45 |
+| 2006 | 29 | 0 | 88 | 27 |
+| 2010 | 90 | 0 | 6 | 120 |
+| Total | 236 | 0 | 281 | 239 |
+
+Transition counts: 236 both remain both; 115 composed-only remain
+composed-only; 129 legacy-only become composed-only; 15 legacy-only
+become neither (each exceeds the shared window reference); 37 neither
+become composed-only; 224 neither remain neither. All 351 previously
+composed annual rows agree exactly with their prior results. The 15
+intentional rejections are not silently omitted or individually clipped.
+Original checkpoints and the original 290-input matrix remain regression
+controls. Synthetic compatibility is not evidence that genuine reporting
+corrections or payroll are resolved. Seven legacy families remain pending
+the final retirement/dispatch audit. Independent authority and authentic
+PDF field validation remain open; no release approval.

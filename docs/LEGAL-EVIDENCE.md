@@ -1029,3 +1029,19 @@ legacy-only cases remain after the corrections. No new eligibility,
 source-field, independent authority or authentic-document evidence, and
 no public release approval. See PROPORTIONAL-SERVICE,
 CONTRACTUAL-ELIGIBILITY and LEGACY-RETIREMENT Phase 290.
+
+Phase 291 **ORD-38 / ORD-42 / SRV-04 (existing D/U)**: same-window
+ordinary mandate payment identity remains conditional for income years
+1997–2026 under the existing 2026 award preparation domain. No new
+primary source establishes different amounts as independent payments.
+Introduce a separate source-scoped assumption, reject equal bases and
+independent overlapping mandate insurance, preserve complete monetary
+accounting and the previously documented Tny §§39,43 / Vhr §56 conditional
+pooling interpretation. For 1997–2012 use one conservative combined
+payment-window reference with exact absences and any residual deficit;
+this is an evidence screen, not an asserted separate statutory ceiling.
+Existing annual-cap rules, contribution rates and timing hypotheses are
+unchanged. For uncapped years no new monetary cap is introduced. Legacy
+confirmation cannot bypass the new assumption. No authentic-document or
+independent legal validation, evidence promotion or public release
+approval. See CONTRACTUAL-ELIGIBILITY and LEGACY-RETIREMENT Phase 291.

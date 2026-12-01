@@ -467,3 +467,42 @@ ceiling. No change to standard contribution corroboration, the 2010
 payment-date assumption, rates or statutory annual cap rules. The Phase
 290 proportional-service guard is separately documented in
 PROPORTIONAL-SERVICE. No new legal evidence or release approval.
+
+## Phase 291 — separately scoped same-window mandate reports
+
+Resolve the Phase 290 identity gap conditionally, not as a statutory rule.
+In the existing ordinary-mandate preparation domain (income 1997–2026,
+2026 award), group payment-only contractor rows with exactly equal start
+and end dates. All bases must be positive and pairwise different; equal
+bases remain duplicate-looking regardless of contribution values. Reuse
+ordinary mandate monetary validation, contiguous ordinary owner geometry,
+source uniqueness, and the complete monetary ledger. No independent
+mandate insurance may overlap a group. Long-term mandates are excluded.
+Different amounts do not prove separate payments or identify payers; the
+new `distinct-mandate-same-window` assumption names the group rows, their
+ordinary insurance owners, and intersecting exact absence records. Other
+assumptions (ordinary mandate eligibility, other-work classification,
+different-window overlap, cross-relationship, absence, timing and pooled
+service) remain independently required as applicable.
+
+For 1997–2012 require the sum of the group's reported bases to fit one
+conservative daily reference times guaranteed potentially earning days,
+excluding exact absences and any separately assumed residual deficit.
+Do not multiply that capacity by the number of payments or use the
+above-window reporting exception for a group. Count-only absence dates
+remain unsupported in this component. The annual ceiling, including
+applicable mixed-regime accounting, remains unchanged. For 2013–2026
+there is no historical pension contribution cap; ordinary eligibility,
+recognition, timing and modern floor checks still apply. The group creates
+no entitlement, divisor, cap or amount-service days; where the existing
+pooled-service assumption applies, the complete accounted base is used
+once in that calculation. No independent insured service inferred.
+
+The legacy adapter now refuses identical mandate reporting intervals even
+if the bases differ. Year-only and legacy record-scoped acceptance cannot
+supply the new distinctness assumption. These are conservative preparation
+policies, not a reconstruction of actual payroll, payment dates, employer
+identities, correction history or a separate statutory per-window limit.
+Existing legal evidence (including SRV-04) and release gates are unchanged;
+no new source independently establishes payment distinctness. See the
+Phase 291 compatibility audit in LEGACY-RETIREMENT.

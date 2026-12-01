@@ -1167,3 +1167,13 @@ covered mandate adds no divisor days. The scenario is neither automatic
 nor proof of historical work hours or contribution exemption. See
 [PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md) phase 247. All release gates
 and unresolved part-time/competing-occupation cases remain unchanged.
+
+Phase 291: identical-window ordinary mandate reports with distinct bases
+may be prepared only under the separate `distinct-mandate-same-window`
+confirmation, in the standalone or mixed composed alternative. Duplicate
+bases and excessive combined capped-window totals remain unresolved;
+ordinary owners and applicable absence, eligibility, timing, shared cap
+and pooled service assumptions remain required. No extra days or ceiling
+capacity and no legacy confirmation bypass. The assumption is disclosed
+before and after acceptance. Private MÁK export and public-release gates
+remain unchanged. See CONTRACTUAL-ELIGIBILITY Phase 291.
