@@ -1331,3 +1331,20 @@ bonus-inclusive full-service candidate does not depend on the EKHO
 numerator. No production calculation, evidence status, release or export
 change. Next investigate that narrower ordinary base evidence before
 conditional EKHO proportional-service composition.
+
+### Phase 304 — ordinary bonus-inclusive service threshold
+
+Add opt-in corroborated bonus full-service support to the shared ordinary
+relationship preparation, enabled initially for the simple EKHO case in
+2013–2019. Match the ordinary reported contribution to the provisional
+10% on regular + taxable bonus; both amounts together must meet the
+actual period minimum independently of EKHO. Keep the bonus separate in
+netting, add exact scope and Hungarian disclosures, and block legacy
+confirmation for the newly available proposal. The frozen Phase 301
+low-wage variant has inconsistent synthetic contributions; do not migrate
+it by relaxing the evidence check. Twenty-two focused synthetic tests
+cover seven years, leap year, exact threshold, one-forint/ratio failures,
+partial period, separate base, exemptions, absence, multiple records,
+regime boundaries, scopes, private export and UI. No new legal rate,
+EKHO service numerator, release permission or document provenance rule.
+Next: EKHO-specific proportional-service evidence.

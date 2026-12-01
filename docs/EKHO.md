@@ -889,3 +889,18 @@ extrapolate the pre-floor annual base to September 2020 onwards.
 See PROPORTIONAL-SERVICE and LEGACY-RETIREMENT Phase 303 for arithmetic
 sensitivity and audit partition. No new runtime service assumption, rates,
 calculation path, document provenance requirement or release approval.
+
+## Phase 304 — full service independent of EKHO numerator
+
+Reuse the ordinary bonus-inclusive full-service component documented in
+PROPORTIONAL-SERVICE Phase 304 for one exact, fully recognised ordinary
+owner, one ordinary wage record and contained earnings-only EKHO payments
+in 2013–2019. Example: 2015 regular 1,200,000 + bonus 100,000, reported
+130,000 pension contribution, 1,260,000 annual minimum; full 365 service
+and divisor days, converted EKHO earnings still 610,000 for an original
+1,000,000 base. Separate bonus money and source-scoped confirmation
+remain mandatory. The equivalent Phase 301 sensitivity variant retained
+a 360,000 contribution and cannot establish the new hypothesis; do not
+alter that immutable observation. No new EKHO service numerator, no
+independent EKHO relationship extension, no historical cap, modern floor
+or reduced-service composition. No new rate or independent validation.

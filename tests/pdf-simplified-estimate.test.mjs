@@ -9547,3 +9547,72 @@ test('phase 303 partition low-wage audit and pre-floor arithmetic sensitivity',(
   assert.deepEqual(full,[13,6,10,1]);
   assert.deepEqual(distinct,[0,1,10,19]);
 });
+
+// Phase 304: full-service ordinary bonus threshold, independently of EKHO.
+// Invent consistently corroborated contribution fields rather than altering
+// the immutable Phase 301 wage sensitivity matrix.
+function bonusFullServiceCareer(y,regular,bonus,contribution=Math.round((regular+bonus)/10)) {
+  const l=ekhoCareer(y),w=l.earnings.find(e=>e.start===`${y}-01-01`);
+  Object.assign(w,{regular,bonus,paidPensionContribution:contribution});
+  return l;
+}
+for(const [y,minimum] of [[2013,1176000],[2014,1218000],[2015,1260000],[2016,1332000],[2017,1530000],[2018,1656000],[2019,1788000]])test(`phase 304 corroborated bonus full service ${y}`,()=>{
+  const regular=minimum-100000,bonus=100000,l=bonusFullServiceCareer(y,regular,bonus),r=get(l),before=structuredClone(r),entry=year(r,y),c=composedEkhoPreparation(r,entry);
+  assert.ok(c,JSON.stringify(entry.issues));
+  assert.deepEqual(c.trace.bonusService,wholeMonthService(`${y}-01-01`,`${y}-12-31`,minimum));
+  assert.equal(c.row.regular,regular+610000);assert.equal(c.row.bonus,bonus);assert.equal(c.row.days,days(`${y}-01-01`,`${y}-12-31`));
+  assert.equal(c.trace.monetaryCells.filter(x=>x.source.field==='bonus'&&x.role==='bonus').length,1);
+  const scope=c.scopes.find(s=>s.rule==='ordinary-bonus-full-service');assert.deepEqual(scope.sources,annualSourceRefs(r,y));
+  for(const a of [[y],{confirmations:[],legacyYears:[y]},accepted(r,legacyAuditScope(r,y,'ekho')),accepted(r,...c.scopes.filter(s=>s!==scope))])assert.equal(year(prepareSimplifiedPdf(r,a),y).status,'unavailable');
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);
+  assert.equal(p.status,'prepared');assert.deepEqual(year(p,y).row,c.row);assert.equal(p.input.serviceDays,7305);assert.equal(p.input.amountServiceDays,7305);
+  assert.ok(p.assumptions.includes('confirmed-ordinary-bonus-full-service'));
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.throws(()=>privateMakFill(r,a));assert.deepEqual(r,before);
+});
+for(const [name,mutate] of [
+  ['one forint below',w=>{w.bonus--;w.paidPensionContribution=Math.round((w.regular+w.bonus)/10);}],
+  ['ordinary-only contribution',w=>{w.paidPensionContribution=w.regular/10;}],
+  ['missing contribution',w=>{w.paidPensionContribution=null;}],
+  ['contradictory contribution',w=>{w.paidPensionContribution=360000;}],
+  ['one forint excess contribution',w=>{w.paidPensionContribution++;}],
+  ['exempt bonus',w=>{w.exemptBonus=w.bonus;w.bonus=null;}],
+  ['separate reported base',w=>{w.contributionBase=w.regular+w.bonus;}],
+])test(`phase 304 rejects ${name}`,()=>{
+  const l=bonusFullServiceCareer(2015,1200000,60000),w=l.earnings.find(e=>e.start==='2015-01-01');mutate(w);
+  const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2015)),undefined);
+});
+for(const [y,minimum] of [[2012,1116000],[2020,1932000],[2021,2008800]])test(`phase 304 does not extend bonus screen to ${y}`,()=>{
+  const r=get(bonusFullServiceCareer(y,minimum-100000,100000));assert.equal(composedEkhoPreparation(r,year(r,y)),undefined);
+});
+test('phase 304 original sensitivity case remains uncorroborated; corrected independent example preserves full service',()=>{
+  const {l}=Array.from(phase301EkhoCases()).find(x=>x.y===2015&&x.label==='wage/1200000/100000'),r=get(l);
+  assert.equal(composedEkhoPreparation(r,year(r,2015)),undefined);
+  const valid=get(bonusFullServiceCareer(2015,1200000,100000)),c=composedEkhoPreparation(valid,year(valid,2015));assert.ok(c);
+  assert.equal(c.trace.bonusService.gross,1300000);assert.equal(c.trace.bonusService.minimumWageTotal,1260000);
+  assert.equal(c.trace.bonusService.amountDays,365);
+});
+test('phase 304 bonus threshold explicitly disclosed in UI',async()=>{
+  const r=get(bonusFullServiceCareer(2015,1200000,100000)),view=await renderPreview(r);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2015: EKHO feltételes számítása');assert.ok(action);
+  assert.match(previewText(view),/együttes, 10%-os járulékával egyezik/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try{action.click();assert.match(previewText(view.replacement),/együttes, 10%-os járulékával egyezik/);}
+  finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+test('phase 304 partial-period threshold uses the actual insured period',()=>{
+  const y=2015,l=bonusFullServiceCareer(y,550000,80000),w=l.earnings.find(e=>e.start===`${y}-01-01`),i=l.insurance.find(e=>e.start===w.start),ekho=l.earnings.find(e=>e.category==='ekho');
+  w.end=i.end=`${y}-06-30`;ekho.end=`${y}-06-30`;i.recognisedDays=181;resetComposedService(l);
+  const r=get(l),c=composedEkhoPreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.deepEqual(c.trace.bonusService,wholeMonthService(w.start,w.end,630000));assert.equal(c.row.days,181);
+  const a=accepted(r,...c.scopes);assert.equal(year(prepareSimplifiedPdf(r,a),y).status,'ekho-scenario');
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+});
+test('phase 304 does not extend recognition-preserving leave to bonus threshold',()=>{
+  const l=recognitionPreservingEkhoCareer(2015),w=l.earnings.find(e=>e.start==='2015-01-01');Object.assign(w,{regular:1200000,bonus:100000,paidPensionContribution:130000});
+  const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2015)),undefined);
+});
+test('phase 304 does not pool bonuses across multiple wage records',()=>{
+  const l=bonusFullServiceCareer(2015,1200000,100000);l.earnings.push(wage(2015,{serial:999,regular:10000,paidPensionContribution:1000,start:'2015-06-01',end:'2015-06-30'}));
+  const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2015)),undefined);
+});

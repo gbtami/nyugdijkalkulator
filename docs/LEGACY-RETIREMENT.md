@@ -1181,3 +1181,19 @@ legacy migration, inferred insurance or full-service assumption. Modern
 floor, complex multi-owner and owner-window ceiling evidence, and exact
 mixed wage anchors with absences remain separate tasks. No runtime change;
 immutable Phase 301 observations remain unchanged.
+
+## Phase 304 — corroborated ordinary bonus threshold
+
+The Phase 303 2015 sensitivity candidate is not a defensible payroll
+observation as-is: its 1,200,000 regular + 100,000 bonus still carries
+the invented high-wage control's 360,000 paid contribution. Preserve
+that record and the immutable Phase 301 matrix. Independently invented
+matching contribution examples now compose in 2013–2019 (including a
+partial-year owner); require an exact scoped bonus-service hypothesis.
+Where this new composed proposal is available, legacy EKHO no longer
+bypasses its confirmation. No changes expected to the 1,347 labelled
+matrix cases (803 both, 54 legacy-only, 57 composed-only, 433 neither).
+Existing uncorroborated legacy low-wage acceptance remains a known gap,
+not evidence of eligibility. Continue EKHO-specific service research,
+modern floor and owner-window work before retirement. See
+PROPORTIONAL-SERVICE Phase 304 for scope and exclusions.

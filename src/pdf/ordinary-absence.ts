@@ -1,3 +1,4 @@
+import {roundProduct} from '../rounding.js';
 import type {CalendarInterval} from '../divisor-days.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow,InsuranceRow} from './registry-layout.js';
@@ -65,6 +66,7 @@ export interface OrdinaryAbsenceTrace {
   assumedUnidentifiedAbsenceDays?:number;
   unexplainedExcludedDays?:number;
   recognitionPreservedLeaveDays?:number;
+  bonusService?:ProportionalServiceTrace;
 }
 export type OrdinaryAbsencePreparation={status:'not-applicable'}|{status:'unresolved';reason:AbsenceFailure}|{
   status:'prepared';row:PensionRow;trace:OrdinaryAbsenceTrace;proportionalService?:ProportionalServiceTrace;
@@ -125,7 +127,7 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
 
 /** A matched relationship, independent of how many other relationships the
  * annual caller has established. Never annualise tax at this level. */
-export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferAnnualCeiling=false,allowUnidentified=false,sameWindowPayments:readonly EarningsRow[]=[],allowRecognitionDeficit=false,allowRecognitionPreservation=false,useOwnerEnvelope=false):OrdinaryAbsencePreparation {
+export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:EarningsRow,absences:readonly EarningsRow[],deferAnnualCeiling=false,allowUnidentified=false,sameWindowPayments:readonly EarningsRow[]=[],allowRecognitionDeficit=false,allowRecognitionPreservation=false,useOwnerEnvelope=false,allowBonusService=false):OrdinaryAbsencePreparation {
   const early=year>=1988&&year<=1991,capped=year>=1994&&year<=2012,transition=year===1992||year===1993,modern=year>=2020&&year<=2026;
   // A fully recognised multi-year insurance row can establish the exact
   // annual recognised days by clipping. Never distribute a service deficit
@@ -188,7 +190,22 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
   // The existing 1988–91 ordinary monetary policy has no ceiling; exact
   // placement of reconciled sickness/leave days is immaterial to netting.
   if(early||year<1997)return {status:'prepared',row:{year,regular,bonus,exempt,days:d.divisorDays,...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:hybrid?{capAlreadyApplied:true}:{})},trace};
-  const service=proportionalPeriodService(period.start,period.end,regular,d.exactSickness,d.exactLeave);
+  const regularService=proportionalPeriodService(period.start,period.end,regular,d.exactSickness,d.exactLeave);
+  // Narrow pre-floor, uncapped hypothesis: only a fully recognised exact
+  // ordinary anchor, no leave or additional payments, and a reported 10%
+  // contribution consistent with regular + bonus. This is corroboration,
+  // not proof of actual payroll, payment dates or historical exemptions.
+  const bonusCandidate=allowBonusService&&year>=2013&&year<=2019&&
+    !useOwnerEnvelope&&!sameWindowPayments.length&&!absences.length&&
+    i.start===w.start&&i.end===w.end&&withinCalendarYear(i,year)&&i.recognisedDays===d.calendarDays&&
+    !exempt&&positiveMoney(bonus)&&positiveMoney(regular+bonus)&&positiveMoney(w.paidPensionContribution)&&
+    w.paidPensionContribution===roundProduct(regular+bonus,1,10)&&
+    w.paidPensionContribution!==roundProduct(regular,1,10)&&regularService&&regular<regularService.minimumWageTotal?
+    proportionalPeriodService(period.start,period.end,regular+bonus):undefined;
+  // A rounded full day count alone is not sufficient. Do not select any
+  // reduced-service numerator or EKHO pooling in this extension.
+  const bonusService=bonusCandidate&&bonusCandidate.gross>=bonusCandidate.minimumWageTotal?bonusCandidate:undefined;
+  const service=bonusService??regularService;
   if(!service)return fail('unsupported-source');
   // Removing paid days cannot increase the monthly minimum reference: a full
   // 31-day month is 30 thirtieths, and removing any day leaves at most 30.
@@ -198,11 +215,12 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
   // independently of the shorter non-earning divisor.
   const fullService=d.recognitionPreservedLeaveDays?proportionalPeriodService(period.start,period.end,regular):undefined;
   if(d.recognitionPreservedLeaveDays&&(!fullService||regular<fullService.minimumWageTotal))return fail('historical-low-pay');
-  const reachesMinimum=regular>=service.minimumWageTotal;
+  const reachesMinimum=service.gross>=service.minimumWageTotal;
   if((d.countOnlyAbsenceDays||d.unexplainedExcludedDays)&&!reachesMinimum)return fail('missing-date-for-minimum');
   if(!d.countOnlyAbsenceDays&&(service.insuredDays!==d.recognisedDays+d.unexplainedExcludedDays-(d.recognitionPreservedLeaveDays??0)||(service.paidPeriod?.days??service.insuredDays)!==d.divisorDays+d.unexplainedExcludedDays))return fail('service-deficit');
   // A bonus may itself contribute to the minimum comparison. Do not ignore it
-  // in a low-pay case; regular pay alone must establish full amount service.
+  // in a low-pay case; absent the explicit corroborated bonus hypothesis,
+  // regular pay alone must establish full amount service.
   if(bonus&&!reachesMinimum)return fail('bonus-service-base-unresolved');
   // Retain the historical conservative no-low-pay inference policy even for
   // exact dates until the wage-as-base and proportional-service exceptions
@@ -212,6 +230,7 @@ export function prepareOrdinaryRelationship(year:number,i:InsuranceRow,w:Earning
   if(modern&&!modernFloor)return fail('monthly-floor-unresolved');
   return {status:'prepared',row:{year,regular,bonus,exempt,days:d.divisorDays,...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:{})},trace:{...trace,paidPeriodMinimum:fullService?.minimumWageTotal??service.minimumWageTotal,
     ...(modernFloor?{modernFloor}:{}),
+    ...(bonusService?{bonusService}:{}),
     ...(d.countOnlyAbsenceDays||d.unexplainedExcludedDays?{minimumIsUpperBound:true as const}:{})},
     ...(!d.countOnlyAbsenceDays&&service.amountDays<service.insuredDays?{proportionalService:service}:{})};
 }

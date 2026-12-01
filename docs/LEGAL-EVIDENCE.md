@@ -1170,3 +1170,16 @@ nonregular income; verify source/base semantics before implementation.
 Post-August 2020 contribution floor and historical eligibility remain
 separate. Synthetic numerator sensitivity is not legal validation or
 an actual pension estimate. No new rule, runtime, release or export gate.
+
+Phase 304 **SRV / ORD / EKHO (D conditional, U independent validation)**:
+Tny §39, Vhr §56 (2026 award), historical Tbj §§4(k),18(5),19(2),21,24(1)
+(2013–2019 ordinary standard regime; sampled dated texts), and ELTE pp.
+90–91. See PROPORTIONAL-SERVICE Phase 304 for citations, exact supported
+record shape, 10% corroboration and exclusions. Ordinary regular + bonus
+reaching the minimum can establish a conditional full-service estimate
+without an EKHO service numerator. No automatic statutory proof from a
+reported contribution, no lower threshold for rounded service, no
+pre-2013 cap or post-2019 floor inference. Scope-confirmed, no release
+or export approval. The Phase 301 observation with mismatched contribution
+remains unchanged; historical payroll completeness, transitional payments,
+exceptions and official calculation remain unverified.

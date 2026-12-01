@@ -1,3 +1,5 @@
+import {composedEkhoPreparation} from './ekho-composition.js';
+import type {ProportionalServiceTrace} from './proportional-service.js';
 import type {DistinctWageAbsenceTrace} from './overlapping-wage-composition.js';
 import {plausibleFullRate,ambiguousCappedEkhoRatio} from './ekho-reference.js';
 import {hasStandardOtherWorkContribution} from './other-work-composition.js';
@@ -13,7 +15,7 @@ import {DAY_MS as DAY,emptyOrZero as zero,positiveMoney as positive,inclusiveSpa
 const allowed:readonly ReviewCode[]=['ekho-unresolved','unrecognised-category','contribution-base','missing-regular'];
 const special=(r:SourceRow,allowLeave=false)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||(!allowLeave&&r.unpaidLeave)||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence;
 
-export interface EkhoScenarioTrace {recognitionPreservedLeaveDays?:number;specialCrossRelationship?:true;specialAbsenceEnvelope?:true;crossOwnerEnvelopes?:number;partitionGroups?:number;sameWindowGroups?:number;wageAbsences?:DistinctWageAbsenceTrace;assumedUnidentifiedAbsenceDays?:number;independentService?:{screenGross:number;minimumWageTotal:number;days:number;additionalDays:number;overlapDays:number}[];monetaryCells?:readonly AccountedMonetaryCell[];assumedOrdinaryFloor?:boolean;salary:number;bonus:number;originalBase:number;gross:number;afterContributions:number;records:number;days:number;overlapDays?:number;unpaidLeaveDays?:number;unidentifiedAbsenceDays?:number;historicalCeiling?:number;recognisedInsuranceDays?:number;mandateBase?:number;mandateRecords?:number}
+export interface EkhoScenarioTrace {bonusService?:ProportionalServiceTrace;recognitionPreservedLeaveDays?:number;specialCrossRelationship?:true;specialAbsenceEnvelope?:true;crossOwnerEnvelopes?:number;partitionGroups?:number;sameWindowGroups?:number;wageAbsences?:DistinctWageAbsenceTrace;assumedUnidentifiedAbsenceDays?:number;independentService?:{screenGross:number;minimumWageTotal:number;days:number;additionalDays:number;overlapDays:number}[];monetaryCells?:readonly AccountedMonetaryCell[];assumedOrdinaryFloor?:boolean;salary:number;bonus:number;originalBase:number;gross:number;afterContributions:number;records:number;days:number;overlapDays?:number;unpaidLeaveDays?:number;unidentifiedAbsenceDays?:number;historicalCeiling?:number;recognisedInsuranceDays?:number;mandateBase?:number;mandateRecords?:number}
 
 /** Explicit research assumption, not automatic statutory support. Only distinct
  * positive EKHO base records fully concurrent with paid, fully recognised
@@ -134,6 +136,10 @@ export function ekhoScenario(review:RegistryReview,entry:AnnualReview,onFailure?
   // payment must corroborate the assumed standard pension component, not
   // merely report a positive amount. This is not a payroll reconstruction.
   if(mixed&&mandateRows.some(r=>!hasStandardOtherWorkContribution(year,r)))return fail('mandate-contribution-unresolved');
+  // The new bonus-based full-service hypothesis requires its own scoped
+  // acceptance; do not offer the old year-only alternative for it.
+  if(year>=2015&&year<=2019&&insurance.length===1&&bonus>0&&salary<12*minimumWage(`${year}-01-01`)&&
+    composedEkhoPreparation(review,entry)?.trace.bonusService)return fail('composed-bonus-service-required');
   const gross=roundProduct(originalBase,61,100),regular=salary+gross+mandateBase;
   if(!positive(gross)||!positive(regular+bonus))return fail('amount-range');
   return {row:{year,regular,bonus,exempt:0,days:paid.size,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})},

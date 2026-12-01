@@ -89,14 +89,16 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(crossOverlap&&(!reconciledConcurrentService(review,true,true)||!review.concurrentService!.overlapYears.includes(year)||absences.length||insurance.some(i=>i.recognisedDays!==inclusiveSpan(i))))return;
   const used=new Set<EarningsRow>(),decisions:MonetaryDecision[]=[],covered=new Set<number>(),floorSources:AssumptionScope['sources'][number][]=[];
   let salary=0,days=0,originalBase=0,recognitionPreservedLeaveDays=0;
+  let bonusService:EkhoScenarioTrace['bonusService'];
   for(const i of ordered) {
     const matching=wageGroup?.anchorOwners.get(i)??wages.filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(!matching.length||(!wageGroup&&matching.length!==1)||[...matching,...owned].some(r=>used.has(r)))return;
-    const w=matching[0]!,component=wageGroup?.components.get(i)??prepareOrdinaryRelationship(year,i,w,owned,capped,unidentified.length>0,[],false,ekhoInsurance.length===0);
+    const w=matching[0]!,component=wageGroup?.components.get(i)??prepareOrdinaryRelationship(year,i,w,owned,capped,unidentified.length>0,[],false,ekhoInsurance.length===0,false,insurance.length===1&&wages.length===1);
     if(component.status!=='prepared'||component.proportionalService||component.row.exempt)return;
     [...matching,...owned].forEach(r=>used.add(r));
     decisions.push(...component.trace.monetaryCells);salary+=component.row.regular;days+=component.row.days;
     recognitionPreservedLeaveDays+=component.trace.recognitionPreservedLeaveDays??0;
+    bonusService=component.trace.bonusService??bonusService;
     for(const period of wageGroup?.crossOwnerEnvelopes?[i]:matching)for(let d=Date.parse(period.start);d<=Date.parse(period.end);d+=DAY_MS)covered.add(d);
     if(component.trace.modernFloor?.mode==='assumed-no-monthly-uplift')floorSources.push({table:'insurance',page:i.page,serial:i.serial},...[...matching,...owned].map(({page,serial})=>({table:'earnings' as const,page,serial})));
   }
@@ -167,6 +169,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   const gross=roundProduct(originalBase,regime.grossPercent,100);
   if(!positiveMoney(gross))return;
   const scopes:AssumptionScope[]=[{year,rule:'composed-ekho-netting',sources:annualSourceRefs(review,year)}];
+  if(bonusService)scopes.push({year,rule:'ordinary-bonus-full-service',sources:annualSourceRefs(review,year)});
   if(recognitionPreservedLeaveDays)scopes.push({year,rule:'recognition-preserving-leave',sources:annualSourceRefs(review,year)});
   if(absenceEnvelope)scopes.push(absenceEnvelope);
   if(crossPayment.scope)scopes.push(crossPayment.scope);
@@ -178,5 +181,5 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   if(unidentified.length)scopes.push(unidentifiedAbsenceScope(review,year));
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:salary+gross,bonus:ledger.totals.bonus,exempt:0,days,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})},
-    trace:{salary,...(recognitionPreservedLeaveDays?{recognitionPreservedLeaveDays}:{}),...(absenceEnvelope?{specialAbsenceEnvelope:true as const}:{}),...(crossPayment.scope?{specialCrossRelationship:true as const}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),...(wageGroup?{...(wageGroup.crossOwnerEnvelopes?{crossOwnerEnvelopes:wageGroup.crossOwnerEnvelopes}:{}),...(wageGroup.partitionGroups?{partitionGroups:wageGroup.partitionGroups}:{}),...(wageGroup.sameWindowGroups?{sameWindowGroups:wageGroup.sameWindowGroups}:{}),overlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
+    trace:{salary,...(bonusService?{bonusService}:{}),...(recognitionPreservedLeaveDays?{recognitionPreservedLeaveDays}:{}),...(absenceEnvelope?{specialAbsenceEnvelope:true as const}:{}),...(crossPayment.scope?{specialCrossRelationship:true as const}:{}),...(unidentified.length?{assumedUnidentifiedAbsenceDays:unidentified[0]!.unpaidDays!}:{}),...(wageGroup?{...(wageGroup.crossOwnerEnvelopes?{crossOwnerEnvelopes:wageGroup.crossOwnerEnvelopes}:{}),...(wageGroup.partitionGroups?{partitionGroups:wageGroup.partitionGroups}:{}),...(wageGroup.sameWindowGroups?{sameWindowGroups:wageGroup.sameWindowGroups}:{}),overlapDays:wageGroup.overlapDays,...(wageGroup.absenceTrace?{wageAbsences:wageGroup.absenceTrace}:{})}:{}),bonus:ledger.totals.bonus,originalBase,gross,afterContributions:roundProduct(gross,1000-regime.deductionTenths,1000),records:ekho.length,days,monetaryCells:ledger.cells,...(capped?{historicalCeiling}:{}),assumedOrdinaryFloor:floorSources.length>0,...(independentService.length?{independentService}:{})},scopes};
 }

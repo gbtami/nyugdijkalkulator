@@ -417,3 +417,42 @@ remain unchanged. Do not use the three sensitivity values as legal bounds
 for actual histories, or choose one automatically; exceptions, missing
 bases and coverage can alter the real result. No new legal rule, runtime
 or evidence promotion; no change to document-neutral policy.
+
+## Phase 304 — ordinary bonus-inclusive full-service screen
+
+For a 2026 award, Vhr §56(1)–(2) ([2026-01-01 text](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.100))
+compares pension-contributory earnings, not the regular-wage column alone.
+Tny §39 and the ELTE textbook pp. 90–91 (Phase 286/303 sources) support
+using qualifying regular and nonregular earnings together. Historical Tbj
+(1997 LXXX) §§4(k), 18(5), 19(2), 21, 24(1) in the
+[2013-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.65) and
+[2019-07-10](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.98) versions,
+and the earlier ordinary contribution audit, support the standard 10%
+pension contribution. These are sampled effective texts, not a complete
+amendment-chain audit. The 2013 prior-year payment transition is excluded
+by the ordinary standard-regime hypothesis, not verified by report dates.
+
+`prepareOrdinaryRelationship` provides an opt-in, uncapped 2013–2019
+component. The EKHO caller enables it only for one ordinary insurance
+owner and one exact matched employee wage record, fully recognised,
+absence-free, with ordinary regular and taxable bonus amounts accounted
+for in the existing ledger, no exempt money, no separate base, and
+positive reported pension contribution exactly matching the provisional
+rounded 10% of regular + bonus, distinguishable from the regular-only
+contribution. The combined ordinary base must actually reach the period
+minimum (not merely round to full service days). Record `bonusService`
+using `proportionalPeriodService`. Do not add EKHO or other earnings to
+this service numerator, create additional service or divisor days,
+change netting, or consume monetary cells again. No revised floor,
+ceiling, absence, overlapping wage or reduced-service assumption.
+
+The `ordinary-bonus-full-service` scope requires exact annual insurance
+and earnings references and is disclosed before and after acceptance.
+The report supports the standard contribution hypothesis only; it does
+not establish actual payment dates, exemptions, completeness or eligibility.
+No historical payroll reconstruction; no document-heading requirement.
+The eligible composed alternative cannot be activated via the legacy EKHO
+adapter, year-only or legacy scoped confirmation. Other unsupported legacy
+low-wage cases are not retired by this slice. No change to public release
+or private export restrictions; D conditional implementation, independent
+legal/official and authentic PDF field validation remain outstanding.
