@@ -9427,16 +9427,17 @@ function phase301EkhoObservation(r,y) {
   }
   return {outcome:old?(next?'both':'legacy-only'):(next?'composed-only':'neither'),old:old?.row??null,next:next?.row??null};
 }
-test('phase 302 expanded EKHO audit against immutable phase 301 observations',()=>{
+test('phase 311 expanded EKHO audit against immutable phase 301 observations',()=>{
   const expected=JSON.parse(readFileSync(new URL('./fixtures/phase-301-ekho-observations.json',import.meta.url),'utf8'));
   const counts={both:0,'legacy-only':0,'composed-only':0,neither:0};
-  const inputs=new Set(),closed={structure:0,ratio:0};let total=0;
+  const inputs=new Set(),closed={structure:0,ratio:0,lowWage:0,ownerCap:0};let total=0;
   for(const {y,label,l} of phase301EkhoCases()) {
     const r=get(l),o=phase301EkhoObservation(r,y);inputs.add(mandateHash([r,y]));
     const key=`${y}/${label}`,before=expected.results[key];assert.ok(before,key);total++;
     const group=label.split('/')[0];
-    if(before.outcome==='legacy-only'&&['structure','ratio'].includes(group)) {
-      closed[group]++;
+    if(before.outcome==='legacy-only') {
+      const reason=['structure','ratio'].includes(group)?group:group==='cap'||(y===2011&&label==='wage/3600000/0')?'ownerCap':'lowWage';
+      closed[reason]++;
       assert.deepEqual(o,{outcome:'neither',old:null,next:null},key);
       for(const a of [[y],{confirmations:[],legacyYears:[y]}])assert.equal(year(prepareSimplifiedPdf(r,a),y).status,'unavailable',key);
       const scope=legacyAuditScope(r,y,'ekho');
@@ -9444,25 +9445,29 @@ test('phase 302 expanded EKHO audit against immutable phase 301 observations',()
       else assert.equal(year(prepareSimplifiedPdf(r,accepted(r,scope)),y).status,'unavailable',key);
     } else assert.deepEqual(o,before,key);
     counts[o.outcome]++;
-    if(o.outcome==='legacy-only')assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'ekho-scenario',key);
   }
   assert.equal(total,1347);assert.equal(inputs.size,1030);
-  assert.deepEqual(closed,{structure:29,ratio:22});
-  assert.deepEqual(counts,{both:803,'legacy-only':54,'composed-only':57,neither:433});
+  assert.deepEqual(closed,{structure:29,ratio:22,lowWage:49,ownerCap:5});
+  assert.deepEqual(counts,{both:803,'legacy-only':0,'composed-only':57,neither:487});
 });
+
+function phase301FrozenLegacyRow(y,label) {
+  return JSON.parse(readFileSync(new URL('./fixtures/phase-301-ekho-observations.json',import.meta.url),'utf8')).results[`${y}/${label}`].old;
+}
 
 // A legacy annual-cap success need not establish each ordinary owner's
 // conservative paid-window cap. Keep the aggregate unchanged and redistribute
 // ONLY invented wages to isolate the stricter owner-level screen.
 for(const [y,ownerCap] of [[2011,115*21000],[2012,177*21700]])test(`phase 301 ${y} annual-cap versus owner-window screen`,()=>{
   const {l}=Array.from(phase301EkhoCases()).find(x=>x.y===y&&x.label==='cap/annual/0');
-  const oldReview=get(l),entry=year(oldReview,y),old=ekhoScenario(oldReview,entry);assert.ok(old);
+  const oldReview=get(l),entry=year(oldReview,y),old=phase301FrozenLegacyRow(y,'cap/annual/0');assert.ok(old);
+  assert.equal(ekhoScenario(oldReview,entry),undefined);
   assert.equal(composedMixedRegimePreparation(oldReview,entry)??composedEkhoPreparation(oldReview,entry),undefined);
   const first=l.earnings.find(r=>r.start===`${y}-01-01`),second=l.earnings.find(r=>r.serial===(y===2011?301:201));
   assert.ok(first.regular>ownerCap);second.regular+=first.regular-ownerCap;first.regular=ownerCap;
   const r=get(l),e=year(r,y),next=composedMixedRegimePreparation(r,e)??composedEkhoPreparation(r,e);assert.ok(next);
-  assert.equal(next.trace.historicalCeiling,old.trace.historicalCeiling);
-  assert.deepEqual(netEarnings(next.row),netEarnings(old.row));
+  assert.equal(next.trace.historicalCeiling, y===2011?7560000:7768600);
+  assert.deepEqual(netEarnings(next.row),netEarnings(old));
   assert.equal(estimatePdfComparison(r,accepted(r,...next.scopes)).status,'calculated');
 });
 
@@ -9542,7 +9547,7 @@ test('phase 303 partition low-wage audit and pre-floor arithmetic sensitivity',(
     full[values.filter(d=>d===insured).length]++;
     distinct[new Set(values).size]++;
     const r=get(l),entry=year(r,y);
-    assert.ok(ekhoScenario(r,entry));
+    assert.equal(ekhoScenario(r,entry),undefined);
     assert.equal(composedEkhoPreparation(r,entry),undefined);
     assert.equal(composedMixedRegimePreparation(r,entry),undefined);
   }
@@ -9635,17 +9640,15 @@ test('phase 305 low-wage service ambiguity survives ordinary contribution corrob
     assert.equal(composedMixedRegimePreparation(corrected,entry),undefined);
     if(y===2015&&ordinary===1300000) {
       assert.ok(composed?.trace.bonusService);assert.equal(legacy,undefined);outcomes.composedOnly++;
-    } else if(Math.round(ordinary/10)===0) {
-      assert.equal(legacy,undefined);assert.equal(composed,undefined);outcomes.neither++;
     } else {
-      assert.ok(legacy,`${y}/${label}`);assert.equal(composed,undefined,`${y}/${label}`);outcomes.legacyOnly++;
+      assert.equal(legacy,undefined,`${y}/${label}`);assert.equal(composed,undefined,`${y}/${label}`);outcomes.neither++;
     }
     const insured=days(`${y}-01-01`,`${y}-12-31`);
     const years=[0,610000,1000000].map(extra=>Math.floor((7305-insured+wholeMonthService(`${y}-01-01`,`${y}-12-31`,ordinary+extra).amountDays)/365));
     assert.ok(years.every(n=>n===19||n===20));
     if(new Set(years).size>1)multiplierSensitive.push(`${y}/${label}`);
   }
-  assert.deepEqual(outcomes,{legacyOnly:24,composedOnly:1,neither:5});
+  assert.deepEqual(outcomes,{legacyOnly:0,composedOnly:1,neither:29});
   assert.equal(multiplierSensitive.length,16);
 });
 
@@ -9753,13 +9756,14 @@ for(const [y,label,firstGross,reportedContribution,calendar,paid,annualGross,ann
   const rawWindow=ordinaryDailyCeiling(y,calendar,0,firstGross),paidWindow=ordinaryDailyCeiling(y,calendar,absenceDays,firstGross);
   assert.equal(rawWindow.withinCeiling,false);assert.equal(paidWindow.withinCeiling,false);
   assert.equal(paidWindow.ceiling,paid*mixedDailyCeiling(y));
-  const r=get(l),copy=structuredClone(r),entry=year(r,y),old=ekhoScenario(r,entry);assert.ok(old);
-  assert.equal(old.trace.historicalCeiling,annualCap);
-  assert.equal(old.trace.salary+old.trace.bonus+old.trace.originalBase+(old.trace.mandateBase??0),annualGross);
+  const r=get(l),copy=structuredClone(r),entry=year(r,y),old=phase301FrozenLegacyRow(y,label);assert.ok(old);
+  assert.equal(ekhoScenario(r,entry),undefined);
+  assert.equal(old.regular+old.bonus-old.assumedEkhoBase*.61+old.assumedEkhoBase,annualGross);
+  assert.equal(old.days*mixedDailyCeiling(y),annualCap);
   assert.ok(annualGross<=annualCap);
   assert.equal(composedEkhoPreparation(r,entry),undefined);
   assert.equal(composedMixedRegimePreparation(r,entry),undefined);
-  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'ekho-scenario');
+  assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
   assert.deepEqual(r,copy);
   // The unchanged contribution was copied from the original low-gross
   // control. Neither a hypothetical uncapped 10% contribution nor a
@@ -9825,9 +9829,41 @@ test('phase 308 all twelve modern EKHO wage probes remain below ordinary full-se
     assert.ok(service.amountDays<service.insuredDays); // hypothetical ordinary-only ratio
     assert.equal(composedEkhoPreparation(r,entry),undefined);
     assert.equal(composedMixedRegimePreparation(r,entry),undefined);
-    assert.ok(ekhoScenario(r,entry));
-    assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'ekho-scenario');
+    assert.equal(ekhoScenario(r,entry),undefined);
+    assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
     assert.deepEqual(r,before);
   }
   assert.deepEqual(counts,{2020:6,2021:6});
+});
+
+
+// Phase 311: removal of unsupported legacy-only estimates is deliberate.
+// A positive reported contribution, a year-wide confirmation or an annual
+// cap success is not a substitute for the composed service/ceiling screens.
+for(const [y,label] of [
+  [2011,'wage/1/0'],[2011,'wage/3600000/0'],[2012,'cap/annual/0'],
+  [2014,'wage/600000/100000'],[2015,'wage/1200000/100000'],
+  [2017,'wage/600000/0'],[2020,'wage/1200000/0'],[2021,'wage/1200000/100000'],
+])test(`phase 311 unresolved legacy EKHO ${y}/${label}`,async()=>{
+  const {l}=Array.from(phase301EkhoCases()).find(x=>x.y===y&&x.label===label);
+  const r=get(l),entry=year(r,y),before=structuredClone(r);
+  assert.ok(phase301FrozenLegacyRow(y,label));
+  let reason;assert.equal(ekhoScenario(r,entry,x=>{reason=x;}),undefined);
+  assert.equal(reason,'composed-evidence-unresolved');
+  assert.equal(composedEkhoPreparation(r,entry),undefined);
+  assert.equal(composedMixedRegimePreparation(r,entry),undefined);
+  const probe=year(blockedYearProbe(r),y);
+  assert.equal(probe.ekhoScenarioAvailable,false);
+  assert.equal(probe.ekhoLegacyCheck,reason);
+  if(y<=2012)assert.equal(probe[`ekho${y}ScenarioCheck`],reason);
+  for(const a of [[y],{confirmations:[],legacyYears:[y]},accepted(r,legacyAuditScope(r,y,'ekho'))]) {
+    assert.equal(year(prepareSimplifiedPdf(r,a),y).status,'unavailable');
+    assert.equal(estimatePdfComparison(r,a).status,'unavailable');
+    assert.throws(()=>privateMakFill(r,a),/Preparation unavailable/);
+    assert.throws(()=>privateModeComparison(r,a),/Comparison unavailable/);
+  }
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+  const view=await renderPreview(r);
+  assert.equal(!!previewFind(view,n=>n.tag==='button'&&['EKHO feltételes számítása',`${y}: EKHO feltételes számítása`].includes(n.textContent)),false);
+  assert.deepEqual(r,before);
 });

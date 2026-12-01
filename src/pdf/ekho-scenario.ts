@@ -1,5 +1,6 @@
 import type {MonthlyFloorTrace} from './monthly-floor.js';
 import {composedEkhoPreparation} from './ekho-composition.js';
+import {composedMixedRegimePreparation} from './mixed-regime-composition.js';
 import type {ProportionalServiceTrace} from './proportional-service.js';
 import type {DistinctWageAbsenceTrace} from './overlapping-wage-composition.js';
 import {plausibleFullRate,ambiguousCappedEkhoRatio} from './ekho-reference.js';
@@ -143,6 +144,20 @@ export function ekhoScenario(review:RegistryReview,entry:AnnualReview,onFailure?
     composedEkhoPreparation(review,entry)?.trace.bonusService)return fail('composed-bonus-service-required');
   const gross=roundProduct(originalBase,61,100),regular=salary+gross+mandateBase;
   if(!positive(gross)||!positive(regular+bonus))return fail('amount-range');
-  return {row:{year,regular,bonus,exempt:0,days:paid.size,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})},
+  const row:PensionRow={year,regular,bonus,exempt:0,days:paid.size,assumedEkhoBase:originalBase,...(capped?{capAlreadyApplied:true}:{})};
+  // Phase 311: legacy confirmation is not evidence of full amount-service
+  // or of eligible earnings above an owner's conservative ceiling. Keep the
+  // old adapter only for compatibility with an independently available
+  // composed proposal. Do not select a new EKHO service numerator here.
+  const composed=composedMixedRegimePreparation(review,entry)??composedEkhoPreparation(review,entry);
+  if(!composed)return fail('composed-evidence-unresolved');
+  const {capDays,assumedCappedMixedRegime,...composedRow}=composed.row;
+  // The capped mixed path explicitly records the same cap-day union. Any
+  // other monetary or day marker must agree, including future additions.
+  if((capDays!==undefined&&capDays!==row.days)||
+    (assumedCappedMixedRegime!==undefined&&(!capped||!mixed))||
+    Object.keys(composedRow).length!==Object.keys(row).length||
+    Object.keys(row).some(key=>!Object.is(row[key as keyof PensionRow],composedRow[key as keyof typeof composedRow])))return fail('composed-row-mismatch');
+  return {row,
     trace:{salary,bonus,originalBase,gross,afterContributions:roundProduct(gross,945,1000),records,days:paid.size,...(mixed?{mandateBase,mandateRecords:mandateRows.length}:{}),...(overlapping?{overlapDays:overlap.size}:{}),...(leaveYear?{unpaidLeaveDays:leave.size-unidentifiedAbsenceDays}:{}),...(capped?{historicalCeiling,unidentifiedAbsenceDays,recognisedInsuranceDays:insurance.reduce((sum,i)=>sum+i.recognisedDays,0)}:{})}};
 }

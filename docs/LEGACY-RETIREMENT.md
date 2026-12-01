@@ -1268,3 +1268,45 @@ mixed service or special-base pooling. The remaining annual low-wage
 legacy probes are not fixed by this slice. Reassess the defensibility of
 remaining legacy low-wage and owner-window ceiling acceptance separately
 before retirement. No adapter removal or release-gate change.
+
+## Phase 311 — remaining EKHO legacy acceptance reassessment
+
+The Phase 303/305 service-numerator research, Phase 307 owner-window
+research and Phase 308–310 floor work do not support the remaining
+legacy-only full-service/annual-cap estimates. Retain the immutable
+Phase 301 observations. Restrict `ekhoScenario()` to histories having
+an independently available composed mixed or EKHO proposal with the same
+annual monetary row and divisor. The capped mixed cap-day marker is
+allowed only for the same day union; no other monetary/day marker may
+change. Preserve earlier structural and ratio diagnostic precedence.
+This is a compatibility guard, not a new legal rule, and it does not
+establish that a real low-wage or ceiling-discrepant record is invalid.
+The old year-only and legacy scope cannot enable unsupported estimates.
+
+| Outcome | Phase 310 | Phase 311 |
+|---|---:|---:|
+| Both | 803 | 803 |
+| Legacy only | 54 | 0 |
+| Composed only | 57 | 57 |
+| Neither | 433 | 487 |
+| Total labelled observations | 1,347 | 1,347 |
+
+All 49 low-wage and five owner-window cases are withheld. The 30
+independently corroborated Phase 305 probes now give one composed-only
+and 29 neither (24 newly withheld). Preserve the historical observations
+and arithmetic sensitivity, not the unsupported legacy conclusions.
+All composed rows in this matrix remain unchanged. Eight new workflow
+regressions check representative withheld histories through the old
+confirmation contracts, UI, amount-free probe, coverage audit and both
+private export helpers. The amount-free `ekhoLegacyCheck` reports the
+legacy screen for every EKHO review year; `composed-evidence-unresolved`
+is intentionally generic, not a diagnosis of a particular missing fact.
+
+All six legacy families remain. The still-equivalent EKHO compatibility
+entry points retain their historical confirmation contract in this phase;
+remove that contract and the adapter in a separately audited retirement.
+The matrix is not exhaustive and does not establish historical payroll
+plausibility or independent legal/award validation. No release or private
+MÁK export permission changes. Next inventory all remaining EKHO adapter
+callers and freeze the composed proposals and numerical checkpoints before
+retirement, following Phase 292.

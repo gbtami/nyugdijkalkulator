@@ -1035,3 +1035,22 @@ family scopes. A below-minimum ordinary adjusted base remains outside this
 extension, even if an EKHO amount would reach the minimum. Annual aggregate
 low-wage legacy probes still require their own resolution. See
 PROPORTIONAL-SERVICE Phase 310 and the synthetic mixed monthly tests.
+
+## Phase 311 — withhold unsupported legacy-only estimates
+
+For the 2026 award preview, the 2011–2021 legacy adapter now requires an
+independently available composed annual proposal with matching monetary
+and day fields. The existing capped mixed representation may explicitly
+carry the identical ceiling-day union. This enforces the previously
+established conservative preparation screens, not a new statutory
+minimum, deduction or cap rule. See LEGACY-RETIREMENT Phase 311.
+The 49 low-ordinary-wage and five owner-window excess observations from
+Phase 301 no longer reach calculation through legacy confirmation. The
+24 otherwise legacy-only corroborated Phase 305 sensitivity cases are
+also withheld; the scoped ordinary-bonus full-service example remains
+available. No change to source records, earnings conversion, rates,
+recognition totals, document-neutral estimation policy or composed
+proposals. Tny §39/Vhr §56 EKHO numerator, historical settlement and
+registry field semantics remain unresolved. Do not equate withholding
+with invalidity. The next phase should retire the redundant adapter and
+its obsolete acceptance contract after final caller and regression audit.

@@ -593,3 +593,18 @@ the already-supported scoped multi-family private comparison remains local.
 No new legal rule, rate, actual payroll mapping, release approval or
 independent authority validation. Reduced mixed service, multiple owners,
 absences and unknown monthly allocation remain outside this extension.
+
+## Phase 311 — unsupported legacy EKHO full-service treatment
+
+The Phase 303/305 alternative EKHO service numerators remain hypotheses,
+not supported statutory calculations. Neither the modern monthly-floor
+work nor the ordinary bonus full-service component justifies granting
+full amount-service for all low-wage EKHO records. The remaining 49
+legacy-only low-wage matrix cases and 24 corroborated sensitivity cases
+are withheld through legacy acceptance; no alternative numerator or
+amount-service adjustment is inferred. Keep the original synthetic
+observations and sensitivity arithmetic. Where ordinary contribution
+bases independently support full service, composed proposals remain
+available under their existing scoped assumptions. See EKHO and
+LEGACY-RETIREMENT Phase 311. No change to Tny §39/Vhr §56 arithmetic,
+recognition policy or evidence status.

@@ -1426,3 +1426,18 @@ transitions, partial months, bounds, monetary accounting, confirmations and
 UI/export behavior. Next reassess the remaining legacy-only low-wage and
 owner-window ceiling cases, rather than preserve unsupported full-service
 calculations solely for compatibility.
+
+### Phase 311 — remaining legacy EKHO acceptance reassessment
+
+Require an equivalent composed proposal before legacy EKHO preparation can
+succeed. Retain earlier structural and ratio guards and their diagnostics.
+Do not perpetuate the unsupported unreduced amount-service or owner-window
+ceiling treatment. Immutable Phase 301 matrix: 803 both, zero legacy-only,
+57 composed-only, 487 neither. All 54 previously legacy-only observations
+and 24 corrected-contribution Phase 305 legacy-only sensitivity cases now
+withheld; existing composed observations and four original numerical
+checkpoints retained. Eight new workflow tests cover the confirmation,
+UI, amount-free diagnostics, coverage and private export routes. No new
+legal rule or evidence promotion; no new payroll or document-provenance
+requirements. Retain six legacy families until the separate EKHO adapter
+retirement audit. Existing release gates remain.
