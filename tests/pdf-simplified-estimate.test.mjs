@@ -3348,6 +3348,11 @@ test('conditional mandate batch action remains available alongside other unresol
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
 
+// Use only offered record-scoped acceptance, including for negative controls.
+function historicalLeaveConfirmation(r,y) {
+  const scope=ordinaryAbsenceScope(r,year(r,y));
+  return scope?accepted(r,scope):{confirmations:[]};
+}
 // Phase 168: exact unpaid leave in a capped 2009 wage-only year.
 function historicalLeaveCareer(gross=3600000) {
   const l=partialLeaveCareer(2009);
@@ -3358,36 +3363,35 @@ test('2009 conditional unpaid leave preserves gross and recognised service, excl
   const r=get(historicalLeaveCareer()),original=structuredClone(r);
   assert.equal(year(prepareSimplifiedPdf(r),2009).status,'unavailable');
   assert.equal(blockedYearProbe(r).years.find(y=>y.year===2009).historicalUnpaidLeaveScenarioAvailable,true);
-  const p=prepareSimplifiedPdf(r,[2009]);assert.equal(p.status,'prepared');
+  const p=prepareSimplifiedPdf(r,historicalLeaveConfirmation(r,2009));assert.equal(p.status,'prepared');
   const e=year(p,2009);assert.equal(e.status,'partial-insurance-baseline');
-  assert.deepEqual(e.row,{year:2009,regular:3600000,bonus:0,exempt:0,days:355,capAlreadyApplied:true});
+  assert.deepEqual(e.row,{year:2009,regular:3600000,bonus:0,exempt:0,days:355,capAlreadyApplied:true,capDays:355});
   assert.equal(e.trace.historicalCeiling,7242000);assert.equal(e.trace.recognisedDays,355);
   assert.equal(p.input.serviceDays,7295);assert.equal(p.input.amountServiceDays,7295);
-  assert.ok(p.assumptions.includes('confirmed-historical-unpaid-leave'));
-  const result=estimatePdfComparison(r,[2009]);assert.equal(result.status,'calculated');
+  assert.ok(p.assumptions.includes('confirmed-capped-ordinary-absence'));
+  const result=estimatePdfComparison(r,historicalLeaveConfirmation(r,2009));assert.equal(result.status,'calculated');
   assert.equal(result.result.simplified.days,7295);assert.equal(result.result.detailed.status,'conditional-calculated');
-  assert.throws(()=>privateMakFill(r,[2009]),/Historical unpaid leave scenario/);
+  assert.throws(()=>privateMakFill(r,historicalLeaveConfirmation(r,2009)),/Historical unpaid leave scenario/);
   assert.deepEqual(r,original);
 });
 test('2009 leave scenario accepts reduced ceiling exactly but rejects above it and low base',()=>{
   for(const [gross,accepted] of [[7242000,true],[7242001,false],[100000,false]]) {
     const r=get(historicalLeaveCareer(gross));
     assert.equal(blockedYearProbe(r).years.find(y=>y.year===2009).historicalUnpaidLeaveScenarioAvailable,accepted);
-    assert.equal(year(prepareSimplifiedPdf(r,[2009]),2009).status,accepted?'partial-insurance-baseline':'unavailable');
+    assert.equal(year(prepareSimplifiedPdf(r,historicalLeaveConfirmation(r,2009)),2009).status,accepted?'partial-insurance-baseline':'unavailable');
   }
 });
 test('2009 leave scenario rejects conflicting or incomplete evidence and does not expand adjacent capped years',()=>{
-  for(const modify of [l=>l.earnings.at(-1).unpaidDays--,l=>l.earnings.at(-1).regular=1,l=>delete l.earnings.at(-1).unpaidLeave,
+  for(const modify of [l=>l.earnings.at(-1).unpaidDays--,l=>l.earnings.at(-1).regular=1,l=>Object.assign(l.earnings.at(-1),{unpaidLeave:false,paidSickLeaveEvidence:true}),
     l=>l.earnings.push({...l.earnings.at(-1),serial:51}),l=>l.earnings.find(w=>w.start==='2009-01-01').paidPensionContribution=null,
-    l=>l.earnings.find(w=>w.start==='2009-01-01').bonus=1,l=>l.serviceStatements[0].days--,
-    l=>l.earnings.push(wage(2009,{serial:52,category:'unpaid',sicknessBenefit:true,start:'2009-03-01',end:'2009-03-05',regular:null,unpaidDays:5}))]) {
-    const l=historicalLeaveCareer();modify(l);assert.equal(year(prepareSimplifiedPdf(get(l),[2009]),2009).status,'unavailable');
+    l=>l.serviceStatements[0].days--]) {
+    const l=historicalLeaveCareer();modify(l);const r=get(l);assert.equal(year(prepareSimplifiedPdf(r,historicalLeaveConfirmation(r,2009)),2009).status,'unavailable');
   }
   for(const y of [2008,2010,2012,2020])assert.equal(year(prepareSimplifiedPdf(get(partialLeaveCareer(y)),[y]),y).status,'unavailable');
 });
 test('2009 leave opt-in is available while other years remain blocked',async()=>{
   const l=historicalLeaveCareer();l.earnings.find(r=>r.start==='2010-01-01').category='other';
-  const view=await renderPreview(get(l)),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2009: fizetés nélküli szabadság feltételes számítása');assert.ok(action);
+  const view=await renderPreview(get(l)),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2009: távollét és történeti plafon – feltételes számítás');assert.ok(action);
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {action.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2009/);assert.match(previewText(view.replacement),/Nem előkészíthető évek: 2010/);assert.match(previewText(view.replacement),/Feltételes történeti plafon/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
@@ -3448,18 +3452,18 @@ test('2007 conditional unknown absence reconciles exactly without changing the s
   const r=get(unidentifiedAbsenceCareer()),original=structuredClone(r);
   assert.equal(year(prepareSimplifiedPdf(r),2007).status,'unavailable');
   assert.equal(blockedYearProbe(r).years.find(y=>y.year===2007).historicalUnpaidLeaveScenarioAvailable,true);
-  const p=prepareSimplifiedPdf(r,[2007]),e=year(p,2007);
+  const p=prepareSimplifiedPdf(r,historicalLeaveConfirmation(r,2007)),e=year(p,2007);
   assert.equal(p.status,'prepared');assert.equal(e.status,'partial-insurance-baseline');
-  assert.deepEqual(e.row,{year:2007,regular:3600000,bonus:0,exempt:0,days:345,capAlreadyApplied:true});
+  assert.deepEqual(e.row,{year:2007,regular:3600000,bonus:0,exempt:0,days:345,capAlreadyApplied:true,capDays:345});
   assert.equal(e.trace.historicalCeiling,6379050);assert.equal(e.trace.assumedUnidentifiedAbsenceDays,5);
   assert.equal(p.input.serviceDays,7285);assert.equal(p.input.amountServiceDays,7285);
-  assert.ok(p.assumptions.includes('confirmed-historical-unpaid-leave'));
-  const result=estimatePdfComparison(r,[2007]);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
-  assert.throws(()=>privateMakFill(r,[2007]),/Historical unpaid leave scenario/);assert.deepEqual(r,original);
+  assert.ok(p.assumptions.includes('confirmed-capped-ordinary-absence'));
+  const result=estimatePdfComparison(r,historicalLeaveConfirmation(r,2007));assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  assert.throws(()=>privateMakFill(r,historicalLeaveConfirmation(r,2007)),/Historical unpaid leave scenario/);assert.deepEqual(r,original);
 });
 test('2007 unknown absence remains blocked on mismatch, overlapping, payment or explicit competing flag',()=>{
   for(const modify of [l=>l.earnings.at(-2).unpaidDays--,l=>l.earnings.at(-2).regular=1,l=>l.earnings.at(-2).paidPensionContribution=1,l=>l.earnings.at(-2).sicknessBenefit=true,l=>l.earnings.at(-2).category='ambiguous',l=>l.earnings.at(-2).ekhoEvidence=true,l=>Object.assign(l.earnings.at(-2),{start:'2007-02-01',end:'2007-02-05'}),l=>l.earnings.push({...l.earnings.at(-2),serial:53}),l=>{l.insurance.find(w=>w.start==='2007-01-01').recognisedDays++;l.serviceStatements[0].days++;}]) {
-    const l=unidentifiedAbsenceCareer();modify(l);assert.equal(year(prepareSimplifiedPdf(get(l),[2007]),2007).status,'unavailable');
+    const l=unidentifiedAbsenceCareer();modify(l);const r=get(l);assert.equal(year(prepareSimplifiedPdf(r,historicalLeaveConfirmation(r,2007)),2007).status,'unavailable');
   }
   for(const [gross,accepted] of [[6379050,true],[6379051,false],[100000,false]]) {
     const r=get(unidentifiedAbsenceCareer(gross));assert.equal(blockedYearProbe(r).years.find(y=>y.year===2007).historicalUnpaidLeaveScenarioAvailable,accepted);
@@ -3467,7 +3471,7 @@ test('2007 unknown absence remains blocked on mismatch, overlapping, payment or 
 });
 test('2007 unknown absence action and trace disclose the assumption',async()=>{
   const l=unidentifiedAbsenceCareer();l.earnings.find(r=>r.start==='2010-01-01').category='other';
-  const view=await renderPreview(get(l)),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2007: távollét feltételes számítása');assert.ok(action);
+  const view=await renderPreview(get(l)),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2007: nem azonosított távollét – feltételes számítás');assert.ok(action);
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {action.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2007/);assert.match(previewText(view.replacement),/5 nap nem azonosított távollét/);assert.match(previewText(view.replacement),/18\s490 Ft/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
@@ -4123,24 +4127,24 @@ test('2000 exact unpaid leave opt-in preserves separate bonus, recognised servic
   const r=get(leave2000Career()),copy=structuredClone(r);
   assert.equal(year(prepareSimplifiedPdf(r),2000).status,'unavailable');
   assert.equal(blockedYearProbe(r).years.find(y=>y.year===2000).historicalUnpaidLeaveScenarioAvailable,true);
-  const p=prepareSimplifiedPdf(r,[2000]),e=year(p,2000);
-  assert.equal(p.status,'prepared');assert.deepEqual(e.row,{year:2000,regular:600000,bonus:25000,exempt:0,days:359,capAlreadyApplied:true});
+  const p=prepareSimplifiedPdf(r,historicalLeaveConfirmation(r,2000)),e=year(p,2000);
+  assert.equal(p.status,'prepared');assert.deepEqual(e.row,{year:2000,regular:600000,bonus:25000,exempt:0,days:359,capAlreadyApplied:true,capDays:359});
   assert.equal(e.trace.historicalCeiling,1981680);assert.equal(e.trace.recognisedDays,359);
   assert.equal(p.input.serviceDays,7298);assert.equal(p.input.amountServiceDays,7298);
-  assert.ok(p.assumptions.includes('confirmed-historical-unpaid-leave'));
-  const result=estimatePdfComparison(r,[2000]);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
-  assert.throws(()=>privateMakFill(r,[2000]),/Historical unpaid leave scenario/);
+  assert.ok(p.assumptions.includes('confirmed-capped-ordinary-absence'));
+  const result=estimatePdfComparison(r,historicalLeaveConfirmation(r,2000));assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+  assert.throws(()=>privateMakFill(r,historicalLeaveConfirmation(r,2000)),/Historical unpaid leave scenario/);
   assert.deepEqual(r,copy);
 });
 test('2000 unpaid leave checks combined cap and minimum using regular wage alone',()=>{
   for(const [regular,bonus,accepted] of [[1900000,81680,true],[1900000,81681,false],[100000,500000,false],[600000,-1,false],[600000,0,true]]) {
     const r=get(leave2000Career(regular,bonus));
-    assert.equal(year(prepareSimplifiedPdf(r,[2000]),2000).status,accepted?'partial-insurance-baseline':'unavailable');
+    assert.equal(year(prepareSimplifiedPdf(r,historicalLeaveConfirmation(r,2000)),2000).status,accepted?'partial-insurance-baseline':'unavailable');
   }
 });
 test('2000 unpaid leave rejects inconsistent absences or other monetary components',()=>{
-  for(const modify of [l=>l.earnings.at(-1).unpaidDays--,l=>l.earnings.at(-1).bonus=1,l=>delete l.earnings.at(-1).unpaidLeave,l=>l.earnings[0].profitShare=1,l=>l.earnings[0].contributionBase=1,l=>l.earnings[0].paidPensionContribution=null,l=>l.earnings.push({...l.earnings.at(-1),serial:51}),l=>l.serviceStatements[0].days--]) {
-    const l=leave2000Career();modify(l);assert.equal(year(prepareSimplifiedPdf(get(l),[2000]),2000).status,'unavailable');
+  for(const modify of [l=>l.earnings.at(-1).unpaidDays--,l=>l.earnings.at(-1).bonus=1,l=>Object.assign(l.earnings.at(-1),{unpaidLeave:false,paidSickLeaveEvidence:true}),l=>l.earnings[0].profitShare=1,l=>l.earnings[0].contributionBase=1,l=>l.earnings[0].paidPensionContribution=null,l=>l.earnings.push({...l.earnings.at(-1),serial:51}),l=>l.serviceStatements[0].days--]) {
+    const l=leave2000Career();modify(l);const r=get(l);assert.equal(year(prepareSimplifiedPdf(r,historicalLeaveConfirmation(r,2000)),2000).status,'unavailable');
   }
 });
 
@@ -4575,14 +4579,6 @@ test('daily-ceiling component rejects early transitions and uncapped years',()=>
   assert.equal(ordinaryDailyCeiling(2012,366,7,1).ceiling,21700*359);
   assert.equal(ordinaryDailyCeiling(2011,366,7,1),undefined);
   assert.equal(ordinaryDailyCeiling(2012,366,366,1),undefined);
-});
-for(const [y,fixture] of [[2000,leave2000Career],[2009,historicalLeaveCareer]])test(`migrated capped exact leave agrees with legacy ${y}`,()=>{
-  const r=get(fixture()),legacy=prepareSimplifiedPdf(r,[y]),accepted=cappedConfirmation(r,y),next=prepareSimplifiedPdf(r,accepted);
-  assert.equal(legacy.status,'prepared');assert.equal(next.status,'prepared');
-  const {capDays,...row}=year(next,y).row;assert.deepEqual(row,year(legacy,y).row);assert.equal(capDays,row.days);
-  const {monetaryCells,ceilingDays,...trace}=year(next,y).trace;
-  assert.deepEqual(trace,year(legacy,y).trace);assert.equal(ceilingDays,row.days);
-  assert.deepEqual(estimatePdfComparison(r,accepted).result,estimatePdfComparison(r,[y]).result);
 });
 test('capped exact leave plus sickness reconciles all three day measures independently',()=>{
   const l=cappedAbsenceCareer(2004,'leave','exact');
@@ -6867,23 +6863,6 @@ for(const [y,rule,fixture,legacy,composed] of [
   assert.equal(year(prepareSimplifiedPdf(r,{confirmations:[]}),y).status,'unavailable');
 });
 
-for(const [y,fixture] of [[2000,leave2000Career],[2009,historicalLeaveCareer]])test(`legacy retirement audit: exact historical leave ${y}`,()=>{
-  const r=get(fixture()),entry=year(r,y),old=partialInsuranceBaseline(r,entry,true),next=ordinaryAbsencePreparation(r,entry),scope=ordinaryAbsenceScope(r,entry);
-  assert.ok(old);assert.equal(next.status,'prepared');assert.ok(scope);
-  const a=accepted(r,legacyAuditScope(r,y,'historical-unpaid-leave')),b=accepted(r,scope);
-  const p=prepareSimplifiedPdf(r,a),q=prepareSimplifiedPdf(r,b);
-  assert.equal(p.status,'prepared');assert.equal(q.status,'prepared');
-  assert.deepEqual(year(p,y).row,old.row);assert.deepEqual(year(q,y).row,next.row);
-  assert.equal(p.input.serviceDays,q.input.serviceDays);assert.equal(p.input.amountServiceDays,q.input.amountServiceDays);
-  assert.equal(old.trace.historicalCeiling,next.trace.historicalCeiling);
-  assert.deepEqual(netEarnings(old.row),netEarnings(next.row));
-  const x=estimatePdfComparison(r,a),z=estimatePdfComparison(r,b);
-  assert.equal(x.status,'calculated');assert.equal(z.status,'calculated');
-  assert.deepEqual(x.result.simplified,z.result.simplified);
-  assert.equal(x.result.detailed.status,'conditional-calculated');assert.equal(z.result.detailed.status,'conditional-calculated');
-  assert.deepEqual(x.result.detailed.calculation,z.result.detailed.calculation);
-  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
-});
 // These families are outside the current general components. Check all
 // remaining LegacyAssumptionRule values, not just the monetary families.
 for(const [y,rule,fixture,status] of [
@@ -6991,10 +6970,10 @@ test('handoff 261: EFO and overlapping EKHO coexist only after career reconcilia
   assert.equal(estimatePdfComparison(r,accepted(r,...e.scopes,...missing)).status,'unavailable');
   l.serviceStatements[0].days++;const wrong=get(l);assert.equal(composedEfoPreparation(wrong,year(wrong,2018)),undefined);assert.equal(coverageAudit(wrong).allExistingScenarios.status,'unavailable');assert.equal(estimatePdfComparison(wrong).status,'unavailable');
 });
-test('handoff 261: private mode comparison distinguishes automatic and historical absence',()=>{
+test('handoff 261: private mode comparison preserves automatic absence and rejects retired historical year tokens',()=>{
   const modern=get(absenceCareer(2018,'leave','count')),a=privateModeComparison(modern);assert.deepEqual(a.confirmedYears,[]);assert.equal(a.comparisonBasis,'unchanged-baseline');assert.ok(Object.values(a.delta).every(n=>n===0));assert.equal(estimatePdfComparison(modern).result.detailed.status,'not-prepared');assert.equal(a.annual.find(y=>y.year===2018).preparation,'partial-insurance-baseline');assert.throws(()=>privateModeComparison(modern,[2018]),/Unmatched confirmation/);
-  const historical=get(leave2000Career()),b=privateModeComparison(historical,[2000]);assert.deepEqual(b.confirmedYears,[2000]);assert.equal(b.comparisonBasis,'prepared-detailed');assert.equal(b.annual.find(y=>y.year===2000).preparation,'partial-insurance-baseline');assert.throws(()=>privateModeComparison(historical,[2000,2001]),/Unmatched confirmation/);
-  for(const report of [a,b])assert.equal(report.annual.reduce((n,y)=>n+y.delta.valorised,0),report.delta.total);
+  const historical=get(leave2000Career());assert.throws(()=>privateModeComparison(historical,[2000]),/Comparison unavailable/);assert.throws(()=>privateModeComparison(historical,[2000,2001]),/Comparison unavailable/);
+  assert.equal(a.annual.reduce((n,y)=>n+y.delta.valorised,0),a.delta.total);
 });
 
 // Phase 263: retain the valid old-domain matrix and reject malformed legacy
@@ -7217,13 +7196,6 @@ for(const y of [2006,2008,2012])for(const category of ['other','unpaid'])test(`p
   assert.ok(p.assumptions.includes('confirmed-unidentified-non-earning-absence'));
   assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
   assert.throws(()=>privateMakFill(r,a),/Historical unpaid leave scenario/);assert.deepEqual(r,copy);
-});
-test('phase 266 legacy 2007 unknown absence agrees with composed calculation',()=>{
-  const r=get(unidentifiedAbsenceCareer()),entry=year(r,2007),old=partialInsuranceBaseline(r,entry,true),next=ordinaryAbsencePreparation(r,entry),scope=ordinaryAbsenceScope(r,entry);
-  assert.equal(next.status,'prepared');assert.equal(scope.rule,unknownRule);assert.equal(next.trace.assumedUnidentifiedAbsenceDays,5);
-  assert.deepEqual(netEarnings(old.row),netEarnings(next.row));assert.equal(old.trace.historicalCeiling,next.trace.historicalCeiling);
-  const a=estimatePdfComparison(r,[2007]),b=estimatePdfComparison(r,accepted(r,scope));
-  assert.equal(a.status,'calculated');assert.equal(b.status,'calculated');assert.deepEqual(a.result.simplified,b.result.simplified);assert.deepEqual(a.result.detailed.calculation,b.result.detailed.calculation);
 });
 test('phase 266 legacy 2004 mandate agrees with composed calculation',()=>{
   const r=get(partialMandateCareer()),{next}=auditComparable(r,2004,'concurrent-mandate',concurrentMandateScenario,composedMandatePreparation);
@@ -7663,4 +7635,58 @@ test('phase 271 legacy-only 2003 same-window group excess stays unresolved',()=>
     const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2003)),undefined);
     assert.equal(year(prepareSimplifiedPdf(r,[2003]),2003).status,'unavailable');
   }
+});
+
+// Phase 272: observations captured from the legacy adapter BEFORE retirement.
+// Local synthetic compatibility only; not independent legal validation.
+const retiredLeaveFixtures=new Map([[2000,leave2000Career],[2007,unidentifiedAbsenceCareer],[2009,historicalLeaveCareer]]);
+const retiredLeaveSnapshots=[
+  [2000,{"year":2000,"regular":600000,"bonus":25000,"exempt":0,"days":359,"capAlreadyApplied":true},{"calendarDays":366,"recognisedDays":359,"unpaidLeaveDays":7,"sicknessDays":0,"paidPeriodMinimum":300050,"historicalCeiling":1981680},7298,7298,213425,213425,{"year":2000,"days":359,"actualDays":359,"minimumWageGross":0,"minimumWageDays":0,"supplementAfterContributions":0,"ceiling":1981680,"eligibleGross":625000,"contributionRate":12.5,"ordinaryInsuredContributions":[],"regularAfterContributions":525000,"bonusAfterContributions":21875,"exemptAfterContributions":0,"annualised":557112,"supplement":0,"taxBase":557112,"taxBeforeCredit":127134,"credit":47142,"annualTax":79992,"tax":78462,"net":468413,"factorThousandths":8700,"valorised":4075193,"supplementDates":[]}],
+  [2007,{"year":2007,"regular":3600000,"bonus":0,"exempt":0,"days":345,"capAlreadyApplied":true},{"calendarDays":365,"recognisedDays":345,"unpaidLeaveDays":20,"sicknessDays":0,"paidPeriodMinimum":737966.6666666666,"historicalCeiling":6379050,"assumedUnidentifiedAbsenceDays":5},7285,7285,264580,264580,{"year":2007,"days":345,"actualDays":345,"minimumWageGross":0,"minimumWageDays":0,"supplementAfterContributions":0,"ceiling":6379050,"eligibleGross":3600000,"contributionRate":17,"ordinaryInsuredContributions":[],"regularAfterContributions":2988000,"bonusAfterContributions":0,"exemptAfterContributions":0,"annualised":3161217,"supplement":0,"taxBase":3161217,"taxBeforeCredit":832038,"credit":108000,"annualTax":724038,"tax":684365,"net":2303635,"factorThousandths":4244,"valorised":9776627,"supplementDates":[]}],
+  [2009,{"year":2009,"regular":3600000,"bonus":0,"exempt":0,"days":355,"capAlreadyApplied":true},{"calendarDays":365,"recognisedDays":355,"unpaidLeaveDays":10,"sicknessDays":0,"paidPeriodMinimum":829400,"historicalCeiling":7242000},7295,7295,264350,264350,{"year":2009,"days":355,"actualDays":355,"minimumWageGross":0,"minimumWageDays":0,"supplementAfterContributions":0,"ceiling":7242000,"eligibleGross":3600000,"contributionRate":17,"ordinaryInsuredContributions":[],"regularAfterContributions":2988000,"bonusAfterContributions":0,"exemptAfterContributions":0,"annualised":3072169,"supplement":0,"taxBase":3072169,"taxBeforeCredit":763981,"credit":136080,"annualTax":627901,"tax":610698,"net":2377302,"factorThousandths":3898,"valorised":9266723,"supplementDates":[]}]
+];
+for(const [y,oldRow,oldTrace,service,amount,final,detailed,annual] of retiredLeaveSnapshots)test(`phase 272 frozen historical leave calculation ${y}`,()=>{
+  const r=get(retiredLeaveFixtures.get(y)()),scope=ordinaryAbsenceScope(r,year(r,y));assert.ok(scope);
+  const a=accepted(r,scope),p=prepareSimplifiedPdf(r,a),q=estimatePdfComparison(r,a);assert.equal(p.status,'prepared');assert.equal(q.status,'calculated');
+  const {capDays,...row}=year(p,y).row;assert.deepEqual(row,oldRow);assert.equal(capDays,row.days);
+  const {monetaryCells,ceilingDays,...trace}=year(p,y).trace;assert.deepEqual(trace,oldTrace);assert.equal(ceilingDays,row.days);
+  assert.equal(monetaryCells.length,sourceRecordsForYear(r,y).earnings.length*monetaryFields.length);
+  assert.equal(p.input.serviceDays,service);assert.equal(p.input.amountServiceDays,amount);
+  assert.equal(q.result.simplified.final,final);assert.equal(q.result.detailed.status,'conditional-calculated');assert.equal(q.result.detailed.calculation.final,detailed);
+  for(const calc of [q.result.simplified,q.result.detailed.calculation])assert.deepEqual(JSON.parse(JSON.stringify(year({years:calc.annual},y))),annual);
+  const other=get(retiredLeaveFixtures.get(y)());
+  for(const rejected of [[],[y],{confirmations:[],legacyYears:[y]},accepted(r,{year:y,rule:'historical-unpaid-leave',sources:annualSourceRefs(r,y)}),accepted(r,{...scope,sources:scope.sources.slice(1)}),accepted(other,ordinaryAbsenceScope(other,year(other,y)))])assert.equal(year(prepareSimplifiedPdf(r,rejected),y).status,'unavailable');
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.throws(()=>privateMakFill(r,a),/Historical unpaid leave scenario/);
+});
+test('phase 272 general 2009 leave keeps bonus and sickness without restoring unpaid days',()=>{
+  const l=historicalLeaveCareer(),w=l.earnings.find(w=>w.start==='2009-01-01');w.bonus=1;
+  l.earnings.push(wage(2009,{serial:52,category:'unpaid',sicknessBenefit:true,start:'2009-03-01',end:'2009-03-05',regular:null,unpaidDays:5}));
+  const r=get(l),p=prepareSimplifiedPdf(r,historicalLeaveConfirmation(r,2009)),e=year(p,2009);
+  assert.equal(p.status,'prepared');assert.equal(e.row.bonus,1);assert.equal(e.row.days,350);assert.equal(e.row.capDays,350);
+  assert.equal(e.trace.recognisedDays,355);assert.equal(e.trace.historicalCeiling,20400*350);assert.equal(p.input.amountServiceDays,7295);
+});
+// Freeze the observed general acceptance set of the 336-case pre-removal audit.
+// Common exact cases: 2000 three gross values x two bonuses, 2007 three
+// gross values x zero bonus, 2009 four gross values x zero bonus.
+test('phase 272 historical leave compatibility matrix',()=>{
+  let count=0;
+  for(const [y,fixture] of retiredLeaveFixtures)for(const gross of [1,100000,600000,1200000,1900000,3600000,7242000])for(const bonus of [0,25000])for(const variant of ['normal','duplicate-ref','negative-workdays','missing-contribution','negative-bonus','absence-money','wrong-count','count-only']){
+    const l=fixture(),w=l.earnings.find(w=>w.start===`${y}-01-01`),i=l.insurance.find(w=>w.start===`${y}-01-01`),a=l.earnings.at(-1);w.regular=gross;w.bonus=bonus;
+    if(variant==='duplicate-ref'){a.page=w.page;a.serial=w.serial;}
+    if(variant==='negative-workdays')i.tenHourWorkdays=-1;
+    if(variant==='missing-contribution')w.paidPensionContribution=null;
+    if(variant==='negative-bonus')w.bonus=-1;
+    if(variant==='absence-money')a.regular=1;
+    if(variant==='wrong-count')a.unpaidDays--;
+    if(variant==='count-only'){a.start=w.start;a.end=w.end;}
+    const expected=(variant==='normal'||variant==='count-only')&&(y===2000?[600000,1200000,1900000].includes(gross):y===2007?variant==='normal'&&[1200000,1900000,3600000].includes(gross):[1200000,1900000,3600000].includes(gross)||gross===7242000&&bonus===0);
+    const r=get(l),entry=year(r,y),scope=ordinaryAbsenceScope(r,entry);
+    assert.equal(!!scope,expected,`${y}/${gross}/${bonus}/${variant}`);
+    const p=prepareSimplifiedPdf(r,historicalLeaveConfirmation(r,y));
+    assert.equal(year(p,y).status,expected?'partial-insurance-baseline':'unavailable',`${y}/${gross}/${bonus}/${variant}`);
+    assert.equal(year(prepareSimplifiedPdf(r,[y]),y).status,'unavailable');
+    if(expected){count++;assert.equal(year(p,y).row.regular,gross);assert.equal(year(p,y).row.bonus,bonus);}
+  }
+  assert.equal(count,32);
 });

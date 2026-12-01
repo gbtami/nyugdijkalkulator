@@ -326,3 +326,62 @@ comparison on these legacy years. The official MÁK export restriction
 remains unchanged, including with all new scopes. Other legacy adapters
 are untouched. No new legal rule, rate, evidence upgrade or release gate
 change; unresolved ORD-27 evidence remains D/U.
+
+## Phase 272 — legacy historical unpaid leave retired
+
+Retire the `historical-unpaid-leave` assumption and its 2000/2007/2009
+fallback. Historical ordinary absence calculations now exclusively use
+`ordinaryAbsencePreparation` and the issued `capped-ordinary-absence` or
+`unidentified-non-earning-absence` scope. Keep `partial-insurance-baseline`
+and the old `historicalUnpaidLeaveScenarioAvailable` diagnostic (for the
+original three years) as stable identifiers; the latter now reflects the
+composed offer. The separate automatic 2013–2019 fallback is unchanged.
+
+### Compatibility audit
+
+Before removal, compare the direct old adapter with the scoped composed
+component on `leave2000Career`, `unidentifiedAbsenceCareer` and
+`historicalLeaveCareer`. For each original insurance geometry, vary regular
+earnings (1, 100000, 600000, 1200000, 1900000, 3600000, 7242000), bonus
+(0, 25000), and eight source variants: normal, duplicate earnings source
+reference, negative insurance ten-hour workday count, missing paid
+contribution, negative bonus, monetary absence, wrong count and count-only
+absence envelope. Observed before removal (336 cases):
+
+| Acceptance | Cases |
+|---|---:|
+| Both, identical row except explicit capDays, identical annual netting | 13 |
+| Legacy only | 26 |
+| Composed only | 19 |
+| Neither | 278 |
+
+All 26 legacy-only samples contain malformed evidence: 13 duplicate
+source references and 13 negative ten-hour workday counts. Do not retain
+those bypasses. The 19 composed-only samples consist of 13 count-only
+and six normal additional-bonus cases, already covered by the existing
+component under its scoped contract. No otherwise well-formed legacy-only
+samples in this matrix; not a proof over all possible input shapes.
+
+Actual legacy checkpoints captured before deletion:
+
+| Year | Regular | Bonus | Divisor | Career entitlement/amount days | Annual net | Valorised net | Simplified/detailed final |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2000 | 600000 | 25000 | 359 | 7298 | 468413 | 4075193 | 213425 |
+| 2007 | 3600000 | 0 | 345 | 7285 | 2303635 | 9776627 | 264580 |
+| 2009 | 3600000 | 0 | 355 | 7295 | 2377302 | 9266723 | 264350 |
+
+Freeze the annual outputs and career finals in both calculation branches,
+including explicit cap days, full monetary accounting, source immutability,
+UI and audit availability, and rejection of missing, partial, stale or
+retired confirmation tokens. The matrix preserves the 32 accepted composed
+cases and rejects all other samples. The unidentified 2007 interval still
+requires its original unresolved-cause hypothesis, now through the scope.
+
+Neither year-only acceptance, `legacyYears`, nor a previously issued token
+with the old rule can authorize the historical absence calculation. The
+private developer CLI's `--confirm-years` does not accept scoped component
+confirmations and consequently no longer authorizes these historical
+cases; the automatic absence comparison remains unchanged. Official MÁK
+export is still blocked with the proper scopes. No new legal rules, rates,
+evidence upgrade, or public gate change; existing ORD-08 and associated
+absence evidence remains D/U. Seven legacy assumption families remain.

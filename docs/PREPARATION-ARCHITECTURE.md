@@ -826,3 +826,14 @@ Low historical wage and same-window-cap discrepancies intentionally remain
 unresolved; malformed references and impossible workday counts cannot
 bypass the composed guards. No change in composition formulas, ORD-27 D/U
 status, official export restrictions or release gates.
+
+### Phase 272 — retire historical unpaid leave
+
+Remove the historical branch of `partialInsuranceBaseline` and its
+legacy assumption ID and UI action. The existing scoped ordinary absence
+component owns capped day/monetary reconciliation, including the 2007
+unidentified interval hypothesis. Preserve result/diagnostic identifiers
+and the separate automatic 2013–2019 fallback. No year-only acceptance
+translation, calculation or legal rule change. The compatibility matrix
+and frozen reference outcomes are in LEGACY-RETIREMENT phase 272; the
+same historical export and public gates remain.

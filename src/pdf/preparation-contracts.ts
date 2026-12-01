@@ -22,7 +22,7 @@ function refKeys(refs:readonly PreparationSourceRef[]):string[]|undefined {
 /** Stable IDs for legacy assumptions, not legal rule IDs or calendar-year permissions.
  * Each legacy adapter still requires all of its own evidence. */
 export type LegacyAssumptionRule = 'ekho'|'concurrent-mandate'|
-  'cooperative'|'historical-unpaid-leave'|'missing-earnings'|'sequential-1996'|'mixed-1998'|'jenyi-sickness';
+  'cooperative'|'missing-earnings'|'sequential-1996'|'mixed-1998'|'jenyi-sickness';
 export interface AssumptionScope {
   readonly year:number;
   readonly rule:string;

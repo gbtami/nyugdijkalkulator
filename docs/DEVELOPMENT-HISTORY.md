@@ -949,3 +949,14 @@ minimum/cap/identity guards. Existing supported composed cases retain
 calculation results; the old-only well-formed cases are explicitly
 unresolved. Eight legacy rule IDs remain. See LEGACY-RETIREMENT phase 271.
 No legal evidence upgrade or public/official-export gate changes.
+
+### Phase 272 — retire legacy historical unpaid leave
+
+Pre-removal comparison of 336 synthetic variants: 13 common identical
+annual calculations, 26 legacy-only malformed records, 19 composed-only
+existing supported bonus/count-only records, 278 neither. Freeze the
+2000/2007/2009 legacy checkpoints and retire the historical opt-in branch
+and acceptance ID in favor of exact component scopes. Keep the separate
+automatic 2013–2019 fallback, diagnostic names and all evidence/release
+restrictions. Seven legacy assumption families remain. See
+LEGACY-RETIREMENT and PARTIAL-INSURANCE.

@@ -598,3 +598,16 @@ Modern/early unidentified intervals, other-work classification, unexplained
 residual service deficits, and combined overlapping wage payments with
 absences remain outside this extension. Evidence D/U, independent validation
 and public release gates unchanged.
+
+## Phase 272 — retire the historical opt-in fallback
+
+The original phase 168/170/222 year-only historical scenarios (2009, 2007,
+2000) are superseded by `ordinaryAbsencePreparation`, with explicit
+`capped-ordinary-absence` or `unidentified-non-earning-absence` acceptance.
+See [LEGACY-RETIREMENT](LEGACY-RETIREMENT.md#phase-272--legacy-historical-unpaid-leave-retired)
+for the pre-removal compatibility matrix and frozen calculations. No
+legal rate, paid-day definition, statutory eligibility hypothesis, release
+gate or evidence classification changes here. The old diagnostic name
+now reflects the scoped offer; the former assumption ID and year-only UI
+action are removed. The separate automatic 2013–2019 path is not retired
+in this phase. All capped cases continue to withhold official-form export.
