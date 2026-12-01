@@ -960,3 +960,14 @@ and acceptance ID in favor of exact component scopes. Keep the separate
 automatic 2013–2019 fallback, diagnostic names and all evidence/release
 restrictions. Seven legacy assumption families remain. See
 LEGACY-RETIREMENT and PARTIAL-INSURANCE.
+
+### Phase 273 — distinct overlapping mandate payment envelopes
+
+Generalize payment-only ordinary mandates in standalone and mixed
+preparation without adding insurance or earning days. Require an exact
+record-scoped distinct-payment hypothesis and common ordinary owner for
+all overlapping pairs, with distinct windows and no mandate insurance or
+absence intersection. Compare original 1997/98 legacy histories and a
+minimum-compliant 2006 variant; retain low-wage, ambiguous and historical
+cap restrictions. No new legal rules or legacy retirement. See
+CONTRACTUAL-ELIGIBILITY, PREPARATION-ARCHITECTURE and LEGACY-RETIREMENT.

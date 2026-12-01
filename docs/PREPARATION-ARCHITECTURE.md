@@ -837,3 +837,17 @@ and the separate automatic 2013–2019 fallback. No year-only acceptance
 translation, calculation or legal rule change. The compatibility matrix
 and frozen reference outcomes are in LEGACY-RETIREMENT phase 272; the
 same historical export and public gates remain.
+
+### Phase 273 — overlapping ordinary mandate payment envelopes
+
+Share `overlappingMandatePaymentScope` between standalone mandate and
+mixed-regime preparation. Test every overlapping pair of ordinary mandate
+payment records for distinct reporting windows, unique common ordinary
+insurance ownership, and no competing mandate insurance or absence.
+The scope contains the affected earnings and owning insurance references
+once each, alongside the existing annual, timing, and cap scopes. A
+non-overlapping input requires no new scope. Preserve the existing day
+calculation and original monetary cells, and disclose the extra hypothesis
+before and after confirmation. No same-window group, separate insured
+mandate overlap or absence-envelope extension for special payments.
+See CONTRACTUAL-ELIGIBILITY and LEGACY-RETIREMENT phase 273.

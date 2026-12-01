@@ -385,3 +385,23 @@ cases; the automatic absence comparison remains unchanged. Official MÁK
 export is still blocked with the proper scopes. No new legal rules, rates,
 evidence upgrade, or public gate change; existing ORD-08 and associated
 absence evidence remains D/U. Seven legacy assumption families remain.
+
+## Phase 273 — overlapping payment-only mandate migration
+
+The original 1997 and 1998 `concurrentMandateCareer` overlapping-payment
+fixtures now have numerically equivalent composed replacements; the 2006
+fixture also has an equivalent composed result when ordinary earnings are
+raised from HUF 600,000 to HUF 900,000 to meet the existing minimum screen.
+The untouched low-pay 2006 legacy case remains unmatched. Compare annual
+netting, divisor, both service totals and both final calculations, not
+identical deduction markers or acceptance contracts. The new composed
+alternative requires `distinct-overlapping-mandate-payments` in addition
+to the existing scopes; it does not translate old year-only acceptance.
+The same shared component supports mixed payment-only ordinary mandate/EKHO
+and EFO combinations in their existing regimes. The original 2011 EKHO
+fixture remains unmatched (other-work label, unmatched wage anchor and
+absence overlaps); 2010 mandate and 2012/13 EKHO blockers remain. Keep all
+seven remaining legacy adapters, including their separate acceptance
+contracts, until their compatibility and evidence audits justify retirement.
+The phase 264 reporting-window caveat, conservative minimum guard, and
+all legal/export/release restrictions remain. Synthetic tests only.

@@ -279,3 +279,30 @@ Overlapping recognised periods, competing payment envelopes, missing or
 partial recognition, floor exceptions, absent wage foundation and
 ambiguous registration/base fields remain blocked. Synthetic validation
 only; no new authentic document or independent award comparison.
+
+## Phase 273 — distinct overlapping ordinary mandate payment envelopes
+
+This is a conditional payment-identity extension, not a new statutory
+interpretation. Reuse the historical reporting-window/annual ceiling
+analysis from phase 264 and the existing mandate eligibility, contribution,
+and paid-day hypotheses. Different reporting intervals do not establish
+that two payments are additive rather than corrections, or that each
+reported period is a separate insurance relationship.
+
+For 1997–2026, `overlappingMandatePaymentScope` permits two or more ordinary
+`contractor` payment-only records with different overlapping windows when
+each overlapping pair is contained in the same unique ordinary insurance
+period, does not intersect separately reported mandate insurance, and does
+not cover an absence. All other monetary, minimum-wage, recognition,
+contribution and timing guards remain in force. Require the additional
+`distinct-overlapping-mandate-payments` scope, including the owning insurance
+and all affected earnings records. Account for each original base once;
+add no divisor, entitlement, amount-service or ceiling days. Keep the
+shared annual cap and independent reporting-window excess confirmation from
+phase 264. A 2020 window crossing July 1 is still unresolved. Identical
+windows, overlapping independently insured mandate periods, pre-1997
+mandate overlaps, long-term mandate payment overlaps, cross-owner windows
+and special payments spanning absences remain outside the extension.
+The mixed path retains its existing separate-category insurance overlap
+support; it does not extend the new payment hypothesis to long-term mandates.
+No legal evidence upgrade, new legal source, or change in export/release gates.

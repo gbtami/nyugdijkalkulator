@@ -6849,7 +6849,7 @@ for(const y of [1997,1998,2006])test(`legacy retirement audit: mandate common di
   assert.equal(old.trace.annualLimit,next.trace.historicalCeiling);
 });
 for(const [y,rule,fixture,legacy,composed] of [
-  ...[1997,1998,2006].map(y=>[y,'concurrent-mandate',()=>concurrentMandateCareer(y),concurrentMandateScenario,composedMandatePreparation]),
+  [2006,'concurrent-mandate',()=>concurrentMandateCareer(2006),concurrentMandateScenario,composedMandatePreparation],
   [2010,'concurrent-mandate',mixed2010Career,concurrentMandateScenario,composedMandatePreparation],
   [2011,'ekho',mixedEkho2011Career,ekhoScenario,composedEkhoPreparation],
   [2012,'ekho',cappedEkhoCareer,ekhoScenario,composedEkhoPreparation],
@@ -7689,4 +7689,84 @@ test('phase 272 historical leave compatibility matrix',()=>{
     if(expected){count++;assert.equal(year(p,y).row.regular,gross);assert.equal(year(p,y).row.bonus,bonus);}
   }
   assert.equal(count,32);
+});
+
+// Phase 273: overlap of payment-only mandate envelopes does not add days.
+for(const y of [1997,1998,2006])test(`phase 273 legacy overlapping mandate equivalence ${y}`,()=>{
+  const l=concurrentMandateCareer(y);
+  if(y===2006)l.earnings.find(w=>w.start==='2006-01-01').regular=900000;
+  const r=get(l),{old,next}=auditComparable(r,y,'concurrent-mandate',concurrentMandateScenario,composedMandatePreparation);
+  assert.equal(old.trace.mandateBase,next.trace.mandateBase);
+  assert.equal(next.trace.overlappingMandatePayments,2);
+  const scope=next.scopes.find(s=>s.rule==='distinct-overlapping-mandate-payments');assert.ok(scope);
+  assert.equal(scope.sources.filter(s=>s.table==='insurance').length,1);
+  assert.equal(scope.sources.filter(s=>s.table==='earnings').length,2);
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...next.scopes.filter(s=>s!==scope))),y).status,'unavailable');
+});
+for(const y of [2006,2012,2018,2020,2021,2026])test(`phase 273 mixed overlap ${y}`,()=>{
+  const l=mixedRegimeCareer(y,['contractor','ekho']),m=l.earnings.find(e=>e.category==='contractor');
+  // Use smaller historical wage/EKHO bases to fit both the historical annual and window screens.
+  if(y===2006||y===2012) {
+    l.earnings.find(e=>e.category==='employee'&&e.start===`${y}-01-01`).regular=1800000;
+    const e=l.earnings.find(e=>e.category==='ekho');e.contributionBase=400000;e.paidPensionContribution=y===2006?16000:15600;
+  }
+  l.earnings.push({...m,serial:98,start:`${y}-03-05`,end:`${y}-03-20`,contributionBase:100000,paidPensionContribution:10000});
+  const r=get(l),c=composedMixedRegimePreparation(r,year(r,y));assert.ok(c,JSON.stringify(year(r,y).issues));
+  assert.equal(c.trace.overlappingMandatePayments,2);assert.equal(c.trace.mandateBase,350000);
+  const scope=c.scopes.find(s=>s.rule==='distinct-overlapping-mandate-payments');assert.ok(scope);
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.ok(p.assumptions.includes('confirmed-distinct-overlapping-mandate-payments'));
+  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s!==scope))),y).status,'unavailable');
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.throws(()=>privateMakFill(r,a),/scenario not (representable|independently verified)/);
+  if(y===2020)assert.equal(c.trace.oldLawBase,350000);
+});
+for(const [name,mutate] of [
+  ['same window', (l,m,n)=>{n.start=m.start;n.end=m.end;}],
+  ['duplicate reference', (l,m,n)=>{n.serial=m.serial;}],
+  ['uncovered', (l,m,n)=>{n.end='2026-03-20';}],
+  ['separate insurance', (l,m,n)=>{l.insurance.push(insurance(m,{category:'contractor'}));}],
+  ['crossing 2020 transition', (l,m,n)=>{m.start='2020-06-20';m.end='2020-06-30';n.start='2020-06-25';n.end='2020-07-03';}],
+])test(`phase 273 mixed overlap rejects ${name}`,()=>{
+  const l=mixedRegimeCareer(2020,['contractor','ekho']),m=l.earnings.find(e=>e.category==='contractor'),n={...m,serial:98,start:'2020-03-05',end:'2020-03-20',contributionBase:100000};
+  l.earnings.push(n);mutate(l,m,n);const r=get(l);assert.equal(composedMixedRegimePreparation(r,year(r,2020)),undefined);
+});
+test('phase 273 overlap offer discloses distinct payment assumption before and after acceptance',async()=>{
+  const l=concurrentMandateCareer(1998),r=get(l),view=await renderPreview(r);
+  assert.match(previewText(view),/Az átfedő megbízási időszakokra közölt alapokat külön kifizetésnek tekintjük/);
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent==='1998: megbízás feltételes számítása');assert.ok(action);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/Az átfedő megbízási időszakokra közölt alapokat külön kifizetésnek tekintjük/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+test('phase 273 historical annual cap remains binding across overlapping payment windows',()=>{
+  const l=concurrentMandateCareer(1998),w=l.earnings.find(e=>e.start==='1998-01-01');
+  w.regular=4290*365-150000;
+  let r=get(l),c=composedMandatePreparation(r,year(r,1998));assert.ok(c);assert.equal(c.row.regular,4290*365);assert.equal(c.row.capDays,365);
+  w.regular++;r=get(l);assert.equal(composedMandatePreparation(r,year(r,1998)),undefined);
+});
+test('phase 273 reporting-window excess needs its own scope alongside distinct overlaps',()=>{
+  const l=concurrentMandateCareer(1998),m=l.earnings.at(-1);
+  Object.assign(m,{start:'1998-03-01',end:'1998-03-01'});
+  const r=get(l),c=composedMandatePreparation(r,year(r,1998));assert.ok(c);assert.equal(c.trace.mandateWindowExcesses[0].windowReference,4290);
+  for(const rule of ['distinct-overlapping-mandate-payments','mandate-reporting-window-ceiling']) {
+    assert.ok(c.scopes.some(s=>s.rule===rule));assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(s=>s.rule!==rule))),1998).status,'unavailable');
+  }
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,...c.scopes)).status,'prepared');
+});
+test('phase 273 three distinct nested mandate envelopes have one unique scope per source',()=>{
+  const l=concurrentMandateCareer(1998),m=l.earnings.at(-1);
+  l.earnings.push({...m,serial:98,start:'1998-03-15',end:'1998-03-20',contributionBase:20000,paidPensionContribution:1400});
+  const r=get(l),c=composedMandatePreparation(r,year(r,1998));assert.ok(c);assert.equal(c.trace.overlappingMandatePayments,3);assert.equal(c.trace.mandateBase,170000);assert.equal(c.row.days,365);
+  const scope=c.scopes.find(s=>s.rule==='distinct-overlapping-mandate-payments');assert.equal(scope.sources.length,4);
+  const a=estimatePdfComparison(r,accepted(r,...c.scopes));assert.equal(a.status,'calculated');
+  l.earnings.reverse();const reversed=get(l),d=composedMandatePreparation(reversed,year(reversed,1998));assert.ok(d);assert.deepEqual(estimatePdfComparison(reversed,accepted(reversed,...d.scopes)).result,a.result);
+});
+for(const family of ['mandate','mixed'])test(`phase 273 ${family} overlapping payments still exclude absences`,()=>{
+  const l=family==='mandate'?wageAbsenceCareer(2018,'leave','mandate'):phase268Career(2018,'leave','mixed'),prepare=family==='mandate'?composedMandatePreparation:composedMixedRegimePreparation;
+  const m=l.earnings.find(e=>e.category==='contractor'),n={...m,serial:998,start:'2018-06-15',end:'2018-07-10',contributionBase:20000};l.earnings.push(n);
+  let r=get(l),c=prepare(r,year(r,2018));assert.ok(c);assert.equal(c.row.days,355);assert.equal(c.trace.overlappingMandatePayments,2);
+  n.end='2018-10-05';r=get(l);assert.equal(prepare(r,year(r,2018)),undefined);
 });
