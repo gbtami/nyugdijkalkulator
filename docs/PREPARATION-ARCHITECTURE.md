@@ -797,3 +797,18 @@ records, ambiguous coverage, absences in grouped years and all existing
 family restrictions still fail closed. No synthetic source row or annual
 netting change; no evidence or release promotion. See OVERLAPPING-EARNINGS
 phase 269 and LEGACY-RETIREMENT.
+
+### Phase 270 — additional wage envelopes spanning exact absences
+
+Permit a money-only extra within one uniquely matched ordinary insurance
+owner to span reconciled absence dates under the additional
+`distinct-wage-absence-envelope` scope. Require a nonempty paid part of the
+envelope; in capped years screen the extra against its reduced paid-window
+reference without allocating money to dates. Anchor minimum/floor, unique
+paid-day reconciliation and reduced shared annual ceiling stay unchanged.
+All five callers pass the new scope and affected-count trace through to the
+Hungarian confirmation and accepted result. A mandate `unpaid-unmatched`
+diagnostic may pass only with a reconciled wage group or existing scoped
+unidentified absence path; other special-payment and ownership guards
+remain. Same-window groups with absences and cross-owner spanning extras
+are not generalized. See OVERLAPPING-EARNINGS phase 270; D/U unchanged.

@@ -72,7 +72,7 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
   const regime=pre1997?pre1997StandardMandateWindow(year):ordinaryRegimeForYear(year,modern?'standard-unified-insured':'standard-insured-mandate');
   if(year<1988||year>2026||regime?.from!==(year===2020?'2020-07-01':year===2010?'2010-01-11':`${year}-01-01`)||regime.to!==`${year}-12-31`||(!pre1997&&!capped&&regime.rateTenths!==(modern?185:170))||
     !review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&!((pre1997||hasLongTerm)&&reconciledConcurrentService(review,true)))||entry.conditionalSources.length||
-    issues.some(i=>!['contractual-coverage-unconfirmed','insured-income-regime','contribution-base','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','partial-document-year','missing-earnings','overlapping-earnings',...(capped?['mixed-ceiling']:[]),...(transition?['early-ceiling']:[]),...(unidentified.length?unidentifiedAbsenceIssues:[])].includes(i)))return;
+    issues.some(i=>!['contractual-coverage-unconfirmed','insured-income-regime','contribution-base','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','partial-document-year','missing-earnings','overlapping-earnings',...(absences.length?['unpaid-unmatched']:[]),...(capped?['mixed-ceiling']:[]),...(transition?['early-ceiling']:[]),...(unidentified.length?unidentifiedAbsenceIssues:[])].includes(i)))return;
   const wages=earnings.filter(r=>r.category==='employee'),mandates=earnings.filter(mandateCategory);
   const ordinaryInsurance=insurance.filter(i=>i.category==='employee'),mandateInsurance=insurance.filter(mandateCategory);
   if(!mandates.length||ordinaryInsurance.length>wages.length||ordinaryInsurance.length+mandateInsurance.length!==insurance.length||(!mandateInsurance.length&&!issues.includes('contractual-coverage-unconfirmed'))||wages.length+absences.length+mandates.length!==earnings.length||
@@ -82,6 +82,9 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
     wages.some(w=>absenceHint(w)||!emptyOrZero(w.unpaidDays)||((capped||transition)&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!ordinaryAbsenceKind(a)&&!unidentified.includes(a)))return;
   const wageGroup=wages.length>ordinaryInsurance.length?distinctOverlappingWages(year,ordinaryInsurance,wages,absences):undefined;
   if(wages.length!==ordinaryInsurance.length&&!wageGroup)return;
+  // The parser cannot assign an absence to one earnings row when a distinct
+  // extra covers it. Require the reconciled relationship-level wage group.
+  if(issues.includes('unpaid-unmatched')&&!unidentified.length&&!wageGroup)return;
   const allOrdered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
   if(!pre1997&&!hasLongTerm&&allOrdered.some((i,k)=>k>0&&i.start<=allOrdered[k-1]!.end))return;
   // The new overlap path only accepts fully recognised, absence-free records.
@@ -213,7 +216,7 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
   if(pre1997||capped||transition)scopes.push({year,rule:'composed-mandate-historical-standard',sources:annualSourceRefs(review,year)});
   if(timingSources.length)scopes.push({year,rule:'composed-mandate-2020-timing',sources:timingSources});
   if(floorSources.length)scopes.push({year,rule:'composed-mandate-ordinary-floor',sources:floorSources});
-  if(wageGroup) {scopes.push(wageGroup.scope);if(wageGroup.sameWindowScope)scopes.push(wageGroup.sameWindowScope);if(wageGroup.absenceScope)scopes.push(wageGroup.absenceScope);}
+  if(wageGroup) {scopes.push(wageGroup.scope);if(wageGroup.sameWindowScope)scopes.push(wageGroup.sameWindowScope);if(wageGroup.absenceScope)scopes.push(wageGroup.absenceScope);if(wageGroup.absenceEnvelopeScope)scopes.push(wageGroup.absenceEnvelopeScope);}
   if(unidentified.length)scopes.push(unidentifiedAbsenceScope(review,year));
   if(scopes.some(s=>!preparationScopeValid(review,s)))return;
   return {row:{year,regular:ledger.totals.regular,bonus:ledger.totals.bonus,exempt:ledger.totals.exempt,days,...(cap?{capAlreadyApplied:true,capDays:cap.ceilingDays}:hybrid?{capAlreadyApplied:true}:{})},

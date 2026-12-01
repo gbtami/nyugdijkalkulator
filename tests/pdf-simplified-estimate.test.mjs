@@ -7320,7 +7320,7 @@ for(const [y,kind,family] of [
   assert.throws(()=>privateMakFill(r,a),/(Overlapping wage|Concurrent mandate|EKHO) scenario/);assert.deepEqual(r,copy);
 });
 for(const [name,mutate] of [
-  ['extra touches absence',l=>l.earnings.find(w=>w.serial===986).end='2012-10-01'],
+  ['extra entirely within absence',l=>Object.assign(l.earnings.find(w=>w.serial===986),{start:'2012-10-01',end:'2012-10-10'})],
   ['unreconciled recognition',l=>{l.insurance.find(i=>i.start==='2012-01-01').recognisedDays--;resetComposedService(l);}],
   ['count-only absence',l=>l.earnings.find(w=>w.serial===990).end='2012-10-11'],
   ['monetary absence',l=>l.earnings.find(w=>w.serial===990).regular=1],
@@ -7410,7 +7410,7 @@ for(const family of ['efo','mixed'])for(const [y,kind] of [[2010,null],[2012,'un
   assert.throws(()=>privateMakFill(r,a));
 });
 for(const family of ['efo','mixed'])for(const [name,mutate] of [
-  ['extra crosses leave',l=>l.earnings.find(e=>e.serial===986).end='2012-10-01'],
+  ['extra entirely within leave',l=>Object.assign(l.earnings.find(e=>e.serial===986),{start:'2012-10-01',end:'2012-10-10'})],
   ['EFO crosses leave',l=>Object.assign(l.earnings.find(e=>e.serial===995),{start:'2012-10-01',end:'2012-10-02'})],
   ['duplicate anchor',l=>Object.assign(l.earnings.find(e=>e.serial===986),{start:'2012-01-01',end:'2012-12-31'})],
   ['low anchor',l=>l.earnings.find(e=>e.start==='2012-01-01').regular=100],
@@ -7530,5 +7530,68 @@ test('phase 269 same-window offer discloses group minimum and accepts separate s
   const r=get(sameWindowCareer(2018)),view=await renderPreview(r),button=previewFind(view,n=>n.tag==='button'&&n.textContent==='2018: átfedő munkabérek – külön kifizetések');assert.ok(button);assert.match(previewText(view),/A minimálbért az összegükhöz mérjük/);
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {button.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2018/);assert.match(previewText(view.replacement),/A minimálbért az összegükhöz mérjük/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Phase 270: a separately confirmed, money-only additional wage payment
+// may span exact reconciled absences of its unique ordinary owner.
+const wageEnvelopeRule='distinct-wage-absence-envelope';
+const phase270Prepare={...wageAbsencePrepare,...phase268Prepare};
+function wageEnvelopeCareer(y,kind,family) {
+  const l=['efo','mixed'].includes(family)?phase268Career(y,kind,family):wageAbsenceCareer(y,kind,family);
+  Object.assign(l.earnings.find(w=>w.serial===986),{start:`${y}-09-20`,end:`${y}-10-10`});
+  return l;
+}
+for(const family of ['ordinary','mandate','ekho','efo','mixed'])for(const [y,kind] of [[2012,'unknown'],[2018,'leave'],[2024,'sickness']])test(`phase 270 ${family} ${y} ${kind} payment envelope`,()=>{
+  const l=wageEnvelopeCareer(y,kind,family),r=get(l),entry=year(r,y),prepare=phase270Prepare[family],c=prepare(r,entry);
+  assert.ok(c,JSON.stringify(entry.issues));
+  const reference=get(['efo','mixed'].includes(family)?phase268Career(y,kind,family):wageAbsenceCareer(y,kind,family)),d=prepare(reference,year(reference,y));
+  assert.ok(d);assert.deepEqual(c.row,d.row);
+  assert.equal(c.trace.wageAbsences.spanningPayments,1);
+  assert.equal(c.trace.monetaryCells.length,entry.sources.length*monetaryFields.length);
+  assert.equal(c.trace.monetaryCells.find(x=>x.source.serial===986&&x.source.field==='regular').value,100000);
+  const scope=c.scopes.find(s=>s.rule===wageEnvelopeRule);assert.ok(scope);
+  for(const serial of [986,990])assert.ok(scope.sources.some(s=>s.table==='earnings'&&s.serial===serial));
+  assert.ok(scope.sources.some(s=>s.table==='insurance'));
+  for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(t=>t!==s))),y).status,'unavailable',s.rule);
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.deepEqual(year(p,y).row,c.row);
+  assert.ok(p.assumptions.includes('confirmed-distinct-wage-absence-envelope'));
+  assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  const v=estimatePdfComparison(r,a),w=estimatePdfComparison(reference,accepted(reference,...d.scopes));assert.equal(v.status,'calculated');assert.equal(w.status,'calculated');
+  assert.deepEqual(v.result.simplified,w.result.simplified);assert.deepEqual(v.result.detailed.calculation,w.result.detailed.calculation);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,a));
+});
+test('phase 270 reduced paid-window cap is a conservative screen, not an allocation',()=>{
+  const l=wageEnvelopeCareer(2012,'leave','ordinary'),w=l.earnings.find(e=>e.serial===986);
+  // September 20–30: eleven paid days; October 1–10: ten leave days.
+  w.regular=11*21700;
+  let r=get(l),c=composedOverlappingWagePreparation(r,year(r,2012));assert.ok(c);assert.equal(c.row.days,356);assert.equal(c.trace.annualLimit,356*21700);
+  w.regular++;r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2012)),undefined);
+});
+test('phase 270 multiple reconciled absence intersections do not supply paid days',()=>{
+  const l=wageEnvelopeCareer(2012,'leave','ordinary'),w=l.earnings.find(e=>e.serial===986);
+  l.earnings.push(wage(2012,{serial:994,category:'unpaid',sicknessBenefit:true,start:'2012-09-20',end:'2012-09-29',regular:null,unpaidDays:10}));
+  w.regular=21700;let r=get(l),c=composedOverlappingWagePreparation(r,year(r,2012));assert.ok(c);assert.equal(c.row.days,346);
+  assert.deepEqual(c.trace.wageAbsences,{leaveDays:10,sicknessDays:10,spanningPayments:1});
+  w.regular++;r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2012)),undefined);
+  w.regular=1;w.start='2012-10-01';r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2012)),undefined);
+});
+test('phase 270 extra crossing absence and adjacent owners remains unresolved',()=>{
+  const l=wageEnvelopeCareer(2012,'leave','ordinary'),w=l.earnings.find(e=>e.start==='2012-01-01'),i=l.insurance.find(e=>e.start===w.start);
+  Object.assign(w,{end:'2012-09-30',regular:2700000});Object.assign(i,{end:w.end,recognisedDays:274});
+  const second=wage(2012,{serial:993,start:'2012-10-01',regular:900000,paidPensionContribution:90000});l.earnings.push(second);l.insurance.push(insurance(second,{recognisedDays:82}));resetComposedService(l);
+  const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2012)),undefined);
+});
+test('phase 270 exact-window group with absence remains unresolved',()=>{
+  const l=wageEnvelopeCareer(2018,'leave','ordinary');Object.assign(l.earnings.find(e=>e.serial===986),{start:'2018-01-01',end:'2018-12-31'});
+  const r=get(l);assert.equal(composedOverlappingWagePreparation(r,year(r,2018)),undefined);
+});
+for(const family of ['ordinary','mandate','ekho','efo','mixed'])test(`phase 270 ${family} UI discloses envelope scope before and after acceptance`,async()=>{
+  const r=get(wageEnvelopeCareer(2012,'leave',family)),view=await renderPreview(r);
+  const label={ordinary:'átfedő munkabérek – külön kifizetések',mandate:'megbízás feltételes számítása',ekho:'EKHO feltételes számítása',efo:'EFO feltételes számítása',mixed:'vegyes keresetek feltételes számítása'}[family];
+  const action=previewFind(view,n=>n.tag==='button'&&n.textContent.startsWith('2012: ')&&n.textContent.includes(label));assert.ok(action,previewText(view));
+  assert.match(previewText(view),/közlési időszaka nem igazolja a kereset napjait/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/Feltételes számítás: 2012/);assert.match(previewText(view.replacement),/közlési időszaka nem igazolja a kereset napjait/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

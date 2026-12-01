@@ -14,7 +14,8 @@ const special=(r:SourceRow)=>r.benefitKind||r.sicknessBenefit||r.accidentSicknes
 export const distinctWageRule='distinct-overlapping-wage-payments';
 export const sameWindowWageRule='distinct-wage-same-window';
 export const distinctWageAbsenceRule='distinct-wage-exact-absences';
-export interface DistinctWageAbsenceTrace {leaveDays:number;sicknessDays:number}
+export const distinctWageAbsenceEnvelopeRule='distinct-wage-absence-envelope';
+export interface DistinctWageAbsenceTrace {leaveDays:number;sicknessDays:number;spanningPayments?:number}
 
 /** Exact matched wage group for each disjoint ordinary relationship
  * establishes day evidence; multiple exact matches require no absences and
@@ -63,10 +64,19 @@ export function distinctOverlappingWages(year:number,insurance:readonly Insuranc
   }
   if(usedAbsences.size!==absences.length||!combinedOrdinaryMinimum(year,ordered,anchors.reduce((n,w)=>n+w.regular!,0)))return;
   const extras=wages.filter(w=>!anchors.includes(w)),decisions:AccountedMonetaryCell[]=[];
-  // No inferred earning dates within an extra reporting envelope. The
-  // anchor can reconcile its own absences, but a second payment covering
-  // those dates would need separate evidence of its paid days.
-  if(extras.some(w=>absences.some(a=>overlaps(w,a))))return;
+  // The anchor, not a money-only extra, establishes paid days. An extra
+  // spanning an exact absence can be additive money only under a separate
+  // hypothesis, with one owner and a nonempty paid part of its envelope.
+  // Do not infer a payment date or allocate any amount to particular days.
+  const spanning=extras.filter(w=>absences.some(a=>overlaps(w,a)));
+  for(const w of spanning) {
+    const owners=ordered.filter(i=>i.start<=w.start&&i.end>=w.end);
+    if(owners.length!==1)return;
+    // Absences have already been exactly reconciled and are disjoint.
+    const excluded=absences.filter(a=>overlaps(w,a)).reduce((n,a)=>n+inclusiveSpan({start:a.start>w.start?a.start:w.start,end:a.end<w.end?a.end:w.end}),0);
+    const paidWindowDays=inclusiveSpan(w)-excluded;
+    if(paidWindowDays<=0||dailyLimit!==null&&w.regular!>dailyLimit*paidWindowDays)return;
+  }
   for(const w of extras) {
     const ledger=ordinaryGrossAccounting(year,w,[]);
     if(!ledger)return;
@@ -74,8 +84,11 @@ export function distinctOverlappingWages(year:number,insurance:readonly Insuranc
   }
   const scope:AssumptionScope={year,rule:distinctWageRule,sources:[...insurance.map(({page,serial})=>({table:'insurance' as const,page,serial})),...wages.map(({page,serial})=>({table:'earnings' as const,page,serial}))]};
   const absenceScope:AssumptionScope|undefined=absences.length?{year,rule:distinctWageAbsenceRule,sources:[...scope.sources,...absences.map(({page,serial})=>({table:'earnings' as const,page,serial}))]}:undefined;
+  // The hypothesis depends on the matched anchors, all relevant absence
+  // records and the extra payment ledger; retain the complete wage scope.
+  const absenceEnvelopeScope:AssumptionScope|undefined=spanning.length?{year,rule:distinctWageAbsenceEnvelopeRule,sources:absenceScope!.sources}:undefined;
   const sameWindowScope:AssumptionScope|undefined=sameWindowGroups?{year,rule:sameWindowWageRule,sources:sameWindowSources}:undefined;
-  return {anchors,components,extras,decisions,sameWindowScope,sameWindowGroups,absenceScope,absenceTrace:absences.length?{leaveDays,sicknessDays}:undefined,extraRegular:extras.reduce((n,w)=>n+w.regular!,0),overlapDays:coverage.overlappingEarningsDays,scope};
+  return {anchors,components,extras,decisions,sameWindowScope,sameWindowGroups,absenceScope,absenceEnvelopeScope,absenceTrace:absences.length?{leaveDays,sicknessDays,...(spanning.length?{spanningPayments:spanning.length}:{})}:undefined,extraRegular:extras.reduce((n,w)=>n+w.regular!,0),overlapDays:coverage.overlappingEarningsDays,scope};
 }
 
 export function composedOverlappingWagePreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:OverlappingWageTrace;scopes:AssumptionScope[]}|undefined {
@@ -104,6 +117,7 @@ export function composedOverlappingWagePreparation(review:RegistryReview,entry:A
   const scopes=[group.scope];
   if(group.sameWindowScope)scopes.push(group.sameWindowScope);
   if(group.absenceScope)scopes.push(group.absenceScope);
+  if(group.absenceEnvelopeScope)scopes.push(group.absenceEnvelopeScope);
   if(unidentified.length)scopes.push(unidentifiedAbsenceScope(review,year));
   if(cap)scopes.push({year,rule:'distinct-wage-historical-ceiling',sources:annualSourceRefs(review,year)});
   if(floorSources.length)scopes.push({year,rule:'distinct-wage-ordinary-floor',sources:floorSources});

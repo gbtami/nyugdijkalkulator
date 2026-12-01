@@ -240,3 +240,16 @@ boundary audit is complete. Same-window groups with any absence in that year
 remain unsupported, so the 2013 EKHO fixture is still pending. No new legal
 rule or release change. Next: payment envelopes spanning absence dates.
 See OVERLAPPING-EARNINGS phase 269 for scope and exclusions.
+
+## Phase 270 — payment reporting envelopes and absences
+
+The shared wage component can now accept distinct extra ordinary wage money
+spanning exactly reconciled absences of one uniquely matched relationship,
+with an additional scope, nonempty paid-window and reduced historical
+window screens. Equivalent-money/day synthetic comparisons pass across all
+five families. This does not resolve the original 2010 mandate or 2011–2013
+EKHO legacy conflicts: bonus/special payment overlaps, nonmatching or
+same-window anchors with absences and inconsistent recognition remain
+independent blockers. No adapter removed; the 2002/2003/2019 overlapping
+wage family is still the next retirement candidate, subject to acceptance
+and broader boundary audit. See OVERLAPPING-EARNINGS phase 270.

@@ -925,3 +925,15 @@ include all original source cells and modern floor refs. Synthetic 2003
 legacy numerical parity and family-wide reference comparisons. No new
 statutory rates, legal interpretation, adapter removal, evidence promotion
 or release change. See OVERLAPPING-EARNINGS and LEGACY-RETIREMENT.
+
+### Phase 270 — additional wage reports spanning exact absences
+
+Extend the existing exact-absence wage group to distinct money-only extras
+spanning reconciled absence dates of one owner, with an additional record
+scope, a nonempty paid window and conservative reduced historical window
+screen. Keep minimum/floor, service, annual cap, special-family and export
+guards. Test all five callers against equivalent independent synthetic
+references, missing acceptance, historical one-forint boundaries, multiple
+absence intersections and confirmation UI. No new statutory formula, source
+identity proof, release promotion or legacy removal. See OVERLAPPING-EARNINGS
+and LEGACY-RETIREMENT.

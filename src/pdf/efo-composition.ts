@@ -106,7 +106,7 @@ export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview)
   const ledger=accountMonetaryCells(earnings,decisions);
   if(ledger.status!=='complete'||ledger.totals.regular+ledger.totals.bonus+ledger.totals.exempt>1e12)return;
   const scopes:AssumptionScope[]=[{year,rule:'composed-efo-netting',sources:annualSourceRefs(review,year)}];
-  if(wageGroup) {scopes.push(wageGroup.scope);if(wageGroup.sameWindowScope)scopes.push(wageGroup.sameWindowScope);if(wageGroup.absenceScope)scopes.push(wageGroup.absenceScope);}
+  if(wageGroup) {scopes.push(wageGroup.scope);if(wageGroup.sameWindowScope)scopes.push(wageGroup.sameWindowScope);if(wageGroup.absenceScope)scopes.push(wageGroup.absenceScope);if(wageGroup.absenceEnvelopeScope)scopes.push(wageGroup.absenceEnvelopeScope);}
   if(unidentified.length)scopes.push(unidentifiedAbsenceScope(review,year));
   if(historicalCeiling)scopes.push({year,rule:'composed-efo-historical-ceiling',sources:annualSourceRefs(review,year)});
   if(additionalSources.length)scopes.push({year,rule:'composed-efo-independent-days',sources:additionalSources});

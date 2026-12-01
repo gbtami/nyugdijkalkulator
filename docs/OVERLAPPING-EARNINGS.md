@@ -257,3 +257,42 @@ Vhr §§15–16,56, ORD-05/06/12/27) remain unchanged; no new legal formula,
 rate, effective date or evidence promotion (D/U). Authentic source identity
 and statutory netting remain unresolved. No adapter removal, release or
 MÁK export change.
+
+## Phase 270 — additional wage reporting envelopes spanning absences
+
+For the 2026 award preview and the existing 1997–2026 distinct-wage
+implementation interval, extend the phase 267 exact absence hypothesis to
+an additional regular-pay record whose reporting window intersects a
+reconciled absence. The record must be wholly contained in exactly one
+matched ordinary insurance relationship and its envelope must contain at
+least one paid day after subtracting the intersections with the exact,
+non-overlapping absence intervals. In capped years the additional regular
+amount must not exceed the daily reference times those remaining window
+days. This is a conservative preparation screen, not proof of payroll
+settlement or an allocation of earnings to those days. The shared reduced
+annual ceiling and anchor minimum/floor checks remain mandatory. No money
+is split, no payment date is inferred and no absence day is restored to the
+divisor or cap; the authority's recognised service is unchanged.
+
+Require `distinct-wage-absence-envelope` over the wage/insurance/absence
+source references in addition to the distinct-payment, exact-absence and
+applicable family, cap, floor and unidentified-absence scopes. Disclose the
+hypothesis and affected payment count in the offer and calculation trace.
+The ordinary, mandate, EKHO, EFO and mixed paths consume the same component.
+For mandates permit the otherwise unmatched-absence diagnostic only under
+the existing unidentified-absence hypothesis or a successfully reconciled
+wage group. An absence spanning multiple owners, an extra covering only
+absence dates, same-window groups with absences, special-family payments
+spanning absences, ambiguous corrections, unresolved recognition, bonuses
+and unsupported exemptions remain blocked in the new path. No new legal
+interpretation of simultaneous earning days or payment dates.
+
+Evidence: existing Tny §§22,39,43 and Vhr §§15–16,56 research (ORD-05/06/12/27)
+and phase 218 NYENYI manual observations. The latter establish neither actual
+payment dates nor additive authority extract provenance. The reporting-window
+hypothesis remains D/U, not a verified historical rule; no new effective-date
+claim. Synthetic tests compare all five families' annual rows and pension
+results with separate equivalent-money, equivalent-day references; check
+historical reduced-window cap boundaries, multiple absence intersections,
+source scope, missing acceptance, UI, coverage and blocked official export.
+No independent award validation, adapter retirement or release promotion.
