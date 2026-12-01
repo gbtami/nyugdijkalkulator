@@ -876,3 +876,15 @@ parser and anonymizer do not preserve evidence needed to establish status.
 The 2011–2013 EKHO recognition conflicts remain unresolved; do not lower or
 increase recognised days, conflate amount-service with entitlement or relax
 divisor and cap guards solely because totals agree. No runtime change.
+
+## Phase 297 — reported service as an estimation input
+
+The Phase 296 proposed final-decision prerequisite is superseded by the
+maintainer's document-neutral estimation policy (ESTIMATION-MODES and
+PDF-IMPORT Phase 297). Section 67 remains relevant legal context for final
+decisions, not a prerequisite for using a reported entitlement statement
+in an estimate. An ÉRTESÍTÉS and a HATÁROZAT with identical numeric data
+must be treated equally. The 2011–2013 conflicts remain unresolved in the
+current composed implementation; a future scoped recognition-preserving
+hypothesis must independently account for amount service, absence ownership,
+divisor and cap days. No new leave exception or runtime change.

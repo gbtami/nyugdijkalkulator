@@ -1243,3 +1243,13 @@ with a synthetic summary. Documented a future conditional decision-reliance
 contract in PDF-IMPORT, with eight characterization tests. No runtime or
 legal-status change. Next: independent evidence and amount-service/absence
 reconciliation before migration of disputed EKHO fixtures.
+
+### Phase 297 — document-neutral estimation policy
+
+Maintainer clarified that an ÉRTESÍTÉS and a HATÁROZAT containing the same
+numerical information are equivalent inputs to our estimator. Supersede the
+proposed final-decision contract from Phase 296; retain its legal research
+and parser characterization tests. Do not require administrative finality.
+Next: investigate a conditional recognition-preserving absence component
+with independent amount-service, divisor and ceiling treatment. Documentation
+only; no calculation, evidence-status or release gate change.

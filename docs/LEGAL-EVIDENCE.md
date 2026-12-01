@@ -1092,3 +1092,11 @@ new leave exception or guarantee of amount-service parity. Historical
 procedural versions, authentic document provenance and independent
 calculation validation remain unresolved. Eight synthetic characterization
 tests, no runtime, rates, evidence-status or release gate changes.
+
+Phase 297 **SRV / ORD / EKHO (D/U unchanged)**: product policy clarification,
+not new statutory evidence. The proposed Phase 296 finality prerequisite is
+superseded: the estimator uses reported numerical entitlement irrespective of
+administrative heading, with the same structural and reconciliation checks.
+Tny §67's legal scope is unchanged. No promotion of disputed unpaid-leave
+recognition, amount-service, divisor or ceiling treatment. See PDF-IMPORT
+and ESTIMATION-MODES Phase 297. No runtime or release change.

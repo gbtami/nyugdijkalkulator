@@ -312,7 +312,7 @@ numeric statement, but none unlocks ordinary unpaid leave with full recognition.
 Conflicting covering totals remain unresolved and amount-service-only wording
 is not an entitlement candidate. These tests are not verified official templates.
 
-### Next implementation contract (not implemented)
+### Proposed decision-reliance contract (superseded by Phase 297)
 
 A decision-reliance estimate requires explicit evidence of an applicable final
 reconciliation decision, the selected entitlement statement and affected source
@@ -330,3 +330,30 @@ confirmation must not override contradictory source records, unsupported regimes
 or export/release gates. An unresolved amount-service or divisor question can
 still block the estimate even where entitlement is protected. No runtime change,
 evidence promotion or release approval in this phase.
+
+## Phase 297 — document-neutral estimation policy
+
+The project maintainer clarified that an ÉRTESÍTÉS and a HATÁROZAT may
+supply the same numerical information in the same format. Their procedural
+status affects how settled the data is, not how the estimator interprets
+identical numerical inputs. The proposed final-decision evidence contract
+above is therefore superseded, not implemented. Do not classify documents
+by heading, require proof of finality or ask an applicant to confirm an
+administrative status to unlock a calculation.
+
+Use the selected reported entitlement statement as the starting input for
+both estimates, subject to existing structural, coverage and reconciliation
+checks. Keep amount-specific service, earnings divisor and ceiling days
+independent. Identical numerical records must yield identical preparation,
+assumptions and estimates regardless of heading or anonymization. This is a
+product estimation policy, not a finding that a preliminary notification has
+the legal effect of a final decision under Tny §67.
+
+Next implementation: investigate a narrowly scoped, explicitly disclosed
+recognition-preserving absence hypothesis based on the reported statement
+and affected records. Do not manufacture a statutory leave exception,
+additional insured periods or payment dates; independently justify the
+amount-service and divisor treatment, preserve conservative ceiling screens
+and withhold unsupported alternatives. The existing Phase 296 tests remain
+valid characterization of current behavior, including the unresolved leave
+conflict; no runtime behavior or release/export gate changes in Phase 297.

@@ -48,6 +48,18 @@ historical facts; future projections are not implemented in this phase.
   may omit items but must remain labelled as non-estimates; they are NOT the
   planned simplified method.
 
+### Document-neutral estimates (Phase 297)
+
+The available numerical statement is an estimation input whether supplied
+in an ÉRTESÍTÉS, HATÁROZAT or supported registry extract. Administrative
+finality may matter to the authority but is not a preparation prerequisite
+for our estimator. Equal supported numerical inputs receive equal treatment.
+Preserve the reported entitlement starting point and independently determine
+amount-specific service, divisor and ceiling days. Disclose material
+inconsistencies and any defensible estimation assumption; do not silently
+repair official data or treat a document title as evidence of a payroll rule.
+This does not waive the data policy, structural checks or release gates.
+
 ## Architecture and phase 45 implementation
 
 Keep a single statutory calculation engine (`pension.ts`, `net-earnings.ts`,

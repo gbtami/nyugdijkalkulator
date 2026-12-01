@@ -977,3 +977,13 @@ an explicit evidence contract for conditional reliance and separately verify
 amount service and absence ownership before implementation. If unavailable,
 withhold rather than invent provenance or force parity. Release restrictions
 unchanged.
+
+## Phase 297 — document-neutral estimation policy
+
+Do not implement the Phase 296 final-decision evidence contract. Use reported
+entitlement as the estimation starting point irrespective of administrative
+heading; do not infer a statutory leave exception or change the independent
+amount-service, divisor and cap screens. Next: narrowly scoped conditional
+recognition-preserving absence composition, then cross-owner wage and special
+payment envelopes and expanded EKHO retirement audit. All six legacy families
+retained; no runtime or release gate change.
