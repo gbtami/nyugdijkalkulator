@@ -937,3 +937,33 @@ existing ORD-27, SRV-01/05/06 and phase 218 evidence apply, D/U unchanged.
 The original 2013 legacy EKHO fixture still conflicts with recognised-day
 evidence; a synthetic variant reducing recognised days by its eight exact
 unpaid-leave days is composable. Preserve the legacy adapter and release gates.
+
+### Phase 277 — cross-owner wage reporting envelopes
+
+The shared wage component can establish an otherwise unmatched, fully
+recognised ordinary relationship from a single regular wage report which
+contains its entire interval and spills into exactly one adjacent ordinary
+relationship. The latter must have its own unique exact-window report and
+both components must independently satisfy the monetary minimum and other
+existing screens. Calendar coverage cannot contain gaps or overlapping
+insurance. A report covering both entire owners is not eligible. No absence
+records or partial recognition are admitted to this new path. Other reports
+cannot touch the unmatched owner. Existing extra-payment and partition paths
+are preserved.
+
+`distinct-wage-cross-owner-envelope` scopes the original insurance and wage
+records. It explicitly assumes that the entire spilling payment belongs to
+the unmatched owner, not that the reporting dates identify the owner. The
+ordinary gross ledger uses the unmodified monetary source; the owner's own
+insurance interval supplies the paid days, monetary minimum, conservative
+historical relationship cap and modern floor screen. The mixed-regime
+reviewed divisor uses those established paid intervals rather than passing
+an out-of-owner monetary envelope to the divisor helper. Neither dates nor
+money are fabricated or apportioned. The general distinct-payment, historical
+ceiling and modern floor scopes remain separately required when applicable.
+
+The five general preparation families propagate the additional scope and
+trace, including the Hungarian explanation and confirmation summary. The
+original 2011 legacy EKHO history is still unresolved because its absence
+and other-work evidence is not addressed here. No new legal rules or
+release changes; D/U remains unchanged.

@@ -1004,3 +1004,16 @@ count-only absences, ambiguous owners and duplicate-looking rows blocked.
 Original 2013 EKHO legacy recognition conflict persists; retain all seven
 adapters. See PREPARATION-ARCHITECTURE, OVERLAPPING-EARNINGS and
 LEGACY-RETIREMENT. D/U and all release restrictions unchanged.
+
+### Phase 277 — cross-owner wage reporting envelopes
+
+Allow one fully recognised, otherwise unmatched ordinary relationship to
+use a single report covering its entire interval and spilling into one
+adjacent uniquely anchored ordinary owner. Explicitly confirm whole-payment
+ownership; account original monetary cells once, independently screen each
+owner's minimum and cap/floor, and reconcile paid days on insurance intervals.
+Integrate all five preparation families and UI disclosures. Keep gaps,
+ambiguous ownership, absence and partial recognition cases blocked in the new
+path. Original 2011 EKHO legacy fixture remains unresolved; all seven legacy
+adapters and D/U/release restrictions retained. See PREPARATION-ARCHITECTURE
+and LEGACY-RETIREMENT.

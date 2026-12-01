@@ -8035,3 +8035,68 @@ test('phase 276 2018 UI discloses group and exact absence together',async()=>{
   try {button.click();assert.match(previewText(view.replacement),explanation);assert.match(previewText(view.replacement),/Feltételes számítás: 2018/);}
   finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 277: one cross-owner reporting envelope may support an otherwise
+// unmatched owner only under an explicit whole-payment ownership hypothesis.
+const crossOwnerRule='distinct-wage-cross-owner-envelope';
+function crossOwnerWageCareer(y,family) {
+  const l=partitionWageCareer(y,family),a=l.earnings.find(e=>e.start===`${y}-01-01`),b=l.earnings.find(e=>e.serial===986),i=l.insurance.find(i=>i.start===a.start);
+  Object.assign(i,{end:a.end,recognisedDays:days(a.start,a.end)});
+  l.insurance.push(insurance(b,{start:`${y}-07-01`,recognisedDays:days(`${y}-07-01`,b.end)}));
+  b.start=`${y}-06-15`;
+  if(family==='mixed')l.earnings.find(e=>e.serial===991).start=`${y}-07-01`;
+  resetComposedService(l);
+  return l;
+}
+for(const family of ['ordinary','mandate','ekho','efo','mixed'])for(const y of [2012,2018,2021])test(`phase 277 ${family} cross-owner wage ${y}`,()=>{
+  const l=crossOwnerWageCareer(y,family),r=get(l),entry=year(r,y),prepare=phase269Prepare[family],c=prepare(r,entry);
+  assert.ok(c,JSON.stringify(entry.issues));assert.equal(c.trace.crossOwnerEnvelopes,1);assert.equal(c.trace.salary??c.trace.regular,3600000);assert.equal(c.row.days,days(`${y}-01-01`,`${y}-12-31`));
+  assert.equal(c.trace.monetaryCells.length,entry.sources.length*monetaryFields.length);
+  const scope=c.scopes.find(s=>s.rule===crossOwnerRule);assert.ok(scope);assert.equal(scope.sources.length,4);
+  for(const s of c.scopes)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,...c.scopes.filter(t=>t!==s))),y).status,'unavailable',s.rule);
+  const a=accepted(r,...c.scopes),p=estimatePdfComparison(r,a);assert.equal(p.status,'calculated');assert.ok(prepareSimplifiedPdf(r,a).assumptions.includes('confirmed-distinct-wage-cross-owner-envelope'));
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');assert.throws(()=>privateMakFill(r,a));
+  const q=structuredClone(l);q.earnings.find(e=>e.serial===986).start=`${y}-07-01`;
+  const ref=get(q),d=prepareSimplifiedPdf(ref,accepted(ref,...(prepare(ref,year(ref,y))?.scopes??[])));assert.equal(d.status,'prepared');
+  const expected=year(d,y).row;assert.equal(c.row.regular,expected.regular);assert.equal(c.row.days,expected.days);
+  const result=estimatePdfComparison(ref,accepted(ref,...(prepare(ref,year(ref,y))?.scopes??[])));assert.equal(result.status,'calculated');assert.deepEqual(p.result.simplified,result.result.simplified);
+  assert.deepEqual(p.result.detailed.calculation,result.result.detailed.calculation??result.result.simplified);
+});
+for(const [name,mutate] of [
+  ['two missing anchors',(l,a,b)=>{a.end='2018-07-10';}],
+  ['envelope fully covers both owners',(l,a,b)=>{b.start='2018-01-01';}],
+  ['uncovered last day',(l,a,b)=>{b.end='2018-12-30';}],
+  ['low neighbour',(l,a,b)=>{a.regular=100;}],
+  ['low owner',(l,a,b)=>{b.regular=100;}],
+  ['duplicate refs',(l,a,b)=>{b.serial=a.serial;}],
+  ['partially recognised owner',(l,a,b)=>{l.insurance.find(i=>i.start==='2018-07-01').recognisedDays--;resetComposedService(l);}],
+  ['absence',(l,a,b)=>{l.earnings.push(wage(2018,{serial:990,category:'unpaid',unpaidLeave:true,start:'2018-06-01',end:'2018-06-03',regular:null,unpaidDays:3}));l.insurance.find(i=>i.start==='2018-01-01').recognisedDays-=3;resetComposedService(l);}],
+])test(`phase 277 rejects ${name}`,()=>{
+  const l=crossOwnerWageCareer(2018,'ekho');mutate(l,l.earnings.find(e=>e.start==='2018-01-01'),l.earnings.find(e=>e.serial===986));const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2018)),undefined);
+});
+test('phase 277 forward spill retains original monetary references and owner days',()=>{
+  const l=crossOwnerWageCareer(2021,'ekho'),a=l.earnings.find(e=>e.start==='2021-01-01'),b=l.earnings.find(e=>e.serial===986);
+  a.end='2021-07-12';b.start='2021-07-01';
+  const r=get(l),before=structuredClone(r),c=composedEkhoPreparation(r,year(r,2021));assert.ok(c);assert.equal(c.trace.crossOwnerEnvelopes,1);assert.equal(c.row.days,365);assert.deepEqual(r,before);
+  assert.ok(c.scopes.find(s=>s.rule.endsWith('ordinary-floor')).sources.some(s=>s.table==='earnings'&&s.serial===986));
+  assert.equal(estimatePdfComparison(r,accepted(r,...c.scopes)).status,'calculated');
+});
+test('phase 277 historical cap uses actual owner window, not spilling envelope',()=>{
+  const l=crossOwnerWageCareer(2012,'ekho'),b=l.earnings.find(e=>e.serial===986),cap=184*21700;
+  b.regular=cap;const r=get(l),c=composedEkhoPreparation(r,year(r,2012));assert.ok(c);assert.equal(c.row.days,366);
+  b.regular=cap+1;const q=get(l);assert.equal(composedEkhoPreparation(q,year(q,2012)),undefined);
+});
+test('phase 277 owner minimum checked independently of neighbour',()=>{
+  const l=crossOwnerWageCareer(2018,'ekho'),b=l.earnings.find(e=>e.serial===986);b.regular=6*138000;
+  const r=get(l);assert.ok(composedEkhoPreparation(r,year(r,2018)));b.regular--;const q=get(l);assert.equal(composedEkhoPreparation(q,year(q,2018)),undefined);
+});
+test('phase 277 crossing a gap is not a continuous paid envelope',()=>{
+  const l=crossOwnerWageCareer(2018,'ekho');l.insurance.find(i=>i.start==='2018-07-01').start='2018-07-02';l.insurance.find(i=>i.start==='2018-07-02').recognisedDays--;resetComposedService(l);
+  const r=get(l);assert.equal(composedEkhoPreparation(r,year(r,2018)),undefined);
+});
+test('phase 277 Hungarian confirmation and result disclose whole-payment ownership assumption',async()=>{
+  const r=get(crossOwnerWageCareer(2018,'ekho')),view=await renderPreview(r),action=previewFind(view,n=>n.tag==='button'&&n.textContent==='2018: EKHO feltételes számítása');assert.ok(action);assert.match(previewText(view),/A két szomszédos jogviszony határát átfedő munkabérsort/);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {action.click();assert.match(previewText(view.replacement),/A két szomszédos jogviszony határát átfedő munkabérsort/);}
+  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

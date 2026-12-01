@@ -458,3 +458,20 @@ legacy career, which preserves its different authority service total. Do not
 change source recognition to force migration. Retain all seven adapters,
 including EKHO. No statutory rule or evidence status change. Next: audit
 cross-owner wage envelopes; do not infer payment allocation from dates alone.
+
+## Phase 277 — cross-owner wage reporting envelopes
+
+The phase 275 gap is partially closed: one otherwise unmatched fully
+recognised ordinary owner may now use a single complete wage reporting
+envelope that spills into one adjacent, uniquely anchored owner. Require
+explicit whole-payment ownership and distinct-payment scopes, independent
+monetary minima, the actual owner-window ceiling and modern floor screen.
+The original 2011 legacy EKHO fixture still includes five days of leave
+without a recognition deficit, and ambiguous `other-work` records. Its
+special-income reporting windows also cross owners, which the mixed path
+still restricts. No numerical equivalence with that original fixture is
+claimed. Synthetic two-owner histories in all five preparation families
+are compared with separately supplied exact-window references. For the
+ordinary exact-window reference that has no detailed refinement, compare
+the composed detailed calculation against the reference baseline. Retain
+all seven legacy assumption families and release restrictions.
