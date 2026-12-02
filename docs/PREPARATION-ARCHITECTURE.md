@@ -1269,3 +1269,18 @@ The final gate must still receive a prepared supported entry for every
 proved overlap year. Keep the independent confirmation and monetary checks.
 All 194 tested distinct-year pairs (153 original and 41 added) and three
 24-fragment careers now calculate. No legal inference or release change.
+
+### Phase 320 — cooperative migration inventory
+
+The isolated 1994–1996 conditional cooperative fallback does not have a
+composed equivalent. Preserve the source category rather than changing it
+to `employee` to reuse an ordinary preparer. A new component can share the
+structural scope validator, exact date evidence and monetary-cell ledger;
+its two equal monetary columns are not two payments. The original 6%
+reported contribution is corroboration, not an actual or statutory
+deduction input. Keep the existing simplified netting assumption and
+unchanged authority-reported service. The historical levy/subtype and
+pre-1993 workday/divisor rules remain unresolved. The 235-case audit
+identifies 18 invalid source-reference cases accessible through legacy
+acceptance; do not count them as coverage to preserve. See the Phase 320
+cooperative documentation for the matrix and fixed pension observations.

@@ -576,3 +576,76 @@ non-mapping, agricultural distinction, uncertainty and both table types.
 The original manuals do not prove that these exact strings occur in
 modern registry extracts. D for the historical labels; U for modern
 mapping and legal/numeric preparation. Independent validation remains open.
+
+## Phase 320 — pre-retirement compatibility audit
+
+Audit the Phase 205 conditional fallback against the preparation architecture
+at Phase 319. This is a source/code and synthetic regression audit, not a
+fresh primary-law or authentic-document audit. The existing D/U evidence
+status and the narrow 1994–1996 implementation interval remain unchanged.
+Neither 1993 nor post-1996 is inferred to have the same treatment.
+
+`tests/pdf-estimate-cooperative-audit.test.mjs` records the following
+235 labelled variations (not a count of distinct inputs or authentic
+histories):
+
+| Group | Cases | Legacy available, valid references | Legacy available, invalid references | Neither |
+|---|---:|---:|---:|---:|
+| Matched dates and base boundaries | 96 | 48 | 0 | 48 |
+| Source/evidence shapes | 105 | 12 | 0 | 93 |
+| Outside enabled income years | 4 | 0 | 0 | 4 |
+| Multiple source records | 12 | 0 | 0 | 12 |
+| Malformed page/serial references | 18 | 0 | 18 | 0 |
+| Total | 235 | 60 | 18 | 157 |
+
+All inputs retain the original cooperative category or explicit cooperative
+source evidence. No ordinary candidate, tested alternative annual preparer,
+or unconfirmed estimate replaces the legacy branch. Both year-only and
+issued full-year legacy scopes give the same row for the 60 supported
+observations. The old year-only route and `legacyYears` accept 18 synthetic
+histories with zero, negative or fractional page/serial references although
+`preparationScopeValid` rejects the scopes. The annual diagnostic advertises
+those proposals too. A duplicate earnings reference with an extra record is
+already rejected. Preserve table identity: the same serial in the two
+separate tables is not a duplicate. The malformed cases are documented
+weaknesses, not acceptance requirements for the new component.
+
+The date/money matrix includes full years, February (including leap 1996),
+one-day periods, partial multi-month periods and the exact 2,500 HUF/day
+limit plus/minus one HUF. Under the existing positive contribution and
+rounded 6% screen, 8 HUF yields zero contribution and is withheld, while
+9 HUF yields 1 HUF and passes. These are arithmetic stress boundaries,
+not plausible historical payroll claims. The corroboration is not evidence
+of the separate Flt levy or actual contribution settlement. Bonus-inclusive
+bases, base-only reports, mixed ordinary/cooperative relationships, multiple
+cooperative owners and split payments remain unresolved.
+
+The original full-year fixtures have the following fixed 2026-award
+observations (each includes the independently invented 2006–2025 ordinary
+career, not the same career with all three cooperative years added):
+
+| Year | Regular and matching base | Days | Ceiling | Annual net | Valorised | Career entitlement/amount days | Final simplified/detailed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1994 | 240000 | 365 | 912500 | 194110 | 4119014 | 7670 | 280555 |
+| 1995 | 240000 | 365 | 912500 | 194110 | 3657615 | 7670 | 279750 |
+| 1996 | 240000 | 366 | 915000 | 166800 | 2676973 | 7671 | 278010 |
+
+Both modes retain the conditional 11.5% deduction, 212400 HUF after
+contributions and the same annual net and final amount. The detailed year
+is explicitly simplified. The private comparison remains available with
+legacy acceptance; the private MÁK form export remains blocked. Tests
+also require both table references for the legacy scoped assumption and
+check that unrelated assumptions cannot authorise it.
+
+Next implement a narrow cooperative monetary/day component using the existing
+source-record, preparation scope, and monetary accounting contracts: recognise
+regular earnings once, classify the equal reported base and rounded reported
+pension contribution as corroboration, and preserve all remaining null/zero
+cells explicitly. Use actual matched interval days only under the documented
+Phase 205 assumption, keep recognised service unchanged, and do not route
+through an ordinary-employee classification. Require valid source references
+and a new dedicated issued scope. Keep the existing conditional 11.5% netting
+and disclosure (no new subtype or levy inference). Test legacy numerical
+parity, prevent obsolete acceptance and preserve export restrictions before
+retirement. Research broader cooperative reporting separately; none of the
+157 unsupported matrix observations justifies a new historical formula.

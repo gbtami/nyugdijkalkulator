@@ -1273,3 +1273,15 @@ assumptions and local preparation checks remain binding. Ordinary concurrent
 2020 geometry remains unsupported. See PREPARATION-ARCHITECTURE Phase 319
 and the synthetic whole-career tests. No new legal rule, evidence promotion,
 independent authority validation or public/private export approval.
+
+Phase 320 **cooperative (D/U unchanged)**: code and synthetic compatibility
+audit of the Phase 205 restricted 1994–1996 fallback, not a new inspection
+of historical law. The 6% rounded reported pension contribution is only
+corroboration of a matching regular/base shape, not proof of employment
+subtype, the 1.5% levy, payment dates or actual cap settlement. Both estimate
+modes retain the existing conditional 11.5% deduction. Pre-1993 special
+averaging and workday units, 1993 and post-1996 treatment, source mapping,
+subtype and independent award validation remain open. See
+AGRICULTURAL-COOPERATIVE Phase 320 for the software observations and the
+next scoped composition proposal. No legal evidence promotion, new
+statutory rule, public release or private MÁK export change.

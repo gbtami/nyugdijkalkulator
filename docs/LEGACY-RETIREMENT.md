@@ -1393,3 +1393,22 @@ remaining legacy families and original frozen retirement observations; the
 change concerns cross-year service diagnostics, not the legal scope or
 retirement of those families. Reassess whole-career compatibility before
 resuming the cooperative migration.
+
+## Phase 320 — agricultural cooperative compatibility inventory
+
+Resume migration after Phase 319's whole-career integration work. The
+Phase 205 `cooperativeScenario` has a small isolated domain (1994–1996,
+one exactly matched fully recognised cooperative insurance and earnings
+interval, equal regular and contribution-base amounts, rounded 6%
+corroboration and daily ceiling). A 235-variation synthetic audit finds
+60 available legacy observations with valid scope references, 18 malformed
+references accepted through year-only/legacyYears, no composed replacement,
+and 157 withheld observations. These are labelled observations, not distinct
+or authenticated records. The three original numerical checkpoints are
+frozen, including annual net/valorisation, divisor, cap and service totals;
+see AGRICULTURAL-COOPERATIVE Phase 320. The 18 invalid-reference observations
+are defects to close rather than calculations to preserve. The migration
+should retain the original conditional netting and source category, using
+shared cell accounting, day geometry and issued source scopes. Do not infer
+employment subtype, widen income years or convert workday units. No runtime
+or legal changes; all five remaining legacy families retained.

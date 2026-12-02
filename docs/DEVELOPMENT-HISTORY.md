@@ -1580,3 +1580,13 @@ proof with an unsupported annual proposal, and missing overlap scopes.
 No statutory rate, formula, evidence classification or release gate change.
 The audit is representative, not exhaustive. Next: agricultural cooperative
 compatibility assessment, preserving the whole-career regression controls.
+
+Phase 320: resume legacy retirement with an audit of the narrow agricultural
+cooperative fallback. Add 19 synthetic regression tests: 235 labelled
+compatibility variations plus three original numerical checkpoints. Of
+these variations, 60 have valid-reference legacy coverage, 18 malformed
+references are accepted by the legacy year gate, and 157 are withheld.
+No composed counterpart is available. Preserve the existing conditional
+11.5% deduction, separate corroboration, exact days and service statement;
+next migrate to a scoped cell-accounted component rather than infer an
+ordinary employee or broader historical regime. No production changes.
