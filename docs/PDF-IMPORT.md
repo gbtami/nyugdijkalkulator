@@ -357,3 +357,14 @@ amount-service and divisor treatment, preserve conservative ceiling screens
 and withhold unsupported alternatives. The existing Phase 296 tests remain
 valid characterization of current behavior, including the unresolved leave
 conflict; no runtime behavior or release/export gate changes in Phase 297.
+
+## Phase 337 — financial token ownership without vertical borders
+
+The earnings-table adapter now checks candidate monetary fragments in all seven
+recognised financial columns against exact validated-row token ownership,
+including tables extracted from semantic headers without vertical borders.
+Orphaned or ambiguously owned fragments report `unanchored-cell` and block
+both pension estimates. The parser does not move tokens or broaden its
+baseline tolerance. See [PDF-MONETARY-EXTRACTION-AUDIT](PDF-MONETARY-EXTRACTION-AUDIT.md)
+for the frozen pre-fix evidence, post-fix regression contract and limitations.
+This check is not a guarantee of extraction completeness for arbitrary layouts.

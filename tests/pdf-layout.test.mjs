@@ -725,3 +725,40 @@ test('ambiguous cross-page generic cooperative evidence blocks both owners witho
  p.push(page(3,[...head('earnings',100),word('tag, munkaviszony',390,130,48),...erow(2,160)]));
  const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);assert.ok(r.earnings.every(r=>r.cooperativeEvidence&&!r.cooperativeSubtype));
 });
+
+// Phase 337: exercise ownership geometry beyond the real-PDF matrix.
+test('unruled repeated header cannot hide a leading financial continuation',()=>{
+ const p=basic();
+ p.push(page(3,[...head('earnings',100),word(98765,495,120),...erow(2,160)]));
+ const r=extractRegistryLayout(p);
+ assert.deepEqual(r.issues,[{page:3,code:'unanchored-cell'}]);
+ assert.equal(r.earnings[1].bonus,0);
+});
+test('an isolated numeric fragment after the last unruled row has no proven owner',()=>{
+ const p=basic();p[1].runs.push(word(123,745,220));
+ assert.deepEqual(extractRegistryLayout(p).issues,[{page:2,code:'unanchored-cell'}]);
+});
+test('nonfinancial numeric fragments on unanchored baselines do not become monetary cells',()=>{
+ const p=basic();p[1].runs.push(word(123,295,155),word(456,815,220));
+ assert.deepEqual(extractRegistryLayout(p).issues,[]);
+});
+test('a monetary token near a proven horizontal divider is not assigned by baseline alone',()=>{
+ const p=basic();
+ // The bonus is within 2.5 points of the date but on the row's lower border.
+ p[1]=ruled(page(2,erow(1,140).map(w=>w.text==='0'&&w.x>480&&w.x<500?word(123,495,142):w).concat(head('earnings',100))),[118,142]);
+ const r=extractRegistryLayout(p);
+ assert.equal(r.earnings[0].bonus,123);
+ assert.deepEqual(r.issues,[{page:2,code:'unanchored-cell'}]);
+});
+test('a token in two overlapping baseline windows cannot silently belong to either row',()=>{
+ const p=basic();p[1].runs.push(...erow(2,144),word(123,535,142));
+ const r=extractRegistryLayout(p);
+ assert.ok(r.issues.some(i=>i.code==='unanchored-cell'));
+});
+test('financial tokens in a rejected row do not count as validated consumption',()=>{
+ const p=basic();p[1].runs=p[1].runs.map(w=>w.text==='2004.12.31.'?{...w,text:'2004.02.30.'}:w);
+ const r=extractRegistryLayout(p);
+ assert.ok(r.issues.some(i=>i.code==='invalid-row'));
+ assert.ok(r.issues.some(i=>i.code==='unanchored-cell'));
+ assert.equal(r.earnings.length,0);
+});

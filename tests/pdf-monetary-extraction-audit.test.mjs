@@ -4,12 +4,28 @@ import {readFileSync} from 'node:fs';
 import {monetaryExtractionCases,monetaryFields} from './pdf-monetary-extraction-fixtures.mjs';
 import {observeMonetaryExtraction} from './pdf-monetary-extraction-audit-observer.mjs';
 
-// Pre-fix observations, NOT desired behaviour. Keep this baseline immutable;
-// Phase 337 should replace parity for the known defects with an explicit
-// complete-ownership-or-structural-blocker contract. Preserve clean controls.
+// Preserve the frozen pre-fix observations as independent evidence. Clean
+// controls and existing structural blockers retain exact parity; the formerly
+// unflagged losses must now be blocked throughout the pipeline.
 const observations=JSON.parse(readFileSync(new URL('./fixtures/phase-336-monetary-extraction-observations.json',import.meta.url),'utf8'));
-for(const fixture of monetaryExtractionCases)test(`phase 336 pre-fix monetary extraction: ${fixture.name}`,async()=>{
-  assert.deepEqual(await observeMonetaryExtraction(fixture),observations[fixture.name]);
+for(const fixture of monetaryExtractionCases)test(`phase 337 monetary ownership: ${fixture.name}`,async()=>{
+  const before=observations[fixture.name];
+  const after=await observeMonetaryExtraction(fixture);
+  if(before.classification!=='unflagged-loss'){
+    assert.deepEqual(after,before);
+    return;
+  }
+  assert.equal(after.classification,'structural-blocker');
+  assert.deepEqual(after.layoutIssues,[{page:3,code:'unanchored-cell'}]);
+  // This phase does not guess values or attempt to recover displaced cells.
+  assert.deepEqual(after.differences,before.differences);
+  assert.equal(after.preparation,'unavailable');
+  assert.equal(after.simplified.status,'unavailable');
+  assert.equal(after.comparison.status,'unavailable');
+  assert.equal(after.accepted.status,'unavailable');
+  assert.deepEqual(after.coverage,['unavailable','unavailable']);
+  assert.deepEqual(after.amounts,[]);
+  assert.deepEqual(after.acceptedAmounts,[]);
 });
 test('phase 336 audit classification and financial column coverage',()=>{
   assert.deepEqual(Object.keys(observations),monetaryExtractionCases.map(f=>f.name));
@@ -31,4 +47,18 @@ test('phase 336 independently reproduces the legal review counterexample and par
   assert.deepEqual(shifted.layoutIssues,[]);assert.deepEqual(split.layoutIssues,[]);
   assert.equal(observations['ruled-shifted'].comparison.status,'unavailable');
   assert.equal(observations['ruled-split-shifted'].comparison.status,'unavailable');
+});
+
+// A numeric group can start with punctuation, and a detached sign contains
+// no digit at all. These are additional independent PDF fixtures, not a
+// rewrite of the Phase 336 printed-data or observed-data oracles.
+for(const {name,value,parts} of [
+  {name:'detached thousands separator',value:500000,parts:[{text:'500',dx:-9,dy:0},{text:'.000',dx:9,dy:5}]},
+  {name:'detached negative sign',value:-500000,parts:[{text:'-',dx:-16,dy:5},{text:'500000',dx:0,dy:0}]},
+])test(`phase 337 blocks ${name} in an unruled financial cell`,async()=>{
+  const after=await observeMonetaryExtraction({name,grid:'none',extra:[{field:'bonus',row:19,value,parts}]});
+  assert.deepEqual(after.layoutIssues,[{page:3,code:'unanchored-cell'}]);
+  assert.equal(after.classification,'structural-blocker');
+  assert.equal(after.comparison.status,'unavailable');
+  assert.deepEqual(after.amounts,[]);
 });

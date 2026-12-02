@@ -137,3 +137,43 @@ ownership, including cross-page financial continuations, scan/OCR layouts,
 font/geometry peculiarities or horizontally ambiguous column boundaries.
 Authentic anonymised PDF coverage must still be measured locally after the
 repair. No P1 legal rules or development-preview gates were changed.
+
+## Phase 337 — fail-closed monetary ownership
+
+The parser now tracks the identities of tokens consumed by each successfully
+validated earnings row. In the recognised earnings-table body, a numeric-looking
+financial token (including a detached sign or grouping separator) must have
+exactly one validated owner. A token compatible with multiple date baselines,
+or on/outside a proven horizontal row band, is not unambiguous. These checks
+apply to the seven financial columns even when no vertical grid exists.
+The existing `unanchored-cell` structural issue is reused; no monetary value,
+raw source text or position is added to the issue. The existing grid-based
+checks for dates, day counts and other numeric cells remain in place.
+
+The baseline tolerance is unchanged. No displaced monetary cells are recovered
+or stitched. A partially extracted or otherwise provisional row may still exist
+in the diagnostic layout result, but any structural issue makes preparation and
+both estimates unavailable, including hypothetical all-scope acceptance. The
+existing coverage and UI guards also refuse to report a pension amount.
+
+The independent Phase 336 JSON is unchanged. The post-fix tests preserve exact
+parity for all 17 complete controls and six already blocked cases; all 15
+formerly unflagged losses now report `unanchored-cell`, including the 14 that
+previously calculated. Two additional actual-PDF variants exercise a detached
+`.000` group and a detached negative sign. Six geometry tests cover a leading
+continuation, a trailing orphan, a nonfinancial-number control, a horizontal
+row boundary, overlapping baseline windows and a rejected row.
+
+This is a deliberately bounded invariant over candidate tokens visible to
+PDF.js within recognised financial columns and the existing inferred table
+body, not proof that all printed data has been recovered or assigned to its
+true source. The existing semantic column inference, vertical-grid choice and
+administrative suffix rules are unchanged. Where the end of an unruled table
+cannot be proved, an apparent monetary fragment in a financial column may
+conservatively block a document even if it is really administrative text.
+Numbers outside the recognised column/body geometry, unknown layouts, token
+loss before this adapter, fragments misassigned to another apparently valid
+row or column, and arbitrary financial continuations still require independent
+layout evidence. Do not solve these by widening the baseline tolerance or
+assuming that a missing token has zero value. Authentic local coverage and
+real-browser tests remain outstanding; no legal or release gate changes.

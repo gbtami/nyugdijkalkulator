@@ -320,6 +320,7 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
     }
     const vertical=verticalBands(page.verticalRules??[],unit);
     for(const [i,h] of headers.entries()) {
+      const tableIssuesBefore=result.issues.length;
       let body=words.filter(w=>w.y>h.bottom+2*unit && w.y<(h.end??headers[i+1]?.top??Infinity));
       // A preceding headerless table followed by a new explicit header on
       // the same page is not yet supported. Preserve a structural warning.
@@ -551,6 +552,12 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
           }
         }
       }
+      // Track the exact token identities consumed by successfully validated
+      // financial rows. A header-derived column is enough to flag possible
+      // money even without a vertical grid; it is not permission to move a
+      // displaced token onto a different baseline or stitch a split amount.
+      const financial=(w:Token)=>h.kind==='earnings'&&col(w)>=6;
+      const monetaryOwners=new Map<Token,Token[]>();
       for(const start of starts) {
         const line=body.filter(w=>Math.abs(w.y-start.y)<=2.5*unit);
         // A date or number crossing a selected internal border is not a
@@ -616,10 +623,32 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
             if(unpaidDays!==null&&unpaidDays>span) throw Error('invalid-days');
             const record={...row,unpaidDays,regular:integer(cell(6)),bonus:integer(cell(7)),profitShare:integer(cell(8)),exemptRegular:integer(cell(9)),exemptBonus:integer(cell(10)),contributionBase:integer(cell(11)),paidPensionContribution:integer(cell(12))};
             result.earnings.push(record);
+            for(const w of line.filter(financial)) {
+              const owners=monetaryOwners.get(w)??[];
+              owners.push(start);
+              monetaryOwners.set(w,owners);
+            }
             tails.set(h.kind,{row:record,label,uncertain:uncertain.has(start)||possibleBenefit.has(start),openBottom:openBottom&&start===lastStart});
           }
         } catch {issue(page.page,'invalid-row');}
       }
+      // Each numeric-looking fragment in the inferred financial body must
+      // have one validated owner. This catches missing whole cells and partial
+      // groups alike. Respect proven horizontal row boundaries as well as the
+      // existing baseline window. Leave employer/role numbers and proven
+      // administrative suffixes outside this check. On an unruled table with
+      // no proven end, a possible amount in a financial column is ambiguous.
+      if(h.kind==='earnings'&&body.some(w=>{
+        // A detached sign or grouping separator can also change the value
+        // of a surviving numeric fragment. Do not treat it as blank.
+        if(!financial(w)||!/^(?:[-+−(]?[.,]?\d|[-+−().,]+$)/u.test(w.text))return false;
+        const owners=monetaryOwners.get(w);
+        if(owners?.length!==1)return true;
+        const owner=owners[0]!;
+        if(starts.some(s=>s!==owner&&Math.abs(s.y-w.y)<=2.5*unit))return true;
+        const band=bounds.get(owner);
+        return !!band&&(w.y<=band.top+unit||w.y>=band.bottom-unit);
+      })&&!result.issues.slice(tableIssuesBefore).some(i=>i.code==='unanchored-cell'))issue(page.page,'unanchored-cell');
       const tail=tails.get(h.kind);
       const lastGrid=lastStart&&gridAt(lastStart.y);
       if(i===headers.length-1&&lastGrid&&tail?.row.page===page.page&&result.issues.length===issuesBefore) {
