@@ -40,9 +40,10 @@ function observedCall(fn) {
   try {return {status:'available',fingerprint:hash(fn())};}
   catch(error) {return {status:'rejected',reason:error.message};}
 }
-// Phase 338 adds service totals to the result envelope. Compare the original
-// fields against the immutable Phase 330 fingerprint. Test the new fields separately.
-export function legacyEstimateProjection({serviceDays,amountServiceDays,...original}) {return original;}
+// Phase 338 adds service totals and Phase 340 adds qualifications to the result
+// envelope. Compare the original fields against the immutable Phase 330
+// fingerprint. Test each new field separately.
+export function legacyEstimateProjection({serviceDays,amountServiceDays,qualifications,...original}) {return original;}
 function state(review,acceptance) {
   const p=prepareSimplifiedPdf(review,acceptance),e=estimatePdfComparison(review,acceptance);
   return {preparation:p.status,blockers:p.blockers??[],unavailable:p.years.filter(y=>y.status==='unavailable').map(y=>y.year),

@@ -8,9 +8,10 @@ import {blockedYearProbe} from '../dist/pdf/probe-details.js';
 import {get,PreviewElement} from './pdf-estimate-fixtures.mjs';
 import {discoveryCases} from './pdf-proposal-discovery-audit-fixtures.mjs';
 
-// Freeze full rendered text and structure, not only action labels and amounts.
+// Freeze the pre-340 rendered text and structure. New qualification subtrees
+// are independently tested in pdf-result-qualifications.test.mjs.
 // This element double is not a browser or an accessibility/privacy audit.
-const project=node=>[node.tag,node.className,node.textContent,node.open,node.children.map(project)];
+const project=node=>[node.tag,node.className,node.textContent,node.open,node.children.filter(n=>n.className!=='pdf-result-qualifications').map(project)];
 const hash=node=>createHash('sha256').update(JSON.stringify(project(node))).digest('hex');
 const flatten=node=>[node,...node.children.flatMap(flatten)];
 const actions=node=>flatten(node).filter(n=>n.tag==='button'&&(/^\d{4}: /.test(n.textContent)||n.className==='primary pdf-scenario-primary'));

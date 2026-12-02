@@ -693,3 +693,7 @@ button.help-button:hover { background: #dcece2; }
 .pdf-amount-details > div { padding: .75rem 1rem; }
 .pdf-amount-details .amount { font-size: clamp(1.5rem, 3vw, 2rem); }
 .pdf-forecast-sensitivity > summary { margin-bottom: .5rem; }
+
+/* Phase 340: keep evidence qualifications immediately beside each amount. */
+.pdf-result-qualifications { border-left: 3px solid #9a6a22; padding-left: .75rem; margin-block: .75rem 1rem; }
+.pdf-result-qualifications p { margin: .4rem 0; font-size: .95rem; line-height: 1.45; }

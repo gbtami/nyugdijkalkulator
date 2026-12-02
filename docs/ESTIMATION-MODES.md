@@ -21,6 +21,11 @@ explanations of the earnings, contribution or day changes. Identical amounts
 are possible; a detailed estimate is not necessarily higher or more accurate.
 A match with MÁK's online calculator is not proof of an official award amount.
 
+The calculated PDF result exposes per-amount evidence qualifications and a separate
+statement-coverage scope. A known-earnings-only research amount, a deferred
+benefit decision and a conditional scenario are not complete supported
+estimates. See [PDF-RESULT-QUALIFICATIONS](PDF-RESULT-QUALIFICATIONS.md).
+
 ## Data policy
 
 The intended public workflow starts with the available pension PDF and a

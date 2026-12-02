@@ -379,9 +379,59 @@ type PdfComparisonResult=Omit<OrdinaryComparison,'detailed'>&{detailed:OrdinaryC
     {status:'conditional-calculated'; deferredBenefitYears:readonly number[]; historicalGyesReferences:ReturnType<typeof historicalGyesReferences>; benefitUpperBound:ReturnType<typeof benefitUpperBoundReference>})};
 // Successful results expose the exact service inputs shared by both modes.
 // Unavailable estimates do not expose a purported calculated service total.
-type PdfEstimate =
+type PdfCalculationOutcome =
   | (PreparationTrace & {status:'calculated'; serviceDays:number; amountServiceDays:number; result:PdfComparisonResult})
   | (PreparationTrace & {status:'unavailable'; blockers:readonly BaselineBlocker[]});
+/** Result qualifications describe evidence, not statutory correctness. They
+ * are independent of whether the arithmetic succeeded. A detailed comparison
+ * can resolve a benefit choice that the simplified amount has not made. */
+export type ResultQualification = 'supported-estimate'|'conditional-assumptions'|'known-earnings-only'|'deferred-favourable-calculation';
+export interface PdfResultQualifications {
+  readonly history: 'reported-history-only'|'reported-history-with-supplement';
+  /** Calendar days after the statement not covered by the scenario; null when
+   * only a prepared input (without a statement) is available. Not lost service. */
+  readonly uncoveredAfterStatementDays: number|null;
+  readonly missingEarningsYears: readonly number[];
+  readonly benefitYears: readonly number[];
+  readonly simplified: readonly ResultQualification[];
+  readonly detailed: readonly ResultQualification[]|null;
+}
+export type PdfEstimate =
+  | (Extract<PdfCalculationOutcome,{status:'calculated'}>&{qualifications:PdfResultQualifications})
+  | Extract<PdfCalculationOutcome,{status:'unavailable'}>;
+
+// Only the common ordinary-model assumptions are compatible with the narrow
+// supported-estimate label. Other preparation assumptions need a qualification
+// even when they were applied automatically rather than explicitly confirmed.
+const ordinaryModelAssumptions:readonly BaselineAssumption[]=[
+  'reported-history-only','amount-service-equals-entitlement','ordinary-domestic-no-delay',
+  'standard-ordinary-netting','blank-years-no-reported-earnings',
+];
+function qualifyEstimate(outcome:PdfCalculationOutcome,history:PdfResultQualifications['history'],uncoveredAfterStatementDays:number|null):PdfEstimate {
+  if(outcome.status!=='calculated')return outcome;
+  const {years,assumptions,result}=outcome;
+  const missingEarningsYears=years.filter(y=>y.status==='missing-earnings-scenario'||y.status==='sequential-1996-scenario'&&y.trace.uncoveredDays>0).map(y=>y.year);
+  const benefitYears=years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='mixed-1998-scenario').map(y=>y.year);
+  const conditional=history==='reported-history-with-supplement'||hasConfirmedScenario(years)||assumptions.some(a=>!ordinaryModelAssumptions.includes(a));
+  const flags=(deferred:boolean,additionalAssumptions=false):ResultQualification[]=>{
+    const values:ResultQualification[]=[];
+    if(conditional||additionalAssumptions)values.push('conditional-assumptions');
+    if(missingEarningsYears.length)values.push('known-earnings-only');
+    if(deferred&&benefitYears.length)values.push('deferred-favourable-calculation');
+    if(!values.length&&uncoveredAfterStatementDays===0)values.push('supported-estimate');
+    return values;
+  };
+  const d=result.detailed;
+  const detailed=d.status==='favourable-calculated'?flags(false,true):
+    d.status==='calculated'||d.status==='conditional-calculated'?flags(true,d.status==='conditional-calculated'||d.years.some(y=>y.status==='estimated'||y.status==='pdf-data')):null;
+  return {...outcome,qualifications:{history,uncoveredAfterStatementDays,missingEarningsYears,benefitYears,simplified:flags(true),detailed}};
+}
+function daysAfterStatement(review:RegistryReview):number|null {
+  if(!review.coverage)return null;
+  const days=(Date.parse(review.start)-Date.parse(review.coverage.end))/86400000-1;
+  return Number.isSafeInteger(days)&&days>=0?days:null;
+}
+
 /** Local read-only audit of the actual simplified input rows and annual results.
  * Do not turn missing/excluded years into zero earnings or split 1992 by inference. */
 export function baselineAuditRows(estimate:PdfEstimate) {
@@ -400,10 +450,10 @@ function hasConfirmedScenario(years:readonly BaselineYear[]):boolean {
 function estimatePdf(review:RegistryReview,compare:boolean,acceptance:PreparationAcceptance={confirmations:[]}):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review,acceptance);
   if(preparation.status==='unavailable')return preparation;
-  return estimatePreparedPdf(preparation,compare);
+  return qualifyEstimate(estimatePreparedPdf(preparation,compare),'reported-history-only',daysAfterStatement(review));
 }
 
-function estimatePreparedPdf(preparation:Extract<BaselinePreparation,{status:'prepared'}>,compare:boolean,extraPlan:readonly DetailedYearPlan[]=[]):PdfEstimate {
+function estimatePreparedPdf(preparation:Extract<BaselinePreparation,{status:'prepared'}>,compare:boolean,extraPlan:readonly DetailedYearPlan[]=[]):PdfCalculationOutcome {
   const {years,assumptions,input}=preparation;
   const service={serviceDays:input.serviceDays,amountServiceDays:input.amountServiceDays};
   const benefits=years.flatMap(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'?[y.trace]:[]);
@@ -431,12 +481,15 @@ function estimatePreparedPdf(preparation:Extract<BaselinePreparation,{status:'pr
       return {status:'unavailable',years,assumptions,blockers:['engine-rejected']};
     }
   }
-  return calculatePreparedOrdinaryPdf(preparation,plan);
+  return calculatePreparedOrdinary(preparation,plan);
 }
 
 /** Evaluate a prepared ordinary-only comparison. A rejected refinement never
  * hides a valid baseline. The caller must resolve all preparation blockers first. */
 export function calculatePreparedOrdinaryPdf(preparation:Extract<BaselinePreparation,{status:'prepared'}>,plan?:readonly DetailedYearPlan[]):PdfEstimate {
+  return qualifyEstimate(calculatePreparedOrdinary(preparation,plan),'reported-history-only',null);
+}
+function calculatePreparedOrdinary(preparation:Extract<BaselinePreparation,{status:'prepared'}>,plan?:readonly DetailedYearPlan[]):PdfCalculationOutcome {
   const {years,assumptions,input}=preparation;
   const service={serviceDays:input.serviceDays,amountServiceDays:input.amountServiceDays};
   try {
@@ -629,9 +682,9 @@ export function estimateSupplementedPdf(review:RegistryReview,periods:readonly R
   // Only document-external years may be added, even if a PDF year lacks wages.
   if(supplement.annual.some(a=>preparation.years.find(y=>y.year===a.row.year)?.status!=='outside-document'))throw new RangeError('Csak a dokumentumon kívüli év egészíthető ki.');
   const extraPlan:DetailedYearPlan[]=supplement.annual.map(a=>({year:a.row.year,status:'simplified',reason:'Megadott, teljes havi munkabér; az általános levonást mindkét változatban használjuk.'}));
-  const estimate=estimatePreparedPdf({...preparation,input:supplement.input},true,extraPlan);
+  const estimate=qualifyEstimate(estimatePreparedPdf({...preparation,input:supplement.input},true,extraPlan),'reported-history-with-supplement',supplement.uncoveredDays);
   if(estimate.status!=='calculated')throw new RangeError('A kiegészített tesztszámítás nem ad érvényes eredményt.');
-  return {supplement,result:estimate.result};
+  return {supplement,result:estimate.result,qualifications:estimate.qualifications};
 }
 
 /** Separate hypothetical 2027 scenario using validated 2026 historical traces.

@@ -51,9 +51,11 @@ export async function observeMonetaryExtraction(fixture){
       assert.equal(prep.status,'unavailable');
       for(const estimate of [simple,comparison,accepted]){
         assert.equal(estimate.status,'unavailable');assert.ok(estimate.blockers.includes('service-unavailable'));
+        assert.ok(!('qualifications' in estimate),'structural failure has no amount qualifications');
       }
       assert.equal(coverage.automatic.status,'unavailable');assert.equal(coverage.allExistingScenarios.status,'unavailable');
       assert.deepEqual(amounts,[]);assert.deepEqual(acceptedAmounts,[]);
+      for(const root of [view,acceptedView])assert.ok(!flatten(root).some(n=>n.className==='pdf-result-qualifications'));
     }
     return {borderedRows:layout.borderedRows,columnRuledRows:layout.columnRuledRows,layoutIssues:layout.issues,serviceIssues:review.serviceIssues,differences,
       classification:layout.issues.length?'structural-blocker':differences.length?'unflagged-loss':'complete',
