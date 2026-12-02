@@ -1649,3 +1649,12 @@ histories (50 annual proposals, 107 scope requirements) and replay 41 audit
 regressions. Document distinct dispatch/selection and export policies, including
 optional monthly floors and the grouped UI blocker filter. See
 [PROPOSAL-DISCOVERY](PROPOSAL-DISCOVERY.md). No runtime or legal/release gate change.
+
+Phase 331: introduce a typed lazy annual proposal inventory with all twelve
+conditional families, normalised exact scopes and native payloads. Retain
+ordinary absence's automatic and unresolved decisions and JENYI's failure
+diagnostic. Missing earnings remains incomplete evidence. Add 45 regression
+tests against the unchanged Phase 330 discovery observations (40 histories,
+50 proposals and 107 scope requirements), plus local cache and consent checks.
+No engine/UI/probe/private-helper call sites have migrated yet; no legal evidence
+or release gate change. See [PROPOSAL-DISCOVERY](PROPOSAL-DISCOVERY.md).

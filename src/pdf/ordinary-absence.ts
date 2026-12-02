@@ -337,23 +337,29 @@ function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insura
     monetaryCells:ledger.cells,relationships,...(sum('assumedUnidentifiedAbsenceDays')?{assumedUnidentifiedAbsenceDays:sum('assumedUnidentifiedAbsenceDays')}:{}),...(hybrid?{transitionCeiling:hybrid}:{}),...(modernFloor?{modernFloor}:{}),...(cap?{historicalCeiling:cap.ceiling,ceilingDays:cap.ceilingDays}:{}),...(combinedMinimumUpperBound!==undefined?{combinedMinimumUpperBound}:{})}};
 }
 
-/** Issueable scope for the new capped component only. Year-wide legacy
- * acceptance does not activate this rule. */
-export function cappedOrdinaryAbsenceScope(review:RegistryReview,entry:AnnualReview):AssumptionScope|undefined {
-  if(entry.year<1992||entry.year>2012)return;
-  const prepared=ordinaryAbsencePreparation(review,entry);
-  if(prepared.status==='prepared'&&(prepared.trace.ceilingDays!==undefined||prepared.trace.transitionCeiling)) {
+/** Derive the existing conditional scope from an already prepared result.
+ * The result must belong to this exact review and annual entry. This avoids
+ * re-running ordinary absence preparation during annual discovery. */
+export function ordinaryAbsencePreparedScope(review:RegistryReview,entry:AnnualReview,prepared:OrdinaryAbsencePreparation):AssumptionScope|undefined {
+  if(prepared.status!=='prepared')return;
+  if(entry.year>=1992&&entry.year<=2012&&(prepared.trace.ceilingDays!==undefined||prepared.trace.transitionCeiling)) {
     const scope=prepared.trace.assumedUnidentifiedAbsenceDays?unidentifiedAbsenceScope(review,entry.year):{year:entry.year,rule:prepared.trace.transitionCeiling?'transition-ordinary-absence':'capped-ordinary-absence',sources:annualSourceRefs(review,entry.year)};
+    if(preparationScopeValid(review,scope))return scope;
+  }
+  if(entry.year>=2020&&prepared.trace.modernFloor) {
+    const scope={year:entry.year,rule:'modern-ordinary-absence',sources:annualSourceRefs(review,entry.year)};
     if(preparationScopeValid(review,scope))return scope;
   }
 }
 
-/** New modern cases require a separate confirmation; no year-wide acceptance. */
+/** Issueable scope for the capped component only. */
+export function cappedOrdinaryAbsenceScope(review:RegistryReview,entry:AnnualReview):AssumptionScope|undefined {
+  if(entry.year<1992||entry.year>2012)return;
+  return ordinaryAbsencePreparedScope(review,entry,ordinaryAbsencePreparation(review,entry));
+}
+
+/** Modern cases require a separate confirmation; no year-wide acceptance. */
 export function ordinaryAbsenceScope(review:RegistryReview,entry:AnnualReview):AssumptionScope|undefined {
   if(entry.year<2020)return cappedOrdinaryAbsenceScope(review,entry);
-  const prepared=ordinaryAbsencePreparation(review,entry);
-  if(prepared.status==='prepared'&&prepared.trace.modernFloor) {
-    const scope={year:entry.year,rule:'modern-ordinary-absence',sources:annualSourceRefs(review,entry.year)};
-    if(preparationScopeValid(review,scope))return scope;
-  }
+  return ordinaryAbsencePreparedScope(review,entry,ordinaryAbsencePreparation(review,entry));
 }

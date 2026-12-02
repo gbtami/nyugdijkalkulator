@@ -156,3 +156,65 @@ No production files, legal evidence statuses or release gates were changed in
 Phase 330. No same-year collision was observed; ordering has been documented
 from source rather than proved by adversarial collision tests. No authentic
 PDF, external award comparison or browser privacy test was performed.
+
+## Phase 331 — shared typed annual inventory
+
+`src/pdf/preparation-proposals.ts` now exposes
+`annualProposalInventory(review, entry)` for an exact annual entry of a review.
+It is a discovery interface, not a selection or acceptance interface. It does
+not import the engine, UI or any private helper; none of those consumers has
+been switched to it in this phase.
+
+- `get(kind)` returns the corresponding typed proposal or `undefined`.
+  `AnnualPreparationProposal` is a discriminated union; its `kind` determines
+  the native component `payload` type. `year` and `scopes` are common fields.
+  Existing multi-scope requirements are preserved in order, and the standalone
+  monthly and conditional ordinary-absence scopes become one-element arrays.
+- `all()` enumerates the twelve families in alphabetical order. This order
+  is descriptive only, not a priority list or a prescription to accept all
+  proposals. Optional monthly-floor alternatives remain discoverable even
+  when automatic preparation succeeds.
+- `ordinaryAbsence()` retains the full ordinary preparation result, including
+  automatic, unresolved and not-applicable decisions. A conditional absence
+  proposal reuses that prepared payload and derives its existing scope with
+  `ordinaryAbsencePreparedScope()`. The existing scope functions delegate to
+  the same derivation and retain their year guards. This is the only change
+  to an existing production module; no consumer call sites have changed.
+- `jenyiFailure()` preserves the existing preparer's callback diagnostic,
+  separate from proposal availability. The successful payload and failure
+  reason are evaluated together, so a future probe need not run it twice.
+- The missing-earnings payload has recognised service and incomplete evidence,
+  but no monetary row or trace. All other payloads retain the native row,
+  trace and any auxiliary service fields.
+
+The inventory is lazy and operation-local: constructing one does not run
+preparers, a lookup evaluates only its requested family (and that preparer's
+own dependencies), and successful and unavailable lookups are memoised within
+that instance. Absence and JENYI diagnostics share their respective local
+results. There is no global/review-wide cache. The entry must be an actual
+member of `review.years`; callers must treat the review and returned payloads
+as immutable and discard the inventory with the review. The type exposes
+read-only envelope fields, not deeply frozen runtime copies. Do not retain
+or serialize these financial payloads in diagnostics. Discovery does not
+issue tokens; callers still need the existing exact, issued confirmation
+checks. It neither reconciles whole-career service nor makes a final pension
+or export decision.
+
+The independent Phase 330 observation fixture is unchanged. The new 45 tests
+compare all 40 histories directly against its frozen discovery observations
+(50 proposals, 107 scope requirements, all twelve families), including native
+payload fingerprints and scope order. For absence the earlier fingerprint
+covers only the scope; the new tests additionally compare the full payload
+with the existing ordinary absence preparer. Other tests cover local lazy
+lookup, negative caching, entry ownership, automatic/failed absence and JENYI
+diagnostics, optional proposals and issued-token isolation. Existing Phase 330
+consumer replays still test the old call sites. This proves discovery parity
+for the synthetic observations, not the equivalence of yet-unmigrated dispatch
+or selection paths; same-year collisions remain an outstanding coverage limit.
+
+Phase 332 can introduce a single inventory per annual engine iteration and
+request individual kinds at the existing dispatch points, preserving all
+terminal guards and automatic paths. Do not replace dispatch with `all()[0]`,
+move expensive preparers before their current guards, or add implicit consent.
+No legal evidence or release gate changes, authentic PDFs or external comparisons
+are involved in Phase 331.
