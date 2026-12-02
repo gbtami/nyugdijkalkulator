@@ -12,6 +12,7 @@ import {
   insurance,
   missingWageHistory,
   mixed1998History,
+  mixed1998Confirmation,
   normal,
   previewFind,
   previewText,
@@ -42,7 +43,7 @@ test('blocked PDF shows blockers before optional closed conditional controls',as
 });
 
 test('conditional result keeps selected years, reset and deferred benefits visible, research separate',async()=>{
-  const view=await renderPreview(get(mixed1998History()),[1998]);
+  const r=get(mixed1998History()),view=await renderPreview(r,[],mixed1998Confirmation(r).confirmations);
   assert.ok(view.children.some(n=>n.className==='notice'&&n.textContent.includes('1998')));
   assert.ok(view.children.some(n=>n.tag==='button'&&n.textContent.includes('Vissza')));
   const comparison=view.children.find(n=>n.className==='pdf-estimate-comparison');
@@ -128,9 +129,9 @@ test('recent employment: gap is disclosed, no fabricated earnings or service',()
 });
 
 test('recent employment: supported conditional detail still reruns using new annual rows',()=>{
- const r=get(mixed1998History()),p=prepareSimplifiedPdf(r,[1998]);
- assert.equal(p.status,'prepared');const before=estimatePdfComparison(r,[1998]);assert.equal(before.result.detailed.status,'conditional-calculated');
- const {supplement:s,result}=estimateSupplementedPdf(r,[recentPeriod('2026-01','2026-11')],[1998]);
+ const r=get(mixed1998History()),p=prepareSimplifiedPdf(r,mixed1998Confirmation(r));
+ assert.equal(p.status,'prepared');const before=estimatePdfComparison(r,mixed1998Confirmation(r));assert.equal(before.result.detailed.status,'conditional-calculated');
+ const {supplement:s,result}=estimateSupplementedPdf(r,[recentPeriod('2026-01','2026-11')],mixed1998Confirmation(r));
  assert.equal(result.detailed.status,'conditional-calculated');assert.equal(result.detailed.calculation.days,before.result.detailed.calculation.days+s.addedServiceDays);
  assert.ok(result.detailed.deferredBenefitYears.includes(1998));assert.deepEqual(result.detailed.calculation.annual.at(-1),result.simplified.annual.at(-1));
  assert.throws(()=>estimateSupplementedPdf(r,[recentPeriod('2026-01','2026-11')]),/Előbb/);

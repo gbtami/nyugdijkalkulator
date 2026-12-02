@@ -1,3 +1,4 @@
+import {composedMixed1998Preparation} from '../dist/pdf/mixed-1998.js';
 import {composedSequential1996Preparation} from '../dist/pdf/sequential-1996.js';
 import {composedCooperativePreparation} from '../dist/pdf/cooperative-scenario.js';
 // Local developer audit only. Never contact an external service or store records.
@@ -30,21 +31,22 @@ export function privateModeComparison(review,acceptance=[]) {
   if(e.status!=='calculated')throw Error('Comparison unavailable');
   const accepted=e.years.filter(confirmed).map(y=>y.year);
   if(scoped) {
-    // Only issued mixed-regime, EKHO, cooperative and sequential scopes are supported by this audit.
+    // Only issued mixed-regime, EKHO, cooperative, sequential and mixed 1998 scopes are supported by this audit.
     // Do not mint confirmations from years or accept unused/duplicate tokens.
     const scopedPreparation=y=>{
       const entry=review.years.find(r=>r.year===y.year);
       return y.status==='mixed-regime-scenario'?composedMixedRegimePreparation(review,entry):
         y.status==='ekho-scenario'?composedEkhoPreparation(review,entry):
         y.status==='cooperative-scenario'?composedCooperativePreparation(review,entry):
-        y.status==='sequential-1996-scenario'?composedSequential1996Preparation(review,entry):undefined;
+        y.status==='sequential-1996-scenario'?composedSequential1996Preparation(review,entry):
+        y.status==='mixed-1998-scenario'?composedMixed1998Preparation(review,entry):undefined;
     };
     const selected=e.years.filter(confirmed);
-    // Preserve the formerly supported sequential + missing/mixed career, without
-    // broadening the other scoped export routes or translating years to tokens.
-    const legacy=selected.filter(y=>['missing-earnings-scenario','mixed-1998-scenario'].includes(y.status));
+    // Preserve formerly supported missing-earnings combinations with sequential
+    // or mixed 1998, without translating years to scoped tokens.
+    const legacy=selected.filter(y=>y.status==='missing-earnings-scenario');
     const legacyYears=acceptance.legacyYears??[];
-    if((legacy.length&&!selected.some(y=>y.status==='sequential-1996-scenario'))||new Set(legacyYears).size!==legacyYears.length||legacy.length!==legacyYears.length||legacyYears.some(y=>!legacy.some(e=>e.year===y)))throw Error('Unmatched confirmation');
+    if((legacy.length&&!selected.some(y=>['sequential-1996-scenario','mixed-1998-scenario'].includes(y.status)))||new Set(legacyYears).size!==legacyYears.length||legacy.length!==legacyYears.length||legacyYears.some(y=>!legacy.some(e=>e.year===y)))throw Error('Unmatched confirmation');
     const prepared=selected.filter(y=>!legacy.includes(y)).map(scopedPreparation);
     const scopes=prepared.flatMap(p=>p?.scopes??[]);
     if(!accepted.length||prepared.some(p=>!p)||

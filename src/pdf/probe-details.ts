@@ -11,7 +11,7 @@ import {cappedOrdinaryAbsenceScope,ordinaryAbsenceScope,ordinaryAbsencePreparati
 import {composedCooperativePreparation} from './cooperative-scenario.js';
 import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
 import {hasStandardOtherWorkContribution} from './other-work-composition.js';
-import {mixed1998Scenario} from './mixed-1998.js';
+import {composedMixed1998Preparation} from './mixed-1998.js';
 import {composedSequential1996Preparation} from './sequential-1996.js';
 import type {RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow,InsuranceRow} from './registry-layout.js';
@@ -241,7 +241,7 @@ export function blockedYearProbe(review:RegistryReview) {
       const lateBonus=lateBonusShape(review,y.year,insurance,earnings);
       const entry=review.years.find(e=>e.year===y.year);
       const sequential=y.year===1996&&entry?!!composedSequential1996Preparation(review,entry):undefined;
-      const mixed=y.year===1998&&entry?mixed1998Scenario(review,entry):undefined;
+      const mixed=y.year===1998&&entry?composedMixed1998Preparation(review,entry):undefined;
       const composedEkho=entry?.issues.includes('ekho-unresolved')?composedEkhoPreparation(review,entry):undefined;
       const mixedEkho=entry?.issues.includes('ekho-unresolved')?composedMixedRegimePreparation(review,entry):undefined;
       const ekhoCheck=composedEkho||mixedEkho?'available':'composed-evidence-unresolved';

@@ -9,7 +9,7 @@ import {confirmPreparationAssumption,type AssumptionConfirmation,type Assumption
 import {composedCooperativePreparation} from './cooperative-scenario.js';
 import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
 import {forecastEmploymentWindow,recentEmploymentWindow,type RecentEmploymentPeriod} from './recent-employment.js';
-import {mixed1998Scenario} from './mixed-1998.js';
+import {composedMixed1998Preparation} from './mixed-1998.js';
 import {composedSequential1996Preparation} from './sequential-1996.js';
 import {benefitLabels} from './registry-layout.js';
 import {divisorDraft,planDivisorDraft} from './divisor-draft.js';
@@ -289,12 +289,11 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       offerComponents(entry.year,explanation,sequential.scopes);
       scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button('1996: JENYI / JEL – feltételes teszt',()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...sequential.scopes.map(s=>confirmPreparationAssumption(review,s))])));
     }
-    if(source&&mixed1998Scenario(review,source)) {
-      offerLegacy(entry.year,'A megbízási alapot beszámíthatónak feltételezzük, a munkabérrel közös plafonnal; a GYES-t és napjait kihagyjuk az átlagból, az elismert szolgálati időt megtartjuk.');
-      scenarioActions.append(button('1998: munkabér / megbízás / GYES – feltételes teszt',()=>{
-        if(window.confirm('Feltételes teszt: a közölt megbízási alapot beszámíthatónak feltételezzük, a GYES-t és napjait kihagyjuk, a munkabér és a megbízás összegére együtt alkalmazzuk a munkabéres napok szerinti plafont. A szolgálati idő változatlan. A tényleges biztosítás és plafonelszámolás nem igazolt. Folytatja a tesztet?'))
-          showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b));
-      }));
+    const mixed1998=source?composedMixed1998Preparation(review,source):undefined;
+    if(mixed1998) {
+      const explanation='A közölt megbízási alapot külön biztosítási sor hiányában beszámíthatónak feltételezzük. A GYES összegét és napjait kihagyjuk az átlagból, az elismert szolgálati idő megmarad. A munkabér és a megbízás közös plafonját a munkabéres napok alapján számítjuk. Plafon miatti csökkentés esetén annak megoszlása ismeretlen, ezért a részletes levonás és a GYES beszámítási kutatási változata nem alkalmazható. A tényleges biztosítás és plafonelszámolás nem igazolt.';
+      offerComponents(entry.year,explanation,mixed1998.scopes);
+      scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button('1998: munkabér / megbízás / GYES – feltételes teszt',()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...mixed1998.scopes.map(s=>confirmPreparationAssumption(review,s))])));
     }
     if(!missingEarningsScenarioDays(review,entry.year))continue;
     offerLegacy(entry.year,'A hiányzó kereset összege ismeretlen; csak az ismert keresetekkel és osztónapokkal számolunk. Az elismert szolgálati idő megmarad.');

@@ -1,3 +1,4 @@
+import {composedMixed1998Preparation} from '../dist/pdf/mixed-1998.js';
 import {composedSequential1996Preparation} from '../dist/pdf/sequential-1996.js';
 import {missingPreparationAssumptions} from '../dist/pdf/preparation-contracts.js';
 // Local developer-only private export. Never contacts MÁK, saves observations,
@@ -18,11 +19,11 @@ export function privateMakFill(review, acceptance=[]) {
   if(p.years.some(y=>y.status==='overlapping-wage-scenario'))throw Error('Overlapping wage scenario not independently verified for official form');
   if(p.years.some(y=>y.status==='partial-insurance-baseline'&&(y.trace.historicalCeiling!==undefined||y.trace.transitionCeiling)))throw Error('Historical unpaid leave scenario not independently verified for official form');
   if(p.years.some(y=>y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined))throw Error('Conditional 1993 JENYI sickness scenario not independently verified for official form');
-  const accepted=p.years.filter(y=>['missing-earnings-scenario','mixed-1998-scenario'].includes(y.status)).map(y=>y.year);
-  const sequential=p.years.filter(y=>y.status==='sequential-1996-scenario');
+  const accepted=p.years.filter(y=>y.status==='missing-earnings-scenario').map(y=>y.year);
+  const scopedYears=p.years.filter(y=>['sequential-1996-scenario','mixed-1998-scenario'].includes(y.status));
   const scoped=!Array.isArray(acceptance),legacyYears=scoped?(acceptance.legacyYears??[]):acceptance;
   if(new Set(legacyYears).size!==legacyYears.length||accepted.length!==legacyYears.length||legacyYears.some(y=>!accepted.includes(y)))throw Error('Unmatched confirmation');
-  const scopes=sequential.flatMap(y=>composedSequential1996Preparation(review,review.years.find(e=>e.year===y.year)).scopes);
+  const scopes=scopedYears.flatMap(y=>(y.status==='sequential-1996-scenario'?composedSequential1996Preparation:composedMixed1998Preparation)(review,review.years.find(e=>e.year===y.year)).scopes);
   if(scoped?(acceptance.confirmations.length!==scopes.length||missingPreparationAssumptions(review,scopes,acceptance).length):scopes.length)throw Error('Unmatched confirmation');
   const result=calculatePension(p.input);
   const endDate=new Date(Date.parse(p.input.start)-86400000).toISOString().slice(0,10);

@@ -15,7 +15,7 @@ import {prepareForecastEmployment,prepareRecentEmployment,type RecentEmploymentP
 import {benefitUpperBoundReference} from './benefit-upper-bound-reference.js';
 import {historicalGyesReferences} from './historical-gyes-reference.js';
 import {ordinaryRegimeForYear,sharedHistoricalNonemployeeRateTenths,sequentialHistoricalDifferentRateRegimes} from '../ordinary-insured-contributions.js';
-import {mixed1998Scenario,type Mixed1998Trace} from './mixed-1998.js';
+import {composedMixed1998Preparation,type Mixed1998Trace} from './mixed-1998.js';
 import {composedSequential1996Preparation,type Sequential1996Trace} from './sequential-1996.js';
 import {passiveSickness,type PassiveSicknessTrace} from './passive-sickness.js';
 import {fullYearSickness,type FullYearSicknessTrace} from './full-year-sickness.js';
@@ -183,8 +183,8 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     if(missing) {years.push({year,status:'missing-earnings-scenario',recognisedDays:missing});continue;}
     const sequential='confirmations' in acceptance?composedSequential1996Preparation(review,entry):undefined;
     if(sequential&&'confirmations' in acceptance&&missingPreparationAssumptions(review,sequential.scopes,acceptance).length===0) {years.push({year,status:'sequential-1996-scenario',row:sequential.row,trace:sequential.trace});continue;}
-    const mixed=legacyAssumptionAccepted(review,year,'mixed-1998',acceptance)?mixed1998Scenario(review,entry):undefined;
-    if(mixed) {years.push({year,status:'mixed-1998-scenario',...mixed});continue;}
+    const mixed='confirmations' in acceptance?composedMixed1998Preparation(review,entry):undefined;
+    if(mixed&&'confirmations' in acceptance&&missingPreparationAssumptions(review,mixed.scopes,acceptance).length===0) {years.push({year,status:'mixed-1998-scenario',row:mixed.row,trace:mixed.trace});continue;}
     const candidate=issues.length===0?entry.candidate:
       issues.length===1&&issues[0]==='partial-document-year'?entry.documentCandidate:undefined;
     const early=earlyBaseline(review,entry);

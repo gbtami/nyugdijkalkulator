@@ -17,7 +17,6 @@ import {
   get,
   jenyiSickness1993Career,
   missingWageHistory,
-  mixed1998History,
   mixed2010UnexplainedCareer,
   mixedEkho2011Career,
   year
@@ -88,7 +87,6 @@ test('legacy retirement audit: newly composed concurrent-mandate case 2010 resid
 // These families are outside the current general components. Check all
 // remaining LegacyAssumptionRule values, not just the monetary families.
 for(const [y,rule,fixture,status] of [
-  [1998,'mixed-1998',mixed1998History,'mixed-1998-scenario'],
   [1993,'jenyi-sickness',jenyiSickness1993Career,'jenyi-baseline'],
 ])test(`legacy retirement audit: preserve ${rule} ${y}`,()=>{
   const r=get(fixture()),entry=year(r,y),scope=legacyAuditScope(r,y,rule);

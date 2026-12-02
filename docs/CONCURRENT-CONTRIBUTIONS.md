@@ -812,3 +812,31 @@ No runtime or legal change; no new authentic or independent validation, and no
 public release gate change. Historical payment dates, insurance eligibility,
 weekly-hours exemption, actual cap settlement and favourable GYES eligibility
 remain unresolved as in ORD-34/36 and FAV-09.
+
+## Phase 325 — source-scoped mixed 1998 monetary accounting
+
+`composedMixed1998Preparation` replaces the legacy acceptance route. It retains
+all source geometry and local service guards, and requires one issued
+`composed-mixed-1998-netting` scope containing the insurance row and four
+financial rows. The shared ledger accounts for all 28 monetary cells, with
+GYES bases explicitly excluded, reported contributions corroborating only,
+and wage/mandate money eligible before clipping. Explicit zero and absent
+cells remain distinct. The `excludedByCeiling` trace remains a separate
+aggregate adjustment, never attributed to an individual source. No GYES
+money is included in that adjustment. The original implementation boundary
+is unchanged; this is not a general rule for every 1998 income combination.
+
+The immutable Phase 324 matrix now verifies all 102 supported annual proposals
+(101 complete careers), rejects all 30 malformed-reference and five
+contradictory-subtype acceptances, and preserves all 221 prior non-proposals.
+For every supported complete career, compare the frozen annual calculation,
+conditional detailed decision, both pension results, deferred benefit years,
+GYES research references and favourable upper-bound diagnostics. In particular,
+clipping by even one forint continues to disable the 10% mandate refinement
+and included GYES reference. Both service measures remain independently
+reconciled. The UI and private coverage audit select the new scope; the
+private simplified MÁK and comparison helpers require issued consent and
+reject unused/duplicate confirmations. The year-only CLI cannot authorize
+this migrated family; no automatic conversion is provided. No new legal
+eligibility, actual cap allocation, independent observation or release gate
+change. ORD-34/36 and FAV-09 uncertainties remain.

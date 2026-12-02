@@ -1,3 +1,4 @@
+import {composedMixed1998Preparation} from '../dist/pdf/mixed-1998.js';
 import {composedSequential1996Preparation} from '../dist/pdf/sequential-1996.js';
 // Shared synthetic histories and preparation helpers. No tests are registered here.
 import {composedOverlappingWagePreparation} from '../dist/pdf/overlapping-wage-composition.js';
@@ -220,11 +221,11 @@ export const previewText=node=>[node.textContent,...node.children.map(previewTex
 
 export const previewFind=(node,predicate)=>predicate(node)?node:node.children.map(n=>previewFind(n,predicate)).find(Boolean);
 
-export async function renderPreview(review,years=[]){
+export async function renderPreview(review,years=[],confirmations=[]){
   const {renderBaseline}=await import('../dist/pdf/review-ui.js');
   const previous=globalThis.document;
   globalThis.document={createElement:tag=>new PreviewElement(tag)};
-  try{return renderBaseline(review,years);}finally{
+  try{return renderBaseline(review,years,confirmations);}finally{
     if(previous===undefined)delete globalThis.document;else globalThis.document=previous;
   }
 }
@@ -443,6 +444,14 @@ export const accepted=(review,...scopes)=>({confirmations:scopes.map(s=>confirmP
 export function sequentialConfirmation(r,legacyYears=[]) {
   const c=composedSequential1996Preparation(r,year(r,1996));
   return {...accepted(r,...(c?.scopes??[])),legacyYears};
+}
+
+export function mixed1998Confirmation(r) {
+  const entry=year(r,1998),c=entry?composedMixed1998Preparation(r,entry):undefined;
+  return accepted(r,...(c?.scopes??[]));
+}
+export function sequentialMixedConfirmation(r,legacyYears=[]) {
+  return {confirmations:[...sequentialConfirmation(r).confirmations,...mixed1998Confirmation(r).confirmations],legacyYears};
 }
 
 export function wageConfirmation(r,y) {const c=composedOverlappingWagePreparation(r,year(r,y));assert.ok(c);return accepted(r,...c.scopes);}

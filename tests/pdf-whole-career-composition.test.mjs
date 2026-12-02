@@ -1,3 +1,4 @@
+import {composedMixed1998Preparation} from '../dist/pdf/mixed-1998.js';
 import {composedCooperativePreparation} from '../dist/pdf/cooperative-scenario.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -45,7 +46,7 @@ function longTermOverlap() {
 const originalCases=[
   ['jenyi',1993,jenyiSickness1993Career,'jenyi-sickness'],
   ['cooperative',1996,()=>cooperativeCareer(1996),composedCooperativePreparation],
-  ['mixed-1998',1998,mixed1998History,'mixed-1998'],
+  ['mixed-1998',1998,mixed1998History,composedMixed1998Preparation],
   ['mandate-absence',2004,partialMandateCareer,composedMandatePreparation],
   ['pooled-mandate',2006,pooled,composedMandatePreparation],
   ['capped-leave',2009,historicalLeaveCareer,ordinaryAbsenceScope],

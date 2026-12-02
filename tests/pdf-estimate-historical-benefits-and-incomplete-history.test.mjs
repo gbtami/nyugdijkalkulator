@@ -13,6 +13,8 @@ import {
   insurance,
   missingWageHistory,
   mixed1998History,
+  mixed1998Confirmation,
+  sequentialMixedConfirmation,
   normal,
   oldBenefit,
   sequentialHistory,
@@ -203,23 +205,23 @@ for(const [label,modify] of [
 
 test('1998 scenario uses contained mandate and one combined ceiling, with no added divisor',()=>{
  const r=get(mixed1998History()),before=structuredClone(r);withheld(r,'unresolved-years');
- const p=prepareSimplifiedPdf(r,[1998]),e=year(p,1998);assert.equal(p.status,'prepared');assert.equal(e.status,'mixed-1998-scenario');
+ const p=prepareSimplifiedPdf(r,mixed1998Confirmation(r)),e=year(p,1998);assert.equal(p.status,'prepared');assert.equal(e.status,'mixed-1998-scenario');
  assert.deepEqual(e.row,{year:1998,regular:380000,bonus:0,exempt:0,days:153,capAlreadyApplied:true});
- assert.deepEqual(e.trace,{salary:300000,mandateBase:80000,benefitBase:105000,benefitDays:212,mandateDays:5,recognisedDays:365,dailyLimit:4290,combinedLimit:656370,excludedByCeiling:0});
+ const {monetaryCells,...trace}=e.trace;assert.equal(monetaryCells.length,28);assert.deepEqual(trace,{salary:300000,mandateBase:80000,benefitBase:105000,benefitDays:212,mandateDays:5,recognisedDays:365,dailyLimit:4290,combinedLimit:656370,excludedByCeiling:0});
  assert.equal(p.input.serviceDays,7670);assert.equal(p.input.amountServiceDays,7670);assert.ok(p.assumptions.includes('confirmed-mixed-1998-scenario'));
- assert.equal(estimateSimplifiedPdf(r,[1998]).status,'calculated');assert.equal(estimatePdfComparison(r).status,'unavailable');assert.deepEqual(r,before);
+ assert.equal(estimateSimplifiedPdf(r,mixed1998Confirmation(r)).status,'calculated');assert.equal(estimatePdfComparison(r).status,'unavailable');assert.deepEqual(r,before);
 });
 
 for(const [base,excluded] of [[356370,0],[356371,1],[500000,143630]])test(`1998 conditional aggregate cap for base ${base}`,()=>{
- const l=mixed1998History();l.earnings.at(-2).contributionBase=base;const p=prepareSimplifiedPdf(get(l),[1998]);assert.equal(p.status,'prepared');
+ const l=mixed1998History();l.earnings.at(-2).contributionBase=base;const r=get(l),p=prepareSimplifiedPdf(r,mixed1998Confirmation(r));assert.equal(p.status,'prepared');
  assert.equal(year(p,1998).row.regular,656370);assert.equal(year(p,1998).trace.excludedByCeiling,excluded);
 });
 
 test('1998 scenario combines with the two earlier independent confirmations',()=>{
  const l=sequentialHistory(),mix=mixed1998History();l.earnings.push(...mix.earnings.slice(-4));l.insurance.push(mix.insurance.at(-1),insurance(wage(1994,{serial:99})));
  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{start:'1994-01-01',years:Math.floor(total/365),days:total%365});
- const r=get(l);for(const selected of [sequentialConfirmation(r,[1994]),[1994,1998],sequentialConfirmation(r,[1998])])assert.equal(estimateSimplifiedPdf(r,selected).status,'unavailable');
- const p=prepareSimplifiedPdf(r,sequentialConfirmation(r,[1994,1998]));assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,8248);assert.equal(p.input.earnings.reduce((n,w)=>n+w.days,0),7610);assert.equal(estimateSimplifiedPdf(r,sequentialConfirmation(r,[1994,1998])).status,'calculated');
+ const r=get(l);for(const selected of [sequentialConfirmation(r,[1994]),[1994,1998],sequentialMixedConfirmation(r)])assert.equal(estimateSimplifiedPdf(r,selected).status,'unavailable');
+ const p=prepareSimplifiedPdf(r,sequentialMixedConfirmation(r,[1994]));assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,8248);assert.equal(p.input.earnings.reduce((n,w)=>n+w.days,0),7610);assert.equal(estimateSimplifiedPdf(r,sequentialMixedConfirmation(r,[1994])).status,'calculated');
 });
 
 for(const [label,modify] of [
@@ -235,7 +237,7 @@ for(const [label,modify] of [
  ['partial recognition',l=>{l.insurance.at(-1).recognisedDays--;l.serviceStatements[0].years--;l.serviceStatements[0].days=364;}],
  ['another unresolved year',l=>l.earnings[0].regular=null],
  ['structural issue',l=>l.issues.push({page:1,code:'invalid-row'})],
-])test(`1998 scenario refuses ${label}`,()=>{const l=mixed1998History();modify(l);const e=estimateSimplifiedPdf(get(l),[1998]);assert.equal(e.status,'unavailable');assert.ok(!('result' in e));});
+])test(`1998 scenario refuses ${label}`,()=>{const l=mixed1998History();modify(l);const r=get(l),e=estimateSimplifiedPdf(r,mixed1998Confirmation(r));assert.equal(e.status,'unavailable');assert.ok(!('result' in e));});
 
 test('1998 probe discloses only availability and combined cap comparison',()=>{
  const l=mixed1998History();const probe=()=>year(blockedYearProbe(get(l)),1998);

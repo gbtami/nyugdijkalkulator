@@ -173,3 +173,14 @@ years where applicable. Do not silently mint that scope from a year list.
 The original simplified form-input compatibility is retained under scoped
 consent, not independently verified; all other export, privacy and release
 restrictions remain. No new live observation.
+
+## Phase 325 — mixed 1998 private helper consent boundary
+
+The historical Phase 110 year-list CLI also no longer authorizes the mixed
+1998 component. The programmatic private MÁK and comparison helpers require
+an issued `composed-mixed-1998-netting` scope tied to the exact review and all
+five source records. Preserve exact supported combinations with sequential
+1996 (now separately scoped) and legacy missing earnings, with no silent
+translation from year lists. Unmatched and duplicate tokens are rejected.
+No external contact, new live observation or independent validation; all
+existing form representability, privacy and release restrictions remain.

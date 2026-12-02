@@ -1473,3 +1473,16 @@ conditional detailed mandate rate and historical included GYES reference.
 Preserve the favourable research unknown state and require all five source
 references in an issued scope. No runtime, legal evidence or release change;
 three legacy assumption families remain.
+
+## Phase 325 — retire mixed 1998 year acceptance
+
+The new source-scoped component preserves the 102 supported Phase 324
+proposals and all frozen calculation/research observations for their 101
+complete careers. All 35 defective acceptances and 221 prior non-proposals
+are withheld. Account for all 28 monetary cells, separate the excluded GYES
+bases from the aggregate ceiling reduction, and preserve the original service
+and divisor decisions. The retired `mixed-1998` scope and year lists cannot
+authorize preparation. Retain private simplified export with exact issued
+consent, and preserve the one-forint cap boundary. See
+CONCURRENT-CONTRIBUTIONS Phase 325. Two legacy families remain:
+`jenyi-sickness` and `missing-earnings`. No legal or release gate change.

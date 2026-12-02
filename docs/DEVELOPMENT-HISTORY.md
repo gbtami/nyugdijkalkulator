@@ -1612,3 +1612,15 @@ and 125 previously withheld observations. Migrate the UI, probe and private
 helpers; preserve exact scoped private simplified-form export without automatic
 legacy-token translation. Three legacy families remain. Evidence and release
 gates unchanged.
+
+Phase 324: freeze 358 synthetic mixed 1998 observations and the exact-cap /
+one-forint-clipping checkpoints, including both pension modes and GYES
+research. No runtime changes.
+
+Phase 325: migrate mixed 1998 to scoped consent and a complete 28-cell
+ledger. Retain 102 valid proposals, close 35 defective acceptances and keep
+221 unsupported observations withheld. Separate benefit exclusion from the
+aggregate ceiling reduction without inventing allocation; preserve both
+pension modes and research diagnostics. Update UI, probe and private helpers;
+keep private simplified export with exact consent. Two legacy families
+remain. No evidence or release gate change.

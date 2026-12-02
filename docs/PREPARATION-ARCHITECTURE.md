@@ -1313,3 +1313,16 @@ frozen pensions and separate-year overlap reconciliation are unchanged. The UI,
 probe, coverage audit and private helpers use scoped preparation. See
 PRIMARY-OCCUPATION Phase 323 for evidence limits and private export policy.
 Three legacy families remain. No legal coverage or public release expansion.
+
+### Phase 325 — mixed 1998 scoped component
+
+Replace the mixed wage/mandate/GYES adapter with a 28-cell ledger and exact
+`composed-mixed-1998-netting` scope. Eligible pre-cap income and excluded
+benefit bases have distinct monetary roles; the annual shared cap applies
+once after whole-cell accounting, without an invented source allocation.
+Preserve the conditional detailed fallback and separate GYES research
+alternatives, including the unknown upper bound when clipping occurs.
+Retain 102 valid annual proposals and close 35 defective acceptances in the
+frozen Phase 324 matrix. Preserve distinct-year composition and private
+simplified export under exact consent. See CONCURRENT-CONTRIBUTIONS Phase
+325. Only JENYI sickness and missing earnings remain legacy assumption rules.

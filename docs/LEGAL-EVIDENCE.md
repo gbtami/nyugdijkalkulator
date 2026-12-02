@@ -1306,3 +1306,12 @@ settlement. The original conditional rates, separate ceiling checks and service
 reconciliation are unchanged. Phase 322/323 synthetic observations are software
 regressions, not independent legal or authority verification. See
 PRIMARY-OCCUPATION Phase 323. No release gate change.
+
+Phase 325 **mixed 1998 wage/mandate/GYES (existing evidence levels unchanged)**:
+replace year acceptance with an exact issued five-record scope and complete
+monetary-cell accounting. Keep ORD-34/36 and FAV-09 limitations, the narrow
+1998 implementation boundary, hypothetical shared cap, conditional standard
+mandate netting and deferred favourable GYES treatment. The frozen Phase 324
+software observations are regression evidence only; no new primary law,
+payment-date facts, actual cap allocation or independent validation. See
+CONCURRENT-CONTRIBUTIONS Phase 325. No release gate change.
