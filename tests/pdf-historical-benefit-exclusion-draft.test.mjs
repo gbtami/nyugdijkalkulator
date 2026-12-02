@@ -74,3 +74,30 @@ test('cross-year insurance is clipped without prorating annual money',()=>{
   const s=l.serviceStatements[0];s.start=i.start;const total=s.years*365+s.days+31;s.years=Math.floor(total/365);s.days=total%365;
   const d=draft(l);assert.ok(d);assert.equal(d.row.days,306);assert.equal(d.recognisedDays,365);assert.equal(d.row.regular,252000);
 });
+
+test('combined statutory label supports exclusion draft without guessing subtype',()=>{
+ const l=layout();l.insurance[1].benefitKind='historicalUnemploymentBenefit';
+ l.earnings[0].benefitKind='unemploymentAllowanceOrEarningsReplacement';
+ const r=get(l),entry=r.years.find(e=>e.year===1997),d=historicalBenefitExclusionDraft(r,entry);
+ assert.ok(d);assert.equal(d.trace.kind,'unemploymentAllowanceOrEarningsReplacement');
+ assert.deepEqual(d.trace.kinds,['unemploymentAllowanceOrEarningsReplacement']);
+ assert.equal(d.trace.exclusionOnly,true);assert.equal(d.favourableComparison,'deferred');
+ assert.deepEqual(d.row,{year:1997,regular:252000,bonus:10000,exempt:0,days:306,capAlreadyApplied:true});
+ assert.equal(d.monetary.cells.length,21);assert.equal(d.recognisedDays,365);
+ assert.equal(annualProposalInventory(r,entry).all().length,0);
+ const token=confirmPreparationAssumption(r,d.scopes[0]);
+ assert.equal(estimateSimplifiedPdf(r,{confirmations:[token]}).status,'unavailable');
+});
+test('mixed explicit payment labels preserve each category in exclusion trace',()=>{
+ const l=layout(),b=l.earnings[0];b.end='1997-02-28';
+ l.earnings.push({...b,serial:104,start:'1997-03-01',end:'1997-03-31',benefitKind:'unemploymentAllowanceOrEarningsReplacement'});
+ const d=draft(l);assert.ok(d);assert.equal(d.trace.gross,58000);
+ assert.deepEqual(new Set(d.trace.kinds),new Set(['unemploymentAllowance','unemploymentAllowanceOrEarningsReplacement']));
+ assert.equal(d.trace.days,59);assert.equal(d.monetary.cells.length,28);
+});
+
+test('combined hint cannot activate a modern benefit baseline',()=>{
+ const l=layout(2024);l.insurance[1].benefitKind='unemploymentAllowanceOrEarningsReplacement';
+ l.earnings[0].benefitKind='unemploymentAllowanceOrEarningsReplacement';
+ const r=get(l);assert.equal(estimateSimplifiedPdf(r).status,'unavailable');
+});

@@ -762,3 +762,22 @@ test('financial tokens in a rejected row do not count as validated consumption',
  assert.ok(r.issues.some(i=>i.code==='unanchored-cell'));
  assert.equal(r.earnings.length,0);
 });
+
+// A combined public category name does not assert which individual benefit was paid.
+test('closed wrapped unemployment allowance/replacement label stays distinct',()=>{
+ const p=basic();
+ p[1]=ruled(page(2,[...head('earnings',100),...erow(1,151).filter(w=>w.text!=='Munkaviszony'),
+   word('Munkanélküli',390,130,65),word('járadékban,',390,141,60),word('keresetpótló',390,152,65),word('juttatásban részesülő',390,163,70)]),[118,180]);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);
+ assert.equal(r.earnings[0].category,'conditional-benefit');
+ assert.equal(r.earnings[0].benefitKind,'unemploymentAllowanceOrEarningsReplacement');
+});
+for(const [label,closed,expected] of [
+ ['Munkanélküli járadékban, keresetpótló juttatásban részesülő',true,'unemploymentAllowanceOrEarningsReplacement'],
+ ['Munkanélküli járadékban, keresetpótló juttatásban részesülő',false,undefined],
+ ['Munkanélküli járadékban, keresetpótló juttatásban részesülő egyéb',true,undefined],
+])test(`combined unemployment exact label, closed=${closed}, ${label}`,()=>{
+ const p=basic();const a=page(1,[...head('insurance',100),...irow(1,140).filter(w=>w.text!=='Munkaviszony'),word(label,345,140,60)]);
+ p[0]=closed?ruled(a,[118,160],ins):a;
+ const r=extractRegistryLayout(p);assert.equal(r.insurance[0].category,'conditional-benefit');assert.equal(r.insurance[0].benefitKind,expected);
+});

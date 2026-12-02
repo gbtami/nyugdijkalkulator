@@ -7,7 +7,10 @@ import {ordinaryDailyCeiling,ordinaryGrossAccounting} from './ordinary-money.js'
 import {disjointYearServiceAvailable} from './service-reconciliation.js';
 
 const special=(r:SourceRow)=>!!(r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.cooperativeSubtype||r.casualEmploymentEvidence||r.paidSickLeaveEvidence);
-const unemployment=(r:SourceRow)=>r.category==='conditional-benefit'&&(r.benefitKind==='unemploymentAllowance'||r.benefitKind==='historicalUnemploymentBenefit');
+const unemployment=(r:SourceRow)=>r.category==='conditional-benefit'&&(r.benefitKind==='unemploymentAllowance'||r.benefitKind==='historicalUnemploymentBenefit'||r.benefitKind==='unemploymentAllowanceOrEarningsReplacement');
+// Both alternatives named in the exact combined label are covered by Tny 22(2)(a).
+// This is an exclusion classification only, not a payment or deduction inference.
+export const explicitHistoricalUnemployment=(r:SourceRow)=>r.benefitKind==='unemploymentAllowance'||r.benefitKind==='unemploymentAllowanceOrEarningsReplacement';
 const validInterval=(r:SourceRow)=>validDay(r.start)&&validDay(r.end)&&r.start<=r.end;
 const moneyValid=(r:EarningsRow)=>monetaryFields.every(f=>r[f]===null||nonnegativeMoney(r[f]));
 
@@ -51,10 +54,10 @@ export function historicalBenefitEvidence(review:RegistryReview,year:number) {
   const benefitChecks=clipped.filter(unemployment).map(i=>{
     const rows=matches(i,benefits);
     const fieldsValid=rows.every(r=>[r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.unpaidDays].every(emptyOrZero));
-    const label=rows.length===0?'absent':rows.some(r=>r.benefitKind!==undefined&&r.benefitKind!=='unemploymentAllowance'&&r.benefitKind!=='historicalUnemploymentBenefit')?'conflicting':
-      rows.some(r=>!r.benefitKind)?'unidentified':rows.some(r=>r.benefitKind==='historicalUnemploymentBenefit')?'broad':'explicit-allowance';
+    const label=rows.length===0?'absent':rows.some(r=>r.benefitKind!==undefined&&!explicitHistoricalUnemployment(r)&&r.benefitKind!=='historicalUnemploymentBenefit')?'conflicting':
+      rows.some(r=>!r.benefitKind)?'unidentified':rows.some(r=>r.benefitKind==='historicalUnemploymentBenefit')?'broad':rows.some(r=>r.benefitKind==='unemploymentAllowanceOrEarningsReplacement')?'explicit-allowance-or-replacement':'explicit-allowance';
     const financialCoverage=rows.length===0?'absent':rows.reduce((n,r)=>n+inclusiveSpan(r),0)===inclusiveSpan(i)?'complete':'partial';
-    return {insuranceLabel:i.benefitKind==='unemploymentAllowance'?'explicit-allowance':'broad',earningsLabel:label,financialCoverage,
+    return {insuranceLabel:i.benefitKind==='unemploymentAllowance'?'explicit-allowance':i.benefitKind==='unemploymentAllowanceOrEarningsReplacement'?'explicit-allowance-or-replacement':'broad',earningsLabel:label,financialCoverage,
       baseOnlyFields:fieldsValid,positiveBase:rows.length>0&&rows.every(r=>positiveMoney(r.contributionBase))};
   });
   const allRowsOwned=earnings.every(r=>{

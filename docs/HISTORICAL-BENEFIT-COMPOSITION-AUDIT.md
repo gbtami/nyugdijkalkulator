@@ -119,3 +119,25 @@ all calculation eligibility remain unchanged. See synthetic draft tests for
 exact ceilings, leap days, split payments, cross-year insurance clipping,
 malformed references, missing money, and unsupported labels and regimes.
 No authentic source shapes or diagnostic results are committed as fixtures.
+
+## Phase 349 — combined unemployment category
+
+Recognize the exact closed, unambiguous registry category `Munkanélküli
+járadékban, keresetpótló juttatásban részesülő` as a distinct source hint
+`unemploymentAllowanceOrEarningsReplacement`. Neither individual subtype
+is inferred. Both benefits are enumerated in current [Tny §22(2)(a)](https://net.jogtar.hu/jogszabaly?docid=99700081.tv); §22(2)(h) and Vhr §16
+remain relevant to the paired earnings/day treatment. This establishes a
+research basis for the exclusion alternative, not a historical contribution
+rate or a completed favourable comparison. Exact historical reporting-code
+semantics and independent award validation remain outstanding.
+
+The existing 1994–1997 disjoint exclusion draft accepts this exact combined
+payment hint as well as a specific allowance. A generic or unidentified
+payment remains insufficient; malformed/overlapping evidence and all other
+existing accounting guards remain unchanged. Preserve the combined hint in
+the trace, including when a separate specifically identified allowance is
+also present. Modern baseline and included-netting paths do not accept this
+new hint. No production proposal registration, confirmation acceptance,
+calculation eligibility or public release gate changes. Synthetic geometry
+and monetary fixtures are independently invented; no authentic records or
+private diagnostic observations are included.

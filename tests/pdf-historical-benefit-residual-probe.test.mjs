@@ -82,3 +82,8 @@ test('invalid source reference is not accepted by diagnostic ownership screen',(
 test('the diagnostic is not offered for unrelated years',()=>{
   const r=get(layout());assert.equal(historicalBenefitResidualChecks(r,1993),undefined);assert.equal(historicalBenefitResidualChecks(r,1998),undefined);
 });
+
+test('combined payment label is explicit but not a specific allowance',()=>{
+ const l=layout(1997,'historicalUnemploymentBenefit');l.earnings[0].benefitKind='unemploymentAllowanceOrEarningsReplacement';
+ assert.deepEqual(examine(l).benefitChecks,[{insuranceLabel:'broad',earningsLabel:'explicit-allowance-or-replacement',financialCoverage:'complete',baseOnlyFields:true,positiveBase:true}]);
+});

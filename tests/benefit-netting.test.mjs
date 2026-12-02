@@ -53,3 +53,8 @@ test('broad historical unemployment source classification never implies an inclu
  assert.throws(()=>netIsolatedBenefit(input('historicalUnemploymentBenefit',2024)),RangeError);
  assert.throws(()=>netAssumedBenefit(input('historicalUnemploymentBenefit',2024)),RangeError);
 });
+
+test('combined historical unemployment label does not authorize included netting',()=>{
+ assert.throws(()=>netIsolatedBenefit(input('unemploymentAllowanceOrEarningsReplacement',2024)),RangeError);
+ assert.throws(()=>netAssumedBenefit(input('unemploymentAllowanceOrEarningsReplacement',2024)),RangeError);
+});
