@@ -558,3 +558,31 @@ evidence, payment timing, Tny §22(10) or Vhr §56 interpretation. In particular
 2020 payment timing and independent mandate restrictions remain binding.
 Synthetic tests include 2012 and 2018 leave/sickness, cap boundaries and
 scoped acceptance. These do not independently establish legal eligibility.
+
+## Phase 345 — retain the contribution corroboration boundary
+
+The Phase 344 residual reference checks deliberately separate the broad
+other-work classification from the ordinary wage/absence preparation and
+conditional ceiling screens. Passing the latter screens does not establish
+that the reported contribution base and paid pension contribution describe
+the same eligible ordinary mandate earnings. This remains true for positive
+contributions above the standard rounded reference, including differences
+greater than one forint and intervals crossing the November 2010 liability
+transition. A reporting interval does not establish when liabilities fell
+due. Neither an exact alternative reference match nor a near match alone
+establishes the historical regime.
+
+Retain `hasStandardOtherWorkContribution()` and all existing eligibility,
+source-scope, recognition-deficit and ceiling guards. Do not widen a
+rounding tolerance, substitute a different percentage, infer a contribution
+base from the paid amount, or omit the unresolved payment to make a career
+calculable. Further expansion requires independently supported field
+semantics and liability/payment evidence, or an appropriately delimited
+new preparation rule with its own legal basis and regression tests.
+
+The residual diagnostic is not an exhaustive explanation of every possible
+payroll discrepancy. An unresolved history is an acceptable outcome for
+the development preview; no requirement to make every private trial
+calculable justifies weakening these guards. No private source observations
+are recorded here. No new legal interpretation, calculation behaviour,
+evidence classification or release approval.

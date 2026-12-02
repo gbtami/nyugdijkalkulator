@@ -102,7 +102,7 @@ P0 recommendations before the local coverage checkpoint:
 | 342 | Private authentic PDF coverage assessment | Local checkpoint completed |
 | 343 | Residual annual blocker diagnostics | Implemented |
 | 344 | Residual contribution-reference and independent wage/ceiling investigation | Diagnostic implemented; preparation expansion requires evidence |
-| 345 | Local coverage reassessment | Pending |
+| 345 | Review local coverage and residual evidence; retain unsupported-case guards | Assessment complete on available local reports; no preparation expansion |
 | 346 | Development-preview documentation and release assessment | Pending |
 
 See [PDF-MONETARY-EXTRACTION-AUDIT](PDF-MONETARY-EXTRACTION-AUDIT.md),
