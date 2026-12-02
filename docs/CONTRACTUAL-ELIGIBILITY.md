@@ -601,3 +601,26 @@ No inference of payment allocation, contribution base, or rate is made.
 Retain all Phase 345 guards and evidence classifications. No private source
 observations are included. Synthetic cases test one-forint boundaries,
 exact matches and refusal to authorize preparation despite those matches.
+
+### Phase 348 — 2010/2011 liability boundary research
+
+The promulgated [2010 CXXIII §§167–168](https://mkogy.jogtar.hu/jogszabaly?docid=a1000123.TV&pagenum=3)
+inserts old Tbj §62(1) and changes §19(2),(7) from 9.5% to 10%. The new
+rates apply to income acquired and contribution liabilities arising from
+2011-01-01. The explicit transitional exception retains the 2010 rules for
+2010 December contribution-base income acquired by 2011-01-10 and reportable
+in the December 2010 return. [2010 CI §1](https://njt.jog.gov.hu/jogszabaly/2010-101-00-00)
+originally retained 9.5% during the private-fund moratorium; it is not an
+independent 10% 2010 regime. These provisions explain why a 10% arithmetic
+match on a source covering a 2010 work interval can be a meaningful timing
+research lead, but do not establish its actual acquisition date, reporting
+period or statutory netting year. A January payment alone is insufficient to
+establish the new rate because of the explicit exception.
+
+The preparation guard stays unchanged. Need authority reporting semantics
+for a contribution base and contribution associated with a work interval,
+including prior-period payments and corrections. Do not shift money into a
+following year, treat a matching contribution as proof of the payment date,
+or apply the 2011 statutory netting rate to a 2010 row on that basis alone.
+Do not require applicants to reconstruct historical payroll. This is a legal
+research lead, not a new permitted category, rate or calculation.

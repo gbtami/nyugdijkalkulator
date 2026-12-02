@@ -84,3 +84,38 @@ not itself establish the meaning of a pre-1998 registry label. The
 support. Verify its effective text, coverage of other historical categories,
 and the authority's mapping of JENYI/older reporting into the present label.
 This is a research lead only; no new mapping or contribution rate is enabled.
+
+## Phase 348 — exclusion accounting draft
+
+`historicalBenefitExclusionDraft` shares the Phase 347 structural evidence
+screen without exporting source records through the amount-free probe. It is
+research-only: not registered in the shared proposal inventory, not selected
+by either estimate mode and not exposed by the UI or private export helpers.
+The proposed scope `historical-disjoint-unemployment-exclusion` covers every
+annual insurance and earnings source; even an issued token cannot currently
+activate the draft. The 1994–1997 window remains an implementation boundary.
+
+Require complete disjoint ordinary wage ownership, all wage and bonus amounts
+within the existing per-period aggregate daily ceiling, and fully covered
+benefit periods with positive base-only payment rows explicitly identifying
+unemployment allowance. A broad unemployment insurance hint may contain
+explicit allowance rows (see FAV-08 for the earlier analogous evidence rule),
+but does not classify an unidentified or broad financial row. No generic
+label is promoted. The accounting ledger consumes all seven monetary cells
+per source: benefit bases are excluded in this alternative; reported pension
+contributions corroborate but do not enter included gross or deductions.
+No cross-year money allocation, missing base substitution, or JENYI mapping.
+The resulting wage row retains regular/bonus separation and only wage earning
+days, while the separate recognised-day total retains the benefit days.
+Favourable comparison is explicitly deferred. The draft's complete accounting
+is not independent legal validation or a complete favourable calculation.
+
+The 1997 historical text lead in 1996 LXXXVII §13 (1975 II §103/C) identifies
+allowance and earnings-replacement support in the contribution provision.
+Current Tny §22(2)(a),(h) provides the exclusion alternative for specifically
+listed benefits; the broad registry category and its relationship to historical
+reporting still require verification. The existing diagnostic projection and
+all calculation eligibility remain unchanged. See synthetic draft tests for
+exact ceilings, leap days, split payments, cross-year insurance clipping,
+malformed references, missing money, and unsupported labels and regimes.
+No authentic source shapes or diagnostic results are committed as fixtures.

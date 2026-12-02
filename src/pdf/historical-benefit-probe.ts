@@ -11,10 +11,10 @@ const unemployment=(r:SourceRow)=>r.category==='conditional-benefit'&&(r.benefit
 const validInterval=(r:SourceRow)=>validDay(r.start)&&validDay(r.end)&&r.start<=r.end;
 const moneyValid=(r:EarningsRow)=>monetaryFields.every(f=>r[f]===null||nonnegativeMoney(r[f]));
 
-/** Diagnostic only. Do not equate an unemployment service label with a
- * statutory benefit subtype, or a JENYI remuneration column with ordinary
- * wages. Do not issue confirmations or prepare a pension here. */
-export function historicalBenefitResidualChecks(review:RegistryReview,year:number) {
+/** Shared evidence screen, not an eligibility decision. Its successful result
+ * retains the local sources for exclusion accounting. Only the diagnostic
+ * projection below may be returned by a probe. */
+export function historicalBenefitEvidence(review:RegistryReview,year:number) {
   // Research window: pre-1998 daily-cap years, not a legal effective interval.
   if(year<1994||year>1997||review.layoutIssues.length)return;
   const entry=review.years.find(e=>e.year===year);
@@ -61,5 +61,14 @@ export function historicalBenefitResidualChecks(review:RegistryReview,year:numbe
     const matches=owner(r);
     return matches.length===1&&(r.category==='conditional-benefit'?unemployment(matches[0]!):matches[0]!.category==='employee');
   });
-  return {status:'compared',allRowsOwned,wageChecks,benefitChecks};
+  return {status:'compared',allRowsOwned,wageChecks,benefitChecks,sources:{insurance,earnings,clipped,wages,benefits},geometry} as const;
+}
+
+/** Diagnostic only; never export the local evidence or source references. */
+export function historicalBenefitResidualChecks(review:RegistryReview,year:number) {
+  const evidence=historicalBenefitEvidence(review,year);
+  if(!evidence)return;
+  if(!('sources' in evidence)||!evidence.sources)return {status:evidence.status};
+  const {status,allRowsOwned,wageChecks,benefitChecks}=evidence;
+  return {status,allRowsOwned,wageChecks,benefitChecks};
 }
