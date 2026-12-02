@@ -65,13 +65,13 @@ The successful simplified PDF test result now exposes a collapsed, read-only ann
 
 ## Phase 110 — explicitly requested private local console expression
 
-The synthetic oracle and observation ledger remain unchanged in scope. For a private, user-controlled comparison of the already prepared simplified result, the historical Phase 110 command was (see the Phase 323 consent boundary below; this year-only selection no longer authorizes sequential 1996):
+The synthetic oracle and observation ledger remain unchanged in scope. For a private, user-controlled comparison of the already prepared simplified result, the historical Phase 110 command was (see Phase 329 below; the year-only option has been retired entirely):
 
 ```sh
 npm run --silent pdf:probe -- --mak-fill --confirm-years=1989,1996,1998 /path/to/private.pdf
 ```
 
-List only the conditional scenarios explicitly accepted for that document, or omit `--confirm-years` for an ordinary fully prepared history. The start date is fixed to 2026-12-01, just as in the regular probe. The command reuses `prepareSimplifiedPdf` and `calculatePension`; it refuses incomplete preparations, unaccepted or unused confirmations, insufficient coverage for the official form, and unsupported 1992 annual input (no invented Jan–Feb/Mar–Dec split). It prints the console expression on stdout and local result/date/service/divisor instructions on stderr. The expression contains private financial amounts; do not share, record, commit or redirect it into project files. No raw PDF, identifiers, original text, source dates or ledger entries are included. Default probe modes remain amount-free.
+That historical year-selection command is no longer available. For an ordinary fully prepared history use `npm run --silent pdf:probe -- --mak-fill /path/to/private.pdf`. The start date is fixed to 2026-12-01, just as in the regular probe. The command reuses `prepareSimplifiedPdf` and `calculatePension`; it refuses incomplete preparations, unaccepted or unused confirmations, insufficient coverage for the official form, and unsupported 1992 annual input (no invented Jan–Feb/Mar–Dec split). It prints the console expression on stdout and local result/date/service/divisor instructions on stderr. The expression contains private financial amounts; do not share, record, commit or redirect it into project files. No raw PDF, identifiers, original text, source dates or ledger entries are included. Default probe modes remain amount-free.
 
 This is an opt-in developer-side export, not production integration. The official page is external; pasting private earnings there may disclose them to that site's operator even before pressing Számol. Only the user decides whether to do that. The helper checks the origin, layout and empty earnings fields, warns before filling, leaves both service years and the date to manual selection, and does not submit or invoke the site's service selector widget. Set the date using the official calendar first, open a fresh form, verify the inputs, and submit manually if desired. A match tests the same prepared inputs, not the underlying PDF assumptions. No actual private data in repository fixtures or independent synthetic observations. No changes to numerical rules or release gates.
 
@@ -88,7 +88,7 @@ Next: enable a separately labelled conditional detailed development comparison u
 
 ## Phase 181 — local two-mode reconciliation and synthetic ordinary control
 
-An explicit local `pdf:probe -- --compare-modes [--confirm-years=YYYY,...] /path/to/private.pdf` command uses the same complete `estimatePdfComparison` as the browser for the fixed 2026-12-01 award preview. It emits sensitive private JSON: preparation and detailed decisions, actual annual eligible gross, divisor, calculated contribution deductions, notional tax, net and valorised earnings for each mode, signed detailed-minus-simplified differences, and final calculation stages. Annual differences must reconcile to total valorised earnings and divisor differences. Missing, duplicate or unused scenario confirmations, failed comparisons, favourable-branch comparisons, supplemented histories and mismatched annual coverage are not silently substituted. The default probe remains amount-free; no real records belong in the repository or observation ledger. The report is local only and should not be shared. No change to calculation formulas or evidence status.
+The historical local `pdf:probe -- --compare-modes [--confirm-years=YYYY,...] /path/to/private.pdf` command (year option retired in Phase 329) uses the same complete `estimatePdfComparison` as the browser for the fixed 2026-12-01 award preview. It emits sensitive private JSON: preparation and detailed decisions, actual annual eligible gross, divisor, calculated contribution deductions, notional tax, net and valorised earnings for each mode, signed detailed-minus-simplified differences, and final calculation stages. Annual differences must reconcile to total valorised earnings and divisor differences. Missing, duplicate or unused scenario confirmations, failed comparisons, favourable-branch comparisons, supplemented histories and mismatched annual coverage are not silently substituted. The default probe remains amount-free; no real records belong in the repository or observation ledger. The report is local only and should not be shared. No change to calculation formulas or evidence status.
 
 The report also indicates whether the existing strict private MÁK helper can prepare an export. EKHO years are **not equivalent** to ordinary gross rows on the official form: both local modes apply the same conditional 61% gross conversion and special 5.5% deduction. Removing the special marker, or adjusting gross amounts to force the same net, would test different or circular inputs. Other recently added conditional scenarios remain unverified for the private helper; its guard is unchanged. No external submission of authentic data is needed for this phase.
 
@@ -184,3 +184,17 @@ five source records. Preserve exact supported combinations with sequential
 translation from year lists. Unmatched and duplicate tokens are rejected.
 No external contact, new live observation or independent validation; all
 existing form representability, privacy and release restrictions remain.
+
+
+## Phase 329 — retirement of year-only private CLI consent
+
+Both `--mak-fill` and `--compare-modes` now take exactly one PDF path;
+`--confirm-years` is rejected before file lookup. Automatic complete careers
+can still use these commands. Conditional comparisons and supported private
+form exports use the local programmatic `privateModeComparison(review,
+{confirmations})` and `privateMakFill(review,{confirmations})` helpers with
+issued, exact review-bound assumption scopes after explicit local consent.
+For missing earnings the scopes are insurance-only and year-specific. There
+is no automatic token translation from year lists. All existing form
+representability, coverage, privacy and other-family restrictions remain;
+no external form was contacted and no new independent observations were added.

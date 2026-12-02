@@ -20,9 +20,9 @@ try {
   const privateComparison=process.argv[2]==='--compare-modes';
   const privateOutput=privateFill||privateComparison;
   const args=process.argv.slice(3);
-  const confirmations=privateOutput&&args[0]?.startsWith('--confirm-years=')?args.shift().slice(16):undefined;
-  if(privateOutput&&(args.length!==1||confirmations!==undefined&&!/^\d{4}(,\d{4})*$/.test(confirmations)))throw Error('usage');
-  const confirmedYears=confirmations===undefined?[]:confirmations.split(',').map(Number);
+  // Year-only acceptance is retired. Conditional private exports require the
+  // programmatic helpers and explicit issued scopes.
+  if(privateOutput&&(args.length!==1||args[0].startsWith('--confirm-years=')))throw Error('usage');
   const detailed=process.argv.length===4&&process.argv[2]==='--blocked-years';
   const audit=process.argv.length===4&&process.argv[2]==='--coverage-audit';
   if (!privateOutput&&process.argv.length !== 3&&!detailed&&!audit) throw Error('usage');
@@ -63,12 +63,12 @@ try {
     // Explicit private output mode only. Stdout is the console expression;
     // keep any instructions and errors off stdout. Never auto-submit.
     stage='private export preparation';
-    const fill=privateMakFill(review,confirmedYears);
+    const fill=privateMakFill(review);
     console.error(`PRIVATE earnings: do not share, log or commit this output. MÁK is external and may receive the data. End date ${fill.endDate}; service years ${fill.years}; divisor ${fill.days}; local conditional result ${fill.final} HUF. Review and submit manually only if you accept disclosure.`);
     console.log(fill.snippet);
   } else if(privateComparison) {
     stage='private mode comparison';
-    const comparison=privateModeComparison(review,confirmedYears);
+    const comparison=privateModeComparison(review);
     console.error('PRIVATE financial comparison: keep this output local; do not share, log or commit it. Conditional results are not independently validated.');
     console.log(JSON.stringify(comparison,null,2));
   } else if(audit) {
@@ -89,8 +89,8 @@ try {
   }
 } catch (e) {
   if(stage==='PDF.js import'&&e?.code==='ERR_MODULE_NOT_FOUND') console.error('PDF.js is not installed; see docs/PDF-IMPORT.md.');
-  else if(process.argv[2]==='--compare-modes') console.error(`Private comparison unavailable (stage: ${stage}). Check PDF, explicit scenario years and supported complete detailed comparison. No earnings were printed.`);
-  else if(process.argv[2]==='--mak-fill') console.error(`Private export unavailable (stage: ${stage}). Check PDF, explicit scenario years, preparation, official half-coverage and split-1992 requirements. No earnings were printed.`);
+  else if(process.argv[2]==='--compare-modes') console.error(`Private comparison unavailable (stage: ${stage}). Check PDF and supported complete detailed comparison. Year-only confirmation is retired; conditional comparisons require issued scopes in the local programmatic helper. No earnings were printed.`);
+  else if(process.argv[2]==='--mak-fill') console.error(`Private export unavailable (stage: ${stage}). Check PDF, preparation, official half-coverage and split-1992 requirements. Year-only confirmation is retired; conditional exports require issued scopes in the local programmatic helper. No earnings were printed.`);
   else {
     const hint=stage==='arguments'?' Supply exactly one PDF path; check wildcard expansion.':
       stage==='file lookup'&&e?.code==='ENOENT'?' PDF file not found.':

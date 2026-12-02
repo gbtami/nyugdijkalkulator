@@ -1,4 +1,4 @@
-import {disjointYearServiceAvailable} from './service-reconciliation.js';
+import {composedMissingEarningsPreparation,type MissingEarningsEvidence} from './missing-earnings.js';
 import {monthlyFloorPreparation,type MonthlyFloorTrace} from './monthly-floor.js';
 import {composedOverlappingWagePreparation,type OverlappingWageTrace} from './overlapping-wage-composition.js';
 import {composedMixedRegimePreparation,type MixedRegimeTrace} from './mixed-regime-composition.js';
@@ -6,7 +6,7 @@ import {composedEkhoPreparation} from './ekho-composition.js';
 import {composedMandatePreparation,composedMandateServiceReduction,type ComposedMandateTrace} from './mandate-composition.js';
 import {composedEfoPreparation,type ComposedEfoTrace} from './efo-composition.js';
 import {ordinaryAbsenceScope,ordinaryAbsencePreparation,type AbsenceFailure} from './ordinary-absence.js';
-import {legacyAssumptionAccepted,missingPreparationAssumptions,type PreparationAcceptance} from './preparation-contracts.js';
+import {missingPreparationAssumptions,type PreparationAcceptance} from './preparation-contracts.js';
 import {composedCooperativePreparation,type ComposedCooperativeTrace} from './cooperative-scenario.js';
 import type {ComposedEkhoTrace} from './ekho-composition.js';
 import {forecast2027,forecastSensitivityRates,type ForecastScenario,type ForecastAnnual} from './retirement-forecast.js';
@@ -47,7 +47,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'passive-sickness'; trace:PassiveSicknessTrace}
   | {status:'mixed-passive-sickness'; trace:PassiveSicknessTrace; row:PensionRow}
   | {status:'full-year-sickness'; trace:FullYearSicknessTrace}
-  | {status:'missing-earnings-scenario'; recognisedDays:number}
+  | {status:'missing-earnings-scenario'; recognisedDays:number; evidence:MissingEarningsEvidence}
   | {status:'mixed-regime-scenario'; row:PensionRow; trace:MixedRegimeTrace}
   | {status:'composed-mandate-scenario'; row:PensionRow; trace:ComposedMandateTrace}
   | {status:'concurrent-efo-scenario'; row:PensionRow; trace:ComposedEfoTrace}
@@ -70,36 +70,14 @@ export type BaselinePreparation = PreparationTrace & (
   | {status:'unavailable'; blockers:readonly BaselineBlocker[]}
 );
 
-/** Narrow eligibility for an explicitly confirmed, incomplete research scenario.
- * Absence of rows alone never proves that wages were unavailable or zero. */
-export function missingEarningsScenarioDays(review:RegistryReview,year:number):number|undefined {
-  const entry=review.years.find(e=>e.year===year);
-  if(!entry||year<1988||year>1996||!review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year)||
-    !entry.issues.includes('no-earnings-record')||!entry.issues.includes('missing-earnings')||
-    entry.issues.some(i=>i!=='no-earnings-record'&&i!=='missing-earnings'&&i!=='partial-document-year')||
-    entry.sources.length||entry.conditionalSources.length)return;
-  const {insurance,earnings}=sourceRecordsForYear(review,year);
-  if(earnings.length||!insurance.length||insurance.length!==entry.insuranceSources.length)return;
-  const DAY=86400000,from=Date.UTC(year,0,1),until=Math.min(Date.UTC(year+1,0,1),Date.parse(review.start));
-  const recognised=new Set<number>();
-  for(const i of insurance) {
-    const a=Date.parse(i.start),b=Date.parse(i.end);
-    if(i.category!=='employee'||i.benefitKind||i.passiveSicknessBenefit||i.ekhoEvidence||i.kataEvidence||i.agriculturalProducerEvidence||i.agriculturalCooperativeEvidence||i.cooperativeEvidence||i.casualEmploymentEvidence||i.paidSickLeaveEvidence||
-      !Number.isFinite(a)||!Number.isFinite(b)||b<a||i.recognisedDays!==(b-a)/DAY+1)return;
-    for(let d=Math.max(a,from);d<Math.min(b+DAY,until);d+=DAY) {
-      if(recognised.has(d))return;
-      recognised.add(d);
-    }
-  }
-  return recognised.size||undefined;
-}
-
 /** Prepare a record-only hypothetical baseline from the supported layout.
  * No manual form values, partial wage subsets, unknown benefit classifications,
  * or inferred historical payroll exemptions. Missing years are not certified
- * zero: the scenario expressly assumes no additional unreported earnings/service.
+ * zero: the incomplete-evidence scenario uses only known earnings and divisor days.
  * The existing release and manual-review gates are not changed. */
-export function prepareSimplifiedPdf(review:RegistryReview,acceptance:PreparationAcceptance=[]):BaselinePreparation {
+export function prepareSimplifiedPdf(review:RegistryReview,acceptance:PreparationAcceptance={confirmations:[]}):BaselinePreparation {
+  // Untyped/obsolete callers cannot supply consent through a year array.
+  if(!Array.isArray(acceptance?.confirmations))acceptance={confirmations:[]};
   const expected=Array.from({length:AWARD_YEAR-FIRST_YEAR+1},(_,i)=>FIRST_YEAR+i).filter(y=>availableDays(y,review.start)>0);
   const years:BaselineYear[]=[];
   const assumptions:BaselineAssumption[]=['reported-history-only','amount-service-equals-entitlement','ordinary-domestic-no-delay','standard-ordinary-netting'];
@@ -115,45 +93,45 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     const {year,issues}=entry;
     const source=sourceRecordsForYear(review,year);
     const monthly=monthlyFloorPreparation(review,entry);
-    if(monthly&&'confirmations' in acceptance&&missingPreparationAssumptions(review,[monthly.scope],acceptance).length===0) {
+    if(monthly&&missingPreparationAssumptions(review,[monthly.scope],acceptance).length===0) {
       years.push({year,status:issues.length?'reported-partial-year':'reported',row:monthly.row,monthlyContributionFloor:monthly.trace});continue;
     }
     const mixedRegime=composedMixedRegimePreparation(review,entry);
     if(mixedRegime) {
-      if('confirmations' in acceptance&&missingPreparationAssumptions(review,mixedRegime.scopes,acceptance).length===0)years.push({year,status:'mixed-regime-scenario',row:mixedRegime.row,trace:mixedRegime.trace,...(mixedRegime.trace.monthlyFloor?{monthlyContributionFloor:mixedRegime.trace.monthlyFloor}:{})});
+      if(missingPreparationAssumptions(review,mixedRegime.scopes,acceptance).length===0)years.push({year,status:'mixed-regime-scenario',row:mixedRegime.row,trace:mixedRegime.trace,...(mixedRegime.trace.monthlyFloor?{monthlyContributionFloor:mixedRegime.trace.monthlyFloor}:{})});
       else years.push({year,status:'unavailable',issues:[...issues]});
       continue;
     }
     if([...source.insurance,...source.earnings].some(r=>r.category==='long-term-mandate')) {
-      const composed='confirmations' in acceptance?composedMandatePreparation(review,entry):undefined;
-      if(composed&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composed.scopes,acceptance).length===0)years.push({year,status:'composed-mandate-scenario',row:composed.row,trace:composed.trace,...(composed.trace.monthlyFloor?{monthlyContributionFloor:composed.trace.monthlyFloor}:{})});
+      const composed=composedMandatePreparation(review,entry);
+      if(composed&&missingPreparationAssumptions(review,composed.scopes,acceptance).length===0)years.push({year,status:'composed-mandate-scenario',row:composed.row,trace:composed.trace,...(composed.trace.monthlyFloor?{monthlyContributionFloor:composed.trace.monthlyFloor}:{})});
       else years.push({year,status:'unavailable',issues:[...issues]});
       continue;
     }
-    const composedEfo='confirmations' in acceptance?composedEfoPreparation(review,entry):undefined;
-    if(composedEfo&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composedEfo.scopes,acceptance).length===0) {
+    const composedEfo=composedEfoPreparation(review,entry);
+    if(composedEfo&&missingPreparationAssumptions(review,composedEfo.scopes,acceptance).length===0) {
       const {row,trace}=composedEfo;years.push({year,status:'concurrent-efo-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
     }
-    const composedEkho='confirmations' in acceptance||year>=2020?composedEkhoPreparation(review,entry):undefined;
-    if(composedEkho&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composedEkho.scopes,acceptance).length===0) {
+    const composedEkho=composedEkhoPreparation(review,entry);
+    if(composedEkho&&missingPreparationAssumptions(review,composedEkho.scopes,acceptance).length===0) {
       const {row,trace}=composedEkho;years.push({year,status:'ekho-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
     }
     if(composedEkho?.trace.monthlyFloor) {years.push({year,status:'unavailable',issues:[...issues]});continue;}
-    const wageGroup='confirmations' in acceptance?composedOverlappingWagePreparation(review,entry):undefined;
-    if(wageGroup&&'confirmations' in acceptance&&missingPreparationAssumptions(review,wageGroup.scopes,acceptance).length===0) {
+    const wageGroup=composedOverlappingWagePreparation(review,entry);
+    if(wageGroup&&missingPreparationAssumptions(review,wageGroup.scopes,acceptance).length===0) {
       years.push({year,status:'overlapping-wage-scenario',row:wageGroup.row,trace:wageGroup.trace});continue;
     }
-    const composedMandate='confirmations' in acceptance?composedMandatePreparation(review,entry):undefined;
-    if(composedMandate&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composedMandate.scopes,acceptance).length===0) {
+    const composedMandate=composedMandatePreparation(review,entry);
+    if(composedMandate&&missingPreparationAssumptions(review,composedMandate.scopes,acceptance).length===0) {
       const {row,trace}=composedMandate;years.push({year,status:'composed-mandate-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
     }
-    const cooperative='confirmations' in acceptance?composedCooperativePreparation(review,entry):undefined;
-    if(cooperative&&'confirmations' in acceptance&&missingPreparationAssumptions(review,cooperative.scopes,acceptance).length===0) {years.push({year,status:'cooperative-scenario',row:cooperative.row,trace:cooperative.trace});continue;}
+    const cooperative=composedCooperativePreparation(review,entry);
+    if(cooperative&&missingPreparationAssumptions(review,cooperative.scopes,acceptance).length===0) {years.push({year,status:'cooperative-scenario',row:cooperative.row,trace:cooperative.trace});continue;}
     const absence=ordinaryAbsencePreparation(review,entry);
     const capped=year>=1992&&year<=2012;
     const conditionalAbsence=capped||year>=2020;
-    const scope=conditionalAbsence&&'confirmations' in acceptance?ordinaryAbsenceScope(review,entry):undefined;
-    const acceptedCap=scope&&'confirmations' in acceptance&&missingPreparationAssumptions(review,[scope],acceptance).length===0;
+    const scope=conditionalAbsence?ordinaryAbsenceScope(review,entry):undefined;
+    const acceptedCap=scope&&missingPreparationAssumptions(review,[scope],acceptance).length===0;
     if(absence.status==='prepared'&&(!conditionalAbsence||acceptedCap)) {
       const {row,trace,proportionalService}=absence;
       years.push({year,status:'partial-insurance-baseline',row,trace,...(proportionalService?{proportionalService}:{})});continue;
@@ -179,12 +157,12 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     if(sickness) {
       years.push({year,status:'full-year-sickness',trace:sickness});continue;
     }
-    const missing=legacyAssumptionAccepted(review,year,'missing-earnings',acceptance)?missingEarningsScenarioDays(review,year):undefined;
-    if(missing) {years.push({year,status:'missing-earnings-scenario',recognisedDays:missing});continue;}
-    const sequential='confirmations' in acceptance?composedSequential1996Preparation(review,entry):undefined;
-    if(sequential&&'confirmations' in acceptance&&missingPreparationAssumptions(review,sequential.scopes,acceptance).length===0) {years.push({year,status:'sequential-1996-scenario',row:sequential.row,trace:sequential.trace});continue;}
-    const mixed='confirmations' in acceptance?composedMixed1998Preparation(review,entry):undefined;
-    if(mixed&&'confirmations' in acceptance&&missingPreparationAssumptions(review,mixed.scopes,acceptance).length===0) {years.push({year,status:'mixed-1998-scenario',row:mixed.row,trace:mixed.trace});continue;}
+    const missing=composedMissingEarningsPreparation(review,entry);
+    if(missing&&missingPreparationAssumptions(review,missing.scopes,acceptance).length===0) {years.push({year,status:'missing-earnings-scenario',recognisedDays:missing.recognisedDays,evidence:missing.evidence});continue;}
+    const sequential=composedSequential1996Preparation(review,entry);
+    if(sequential&&missingPreparationAssumptions(review,sequential.scopes,acceptance).length===0) {years.push({year,status:'sequential-1996-scenario',row:sequential.row,trace:sequential.trace});continue;}
+    const mixed=composedMixed1998Preparation(review,entry);
+    if(mixed&&missingPreparationAssumptions(review,mixed.scopes,acceptance).length===0) {years.push({year,status:'mixed-1998-scenario',row:mixed.row,trace:mixed.trace});continue;}
     const candidate=issues.length===0?entry.candidate:
       issues.length===1&&issues[0]==='partial-document-year'?entry.documentCandidate:undefined;
     const early=earlyBaseline(review,entry);
@@ -193,8 +171,8 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     const sequentialWageMandate=sequentialWageMandateBaseline(review,entry);
     const base=reportedBaseBaseline(review,entry);
     const benefit=benefitBaseline(review,entry)??historicalBenefitOnly(review,entry);
-    const scopedJenyi='confirmations' in acceptance?composedJenyiSicknessPreparation(review,entry):undefined;
-    const jenyi=jenyiBaseline(review,entry)??(scopedJenyi&&'confirmations' in acceptance&&missingPreparationAssumptions(review,scopedJenyi.scopes,acceptance).length===0?{row:scopedJenyi.row,trace:scopedJenyi.trace}:undefined);
+    const scopedJenyi=composedJenyiSicknessPreparation(review,entry);
+    const jenyi=jenyiBaseline(review,entry)??(scopedJenyi&&missingPreparationAssumptions(review,scopedJenyi.scopes,acceptance).length===0?{row:scopedJenyi.row,trace:scopedJenyi.trace}:undefined);
     if(concurrent) {
       years.push({year,status:'concurrent-baseline',...concurrent});
     } else if(reconciled&&review.concurrentService!.overlapYears.includes(year)) {
@@ -415,7 +393,7 @@ export function baselineAuditRows(estimate:PdfEstimate) {
 function hasConfirmedScenario(years:readonly BaselineYear[]):boolean {
   return years.some(y=>!!y.monthlyContributionFloor||(y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined)||(y.status==='partial-insurance-baseline'&&(y.trace.historicalCeiling!==undefined||y.trace.transitionCeiling||y.trace.modernFloor))||y.status==='mixed-regime-scenario'||y.status==='composed-mandate-scenario'||y.status==='concurrent-efo-scenario'||y.status==='overlapping-wage-scenario'||y.status==='ekho-scenario'||y.status==='missing-earnings-scenario'||y.status==='cooperative-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario');
 }
-function estimatePdf(review:RegistryReview,compare:boolean,acceptance:PreparationAcceptance=[]):PdfEstimate {
+function estimatePdf(review:RegistryReview,compare:boolean,acceptance:PreparationAcceptance={confirmations:[]}):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review,acceptance);
   if(preparation.status==='unavailable')return preparation;
   return estimatePreparedPdf(preparation,compare);
@@ -482,7 +460,7 @@ export function calculatePreparedOrdinaryPdf(preparation:Extract<BaselinePrepara
     return {status:'unavailable',years,assumptions,blockers:['engine-rejected']};
   }
 }
-export function estimateSimplifiedPdf(review:RegistryReview,acceptance:PreparationAcceptance=[]):PdfEstimate {
+export function estimateSimplifiedPdf(review:RegistryReview,acceptance:PreparationAcceptance={confirmations:[]}):PdfEstimate {
   return estimatePdf(review,false,acceptance);
 }
 
@@ -632,13 +610,13 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
 }
 
 /** A failed refinement must not remove a valid simplified result. */
-export function estimatePdfComparison(review:RegistryReview,acceptance:PreparationAcceptance=[]):PdfEstimate {
+export function estimatePdfComparison(review:RegistryReview,acceptance:PreparationAcceptance={confirmations:[]}):PdfEstimate {
   return estimatePdf(review,true,acceptance);
 }
 
 /** Separate scenario: leave the PDF-only review, audit and export unchanged.
  * Re-evaluate the whole statutory engine and any supported benefit comparison. */
-export function estimateSupplementedPdf(review:RegistryReview,periods:readonly RecentEmploymentPeriod[],acceptance:PreparationAcceptance=[]) {
+export function estimateSupplementedPdf(review:RegistryReview,periods:readonly RecentEmploymentPeriod[],acceptance:PreparationAcceptance={confirmations:[]}) {
   const preparation=prepareSimplifiedPdf(review,acceptance);
   if(preparation.status!=='prepared'||!review.coverage)throw new RangeError('Előbb érvényes PDF-tesztszámítás szükséges.');
   const supplement=prepareRecentEmployment(preparation.input,review.coverage.end,periods);
@@ -682,7 +660,7 @@ function preparePdfForecast(review:RegistryReview,periods:readonly RecentEmploym
   return {projectScenario,baseline:estimate.result.simplified,input:preparation.input};
 }
 
-export function forecastPdf2027(review:RegistryReview,periods:readonly RecentEmploymentPeriod[],scenario:ForecastScenario,acceptance:PreparationAcceptance=[]) {
+export function forecastPdf2027(review:RegistryReview,periods:readonly RecentEmploymentPeriod[],scenario:ForecastScenario,acceptance:PreparationAcceptance={confirmations:[]}) {
   return preparePdfForecast(review,periods,acceptance).projectScenario(scenario);
 }
 
@@ -690,7 +668,7 @@ export function forecastPdf2027(review:RegistryReview,periods:readonly RecentEmp
  * Prepare the history once and reassess supported benefit branches at each rate.
  * Attribution uses the simplified branch only and one explicit counterfactual
  * ordering: earnings first, then service, then wage growth. */
-export function forecastPdf2027Sensitivity(review:RegistryReview,periods:readonly RecentEmploymentPeriod[],scenario:ForecastScenario,acceptance:PreparationAcceptance=[]) {
+export function forecastPdf2027Sensitivity(review:RegistryReview,periods:readonly RecentEmploymentPeriod[],scenario:ForecastScenario,acceptance:PreparationAcceptance={confirmations:[]}) {
   const rates=forecastSensitivityRates(scenario.growthTenths);
   const {projectScenario,baseline,input}=preparePdfForecast(review,periods,acceptance);
   const project=(growthTenths:number)=>projectScenario({...scenario,growthTenths});

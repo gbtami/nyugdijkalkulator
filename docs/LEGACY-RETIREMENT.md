@@ -1531,3 +1531,21 @@ the final legacy rule and year-only acceptance infrastructure, preserving
 explicit per-year insurance-only consent, service and known earnings, all
 blockers and private export limitations. No runtime or legal evidence change;
 one legacy family remains and public release gates are unchanged.
+
+## Phase 329 — final conditional legacy family retired
+
+The missing-earnings adapter is now an insurance-scoped incomplete-evidence
+component, not a monetary alternative. All 55 valid Phase 328 proposals
+survive; all 15 defective acceptances are rejected and 99 non-proposals stay
+outside this component. Retain all supported calculation fingerprints and
+private-helper coverage restrictions. See MISSING-EARNINGS Phase 329.
+
+All ten original conditional legacy assumption families are retired. Remove
+`LegacyAssumptionRule`, `legacyAssumptionAccepted`, `legacyYears` and the
+year-array alternative from `PreparationAcceptance`. Untyped obsolete
+array callers provide no consent. UI and coverage audit select exact scopes;
+private helper callers require issued confirmations, and the CLI's old
+`--confirm-years` option is rejected before file lookup. This milestone does
+not retire the automatic evidence-based preparation paths, resolve remaining
+legal uncertainties, or authorize public release. The Phase 261–328 frozen
+observations remain historical software evidence.

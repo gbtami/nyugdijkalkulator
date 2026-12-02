@@ -313,3 +313,33 @@ private export restrictions, and remove year-only compatibility without
 implicitly minting consent. Keep unknown earnings explicitly unresolved
 in the conditional research trace, not zero or legally excluded. No runtime,
 legal-evidence, independent award validation or release-gate change.
+
+## Phase 329 — scoped incomplete-evidence preparation
+
+`composedMissingEarningsPreparation` replaces the final conditional legacy
+adapter. The proposal and selected annual preparation carry explicit
+`{status:'incomplete', earnings:'unknown', additionalDivisorDays:0}` evidence,
+with a separate recognised-day count; there is no earnings row or monetary
+ledger. Use the exact `composed-missing-earnings` scope for each year, with
+all and only its insurance source references. Identical references spanning
+multiple years require distinct year-specific confirmations. Retain the
+1988–96 implementation window, independent recognition/day geometry and
+career-wide disjoint-service screen. Require strictly valid calendar dates,
+positive safe table-local source references without duplicates, no conflicting
+cooperative subtype, and no nonzero ten-hour-workday metadata.
+
+Replay the unchanged Phase 328 fixture: retain all 55 supported annual
+proposals (51 complete careers), reject all 15 defective acceptances, and
+retain the 99 non-proposals and the independent automatic ordinary wage route.
+All supported prepared-input and annual-calculation digests, service measures,
+both modes, blockers and conditional private export outcomes match. The local
+half-coverage and stricter private form-coverage screens are unchanged.
+Neither the legacy assumption ID, year arrays, old year properties nor forged,
+partial or other-review scopes authorize the new component. Individual UI
+consent, grouped feasibility and explicit grouped acceptance use the same
+scopes; invalid proposals are not offered. Private comparison and MÁK export
+require exact issued scopes and reject unused or duplicate tokens; they do
+not create new confirmations from year lists. Existing representability and
+other-family restrictions remain. The local CLI no longer accepts year-only
+confirmation. No new legal evidence or independent award validation, no
+invented wages, and no public release gate change.

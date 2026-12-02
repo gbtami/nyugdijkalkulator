@@ -1,3 +1,4 @@
+import {composedMissingEarningsPreparation} from '../dist/pdf/missing-earnings.js';
 import {composedJenyiSicknessPreparation} from '../dist/pdf/jenyi-baseline.js';
 import {composedMixed1998Preparation} from '../dist/pdf/mixed-1998.js';
 import {composedSequential1996Preparation} from '../dist/pdf/sequential-1996.js';
@@ -222,11 +223,11 @@ export const previewText=node=>[node.textContent,...node.children.map(previewTex
 
 export const previewFind=(node,predicate)=>predicate(node)?node:node.children.map(n=>previewFind(n,predicate)).find(Boolean);
 
-export async function renderPreview(review,years=[],confirmations=[]){
+export async function renderPreview(review,confirmations=[]){
   const {renderBaseline}=await import('../dist/pdf/review-ui.js');
   const previous=globalThis.document;
   globalThis.document={createElement:tag=>new PreviewElement(tag)};
-  try{return renderBaseline(review,years,confirmations);}finally{
+  try{return renderBaseline(review,confirmations);}finally{
     if(previous===undefined)delete globalThis.document;else globalThis.document=previous;
   }
 }
@@ -441,18 +442,22 @@ export const scope=(review,year,rule,sources=annualSourceRefs(review,year))=>({y
 export const accepted=(review,...scopes)=>({confirmations:scopes.map(s=>confirmPreparationAssumption(review,s))});
 
 // Test-only convenience: select the offered sequential scope and any explicitly
-// named still-legacy years. Runtime callers must obtain explicit consent.
-export function sequentialConfirmation(r,legacyYears=[]) {
+// named missing-earnings years. Runtime callers must obtain explicit consent.
+export function missingEarningsConfirmation(r,years) {
+  return accepted(r,...years.flatMap(y=>{const e=year(r,y),c=e?composedMissingEarningsPreparation(r,e):undefined;return c?.scopes??[];}));
+}
+
+export function sequentialConfirmation(r,missingYears=[]) {
   const c=composedSequential1996Preparation(r,year(r,1996));
-  return {...accepted(r,...(c?.scopes??[])),legacyYears};
+  return {confirmations:[...accepted(r,...(c?.scopes??[])).confirmations,...missingEarningsConfirmation(r,missingYears).confirmations]};
 }
 
 export function mixed1998Confirmation(r) {
   const entry=year(r,1998),c=entry?composedMixed1998Preparation(r,entry):undefined;
   return accepted(r,...(c?.scopes??[]));
 }
-export function sequentialMixedConfirmation(r,legacyYears=[]) {
-  return {confirmations:[...sequentialConfirmation(r).confirmations,...mixed1998Confirmation(r).confirmations],legacyYears};
+export function sequentialMixedConfirmation(r,missingYears=[]) {
+  return {confirmations:[...sequentialConfirmation(r,missingYears).confirmations,...mixed1998Confirmation(r).confirmations]};
 }
 
 export function wageConfirmation(r,y) {const c=composedOverlappingWagePreparation(r,year(r,y));assert.ok(c);return accepted(r,...c.scopes);}

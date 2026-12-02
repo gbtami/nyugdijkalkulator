@@ -43,7 +43,7 @@ test('blocked PDF shows blockers before optional closed conditional controls',as
 });
 
 test('conditional result keeps selected years, reset and deferred benefits visible, research separate',async()=>{
-  const r=get(mixed1998History()),view=await renderPreview(r,[],mixed1998Confirmation(r).confirmations);
+  const r=get(mixed1998History()),view=await renderPreview(r,mixed1998Confirmation(r).confirmations);
   assert.ok(view.children.some(n=>n.className==='notice'&&n.textContent.includes('1998')));
   assert.ok(view.children.some(n=>n.tag==='button'&&n.textContent.includes('Vissza')));
   const comparison=view.children.find(n=>n.className==='pdf-estimate-comparison');

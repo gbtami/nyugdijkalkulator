@@ -30,9 +30,12 @@ test('probe distinguishes missing file, file limits and invalid PDF without reve
   } finally {rmSync(dir,{recursive:true,force:true});}
 });
 
-test('private comparison CLI rejects malformed confirmations and missing files without private output',()=>{
+test('private CLI rejects retired year-only confirmations and missing files without private output',()=>{
   failure(['--compare-modes','--confirm-years=invalid','FICTIONAL_PRIVATE.pdf'],'arguments');
-  failure(['--compare-modes','--confirm-years=2011','FICTIONAL_PRIVATE_missing.pdf'],'file lookup');
+  failure(['--compare-modes','--confirm-years=2011','FICTIONAL_PRIVATE_missing.pdf'],'arguments');
+  failure(['--mak-fill','--confirm-years=1994,1995','FICTIONAL_PRIVATE.pdf'],'arguments');
+  failure(['--compare-modes','FICTIONAL_PRIVATE_missing.pdf'],'file lookup');
+  failure(['--mak-fill','FICTIONAL_PRIVATE_missing.pdf'],'file lookup');
 });
 
 test('coverage audit CLI rejects missing and excess paths without printing private values',()=>{

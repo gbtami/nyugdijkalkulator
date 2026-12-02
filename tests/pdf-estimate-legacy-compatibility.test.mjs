@@ -1,3 +1,4 @@
+import {missingEarningsConfirmation} from './pdf-estimate-fixtures.mjs';
 import {composedEkhoPreparation} from '../dist/pdf/ekho-composition.js';
 import {composedMandatePreparation} from "../dist/pdf/mandate-composition.js";
 import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
@@ -90,7 +91,7 @@ test('legacy retirement audit: missing earnings is not an empty monetary ledger'
     for(const prepare of [composedEfoPreparation,composedEkhoPreparation,composedMandatePreparation,composedMixedRegimePreparation])assert.equal(prepare(r,entry),undefined);
     assert.notEqual(ordinaryAbsencePreparation(r,entry).status,'prepared');
   }
-  const p=prepareSimplifiedPdf(r,accepted(r,...ys.map(y=>legacyAuditScope(r,y,'missing-earnings'))));
+  const p=prepareSimplifiedPdf(r,missingEarningsConfirmation(r,ys));
   assert.equal(p.status,'prepared');assert.ok(p.assumptions.includes('confirmed-missing-earnings-scenario'));
   for(const y of ys) {
     assert.equal(year(p,y).status,'missing-earnings-scenario');assert.ok(!p.input.earnings.some(e=>e.year===y));

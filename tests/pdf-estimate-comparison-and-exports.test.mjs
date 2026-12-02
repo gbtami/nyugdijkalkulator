@@ -1,3 +1,4 @@
+import {missingEarningsConfirmation} from './pdf-estimate-fixtures.mjs';
 import {privateModeComparison} from '../scripts/pdf-mode-comparison.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -60,7 +61,7 @@ test('private MÁK expression exports exact prepared inputs, not net or valorise
  assert.equal(end,'2026-11-30');assert.equal(years,e.result.simplified.serviceYears);assert.equal(privateInput,true);assert.equal(fill.final,e.result.simplified.final);assert.equal(fill.days,e.result.simplified.days);
  assert.ok(!rows.some(row=>row.period==='1994-01-01'));assert.deepEqual(r,before);
  const comparison=privateModeComparison(r,selected);assert.equal(comparison.simplified.final,fill.final);assert.equal(comparison.makForm.status,'existing-private-helper-available');
- for(const c of [[],[1994,1996,1998],sequentialConfirmation(r,[1994]),sequentialMixedConfirmation(r,[1994,1994]),sequentialMixedConfirmation(r,[1994,2001]),sequentialMixedConfirmation(r,[1994,1996])]) {
+ for(const c of [[],[1994,1996,1998],sequentialConfirmation(r,[1994]),sequentialMixedConfirmation(r,[1994,1994]),{...selected,legacyYears:[2001]},{...selected,legacyYears:[1996]}]) {
    assert.throws(()=>privateMakFill(r,c));assert.throws(()=>privateModeComparison(r,c));
  }
 });
@@ -181,7 +182,7 @@ test('assumed entrepreneur cannot enter simplified calculation',()=>{
 });
 
 test('conditional missing earnings alone still has identical results when no refinement applies',()=>{
- const r=get(missingWageHistory()),p=prepareSimplifiedPdf(r,[1994,1995]),e=estimatePdfComparison(r,[1994,1995]);
+ const r=get(missingWageHistory()),p=prepareSimplifiedPdf(r,missingEarningsConfirmation(r,[1994,1995])),e=estimatePdfComparison(r,missingEarningsConfirmation(r,[1994,1995]));
  assert.equal(p.status,'prepared');assert.equal(e.result.detailed.status,'conditional-calculated');assert.deepEqual(e.result.detailed.calculation,e.result.simplified);assert.equal(e.result.detailed.difference,0);
 });
 

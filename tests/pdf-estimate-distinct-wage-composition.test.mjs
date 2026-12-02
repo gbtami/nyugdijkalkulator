@@ -110,7 +110,7 @@ test('handoff 261: combined mandate offer discloses the same scopes as its indiv
   const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
   try {
     const {renderBaseline}=await import('../dist/pdf/review-ui.js');
-    const expected=previewText(renderBaseline(r,[],accepted(r,...c.scopes).confirmations));
+    const expected=previewText(renderBaseline(r,accepted(r,...c.scopes).confirmations));
     action.click();assert.equal(previewText(view.replacement),expected);assert.ok(previewFind(view.replacement,n=>n.className==='pdf-estimate-comparison'));
     individual.click();assert.equal(previewText(view.replacement),expected);
     assertRetiredMandateAcceptance(r,1998);

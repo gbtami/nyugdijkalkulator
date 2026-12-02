@@ -1,3 +1,4 @@
+import {missingEarningsConfirmation} from './pdf-estimate-fixtures.mjs';
 // Phase 326: immutable synthetic observations of the legacy sickness adapter.
 // These are software observations, not historical payroll or award evidence.
 import test from 'node:test';
@@ -191,12 +192,12 @@ test('Phase 326 unrelated concurrent year and ordinary JENYI remain independent'
   assert.equal(composedJenyiSicknessPreparation(o,year(o,1993)),undefined);
 });
 
-// Preserve the previously year-confirmed private combination without minting
-// a JENYI confirmation from the still-legacy missing-earnings selection.
+// Preserve the previously year-confirmed private combination with independent
+// issued scopes for JENYI sickness and missing earnings.
 test('Phase 327 private comparison with independent missing earnings',()=>{
   const l=jenyiSickness1993Career();
   l.insurance.push(insurance(wage(1994,{serial:101})));reconcile(l);
-  const r=get(l),a={...jenyiSicknessConfirmation(r),legacyYears:[1994]};
+  const r=get(l),a={confirmations:[...jenyiSicknessConfirmation(r).confirmations,...missingEarningsConfirmation(r,[1994]).confirmations]};
   const p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');
   assert.equal(year(p,1994).status,'missing-earnings-scenario');
   assert.equal(year(p,1993).status,'jenyi-baseline');

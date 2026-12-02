@@ -1326,3 +1326,25 @@ Retain 102 valid annual proposals and close 35 defective acceptances in the
 frozen Phase 324 matrix. Preserve distinct-year composition and private
 simplified export under exact consent. See CONCURRENT-CONTRIBUTIONS Phase
 325. Only JENYI sickness and missing earnings remain legacy assumption rules.
+
+### Phase 329 — scoped incomplete evidence and final legacy consent retirement
+
+The missing-earnings component records unknown income without a completed
+empty monetary ledger or a synthetic zero-earnings row. Its insurance-only
+scope is specific to the calendar year and immutable review, even when the
+same source spans several years. Preserve the recognised days separately from
+known earnings/divisor days, the existing eligibility window, half-coverage
+screen and strict private form-coverage rule. Reject malformed/duplicate
+references, impossible dates and contradictory cooperative metadata. See
+MISSING-EARNINGS Phase 329 and the frozen Phase 328 matrix.
+
+`PreparationAcceptance` now contains only issued `confirmations`. All ten
+original conditional legacy assumption families have been retired; no
+production UI, annual preparer, private helper or coverage audit consumes a
+year-only selection. Untyped obsolete arrays convey no consent. Ordinary
+automatic preparation and distinct-year service reconciliation remain; this
+is not a claim that every rule is now legally resolved or every PDF is
+supported. The old CLI year flag is retired, not automatically translated.
+Future work should use a single scoped proposal inventory shared by dispatch,
+UI and diagnostic tools, while keeping automatic and conditional evidence
+separate. Public release and independent validation gates remain unchanged.

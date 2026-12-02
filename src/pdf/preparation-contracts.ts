@@ -19,24 +19,14 @@ function refKeys(refs:readonly PreparationSourceRef[]):string[]|undefined {
   return keys;
 }
 
-/** Stable IDs for legacy assumptions, not legal rule IDs or calendar-year permissions.
- * Each legacy adapter still requires all of its own evidence. */
-export type LegacyAssumptionRule = 'missing-earnings';
 export interface AssumptionScope {
   readonly year:number;
   readonly rule:string;
   readonly sources:readonly PreparationSourceRef[];
 }
 export interface AssumptionConfirmation extends AssumptionScope {}
-export interface ScopedPreparationAcceptance {
-  readonly confirmations:readonly AssumptionConfirmation[];
-  /** Compatibility only: legacy adapters may still consume these years.
-   * New component rules must never use this field. */
-  readonly legacyYears?:readonly number[];
-}
-/** Year-only acceptance is a compatibility API for the mutually exclusive legacy
- * adapters. New component rules must use scoped confirmations exclusively. */
-export type PreparationAcceptance = readonly number[]|ScopedPreparationAcceptance;
+/** Only issued source-scoped confirmations authorize conditional preparation. */
+export interface PreparationAcceptance {readonly confirmations:readonly AssumptionConfirmation[]}
 const issued=new WeakMap<AssumptionConfirmation,RegistryReview>();
 
 export function annualSourceRefs(review:RegistryReview,year:number):PreparationSourceRef[] {
@@ -63,18 +53,12 @@ export function confirmPreparationAssumption(review:RegistryReview,scope:Assumpt
   return confirmation;
 }
 
-export function missingPreparationAssumptions(review:RegistryReview,requirements:readonly AssumptionScope[],acceptance:ScopedPreparationAcceptance):AssumptionScope[] {
+export function missingPreparationAssumptions(review:RegistryReview,requirements:readonly AssumptionScope[],acceptance:PreparationAcceptance):AssumptionScope[] {
   return requirements.filter(required=>{
     const keys=validScope(review,required);
     return !keys||!acceptance.confirmations.some(c=>issued.get(c)===review&&c.year===required.year&&c.rule===required.rule&&
       refKeys(c.sources)?.join(',')===keys.join(','));
   });
-}
-
-export function legacyAssumptionAccepted(review:RegistryReview,year:number,rule:LegacyAssumptionRule,acceptance:PreparationAcceptance):boolean {
-  if(!('confirmations' in acceptance))return acceptance.includes(year);
-  if(acceptance.legacyYears?.includes(year))return true;
-  return missingPreparationAssumptions(review,[{year,rule,sources:annualSourceRefs(review,year)}],acceptance).length===0;
 }
 
 export const monetaryFields=['regular','bonus','profitShare','exemptRegular','exemptBonus','contributionBase','paidPensionContribution'] as const;
