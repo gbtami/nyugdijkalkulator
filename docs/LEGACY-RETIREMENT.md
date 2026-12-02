@@ -1412,3 +1412,17 @@ should retain the original conditional netting and source category, using
 shared cell accounting, day geometry and issued source scopes. Do not infer
 employment subtype, widen income years or convert workday units. No runtime
 or legal changes; all five remaining legacy families retained.
+
+## Phase 321 — retire cooperative year acceptance
+
+The dedicated `composed-cooperative-netting` scope and seven-cell ledger
+replace the legacy cooperative adapter. All 60 valid-reference cases in the
+Phase 320 matrix preserve the conditional annual rows and three frozen pension
+checkpoints; the 157 unsupported cases remain blocked. The 18 invalid-reference
+observations now correctly fail. No automatic translation of legacy year or
+rule confirmations is provided. UI, structural diagnostics, hypothetical
+coverage audit and private scoped mode comparison use the new component;
+private official-form export is still refused. The existing year-only CLI
+cannot authorize this component. Four legacy assumption families remain:
+`missing-earnings`, `sequential-1996`, `mixed-1998`, `jenyi-sickness`.
+No legal evidence or release approval change. See AGRICULTURAL-COOPERATIVE.

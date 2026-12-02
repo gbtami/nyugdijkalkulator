@@ -8,7 +8,7 @@ import {composedMandatePreparation} from './mandate-composition.js';
 import {efoReferenceRegime} from './casual-employment-reference.js';
 import {composedEfoPreparation} from './efo-composition.js';
 import {cappedOrdinaryAbsenceScope,ordinaryAbsenceScope,ordinaryAbsencePreparation,ordinaryAbsenceKind,unidentifiedAbsenceCandidate} from './ordinary-absence.js';
-import {cooperativeScenario} from './cooperative-scenario.js';
+import {composedCooperativePreparation} from './cooperative-scenario.js';
 import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
 import {hasStandardOtherWorkContribution} from './other-work-composition.js';
 import {mixed1998Scenario} from './mixed-1998.js';
@@ -264,7 +264,7 @@ export function blockedYearProbe(review:RegistryReview) {
         ...(lateBonus?{lateBonusSourceShape:lateBonus}:{}),
         earningsIntervalRelations:earnings.map(e=>earnings.map(other=>relation(e,other))),
         ...(sequential!==undefined?{sequential1996ScenarioAvailable:sequential,insuranceIntervalRelations:insurance.map(i=>insurance.map(other=>relation(i,other)))}:{}),
-        earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),...(entry?.issues.includes('agricultural-cooperative-unresolved')?{cooperativeChecks:cooperativeChecks(review,y.year,insurance,earnings),cooperativeScenarioAvailable:!!cooperativeScenario(review,entry)}:{}),issues:y.status==='unavailable'?y.issues:[],
+        earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),...(entry?.issues.includes('agricultural-cooperative-unresolved')?{cooperativeChecks:cooperativeChecks(review,y.year,insurance,earnings),cooperativeScenarioAvailable:!!composedCooperativePreparation(review,entry)}:{}),issues:y.status==='unavailable'?y.issues:[],
         insurance:insurance.map(i=>({...describe(i,y.year),recognition:recognition(i),...cooperativePeriods(i,i.tenHourWorkdays),...(i.tenHourWorkdays!==undefined?{tenHourWorkdays:presence(i.tenHourWorkdays)}:{})})),
         earnings:earnings.map(e=>{
           const legacy=legacyReportingChecks(e,y.year);

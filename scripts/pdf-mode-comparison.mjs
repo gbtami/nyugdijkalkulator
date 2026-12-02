@@ -1,3 +1,4 @@
+import {composedCooperativePreparation} from '../dist/pdf/cooperative-scenario.js';
 // Local developer audit only. Never contact an external service or store records.
 import {estimatePdfComparison,prepareSimplifiedPdf,prepareDetailedPlan,calculatePreparedOrdinaryPdf} from '../dist/pdf/simplified-estimate.js';
 import {composedMixedRegimePreparation} from '../dist/pdf/mixed-regime-composition.js';
@@ -28,12 +29,13 @@ export function privateModeComparison(review,acceptance=[]) {
   if(e.status!=='calculated')throw Error('Comparison unavailable');
   const accepted=e.years.filter(confirmed).map(y=>y.year);
   if(scoped) {
-    // Only issued mixed-regime and EKHO scopes are supported by this audit.
+    // Only issued mixed-regime, EKHO and cooperative scopes are supported by this audit.
     // Do not mint confirmations from years or accept unused/duplicate tokens.
     const scopedPreparation=y=>{
       const entry=review.years.find(r=>r.year===y.year);
       return y.status==='mixed-regime-scenario'?composedMixedRegimePreparation(review,entry):
-        y.status==='ekho-scenario'?composedEkhoPreparation(review,entry):undefined;
+        y.status==='ekho-scenario'?composedEkhoPreparation(review,entry):
+        y.status==='cooperative-scenario'?composedCooperativePreparation(review,entry):undefined;
     };
     const prepared=e.years.filter(confirmed).map(scopedPreparation);
     const scopes=prepared.flatMap(p=>p?.scopes??[]);

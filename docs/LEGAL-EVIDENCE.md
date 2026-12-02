@@ -1285,3 +1285,14 @@ subtype and independent award validation remain open. See
 AGRICULTURAL-COOPERATIVE Phase 320 for the software observations and the
 next scoped composition proposal. No legal evidence promotion, new
 statutory rule, public release or private MÁK export change.
+
+Phase 321 **cooperative (D/U unchanged)**: migration of the existing Phase 205
+conditional 1994–1996 rule for the same award pack, not a primary-law audit.
+The source-scoped ledger distinguishes regular earnings from equal-base and
+rounded 6% corroboration; it does not establish an actual levy or contribution
+deduction. The existing conditional 11.5% netting, aggregate ceiling and matched
+recognition assumptions remain, with both service measures unchanged by the
+component. The synthetic Phase 320 matrix and frozen 2026 award checkpoints
+retain numerical coverage; invalid source references are rejected. No new
+subtype, time interval, legal rule, independent validation, or public/private
+export approval. See AGRICULTURAL-COOPERATIVE Phase 321.

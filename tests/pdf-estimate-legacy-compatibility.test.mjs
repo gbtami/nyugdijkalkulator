@@ -11,7 +11,6 @@ import {
   cappedEkhoCareer,
   concurrentEfoFixture,
   concurrentMandateCareer,
-  cooperativeCareer,
   efoConfirmation,
   ekhoCareer,
   ekhoLeaveCareer,
@@ -90,7 +89,6 @@ test('legacy retirement audit: newly composed concurrent-mandate case 2010 resid
 // These families are outside the current general components. Check all
 // remaining LegacyAssumptionRule values, not just the monetary families.
 for(const [y,rule,fixture,status] of [
-  [1995,'cooperative',()=>cooperativeCareer(1995),'cooperative-scenario'],
   [1996,'sequential-1996',sequentialHistory,'sequential-1996-scenario'],
   [1998,'mixed-1998',mixed1998History,'mixed-1998-scenario'],
   [1993,'jenyi-sickness',jenyiSickness1993Career,'jenyi-baseline'],

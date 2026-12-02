@@ -6,7 +6,7 @@ import {composedMandatePreparation,composedMandateServiceReduction,type PooledMa
 import {composedEfoPreparation} from './efo-composition.js';
 import {ordinaryAbsenceScope,unidentifiedAbsenceRule} from './ordinary-absence.js';
 import {confirmPreparationAssumption,type AssumptionConfirmation,type AssumptionScope,type PreparationAcceptance} from './preparation-contracts.js';
-import {cooperativeScenario} from './cooperative-scenario.js';
+import {composedCooperativePreparation} from './cooperative-scenario.js';
 import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
 import {forecastEmploymentWindow,recentEmploymentWindow,type RecentEmploymentPeriod} from './recent-employment.js';
 import {mixed1998Scenario} from './mixed-1998.js';
@@ -277,10 +277,11 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       offerLegacy(entry.year,explanation);
       scenarioActions.append(el('p',`1993: ${explanation}`),button('1993: JENYI és táppénz feltételes számítása',()=>showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b))));
     }
-    if(source&&cooperativeScenario(review,source)) {
-      const explanation='Az egyező szövetkezeti keresetet és járulékalapot egyszer számoljuk, a közölt napokat osztónapnak feltételezzük. A 11,5%-os egyszerűsített levonás és a beszámíthatóság feltételezett; a jogviszony pontos típusa ismeretlen.';
-      offerLegacy(entry.year,explanation);
-      scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: szövetkezeti kereset – feltételes teszt`,()=>showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b))));
+    const cooperative=source?composedCooperativePreparation(review,source):undefined;
+    if(cooperative) {
+      const explanation='Az egyező szövetkezeti keresetet és járulékalapot egyszer számoljuk; a közölt 6%-os nyugdíjjárulék csak ellenőrző adat, nem a számított levonás. Az elismert napokat osztónapnak tekintjük, a szolgálati idő változatlan. A 11,5%-os egyszerűsített levonás, a kifizetés éve, a beszámíthatóság és a plafonelszámolás feltételezett; a jogviszony pontos típusa ismeretlen.';
+      offerComponents(entry.year,explanation,cooperative.scopes);
+      scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: szövetkezeti kereset – feltételes teszt`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...cooperative.scopes.map(s=>confirmPreparationAssumption(review,s))])));
     }
     const sequential=source?sequential1996Scenario(review,source):undefined;
     if(sequential) {

@@ -649,3 +649,43 @@ and disclosure (no new subtype or levy inference). Test legacy numerical
 parity, prevent obsolete acceptance and preserve export restrictions before
 retirement. Research broader cooperative reporting separately; none of the
 157 unsupported matrix observations justifies a new historical formula.
+
+## Phase 321 — scoped cooperative monetary preparation
+
+Replace the Phase 205 year-gated adapter with `composedCooperativePreparation`
+(in `src/pdf/cooperative-scenario.ts`). Preserve its 1994–1996 income interval,
+matched single insurance/earnings pair, exact calendar recognition, 2,500
+HUF/day aggregate ceiling, positive rounded 6% corroboration and existing
+conditional 11.5% simplified deduction in both estimate modes. No new legal
+rule or award-date applicability is inferred. The source remains cooperative,
+not ordinary employment. The authority's service statement is unchanged.
+
+For the 240,000 HUF fixture the shared cell ledger assigns `regular` to
+regular earnings, `corroborating` to the equal contribution base and the
+14,400 HUF paid contribution, and `absent` or `zero` to each of bonus, profit
+share, exempt regular and exempt bonus. The ledger totals are 240,000 HUF
+regular, zero bonus, zero exempt and zero source deductions. The separate
+pension netting still uses the conditional 11.5% deduction, not the reported
+6%. A null cell is explicitly accounted for, not assumed to be another payment.
+The matched dates independently support divisor days under the same hypothesis.
+
+Require `composed-cooperative-netting` with both valid table references and an
+issued token for the exact review. Year arrays, `legacyYears` and the obsolete
+`cooperative` scope cannot authorize preparation. UI individual and combined
+scenario actions now issue the dedicated scope. The structural probe advertises
+only valid proposals; the hypothetical coverage audit issues the scope locally.
+Private mode comparison accepts the new exact scoped token, rejecting unused or
+duplicate tokens. The existing CLI `--confirm-years` is not translated into
+component scopes; use the scoped developer API for cooperative mode comparison.
+The private MÁK form export remains blocked.
+
+Replay the 235 Phase 320 observations: all 60 supported cases retain their
+annual rows and assumptions, all 157 previously unavailable cases stay blocked,
+and all 18 malformed reference cases now stay blocked. Check all seven ledger
+cells, the three frozen 2026-award net/valorisation and pension observations,
+missing/forged/stale/partial scopes and independent acceptance of three
+cooperative years. The existing distinct-year whole-career composition matrix
+uses the new scope without changing service or annual rows. These remain
+synthetic software observations only; D/U evidence, unresolved subtype/levy,
+pre-1993 workday rules, unsupported 1993/post-1996 and mixed/multiple-owner
+cases, independent validation and public release gates are unchanged.

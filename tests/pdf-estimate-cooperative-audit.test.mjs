@@ -1,10 +1,10 @@
-// Phase 320: synthetic observations of the pre-migration cooperative domain.
+// Phase 321: replay the Phase 320 compatibility matrix against the component.
 // These are software checkpoints, not independently validated award amounts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cooperativeScenario} from '../dist/pdf/cooperative-scenario.js';
+import {composedCooperativePreparation} from '../dist/pdf/cooperative-scenario.js';
 import {prepareSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
-import {annualSourceRefs,preparationScopeValid} from '../dist/pdf/preparation-contracts.js';
+import {annualSourceRefs,preparationScopeValid,monetaryFields,accountMonetaryCells} from '../dist/pdf/preparation-contracts.js';
 import {composedOverlappingWagePreparation} from '../dist/pdf/overlapping-wage-composition.js';
 import {composedMandatePreparation} from '../dist/pdf/mandate-composition.js';
 import {composedEkhoPreparation} from '../dist/pdf/ekho-composition.js';
@@ -35,25 +35,38 @@ function noReplacement(r,y) {
   assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
 }
 function observe(r,y,available,validScope=true) {
-  const entry=year(r,y),before=structuredClone(r),s=scope(r,y,'cooperative');
-  const c=cooperativeScenario(r,entry);
+  const entry=year(r,y),before=structuredClone(r),s=scope(r,y,'composed-cooperative-netting');
+  const c=composedCooperativePreparation(r,entry);
   assert.equal(!!c,available);
   assert.equal(preparationScopeValid(r,s),validScope);
   noReplacement(r,y);
   assert.equal(year(blockedYearProbe(r),y).cooperativeScenarioAvailable,available);
-  const legacy=prepareSimplifiedPdf(r,[y]);
-  const legacyStatus=available?'prepared':'unavailable';
-  assert.equal(legacy.status,legacyStatus);
-  if(available) {
-    assert.equal(year(legacy,y).status,'cooperative-scenario');
-    const {row,trace}=c;
-    assert.deepEqual(year(legacy,y).row,row);
-    assert.deepEqual(year(legacy,y).trace,trace);
-    assert.equal(legacy.input.serviceDays,r.recognisedDays);
-    assert.equal(legacy.input.amountServiceDays,r.recognisedDays);
-  }
+  for(const a of [[y],{confirmations:[],legacyYears:[y]},{confirmations:[]}])assert.equal(prepareSimplifiedPdf(r,a).status,'unavailable');
   if(validScope) {
-    assert.deepEqual(prepareSimplifiedPdf(r,accepted(r,s)),legacy);
+    assert.equal(prepareSimplifiedPdf(r,accepted(r,scope(r,y,'cooperative'))).status,'unavailable');
+    const p=prepareSimplifiedPdf(r,accepted(r,s));
+    assert.equal(p.status,available?'prepared':'unavailable');
+    if(c) {
+      assert.deepEqual(c.scopes,[s]);
+      assert.equal(year(p,y).status,'cooperative-scenario');
+      assert.deepEqual(year(p,y).row,c.row);
+      assert.deepEqual(year(p,y).trace,c.trace);
+      assert.equal(p.input.serviceDays,r.recognisedDays);
+      assert.equal(p.input.amountServiceDays,r.recognisedDays);
+      const cells=c.trace.monetaryCells;
+      const e=r.sourceRecords.earnings.find(e=>e.start.startsWith(`${y}-`));
+      assert.deepEqual(cells.map(cell=>cell.source.field),monetaryFields);
+      for(const cell of cells) {
+        const field=cell.source.field;
+        assert.deepEqual(cell.source,{table:'earnings',page:e.page,serial:e.serial,field});
+        assert.equal(cell.value,e[field]);
+        assert.equal(cell.role,field==='regular'?'regular':field==='contributionBase'||field==='paidPensionContribution'?'corroborating':e[field]===null?'absent':'zero');
+        assert.ok(cell.reason);
+      }
+      const ledger=accountMonetaryCells([e],cells);
+      assert.equal(ledger.status,'complete');
+      assert.deepEqual(ledger.totals,{regular:e.regular,bonus:0,exempt:0,deduction:0});
+    }
   } else {
     assert.throws(()=>accepted(r,s),/Invalid preparation assumption scope/);
     assert.equal(prepareSimplifiedPdf(r,{confirmations:[]}).status,'unavailable');
@@ -73,7 +86,10 @@ for(const y of [1994,1995,1996])test(`Phase 320 cooperative monetary and period 
     for(const [base,available] of [[0,false],[1,false],[8,false],[9,true],[100,true],[ceiling-1,true],[ceiling,true],[ceiling+1,false]]) {
       const r=get(cooperativeCareer(y,{start,end,...matched(base)}));
       const c=observe(r,y,available);
-      if(c)assert.deepEqual(c,{row:{year:y,regular:base,bonus:0,exempt:0,days:n,capAlreadyApplied:true},trace:{reportedBase:base,dailyLimit:2500,ceiling,rate:11.5}});
+      if(c) {
+        assert.deepEqual(c.row,{year:y,regular:base,bonus:0,exempt:0,days:n,capAlreadyApplied:true});
+        const {monetaryCells,...trace}=c.trace;assert.deepEqual(trace,{reportedBase:base,dailyLimit:2500,ceiling,rate:11.5});
+      }
     }
   }
 });
@@ -145,13 +161,11 @@ for(const y of [1994,1995,1996])test(`Phase 320 cooperative multiple source reco
   observe(get(duplicate),y,false,false);
 });
 
-// Deliberate Phase 320 observations of a legacy-only structural weakness.
-// These should become rejections in the migration, NOT be preserved as
-// legitimate calculation coverage. The legacy year gate bypasses validScope.
+// All 18 previously accepted malformed references must now be rejected.
 for(const y of [1994,1995,1996])test(`Phase 320 malformed cooperative source references ${y}`,()=>{
   for(const [e,i] of [[{page:0},{}],[{serial:0},{}],[{serial:1.5},{}],[{}, {page:-1}],[{}, {serial:-1}],[{}, {page:1.5}]]) {
-    const r=get(cooperativeCareer(y,e,i));observe(r,y,true,false);
-    assert.equal(prepareSimplifiedPdf(r,{confirmations:[],legacyYears:[y]}).status,'prepared');
+    const r=get(cooperativeCareer(y,e,i));observe(r,y,false,false);
+    assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
   }
 });
 
@@ -164,9 +178,9 @@ for(const [y,n,cap,net,valorised,service,final] of [
   const r=get(cooperativeCareer(y)),c=observe(r,y,true);
   assert.deepEqual(c.row,{year:y,regular:240000,bonus:0,exempt:0,days:n,capAlreadyApplied:true});
   assert.equal(c.trace.ceiling,cap);
-  const p=prepareSimplifiedPdf(r,[y]);
+  const a=accepted(r,...c.scopes),p=prepareSimplifiedPdf(r,a);
   assert.equal(p.input.serviceDays,service);assert.equal(p.input.amountServiceDays,service);
-  const e=estimatePdfComparison(r,[y]);assert.equal(e.status,'calculated');
+  const e=estimatePdfComparison(r,a);assert.equal(e.status,'calculated');
   assert.equal(e.result.detailed.status,'conditional-calculated');
   for(const result of [e.result.simplified,e.result.detailed.calculation]) {
     const a=result.annual.find(a=>a.year===y);
@@ -174,8 +188,42 @@ for(const [y,n,cap,net,valorised,service,final] of [
       [240000,n,cap,11.5,212400,net,valorised,final]);
   }
   const audit=coverageAudit(r);assert.equal(audit.automatic.status,'unavailable');assert.equal(audit.allExistingScenarios.status,'calculated');
-  const comparison=privateModeComparison(r,[y]);assert.equal(comparison.makForm.status,'not-supported-by-private-helper');
-  assert.throws(()=>privateMakFill(r,[y]),/Cooperative scenario not independently verified/);
-  assert.equal(prepareSimplifiedPdf(r,accepted(r,scope(r,y,'cooperative',annualSourceRefs(r,y).slice(0,1)))).status,'unavailable');
+  const comparison=privateModeComparison(r,a);assert.equal(comparison.makForm.status,'not-supported-by-private-helper');
+  assert.throws(()=>privateMakFill(r,a),/Cooperative scenario not independently verified/);
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,scope(r,y,'composed-cooperative-netting',annualSourceRefs(r,y).slice(0,1)))).status,'unavailable');
   assert.equal(prepareSimplifiedPdf(r,accepted(r,scope(r,y,'other-assumption'))).status,'unavailable');
+});
+
+// A dedicated issued token must cover both tables and the exact review.
+test('Phase 321 cooperative scope identity and private comparison strictness',()=>{
+  const y=1995,r=get(cooperativeCareer(y)),s=composedCooperativePreparation(r,year(r,y)).scopes[0],a=accepted(r,s);
+  assert.equal(s.sources.length,2);
+  for(const ref of s.sources)assert.equal(prepareSimplifiedPdf(r,accepted(r,{...s,sources:[ref]})).status,'unavailable');
+  assert.equal(prepareSimplifiedPdf(r,{confirmations:[structuredClone(a.confirmations[0])]}).status,'unavailable');
+  assert.equal(prepareSimplifiedPdf(get(cooperativeCareer(y)),a).status,'unavailable');
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,{...s,sources:[...s.sources].reverse()})).status,'prepared');
+  assert.throws(()=>privateModeComparison(r,[y]),/Comparison unavailable/);
+  assert.throws(()=>privateModeComparison(r,{confirmations:[...a.confirmations,...a.confirmations]}),/Unmatched confirmation/);
+  assert.throws(()=>privateModeComparison(r,{...a,legacyYears:[y]}),/Unmatched confirmation/);
+});
+
+// Separate supported years must not share an acceptance or a monetary cell.
+test('Phase 321 three cooperative income years require independent scopes',()=>{
+  const l=cooperativeCareer(1994);
+  for(const [y,serial,base] of [[1995,91,180000],[1996,92,300000]]) {
+    const w=wage(y,{serial,category:'agricultural-cooperative',...matched(base)});
+    l.earnings.push(w);l.insurance.push(insurance(w,{category:w.category}));
+  }
+  reconcileStatement(l);
+  const r=get(l),ys=[1994,1995,1996],scopes=ys.flatMap(y=>composedCooperativePreparation(r,year(r,y)).scopes);
+  for(const omitted of ys) {
+    const p=prepareSimplifiedPdf(r,{...accepted(r,...scopes.filter(s=>s.year!==omitted)),legacyYears:[omitted]});
+    assert.equal(p.status,'unavailable');
+    assert.deepEqual(p.years.filter(e=>e.status==='unavailable').map(e=>e.year),[omitted]);
+  }
+  const a=accepted(r,...scopes),p=prepareSimplifiedPdf(r,a);
+  assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.deepEqual(ys.map(y=>year(p,y).row.regular),[240000,180000,300000]);
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');
+  assert.deepEqual(privateModeComparison(r,a).makForm.unverifiedScenarioYears,ys);
 });

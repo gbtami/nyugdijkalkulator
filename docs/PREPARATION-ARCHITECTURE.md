@@ -1284,3 +1284,19 @@ pre-1993 workday/divisor rules remain unresolved. The 235-case audit
 identifies 18 invalid source-reference cases accessible through legacy
 acceptance; do not count them as coverage to preserve. See the Phase 320
 cooperative documentation for the matrix and fixed pension observations.
+
+### Phase 321 — scoped cooperative component
+
+The narrow Phase 205 fallback now accounts for every monetary field through
+`accountMonetaryCells`; equal regular/base amounts and the reported 6%
+contribution do not create multiple earnings or an actual deduction. The
+separate exact interval/recognition screen and the conditional 11.5% annual
+netting are unchanged. Require an issued `composed-cooperative-netting`
+scope covering both tables; retire the year-only and `cooperative` legacy
+acceptance. Preserve the existing annual status and disclosure, which are
+not assumption-scope IDs. All 60 valid Phase 320 proposals retain their rows;
+157 unsupported and 18 malformed-reference cases are withheld. The component
+participates in the existing distinct-year reconciliation without adding
+service days. See AGRICULTURAL-COOPERATIVE Phase 321 for scope, evidence,
+ledger and private helper restrictions. Four legacy assumption families
+remain: missing earnings, sequential 1996, mixed 1998 and JENYI sickness.

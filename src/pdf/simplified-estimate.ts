@@ -7,7 +7,7 @@ import {composedMandatePreparation,composedMandateServiceReduction,type Composed
 import {composedEfoPreparation,type ComposedEfoTrace} from './efo-composition.js';
 import {ordinaryAbsenceScope,ordinaryAbsencePreparation,type AbsenceFailure} from './ordinary-absence.js';
 import {legacyAssumptionAccepted,missingPreparationAssumptions,type PreparationAcceptance} from './preparation-contracts.js';
-import {cooperativeScenario,type CooperativeScenarioTrace} from './cooperative-scenario.js';
+import {composedCooperativePreparation,type ComposedCooperativeTrace} from './cooperative-scenario.js';
 import type {ComposedEkhoTrace} from './ekho-composition.js';
 import {forecast2027,forecastSensitivityRates,type ForecastScenario,type ForecastAnnual} from './retirement-forecast.js';
 import {netEarnings} from '../net-earnings.js';
@@ -54,7 +54,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'overlapping-wage-scenario'; row:PensionRow; trace:OverlappingWageTrace}
   | {status:'ekho-scenario'; row:PensionRow; trace:ComposedEkhoTrace}
   | {status:'mixed-1998-scenario'; row:PensionRow; trace:Mixed1998Trace}
-  | {status:'cooperative-scenario'; row:PensionRow; trace:CooperativeScenarioTrace}
+  | {status:'cooperative-scenario'; row:PensionRow; trace:ComposedCooperativeTrace}
   | {status:'sequential-1996-scenario'; row:PensionRow; trace:Sequential1996Trace}
   | {status:'no-records'|'outside-document'}
   | {status:'unavailable'; issues:readonly ReviewCode[]; absenceFailure?:AbsenceFailure}
@@ -147,8 +147,8 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     if(composedMandate&&'confirmations' in acceptance&&missingPreparationAssumptions(review,composedMandate.scopes,acceptance).length===0) {
       const {row,trace}=composedMandate;years.push({year,status:'composed-mandate-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
     }
-    const cooperative=legacyAssumptionAccepted(review,year,'cooperative',acceptance)?cooperativeScenario(review,entry):undefined;
-    if(cooperative) {years.push({year,status:'cooperative-scenario',...cooperative});continue;}
+    const cooperative='confirmations' in acceptance?composedCooperativePreparation(review,entry):undefined;
+    if(cooperative&&'confirmations' in acceptance&&missingPreparationAssumptions(review,cooperative.scopes,acceptance).length===0) {years.push({year,status:'cooperative-scenario',row:cooperative.row,trace:cooperative.trace});continue;}
     const absence=ordinaryAbsencePreparation(review,entry);
     const capped=year>=1992&&year<=2012;
     const conditionalAbsence=capped||year>=2020;

@@ -1590,3 +1590,12 @@ No composed counterpart is available. Preserve the existing conditional
 11.5% deduction, separate corroboration, exact days and service statement;
 next migrate to a scoped cell-accounted component rather than infer an
 ordinary employee or broader historical regime. No production changes.
+
+Phase 321: migrate the conditional 1994–1996 cooperative fallback to exact
+issued source scope and shared monetary-cell accounting. Preserve the 60
+valid Phase 320 observations, the three frozen pension checkpoints, and
+existing whole-career composition controls; keep all 157 unsupported cases
+withheld and reject the 18 malformed references previously accepted by legacy
+year confirmation. UI and local coverage/comparison helpers use the scoped
+component; no legacy-token translation or MÁK export. Four legacy assumption
+families remain. Legal evidence and release gates unchanged.

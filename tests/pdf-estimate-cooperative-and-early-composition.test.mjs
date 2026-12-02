@@ -1,3 +1,4 @@
+import {composedCooperativePreparation} from '../dist/pdf/cooperative-scenario.js';
 import {composedOverlappingWagePreparation} from '../dist/pdf/overlapping-wage-composition.js';
 import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
 import {annualSourceRefs,missingPreparationAssumptions,accountMonetaryCells,monetaryFields} from '../dist/pdf/preparation-contracts.js';
@@ -32,23 +33,23 @@ import {
 } from './pdf-estimate-fixtures.mjs';
 
 for(const y of [1994,1995,1996])test(`conditional cooperative ordinary baseline ${y}`,()=>{
- const r=get(cooperativeCareer(y)),before=structuredClone(r),p=prepareSimplifiedPdf(r,[y]);
+ const r=get(cooperativeCareer(y)),before=structuredClone(r),a=accepted(r,...composedCooperativePreparation(r,year(r,y)).scopes),p=prepareSimplifiedPdf(r,a);
  withheld(r,'unresolved-years');
  assert.equal(year(blockedYearProbe(r),y).cooperativeScenarioAvailable,true);
  assert.equal(p.status,'prepared');assert.equal(year(p,y).status,'cooperative-scenario');
  assert.deepEqual(year(p,y).row,{year:y,regular:240000,bonus:0,exempt:0,days:days(`${y}-01-01`,`${y}-12-31`),capAlreadyApplied:true});
  assert.equal(p.input.amountServiceDays,r.recognisedDays);assert.ok(p.assumptions.includes('confirmed-cooperative-scenario'));
- const result=estimatePdfComparison(r,[y]);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
+ const result=estimatePdfComparison(r,a);assert.equal(result.status,'calculated');assert.equal(result.result.detailed.status,'conditional-calculated');
  assert.equal(year({years:result.result.detailed.years},y).status,'simplified');
- const audit=privateModeComparison(r,[y]);assert.deepEqual(audit.makForm.unverifiedScenarioYears,[y]);assert.equal(audit.makForm.status,'not-supported-by-private-helper');
- assert.throws(()=>privateMakFill(r,[y]),/Cooperative scenario not independently verified/);
+ const audit=privateModeComparison(r,a);assert.deepEqual(audit.makForm.unverifiedScenarioYears,[y]);assert.equal(audit.makForm.status,'not-supported-by-private-helper');
+ assert.throws(()=>privateMakFill(r,a),/Cooperative scenario not independently verified/);
  assert.deepEqual(r,before);
 });
 
 test('cooperative scenario partial interval and exact daily ceiling',()=>{
  const from='1996-02-01',to='1996-02-29',base=72500;
  const r=get(cooperativeCareer(1996,{start:from,end:to,regular:base,contributionBase:base,paidPensionContribution:4350}));
- const p=prepareSimplifiedPdf(r,[1996]);assert.equal(p.status,'prepared');assert.equal(year(p,1996).row.days,29);assert.equal(year(p,1996).trace.ceiling,base);
+ const p=prepareSimplifiedPdf(r,accepted(r,...composedCooperativePreparation(r,year(r,1996)).scopes));assert.equal(p.status,'prepared');assert.equal(year(p,1996).row.days,29);assert.equal(year(p,1996).trace.ceiling,base);
  const over=get(cooperativeCareer(1996,{start:from,end:to,regular:base+1,contributionBase:base+1,paidPensionContribution:4350}));
  assert.equal(prepareSimplifiedPdf(over,[1996]).status,'unavailable');
 });
