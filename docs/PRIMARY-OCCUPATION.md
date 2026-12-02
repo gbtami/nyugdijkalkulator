@@ -500,3 +500,44 @@ claim that sequential occupations are a 1996-only statutory rule. Preserve
 unknown service-only days and the conditional detailed marker. No change to
 runtime, legal evidence, private helper behaviour or public release gates in
 Phase 322; four legacy families remain.
+
+## Phase 323 — source-scoped sequential monetary accounting
+
+`composedSequential1996Preparation` replaces the Phase 107 adapter. The
+conditional legal assumptions, 1996 income-year boundary and domestic 2026
+award scope remain as documented above (ORD-08/16/17/33/35, no evidence
+promotion). The shared ledger accounts for all seven monetary cells in each
+of the two earnings records. JENYI regular pay and JEL contribution base enter
+regular earnings; the JENYI bonus enters bonus earnings. Null and explicit
+zero are distinguished. A positive paid pension contribution is supporting
+information only, without an inferred ratio, additional gross or statutory
+deduction. The existing shared money guard also rejects amounts above its
+1e12 HUF engineering bound. Separate salary and base ceiling capacities are
+recorded explicitly; uncovered recognised days do not add earnings, divisor
+or ceiling days. No new legal eligibility or payment date is inferred.
+
+Require one exact issued `composed-sequential-1996-netting` scope containing
+both insurance and both earnings references from this review. A year-only
+selection, old `sequential-1996` token, `legacyYears`, incomplete, forged or
+stale scope cannot authorize the component. Preserve the existing annual
+status and disclosure identifier. The immutable Phase 322 observations
+are replayed: 74 supported local proposals (73 complete careers), 24 invalid
+reference cases, six invalid paid-contribution cases, three conflicting
+cooperative subtypes and 125 previously unsupported cases. All 74 rows and
+original trace values are preserved, all 33 defective acceptances fail and
+all 125 unsupported cases remain withheld. The original 274,480 / 274,520
+HUF simplified/detailed checkpoints, conditional 11.5% / 10% treatment and
+service/divisor reconciliation remain unchanged. No new independent legal or
+MÁK observation is claimed.
+
+The UI and hypothetical local coverage audit issue the new scope. Preserve
+the existing private MÁK simplified-form helper for exact issued scopes,
+including combinations with explicitly selected still-legacy missing-earnings
+and mixed-1998 years. The private mode comparison supports these combinations
+as well; its other existing unsupported scoped families remain unsupported.
+Reject unused or duplicate tokens and year confirmations. The year-only CLI
+`--confirm-years` cannot authorize this migrated component: no silent token
+translation or new CLI consent mechanism is introduced. Form compatibility
+is not independent validation. Existing export guards and public release
+restrictions remain. The three remaining legacy families are mixed 1998,
+JENYI sickness and missing earnings.

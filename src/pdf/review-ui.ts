@@ -10,7 +10,7 @@ import {composedCooperativePreparation} from './cooperative-scenario.js';
 import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
 import {forecastEmploymentWindow,recentEmploymentWindow,type RecentEmploymentPeriod} from './recent-employment.js';
 import {mixed1998Scenario} from './mixed-1998.js';
-import {sequential1996Scenario} from './sequential-1996.js';
+import {composedSequential1996Preparation} from './sequential-1996.js';
 import {benefitLabels} from './registry-layout.js';
 import {divisorDraft,planDivisorDraft} from './divisor-draft.js';
 import {ordinaryBaseDraft,planOrdinaryDraft,jenyiSalaryDraft,planJenyiSalaryDraft} from './ordinary-draft.js';
@@ -138,7 +138,7 @@ const baselineAssumptions:Record<BaselineAssumption,string>={
   'confirmed-ekho-ordinary-floor':'EKHO mellett a munkaviszony havi járulékalap-emelésének hiányát külön feltételezzük; a havi elszámolás nem igazolt.',
   'confirmed-mixed-1998-scenario':'1998: feltételes teszt. A közölt megbízási alapot külön biztosítási sor hiányában is beszámítható rendszeres keresetnek feltételezzük. A GYES összegét és napjait kihagyjuk az átlagból, a munkabér napjait egyszer számoljuk. A két keresetre együtt a munkabéres napok szerinti napi plafont és az egyszerűsített levonást alkalmazzuk. A tényleges járulékalap, plafonelszámolás és arányos szolgálati idő nem igazolt.',
   'confirmed-cooperative-scenario':'1994–1996: feltételes szövetkezeti teszt. Az egyező rendszeres keresetet és járulékalapot egyszer vesszük figyelembe, az elismert napokat kereseti napoknak tekintjük. A kifizetés éve, beszámíthatóság és a 11,5%-os levonás feltételezett; a jogviszony pontos típusa és a tényleges plafonelszámolás nem igazolt. A szolgálati idő változatlan.',
-  'confirmed-sequential-1996-scenario':'1996: feltételes teszt. A külön JENYI és JEL kereseti sorokat főfoglalkozású, beszámítható keresetnek és járulékalapnak feltételezzük, az egyszerűsített éves levonással. Csak a közölt kereseti időszakok napjai osztónapok. A nem lefedett elismert szolgálati napokra nincs feltételezett nulla kereset; az összeg és az osztónapok hatósági kezelése nem igazolt.',
+  'confirmed-sequential-1996-scenario':'1996: feltételes teszt. A külön JENYI és JEL kereseti sorokat főfoglalkozású, beszámítható keresetnek és járulékalapnak feltételezzük, az egyszerűsített éves 11,5%-os levonással; a részletes módban a JEL alapra feltételesen 10%-ot alkalmazunk. A két kereseti időszak külön plafonkeretet kap, csak a közölt kereseti időszakok napjai osztónapok. A közölt befizetett járulék nem számított levonás. A nem lefedett elismert szolgálati napokra nincs feltételezett nulla kereset; az összeg és az osztónapok hatósági kezelése nem igazolt.',
   'confirmed-missing-earnings-scenario':'Külön megerősített, hiányzó történeti kereseti adat: csak az ismert keresetekkel és azok osztónapjaival végzett feltételes teszt. Az elismert szolgálati idő megmarad. A hiányzó kereset nem nulla és nem jogszerűen kizárt jövedelem; az eredmény magasabb vagy alacsonyabb lehet. A hatósági kezelés nem igazolt.',
   'reported-history-only':'Csak a dokumentumban szereplő időszak adataival számolunk. Feltételezés: a dokumentum előtti és utáni, nem közölt időszakokban nincs további figyelembe veendő kereset vagy szolgálati idő. Nincs jövőbeli kereseti előrejelzés.',
   'blank-years-no-reported-earnings':'A dokumentum időszakába eső, forrássor nélküli évekre nem számolunk további keresetet. Ez feltételezés, nem igazolt nulla kereset.',
@@ -283,13 +283,11 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       offerComponents(entry.year,explanation,cooperative.scopes);
       scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(`${entry.year}: szövetkezeti kereset – feltételes teszt`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...cooperative.scopes.map(s=>confirmPreparationAssumption(review,s))])));
     }
-    const sequential=source?sequential1996Scenario(review,source):undefined;
+    const sequential=source?composedSequential1996Preparation(review,source):undefined;
     if(sequential) {
-      offerLegacy(entry.year,'A közölt JENYI és JEL kereseteket főfoglalkozású jövedelemnek tekintjük; a keresettel nem lefedett napok összege ismeretlen, arra nincs számított kereset vagy osztónap.');
-      scenarioActions.append(button('1996: JENYI / JEL – feltételes teszt',()=>{
-        if(window.confirm('Feltételes teszt: a két külön közölt keresetet beszámítható főfoglalkozású jövedelemnek, a közölt kereseti időszakokat osztónapoknak tekintjük. A járulékalappal nem lefedett elismert napok keresete ismeretlen, arra nem számolunk összeget vagy osztónapot. Ez nem igazolt hiánytalan kereset és nem hivatalos számítás. Folytatja a tesztet?'))
-          showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b));
-      }));
+      const explanation='A közölt JENYI és JEL kereseteket főfoglalkozású jövedelemnek feltételezzük, külön kereseti időszakokkal és plafonokkal. Az egyszerűsített levonás 11,5%, a részletes módban a JEL alapra feltételesen 10%. A nem lefedett elismert napok keresete ismeretlen: nincs hozzájuk számított kereset, osztónap vagy plafonkeret. A közölt befizetett járulék nem igazolja a számított levonást.';
+      offerComponents(entry.year,explanation,sequential.scopes);
+      scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button('1996: JENYI / JEL – feltételes teszt',()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...sequential.scopes.map(s=>confirmPreparationAssumption(review,s))])));
     }
     if(source&&mixed1998Scenario(review,source)) {
       offerLegacy(entry.year,'A megbízási alapot beszámíthatónak feltételezzük, a munkabérrel közös plafonnal; a GYES-t és napjait kihagyjuk az átlagból, az elismert szolgálati időt megtartjuk.');

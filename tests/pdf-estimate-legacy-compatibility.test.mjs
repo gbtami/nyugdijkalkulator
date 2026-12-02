@@ -20,7 +20,6 @@ import {
   mixed1998History,
   mixed2010UnexplainedCareer,
   mixedEkho2011Career,
-  sequentialHistory,
   year
 } from './pdf-estimate-fixtures.mjs';
 import {
@@ -89,7 +88,6 @@ test('legacy retirement audit: newly composed concurrent-mandate case 2010 resid
 // These families are outside the current general components. Check all
 // remaining LegacyAssumptionRule values, not just the monetary families.
 for(const [y,rule,fixture,status] of [
-  [1996,'sequential-1996',sequentialHistory,'sequential-1996-scenario'],
   [1998,'mixed-1998',mixed1998History,'mixed-1998-scenario'],
   [1993,'jenyi-sickness',jenyiSickness1993Career,'jenyi-baseline'],
 ])test(`legacy retirement audit: preserve ${rule} ${y}`,()=>{

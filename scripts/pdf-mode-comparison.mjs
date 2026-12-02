@@ -1,3 +1,4 @@
+import {composedSequential1996Preparation} from '../dist/pdf/sequential-1996.js';
 import {composedCooperativePreparation} from '../dist/pdf/cooperative-scenario.js';
 // Local developer audit only. Never contact an external service or store records.
 import {estimatePdfComparison,prepareSimplifiedPdf,prepareDetailedPlan,calculatePreparedOrdinaryPdf} from '../dist/pdf/simplified-estimate.js';
@@ -29,17 +30,24 @@ export function privateModeComparison(review,acceptance=[]) {
   if(e.status!=='calculated')throw Error('Comparison unavailable');
   const accepted=e.years.filter(confirmed).map(y=>y.year);
   if(scoped) {
-    // Only issued mixed-regime, EKHO and cooperative scopes are supported by this audit.
+    // Only issued mixed-regime, EKHO, cooperative and sequential scopes are supported by this audit.
     // Do not mint confirmations from years or accept unused/duplicate tokens.
     const scopedPreparation=y=>{
       const entry=review.years.find(r=>r.year===y.year);
       return y.status==='mixed-regime-scenario'?composedMixedRegimePreparation(review,entry):
         y.status==='ekho-scenario'?composedEkhoPreparation(review,entry):
-        y.status==='cooperative-scenario'?composedCooperativePreparation(review,entry):undefined;
+        y.status==='cooperative-scenario'?composedCooperativePreparation(review,entry):
+        y.status==='sequential-1996-scenario'?composedSequential1996Preparation(review,entry):undefined;
     };
-    const prepared=e.years.filter(confirmed).map(scopedPreparation);
+    const selected=e.years.filter(confirmed);
+    // Preserve the formerly supported sequential + missing/mixed career, without
+    // broadening the other scoped export routes or translating years to tokens.
+    const legacy=selected.filter(y=>['missing-earnings-scenario','mixed-1998-scenario'].includes(y.status));
+    const legacyYears=acceptance.legacyYears??[];
+    if((legacy.length&&!selected.some(y=>y.status==='sequential-1996-scenario'))||new Set(legacyYears).size!==legacyYears.length||legacy.length!==legacyYears.length||legacyYears.some(y=>!legacy.some(e=>e.year===y)))throw Error('Unmatched confirmation');
+    const prepared=selected.filter(y=>!legacy.includes(y)).map(scopedPreparation);
     const scopes=prepared.flatMap(p=>p?.scopes??[]);
-    if(acceptance.legacyYears?.length||!accepted.length||prepared.some(p=>!p)||
+    if(!accepted.length||prepared.some(p=>!p)||
       acceptance.confirmations.length!==scopes.length||missingPreparationAssumptions(review,scopes,acceptance).length)throw Error('Unmatched confirmation');
   } else if(new Set(acceptance).size!==acceptance.length||accepted.length!==acceptance.length||acceptance.some(y=>!accepted.includes(y)))throw Error('Unmatched confirmation');
   // An automatically prepared absence may have no differently rated detailed

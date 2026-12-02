@@ -1599,3 +1599,16 @@ withheld and reject the 18 malformed references previously accepted by legacy
 year confirmation. UI and local coverage/comparison helpers use the scoped
 component; no legacy-token translation or MÁK export. Four legacy assumption
 families remain. Legal evidence and release gates unchanged.
+
+Phase 322: freeze 232 synthetic sequential JENYI/JEL observations and both
+pension checkpoints, including 74 supported annual proposals and 33 defective
+legacy acceptances; no production changes.
+
+Phase 323: migrate sequential 1996 to exact scoped consent and the shared
+14-cell monetary ledger. Retain separate occupation ceilings, 213 recognised
+and 152 earnings days in the original fixture, and both conditional netting
+checkpoints. Reject the 33 defective cases while preserving the 74 supported
+and 125 previously withheld observations. Migrate the UI, probe and private
+helpers; preserve exact scoped private simplified-form export without automatic
+legacy-token translation. Three legacy families remain. Evidence and release
+gates unchanged.

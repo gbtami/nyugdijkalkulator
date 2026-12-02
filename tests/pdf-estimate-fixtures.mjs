@@ -1,3 +1,4 @@
+import {composedSequential1996Preparation} from '../dist/pdf/sequential-1996.js';
 // Shared synthetic histories and preparation helpers. No tests are registered here.
 import {composedOverlappingWagePreparation} from '../dist/pdf/overlapping-wage-composition.js';
 import {composedEkhoPreparation} from '../dist/pdf/ekho-composition.js';
@@ -436,6 +437,13 @@ export function nested2019Career() {
 export const scope=(review,year,rule,sources=annualSourceRefs(review,year))=>({year,rule,sources});
 
 export const accepted=(review,...scopes)=>({confirmations:scopes.map(s=>confirmPreparationAssumption(review,s))});
+
+// Test-only convenience: select the offered sequential scope and any explicitly
+// named still-legacy years. Runtime callers must obtain explicit consent.
+export function sequentialConfirmation(r,legacyYears=[]) {
+  const c=composedSequential1996Preparation(r,year(r,1996));
+  return {...accepted(r,...(c?.scopes??[])),legacyYears};
+}
 
 export function wageConfirmation(r,y) {const c=composedOverlappingWagePreparation(r,year(r,y));assert.ok(c);return accepted(r,...c.scopes);}
 

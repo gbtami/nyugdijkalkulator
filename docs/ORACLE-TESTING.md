@@ -65,7 +65,7 @@ The successful simplified PDF test result now exposes a collapsed, read-only ann
 
 ## Phase 110 — explicitly requested private local console expression
 
-The synthetic oracle and observation ledger remain unchanged in scope. For a private, user-controlled comparison of the already prepared simplified result, run locally:
+The synthetic oracle and observation ledger remain unchanged in scope. For a private, user-controlled comparison of the already prepared simplified result, the historical Phase 110 command was (see the Phase 323 consent boundary below; this year-only selection no longer authorizes sequential 1996):
 
 ```sh
 npm run --silent pdf:probe -- --mak-fill --confirm-years=1989,1996,1998 /path/to/private.pdf
@@ -161,3 +161,15 @@ controls are synthetic, deliberately not a preprocessing fallback for
 actual documents. No new entries in the ordinary oracle ledger; the
 separate observations above preserve the validation failure as an error,
 not a numeric result. No change to release gates.
+
+## Phase 323 — sequential private helper consent boundary
+
+The Phase 110 `--confirm-years=1989,1996,1998` example is historical: as of
+Phase 323, the year-only CLI cannot authorize the sequential JENYI/JEL
+component. The local programmatic private MÁK and comparison helpers accept an
+issued `composed-sequential-1996-netting` scope tied to the exact review and
+all four source records, plus explicitly accepted still-legacy missing/mixed
+years where applicable. Do not silently mint that scope from a year list.
+The original simplified form-input compatibility is retained under scoped
+consent, not independently verified; all other export, privacy and release
+restrictions remain. No new live observation.

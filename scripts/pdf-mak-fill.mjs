@@ -1,11 +1,13 @@
+import {composedSequential1996Preparation} from '../dist/pdf/sequential-1996.js';
+import {missingPreparationAssumptions} from '../dist/pdf/preparation-contracts.js';
 // Local developer-only private export. Never contacts MÁK, saves observations,
 // or includes identifiers, source rows, PDF paths or original text.
 import { prepareSimplifiedPdf } from '../dist/pdf/simplified-estimate.js';
 import { calculatePension } from '../dist/pension.js';
 import { fillOfficialForm } from './official-form.mjs';
 
-export function privateMakFill(review, confirmedYears=[]) {
-  const p=prepareSimplifiedPdf(review,confirmedYears);
+export function privateMakFill(review, acceptance=[]) {
+  const p=prepareSimplifiedPdf(review,acceptance);
   if(p.status!=='prepared')throw Error('Preparation unavailable');
   if(p.years.some(y=>y.monthlyContributionFloor))throw Error('Monthly contribution floor scenario not independently verified for official form');
   if(p.input.earnings.some(r=>r.assumedEkhoBase!==undefined))throw Error('EKHO scenario not representable on official form');
@@ -16,8 +18,12 @@ export function privateMakFill(review, confirmedYears=[]) {
   if(p.years.some(y=>y.status==='overlapping-wage-scenario'))throw Error('Overlapping wage scenario not independently verified for official form');
   if(p.years.some(y=>y.status==='partial-insurance-baseline'&&(y.trace.historicalCeiling!==undefined||y.trace.transitionCeiling)))throw Error('Historical unpaid leave scenario not independently verified for official form');
   if(p.years.some(y=>y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined))throw Error('Conditional 1993 JENYI sickness scenario not independently verified for official form');
-  const accepted=p.years.filter(y=>['missing-earnings-scenario','sequential-1996-scenario','mixed-1998-scenario'].includes(y.status)).map(y=>y.year);
-  if(new Set(confirmedYears).size!==confirmedYears.length||accepted.length!==confirmedYears.length||confirmedYears.some(y=>!accepted.includes(y)))throw Error('Unmatched confirmation');
+  const accepted=p.years.filter(y=>['missing-earnings-scenario','mixed-1998-scenario'].includes(y.status)).map(y=>y.year);
+  const sequential=p.years.filter(y=>y.status==='sequential-1996-scenario');
+  const scoped=!Array.isArray(acceptance),legacyYears=scoped?(acceptance.legacyYears??[]):acceptance;
+  if(new Set(legacyYears).size!==legacyYears.length||accepted.length!==legacyYears.length||legacyYears.some(y=>!accepted.includes(y)))throw Error('Unmatched confirmation');
+  const scopes=sequential.flatMap(y=>composedSequential1996Preparation(review,review.years.find(e=>e.year===y.year)).scopes);
+  if(scoped?(acceptance.confirmations.length!==scopes.length||missingPreparationAssumptions(review,scopes,acceptance).length):scopes.length)throw Error('Unmatched confirmation');
   const result=calculatePension(p.input);
   const endDate=new Date(Date.parse(p.input.start)-86400000).toISOString().slice(0,10);
   const officialMinimum=Math.ceil((Date.parse(p.input.start)-Date.UTC(1988,0,1))/86400000/2);

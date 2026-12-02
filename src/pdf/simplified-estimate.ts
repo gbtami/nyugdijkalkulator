@@ -16,7 +16,7 @@ import {benefitUpperBoundReference} from './benefit-upper-bound-reference.js';
 import {historicalGyesReferences} from './historical-gyes-reference.js';
 import {ordinaryRegimeForYear,sharedHistoricalNonemployeeRateTenths,sequentialHistoricalDifferentRateRegimes} from '../ordinary-insured-contributions.js';
 import {mixed1998Scenario,type Mixed1998Trace} from './mixed-1998.js';
-import {sequential1996Scenario,type Sequential1996Trace} from './sequential-1996.js';
+import {composedSequential1996Preparation,type Sequential1996Trace} from './sequential-1996.js';
 import {passiveSickness,type PassiveSicknessTrace} from './passive-sickness.js';
 import {fullYearSickness,type FullYearSicknessTrace} from './full-year-sickness.js';
 import {partialInsuranceBaseline,type PartialInsuranceTrace} from './partial-insurance-baseline.js';
@@ -181,8 +181,8 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     }
     const missing=legacyAssumptionAccepted(review,year,'missing-earnings',acceptance)?missingEarningsScenarioDays(review,year):undefined;
     if(missing) {years.push({year,status:'missing-earnings-scenario',recognisedDays:missing});continue;}
-    const sequential=legacyAssumptionAccepted(review,year,'sequential-1996',acceptance)?sequential1996Scenario(review,entry):undefined;
-    if(sequential) {years.push({year,status:'sequential-1996-scenario',...sequential});continue;}
+    const sequential='confirmations' in acceptance?composedSequential1996Preparation(review,entry):undefined;
+    if(sequential&&'confirmations' in acceptance&&missingPreparationAssumptions(review,sequential.scopes,acceptance).length===0) {years.push({year,status:'sequential-1996-scenario',row:sequential.row,trace:sequential.trace});continue;}
     const mixed=legacyAssumptionAccepted(review,year,'mixed-1998',acceptance)?mixed1998Scenario(review,entry):undefined;
     if(mixed) {years.push({year,status:'mixed-1998-scenario',...mixed});continue;}
     const candidate=issues.length===0?entry.candidate:

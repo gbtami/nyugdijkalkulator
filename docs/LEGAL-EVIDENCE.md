@@ -1296,3 +1296,13 @@ component. The synthetic Phase 320 matrix and frozen 2026 award checkpoints
 retain numerical coverage; invalid source references are rejected. No new
 subtype, time interval, legal rule, independent validation, or public/private
 export approval. See AGRICULTURAL-COOPERATIVE Phase 321.
+
+Phase 323 **sequential JENYI/JEL (existing evidence levels unchanged)**:
+ORD-08/16/17/33/35 retain their documented income-year and award-date scope,
+limitations and exclusions. Migration accounts for the two reported earnings
+records with a 14-cell ledger and scoped consent; it does not establish primary
+occupation, historical payment dates, missing earnings or actual ceiling
+settlement. The original conditional rates, separate ceiling checks and service
+reconciliation are unchanged. Phase 322/323 synthetic observations are software
+regressions, not independent legal or authority verification. See
+PRIMARY-OCCUPATION Phase 323. No release gate change.

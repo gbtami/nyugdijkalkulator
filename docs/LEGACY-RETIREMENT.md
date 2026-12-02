@@ -1443,3 +1443,16 @@ uncertainties. The next migration should account for all 14 monetary cells
 and require an issued source scope without inventing earnings or dates for
 uncovered recognised days. No runtime, legal or release change; four legacy
 families remain.
+
+## Phase 323 — retire sequential 1996 year acceptance
+
+The Phase 322 matrix is preserved as an immutable software observation. The
+new `composedSequential1996Preparation` preserves all 74 valid proposals and
+both frozen pension amounts; rejects all 24 malformed references, six invalid
+paid-contribution values and three conflicting subtype hints; and preserves
+all 125 prior non-proposals. All 14 source money cells are accounted for; two
+occupation-specific ceiling checks and unknown uncovered service days remain
+separate. The old year/rule acceptance is retired. Private simplified export
+requires the issued scope; the year-only CLI is no longer sufficient. See
+PRIMARY-OCCUPATION Phase 323. Three of the original ten legacy families remain:
+`mixed-1998`, `jenyi-sickness`, `missing-earnings`. No evidence or release change.

@@ -16,6 +16,7 @@ import {
   normal,
   oldBenefit,
   sequentialHistory,
+  sequentialConfirmation,
   unemploymentHistory,
   wage,
   withheld,
@@ -161,26 +162,27 @@ for(const y of [1989,1993,2024])test(`broad unemployment service label stays unr
 test('1996 sequential scenario requires explicit selection and preserves all reported amounts and recognised service',()=>{
  const r=get(sequentialHistory()),copy=structuredClone(r);
  withheld(r,'unresolved-years');
- const p=prepareSimplifiedPdf(r,[1996]),entry=year(p,1996);
+ const p=prepareSimplifiedPdf(r,sequentialConfirmation(r)),entry=year(p,1996);
  assert.equal(p.status,'prepared');assert.equal(entry.status,'sequential-1996-scenario');
  assert.deepEqual(entry.row,{year:1996,regular:270000,bonus:10000,exempt:0,days:152,capAlreadyApplied:true});
- assert.deepEqual(entry.trace,{salary:90000,bonus:10000,reportedBase:180000,salaryDays:60,baseDays:92,recognisedDays:213,uncoveredDays:61,dailyLimit:2500});
+ const {monetaryCells,salaryCeiling,baseCeiling,...legacyTrace}=entry.trace;assert.equal(monetaryCells.length,14);assert.deepEqual([salaryCeiling,baseCeiling],[150000,230000]);
+ assert.deepEqual(legacyTrace,{salary:90000,bonus:10000,reportedBase:180000,salaryDays:60,baseDays:92,recognisedDays:213,uncoveredDays:61,dailyLimit:2500});
  assert.equal(p.input.serviceDays,7518);assert.equal(p.input.amountServiceDays,7518);
  assert.ok(p.assumptions.includes('confirmed-sequential-1996-scenario'));
- assert.equal(estimateSimplifiedPdf(r,[1996]).status,'calculated');assert.equal(estimatePdfComparison(r).status,'unavailable');assert.deepEqual(r,copy);
+ assert.equal(estimateSimplifiedPdf(r,sequentialConfirmation(r)).status,'calculated');assert.equal(estimatePdfComparison(r).status,'unavailable');assert.deepEqual(r,copy);
 });
 
 test('1996 scenario works alongside separately confirmed missing wages',()=>{
  const l=sequentialHistory();const missing=insurance(wage(1994,{serial:73}));l.insurance.push(missing);
  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{start:'1994-01-01',years:Math.floor(total/365),days:total%365});
- const r=get(l);assert.equal(prepareSimplifiedPdf(r,[1996]).status,'unavailable');
- const p=prepareSimplifiedPdf(r,[1994,1996]);assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7883);assert.equal(p.input.earnings.reduce((n,w)=>n+w.days,0),7457);
+ const r=get(l);assert.equal(prepareSimplifiedPdf(r,sequentialConfirmation(r)).status,'unavailable');
+ const p=prepareSimplifiedPdf(r,sequentialConfirmation(r,[1994]));assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7883);assert.equal(p.input.earnings.reduce((n,w)=>n+w.days,0),7457);
 });
 
 test('1996 scenario accepts exact JEL interval without adding gap days',()=>{
  const l=sequentialHistory(),w=l.earnings.at(-1),i=l.insurance.at(-1);Object.assign(i,{start:w.start,end:w.end,recognisedDays:92});
  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
- const p=prepareSimplifiedPdf(get(l),[1996]);assert.equal(p.status,'prepared');assert.equal(year(p,1996).trace.uncoveredDays,0);
+ const r=get(l),p=prepareSimplifiedPdf(r,sequentialConfirmation(r));assert.equal(p.status,'prepared');assert.equal(year(p,1996).trace.uncoveredDays,0);
 });
 
 for(const [label,modify] of [
@@ -196,7 +198,7 @@ for(const [label,modify] of [
  ['unresolved other year',l=>l.earnings[0].regular=null],
  ['structural issue',l=>l.issues.push({page:1,code:'invalid-row'})],
 ])test(`1996 sequential scenario refuses ${label}`,()=>{
- const l=sequentialHistory();modify(l);const e=estimateSimplifiedPdf(get(l),[1996]);assert.equal(e.status,'unavailable');assert.ok(!('result' in e));
+ const l=sequentialHistory();modify(l);const r=get(l),e=estimateSimplifiedPdf(r,sequentialConfirmation(r));assert.equal(e.status,'unavailable');assert.ok(!('result' in e));
 });
 
 test('1998 scenario uses contained mandate and one combined ceiling, with no added divisor',()=>{
@@ -216,8 +218,8 @@ for(const [base,excluded] of [[356370,0],[356371,1],[500000,143630]])test(`1998 
 test('1998 scenario combines with the two earlier independent confirmations',()=>{
  const l=sequentialHistory(),mix=mixed1998History();l.earnings.push(...mix.earnings.slice(-4));l.insurance.push(mix.insurance.at(-1),insurance(wage(1994,{serial:99})));
  const total=l.insurance.reduce((n,r)=>n+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{start:'1994-01-01',years:Math.floor(total/365),days:total%365});
- const r=get(l);for(const selected of [[1994,1996],[1994,1998],[1996,1998]])assert.equal(estimateSimplifiedPdf(r,selected).status,'unavailable');
- const p=prepareSimplifiedPdf(r,[1994,1996,1998]);assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,8248);assert.equal(p.input.earnings.reduce((n,w)=>n+w.days,0),7610);assert.equal(estimateSimplifiedPdf(r,[1994,1996,1998]).status,'calculated');
+ const r=get(l);for(const selected of [sequentialConfirmation(r,[1994]),[1994,1998],sequentialConfirmation(r,[1998])])assert.equal(estimateSimplifiedPdf(r,selected).status,'unavailable');
+ const p=prepareSimplifiedPdf(r,sequentialConfirmation(r,[1994,1998]));assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,8248);assert.equal(p.input.earnings.reduce((n,w)=>n+w.days,0),7610);assert.equal(estimateSimplifiedPdf(r,sequentialConfirmation(r,[1994,1998])).status,'calculated');
 });
 
 for(const [label,modify] of [

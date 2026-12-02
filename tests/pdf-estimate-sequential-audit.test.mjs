@@ -1,11 +1,11 @@
-// Phase 322: freeze the legacy sequential JENYI/JEL domain before migration.
+// Phase 323: replay the immutable Phase 322 sequential JENYI/JEL observations.
 // All inputs are invented; these are software observations, not award evidence.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {sequential1996Scenario} from '../dist/pdf/sequential-1996.js';
+import {composedSequential1996Preparation} from '../dist/pdf/sequential-1996.js';
 import {prepareSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
-import {preparationScopeValid} from '../dist/pdf/preparation-contracts.js';
+import {preparationScopeValid,monetaryFields,confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
 import {composedOverlappingWagePreparation} from '../dist/pdf/overlapping-wage-composition.js';
 import {composedMandatePreparation} from '../dist/pdf/mandate-composition.js';
 import {composedEkhoPreparation} from '../dist/pdf/ekho-composition.js';
@@ -17,7 +17,7 @@ import {earlyBaseline} from '../dist/pdf/early-baseline.js';
 import {dailyBaseline} from '../dist/pdf/daily-baseline.js';
 import {reportedBaseBaseline} from '../dist/pdf/reported-base-baseline.js';
 import {jenyiBaseline} from '../dist/pdf/jenyi-baseline.js';
-import {accepted,concurrentCareer,days,get,scope,sequentialHistory,year} from './pdf-estimate-fixtures.mjs';
+import {accepted,concurrentCareer,days,get,scope,sequentialConfirmation,sequentialHistory,year} from './pdf-estimate-fixtures.mjs';
 
 import {privateModeComparison} from '../scripts/pdf-mode-comparison.mjs';
 import {privateMakFill} from '../scripts/pdf-mak-fill.mjs';
@@ -88,39 +88,57 @@ export function sequentialAuditCases() {
   },y);
   return cases;
 }
-export function sequentialObservation({l,y}) {
-  const r=get(l),before=structuredClone(r),entry=year(r,y),s=scope(r,y,'sequential-1996');
-  const old=sequential1996Scenario(r,entry),valid=preparationScopeValid(r,s);
-  const auto=prepareSimplifiedPdf(r),legacy=prepareSimplifiedPdf(r,[y]),legacyYears=prepareSimplifiedPdf(r,{confirmations:[],legacyYears:[y]});
-  const scoped=valid?prepareSimplifiedPdf(r,accepted(r,s)):null;
-  const alternatives=preparers.filter(p=>p(r,entry)).map(p=>p.name);
-  if(ordinaryAbsencePreparation(r,entry).status==='prepared')alternatives.push('ordinaryAbsencePreparation');
-  assert.deepEqual(r,before);
-  assert.equal(year(legacy,y).status,year(legacyYears,y).status);
-  assert.equal(legacy.status,legacyYears.status);
-  if(scoped)assert.equal(year(scoped,y).status,year(legacy,y).status);
-  if(old) {
-    assert.equal(old.row.days,old.trace.salaryDays+old.trace.baseDays);
-    assert.equal(old.trace.recognisedDays,old.row.days+old.trace.uncoveredDays);
-    assert.ok(old.trace.salary+old.trace.bonus<=old.trace.salaryDays*old.trace.dailyLimit);
-    assert.ok(old.trace.reportedBase<=old.trace.baseDays*old.trace.dailyLimit);
-    assert.equal(old.row.regular,old.trace.salary+old.trace.reportedBase);
-    assert.equal(year(auto,y).status,'unavailable');
-    assert.equal(year(legacy,y).status,'sequential-1996-scenario');
-    assert.deepEqual(alternatives,[]);
-    if(legacy.status==='prepared')assert.equal(legacy.input.serviceDays,r.recognisedDays);
-  }
-  return {proposal:old??null,validScope:valid,automatic:year(auto,y).status,legacy:year(legacy,y).status,
-    career:legacy.status,scoped:scoped?year(scoped,y).status:null,alternatives};
-}
-
 const cases=sequentialAuditCases();
 const frozen=JSON.parse(readFileSync(new URL('./fixtures/phase-322-sequential-observations.json',import.meta.url),'utf8'));
-for(const c of cases)test(`Phase 322 sequential audit ${c.label}`,()=>assert.deepEqual(sequentialObservation(c),frozen[c.label]));
-test('Phase 322 observation labels are unique and complete',()=>assert.deepEqual(cases.map(c=>c.label).sort(),Object.keys(frozen).sort()));
+const rejected=(c,old)=>!!old.proposal&&(!old.validScope||c.label.endsWith('cooperative-subtype')||/\/paid\/(-1|1\.5|9007199254740992)$/.test(c.label));
+for(const c of cases)test(`Phase 323 sequential migration ${c.label}`,()=>{
+  const {l,y}=c,r=get(l),before=structuredClone(r),entry=year(r,y),old=frozen[c.label];
+  const oldScope=scope(r,y,'sequential-1996'),valid=preparationScopeValid(r,oldScope);
+  assert.equal(valid,old.validScope);
+  const next=composedSequential1996Preparation(r,entry);
+  const automatic=prepareSimplifiedPdf(r),legacy=prepareSimplifiedPdf(r,[y]);
+  assert.equal(year(automatic,y).status,old.automatic);
+  assert.equal(year(legacy,y).status,old.proposal?'unavailable':old.legacy);
+  assert.equal(year(prepareSimplifiedPdf(r,{confirmations:[],legacyYears:[y]}),y).status,year(legacy,y).status);
+  if(valid)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,oldScope)),y).status,year(legacy,y).status);
+  const alternatives=preparers.filter(p=>p(r,entry)).map(p=>p.name);
+  if(ordinaryAbsencePreparation(r,entry).status==='prepared')alternatives.push('ordinaryAbsencePreparation');
+  assert.deepEqual(alternatives,old.alternatives);
+  if(!old.proposal||rejected(c,old)) {
+    assert.equal(next,undefined);
+    if(valid)assert.equal(year(prepareSimplifiedPdf(r,accepted(r,{...oldScope,rule:'composed-sequential-1996-netting'})),y).status,year(automatic,y).status);
+  } else {
+    assert.ok(next);assert.deepEqual(next.row,old.proposal.row);
+    const {monetaryCells,salaryCeiling,baseCeiling,...trace}=next.trace;
+    assert.deepEqual(trace,old.proposal.trace);
+    assert.equal(salaryCeiling,trace.salaryDays*trace.dailyLimit);assert.equal(baseCeiling,trace.baseDays*trace.dailyLimit);
+    assert.equal(trace.recognisedDays,next.row.days+trace.uncoveredDays);
+    assert.equal(next.row.days,trace.salaryDays+trace.baseDays);
+    assert.ok(trace.salary+trace.bonus<=salaryCeiling);assert.ok(trace.reportedBase<=baseCeiling);
+    assert.deepEqual(next.scopes,[{...oldScope,rule:'composed-sequential-1996-netting'}]);
+    assert.equal(next.scopes[0].sources.length,4);
+    assert.equal(monetaryCells.length,14);
+    for(const e of r.sourceRecords.earnings.filter(e=>e.start.startsWith('1996-')))for(const field of monetaryFields) {
+      const cells=monetaryCells.filter(c=>c.source.page===e.page&&c.source.serial===e.serial&&c.source.field===field);
+      assert.equal(cells.length,1);const [cell]=cells;assert.equal(cell.value,e[field]);
+      const expected=e[field]===null?'absent':e[field]===0?'zero':field==='paidPensionContribution'?'corroborating':field==='bonus'?'bonus':'regular';
+      assert.equal(cell.role,expected);
+    }
+    const a=accepted(r,...next.scopes),p=prepareSimplifiedPdf(r,a);
+    assert.equal(p.status,old.career);assert.equal(year(p,y).status,'sequential-1996-scenario');
+    if(p.status==='prepared')assert.equal(p.input.serviceDays,r.recognisedDays);
+  }
+  assert.deepEqual(r,before);
+});
+test('Phase 323 frozen observation labels and migration classes',()=>{
+  assert.deepEqual(cases.map(c=>c.label).sort(),Object.keys(frozen).sort());
+  assert.equal(cases.filter(c=>frozen[c.label].proposal&&!rejected(c,frozen[c.label])).length,74);
+  assert.equal(cases.filter(c=>rejected(c,frozen[c.label])).length,33);
+  assert.equal(cases.filter(c=>!frozen[c.label].proposal).length,125);
+});
 
-test('Phase 322 frozen simplified and detailed pension checkpoints',()=>{
-  const r=get(sequentialHistory()),p=prepareSimplifiedPdf(r,[1996]),e=estimatePdfComparison(r,[1996]);
+test('Phase 323 frozen simplified and detailed pension checkpoints',()=>{
+  const r=get(sequentialHistory()),p=prepareSimplifiedPdf(r,sequentialConfirmation(r)),e=estimatePdfComparison(r,sequentialConfirmation(r));
   assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7518);assert.equal(p.input.amountServiceDays,7518);
   assert.equal(e.status,'calculated');assert.equal(e.result.detailed.status,'conditional-calculated');
   const expected=[[238950,8850,77476,170324,2733530,274480],[241650,8850,78665,171835,2757780,274520]];
@@ -132,8 +150,8 @@ test('Phase 322 frozen simplified and detailed pension checkpoints',()=>{
 });
 
 // Freeze the existing private-only route separately; it is not legal validation.
-test('Phase 322 existing private comparison and official-form export',()=>{
-  const r=get(sequentialHistory()),a=[1996],comparison=privateModeComparison(r,a);
+test('Phase 323 scoped private comparison and official-form export',()=>{
+  const r=get(sequentialHistory()),a=sequentialConfirmation(r),comparison=privateModeComparison(r,a);
   assert.equal(comparison.makForm.status,'existing-private-helper-available');
   assert.equal(comparison.simplified.final,274480);assert.equal(comparison.detailed.final,274520);
   assert.deepEqual(comparison.changedYears,[1996]);
@@ -143,15 +161,40 @@ test('Phase 322 existing private comparison and official-form export',()=>{
   assert.equal(audit.allExistingScenarios.status,'calculated');
 });
 
-test('Phase 322 disjoint JENYI/JEL coexists with an independently reconciled overlap',()=>{
+test('Phase 323 disjoint JENYI/JEL coexists with an independently reconciled overlap',()=>{
   const l=sequentialHistory(),overlap=concurrentCareer(2019);
   l.earnings.push(overlap.earnings.at(-1));l.insurance.push(overlap.insurance.at(-1));
   // The added insurance interval is wholly covered by the existing wage;
   // authority-recognised service must not increase.
-  const r=get(l),reference=get(sequentialHistory()),p=prepareSimplifiedPdf(r,[1996]);
+  const r=get(l),reference=get(sequentialHistory()),p=prepareSimplifiedPdf(r,sequentialConfirmation(r));
   assert.deepEqual(r.concurrentService,{uniqueDays:7518,overlapYears:[2019]});
   assert.equal(p.status,'prepared');assert.equal(p.input.serviceDays,7518);
-  assert.deepEqual(year(p,1996),year(prepareSimplifiedPdf(reference,[1996]),1996));
+  assert.deepEqual(year(p,1996),year(prepareSimplifiedPdf(reference,sequentialConfirmation(reference)),1996));
   assert.equal(year(prepareSimplifiedPdf(r),1996).status,'unavailable');
-  assert.equal(estimatePdfComparison(r,[1996]).status,'calculated');
+  assert.equal(estimatePdfComparison(r,sequentialConfirmation(r)).status,'calculated');
+});
+
+
+test('Phase 323 requires the exact issued scope and rejects stale, forged and partial consent',()=>{
+  const r=get(sequentialHistory()),other=get(sequentialHistory()),c=composedSequential1996Preparation(r,year(r,1996)),s=c.scopes[0];
+  const a=accepted(r,s);
+  for(const bad of [[],[1996],{confirmations:[],legacyYears:[1996]},accepted(r,{...s,rule:'sequential-1996'}),accepted(r,{...s,sources:s.sources.slice(1)}),accepted(other,s),{confirmations:[{...a.confirmations[0]}]}]) {
+    assert.equal(prepareSimplifiedPdf(r,bad).status,'unavailable');
+    assert.throws(()=>privateMakFill(r,bad),/Preparation unavailable/);
+    assert.throws(()=>privateModeComparison(r,bad),/Comparison unavailable/);
+  }
+  for(const bad of [{confirmations:[...a.confirmations,...a.confirmations]},{...a,legacyYears:[1996]},{confirmations:[...a.confirmations,confirmPreparationAssumption(r,{...s,rule:'sequential-1996'})]}]) {
+    assert.throws(()=>privateMakFill(r,bad),/Unmatched confirmation/);
+    assert.throws(()=>privateModeComparison(r,bad),/Unmatched confirmation/);
+  }
+  assert.equal(privateMakFill(r,a).final,274480);
+});
+
+
+test('Phase 323 validates the shared money bound without inferring a contribution ratio',()=>{
+  const l=sequentialHistory();salary(l).paidPensionContribution=1e12;base(l).paidPensionContribution=1;
+  const r=get(l),next=composedSequential1996Preparation(r,year(r,1996));assert.ok(next);
+  assert.equal(estimatePdfComparison(r,accepted(r,...next.scopes)).result.simplified.final,274480);
+  salary(l).paidPensionContribution=1e12+1;
+  const invalid=get(l);assert.equal(composedSequential1996Preparation(invalid,year(invalid,1996)),undefined);
 });

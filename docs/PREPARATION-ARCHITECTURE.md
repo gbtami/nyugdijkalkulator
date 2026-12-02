@@ -1300,3 +1300,16 @@ participates in the existing distinct-year reconciliation without adding
 service days. See AGRICULTURAL-COOPERATIVE Phase 321 for scope, evidence,
 ledger and private helper restrictions. Four legacy assumption families
 remain: missing earnings, sequential 1996, mixed 1998 and JENYI sickness.
+
+### Phase 323 — sequential 1996 scoped component
+
+Replace the sequential JENYI/JEL adapter with a 14-cell ledger and exact
+`composed-sequential-1996-netting` scope. Retain the distinct occupation ceiling
+checks, divisor spans, recognised service and unknown uncovered days; only the
+reported eligible amounts enter the common annual tax calculation. Preserve the
+conditional detailed JEL marker. Replay the frozen Phase 322 matrix: 74 supported
+proposals, 33 now-rejected defective acceptances and 125 still unsupported. Both
+frozen pensions and separate-year overlap reconciliation are unchanged. The UI,
+probe, coverage audit and private helpers use scoped preparation. See
+PRIMARY-OCCUPATION Phase 323 for evidence limits and private export policy.
+Three legacy families remain. No legal coverage or public release expansion.
