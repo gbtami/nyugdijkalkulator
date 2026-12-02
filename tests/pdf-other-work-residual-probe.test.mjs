@@ -29,7 +29,7 @@ for(const [paid,direction,near,state,fee,split] of cases)test(`2010 residual ref
   const year=residualYears[0];
   assert.equal(year.hypotheticalProposalKind,null);
   assert.equal(year.composedMandateCheck,'mandate-contribution-unresolved');
-  assert.deepEqual(year.otherWork2010Checks,{references:[{interval:'before-november',status:'compared',standardMatch:false,relativeToStandard:direction,oneForintFromStandard:near,historicalStateComponentMatch:state,historicalFundFeeMatch:fee,separatelyRoundedComponentsMatch:split}],wageAbsenceGroup:'available',unexplainedRecognitionDeficit:true,reducedWindowWithinLimit:[true],annualAggregateWithinLimit:true});
+  assert.deepEqual(year.otherWork2010Checks,{references:[{interval:'before-november',status:'compared',standardMatch:false,relativeToStandard:direction,oneForintFromStandard:near,historicalStateComponentMatch:state,historicalFundFeeMatch:fee,separatelyRoundedComponentsMatch:split,followingYearStandardMatch:false,relativeToFollowingYearStandard:'below'}],wageAbsenceGroup:'available',unexplainedRecognitionDeficit:true,reducedWindowWithinLimit:[true],annualAggregateWithinLimit:true});
   assert.equal(annualProposalInventory(review,review.years.find(y=>y.year===2010)).get('mandate'),undefined);
   assert.deepEqual(blockedYearProbe(review),automatic);
   assert.deepEqual(review,before);
@@ -82,3 +82,24 @@ test('structural extraction issues suppress the additional reference screen',()=
   const review=make(1,l=>l.issues.push({page:1,code:'unanchored-cell'}));
   assert.equal(otherWork2010ResidualChecks(review,2010),undefined);
 });
+
+// The next-year reference does not change 2010 eligibility, even for an
+// interval crossing the November liability transition or a December interval.
+for(const [paid,direction] of [[19001,'below'],[19999,'below'],[20000,'equal'],[20001,'above']])
+  for(const [start,end] of [['2010-10-01','2010-12-31'],['2010-12-01','2010-12-31']])
+    test(`following-year arithmetic reference ${paid} ${start}`,()=>{
+      const review=make(paid,(l,r)=>Object.assign(r,{start,end})),before=structuredClone(review);
+      const {residualYears,...summary}=residualBlockerAudit(review);
+      assert.deepEqual(summary,coverageAudit(review));
+      assert.equal(summary.allExistingScenarios.status,'unavailable');
+      assert.equal(residualYears.length,1);
+      const residual=residualYears[0];
+      assert.equal(residual.hypotheticalProposalKind,null);
+      assert.equal(residual.composedMandateCheck,'mandate-contribution-unresolved');
+      const ref=residual.otherWork2010Checks.references[0];
+      assert.equal(ref.standardMatch,false);
+      assert.equal(ref.followingYearStandardMatch,direction==='equal');
+      assert.equal(ref.relativeToFollowingYearStandard,direction);
+      assert.deepEqual(review,before);
+      assert.doesNotMatch(JSON.stringify(ref),/\d|"page"|"serial"|"sources"|"trace"|"row"/);
+    });

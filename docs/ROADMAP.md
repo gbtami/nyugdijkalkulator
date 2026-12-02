@@ -103,7 +103,9 @@ P0 recommendations before the local coverage checkpoint:
 | 343 | Residual annual blocker diagnostics | Implemented |
 | 344 | Residual contribution-reference and independent wage/ceiling investigation | Diagnostic implemented; preparation expansion requires evidence |
 | 345 | Review local coverage and residual evidence; retain unsupported-case guards | Assessment complete on available local reports; no preparation expansion |
-| 346 | Development-preview documentation and release assessment | Pending |
+| 346 | Reopen applicant coverage research; following-year arithmetic reference | Diagnostic only |
+| Next | Reusable historical benefit, agricultural cooperative and mixed-regime preparation | Evidence-dependent |
+| Later | Development-preview documentation and release assessment | Deferred |
 
 See [PDF-MONETARY-EXTRACTION-AUDIT](PDF-MONETARY-EXTRACTION-AUDIT.md),
 [PDF-AMOUNT-SERVICE-REPORTING](PDF-AMOUNT-SERVICE-REPORTING.md) and
@@ -113,6 +115,21 @@ See [LEGAL-CONFORMANCE-P0-CHECKPOINT](LEGAL-CONFORMANCE-P0-CHECKPOINT.md)
 for the combined regression evidence, remaining P1 research and private coverage
 procedure. These engineering fixes neither establish legal applicability of conditional
 service reductions nor change the public release gates.
+
+The development target for v0.2.0 is a defensible estimate for every history
+in the existing local trial cohort, where the available fields and applicable
+law permit one. Postpone release preparation while investigating the remaining
+blockers. This is a private coverage goal, not a population-wide guarantee,
+and does not authorize weakening any existing evidence or release gate.
+
+Prioritise: (1) contractual reporting-field semantics and liability timing,
+(2) disjoint historical ordinary wages and favourable benefit exclusion,
+(3) pre-1993 cooperative averaging and the later cooperative/JENYI transition,
+(4) mixed ordinary wages, benefits, EFO and absence in a single year. Reuse
+existing research and require independent synthetic cases and applicable legal
+sources. If required information is absent, document the precise limitation;
+never treat unresolved income as zero or a debugging calculation as a complete
+estimate. Reassess the release target explicitly if a history remains blocked.
 
 Before assessing v0.2.0 as a **development preview**:
 

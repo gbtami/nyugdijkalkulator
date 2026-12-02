@@ -406,7 +406,11 @@ The array `references` follows their order in the existing earnings projection.
 It compares positive integer base/contribution fields against the already
 recorded Phase 289 references (rounded 9.5% standard component, historical
 1.5% state component, 8% fund fee, and the sum of separately rounded
-components). The relative direction and one-forint-difference flag are
+components). The additional following-year reference compares the same
+fields against rounded 10% (the documented 2011 standard reference), with
+`followingYearStandardMatch` and `relativeToFollowingYearStandard`. This is
+not evidence of a 2011 liability or a permitted 2010 rate. The relative
+direction and one-forint-difference flag are
 arithmetic descriptions, not acceptance tolerances. The before/after/crosses
 November category describes the source interval, **not** liability due dates.
 A reference match does not establish fund membership, an exemption, payment

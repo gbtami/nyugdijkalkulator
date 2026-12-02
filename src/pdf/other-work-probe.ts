@@ -18,11 +18,16 @@ function contributionReferences(r:EarningsRow) {
   if(!positiveMoney(r.contributionBase)||!positiveMoney(r.paidPensionContribution))return {interval,status:'missing-or-invalid-positive-fields'};
   const base=r.contributionBase,paid=r.paidPensionContribution;
   const standard=roundProduct(base,95,1000),state=roundProduct(base,15,1000),fee=roundProduct(base,80,1000);
+  // The documented following-year reference is an arithmetic comparison only.
+  // In particular, a match cannot establish a following-year liability date.
+  const followingYearStandard=roundProduct(base,100,1000);
   return {interval,status:'compared',standardMatch:hasStandardOtherWorkContribution(2010,r),
     relativeToStandard:paid===standard?'equal':paid<standard?'below':'above',
     oneForintFromStandard:Math.abs(paid-standard)===1,
     historicalStateComponentMatch:paid===state,historicalFundFeeMatch:paid===fee,
-    separatelyRoundedComponentsMatch:paid===state+fee};
+    separatelyRoundedComponentsMatch:paid===state+fee,
+    followingYearStandardMatch:paid===followingYearStandard,
+    relativeToFollowingYearStandard:paid===followingYearStandard?'equal':paid<followingYearStandard?'below':'above'};
 }
 
 /** Opt-in residual diagnostic only. Inspect the ordinary wage/absence

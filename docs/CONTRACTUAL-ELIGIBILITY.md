@@ -586,3 +586,18 @@ the development preview; no requirement to make every private trial
 calculable justifies weakening these guards. No private source observations
 are recorded here. No new legal interpretation, calculation behaviour,
 evidence classification or release approval.
+
+
+## Phase 346 — following-year reference diagnostic
+
+The Phase 280 documented standard state pension contribution reference is
+10% in 2011–12. For a residual 2010 broad other-work record, report whether
+the positive integer fields match the rounded 2011 reference and whether
+the recorded contribution is below, equal to or above it. This is only an
+arithmetic screen, not proof of the liability date or an alternative 2010
+rate. In particular a reporting interval crossing November or extending
+through December is not evidence that a liability falls due in 2011.
+No inference of payment allocation, contribution base, or rate is made.
+Retain all Phase 345 guards and evidence classifications. No private source
+observations are included. Synthetic cases test one-forint boundaries,
+exact matches and refusal to authorize preparation despite those matches.
