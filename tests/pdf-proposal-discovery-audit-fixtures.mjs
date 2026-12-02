@@ -40,11 +40,14 @@ function observedCall(fn) {
   try {return {status:'available',fingerprint:hash(fn())};}
   catch(error) {return {status:'rejected',reason:error.message};}
 }
+// Phase 338 adds service totals to the result envelope. Compare the original
+// fields against the immutable Phase 330 fingerprint. Test the new fields separately.
+export function legacyEstimateProjection({serviceDays,amountServiceDays,...original}) {return original;}
 function state(review,acceptance) {
   const p=prepareSimplifiedPdf(review,acceptance),e=estimatePdfComparison(review,acceptance);
   return {preparation:p.status,blockers:p.blockers??[],unavailable:p.years.filter(y=>y.status==='unavailable').map(y=>y.year),
     estimate:e.status,simplified:e.result?.simplified.final??null,detailed:e.result?.detailed.status??null,
-    detailedFinal:e.result?.detailed.calculation?.final??null,preparationHash:hash(p),estimateHash:hash(e)};
+    detailedFinal:e.result?.detailed.calculation?.final??null,preparationHash:hash(p),estimateHash:hash(legacyEstimateProjection(e))};
 }
 function viewState(node) {return {amount:amount(node),group:!!grouped(node),individual:individual(node).map(b=>b.textContent)};}
 export function observeDiscovery(review) {

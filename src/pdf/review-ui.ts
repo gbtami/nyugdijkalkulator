@@ -1,5 +1,5 @@
 import {annualProposalInventory,type AnnualProposalInventory} from './preparation-proposals.js';
-import {composedMandateServiceReduction,type PooledMandateServiceTrace} from './mandate-composition.js';
+import type {PooledMandateServiceTrace} from './mandate-composition.js';
 import {unidentifiedAbsenceRule} from './ordinary-absence.js';
 import {confirmPreparationAssumption,type AssumptionConfirmation,type AssumptionScope,type PreparationAcceptance} from './preparation-contracts.js';
 import {forecastEmploymentWindow,recentEmploymentWindow,type RecentEmploymentPeriod} from './recent-employment.js';
@@ -307,8 +307,8 @@ export function renderBaseline(review:RegistryReview,confirmedComponents:readonl
     simplifiedPanel.append(el('h4','Egyszerűsített számítás'),el('p','Havi tesztösszeg'),amount);
     detailedPanel.append(el('h4',scenario?'Feltételes részletes összehasonlítás':'Részletes számítás'));
     comparison.append(simplifiedPanel,comparisonDetails);section.append(comparison);
-    const reduction=estimate.years.reduce((sum,y)=>sum+(y.proportionalService?y.proportionalService.insuredDays-y.proportionalService.amountDays:0)+(y.sequentialService?y.sequentialService.insuredDays-y.sequentialService.amountDays:0)+(y.status==='composed-mandate-scenario'?composedMandateServiceReduction(y.trace):0),0);
-    const amountDays=review.recognisedDays!-reduction;
+    const amountDays=estimate.amountServiceDays;
+    const reduction=estimate.serviceDays-amountDays;
     section.append(el('p',`A nyugdíj összegéhez számított szolgálati idő: ${Math.floor(amountDays/365)} év ${amountDays%365} nap.`));
     calculationDetails.append(el('p',`Feltételezett arányos szolgálatiidő-csökkentés: ${number.format(reduction)} nap.`));
     const audit=el('details');audit.append(el('summary','Az egyszerűsített számítás pontos bemenete és éves eredményei'));

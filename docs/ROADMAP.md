@@ -87,6 +87,24 @@ an audit trail, not the current implementation plan. See
 [PROPOSAL-DISCOVERY](PROPOSAL-DISCOVERY.md) for the frozen compatibility
 observations and remaining policy questions.
 
+The independent [legal conformance review](../LEGAL_CONFORMANCE_REVIEW.md)
+identified reproducible defects and unresolved result semantics. Address its
+P0 recommendations before the local coverage checkpoint:
+
+| Phase | Objective | Status |
+|---|---|---|
+| 336 | Monetary extraction audit | Complete |
+| 337 | Monetary-token ownership validation | Implemented for audited layouts |
+| 338 | Exact amount-service reporting | Implemented |
+| 339 | Manual ordinary service/earnings consistency | Pending |
+| 340 | Result completeness semantics | Pending |
+| 341 | P0 regression checkpoint | Pending |
+
+See [PDF-MONETARY-EXTRACTION-AUDIT](PDF-MONETARY-EXTRACTION-AUDIT.md)
+and [PDF-AMOUNT-SERVICE-REPORTING](PDF-AMOUNT-SERVICE-REPORTING.md).
+These engineering fixes neither establish legal applicability of conditional
+service reductions nor change the public release gates.
+
 Before assessing v0.2.0 as a **development preview**:
 
 1. Run a fresh local, amount-free coverage checkpoint on the available

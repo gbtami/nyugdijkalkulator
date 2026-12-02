@@ -377,8 +377,10 @@ type PdfComparisonResult=Omit<OrdinaryComparison,'detailed'>&{detailed:OrdinaryC
   {status:'favourable-unavailable'; reason:string}|
   (Omit<Extract<OrdinaryComparison['detailed'],{status:'calculated'}>,'status'>&
     {status:'conditional-calculated'; deferredBenefitYears:readonly number[]; historicalGyesReferences:ReturnType<typeof historicalGyesReferences>; benefitUpperBound:ReturnType<typeof benefitUpperBoundReference>})};
+// Successful results expose the exact service inputs shared by both modes.
+// Unavailable estimates do not expose a purported calculated service total.
 type PdfEstimate =
-  | (PreparationTrace & {status:'calculated'; result:PdfComparisonResult})
+  | (PreparationTrace & {status:'calculated'; serviceDays:number; amountServiceDays:number; result:PdfComparisonResult})
   | (PreparationTrace & {status:'unavailable'; blockers:readonly BaselineBlocker[]});
 /** Local read-only audit of the actual simplified input rows and annual results.
  * Do not turn missing/excluded years into zero earnings or split 1992 by inference. */
@@ -403,6 +405,7 @@ function estimatePdf(review:RegistryReview,compare:boolean,acceptance:Preparatio
 
 function estimatePreparedPdf(preparation:Extract<BaselinePreparation,{status:'prepared'}>,compare:boolean,extraPlan:readonly DetailedYearPlan[]=[]):PdfEstimate {
   const {years,assumptions,input}=preparation;
+  const service={serviceDays:input.serviceDays,amountServiceDays:input.amountServiceDays};
   const benefits=years.flatMap(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'?[y.trace]:[]);
   const conditional=hasConfirmedScenario(years);
   const originalPlan=compare?prepareDetailedPlan(years,benefits.length>0||conditional,conditional):undefined;
@@ -410,18 +413,18 @@ function estimatePreparedPdf(preparation:Extract<BaselinePreparation,{status:'pr
   if(compare&&benefits.length&&!conditional) {
     try {
       const {simplified}=calculateEstimates(input);
-      if(benefits.some(b=>b.exclusionOnly))return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'favourable-unavailable',reason:'A történeti ellátások beszámításával járó képzett adó és járulék számítása még nem igazolt; csak az ellátás nélküli egyszerűsített változat érhető el.'}}};
-      if(benefits.length!==1)return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'favourable-unavailable',reason:'Több ellátási év esetén a kedvezőbb számításhoz szükséges jogszabályi csoportosítás még nem tisztázott.'}}};
+      if(benefits.some(b=>b.exclusionOnly))return {status:'calculated',years,assumptions,...service,result:{simplified,detailed:{status:'favourable-unavailable',reason:'A történeti ellátások beszámításával járó képzett adó és járulék számítása még nem igazolt; csak az ellátás nélküli egyszerűsített változat érhető el.'}}};
+      if(benefits.length!==1)return {status:'calculated',years,assumptions,...service,result:{simplified,detailed:{status:'favourable-unavailable',reason:'Több ellátási év esetén a kedvezőbb számításhoz szükséges jogszabályi csoportosítás még nem tisztázott.'}}};
       try {
         // Reuse ordinary detailed refinements in BOTH alternatives. The baseline
         // is independently preserved even if the benefit comparison fails.
         const common={...input,earnings:input.earnings.map(row=>plan?.find(p=>p.year===row.year)?.row??row)};
         const comparison=compareAssumedBenefit(common,benefits[0]!,benefits[0]!.wage);
         const preferred=comparison.preferred==='included'?comparison.included:comparison.excluded;
-        return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'favourable-calculated',comparison,difference:preferred.final-simplified.final,years:plan??[]}}};
+        return {status:'calculated',years,assumptions,...service,result:{simplified,detailed:{status:'favourable-calculated',comparison,difference:preferred.final-simplified.final,years:plan??[]}}};
       } catch(error) {
         if(!(error instanceof RangeError))throw error;
-        return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'favourable-unavailable',reason:'A két ellátási változat nem számítható ki érvényesen.'}}};
+        return {status:'calculated',years,assumptions,...service,result:{simplified,detailed:{status:'favourable-unavailable',reason:'A két ellátási változat nem számítható ki érvényesen.'}}};
       }
     } catch(error) {
       if(!(error instanceof RangeError))throw error;
@@ -435,6 +438,7 @@ function estimatePreparedPdf(preparation:Extract<BaselinePreparation,{status:'pr
  * hides a valid baseline. The caller must resolve all preparation blockers first. */
 export function calculatePreparedOrdinaryPdf(preparation:Extract<BaselinePreparation,{status:'prepared'}>,plan?:readonly DetailedYearPlan[]):PdfEstimate {
   const {years,assumptions,input}=preparation;
+  const service={serviceDays:input.serviceDays,amountServiceDays:input.amountServiceDays};
   try {
     const result=calculateEstimates(input,plan);
     if(hasConfirmedScenario(years)&&result.detailed.status==='calculated') {
@@ -442,10 +446,10 @@ export function calculatePreparedOrdinaryPdf(preparation:Extract<BaselinePrepara
       // including GYES embedded in the mixed 1998 scenario. No favourable choice.
       const deferredBenefitYears=years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='mixed-1998-scenario').map(y=>y.year);
       const gyes=historicalGyesReferences(years,result.detailed.years);
-      return {status:'calculated',years,assumptions,result:{simplified:result.simplified,
+      return {status:'calculated',years,assumptions,...service,result:{simplified:result.simplified,
         detailed:{...result.detailed,status:'conditional-calculated',deferredBenefitYears,historicalGyesReferences:gyes,benefitUpperBound:benefitUpperBoundReference(years,result.detailed.calculation,gyes)}}};
     }
-    return {status:'calculated',years,assumptions,result};
+    return {status:'calculated',years,assumptions,...service,result};
   } catch(error) {
     if(!(error instanceof RangeError))throw error;
     if(plan) {
@@ -454,7 +458,7 @@ export function calculatePreparedOrdinaryPdf(preparation:Extract<BaselinePrepara
       try {
         const {simplified}=calculateEstimates(input);
         const decisions:DetailedYearPlan[]=plan.map(p=>p.status==='estimated'||p.status==='pdf-data'?{year:p.year,status:'unavailable',reason:'A részletes tesztszámítás nem ad érvényes eredményt.'}:p);
-        return {status:'calculated',years,assumptions,result:{simplified,detailed:{status:'unavailable',years:decisions}}};
+        return {status:'calculated',years,assumptions,...service,result:{simplified,detailed:{status:'unavailable',years:decisions}}};
       } catch(baselineError) {
         if(!(baselineError instanceof RangeError))throw baselineError;
       }

@@ -6,7 +6,7 @@ import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
 import {prepareSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
 import {get} from './pdf-estimate-fixtures.mjs';
-import {discoveryCases} from './pdf-proposal-discovery-audit-fixtures.mjs';
+import {discoveryCases,legacyEstimateProjection} from './pdf-proposal-discovery-audit-fixtures.mjs';
 
 // Unlike the Phase 330 independent direct-preparer replay, confirmations
 // here originate from the new discovery interface. Keep the pre-refactor
@@ -18,8 +18,16 @@ function uniqueScopes(proposals){
   return [...new Map(proposals.flatMap(p=>p.scopes).map(s=>[JSON.stringify([s.year,s.rule,s.sources.map(r=>`${r.table}/${r.page}/${r.serial}`).sort()]),s])).values()];
 }
 function assertState(review,acceptance,expected){
-  assert.equal(hash(prepareSimplifiedPdf(review,acceptance)),expected.preparationHash);
-  assert.equal(hash(estimatePdfComparison(review,acceptance)),expected.estimateHash);
+  const p=prepareSimplifiedPdf(review,acceptance),e=estimatePdfComparison(review,acceptance);
+  assert.equal(hash(p),expected.preparationHash);
+  assert.equal(hash(legacyEstimateProjection(e)),expected.estimateHash);
+  if(e.status==='calculated'){
+    assert.equal(p.status,'prepared');
+    assert.equal(e.serviceDays,p.input.serviceDays);
+    assert.equal(e.amountServiceDays,p.input.amountServiceDays);
+  } else {
+    assert.ok(!('serviceDays' in e));assert.ok(!('amountServiceDays' in e));
+  }
 }
 for(const [name,make] of discoveryCases)test(`phase 332 engine with inventory scopes: ${name}`,()=>{
   const r=get(make()),before=structuredClone(r),expected=observations[name];
