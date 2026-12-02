@@ -4,6 +4,7 @@ import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js
 // accept assumptions. Evaluate the existing engine without changing its inputs.
 import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
 import {unavailableYearDetails} from '../dist/pdf/probe-details.js';
+import {otherWork2010ResidualChecks} from '../dist/pdf/other-work-probe.js';
 
 function summarize(estimate) {
   const blocked=estimate.years.filter(y=>y.status==='unavailable');
@@ -51,9 +52,11 @@ function runCoverageAudit(review,includeResidualDetails) {
   const summary={automatic:summarize(automatic),allExistingScenarios:summarize(conditional),
     newlyPreparedYearCount:unavailable.length-conditional.years.filter(y=>y.status==='unavailable').length};
   if(!includeResidualDetails)return summary;
-  return {...summary,residualYears:unavailableYearDetails(review,conditional.years).map(year=>({
-    ...year,hypotheticalProposalKind:attemptedKinds.get(year.year)??null,
-  }))};
+  return {...summary,residualYears:unavailableYearDetails(review,conditional.years).map(year=>{
+    const checks=otherWork2010ResidualChecks(review,year.year);
+    return {...year,hypotheticalProposalKind:attemptedKinds.get(year.year)??null,
+      ...(checks?{otherWork2010Checks:checks}:{})};
+  })};
 }
 
 export function coverageAudit(review) {

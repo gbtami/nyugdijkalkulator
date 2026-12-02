@@ -101,7 +101,7 @@ P0 recommendations before the local coverage checkpoint:
 | 341 | P0 regression checkpoint | Complete within audited scope |
 | 342 | Private authentic PDF coverage assessment | Local checkpoint completed |
 | 343 | Residual annual blocker diagnostics | Implemented |
-| 344 | Evidence-backed preparation improvements | If justified |
+| 344 | Residual contribution-reference and independent wage/ceiling investigation | Diagnostic implemented; preparation expansion requires evidence |
 | 345 | Local coverage reassessment | Pending |
 | 346 | Development-preview documentation and release assessment | Pending |
 

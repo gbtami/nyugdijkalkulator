@@ -397,3 +397,41 @@ both pension estimates. The parser does not move tokens or broaden its
 baseline tolerance. See [PDF-MONETARY-EXTRACTION-AUDIT](PDF-MONETARY-EXTRACTION-AUDIT.md)
 for the frozen pre-fix evidence, post-fix regression contract and limitations.
 This check is not a guarantee of extraction completeness for arbitrary layouts.
+
+### Phase 344 — 2010 other-work residual reference checks
+
+The opt-in residual projection can additionally include `otherWork2010Checks`
+for an unresolved 2010 year containing broad `other-work` payment records.
+The array `references` follows their order in the existing earnings projection.
+It compares positive integer base/contribution fields against the already
+recorded Phase 289 references (rounded 9.5% standard component, historical
+1.5% state component, 8% fund fee, and the sum of separately rounded
+components). The relative direction and one-forint-difference flag are
+arithmetic descriptions, not acceptance tolerances. The before/after/crosses
+November category describes the source interval, **not** liability due dates.
+A reference match does not establish fund membership, an exemption, payment
+rounding, settlement or the actual meaning of a reported field. See
+[CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md), Phases 280 and 289.
+
+For the narrow single ordinary owner / overlapping wages / exact absence
+shape, reuse the existing distinct-wage subcomponent with the recognition
+residual option enabled. Report whether that subcomponent is available,
+whether an unexplained recognition deficit remains, and whether each broad
+base fits the conservative reduced payment-window reference and the combined
+annual gross fits the existing conditional daily-ceiling aggregate. The
+bounds are independent screens, not successful preparation or a complete
+legal/eligibility audit. `null` means a bound could not be evaluated; an
+unavailable wage group does not supply days for a ceiling screen. No source
+relabeling, monetary substitution, hypothetical extra consent, calculated
+pension, source identifiers, amounts, exact dates or counts of deficit days
+are emitted. Structural layout failures suppress these additional checks.
+`--coverage-audit` and `--blocked-years` are unchanged. Keep reports local.
+
+Synthetic tests use the pre-existing independent Phase 174 fixture, including
+exact standard matching, one-forint mismatches in both directions, separate
+component rounding, different historical reference matches, source-window
+boundaries, invalid values, wage/absence failures and distinct ceiling
+outcomes. None of the mismatch cases authorizes preparation. No authentic
+observations are committed. The Phase 289 corroboration requirement remains
+unchanged pending evidence of the actual reported field and regime. No new
+legal research, deduction rate, public release approval or evidence promotion.
