@@ -1,0 +1,158 @@
+# Conditional proposal discovery — Phase 330 audit
+
+The Phase 329 tree has retired all ten legacy acceptance families. There are
+now twelve conditional proposal families (counting ordinary absence as one,
+including its historical/transition/modern variants). This is an architectural
+compatibility audit, not a change to eligibility, calculation, consent or export.
+
+## Six consumers, different responsibilities
+
+| Consumer | Current behaviour to preserve initially |
+|---|---|
+| `src/pdf/simplified-estimate.ts` | Evaluates preparers at ordered dispatch points, checks issued exact scopes, integrates chosen annual row or incomplete evidence, then reconciles whole-career service and coverage. |
+| `src/pdf/review-ui.ts` | Discovers monthly-floor alternatives even on prepared years; other individual actions normally require unavailable annual preparation. Grouped offers select the first registered offer for each unavailable year and require a successful hypothetical whole-career run plus an initial blocker list containing only `unresolved-years`. Explicit local consent is still required. |
+| `scripts/pdf-coverage-audit.mjs` | Selects a hypothetical proposal for each automatically unavailable year, issues ephemeral diagnostic confirmations, and reports aggregate counts only. Does not select optional alternatives on prepared years or supply applicant consent. |
+| `scripts/pdf-mode-comparison.mjs` | Re-discovers selected families from prepared statuses, checks exact count/matching of confirmations, detailed-plan availability and annual reconciliation. Returns private financial data, not a form expression. |
+| `scripts/pdf-mak-fill.mjs` | Re-discovers only missing/sequential/mixed-1998 scopes after explicit scenario restrictions; also checks exact confirmations, form coverage, service, unsupported period splitting and representability. |
+| `src/pdf/probe-details.ts` | Re-discovers candidate availability for automatically blocked years, with family-specific category/year filters, additional evidence screens and failure callbacks (notably JENYI). Does not issue consent; output remains amount-free and contains no source references or raw row text. |
+
+Discovery is not selection; selection is not confirmation; confirmation is not
+legal verification; calculation is not export eligibility. In particular,
+ordinary automatic preparation is not a conditional proposal, and a missing
+wage proposal remains incomplete evidence, not an empty monetary ledger.
+
+## Dispatch ordering is not one interchangeable priority list
+
+Engine order, with automatic paths omitted for readability:
+
+1. Monthly floor if confirmed; otherwise continue with ordinary preparation.
+2. Mixed regime: terminal if present, including when not confirmed.
+3. Long-term mandate source: mandate dispatch is terminal, even when no
+   proposal exists. Do not silently fall back to ordinary wages.
+4. EFO, then EKHO. Unconfirmed EKHO with a monthly-floor trace is terminal.
+5. Overlapping wages, then ordinary mandate, then cooperative.
+6. Ordinary absence, including its nonconditional path and unresolved guard.
+7. Reject unresolved special-category/overlapping/profit-share evidence;
+   handle passive sickness, partial insurance and full-year sickness.
+8. Missing earnings, sequential 1996, mixed 1998.
+9. Automatic concurrent, sequential wage/mandate and benefit routes precede
+   the JENYI decision; ordinary JENYI precedes conditional JENYI sickness.
+   Remaining automatic reported-base/ceiling/candidate and empty-year routes
+   follow. Reconciled concurrent overlap must not silently become wage-only.
+
+UI first-offer order: monthly, mixed (terminal), EKHO, EFO, overlapping wage,
+mandate, absence, JENYI sickness, cooperative, sequential, mixed 1998, missing.
+Individual actions can be distinct from grouped selection. Coverage audit
+first-match order: monthly, mixed, EKHO, mandate, EFO, overlapping wage,
+cooperative, sequential, mixed 1998, JENYI sickness, absence, missing.
+
+These are source-inspected differences, not proof of overlapping valid
+proposals. No two proposals for the same year were found in the Phase 330
+matrix. Current guards often make branches disjoint. Preserve terminal guards
+and ordering until independently demonstrated safe to simplify; do not make
+all-proposal consent or first-match selection a new engine rule.
+
+## Private helper policy (current conditional families)
+
+| Family | Private comparison under current confirmation checks | Private MÁK form |
+|---|---|---|
+| Missing earnings | Eligible subject to career/detailed guards | Eligible subject to representability |
+| Sequential 1996 | Eligible | Eligible |
+| Mixed 1998 | Eligible | Eligible |
+| Cooperative | Eligible | Rejected |
+| JENYI sickness | Eligible | Rejected |
+| EKHO | Eligible | Rejected |
+| Mixed regime | Eligible, unless another restriction applies (e.g. monthly floor) | Rejected |
+| EFO | Rejected (unmatched confirmation) | Rejected |
+| Mandate | Rejected (unmatched confirmation) | Rejected |
+| Overlapping wage | Rejected (unmatched confirmation) | Rejected |
+| Ordinary conditional absence | Rejected (unmatched confirmation) | Rejected |
+| Monthly floor | Rejected (unmatched confirmation) | Rejected |
+
+This describes current code, not a recommendation to expand or permanently
+retain the helper allowlists. In particular, `confirmed()` in mode comparison
+classifies historical absence and overlapping wages, but the subsequent
+scope mapping does not support them. Mandate/EFO are omitted from that
+classifier and fail the exact confirmation-count check instead. Modern
+ordinary absence similarly fails matching in both helpers. These differences
+should become explicit consumer policies, not accidentally disappear when
+scope discovery is unified. Do not change error precedence during the initial
+consolidation. An eligible family does not guarantee helper success (e.g.
+ordinary comparisons can lack a detailed decision, and missing-earnings
+histories can fail the form's stricter coverage screen).
+
+## Frozen synthetic observations
+
+`tests/pdf-proposal-discovery-audit-fixtures.mjs` enumerates direct component
+proposals independently of the consumer priority lists; it is not the proposed
+production inventory. `tests/fixtures/phase-330-proposal-discovery-observations.json`
+records the observations from the unchanged Phase 329 engine. It contains
+only invented data, including synthetic local scope references. The 41 tests
+in `tests/pdf-proposal-discovery-audit.test.mjs` replay 40 histories and check
+family completeness. There are 50 annual proposal instances and 107 scope
+requirements (counting each proposal's requirements, not unique rule names).
+
+Each observation includes exact scopes, prepared status/row and complete
+preparation and estimate SHA-256 fingerprints, single-proposal acceptance,
+leave-one-scope-out checks for multi-scope proposals, automatic and all-proposal
+hypothetical results, rendered individual/grouped actions and their click
+results, aggregate coverage, blocked-year probe fingerprint, and private-helper
+outcomes (including individual proposal acceptance). Input reviews must remain
+unchanged. The lightweight element double exercises the actual renderer but
+is not browser, accessibility, layout or privacy validation. Hashes compact
+synthetic traces; a changed hash should be diagnosed, not blindly rebaselined.
+Existing detailed family-specific audits remain the primary numerical and
+invalid-evidence controls. The new matrix is representative, not exhaustive.
+
+- 8/40 automatically calculate; 34/40 calculate after all discovered
+  confirmations; 6 remain unavailable. The aggregate coverage run also reaches
+  34/40, but this count does not imply identical selected alternatives.
+- 25 grouped UI offers. A reconciled mixed-regime 2020 overlap has an initial
+  `service-unavailable` and `unresolved-years` blocker pair; individual consent
+  yields 267,635 / 267,655 Ft and clears both. Grouped consent remains hidden
+  under its initial blocker filter. This is a separate policy question, not
+  something to fix silently in an inventory refactor.
+- A standalone optional 2021 monthly-floor alternative changes the synthetic
+  simplified pension from 266,765 to 266,785 Ft; automatic calculation is
+  already available, so coverage does not select it and the blocked-year
+  probe does not list it. With zero uplift the alternative is still offered.
+- A career containing both mixed 1998 and optional monthly floor illustrates
+  selection: grouped consent selects only 1998 (277,430 / 277,445 Ft); full
+  diagnostic consent also selects the 2021 alternative (277,450 Ft simplified).
+  Private comparison and form export accept the 1998-only confirmation but
+  reject all-proposal acceptance. Do not silently opt into the monthly floor.
+- At the half-coverage boundary, all nine annual missing-wage proposals in
+  the failing history can be prepared individually, yet the complete career
+  remains unavailable. Coverage's newly prepared year count is not a count of
+  successful pension calculations.
+- 16/40 private comparisons and 8/40 private exports succeed with all the
+  discovered confirmations. These are policy observations, not external MÁK
+  comparisons; no external service was contacted.
+
+## Proposed consolidation sequence
+
+1. Introduce a pure, typed annual discovery inventory (`preparation-proposals.ts`
+   or equivalent) with discriminated component kind, exact scopes and existing
+   payload/trace. Keep automatic paths and failure diagnostics distinct.
+   Normalise the one-scope monthly/absence APIs without changing their guards.
+   Missing earnings retains its different payload. Do not issue confirmations
+   while discovering. Use lazy evaluation or review-local ownership to avoid
+   repeated expensive evaluation; do not cache across reviews or mutable inputs.
+2. Route the engine through the shared discovery interface at its existing
+   dispatch points. Preserve terminal guards, precedence, prepared annual
+   decisions and service/coverage reconciliation. Verify all frozen matrices.
+3. Migrate UI, coverage and probe discovery, retaining independent selection
+   policies, Hungarian disclosures, explicit clicks and amount-free diagnostics.
+   Keep failure callbacks where they carry evidence not captured by successful
+   proposals. Do not leak scope refs or full payloads into probe output.
+4. Migrate private helper scope lookup to the actual selected component and
+   explicit allowlists, preserving exact token-count checks and existing
+   restrictions. Evaluate any widening or grouped-UI change separately.
+5. Reassess the 0.2.0 development-preview checkpoint, including local coverage
+   observations, release notes, privacy and outstanding legal/validation gates.
+   Do not confuse internal architectural completion with public release approval.
+
+No production files, legal evidence statuses or release gates were changed in
+Phase 330. No same-year collision was observed; ordering has been documented
+from source rather than proved by adversarial collision tests. No authentic
+PDF, external award comparison or browser privacy test was performed.

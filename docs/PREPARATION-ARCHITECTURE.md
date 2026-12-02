@@ -1348,3 +1348,12 @@ supported. The old CLI year flag is retired, not automatically translated.
 Future work should use a single scoped proposal inventory shared by dispatch,
 UI and diagnostic tools, while keeping automatic and conditional evidence
 separate. Public release and independent validation gates remain unchanged.
+
+### Phase 330 — proposal discovery audit
+
+See [PROPOSAL-DISCOVERY](PROPOSAL-DISCOVERY.md) for the six independent consumers,
+12 conditional proposal families and their distinct selection/export policies.
+Freeze 40 synthetic histories, including optional monthly-floor alternatives,
+whole-career blockers and separate private helper policies. Preserve the existing
+engine dispatch guards and distinguish discovery from consent and selection.
+Next: typed shared discovery inventory, initially without changing selection.

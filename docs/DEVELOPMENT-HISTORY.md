@@ -1642,3 +1642,10 @@ migration. Identify 55 supported proposals and 15 defective acceptances;
 preserve 99 non-proposals, the independent ordinary wage route, cross-year
 insurance slices, both modes, exact half-coverage and private export guards.
 No runtime, legal evidence or release gate change.
+
+Phase 330: audit proposal discovery across the engine, UI, coverage audit,
+blocked-year probe, private comparison and MÁK form helper. Freeze 40 synthetic
+histories (50 annual proposals, 107 scope requirements) and replay 41 audit
+regressions. Document distinct dispatch/selection and export policies, including
+optional monthly floors and the grouped UI blocker filter. See
+[PROPOSAL-DISCOVERY](PROPOSAL-DISCOVERY.md). No runtime or legal/release gate change.
