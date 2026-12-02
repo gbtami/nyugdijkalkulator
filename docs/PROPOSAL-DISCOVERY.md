@@ -218,3 +218,52 @@ terminal guards and automatic paths. Do not replace dispatch with `all()[0]`,
 move expensive preparers before their current guards, or add implicit consent.
 No legal evidence or release gate changes, authentic PDFs or external comparisons
 are involved in Phase 331.
+
+## Phase 332 — calculation engine integration
+
+`prepareSimplifiedPdf()` now creates one lazy `AnnualProposalInventory` per
+annual iteration after the existing annual sequence validation. Every
+conditional proposal lookup in the engine goes through `get(kind)` and uses
+the inventory envelope's exact `scopes` for the existing issued-confirmation
+check. The selected native payload supplies the same annual row, trace or
+incomplete evidence. The engine does not enumerate `all()` or issue tokens.
+
+Dispatch remains at the old decision points: monthly floor, mixed regime,
+mandatory long-term mandate branch, EFO, EKHO, overlapping wages, ordinary
+mandate, cooperative, ordinary absence, the intervening terminal issue and
+automatic sickness/partial-insurance guards, missing earnings, sequential
+1996, mixed 1998, and conditional JENYI in the existing baseline fallback
+chain. An unconfirmed mixed-regime proposal, long-term mandate evidence with
+no accepted proposal, and an unconfirmed EKHO proposal with monthly-floor
+trace still stop fallthrough at their original guards. The ordinary JENYI
+baseline retains precedence over the conditional sickness alternative in
+its own branch. The engine does not use inventory enumeration order as
+selection policy.
+
+The ordinary absence result is obtained through `ordinaryAbsence()`; automatic
+and unresolved decisions retain their existing handling. Conditional scope
+lookup through `get('absence')` shares the already evaluated result rather
+than re-running the preparer. Neither its year guards nor failure traces
+are changed. Whole-career reconciliation, contribution/service reductions,
+coverage screening, input construction, detailed netting and favourable
+benefit analysis remain untouched. No persistent or cross-operation cache
+was added. Performance has not been benchmarked.
+
+The 41 new engine integration tests use inventory-discovered scopes for
+all 40 frozen Phase 330 histories, compare exact preparation and estimate
+fingerprints (automatic and hypothetical), replay individual and partial
+multi-scope consent, and verify that unissued scopes, cloned tokens and tokens
+from a structurally identical different review cannot change automatic
+selection. Repeating an operation without consent must restore the automatic
+result; evidence remains unchanged. The additional test checks that an
+invalid annual sequence stops before source discovery. The independent
+Phase 330 consumer audit and Phase 331 discovery tests remain unchanged,
+as do the family-specific compatibility fixtures. Same-year proposal
+collisions have not been independently demonstrated, so preservation of
+those priorities rests on retaining the dispatch structure and its guards.
+
+The other five consumers still have their original discovery paths and
+policies. No new legal rules, confirmation rules, release gates, actual
+PDF or external MÁK validation are introduced. Phase 333 can migrate the
+UI, coverage audit and probe separately, preserving optional proposals,
+blocked-year selection, failure diagnostics and the current grouped UI gate.

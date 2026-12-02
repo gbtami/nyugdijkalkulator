@@ -1,13 +1,13 @@
-import {composedMissingEarningsPreparation,type MissingEarningsEvidence} from './missing-earnings.js';
-import {monthlyFloorPreparation,type MonthlyFloorTrace} from './monthly-floor.js';
-import {composedOverlappingWagePreparation,type OverlappingWageTrace} from './overlapping-wage-composition.js';
-import {composedMixedRegimePreparation,type MixedRegimeTrace} from './mixed-regime-composition.js';
-import {composedEkhoPreparation} from './ekho-composition.js';
-import {composedMandatePreparation,composedMandateServiceReduction,type ComposedMandateTrace} from './mandate-composition.js';
-import {composedEfoPreparation,type ComposedEfoTrace} from './efo-composition.js';
-import {ordinaryAbsenceScope,ordinaryAbsencePreparation,type AbsenceFailure} from './ordinary-absence.js';
+import {annualProposalInventory} from './preparation-proposals.js';
+import type {MissingEarningsEvidence} from './missing-earnings.js';
+import type {MonthlyFloorTrace} from './monthly-floor.js';
+import type {OverlappingWageTrace} from './overlapping-wage-composition.js';
+import type {MixedRegimeTrace} from './mixed-regime-composition.js';
+import {composedMandateServiceReduction,type ComposedMandateTrace} from './mandate-composition.js';
+import type {ComposedEfoTrace} from './efo-composition.js';
+import type {AbsenceFailure} from './ordinary-absence.js';
 import {missingPreparationAssumptions,type PreparationAcceptance} from './preparation-contracts.js';
-import {composedCooperativePreparation,type ComposedCooperativeTrace} from './cooperative-scenario.js';
+import type {ComposedCooperativeTrace} from './cooperative-scenario.js';
 import type {ComposedEkhoTrace} from './ekho-composition.js';
 import {forecast2027,forecastSensitivityRates,type ForecastScenario,type ForecastAnnual} from './retirement-forecast.js';
 import {netEarnings} from '../net-earnings.js';
@@ -15,14 +15,14 @@ import {prepareForecastEmployment,prepareRecentEmployment,type RecentEmploymentP
 import {benefitUpperBoundReference} from './benefit-upper-bound-reference.js';
 import {historicalGyesReferences} from './historical-gyes-reference.js';
 import {ordinaryRegimeForYear,sharedHistoricalNonemployeeRateTenths,sequentialHistoricalDifferentRateRegimes} from '../ordinary-insured-contributions.js';
-import {composedMixed1998Preparation,type Mixed1998Trace} from './mixed-1998.js';
-import {composedSequential1996Preparation,type Sequential1996Trace} from './sequential-1996.js';
+import type {Mixed1998Trace} from './mixed-1998.js';
+import type {Sequential1996Trace} from './sequential-1996.js';
 import {passiveSickness,type PassiveSicknessTrace} from './passive-sickness.js';
 import {fullYearSickness,type FullYearSicknessTrace} from './full-year-sickness.js';
 import {partialInsuranceBaseline,type PartialInsuranceTrace} from './partial-insurance-baseline.js';
 import {assumedSequentialWageMandateService,type SequentialServiceTrace,assumedMandateService,assumedContributionFloor,assumedProportionalService,type ContributionFloorTrace,type ProportionalServiceTrace} from './proportional-service.js';
 import {sourceRecordsForYear} from './source-records.js';
-import {jenyiBaseline,composedJenyiSicknessPreparation,type JenyiBaselineTrace} from './jenyi-baseline.js';
+import {jenyiBaseline,type JenyiBaselineTrace} from './jenyi-baseline.js';
 import {compareAssumedBenefit} from '../favourable.js';
 import {benefitBaseline,historicalBenefitOnly,type BenefitBaselineTrace} from './benefit-baseline.js';
 import {calculateEstimates, type DetailedYearPlan} from '../estimates.js';
@@ -92,46 +92,48 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
   for(const entry of review.years) {
     const {year,issues}=entry;
     const source=sourceRecordsForYear(review,year);
-    const monthly=monthlyFloorPreparation(review,entry);
-    if(monthly&&missingPreparationAssumptions(review,[monthly.scope],acceptance).length===0) {
-      years.push({year,status:issues.length?'reported-partial-year':'reported',row:monthly.row,monthlyContributionFloor:monthly.trace});continue;
+    // Discovery is lazy; preserve dispatch priority and terminal guards below.
+    const inventory=annualProposalInventory(review,entry);
+    const monthly=inventory.get('monthly');
+    if(monthly&&missingPreparationAssumptions(review,monthly.scopes,acceptance).length===0) {
+      years.push({year,status:issues.length?'reported-partial-year':'reported',row:monthly.payload.row,monthlyContributionFloor:monthly.payload.trace});continue;
     }
-    const mixedRegime=composedMixedRegimePreparation(review,entry);
+    const mixedRegime=inventory.get('mixed');
     if(mixedRegime) {
-      if(missingPreparationAssumptions(review,mixedRegime.scopes,acceptance).length===0)years.push({year,status:'mixed-regime-scenario',row:mixedRegime.row,trace:mixedRegime.trace,...(mixedRegime.trace.monthlyFloor?{monthlyContributionFloor:mixedRegime.trace.monthlyFloor}:{})});
+      if(missingPreparationAssumptions(review,mixedRegime.scopes,acceptance).length===0)years.push({year,status:'mixed-regime-scenario',row:mixedRegime.payload.row,trace:mixedRegime.payload.trace,...(mixedRegime.payload.trace.monthlyFloor?{monthlyContributionFloor:mixedRegime.payload.trace.monthlyFloor}:{})});
       else years.push({year,status:'unavailable',issues:[...issues]});
       continue;
     }
     if([...source.insurance,...source.earnings].some(r=>r.category==='long-term-mandate')) {
-      const composed=composedMandatePreparation(review,entry);
-      if(composed&&missingPreparationAssumptions(review,composed.scopes,acceptance).length===0)years.push({year,status:'composed-mandate-scenario',row:composed.row,trace:composed.trace,...(composed.trace.monthlyFloor?{monthlyContributionFloor:composed.trace.monthlyFloor}:{})});
+      const composed=inventory.get('mandate');
+      if(composed&&missingPreparationAssumptions(review,composed.scopes,acceptance).length===0)years.push({year,status:'composed-mandate-scenario',row:composed.payload.row,trace:composed.payload.trace,...(composed.payload.trace.monthlyFloor?{monthlyContributionFloor:composed.payload.trace.monthlyFloor}:{})});
       else years.push({year,status:'unavailable',issues:[...issues]});
       continue;
     }
-    const composedEfo=composedEfoPreparation(review,entry);
+    const composedEfo=inventory.get('efo');
     if(composedEfo&&missingPreparationAssumptions(review,composedEfo.scopes,acceptance).length===0) {
-      const {row,trace}=composedEfo;years.push({year,status:'concurrent-efo-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
+      const {row,trace}=composedEfo.payload;years.push({year,status:'concurrent-efo-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
     }
-    const composedEkho=composedEkhoPreparation(review,entry);
+    const composedEkho=inventory.get('ekho');
     if(composedEkho&&missingPreparationAssumptions(review,composedEkho.scopes,acceptance).length===0) {
-      const {row,trace}=composedEkho;years.push({year,status:'ekho-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
+      const {row,trace}=composedEkho.payload;years.push({year,status:'ekho-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
     }
-    if(composedEkho?.trace.monthlyFloor) {years.push({year,status:'unavailable',issues:[...issues]});continue;}
-    const wageGroup=composedOverlappingWagePreparation(review,entry);
+    if(composedEkho?.payload.trace.monthlyFloor) {years.push({year,status:'unavailable',issues:[...issues]});continue;}
+    const wageGroup=inventory.get('wage');
     if(wageGroup&&missingPreparationAssumptions(review,wageGroup.scopes,acceptance).length===0) {
-      years.push({year,status:'overlapping-wage-scenario',row:wageGroup.row,trace:wageGroup.trace});continue;
+      years.push({year,status:'overlapping-wage-scenario',row:wageGroup.payload.row,trace:wageGroup.payload.trace});continue;
     }
-    const composedMandate=composedMandatePreparation(review,entry);
+    const composedMandate=inventory.get('mandate');
     if(composedMandate&&missingPreparationAssumptions(review,composedMandate.scopes,acceptance).length===0) {
-      const {row,trace}=composedMandate;years.push({year,status:'composed-mandate-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
+      const {row,trace}=composedMandate.payload;years.push({year,status:'composed-mandate-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
     }
-    const cooperative=composedCooperativePreparation(review,entry);
-    if(cooperative&&missingPreparationAssumptions(review,cooperative.scopes,acceptance).length===0) {years.push({year,status:'cooperative-scenario',row:cooperative.row,trace:cooperative.trace});continue;}
-    const absence=ordinaryAbsencePreparation(review,entry);
+    const cooperative=inventory.get('cooperative');
+    if(cooperative&&missingPreparationAssumptions(review,cooperative.scopes,acceptance).length===0) {years.push({year,status:'cooperative-scenario',row:cooperative.payload.row,trace:cooperative.payload.trace});continue;}
+    const absence=inventory.ordinaryAbsence();
     const capped=year>=1992&&year<=2012;
     const conditionalAbsence=capped||year>=2020;
-    const scope=conditionalAbsence?ordinaryAbsenceScope(review,entry):undefined;
-    const acceptedCap=scope&&missingPreparationAssumptions(review,[scope],acceptance).length===0;
+    const absenceProposal=conditionalAbsence?inventory.get('absence'):undefined;
+    const acceptedCap=absenceProposal&&missingPreparationAssumptions(review,absenceProposal.scopes,acceptance).length===0;
     if(absence.status==='prepared'&&(!conditionalAbsence||acceptedCap)) {
       const {row,trace,proportionalService}=absence;
       years.push({year,status:'partial-insurance-baseline',row,trace,...(proportionalService?{proportionalService}:{})});continue;
@@ -157,12 +159,12 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     if(sickness) {
       years.push({year,status:'full-year-sickness',trace:sickness});continue;
     }
-    const missing=composedMissingEarningsPreparation(review,entry);
-    if(missing&&missingPreparationAssumptions(review,missing.scopes,acceptance).length===0) {years.push({year,status:'missing-earnings-scenario',recognisedDays:missing.recognisedDays,evidence:missing.evidence});continue;}
-    const sequential=composedSequential1996Preparation(review,entry);
-    if(sequential&&missingPreparationAssumptions(review,sequential.scopes,acceptance).length===0) {years.push({year,status:'sequential-1996-scenario',row:sequential.row,trace:sequential.trace});continue;}
-    const mixed=composedMixed1998Preparation(review,entry);
-    if(mixed&&missingPreparationAssumptions(review,mixed.scopes,acceptance).length===0) {years.push({year,status:'mixed-1998-scenario',row:mixed.row,trace:mixed.trace});continue;}
+    const missing=inventory.get('missing');
+    if(missing&&missingPreparationAssumptions(review,missing.scopes,acceptance).length===0) {years.push({year,status:'missing-earnings-scenario',recognisedDays:missing.payload.recognisedDays,evidence:missing.payload.evidence});continue;}
+    const sequential=inventory.get('sequential');
+    if(sequential&&missingPreparationAssumptions(review,sequential.scopes,acceptance).length===0) {years.push({year,status:'sequential-1996-scenario',row:sequential.payload.row,trace:sequential.payload.trace});continue;}
+    const mixed=inventory.get('mixed1998');
+    if(mixed&&missingPreparationAssumptions(review,mixed.scopes,acceptance).length===0) {years.push({year,status:'mixed-1998-scenario',row:mixed.payload.row,trace:mixed.payload.trace});continue;}
     const candidate=issues.length===0?entry.candidate:
       issues.length===1&&issues[0]==='partial-document-year'?entry.documentCandidate:undefined;
     const early=earlyBaseline(review,entry);
@@ -171,8 +173,8 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     const sequentialWageMandate=sequentialWageMandateBaseline(review,entry);
     const base=reportedBaseBaseline(review,entry);
     const benefit=benefitBaseline(review,entry)??historicalBenefitOnly(review,entry);
-    const scopedJenyi=composedJenyiSicknessPreparation(review,entry);
-    const jenyi=jenyiBaseline(review,entry)??(scopedJenyi&&missingPreparationAssumptions(review,scopedJenyi.scopes,acceptance).length===0?{row:scopedJenyi.row,trace:scopedJenyi.trace}:undefined);
+    const scopedJenyi=inventory.get('jenyi');
+    const jenyi=jenyiBaseline(review,entry)??(scopedJenyi&&missingPreparationAssumptions(review,scopedJenyi.scopes,acceptance).length===0?{row:scopedJenyi.payload.row,trace:scopedJenyi.payload.trace}:undefined);
     if(concurrent) {
       years.push({year,status:'concurrent-baseline',...concurrent});
     } else if(reconciled&&review.concurrentService!.overlapYears.includes(year)) {
