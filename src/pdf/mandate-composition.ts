@@ -9,7 +9,7 @@ import {ordinaryDailyCeiling,ordinaryGrossAccounting,ordinaryTransitionCompositi
 import type {PensionRow} from '../pension.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
-import {disjointYearServiceAvailable,reconciledConcurrentService} from './service-reconciliation.js';
+import {disjointYearServiceAvailable,overlapYearServiceAvailable} from './service-reconciliation.js';
 import {sourceRecordsForYear} from './source-records.js';
 import {ordinaryRelationshipMeetsMinimum,combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship,ordinaryAbsenceRows,unidentifiedAbsenceScope,unidentifiedAbsenceIssues} from './ordinary-absence.js';
 import {emptyOrZero,positiveMoney,withinCalendarYear,inclusiveSpan} from './preparation-evidence.js';
@@ -156,7 +156,7 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
   const monthlyFloor=monthlyFloorForSpecialPayments(review,year,insurance,wages,absences);
   // Disjoint years may coexist with reconciled overlaps elsewhere. Preserve
   // the existing pre-1997 and long-term mandate own-year overlap path.
-  if(!disjointYearServiceAvailable(review,year)&&!((pre1997||hasLongTerm)&&reconciledConcurrentService(review,true)))return;
+  if(!disjointYearServiceAvailable(review,year)&&!((pre1997||hasLongTerm)&&overlapYearServiceAvailable(review,year)))return;
   const wageGroup=!monthlyFloor&&wages.length>=ordinaryInsurance.length?distinctOverlappingWages(year,ordinaryInsurance,wages,absences,capped&&year>=1997&&!mandateInsurance.length&&ordinaryInsurance.length===1):undefined;
   const unexplainedExcludedDays=wageGroup?.unexplainedExcludedDays??0;
   if(unexplainedExcludedDays) {

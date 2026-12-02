@@ -3,15 +3,15 @@ import {sourceRecordsForYear} from './source-records.js';
 
 const supported=(year:number)=>year>=1997&&year<=2026&&year!==2020;
 
-// Only opt in to 2020 geometry for distinct wage/EKHO insurance. The
-// ordinary concurrent adapter still excludes the 2020 contribution transition.
+// Allow 2020 geometry for distinct wage/EKHO insurance in the career proof.
+// The ordinary concurrent adapter still excludes its own 2020 transition.
 function hasEkhoInsuranceOverlap(review:RegistryReview,year:number):boolean {
   const {insurance}=sourceRecordsForYear(review,year);
   return insurance.some(i=>i.category==='ekho'&&i.ekhoEvidence&&insurance.some(w=>w.category==='employee'&&i.start<=w.end&&w.start<=i.end));
 }
 
-// Only the mixed preparer and its final service gate opt in to distinct
-// 2020 mixed-category geometry. This does not certify the deduction timing.
+// Allow distinct 2020 mixed-category geometry in the career proof.
+// This does not certify the deduction timing or any local annual proposal.
 function hasMixedInsuranceOverlap2020(review:RegistryReview):boolean {
   const {insurance,earnings}=sourceRecordsForYear(review,2020);
   const families=['contractor','ekho','casual-employment'];
@@ -37,4 +37,12 @@ export function reconciledConcurrentService(review:RegistryReview,allowHistorica
  * applicable overlap-year preparations and confirmations remain mandatory. */
 export function disjointYearServiceAvailable(review:RegistryReview,year:number):boolean {
   return !review.serviceIssues.length||(reconciledConcurrentService(review,true,true,true)&&!review.concurrentService!.overlapYears.includes(year));
+}
+
+/** Own-year overlap preparers share the final career's service proof.
+ * The caller still enforces its own income-year/category eligibility,
+ * local overlap geometry, monetary checks and confirmations. An overlap
+ * of another supported kind elsewhere in the career is not a local veto. */
+export function overlapYearServiceAvailable(review:RegistryReview,year:number):boolean {
+  return reconciledConcurrentService(review,true,true,true)&&review.concurrentService!.overlapYears.includes(year);
 }

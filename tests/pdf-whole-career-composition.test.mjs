@@ -10,13 +10,13 @@ import {composedEkhoPreparation} from '../dist/pdf/ekho-composition.js';
 import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
 import {composedMixedRegimePreparation} from '../dist/pdf/mixed-regime-composition.js';
 import {calculateEstimates} from '../dist/estimates.js';
-import {reconciledConcurrentService,disjointYearServiceAvailable} from '../dist/pdf/service-reconciliation.js';
+import {reconciledConcurrentService,disjointYearServiceAvailable,overlapYearServiceAvailable} from '../dist/pdf/service-reconciliation.js';
 import {coverageAudit} from '../scripts/pdf-coverage-audit.mjs';
 import {
   career,wage,insurance,days,get,year,cooperativeCareer,jenyiSickness1993Career,mixed1998History,
   partialMandateCareer,concurrentMandateCareer,historicalLeaveCareer,mixed2010UnexplainedCareer,
   mixedEkho2011Career,cappedEkhoCareer,sicknessCareer,distinctWageCareer,recognisedOverlappingEkhoCareer,
-  overlappingMixedCareer,mixedRegimeCareer,concurrentEfoFixture,gyesCareer,ekhoCareer
+  overlappingMixedCareer,mixedRegimeCareer,concurrentEfoFixture,gyesCareer,ekhoCareer,concurrentCareer,cappedConcurrentCareer
 } from './pdf-estimate-fixtures.mjs';
 
 // Synthetic year fragments only. Each is first tested in the same ordinary
@@ -30,7 +30,18 @@ function monthly() {
   const b=wage(y,{start:'2021-02-01',end:'2021-02-28',regular:50220,paidPensionContribution:9291});
   l.earnings.push(a,b);l.insurance.push(insurance({...a,end:b.end}));return l;
 }
-const cases=[
+function historicalOverlap() {
+  const l=career(),y=1995;
+  const m=wage(y,{category:'contractor',start:`${y}-04-01`,end:`${y}-04-30`,regular:null,contributionBase:100000,paidPensionContribution:3600});
+  const w=wage(y,{start:m.start,end:m.end,regular:60000,bonus:1000,paidPensionContribution:3600});
+  l.earnings.push(m,w);l.insurance.push(insurance(m,{category:m.category}),insurance(w));return l;
+}
+function longTermOverlap() {
+  const l=career(),m=wage(2026,{category:'long-term-mandate',start:'2026-02-01',end:'2026-02-28',regular:null,contributionBase:96840,paidPensionContribution:17915});
+  const w=wage(2026,{start:'2026-01-01',end:'2026-03-31',regular:1200000});
+  l.earnings.push(m,w);l.insurance.push(insurance(m,{category:m.category}),insurance(w));return l;
+}
+const originalCases=[
   ['jenyi',1993,jenyiSickness1993Career,'jenyi-sickness'],
   ['cooperative',1996,()=>cooperativeCareer(1996),'cooperative'],
   ['mixed-1998',1998,mixed1998History,'mixed-1998'],
@@ -49,14 +60,27 @@ const cases=[
   ['mixed-modern',2023,()=>mixedRegimeCareer(2023),composedMixedRegimePreparation],
   ['ekho-modern',2024,()=>ekhoCareer(2024),composedEkhoPreparation],
   ['gyes',2025,()=>gyesCareer(2025),null],
-].map(([name,y,make,prepare])=>{
+];
+const extraOverlaps=[
+  ['historical-mandate-overlap',1995,historicalOverlap,composedMandatePreparation],
+  ['capped-ordinary-overlap',2007,()=>cappedConcurrentCareer(2007),null],
+  ['capped-mixed-overlap',2008,()=>overlappingMixedCareer(2008),composedMixedRegimePreparation],
+  ['uncapped-ordinary-overlap',2015,()=>concurrentCareer(2015),null],
+  ['ekho-2020-overlap',2020,()=>recognisedOverlappingEkhoCareer(2020),composedEkhoPreparation],
+  ['mixed-2020-overlap',2020,()=>overlappingMixedCareer(2020),composedMixedRegimePreparation],
+  ['mandate-efo-2020-overlap',2020,()=>overlappingMixedCareer(2020,['contractor','casual-employment']),composedMixedRegimePreparation],
+  ['long-term-2026-overlap',2026,longTermOverlap,composedMandatePreparation],
+];
+function fragmentCase([name,y,make,prepare]) {
   const l=make(),fragment={};
   for(const table of ['insurance','earnings']){
     fragment[table]=l[table].filter(r=>r.start.startsWith(`${y}-`)).map((r,i)=>({...r,serial:y*100+i+1}));
     assert.ok(fragment[table].every(r=>r.end.startsWith(`${y}-`)),name);
   }
   return {name,y,prepare,fragment};
-});
+}
+const allExtra=extraOverlaps.map(fragmentCase);
+const cases=originalCases.map(fragmentCase);
 
 // Independent statement arithmetic: partial recognition is retained for
 // disjoint records. Only fully recognised overlapping intervals can be unioned
@@ -75,7 +99,7 @@ function history(selected){
   for(const table of ['insurance','earnings'])l[table]=[...l[table].filter(r=>!selected.some(c=>r.start.startsWith(`${c.y}-`))),...selected.flatMap(c=>structuredClone(c.fragment[table]))].sort((a,b)=>a.start.localeCompare(b.start));
   const years=new Set(l.insurance.map(r=>r.start.slice(0,4)));
   const n=[...years].reduce((sum,y)=>sum+serviceCount(l.insurance.filter(r=>r.start.startsWith(y))),0);
-  Object.assign(l.serviceStatements[0],{start:l.insurance[0].start,years:Math.floor(n/365),days:n%365});
+  Object.assign(l.serviceStatements[0],{start:l.insurance[0].start,end:l.insurance.reduce((end,r)=>r.end>end?r.end:end,l.serviceStatements[0].end),years:Math.floor(n/365),days:n%365});
   return {l,n};
 }
 function scopesFor(r,c){
@@ -90,7 +114,7 @@ const base=get(career()),baseline=prepareSimplifiedPdf(base);
 assert.equal(baseline.status,'prepared');
 assert.equal(baseline.input.amountServiceDays,baseline.input.serviceDays);
 const controls=new Map();
-for(const c of cases){
+for(const c of [...cases,...allExtra]){
   const {l,n}=history([c]),r=get(l),scopes=scopesFor(r,c),a=accept(r,scopes),p=prepareSimplifiedPdf(r,a),e=estimatePdfComparison(r,a);
   assert.equal(p.status,'prepared',`${c.name}: ${JSON.stringify(p.blockers)}`);
   assert.equal(e.status,'calculated',c.name);assert.equal(p.input.serviceDays,n);
@@ -255,4 +279,56 @@ test('phase 318 full career still withholds estimate without each overlap scope'
     const e=estimatePdfComparison(r,accept(r,scopes.filter(s=>s.year!==c.y)));
     assert.equal(e.status,'unavailable');assert.ok(e.blockers.includes('service-unavailable'));assert.ok(!('result' in e));
   }
+});
+
+// Phase 319: distinct overlap types, with alternative 2020
+// fragments kept in separate histories.
+const overlapCases=[...cases.filter(c=>overlapNames.has(c.name)),...allExtra];
+for(let i=0;i<overlapCases.length;i++)for(let j=i+1;j<overlapCases.length;j++){
+  const pair=[overlapCases[i],overlapCases[j]];
+  if(pair[0].y===pair[1].y||pair.every(c=>overlapNames.has(c.name)))continue;
+  test(`phase 319 overlap pair ${pair.map(c=>c.name).join(' + ')}`,()=>{
+    assert.deepEqual(inspect(pair),{ok:true});
+  });
+}
+
+// Include every original fragment and every additional distinct-year
+// overlap type. Each alternative 2020 geometry has its own complete career.
+for(const transition of allExtra.filter(c=>c.y===2020))test(`phase 319 complete career with ${transition.name}`,()=>{
+  const selected=[...cases,...allExtra.filter(c=>c.y!==2020),transition];
+  assert.equal(selected.length,24);assert.deepEqual(inspect(selected),{ok:true});
+  const {l,n}=history(selected),r=get(l),scopes=selected.flatMap(c=>controls.get(c.name).scopes);
+  const expectedYears=overlapCases.filter(c=>c.y!==2020||c===transition).map(c=>c.y).sort((a,b)=>a-b);
+  assert.deepEqual(r.concurrentService,{uniqueDays:n,overlapYears:expectedYears});
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  for(const c of selected)assert.equal(overlapYearServiceAvailable(r,c.y),expectedYears.includes(c.y));
+  // Reconciliation does not confer any annual assumption acceptance.
+  for(const c of selected.filter(c=>expectedYears.includes(c.y)&&controls.get(c.name).scopes.length)){
+    const e=estimatePdfComparison(r,accept(r,scopes.filter(s=>s.year!==c.y)));
+    assert.equal(e.status,'unavailable',c.name);assert.ok(e.blockers.includes('service-unavailable'));assert.ok(!('result' in e));
+  }
+});
+
+test('phase 319 unresolved own-year overlap remains unavailable even with another supported overlap',()=>{
+  const other=cases.find(c=>c.name==='ekho-overlap'),historical=allExtra.find(c=>c.name==='historical-mandate-overlap');
+  // Ordinary employee/mandate overlap in transition year is still not
+  // covered by the mixed or standalone EKHO geometry exception.
+  const unsupported=fragmentCase(['unsupported-ordinary-2020',2020,()=>concurrentCareer(2020),null]);
+  const {l}=history([other,historical,unsupported]),r=get(l);
+  assert.ok(r.concurrentService);assert.equal(reconciledConcurrentService(r,true,true,true),false);
+  const e=estimatePdfComparison(r,accept(r,[...controls.get(other.name).scopes,...controls.get(historical.name).scopes]));
+  assert.equal(e.status,'unavailable');assert.ok(e.blockers.includes('service-unavailable'));assert.ok(!('result' in e));
+  assert.equal(overlapYearServiceAvailable(r,2020),false);
+});
+
+test('phase 319 geometry proof does not authorize an unsupported annual overlap proposal',()=>{
+  const transition=allExtra.find(c=>c.name==='mixed-2020-overlap'),ordinary=allExtra.find(c=>c.name==='uncapped-ordinary-overlap');
+  const {l}=history([transition,ordinary]);
+  // Leave the recognised overlap untouched but add unsupported bonus to
+  // the insured mandate's ordinary-baseline earnings.
+  l.earnings.find(e=>e.start.startsWith('2015-')&&e.category==='contractor').bonus=100;
+  const r=get(l);assert.equal(overlapYearServiceAvailable(r,2015),true);
+  const e=estimatePdfComparison(r,accept(r,controls.get(transition.name).scopes));
+  assert.equal(e.status,'unavailable');assert.equal(year(e,2015).status,'unavailable');assert.ok(e.blockers.includes('service-unavailable'));
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
 });

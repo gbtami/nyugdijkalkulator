@@ -66,3 +66,13 @@ the complete 18-scenario career now retain their independent annual proposals.
 The two new tests exercise the shared disjoint-year gate and withholding
 individual overlap scopes in the full career. Keep the existing negative
 service-proof controls and frozen retirement fixtures unchanged.
+
+Phase 319 adds eight overlap fragments (historical mandate, capped ordinary,
+capped mixed, uncapped ordinary, three distinct 2020 alternatives, 2026
+long-term mandate). Of the 41 new distinct-year overlap pairs, 16 failed
+before the shared own-year proof gate; all now pass. Three 24-fragment
+careers each contain one of the 2020 alternatives. Keep the original 153
+pairs, the full annual/scope and pension parity checks, and the negative
+controls for unsupported transition-year geometry, unsupported local
+annual evidence and absent overlap scopes. Alternatives for the same
+income year are deliberately not combined in a single history.

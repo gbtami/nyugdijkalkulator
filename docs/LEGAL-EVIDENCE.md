@@ -1264,3 +1264,12 @@ independent special-service screens are unchanged. See PROPORTIONAL-SERVICE
 Phase 314 and synthetic `pdf-special-minimum.test.mjs`. No independent
 award or authentic-document validation, evidence promotion or public/private
 export approval.
+
+Phase 319 **SRV (D/U unchanged)**: integration correction only. The shared
+own-year overlap service guard relies on the existing final unique-day proof
+for the career; it does not establish eligibility of any annual relationship.
+Existing pre-1997 mandate, 2020 EKHO/mixed and 2026 long-term mandate
+assumptions and local preparation checks remain binding. Ordinary concurrent
+2020 geometry remains unsupported. See PREPARATION-ARCHITECTURE Phase 319
+and the synthetic whole-career tests. No new legal rule, evidence promotion,
+independent authority validation or public/private export approval.

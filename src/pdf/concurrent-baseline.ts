@@ -1,4 +1,4 @@
-import {reconciledConcurrentService} from './service-reconciliation.js';
+import {overlapYearServiceAvailable} from './service-reconciliation.js';
 export {reconciledConcurrentService} from './service-reconciliation.js';
 import {dailyCeiling,employeeRate} from '../historical.js';
 import type {PensionRow} from '../pension.js';
@@ -31,7 +31,7 @@ export interface ConcurrentBaselineTrace {
  * fully paid periods and an unchanged aggregate within one shared ceiling. */
 export function concurrentBaseline(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ConcurrentBaselineTrace}|undefined {
   const {year,issues}=entry;
-  if(!supported(year)||!reconciledConcurrentService(review)||!review.concurrentService!.overlapYears.includes(year)||
+  if(!supported(year)||!overlapYearServiceAvailable(review,year)||
     issues.some(i=>!allowedIssues.includes(i)))return;
   return matchedOrdinaryBaseline(review,entry,false);
 }

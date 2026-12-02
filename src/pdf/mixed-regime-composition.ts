@@ -3,7 +3,7 @@ import {specialCrossRelationshipScope} from './special-cross-relationship.js';
 import {assumedOtherWorkPayments} from './other-work-composition.js';
 import {specialAbsenceEnvelopeScope} from './special-absence-envelope.js';
 import {reviewedDivisorDays} from '../divisor-days.js';
-import {reconciledConcurrentService} from './concurrent-baseline.js';
+import {reconciledConcurrentService,overlapYearServiceAvailable} from './service-reconciliation.js';
 import {ekhoRegime} from '../ekho-regime.js';
 import {ordinaryRegimeForYear} from '../ordinary-insured-contributions.js';
 import {ordinaryDailyCeiling} from './ordinary-money.js';
@@ -87,7 +87,7 @@ export function composedMixedRegimePreparation(review:RegistryReview,entry:Annua
   const crossOverlap=geometry.overlappingInsuranceDays>0;
   // Exact absence composition is confined to disjoint insurance relationships.
   if(absences.length&&crossOverlap)return;
-  if(crossOverlap&&(!reconciledConcurrentService(review,true,true,true)||!review.concurrentService!.overlapYears.includes(year)))return;
+  if(crossOverlap&&(!overlapYearServiceAvailable(review,year)))return;
   const ordered=allOrdered.filter(i=>i.category==='employee'),specialInsurance=allOrdered.filter(i=>i.category!=='employee');
   // Retain the standalone mandate restriction on disjoint shared-month
   // periods: monthly allocation is not established by the PDF. For an

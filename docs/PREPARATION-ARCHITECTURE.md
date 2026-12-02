@@ -1250,3 +1250,22 @@ Do not remove the ordinary local source checks, infer missing service dates,
 or change the manual review flags. The original 153-pair audit now has full
 annual parity in every pair; all 18 fragments also calculate together.
 This is representative coverage, not an exhaustive cross-regime proof.
+
+### Phase 319 — own-year overlap guards
+
+The 41 additional distinct-year overlap pairs expose 16 integration
+failures before correction. The narrower proof flags of the ordinary
+concurrent, historical/long-term mandate and EKHO callers accidentally
+veto other supported overlap types elsewhere in the career. Use
+`overlapYearServiceAvailable(review, year)` for own-year overlap paths,
+paired with `disjointYearServiceAvailable` for disjoint paths. Both rely on
+the final career's existing proof policy; the own-year predicate additionally
+requires that year to occur in the proved overlap set. This is not annual
+eligibility: ordinary concurrent preparation still excludes 2020 and
+pre-1997, mandates retain the historical/long-term local overlap rules,
+and standalone EKHO requires distinct eligible categories and exact local
+recognition and earnings evidence. Mixed-regime eligibility is unchanged.
+The final gate must still receive a prepared supported entry for every
+proved overlap year. Keep the independent confirmation and monetary checks.
+All 194 tested distinct-year pairs (153 original and 41 added) and three
+24-fragment careers now calculate. No legal inference or release change.

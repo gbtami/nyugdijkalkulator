@@ -19,7 +19,7 @@ import type {AccountedMonetaryCell} from './preparation-contracts.js';
 import {roundProduct} from '../rounding.js';
 import {ordinaryDailyCeiling} from './ordinary-money.js';
 import {dailyCeiling} from '../historical.js';
-import {disjointYearServiceAvailable,reconciledConcurrentService} from './service-reconciliation.js';
+import {disjointYearServiceAvailable,overlapYearServiceAvailable} from './service-reconciliation.js';
 import {proportionalPeriodService} from './proportional-service.js';
 
 export interface ComposedEkhoTrace {monthlyFloor?:MonthlyFloorTrace;bonusService?:ProportionalServiceTrace;recognitionPreservedLeaveDays?:number;specialCrossRelationship?:true;specialAbsenceEnvelope?:true;crossOwnerEnvelopes?:number;partitionGroups?:number;sameWindowGroups?:number;wageAbsences?:DistinctWageAbsenceTrace;assumedUnidentifiedAbsenceDays?:number;independentService?:{screenGross:number;minimumWageTotal:number;days:number;additionalDays:number;overlapDays:number}[];monetaryCells:readonly AccountedMonetaryCell[];assumedOrdinaryFloor?:boolean;salary:number;bonus:number;originalBase:number;gross:number;afterContributions:number;records:number;days:number;overlapDays?:number;historicalCeiling?:number}
@@ -88,7 +88,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   const monthlyFloor=monthlyFloorForSpecialPayments(review,year,insurance,wages,absences);
   // Disjoint annual proposals may rely on the final career service proof.
   // Own-year EKHO overlaps retain their narrower eligibility checks.
-  if(!disjointYearServiceAvailable(review,year)&&!reconciledConcurrentService(review,true,true))return;
+  if(!disjointYearServiceAvailable(review,year)&&!overlapYearServiceAvailable(review,year))return;
   const wageGroup=!monthlyFloor&&wages.length>=ordinaryInsurance.length?distinctOverlappingWages(year,ordinaryInsurance,wages,absences,false,ekhoInsurance.length===0):undefined;
   if(wages.length!==ordinaryInsurance.length&&!wageGroup&&!monthlyFloor)return;
   const allOrdered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
@@ -97,7 +97,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   // Distinct categories may overlap; never infer identity within one family.
   if([ordered,ekhoOrdered].some(rs=>rs.some((i,k)=>k>0&&i.start<=rs[k-1]!.end)))return;
   const crossOverlap=ekhoOrdered.some(i=>ordered.some(w=>overlaps(i,w)));
-  if(crossOverlap&&(!reconciledConcurrentService(review,true,true)||!review.concurrentService!.overlapYears.includes(year)||absences.length||insurance.some(i=>i.recognisedDays!==inclusiveSpan(i))))return;
+  if(crossOverlap&&(!overlapYearServiceAvailable(review,year)||absences.length||insurance.some(i=>i.recognisedDays!==inclusiveSpan(i))))return;
   const used=new Set<EarningsRow>(),decisions:MonetaryDecision[]=[],covered=new Set<number>(),floorSources:AssumptionScope['sources'][number][]=[];
   let salary=0,days=0,originalBase=0,recognitionPreservedLeaveDays=0;
   let bonusService:ComposedEkhoTrace['bonusService'];

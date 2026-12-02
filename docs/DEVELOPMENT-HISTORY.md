@@ -1560,3 +1560,23 @@ remaining blocked observations in the 153-pair Phase 316 matrix with exact
 annual parity; all 153 now calculate, as does the full 18-fragment history.
 Check the coverage audit, incorrect totals, unrelated diagnostic flags,
 missing proof and absent overlap scopes. No statutory or release gate change.
+
+### Phase 319 — cross-regime insured overlap compatibility
+
+Expand the Phase 316–318 whole-career audit with eight independently
+supported overlap fragments: 1995 secondary mandate, 2007 capped ordinary,
+2008 capped mixed, 2015 uncapped ordinary, three alternative 2020 geometries
+(standalone EKHO, mixed with EKHO, and mandate/EFO), and 2026 long-term
+mandate. Of 41 additional distinct-year overlap pairs, 25 originally
+calculated and 16 were blocked by narrower career-wide proof flags in the
+ordinary concurrent, mandate and EKHO preparers. The local annual rules
+were already sufficient. Share `overlapYearServiceAvailable(review, year)`
+with the final reconciliation policy while retaining local year/category,
+geometry, contribution, absence and scope checks. All 41 new pairs and
+153 original pairs now calculate with exact annual parity; three complete
+24-fragment careers (one for each 2020 alternative) also pass. Keep
+negative controls for unsupported ordinary 2020 overlap, a valid geometric
+proof with an unsupported annual proposal, and missing overlap scopes.
+No statutory rate, formula, evidence classification or release gate change.
+The audit is representative, not exhaustive. Next: agricultural cooperative
+compatibility assessment, preserving the whole-career regression controls.
