@@ -10,7 +10,7 @@ import {composedEkhoPreparation} from '../dist/pdf/ekho-composition.js';
 import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
 import {composedMixedRegimePreparation} from '../dist/pdf/mixed-regime-composition.js';
 import {calculateEstimates} from '../dist/estimates.js';
-import {reconciledConcurrentService} from '../dist/pdf/concurrent-baseline.js';
+import {reconciledConcurrentService,disjointYearServiceAvailable} from '../dist/pdf/service-reconciliation.js';
 import {coverageAudit} from '../scripts/pdf-coverage-audit.mjs';
 import {
   career,wage,insurance,days,get,year,cooperativeCareer,jenyiSickness1993Career,mixed1998History,
@@ -131,24 +131,14 @@ function inspect(selected){
   }
   return {ok:true};
 }
-// These are observed limitations, not endorsements of the blocked behaviour.
-// A future correction must update the explicit expectations and prove parity
-// with the isolated controls; never drop the failing combinations.
+// Preserve every original pair, now requiring parity with isolated controls.
 const overlapNames=new Set(['ekho-overlap','mixed-overlap']);
 const partialNames=new Set(['mandate-absence','capped-leave','mandate-deficit','ekho-recognition']);
 const globalGuardNames=new Set(['jenyi','cooperative','mixed-1998','pooled-mandate','overlapping-wage']);
-function expectedPair(a,b){
-  const overlap=[a,b].find(c=>overlapNames.has(c.name));
-  if(!overlap)return {ok:true};
-  const other=overlap===a?b:a;
-  if(other.name==='ekho-recognition')return {ok:true};
-  if(partialNames.has(other.name)||globalGuardNames.has(other.name))return {blocked:[other.y],blockers:['unresolved-years'],issues:['service-mismatch','overlapping-insurance']};
-  return {ok:true};
-}
 for(let i=0;i<cases.length;i++)for(let j=i+1;j<cases.length;j++){
   const pair=[cases[i],cases[j]];
   test(`phase 316 whole-career ${pair.map(c=>c.name).join(' + ')}`,()=>{
-    assert.deepEqual(inspect(pair),expectedPair(...pair));
+    assert.deepEqual(inspect(pair),{ok:true});
   });
 }
 
@@ -160,9 +150,9 @@ test('phase 316 two reconciled overlaps coexist with seven other supported years
   assert.equal(selected.length,9);assert.deepEqual(inspect(selected),{ok:true});
 });
 
-test('phase 316 all independently supported years retain only the annual guard limitations',()=>{
-  const observation=inspect(cases);
-  assert.deepEqual(observation,{blocked:[1993,1996,1998,2004,2006,2009,2010,2016],blockers:['unresolved-years'],issues:['service-mismatch','overlapping-insurance']});
+test('phase 318 all eighteen independently supported years compose together',()=>{
+  assert.deepEqual(inspect(cases),{ok:true});
+  const {l}=history(cases);assert.equal(coverageAudit(get(l)).allExistingScenarios.status,'calculated');
 });
 
 test('phase 316 successful career still needs independent review-bound confirmations',()=>{
@@ -182,9 +172,7 @@ test('phase 316 successful career still needs independent review-bound confirmat
   const bad=get(wrong);assert.equal(estimatePdfComparison(bad,accept(bad,scopes)).status,'unavailable');
 });
 
-// Isolate the two failure mechanisms instead of merely counting unavailable
-// years. The proof now survives disjoint partial recognition; the remaining
-// annual guards are tracked separately for Phase 318.
+// Preserve both previously failing groups as explicit parity regressions.
 test('phase 317 unrelated partial recognition preserves the concurrent proof',()=>{
   const overlap=cases.find(c=>c.name==='ekho-overlap');
   for(const name of partialNames){
@@ -196,19 +184,20 @@ test('phase 317 unrelated partial recognition preserves the concurrent proof',()
     const scopes=[...controls.get(partial.name).scopes,...controls.get(overlap.name).scopes];
     const p=prepareSimplifiedPdf(r,accept(r,scopes));
     assert.deepEqual(year(p,overlap.y),year(controls.get(overlap.name).p,overlap.y));
-    assert.equal(coverageAudit(r).allExistingScenarios.status,name==='ekho-recognition'?'calculated':'unavailable');
+    assert.deepEqual(year(p,partial.y),year(controls.get(partial.name).p,partial.y));
+    assert.equal(p.status,'prepared');assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
   }
 });
-test('phase 316 valid concurrent proof does not currently unblock disjoint guarded preparers',()=>{
+test('phase 318 valid concurrent proof unblocks disjoint guarded preparers',()=>{
   const overlap=cases.find(c=>c.name==='ekho-overlap');
   for(const name of globalGuardNames){
     const other=cases.find(c=>c.name===name),{l,n}=history([other,overlap]),r=get(l);
     assert.deepEqual(r.concurrentService,{uniqueDays:n,overlapYears:[overlap.y]});
     const scopes=[...controls.get(other.name).scopes,...controls.get(overlap.name).scopes];
-    const p=prepareSimplifiedPdf(r,accept(r,scopes));assert.equal(p.status,'unavailable');
-    assert.deepEqual(p.blockers,['unresolved-years']);assert.equal(year(p,other.y).status,'unavailable');
+    const p=prepareSimplifiedPdf(r,accept(r,scopes));assert.equal(p.status,'prepared');
+    assert.deepEqual(year(p,other.y),year(controls.get(other.name).p,other.y));
     assert.deepEqual(year(p,overlap.y).row,year(controls.get(overlap.name).p,overlap.y).row);
-    assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+    assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
   }
 });
 
@@ -244,5 +233,26 @@ test('phase 317 partial recognition inside an actual overlap cannot be reconcile
       const e=estimatePdfComparison(r,accept(r,scopes));assert.equal(e.status,'unavailable');assert.ok(e.blockers.includes('service-unavailable'));
       row.recognisedDays++;
     }
+  }
+});
+
+// A successful service proof is not an acceptance of any annual proposal.
+test('phase 318 disjoint-year guard rejects own-year overlap and unresolved service evidence',()=>{
+  const {l}=history(cases),r=get(l);
+  assert.deepEqual(r.concurrentService.overlapYears,[2018,2019]);
+  for(const c of cases)assert.equal(disjointYearServiceAvailable(r,c.y),!overlapNames.has(c.name),c.name);
+  for(const issue of ['layout-issues','unconfirmed-service','service-after-start']){
+    const bad={...r,serviceIssues:[...r.serviceIssues,issue]};
+    assert.equal(disjointYearServiceAvailable(bad,2006),false);
+  }
+  assert.equal(disjointYearServiceAvailable({...r,concurrentService:undefined},2006),false);
+  assert.equal(disjointYearServiceAvailable({...r,recognisedDays:r.recognisedDays+1},2006),false);
+});
+test('phase 318 full career still withholds estimate without each overlap scope',()=>{
+  const {l}=history(cases),r=get(l),scopes=cases.flatMap(c=>controls.get(c.name).scopes);
+  assert.equal(estimatePdfComparison(r,accept(r,scopes)).status,'calculated');
+  for(const c of cases.filter(c=>overlapNames.has(c.name))){
+    const e=estimatePdfComparison(r,accept(r,scopes.filter(s=>s.year!==c.y)));
+    assert.equal(e.status,'unavailable');assert.ok(e.blockers.includes('service-unavailable'));assert.ok(!('result' in e));
   }
 });

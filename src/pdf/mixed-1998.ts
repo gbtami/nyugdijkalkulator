@@ -1,3 +1,4 @@
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import type {PensionRow} from '../pension.js';
 import type {AnnualReview,RegistryReview,ReviewCode} from './annual-review.js';
 import type {SourceRow} from './registry-layout.js';
@@ -21,7 +22,7 @@ export interface Mixed1998Trace {
  * and use the wage interval once for the hypothetical combined cap/divisor. */
 export function mixed1998Scenario(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:Mixed1998Trace}|undefined {
   if(entry.year!==1998||!entry.issues.includes('contractual-coverage-unconfirmed')||!entry.issues.includes('conditional-benefit')||entry.issues.some(i=>!allowed.includes(i))||
-    !review.coverage||review.layoutIssues.length||review.serviceIssues.length)return;
+    !review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,entry.year))return;
   const {insurance,earnings}=sourceRecordsForYear(review,1998);
   if(insurance.length!==1||earnings.length!==4||insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||[...insurance,...earnings].some(r=>!valid(r)||special(r)))return;
   const [i]=insurance;

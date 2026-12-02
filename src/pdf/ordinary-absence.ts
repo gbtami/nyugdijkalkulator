@@ -1,3 +1,4 @@
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import {roundProduct} from '../rounding.js';
 import type {CalendarInterval} from '../divisor-days.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
@@ -126,7 +127,7 @@ export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualRev
     return composeDisjointOrdinary(review,entry,insurance,wages,absences,earnings,unidentified.length>0);
   }
   const i=insurance[0]!,w=wages[0]!;
-  if(!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+  if(!review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year)||entry.conditionalSources.length||
     issues.some(code=>!['partially-recognised-insurance','insurance-coverage','partial-document-year','unpaid-ambiguous',...(capped?['mixed-ceiling']:[]),...(transition?['early-ceiling']:[]),...(unidentified.length?unidentifiedAbsenceIssues:[])].includes(code))||
     insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||wages.length+absences.length!==earnings.length||
     i.category!=='employee'||(i.tenHourWorkdays!==undefined&&!emptyOrZero(i.tenHourWorkdays))||w.start<review.coverage.start||w.end>review.coverage.end||w.end>=review.start||
@@ -268,7 +269,7 @@ function composeDisjointOrdinary(review:RegistryReview,entry:AnnualReview,insura
   if(insurance.length<2||insurance.length!==wages.length)return fail('ambiguous-owner');
   const ordered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));
   if(ordered.some((i,k)=>k>0&&i.start<=ordered[k-1]!.end))return fail('ambiguous-owner');
-  if(!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+  if(!review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year)||entry.conditionalSources.length||
     !preparationScopeValid(review,{year,rule:'ordinary-component-evidence',sources:annualSourceRefs(review,year)})||
     issues.some(code=>!['partially-recognised-insurance','insurance-coverage','partial-document-year','unpaid-ambiguous',...(capped?['mixed-ceiling']:[]),...(transition?['early-ceiling']:[]),...(allowUnidentified?unidentifiedAbsenceIssues:[])].includes(code))||
     insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||wages.length+absences.length!==earnings.length||

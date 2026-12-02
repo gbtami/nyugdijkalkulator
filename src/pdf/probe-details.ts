@@ -1,3 +1,4 @@
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import {monthlyFloorPreparation} from './monthly-floor.js';
 import {composedOverlappingWagePreparation} from './overlapping-wage-composition.js';
 import {composedMixedRegimePreparation} from './mixed-regime-composition.js';
@@ -76,7 +77,7 @@ function soleProprietorChecks(year:number,insurance:InsuranceRow[],earnings:Earn
 // not identify the personal-work regime, even if the two bases agree.
 function cooperativeChecks(review:RegistryReview,year:number,insurance:InsuranceRow[],earnings:EarningsRow[]) {
   if(year<1993)return {status:'historical-averaging'};
-  if(review.layoutIssues.length||!review.coverage||review.serviceIssues.length)return {status:'review-issues'};
+  if(review.layoutIssues.length||!review.coverage||!disjointYearServiceAvailable(review,year))return {status:'review-issues'};
   const [i]=insurance,[e]=earnings;
   if(insurance.length!==1||earnings.length!==1||!i||!e)return {status:'not-isolated'};
   if(i.category!=='agricultural-cooperative'||e.category!=='agricultural-cooperative')return {status:'ambiguous-category'};
@@ -148,7 +149,7 @@ function intervalCoverage(row:SourceRow,counterparts:readonly SourceRow[],year:n
 // Narrow research screen only: a later bonus-shaped row is not evidence
 // of its payment date, legal title, distinctness or original relationship.
 function lateBonusShape(review:RegistryReview,year:number,insurance:InsuranceRow[],earnings:EarningsRow[]) {
-  if(year<2021||year>2025||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||insurance.length!==1||earnings.length!==2)return;
+  if(year<2021||year>2025||!review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year)||insurance.length!==1||earnings.length!==2)return;
   const [i]=insurance;
   if(!i)return;
   const valid=(r:SourceRow)=>[r.start,r.end].every(d=>d.startsWith(`${year}-`)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d)&&r.start<=r.end&&r.start>=review.coverage!.start&&r.end<=review.coverage!.end&&r.end<review.start;

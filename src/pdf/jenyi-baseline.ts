@@ -1,4 +1,4 @@
-import {reconciledConcurrentService} from './concurrent-baseline.js';
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import {earlyAggregateCeiling} from './early-baseline.js';
 import {dailyCeiling,employeeRate} from '../historical.js';
 import type {PensionRow} from '../pension.js';
@@ -22,7 +22,7 @@ export interface JenyiBaselineTrace {
 export function jenyiBaseline(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:JenyiBaselineTrace}|undefined {
   const {year,issues}=entry;
   if(year<1992||year>1996||!issues.includes('insured-income-regime')||issues.some(i=>!allowedIssues.includes(i)))return;
-  if(!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&!reconciledConcurrentService(review)))return;
+  if(!review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year))return;
   const {earnings,insurance}=sourceRecordsForYear(review,year);
   if(!earnings.length||earnings.length!==entry.sources.length||!insurance.length||insurance.length!==entry.insuranceSources.length)return;
   const from=Date.UTC(year,0,1),until=Math.min(Date.UTC(year+1,0,1),Date.parse(review.start));
@@ -72,7 +72,7 @@ export function jenyiBaseline(review:RegistryReview,entry:AnnualReview):{row:Pen
 export function jenyi1993SicknessScenario(review:RegistryReview,entry:AnnualReview,onFailure?:(reason:string)=>void):{row:PensionRow;trace:JenyiBaselineTrace}|undefined {
   const fail=(reason:string)=>{onFailure?.(reason);return undefined;};
   const allowed:readonly ReviewCode[]=['insured-income-regime','missing-earnings','early-ceiling','unpaid-unmatched'];
-  if(entry.year!==1993||!entry.issues.includes('insured-income-regime')||!entry.issues.includes('unpaid-unmatched')||entry.issues.some(i=>!allowed.includes(i))||entry.conditionalSources.length||!review.coverage||review.coverage.start>'1993-01-01'||review.coverage.end<'1993-12-31'||review.start<='1993-12-31'||review.layoutIssues.length||review.serviceIssues.length)return fail('review-issues');
+  if(entry.year!==1993||!entry.issues.includes('insured-income-regime')||!entry.issues.includes('unpaid-unmatched')||entry.issues.some(i=>!allowed.includes(i))||entry.conditionalSources.length||!review.coverage||review.coverage.start>'1993-01-01'||review.coverage.end<'1993-12-31'||review.start<='1993-12-31'||review.layoutIssues.length||!disjointYearServiceAvailable(review,entry.year))return fail('review-issues');
   const {insurance,earnings}=sourceRecordsForYear(review,1993);
   const special=(r:import('./registry-layout.js').SourceRow)=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.unpaidLeave;
   const valid=(r:import('./registry-layout.js').SourceRow)=>[r.start,r.end].every(d=>Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d)&&r.start<=r.end;

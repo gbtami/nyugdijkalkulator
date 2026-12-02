@@ -1,5 +1,5 @@
 import {earlyAggregateCeiling} from './early-baseline.js';
-import {reconciledConcurrentService} from './concurrent-baseline.js';
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import {dailyCeiling,employeeRate} from '../historical.js';
 import {assumed2020H1MandateRateTenths,ordinaryRegimeForYear, type OrdinaryIncomeKind} from '../ordinary-insured-contributions.js';
 import type {PensionRow} from '../pension.js';
@@ -33,7 +33,7 @@ export function reportedBaseBaseline(review:RegistryReview,entry:AnnualReview):{
   // Generic sole proprietors are restricted to pre-KATA capped years.
   if(year<1989||year>2026||!issues.includes('contribution-base')||issues.some(i=>!allowedIssues.includes(i)))return;
   const dailyLimit=year<=1993?null:dailyCeiling(year);
-  if(!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&!reconciledConcurrentService(review)))return;
+  if(!review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year))return;
   const {earnings,insurance}=sourceRecordsForYear(review,year);
   if(!earnings.length||earnings.length!==entry.sources.length||!insurance.length||insurance.length!==entry.insuranceSources.length)return;
   // Do not infer the tax regime, mix sole-proprietor and other income, or

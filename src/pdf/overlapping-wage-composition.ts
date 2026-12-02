@@ -1,3 +1,4 @@
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import {conservativePaidEnvelopeDays} from './special-absence-envelope.js';
 import {dailyCeiling} from '../historical.js';
 import type {PensionRow} from '../pension.js';
@@ -184,7 +185,7 @@ export function composedOverlappingWagePreparation(review:RegistryReview,entry:A
   const {year,issues}=entry;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   const {absences,unidentified}=ordinaryAbsenceRows(year,earnings),wages=earnings.filter(r=>r.category==='employee');
-  if(!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+  if(!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year)||entry.conditionalSources.length||
     !issues.includes('overlapping-earnings')||issues.some(i=>!['overlapping-earnings','partial-document-year','missing-earnings','insurance-coverage',...(absences.length?['partially-recognised-insurance','unpaid-ambiguous','unpaid-unmatched',...(year<=2012?['mixed-ceiling']:[])]:[]),...(unidentified.length?unidentifiedAbsenceIssues:[])].includes(i)))return;
   if(wages.length+absences.length!==earnings.length||insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||[...insurance,...earnings].some(r=>r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start))return;
   const group=distinctOverlappingWages(year,insurance,wages,absences);

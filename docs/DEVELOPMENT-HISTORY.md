@@ -1545,3 +1545,18 @@ former proof failures reconcile, but six still hit annual guards alongside
 the ten previous guard-only failures. The full 18-fragment history has no
 service-proof blocker but eight annual years remain unavailable. No change
 to statutory calculations, annual guards, evidence status or release gates.
+
+### Phase 318 — consistent cross-year preparation guards
+
+Extract the existing concurrent service reconciliation to a dependency-light
+module, preserving the old export for callers. Share
+`disjointYearServiceAvailable(review, year)` across annual preparers and
+matching descriptive screens: allow no service issues, or the final career's
+reconciled unique-day proof with no overlap in the selected year. Keep local
+source, recognition, monetary and absence checks; do not authorize any
+own-year overlap through this predicate. Existing overlap-specific preparation
+and final accepted-overlap-year checks remain unchanged. Replace the 16
+remaining blocked observations in the 153-pair Phase 316 matrix with exact
+annual parity; all 153 now calculate, as does the full 18-fragment history.
+Check the coverage audit, incorrect totals, unrelated diagnostic flags,
+missing proof and absent overlap scopes. No statutory or release gate change.

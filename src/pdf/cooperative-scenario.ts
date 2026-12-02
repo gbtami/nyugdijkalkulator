@@ -1,3 +1,4 @@
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import type {AnnualReview,RegistryReview,ReviewCode} from './annual-review.js';
 import type {SourceRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
@@ -13,7 +14,7 @@ export function cooperativeScenario(review:RegistryReview,entry:AnnualReview):{r
   const {year,issues}=entry;
   const allowed:readonly ReviewCode[]=['agricultural-cooperative-unresolved','unrecognised-category','contribution-base','missing-earnings','partial-document-year'];
   if(year<1994||year>1996||!issues.includes('agricultural-cooperative-unresolved')||issues.some(i=>!allowed.includes(i))||
-    entry.conditionalSources.length||!review.coverage||review.layoutIssues.length||review.serviceIssues.length)return;
+    entry.conditionalSources.length||!review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   const [i]=insurance,[e]=earnings;
   if(insurance.length!==1||earnings.length!==1||entry.insuranceSources.length!==1||entry.sources.length!==1||!i||!e)return;

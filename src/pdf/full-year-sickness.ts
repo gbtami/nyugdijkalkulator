@@ -1,3 +1,4 @@
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import {supportedSickness} from './sickness-evidence.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import {sourceRecordsForYear} from './source-records.js';
@@ -19,7 +20,7 @@ export function fullYearSickness(review:RegistryReview,entry:AnnualReview):FullY
   const {year,issues}=entry;
   const start=`${year}-01-01`,end=`${year}-12-31`;
   if(year<2013||year>2019||!review.coverage||review.coverage.start>start||review.coverage.end<end||end>=review.start||
-    review.serviceIssues.length||review.layoutIssues.length||
+    !disjointYearServiceAvailable(review,year)||review.layoutIssues.length||
     issues.some(i=>i!=='missing-earnings'&&i!=='unpaid-unmatched'))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   const n=(Date.parse(end)-Date.parse(start))/DAY+1;

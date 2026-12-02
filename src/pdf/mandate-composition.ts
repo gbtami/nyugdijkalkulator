@@ -9,7 +9,7 @@ import {ordinaryDailyCeiling,ordinaryGrossAccounting,ordinaryTransitionCompositi
 import type {PensionRow} from '../pension.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
-import {reconciledConcurrentService} from './concurrent-baseline.js';
+import {disjointYearServiceAvailable,reconciledConcurrentService} from './service-reconciliation.js';
 import {sourceRecordsForYear} from './source-records.js';
 import {ordinaryRelationshipMeetsMinimum,combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship,ordinaryAbsenceRows,unidentifiedAbsenceScope,unidentifiedAbsenceIssues} from './ordinary-absence.js';
 import {emptyOrZero,positiveMoney,withinCalendarYear,inclusiveSpan} from './preparation-evidence.js';
@@ -154,9 +154,9 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
     insurance.some(i=>absenceHint(i)||!emptyOrZero(i.tenHourWorkdays??null)||(mandateCategory(i)&&i.recognisedDays!==inclusiveSpan(i)))||
     wages.some(w=>absenceHint(w)||!emptyOrZero(w.unpaidDays)||((capped||transition)&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!ordinaryAbsenceKind(a)&&!unidentified.includes(a)))return;
   const monthlyFloor=monthlyFloorForSpecialPayments(review,year,insurance,wages,absences);
-  // The monthly path can coexist with a reconciled overlap in another year.
-  // Other preparation paths retain their existing service eligibility guard.
-  if(!monthlyFloor&&(review.serviceIssues.length&&!((pre1997||hasLongTerm)&&reconciledConcurrentService(review,true))))return;
+  // Disjoint years may coexist with reconciled overlaps elsewhere. Preserve
+  // the existing pre-1997 and long-term mandate own-year overlap path.
+  if(!disjointYearServiceAvailable(review,year)&&!((pre1997||hasLongTerm)&&reconciledConcurrentService(review,true)))return;
   const wageGroup=!monthlyFloor&&wages.length>=ordinaryInsurance.length?distinctOverlappingWages(year,ordinaryInsurance,wages,absences,capped&&year>=1997&&!mandateInsurance.length&&ordinaryInsurance.length===1):undefined;
   const unexplainedExcludedDays=wageGroup?.unexplainedExcludedDays??0;
   if(unexplainedExcludedDays) {

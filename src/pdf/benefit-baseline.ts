@@ -1,3 +1,4 @@
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import type {PensionRow} from '../pension.js';
 import type {IsolatedBenefitKind} from '../benefit-netting.js';
 import {dailyCeiling,yearDays} from '../historical.js';
@@ -108,7 +109,7 @@ export function historicalBenefitOnly(review:RegistryReview,entry:AnnualReview):
   const compatible=(owner:IsolatedBenefitKind|undefined,kind:IsolatedBenefitKind)=>owner===kind||
     (year>=1990&&year<=1992&&owner==='historicalUnemploymentBenefit'&&kind==='unemploymentAllowance');
   if(!issues.includes('conditional-benefit')||issues.some(i=>!allowed.includes(i)&&i!=='no-earnings-record'&&i!=='early-ceiling'&&i!=='partial-document-year')||
-    !review.coverage||review.layoutIssues.length||review.serviceIssues.length)return;
+    !review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   if(!insurance.length||insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length)return;
   const from=Date.UTC(year,0,1),until=Math.min(Date.UTC(year+1,0,1),Date.parse(review.start));

@@ -161,3 +161,12 @@ interval, invalid count or reversed dates still prevents the proof. The
 service statement must agree with the resulting total and every overlap
 year must qualify independently before any automatic estimate is released.
 Manual diagnostic flags and annual earnings/absence rules are unchanged.
+
+### Phase 318 — disjoint annual preparation
+
+An annual preparer that does not support overlap in its own year may use the
+shared disjoint-year service gate to accept a reconciled overlap elsewhere.
+The aggregate recognised service must still match the proof, and all overlap
+years must pass their respective annual preparation and acceptance checks.
+Unresolved diagnostics still withhold the estimate. Manual flags remain
+visible; no PDF fields, document provenance or statutory arithmetic changed.

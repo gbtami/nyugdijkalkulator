@@ -1,3 +1,4 @@
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import {monthlyFloorPreparation,type MonthlyFloorTrace} from './monthly-floor.js';
 import {composedOverlappingWagePreparation,type OverlappingWageTrace} from './overlapping-wage-composition.js';
 import {composedMixedRegimePreparation,type MixedRegimeTrace} from './mixed-regime-composition.js';
@@ -73,7 +74,7 @@ export type BaselinePreparation = PreparationTrace & (
  * Absence of rows alone never proves that wages were unavailable or zero. */
 export function missingEarningsScenarioDays(review:RegistryReview,year:number):number|undefined {
   const entry=review.years.find(e=>e.year===year);
-  if(!entry||year<1988||year>1996||!review.coverage||review.layoutIssues.length||review.serviceIssues.length||
+  if(!entry||year<1988||year>1996||!review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year)||
     !entry.issues.includes('no-earnings-record')||!entry.issues.includes('missing-earnings')||
     entry.issues.some(i=>i!=='no-earnings-record'&&i!=='missing-earnings'&&i!=='partial-document-year')||
     entry.sources.length||entry.conditionalSources.length)return;

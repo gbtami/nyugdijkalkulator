@@ -1,3 +1,4 @@
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import type {PensionRow} from '../pension.js';
 import type {AnnualReview,RegistryReview,ReviewCode} from './annual-review.js';
 import type {SourceRow} from './registry-layout.js';
@@ -21,7 +22,7 @@ export interface Sequential1996Trace {
  * Include every reported amount unchanged, without manufacturing gap earnings. */
 export function sequential1996Scenario(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:Sequential1996Trace}|undefined {
   if(entry.year!==1996||!entry.issues.includes('insured-income-regime')||!entry.issues.includes('contribution-base')||entry.issues.some(i=>!allowed.includes(i))||
-    !review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length)return;
+    !review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,entry.year)||entry.conditionalSources.length)return;
   const {insurance,earnings}=sourceRecordsForYear(review,1996);
   if(insurance.length!==2||earnings.length!==2||insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
     [...insurance,...earnings].some(r=>!valid(r)||special(r))||insurance.some(r=>r.recognisedDays!==span(r)))return;

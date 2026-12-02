@@ -6,7 +6,7 @@ import {DAY_MS,emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear} from 
 import {proportionalPeriodService,type ProportionalServiceTrace} from './proportional-service.js';
 import type {SourceRow,InsuranceRow,EarningsRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
-import {reconciledConcurrentService} from './concurrent-baseline.js';
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 
 export interface MonthlyFloorTrace {
   months:readonly (MonthlyFloorComponent & {source:{page:number;serial:number}})[];
@@ -15,13 +15,6 @@ export interface MonthlyFloorTrace {
 }
 const special=(r:SourceRow)=>r.category!=='employee'||r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.cooperativeSubtype||r.casualEmploymentEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.unpaidLeave;
 
-/** The monthly partition cannot reconcile an overlap in its own year.
- * Other years may have a proven unique-day total; the final career gate
- * still requires the appropriate accepted preparation in every overlap year. */
-function monthlyServiceAvailable(review:RegistryReview,year:number):boolean {
-  return !review.serviceIssues.length||(reconciledConcurrentService(review,true,true,true)&&!review.concurrentService!.overlapYears.includes(year));
-}
-
 /** A single fully recognised relationship, partitioned by independently
  * reported, contiguous monthly wage cells (partial first/last months allowed).
  * All months are consumed once; proportional service uses the entire period,
@@ -29,7 +22,7 @@ function monthlyServiceAvailable(review:RegistryReview,year:number):boolean {
  * wages and hypothetical statutory adjustments are kept in distinct ledgers. */
 export function monthlyFloorPreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:MonthlyFloorTrace;scope:AssumptionScope}|undefined {
   const {year}=entry;
-  if(year<2020||year>2026||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||!monthlyServiceAvailable(review,year)||entry.conditionalSources.length||
+  if(year<2020||year>2026||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year)||entry.conditionalSources.length||
     entry.issues.some(c=>c!=='partial-document-year'&&c!=='insurance-coverage'))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   if(insurance.length!==1||earnings.length<2||earnings.length>12||insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||
@@ -68,7 +61,7 @@ export function monthlyOrdinaryPartition(year:number,i:InsuranceRow,earnings:rea
  * Do not use any special base (including EKHO) to reach the minimum.
  * The actual monetary threshold must be met, not just rounded full days. */
 export function monthlyFloorForSpecialPayments(review:RegistryReview,year:number,insurance:readonly InsuranceRow[],wages:readonly EarningsRow[],absences:readonly EarningsRow[]):MonthlyFloorTrace|undefined {
-  if(insurance.length!==1||absences.length||!monthlyServiceAvailable(review,year)||wages.some(w=>!positiveMoney(w.paidPensionContribution)))return;
+  if(insurance.length!==1||absences.length||!disjointYearServiceAvailable(review,year)||wages.some(w=>!positiveMoney(w.paidPensionContribution)))return;
   const trace=monthlyOrdinaryPartition(year,insurance[0]!,wages);
   if(!trace||trace.pensionBase<trace.service.minimumWageTotal||trace.service.amountDays!==trace.service.insuredDays)return;
   return trace;

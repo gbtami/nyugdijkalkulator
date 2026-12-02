@@ -60,3 +60,9 @@ Phase 317 resolves all eight service-proof failures in the original matrix;
 independence, nested and boundary overlaps, cross-year geometry and invalid
 counts. The whole-career suite checks multiple overlaps with disjoint partial
 recognition and retains statement equality and confirmation controls.
+
+Phase 318 resolves the remaining 16 annual-guard failures: all 153 pairs and
+the complete 18-scenario career now retain their independent annual proposals.
+The two new tests exercise the shared disjoint-year gate and withholding
+individual overlap scopes in the full career. Keep the existing negative
+service-proof controls and frozen retirement fixtures unchanged.

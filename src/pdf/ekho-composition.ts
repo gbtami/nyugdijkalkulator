@@ -19,7 +19,7 @@ import type {AccountedMonetaryCell} from './preparation-contracts.js';
 import {roundProduct} from '../rounding.js';
 import {ordinaryDailyCeiling} from './ordinary-money.js';
 import {dailyCeiling} from '../historical.js';
-import {reconciledConcurrentService} from './concurrent-baseline.js';
+import {disjointYearServiceAvailable,reconciledConcurrentService} from './service-reconciliation.js';
 import {proportionalPeriodService} from './proportional-service.js';
 
 export interface ComposedEkhoTrace {monthlyFloor?:MonthlyFloorTrace;bonusService?:ProportionalServiceTrace;recognitionPreservedLeaveDays?:number;specialCrossRelationship?:true;specialAbsenceEnvelope?:true;crossOwnerEnvelopes?:number;partitionGroups?:number;sameWindowGroups?:number;wageAbsences?:DistinctWageAbsenceTrace;assumedUnidentifiedAbsenceDays?:number;independentService?:{screenGross:number;minimumWageTotal:number;days:number;additionalDays:number;overlapDays:number}[];monetaryCells:readonly AccountedMonetaryCell[];assumedOrdinaryFloor?:boolean;salary:number;bonus:number;originalBase:number;gross:number;afterContributions:number;records:number;days:number;overlapDays?:number;historicalCeiling?:number}
@@ -86,9 +86,9 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
     wages.some(w=>w.ekhoEvidence||absenceHint(w)||!emptyOrZero(w.unpaidDays)||!positiveMoney(w.paidPensionContribution))||
     absences.some(a=>a.ekhoEvidence||!ordinaryAbsenceKind(a)&&!unidentified.includes(a)))return;
   const monthlyFloor=monthlyFloorForSpecialPayments(review,year,insurance,wages,absences);
-  // The monthly path can coexist with a reconciled overlap in another year.
-  // Other preparation paths retain their existing service eligibility guard.
-  if(!monthlyFloor&&(review.serviceIssues.length&&!reconciledConcurrentService(review,true,true)))return;
+  // Disjoint annual proposals may rely on the final career service proof.
+  // Own-year EKHO overlaps retain their narrower eligibility checks.
+  if(!disjointYearServiceAvailable(review,year)&&!reconciledConcurrentService(review,true,true))return;
   const wageGroup=!monthlyFloor&&wages.length>=ordinaryInsurance.length?distinctOverlappingWages(year,ordinaryInsurance,wages,absences,false,ekhoInsurance.length===0):undefined;
   if(wages.length!==ordinaryInsurance.length&&!wageGroup&&!monthlyFloor)return;
   const allOrdered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));

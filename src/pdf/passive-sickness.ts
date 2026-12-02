@@ -1,3 +1,4 @@
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import {dailyCeiling} from '../historical.js';
 import type {PensionRow} from '../pension.js';
 import type {AnnualReview,RegistryReview,ReviewCode} from './annual-review.js';
@@ -19,7 +20,7 @@ export interface PassiveSicknessTrace {passiveDays:number; wageDays:number; expl
  * Do not adjudicate benefit entitlement or reconstruct historical pay. */
 export function passiveSickness(review:RegistryReview,entry:AnnualReview):{trace:PassiveSicknessTrace;row?:PensionRow}|undefined {
   const {year,issues}=entry;
-  if(year<1999||year>2011||!review.coverage||review.serviceIssues.length||review.layoutIssues.length||
+  if(year<1999||year>2011||!review.coverage||!disjointYearServiceAvailable(review,year)||review.layoutIssues.length||
     !issues.includes('passive-sickness-review')||issues.some(i=>!allowed.includes(i)))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   if(insurance.length!==entry.insuranceSources.length||earnings.length!==entry.sources.length||insurance.length>2||earnings.length>2)return;

@@ -1382,3 +1382,14 @@ Phase 318. The entire 18-fragment career remains withheld due to eight
 annual guards, not the global recognised-day proof. Retain all five legacy
 families and all prior frozen retirement observations; no retirement or
 release gate change in this phase.
+
+## Phase 318 — disjoint annual guard reconciliation
+
+The 16 remaining blocked pairs now prepare with the unchanged isolated annual
+rows, service traces and scope requirements. All 153 pairs and the complete
+18-fragment career calculate. Cooperative, mixed 1998 and JENYI sickness
+no longer reject a reconciled overlap in a different year. Keep all five
+remaining legacy families and original frozen retirement observations; the
+change concerns cross-year service diagnostics, not the legal scope or
+retirement of those families. Reassess whole-career compatibility before
+resuming the cooperative migration.

@@ -1,3 +1,4 @@
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import type {CalendarInterval} from '../divisor-days.js';
 import type {AnnualReview,RegistryReview} from './annual-review.js';
 import {sourceRecordsForYear,type SourceRecords} from './source-records.js';
@@ -20,7 +21,7 @@ export function withinCalendarYear(r:CalendarInterval,year:number):boolean {
  * legal eligibility test. Partial years use other preparation paths. */
 export function completeYearSources(review:RegistryReview,entry:AnnualReview):SourceRecords|undefined {
   const {year}=entry,from=`${year}-01-01`,to=`${year}-12-31`;
-  if(!review.coverage||review.layoutIssues.length||review.serviceIssues.length||entry.conditionalSources.length||
+  if(!review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year)||entry.conditionalSources.length||
     review.coverage.start>from||review.coverage.end<to||review.start<=to)return;
   const sources=sourceRecordsForYear(review,year);
   if(sources.insurance.length!==entry.insuranceSources.length||sources.earnings.length!==entry.sources.length||

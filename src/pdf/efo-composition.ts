@@ -8,7 +8,7 @@ import {distinctOverlappingWages,type DistinctWageAbsenceTrace} from './overlapp
 import {ordinaryDailyCeiling} from './ordinary-money.js';
 import {efoIntervalBaseCandidates} from './casual-employment-reference.js';
 import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision,type AccountedMonetaryCell} from './preparation-contracts.js';
-import {reconciledConcurrentService} from './concurrent-baseline.js';
+import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import type {PensionRow} from '../pension.js';
 
 export interface ComposedEfoTrace {
@@ -44,7 +44,7 @@ export function efoMonetaryComponent(r:EarningsRow):MonetaryDecision[]|undefined
 export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ComposedEfoTrace;scopes:AssumptionScope[]}|undefined {
   const {year,issues}=entry;
   const capped=year>=2010&&year<=2012;
-  if(year<2010||year>2026||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&(!reconciledConcurrentService(review,true,true,true)||review.concurrentService!.overlapYears.includes(year)))||entry.conditionalSources.length||
+  if(year<2010||year>2026||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year)||entry.conditionalSources.length||
     !issues.includes('casual-employment-unresolved')||issues.some(i=>!['casual-employment-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','unpaid-unmatched','partial-document-year','missing-earnings',...(capped?['mixed-ceiling']:[])].includes(i)))return;
   const {insurance,earnings}=sourceRecordsForYear(review,year),wages=earnings.filter(r=>r.category==='employee'),efo=earnings.filter(r=>r.category==='casual-employment');
   const {absences,unidentified}=ordinaryAbsenceRows(year,earnings);

@@ -1232,3 +1232,21 @@ fail their annual guards. The matrix is now 137 successful and 16 blocked
 pairs, and the complete 18-scenario career has only `unresolved-years`
 (1993, 1996, 1998, 2004, 2006, 2009, 2010 and 2016). Phase 318 must address
 these independent guards without authorising unresolved overlap years.
+
+## Phase 318 — shared disjoint-year service gate
+
+`service-reconciliation.ts` owns the existing concurrent service proof gate
+and the new `disjointYearServiceAvailable` predicate. Move the former without
+changing its historical and 2020 opt-ins; retain its compatibility export.
+A disjoint annual proposal can proceed when the career has no service issues,
+or when the final career gate's full reconciliation is available and the
+selected year is outside every overlap year. This is not a preparation or
+acceptance of the overlap itself. Use the same predicate for monthly floors,
+ordinary absences, overlapping wage reports, disjoint mandate and EKHO paths,
+EFO, benefits, historical reported bases and disjoint legacy scenarios, and
+associated research screens. Own-year overlap-specific checks and the final
+career gate still require supported, accepted annual overlap preparations.
+Do not remove the ordinary local source checks, infer missing service dates,
+or change the manual review flags. The original 153-pair audit now has full
+annual parity in every pair; all 18 fragments also calculate together.
+This is representative coverage, not an exhaustive cross-regime proof.
