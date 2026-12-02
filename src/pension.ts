@@ -15,6 +15,9 @@ function integer(n: number, min: number, max: number) {
   if (!Number.isSafeInteger(n)||n<min||n>max) throw new RangeError('Invalid integer input');
 }
 export interface Gap { start: string; end: string } // inclusive
+/** Classified actual earning days: distinct days within recognised unscaled
+ * service, before statutory supplementation. Unsupported exceptions require
+ * separate evidence and preparation, not a larger divisor here. */
 export type PensionRow = Omit<AnnualEarnings,'minimumWageSupplement'> & { gaps?: readonly Gap[] };
 export interface Pre1988Earnings { year: number; days: number; gross: number }
 export interface PensionInput {
@@ -80,6 +83,10 @@ export function calculatePension(input: PensionInput) {
     rows.set(row.year,row);
   }
   const actualDays=[...rows.values()].reduce((n,r)=>n+r.days,0);
+  // Actual insured earnings must fit within the recognised unscaled service.
+  // Neither proportional amount-service nor later statutory supplements are
+  // the measure for this consistency check.
+  if(actualDays>input.serviceDays) throw new RangeError('Actual earning days exceed recognised service days');
   let missing=Math.max(0,requiredDays-actualDays);
   const pre1988=[];
   const seen=new Set<number>();

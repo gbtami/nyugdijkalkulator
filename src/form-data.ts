@@ -166,7 +166,9 @@ export function toPensionInput(fields: FormFields): PensionInput {
   }
   if (!earnings.length) throw new FormError('Legalább egy kereseti évet töltsön ki.', 'regular-1988');
   const required = Math.ceil(Math.min(serviceDays, (Date.parse(fields.start) - Date.UTC(FIRST_YEAR, 0, 1)) / DAY) / 2);
-  if (earnings.reduce((n, r) => n + r.days, 0) < required) throw new FormError(`Legalább ${required} osztónap szükséges. A hiányzó keresetek pótlása ebben a felületben még nem érhető el.`, 'earnings');
+  const actualDays = earnings.reduce((n, r) => n + r.days, 0);
+  if (actualDays > serviceDays) throw new FormError(`A megadott ${actualDays} kereseti nap meghaladja a teljes, ${serviceDays} napos szolgálati időt. Ellenőrizze a szolgálati időt és az éves osztónapokat.`, 'years');
+  if (actualDays < required) throw new FormError(`Legalább ${required} osztónap szükséges. A hiányzó keresetek pótlása ebben a felületben még nem érhető el.`, 'earnings');
   if (!fields.confirmed) throw new FormError('Erősítse meg a tesztadatok és a számítás feltételeit.', 'confirmed');
   return {start: fields.start, historyConfirmed: true, serviceDays, amountServiceDays, pensionType: serviceDays >= 20 * 365 ? 'full' : 'partial', delayDays: 0, earnings};
 }

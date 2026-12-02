@@ -96,12 +96,13 @@ P0 recommendations before the local coverage checkpoint:
 | 336 | Monetary extraction audit | Complete |
 | 337 | Monetary-token ownership validation | Implemented for audited layouts |
 | 338 | Exact amount-service reporting | Implemented |
-| 339 | Manual ordinary service/earnings consistency | Pending |
+| 339 | Manual ordinary service/earnings consistency | Implemented |
 | 340 | Result completeness semantics | Pending |
 | 341 | P0 regression checkpoint | Pending |
 
-See [PDF-MONETARY-EXTRACTION-AUDIT](PDF-MONETARY-EXTRACTION-AUDIT.md)
-and [PDF-AMOUNT-SERVICE-REPORTING](PDF-AMOUNT-SERVICE-REPORTING.md).
+See [PDF-MONETARY-EXTRACTION-AUDIT](PDF-MONETARY-EXTRACTION-AUDIT.md),
+[PDF-AMOUNT-SERVICE-REPORTING](PDF-AMOUNT-SERVICE-REPORTING.md) and
+[ACTUAL-EARNINGS-SERVICE-CONSISTENCY](ACTUAL-EARNINGS-SERVICE-CONSISTENCY.md).
 These engineering fixes neither establish legal applicability of conditional
 service reductions nor change the public release gates.
 

@@ -53,7 +53,8 @@ test('historical combined cap is checked once across all components, not per com
 });
 const field=(c,capDays='')=>({kind:c.kind,gross:String(c.gross),paymentFrom:c.paymentFrom,paymentTo:c.paymentTo,capDays,confirmed:true});
 const row={year:2019,regular:'500000',bonus:'',exempt:'',days:'365',capConfirmed:false,ordinaryIncome:field(entrepreneur),additionalOrdinaryIncome:field(mandate)};
-const form=r=>({...demoFields(),years:'20',confirmed:true,rows:demoFields().rows.map(x=>x.year===r.year?r:x)});
+// The twenty complete 2006–2025 calendar years include five leap days.
+const form=(r,extraDays='5')=>({...demoFields(),years:'20',days:extraDays,confirmed:true,rows:demoFields().rows.map(x=>x.year===r.year?r:x)});
 test('two form slots flow through annual and final pension calculations',()=>{
  const input=toPensionInput(form(row)),r=input.earnings.find(r=>r.year===2019);
  assert.equal(r.ordinaryAggregationConfirmed,true);assert.deepEqual(r.ordinaryInsuredIncomes,[entrepreneur,mandate]);
@@ -70,8 +71,8 @@ test('second slot cannot bypass first slot or reuse a regime, confirmation or ce
 });
 test('historical form uses shared ceiling days from the first slot only',()=>{
  const r={...row,year:1998,days:'200',regular:'100000',ordinaryIncome:field(historical.ordinaryInsuredIncomes[0],'200'),additionalOrdinaryIncome:field(historical.ordinaryInsuredIncomes[1])};
- assert.equal(toPensionInput(form(r)).earnings.find(x=>x.year===1998).capDays,200);
- assert.throws(()=>toPensionInput(form({...r,additionalOrdinaryIncome:{...r.additionalOrdinaryIncome,capDays:'200'}})));
+ assert.equal(toPensionInput(form(r,'205')).earnings.find(x=>x.year===1998).capDays,200);
+ assert.throws(()=>toPensionInput(form({...r,additionalOrdinaryIncome:{...r.additionalOrdinaryIncome,capDays:'200'}},'205')));
 });
 const period={start:'2019-01-01',end:'2019-06-30',category:'self-employed'};
 const review=()=>reviewRegistry({issues:[],insurance:[{...period,page:1,serial:1,recognisedDays:181}],earnings:[{...period,page:2,serial:1,regular:null,bonus:null,profitShare:null,exemptRegular:null,exemptBonus:null,contributionBase:1000000,unpaidDays:null,paidPensionContribution:null}],serviceStatements:[{start:'2019-01-01',end:'2019-12-31',years:0,days:181}]},'2026-12-01');
