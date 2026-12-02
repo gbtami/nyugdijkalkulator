@@ -104,6 +104,7 @@ P0 recommendations before the local coverage checkpoint:
 | 344 | Residual contribution-reference and independent wage/ceiling investigation | Diagnostic implemented; preparation expansion requires evidence |
 | 345 | Review local coverage and residual evidence; retain unsupported-case guards | Assessment complete on available local reports; no preparation expansion |
 | 346 | Reopen applicant coverage research; following-year arithmetic reference | Diagnostic only |
+| 347 | Disjoint historical unemployment and wage evidence audit | Diagnostic only; see [audit](HISTORICAL-BENEFIT-COMPOSITION-AUDIT.md) |
 | Next | Reusable historical benefit, agricultural cooperative and mixed-regime preparation | Evidence-dependent |
 | Later | Development-preview documentation and release assessment | Deferred |
 
