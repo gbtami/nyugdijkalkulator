@@ -1456,3 +1456,20 @@ separate. The old year/rule acceptance is retired. Private simplified export
 requires the issued scope; the year-only CLI is no longer sufficient. See
 PRIMARY-OCCUPATION Phase 323. Three of the original ten legacy families remain:
 `mixed-1998`, `jenyi-sickness`, `missing-earnings`. No evidence or release change.
+
+## Phase 324 — mixed 1998 compatibility inventory
+
+Freeze 358 labelled observations of the unchanged Phase 323 mixed 1998
+wage/mandate/GYES adapter: 102 supported annual proposals (one with a
+separately blocked career), 30 malformed-reference acceptances, five
+contradictory cooperative subtype acceptances, and 221 without a proposal.
+The 35 defective acceptances should be rejected, not preserved. See
+CONCURRENT-CONTRIBUTIONS Phase 324 for frozen annual rows, both pension
+modes, research GYES alternatives, cap boundary and private export behaviour.
+The next component must account for all 28 monetary cells and retain the
+separate aggregate cap reduction, benefit exclusion, service and divisor;
+never invent an allocation of clipped money. A one-forint clip disables the
+conditional detailed mandate rate and historical included GYES reference.
+Preserve the favourable research unknown state and require all five source
+references in an issued scope. No runtime, legal evidence or release change;
+three legacy assumption families remain.

@@ -734,3 +734,81 @@ row. No clipping, redistribution, invented payment dates or inversion of
 paid contribution amounts. A genuinely corroborated eligible-base field
 or a verified settlement example may justify a narrower future rule.
 See EKHO and LEGACY-RETIREMENT Phase 307 for the five synthetic conflicts.
+
+## Phase 324 — mixed 1998 compatibility inventory before retirement
+
+Audit only: retain the Phase 108/114 conditional adapter and all legal evidence
+classifications. `tests/pdf-estimate-mixed-1998-audit.test.mjs` and the immutable
+`phase-324-mixed-1998-observations.json` fixture capture 358 labelled synthetic
+observations of the Phase 323 code. These are software observations, not
+independent award validation or unique authentic histories. The fixture records
+annual proposals, automatic/legacy outcomes, source-scope validity, three
+potential concurrent-component alternatives, and (where the career calculates)
+annual netting, final pension, detailed decisions, historical GYES references
+and the annual favourable upper-bound status. No tested proposal has a
+replacement among those three components. Preserve the observed data rather
+than regenerating it from the migrated implementation.
+
+| Observation class | Count |
+| --- | ---: |
+| Supported annual proposal | 102 |
+| Accepted malformed source references | 30 |
+| Accepted contradictory cooperative subtype hints | 5 |
+| No legacy proposal | 221 |
+| Total | 358 |
+
+One supported annual proposal coexists with a separately unresolved year,
+leaving 101 supported complete careers. Close the 35 defective acceptances in
+Phase 325; they are not compatibility requirements. The old adapter already
+rejects absent, zero, negative, fractional or over-10^12 positive-required
+money fields, including reported pension contributions. Explicit zero in an
+otherwise absent optional monetary field remains admissible. A positive
+ordinary insurance ten-hour-workday count is rejected by annual review; an
+explicit zero does not prevent the original proposal. Do not infer a rate
+from the reported contribution amounts or assert that the hypothetical shared
+ceiling is the actual payroll settlement.
+
+The original fictional case has one fully recognised employee insurance row
+and four earnings rows. The two GYES rows contain 60,000 and 45,000 HUF of
+excluded benefit base (120 + 92 days); wages 300,000 HUF (153 days); the
+80,000 HUF mandate is wholly contained in wages (5 days). All 365 recognised
+service days remain; use only 153 wage days once as divisor and ceiling days.
+The 28 monetary cells need complete accounting: wage regular and mandate base
+as eligible regular income before the shared cap; benefit bases as exclusions;
+paid contributions as corroboration; absent/zero cells explicitly represented.
+Use one separate aggregate reduction, not a fictional allocation to wage or
+mandate, and do not subtract excluded benefit money twice. The sum of the
+eligible annual regular amount and aggregate reduction must equal the two
+pre-cap eligible bases. Require an exact issued scope covering the insurance
+and all four earnings records. Retain the current implementation boundary
+(1998, original supported geometry), not a newly inferred legal restriction.
+
+Frozen checks for the original geometry: recognised and amount service both
+7,670 career days; divisor 7,458 career days (153 in 1998); 656,370 HUF ceiling.
+Each mode continues to exclude GYES, which is deferred for favourable research.
+
+| Mandate base | Eligible gross | Cap reduction | Simplified annual net / final | Detailed annual net / final | Hypothetical included GYES annual net |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 80,000 | 380,000 | 0 | 265,689 / 285,105 | 266,442 / 285,120 | 390,268 |
+| 356,370 | 656,370 | 0 | 415,574 / 288,045 | 418,768 / 288,110 | 558,892 |
+| 356,371 | 656,370 | 1 | 415,574 / 288,045 | 415,574 / 288,045 | unavailable |
+| 500,000 | 656,370 | 143,630 | 415,574 / 288,045 | 415,574 / 288,045 | unavailable |
+
+The existing conditional detailed 10% mandate refinement applies at equality
+but not after even one forint of clipping; no supported cap allocation is
+known. The included historical GYES reference is likewise withheld after
+clipping, and the favourable upper-bound gross becomes unknown. Unclipped
+cases may also fail the independent GYES research constraints; do not make
+availability unconditional. Neither research reference nor upper bound is a
+selected pension. Preserve the explicit detailed fallback, deferred benefit
+list, upper-bound unknown state, and the original tax/valorisation arithmetic.
+
+The existing private MÁK export accepts the exact legacy year list and not the
+old scoped-only acceptance (although that scope authorizes preparation).
+Preserve the supported private simplified export with the new exact issued
+scope, not a silent legacy year-to-scope conversion. Hypothetical coverage
+and an unrelated reconciled 2019 concurrent-service interval are also tested.
+No runtime or legal change; no new authentic or independent validation, and no
+public release gate change. Historical payment dates, insurance eligibility,
+weekly-hours exemption, actual cap settlement and favourable GYES eligibility
+remain unresolved as in ORD-34/36 and FAV-09.
