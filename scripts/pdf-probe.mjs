@@ -8,7 +8,7 @@ import { reviewRegistry } from '../dist/pdf/annual-review.js';
 import { blockedYearProbe } from '../dist/pdf/probe-details.js';
 import { privateMakFill } from './pdf-mak-fill.mjs';
 import { privateModeComparison } from './pdf-mode-comparison.mjs';
-import { coverageAudit } from './pdf-coverage-audit.mjs';
+import { coverageAudit, residualBlockerAudit } from './pdf-coverage-audit.mjs';
 import { positionRegistryPage } from '../dist/pdf/text-layer.js';
 
 let loadingTask;
@@ -25,8 +25,10 @@ try {
   if(privateOutput&&(args.length!==1||args[0].startsWith('--confirm-years=')))throw Error('usage');
   const detailed=process.argv.length===4&&process.argv[2]==='--blocked-years';
   const audit=process.argv.length===4&&process.argv[2]==='--coverage-audit';
-  if (!privateOutput&&process.argv.length !== 3&&!detailed&&!audit) throw Error('usage');
-  const path=privateOutput?args[0]:process.argv[detailed||audit?3:2];
+  const residual=process.argv[2]==='--residual-blockers';
+  if(residual&&process.argv.length!==4)throw Error('usage');
+  if (!privateOutput&&process.argv.length !== 3&&!detailed&&!audit&&!residual) throw Error('usage');
+  const path=privateOutput?args[0]:process.argv[detailed||audit||residual?3:2];
   stage='file lookup';
   const info=await stat(path);
   stage='file limits';
@@ -71,9 +73,9 @@ try {
     const comparison=privateModeComparison(review);
     console.error('PRIVATE financial comparison: keep this output local; do not share, log or commit it. Conditional results are not independently validated.');
     console.log(JSON.stringify(comparison,null,2));
-  } else if(audit) {
-    stage='coverage audit';
-    console.log(JSON.stringify(coverageAudit(review),null,2));
+  } else if(audit||residual) {
+    stage=residual?'residual blocker audit':'coverage audit';
+    console.log(JSON.stringify(residual?residualBlockerAudit(review):coverageAudit(review),null,2));
     if(result.issues.length) process.exitCode=1;
   } else {
     stage='annual diagnostics';

@@ -219,6 +219,35 @@ Check `detailedStatus` separately. No document-derived fixtures or amounts
 are emitted or saved. The aggregate categories can still be sensitive;
 review locally and share only voluntarily selected non-identifying summaries.
 
+### Phase 343 — Residual annual blocker diagnostics
+
+Run `npm run --silent pdf:probe -- --residual-blockers /absolute/path/to/document.pdf`
+for an individual local statement. This opt-in mode returns exactly the
+`--coverage-audit` summary plus a `residualYears` array: the existing
+amount-free blocked-year projection of **only** the unavailable annual
+outcomes from the same hypothetical conditional calculation. It does not
+filter the automatic projection or repeat proposal selection with a different
+priority. Optional alternatives for already prepared years are not selected.
+The existing `--coverage-audit` and `--blocked-years` output formats remain
+unchanged.
+
+Each residual year additionally reports `hypotheticalProposalKind` (the
+first-match family attempted by the coverage audit, or null if none was
+selected). This is not a diagnosis of the first failed guard, an issued
+confirmation token, or proof that no other conceivable rule could apply.
+Annual issues may overlap. An empty `residualYears` array is not sufficient
+to establish calculation availability: inspect `allExistingScenarios.status`
+and `blockers`, e.g. for insufficient whole-career coverage. Structural
+extraction failures retain their blockers and nonzero CLI exit status.
+
+As with `--blocked-years`, exact calendar years, category/benefit hints,
+field presence and relative interval geometry can reveal private history.
+The report contains no amounts, exact dates, actual day counts, raw labels,
+source identifiers, confirmation scopes or pension results. Keep full
+reports local, outside Git, and share only voluntarily chosen non-identifying
+summaries if needed. No authentic-document data is needed in tests. No
+preparation, consent or release gate changes.
+
 Phase 252: `ekhoRatioCheck` now covers 2006–2026, using 4% for 2006–07
 and 3.9% from 2008; `ekhoFullRateCheck` retains 15%. These are amount-free
 corroboration categories, not a mapping of actual contribution semantics.

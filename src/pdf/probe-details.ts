@@ -7,7 +7,7 @@ import {hasStandardOtherWorkContribution} from './other-work-composition.js';
 import type {RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow,InsuranceRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
-import {prepareSimplifiedPdf} from './simplified-estimate.js';
+import {prepareSimplifiedPdf,type BaselineYear} from './simplified-estimate.js';
 import {dailyCeiling} from '../historical.js';
 import {FIRST_YEAR} from '../form-data.js';
 import {reconciledConcurrentService} from './concurrent-baseline.js';
@@ -225,7 +225,14 @@ export function blockedYearProbe(review:RegistryReview) {
     // only whether the already prepared rows suffice for the coverage threshold.
     preparedRowsMeetHalfCoverage:coverageKnown?days>=Math.ceil(Math.min(period,service!)/2):null,
     blockers:preparation.status==='unavailable'?preparation.blockers:[],
-    years:preparation.years.filter(y=>y.status==='unavailable').map(y=>{
+    years:unavailableYearDetails(review,preparation.years)};
+}
+
+/** Shared amount-free projection of the actual unavailable annual outcomes.
+ * The caller determines which preparation run to describe; discovery here
+ * never grants consent or chooses an alternative. */
+export function unavailableYearDetails(review:RegistryReview,years:readonly BaselineYear[]) {
+  return years.filter(y=>y.status==='unavailable').map(y=>{
       const {insurance,earnings}=sourceRecordsForYear(review,y.year);
       const checks=soleProprietorChecks(y.year,insurance,earnings);
       const absenceRecognition=absenceRecognitionCheck(y.year,insurance,earnings);
@@ -264,5 +271,5 @@ export function blockedYearProbe(review:RegistryReview) {
           // Array order corresponds to the insurance array, not PDF serials.
           relationToInsurance:insurance.map(i=>relation(e,i)),
           ...(ekhoRatioCheck(e,y.year)!==undefined?{ekhoRatioCheck:ekhoRatioCheck(e,y.year),ekhoFullRateCheck:ekhoRatioCheck(e,y.year,150n)}:{})};})};
-    })};
+    });
 }

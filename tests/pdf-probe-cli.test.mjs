@@ -42,3 +42,9 @@ test('coverage audit CLI rejects missing and excess paths without printing priva
   failure(['--coverage-audit','FICTIONAL_PRIVATE_missing.pdf'],'file lookup');
   failure(['--coverage-audit','FICTIONAL_PRIVATE_one.pdf','FICTIONAL_PRIVATE_two.pdf'],'arguments');
 });
+
+test('residual blocker CLI requires one path and does not echo private paths',()=>{
+  failure(['--residual-blockers'],'arguments');
+  failure(['--residual-blockers','FICTIONAL_PRIVATE_missing.pdf'],'file lookup');
+  failure(['--residual-blockers','FICTIONAL_PRIVATE_one.pdf','FICTIONAL_PRIVATE_two.pdf'],'arguments');
+});

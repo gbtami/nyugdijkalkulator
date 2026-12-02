@@ -3,6 +3,7 @@ import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js
 // Local development coverage audit, not a financial export or approval to
 // accept assumptions. Evaluate the existing engine without changing its inputs.
 import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
+import {unavailableYearDetails} from '../dist/pdf/probe-details.js';
 
 function summarize(estimate) {
   const blocked=estimate.years.filter(y=>y.status==='unavailable');
@@ -24,13 +25,14 @@ function summarize(estimate) {
   };
 }
 
-export function coverageAudit(review) {
+function runCoverageAudit(review,includeResidualDetails) {
   const automatic=estimatePdfComparison(review);
   const unavailable=automatic.years.filter(y=>y.status==='unavailable').map(y=>y.year);
   // This is a hypothetical engine run, not acceptance by an applicant. Only
   // existing guarded scenarios can consume these years; unsupported ones stay
-  // blocked. No results/years are persisted or returned beyond the summary.
+  // blocked. Only the opted-in amount-free residual projection includes years.
   const confirmations=[];
+  const attemptedKinds=new Map();
   for(const year of unavailable) {
     const entry=review.years.find(e=>e.year===year);
     if(!entry)continue;
@@ -41,10 +43,25 @@ export function coverageAudit(review) {
       const proposal=inventory.get(kind);
       if(!proposal)continue;
       confirmations.push(...proposal.scopes.map(s=>confirmPreparationAssumption(review,s)));
+      attemptedKinds.set(year,kind);
       break;
     }
   }
   const conditional=unavailable.length?estimatePdfComparison(review,{confirmations}):automatic;
-  return {automatic:summarize(automatic),allExistingScenarios:summarize(conditional),
+  const summary={automatic:summarize(automatic),allExistingScenarios:summarize(conditional),
     newlyPreparedYearCount:unavailable.length-conditional.years.filter(y=>y.status==='unavailable').length};
+  if(!includeResidualDetails)return summary;
+  return {...summary,residualYears:unavailableYearDetails(review,conditional.years).map(year=>({
+    ...year,hypotheticalProposalKind:attemptedKinds.get(year.year)??null,
+  }))};
+}
+
+export function coverageAudit(review) {
+  return runCoverageAudit(review,false);
+}
+
+// Opt-in local investigation only. Use the same conditional run, not a
+// second selection policy or an automatic probe filtered by year number.
+export function residualBlockerAudit(review) {
+  return runCoverageAudit(review,true);
 }

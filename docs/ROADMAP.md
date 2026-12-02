@@ -99,8 +99,11 @@ P0 recommendations before the local coverage checkpoint:
 | 339 | Manual ordinary service/earnings consistency | Implemented |
 | 340 | Result completeness semantics | Implemented |
 | 341 | P0 regression checkpoint | Complete within audited scope |
-| 342 | Private authentic PDF coverage assessment | Next |
-| 343 | Development-preview documentation and release assessment | Pending |
+| 342 | Private authentic PDF coverage assessment | Local checkpoint completed |
+| 343 | Residual annual blocker diagnostics | Implemented |
+| 344 | Evidence-backed preparation improvements | If justified |
+| 345 | Local coverage reassessment | Pending |
+| 346 | Development-preview documentation and release assessment | Pending |
 
 See [PDF-MONETARY-EXTRACTION-AUDIT](PDF-MONETARY-EXTRACTION-AUDIT.md),
 [PDF-AMOUNT-SERVICE-REPORTING](PDF-AMOUNT-SERVICE-REPORTING.md) and
@@ -120,7 +123,8 @@ Before assessing v0.2.0 as a **development preview**:
    classes, service/coverage failures and deferred favourable decisions.
    Do not commit PDF-derived observations or share private details. A
    hypothetical result is not applicant consent or independent validation.
-2. Investigate remaining applicant-relevant blockers only where evidence
+2. Use the opt-in `--residual-blockers` probe (see [PDF-IMPORT](PDF-IMPORT.md))
+   to investigate remaining applicant-relevant blockers only where evidence
    supports an actual improvement. Review the grouped UI blocker policy
    separately; do not broaden legal eligibility or invent missing inputs.
 3. Review current documentation, local packaging and synthetic smoke tests;
