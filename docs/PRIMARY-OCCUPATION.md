@@ -596,3 +596,29 @@ remain refused. Preserve unrelated-year reconciled overlaps and ordinary
 JENYI. Actual primary occupation, sickness field semantics, historical
 monthly settlement and independent validation remain open. The 1993
 restriction is an implementation boundary, not a legal restriction.
+
+## Phase 327 — scoped JENYI sickness preparation
+
+`composedJenyiSicknessPreparation` replaces the legacy 1993 sickness
+adapter. The issued scope is `composed-jenyi-sickness-netting`, covering
+one fully recognised insurance record, the salary record and all sickness
+records (including variable absence counts). Year lists, the old rule and
+`legacyYears` no longer authorize this preparation. The ordinary JENYI
+baseline is unchanged. The ledger accounts for seven cells per earnings
+record, preserving null/zero distinctions; salary and bonus retain their
+split, and paid contributions are corroboration only. Sickness records
+must still have no nonzero money. The trace separately records recognised
+service in 1993, assumed sickness days and the row's earnings divisor.
+The conditional 12% deduction and hybrid aggregate cap are unchanged;
+no ceiling excess is clipped or allocated. The detailed plan retains
+its explicit simplified fallback. The frozen Phase 326 observations
+remain unchanged and all 108 valid proposals retain their original rows
+and legacy trace fields; the 107 complete careers retain both full annual
+calculation traces and pension amounts. The 24 malformed source references
+and four conflicting cooperative subtype hints no longer produce proposals.
+Private mode comparison accepts exact issued scope, including an independently
+confirmed legacy missing-earnings year; it rejects year-only selection and
+unused or duplicate confirmations. Private official-form export is still
+refused for this component. Primary occupation, actual historical monthly
+settlement and independent award validation remain open. No legal evidence
+or public release gate changes.

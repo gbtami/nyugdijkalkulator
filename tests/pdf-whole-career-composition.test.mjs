@@ -1,3 +1,4 @@
+import {composedJenyiSicknessPreparation} from '../dist/pdf/jenyi-baseline.js';
 import {composedMixed1998Preparation} from '../dist/pdf/mixed-1998.js';
 import {composedCooperativePreparation} from '../dist/pdf/cooperative-scenario.js';
 import test from 'node:test';
@@ -44,7 +45,7 @@ function longTermOverlap() {
   l.earnings.push(m,w);l.insurance.push(insurance(m,{category:m.category}),insurance(w));return l;
 }
 const originalCases=[
-  ['jenyi',1993,jenyiSickness1993Career,'jenyi-sickness'],
+  ['jenyi',1993,jenyiSickness1993Career,composedJenyiSicknessPreparation],
   ['cooperative',1996,()=>cooperativeCareer(1996),composedCooperativePreparation],
   ['mixed-1998',1998,mixed1998History,composedMixed1998Preparation],
   ['mandate-absence',2004,partialMandateCareer,composedMandatePreparation],

@@ -9,7 +9,7 @@ import {efoReferenceRegime} from './casual-employment-reference.js';
 import {composedEfoPreparation} from './efo-composition.js';
 import {cappedOrdinaryAbsenceScope,ordinaryAbsenceScope,ordinaryAbsencePreparation,ordinaryAbsenceKind,unidentifiedAbsenceCandidate} from './ordinary-absence.js';
 import {composedCooperativePreparation} from './cooperative-scenario.js';
-import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
+import {composedJenyiSicknessPreparation} from './jenyi-baseline.js';
 import {hasStandardOtherWorkContribution} from './other-work-composition.js';
 import {composedMixed1998Preparation} from './mixed-1998.js';
 import {composedSequential1996Preparation} from './sequential-1996.js';
@@ -246,7 +246,7 @@ export function blockedYearProbe(review:RegistryReview) {
       const mixedEkho=entry?.issues.includes('ekho-unresolved')?composedMixedRegimePreparation(review,entry):undefined;
       const ekhoCheck=composedEkho||mixedEkho?'available':'composed-evidence-unresolved';
       let jenyiCheck='available';
-      const jenyi=y.year===1993&&entry?jenyi1993SicknessScenario(review,entry,reason=>{jenyiCheck=reason;}):undefined;
+      const jenyi=y.year===1993&&entry?composedJenyiSicknessPreparation(review,entry,reason=>{jenyiCheck=reason;}):undefined;
       const cappedAbsence=entry&&y.year>=1992&&y.year<=2012?ordinaryAbsencePreparation(review,entry):undefined;
       const cappedAbsenceInfo=cappedAbsence&&cappedAbsence.status!=='not-applicable'?{cappedOrdinaryAbsenceAvailable:!!(entry&&cappedOrdinaryAbsenceScope(review,entry)),cappedOrdinaryAbsenceCheck:cappedAbsence.status==='unresolved'?cappedAbsence.reason:'scoped-confirmation-required'}:{};
       const modernAbsence=entry&&y.year>=2020?ordinaryAbsencePreparation(review,entry):undefined;

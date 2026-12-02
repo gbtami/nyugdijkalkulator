@@ -7,7 +7,7 @@ import {composedEfoPreparation} from './efo-composition.js';
 import {ordinaryAbsenceScope,unidentifiedAbsenceRule} from './ordinary-absence.js';
 import {confirmPreparationAssumption,type AssumptionConfirmation,type AssumptionScope,type PreparationAcceptance} from './preparation-contracts.js';
 import {composedCooperativePreparation} from './cooperative-scenario.js';
-import {jenyi1993SicknessScenario} from './jenyi-baseline.js';
+import {composedJenyiSicknessPreparation} from './jenyi-baseline.js';
 import {forecastEmploymentWindow,recentEmploymentWindow,type RecentEmploymentPeriod} from './recent-employment.js';
 import {composedMixed1998Preparation} from './mixed-1998.js';
 import {composedSequential1996Preparation} from './sequential-1996.js';
@@ -272,10 +272,11 @@ export function renderBaseline(review:RegistryReview,confirmedScenarioYears:read
       offerComponents(entry.year,explanation,[cappedScope]);
       scenarioActions.append(el('p',`${entry.year}: ${explanation}`),button(cappedScope.rule===unidentifiedAbsenceRule?`${entry.year}: nem azonosított távollét – feltételes számítás`:cappedScope.rule==='modern-ordinary-absence'?`${entry.year}: távollét és járulékalap – feltételes számítás`:`${entry.year}: távollét és történeti plafon – feltételes számítás`,()=>showScenario(confirmedScenarioYears,[...confirmedComponents,confirmPreparationAssumption(review,cappedScope)])));
     }
-    if(source&&jenyi1993SicknessScenario(review,source)) {
-      const explanation='A JENYI keresetet és jutalmat főfoglalkozású munkabérnek, a táppénzes napokat kereset nélkülinek tekintjük. Az elismert szolgálati idő nem változik; a csökkentett történeti plafon feltételezett. Részleges januári vagy februári hónapnál szigorúbb összesített plafonellenőrzést használunk; a havi elszámolás nem ismert.';
-      offerLegacy(entry.year,explanation);
-      scenarioActions.append(el('p',`1993: ${explanation}`),button('1993: JENYI és táppénz feltételes számítása',()=>showScenario([...confirmedScenarioYears,entry.year].sort((a,b)=>a-b))));
+    const jenyi=source?composedJenyiSicknessPreparation(review,source):undefined;
+    if(jenyi) {
+      const explanation='A JENYI keresetet és jutalmat főfoglalkozású munkabérnek, a táppénzes napokat kereset nélkülinek tekintjük. Az elismert szolgálati idő nem változik; a csökkentett történeti plafon feltételezett. Részleges januári vagy februári hónapnál szigorúbb összesített plafonellenőrzést használunk; a havi elszámolás nem ismert. A közölt befizetett járulék csak ellenőrző adat; a számított levonás mindkét módban feltételesen 12%. Plafont meghaladó keresetnél nincs automatikus csökkentés.';
+      offerComponents(entry.year,explanation,jenyi.scopes);
+      scenarioActions.append(el('p',`1993: ${explanation}`),button('1993: JENYI és táppénz feltételes számítása',()=>showScenario(confirmedScenarioYears,[...confirmedComponents,...jenyi.scopes.map(s=>confirmPreparationAssumption(review,s))])));
     }
     const cooperative=source?composedCooperativePreparation(review,source):undefined;
     if(cooperative) {

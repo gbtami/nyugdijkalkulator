@@ -15,7 +15,6 @@ import {
   ekhoCareer,
   ekhoLeaveCareer,
   get,
-  jenyiSickness1993Career,
   missingWageHistory,
   mixed2010UnexplainedCareer,
   mixedEkho2011Career,
@@ -82,21 +81,6 @@ test('legacy retirement audit: newly composed concurrent-mandate case 2010 resid
   const r=get(mixed2010UnexplainedCareer()),{old,next}=auditComparable(r,2010,'concurrent-mandate',frozenMandateObservation,composedMandatePreparation);
   assert.equal(old.trace.unexplainedExcludedDays,next.trace.unexplainedExcludedDays);
   assert.equal(old.trace.annualLimit,next.trace.historicalCeiling);
-});
-
-// These families are outside the current general components. Check all
-// remaining LegacyAssumptionRule values, not just the monetary families.
-for(const [y,rule,fixture,status] of [
-  [1993,'jenyi-sickness',jenyiSickness1993Career,'jenyi-baseline'],
-])test(`legacy retirement audit: preserve ${rule} ${y}`,()=>{
-  const r=get(fixture()),entry=year(r,y),scope=legacyAuditScope(r,y,rule);
-  for(const prepare of [composedEfoPreparation,composedEkhoPreparation,composedMandatePreparation,composedMixedRegimePreparation])assert.equal(prepare(r,entry),undefined);
-  assert.notEqual(ordinaryAbsencePreparation(r,entry).status,'prepared');
-  assert.equal(year(prepareSimplifiedPdf(r),y).status,'unavailable');
-  const p=prepareSimplifiedPdf(r,accepted(r,scope));
-  assert.equal(p.status,'prepared');assert.equal(year(p,y).status,status);
-  assert.equal(estimatePdfComparison(r,accepted(r,scope)).status,'calculated');
-  assert.equal(year(prepareSimplifiedPdf(r,accepted(r,{...scope,rule:'composed-efo-netting'})),y).status,'unavailable');
 });
 
 test('legacy retirement audit: missing earnings is not an empty monetary ledger',()=>{

@@ -1,3 +1,4 @@
+import {composedJenyiSicknessPreparation} from '../dist/pdf/jenyi-baseline.js';
 import {composedMixed1998Preparation} from '../dist/pdf/mixed-1998.js';
 import {composedSequential1996Preparation} from '../dist/pdf/sequential-1996.js';
 import {composedCooperativePreparation} from '../dist/pdf/cooperative-scenario.js';
@@ -51,6 +52,7 @@ export function coverageAudit(review) {
     const cooperative=entry?composedCooperativePreparation(review,entry):undefined;
     const sequential=entry?composedSequential1996Preparation(review,entry):undefined;
     const mixed1998=entry?composedMixed1998Preparation(review,entry):undefined;
+    const jenyi=entry?composedJenyiSicknessPreparation(review,entry):undefined;
     const monthly=entry?monthlyFloorPreparation(review,entry):undefined;
     if(monthly)confirmations.push(confirmPreparationAssumption(review,monthly.scope));
     else if(mixed)confirmations.push(...mixed.scopes.map(s=>confirmPreparationAssumption(review,s)));
@@ -61,6 +63,7 @@ export function coverageAudit(review) {
     else if(cooperative)confirmations.push(...cooperative.scopes.map(s=>confirmPreparationAssumption(review,s)));
     else if(sequential)confirmations.push(...sequential.scopes.map(s=>confirmPreparationAssumption(review,s)));
     else if(mixed1998)confirmations.push(...mixed1998.scopes.map(s=>confirmPreparationAssumption(review,s)));
+    else if(jenyi)confirmations.push(...jenyi.scopes.map(s=>confirmPreparationAssumption(review,s)));
     else if(scope)confirmations.push(confirmPreparationAssumption(review,scope));else legacyYears.push(year);
   }
   const conditional=unavailable.length?estimatePdfComparison(review,{legacyYears,confirmations}):automatic;

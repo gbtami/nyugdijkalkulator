@@ -1501,3 +1501,17 @@ modes. Preserve the explicit detailed fallback, private comparison with
 issued consent after migration and the existing private official-form
 export refusal. No production calculation, legal evidence or release gate
 change; two legacy families remain.
+
+## Phase 327 — retire JENYI sickness year acceptance
+
+The new `composed-jenyi-sickness-netting` scope covers the insurance,
+salary and every sickness record. Retain all 108 supported Phase 326
+proposals and frozen results for 107 complete careers. Reject all 28
+malformed-reference/subtype acceptances; preserve the 206 non-proposals,
+including independent automatic ordinary JENYI. Account for all seven
+monetary cells per earnings record, retain recognised service and the
+conditional hybrid ceiling screen, and reject excess rather than clip it.
+Private mode comparison requires the issued component scope; private MÁK
+form export remains refused. See PRIMARY-OCCUPATION Phase 327.
+Only `missing-earnings` remains of the original ten legacy families. No
+legal evidence or release gate change.

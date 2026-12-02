@@ -22,7 +22,7 @@ import {fullYearSickness,type FullYearSicknessTrace} from './full-year-sickness.
 import {partialInsuranceBaseline,type PartialInsuranceTrace} from './partial-insurance-baseline.js';
 import {assumedSequentialWageMandateService,type SequentialServiceTrace,assumedMandateService,assumedContributionFloor,assumedProportionalService,type ContributionFloorTrace,type ProportionalServiceTrace} from './proportional-service.js';
 import {sourceRecordsForYear} from './source-records.js';
-import {jenyiBaseline,jenyi1993SicknessScenario,type JenyiBaselineTrace} from './jenyi-baseline.js';
+import {jenyiBaseline,composedJenyiSicknessPreparation,type JenyiBaselineTrace} from './jenyi-baseline.js';
 import {compareAssumedBenefit} from '../favourable.js';
 import {benefitBaseline,historicalBenefitOnly,type BenefitBaselineTrace} from './benefit-baseline.js';
 import {calculateEstimates, type DetailedYearPlan} from '../estimates.js';
@@ -193,7 +193,8 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     const sequentialWageMandate=sequentialWageMandateBaseline(review,entry);
     const base=reportedBaseBaseline(review,entry);
     const benefit=benefitBaseline(review,entry)??historicalBenefitOnly(review,entry);
-    const jenyi=jenyiBaseline(review,entry)??(legacyAssumptionAccepted(review,year,'jenyi-sickness',acceptance)?jenyi1993SicknessScenario(review,entry):undefined);
+    const scopedJenyi='confirmations' in acceptance?composedJenyiSicknessPreparation(review,entry):undefined;
+    const jenyi=jenyiBaseline(review,entry)??(scopedJenyi&&'confirmations' in acceptance&&missingPreparationAssumptions(review,scopedJenyi.scopes,acceptance).length===0?{row:scopedJenyi.row,trace:scopedJenyi.trace}:undefined);
     if(concurrent) {
       years.push({year,status:'concurrent-baseline',...concurrent});
     } else if(reconciled&&review.concurrentService!.overlapYears.includes(year)) {

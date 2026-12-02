@@ -1630,3 +1630,10 @@ pension checkpoints, including the hybrid ceiling transition, exact/excess
 boundaries, both modes, ordinary JENYI fallback and private export refusal.
 Identify 28 defective acceptances for the next scoped migration. No runtime,
 evidence or release gate change.
+
+Phase 327: migrate JENYI sickness to source-scoped consent and a complete
+variable-size monetary ledger. Preserve 108 supported proposals and both
+modes for 107 complete careers; reject 28 defective acceptances, retain
+ordinary JENYI and the hybrid ceiling screen. Update UI, probe and private
+comparison; retain official-form export refusal. Only missing earnings
+remains a legacy assumption family. No evidence or release gate change.

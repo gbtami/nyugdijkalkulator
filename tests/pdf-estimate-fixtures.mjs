@@ -1,3 +1,4 @@
+import {composedJenyiSicknessPreparation} from '../dist/pdf/jenyi-baseline.js';
 import {composedMixed1998Preparation} from '../dist/pdf/mixed-1998.js';
 import {composedSequential1996Preparation} from '../dist/pdf/sequential-1996.js';
 // Shared synthetic histories and preparation helpers. No tests are registered here.
@@ -796,4 +797,9 @@ export function crossSpecialAbsenceCareer(y,family,kind='leave') {
   }
   for(const e of l.earnings.filter(e=>['contractor','ekho'].includes(e.category)))Object.assign(e,{start:`${y}-06-20`,end:`${y}-07-10`,...(e.category==='ekho'?{contributionBase:200000,paidPensionContribution:y<=2007?8000:7800}:{})});
   resetComposedService(l);return l;
+}
+
+export function jenyiSicknessConfirmation(r) {
+  const entry=year(r,1993),c=entry?composedJenyiSicknessPreparation(r,entry):undefined;
+  return accepted(r,...(c?.scopes??[]));
 }
