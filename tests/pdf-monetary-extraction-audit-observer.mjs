@@ -3,7 +3,7 @@ import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {positionRegistryPage} from '../dist/pdf/text-layer.js';
 import {extractRegistryLayout} from '../dist/pdf/registry-layout.js';
 import {reviewRegistry} from '../dist/pdf/annual-review.js';
-import {estimatePdfComparison,estimateSimplifiedPdf,prepareSimplifiedPdf} from '../dist/pdf/simplified-estimate.js';
+import {estimatePdfComparison,estimateSimplifiedPdf,prepareSimplifiedPdf,estimateSupplementedPdf} from '../dist/pdf/simplified-estimate.js';
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
 import {coverageAudit} from '../scripts/pdf-coverage-audit.mjs';
@@ -52,10 +52,14 @@ export async function observeMonetaryExtraction(fixture){
       for(const estimate of [simple,comparison,accepted]){
         assert.equal(estimate.status,'unavailable');assert.ok(estimate.blockers.includes('service-unavailable'));
         assert.ok(!('qualifications' in estimate),'structural failure has no amount qualifications');
+        for(const field of ['result','serviceDays','amountServiceDays'])assert.ok(!(field in estimate));
       }
       assert.equal(coverage.automatic.status,'unavailable');assert.equal(coverage.allExistingScenarios.status,'unavailable');
       assert.deepEqual(amounts,[]);assert.deepEqual(acceptedAmounts,[]);
-      for(const root of [view,acceptedView])assert.ok(!flatten(root).some(n=>n.className==='pdf-result-qualifications'));
+      for(const root of [view,acceptedView])assert.ok(!flatten(root).some(n=>['pdf-result-qualifications','pdf-scenario-offer'].includes(n.className)));
+      // A genuine extraction fault cannot be repaired by consenting to
+      // assumptions or adding otherwise valid later earnings.
+      for(const acceptance of [{confirmations:[]},{confirmations}])assert.throws(()=>estimateSupplementedPdf(review,[{from:'2026-01',to:'2026-11',monthlyGross:420000,dailyHours:8}],acceptance),RangeError);
     }
     return {borderedRows:layout.borderedRows,columnRuledRows:layout.columnRuledRows,layoutIssues:layout.issues,serviceIssues:review.serviceIssues,differences,
       classification:layout.issues.length?'structural-blocker':differences.length?'unflagged-loss':'complete',

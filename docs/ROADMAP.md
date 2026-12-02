@@ -1,6 +1,6 @@
 # Maintenance roadmap
 
-The 2026 engine is at a preparation-generalisation checkpoint (phase 226). Keep existing
+The 2026 engine is at the post-P0 engineering checkpoint (phase 341). Keep existing
 calculation paths, regression tests and independent observations intact. Do not
 expand historical assumptions merely to cover more cases. Resume research when
 new primary evidence, an independent calculation or a reproducible defect
@@ -98,13 +98,17 @@ P0 recommendations before the local coverage checkpoint:
 | 338 | Exact amount-service reporting | Implemented |
 | 339 | Manual ordinary service/earnings consistency | Implemented |
 | 340 | Result completeness semantics | Implemented |
-| 341 | P0 regression checkpoint | Pending |
+| 341 | P0 regression checkpoint | Complete within audited scope |
+| 342 | Private authentic PDF coverage assessment | Next |
+| 343 | Development-preview documentation and release assessment | Pending |
 
 See [PDF-MONETARY-EXTRACTION-AUDIT](PDF-MONETARY-EXTRACTION-AUDIT.md),
 [PDF-AMOUNT-SERVICE-REPORTING](PDF-AMOUNT-SERVICE-REPORTING.md) and
 [ACTUAL-EARNINGS-SERVICE-CONSISTENCY](ACTUAL-EARNINGS-SERVICE-CONSISTENCY.md),
 and [PDF-RESULT-QUALIFICATIONS](PDF-RESULT-QUALIFICATIONS.md).
-These engineering fixes neither establish legal applicability of conditional
+See [LEGAL-CONFORMANCE-P0-CHECKPOINT](LEGAL-CONFORMANCE-P0-CHECKPOINT.md)
+for the combined regression evidence, remaining P1 research and private coverage
+procedure. These engineering fixes neither establish legal applicability of conditional
 service reductions nor change the public release gates.
 
 Before assessing v0.2.0 as a **development preview**:

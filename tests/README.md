@@ -88,3 +88,13 @@ The 15 unflagged-loss observations reproduce known defects, **not** intended
 behaviour. Keep the pre-fix observation file immutable and implement the
 ownership-or-structural-blocker contract in the repair phase. See
 [`docs/PDF-MONETARY-EXTRACTION-AUDIT.md`](../docs/PDF-MONETARY-EXTRACTION-AUDIT.md).
+
+## Legal conformance P0 checkpoint (Phase 341)
+
+See [LEGAL-CONFORMANCE-P0-CHECKPOINT](../docs/LEGAL-CONFORMANCE-P0-CHECKPOINT.md)
+for the focused suite command and the precise limits of the four engineering
+fixes. The new combined-history test checks service totals, incomplete
+evidence, consent and recent supplementation together. The actual-PDF observer
+now also checks that a structural blocker prevents later supplementation and
+successful result metadata. The existing official fixtures and frozen PDF
+observations remain immutable; these tests do not independently validate law.
