@@ -180,3 +180,59 @@ years, UI/reset, residual diagnostics and private-export restrictions. No
 private records, filenames or amounts are included in fixtures. Local trial
 coverage must be reassessed separately; legal evidence classifications and the
 public release gate remain unchanged.
+
+## Phase 351 — disjoint JENYI and missing benefit evidence (research draft)
+
+Reuse ORD-17 ([PRIMARY-OCCUPATION](PRIMARY-OCCUPATION.md), phase 62) and
+ORD-33's conditional primary-wage treatment, not a new primary-occupation
+classification. `historicalJenyiWageAccounting` checks salary-shaped JENYI
+records in the 1994–1996 implementation window. Require exact matched,
+fully recognised employee insurance, disjoint periods, positive regular
+wages, optional bonus, no other positive earnings components or absence,
+and valid monetary cells. The reported contribution is corroboration only.
+Screen each period separately against the existing daily aggregate ceiling;
+no ceiling transfer or clipping. `jenyiWageChecks` in the amount-free residual
+probe separately reports the conditional wage-shape/ceiling result; the
+original `legacy-mapping-required` status remains. It does not assert actual
+primary status, payment dates or historical payroll correctness.
+
+`historicalJenyiBenefitExclusionDraft` shares the Phase 350 accounting but
+has a separate research-only scope, `historical-jenyi-unemployment-exclusion-draft`.
+It requires at least one matched JENYI wage. A wholly absent financial row
+may be omitted from this alternative only when its fully recognised,
+disjoint insurance period explicitly identifies an eligible allowance or
+combined allowance/replacement category. Other reported benefit rows still
+require explicit eligible labels, positive bases and complete date coverage.
+The precedent is the historical exclusion-only treatment in
+`historicalBenefitOnly` (different implementation windows, not a newly
+verified rule for 1994–1996). Incomplete benefit evidence is marked by
+`reportedBaseIncomplete` and a separate missing-interval trace. The reported
+gross subtotal is not the unknown total benefit amount, even when the
+subtotal is zero. No fictitious monetary cells or zero benefit payments.
+Missing wage records, partial benefit payment coverage and broad/unidentified
+benefit payment labels remain rejected. No included-benefit upper bound can
+be derived from the incomplete reported subtotal. Favourable comparison
+remains deferred. The draft is NOT selected by either estimate mode or the
+inventory, even with its own issued scope; the Phase 350 active branch remains
+unchanged.
+
+Historical collective category caveat (reviewed 2026-12-03):
+[1992 IX §22](https://mkogy.jogtar.hu/jogszabaly?docid=99200009.TV) introduced
+1975 II §103/C with contribution rules covering several unemployment benefits,
+including the former school-leaver allowance. [1995 CXXIV §30(3),(8)](https://mkogy.jogtar.hu/jogszabaly?docid=99500124.TV)
+repealed Flt §§32–35 from 1996-07-01 but preserved already awarded school-leaver
+allowances until expiry. The exact subgroup may matter: current Tny §22(2)(a)
+does not explicitly name that former allowance. The later [1996 LXXXVII
+§13 and §27(1),(5)](https://mkogy.jogtar.hu/jogszabaly?docid=99600087.TV)
+are a useful lead for 1997; the new contribution provisions first apply to
+January 1997 contributions, not all of 1996. These texts do not establish the
+present MÁK export's generic historical label mapping, nor prove that an old
+benefit falls outside or inside the current favourable grouping. No new legal
+eligibility or deduction is inferred from them. Seek the historical reporting
+code semantics and any applicable preservation/mapping provisions before
+promoting broad labels. No legal evidence status or release gate changes.
+
+Synthetic tests cover 1994–1996, leap-year accounting, complete/absent benefit
+amounts, mixed ordinary/JENYI wages, per-owner cap equality and excess,
+invalid references/fields, missing wages, broad or contradictory benefit
+labels and inactive research scope. No authentic records are used.

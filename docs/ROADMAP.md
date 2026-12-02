@@ -107,7 +107,8 @@ P0 recommendations before the local coverage checkpoint:
 | 347 | Disjoint historical unemployment and wage evidence audit | Diagnostic only; see [audit](HISTORICAL-BENEFIT-COMPOSITION-AUDIT.md) |
 | 348–349 | Disjoint historical unemployment exclusion accounting and combined category | Research draft and exact label normalization |
 | 350 | Scoped disjoint historical unemployment exclusion | Integrated, conditional; included-benefit comparison deferred |
-| Next | Historical JENYI/benefit combinations, cooperative averaging, contractual evidence and mixed-regime preparation | Evidence-dependent |
+| 351 | Historical JENYI wages and absent explicitly classified benefit records | Research draft and diagnostic only; broad label unresolved |
+| Next | Historical benefit classification, cooperative averaging, contractual evidence and mixed-regime preparation | Evidence-dependent |
 | Later | Development-preview documentation and release assessment | Deferred |
 
 See [PDF-MONETARY-EXTRACTION-AUDIT](PDF-MONETARY-EXTRACTION-AUDIT.md),

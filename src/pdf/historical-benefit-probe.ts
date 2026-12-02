@@ -2,7 +2,7 @@ import type {RegistryReview} from './annual-review.js';
 import type {EarningsRow,InsuranceRow,SourceRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
 import {calendarCoverage,emptyOrZero,inclusiveSpan,nonnegativeMoney,positiveMoney,validDay,withinCalendarYear} from './preparation-evidence.js';
-import {annualSourceRefs,monetaryFields,preparationScopeValid} from './preparation-contracts.js';
+import {annualSourceRefs,monetaryFields,preparationScopeValid,accountMonetaryCells,type MonetaryDecision} from './preparation-contracts.js';
 import {ordinaryDailyCeiling,ordinaryGrossAccounting} from './ordinary-money.js';
 import {disjointYearServiceAvailable} from './service-reconciliation.js';
 
@@ -13,6 +13,24 @@ const unemployment=(r:SourceRow)=>r.category==='conditional-benefit'&&(r.benefit
 export const explicitHistoricalUnemployment=(r:SourceRow)=>r.benefitKind==='unemploymentAllowance'||r.benefitKind==='unemploymentAllowanceOrEarningsReplacement';
 const validInterval=(r:SourceRow)=>validDay(r.start)&&validDay(r.end)&&r.start<=r.end;
 const moneyValid=(r:EarningsRow)=>monetaryFields.every(f=>r[f]===null||nonnegativeMoney(r[f]));
+
+/** Conditional salary-shaped JENYI accounting, after matched employee
+ * ownership has been established. ORD-17 is a primary-wage hypothesis, not
+ * proof of the reporting category, actual deductions or occupation status. */
+export function historicalJenyiWageAccounting(year:number,wage:EarningsRow) {
+  if(!Number.isInteger(year)||year<1994||year>1996||wage.category!=='mixed-insured'||
+    !withinCalendarYear(wage,year)||special(wage)||wage.benefitKind||!moneyValid(wage)||
+    !positiveMoney(wage.regular)||![wage.contributionBase,wage.profitShare,wage.exemptRegular,wage.exemptBonus,wage.unpaidDays].every(emptyOrZero))return;
+  const decisions:MonetaryDecision[]=monetaryFields.map(field=>({
+    source:{table:'earnings',page:wage.page,serial:wage.serial,field},
+    role:wage[field]===null?'absent':wage[field]===0?'zero':field==='regular'?'regular':field==='bonus'?'bonus':'corroborating',
+    reason:field==='paidPensionContribution'?'Reported contribution only; no deduction inferred':'Conditional salary-shaped primary JENYI wage accounting'
+  }));
+  const ledger=accountMonetaryCells([wage],decisions);
+  if(ledger.status!=='complete')return;
+  const ceiling=ordinaryDailyCeiling(year,inclusiveSpan(wage),0,ledger.totals.regular+ledger.totals.bonus);
+  if(ceiling)return {ledger,ceiling};
+}
 
 /** Shared evidence screen, not an eligibility decision. Its successful result
  * retains the local sources for exclusion accounting. Only the diagnostic
@@ -73,5 +91,14 @@ export function historicalBenefitResidualChecks(review:RegistryReview,year:numbe
   if(!evidence)return;
   if(!('sources' in evidence)||!evidence.sources)return {status:evidence.status};
   const {status,allRowsOwned,wageChecks,benefitChecks}=evidence;
-  return {status,allRowsOwned,wageChecks,benefitChecks};
+  const jenyiWages=evidence.sources.wages.filter(w=>w.category==='mixed-insured');
+  // Distinguish the existing unresolved legal mapping from an arithmetic
+  // salary-shape/ceiling screen. Do not expose source records or amounts.
+  const jenyiWageChecks=jenyiWages.map(w=>{
+    const matches=evidence.sources.clipped.filter(i=>i.start<=w.start&&i.end>=w.end);
+    if(matches.length!==1||matches[0]!.category!=='employee'||matches[0]!.start!==w.start||matches[0]!.end!==w.end)return {status:'coverage-unresolved'};
+    const draft=historicalJenyiWageAccounting(year,w);
+    return draft?{status:'conditional-primary-wage',withinDailyAggregate:draft.ceiling.withinCeiling}:{status:'fields-or-window-unresolved'};
+  });
+  return {status,allRowsOwned,wageChecks,benefitChecks,...(jenyiWages.length?{jenyiWageChecks}:{})};
 }
