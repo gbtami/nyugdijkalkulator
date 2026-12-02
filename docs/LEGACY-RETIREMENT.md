@@ -1359,3 +1359,15 @@ proposal. Rejection of a stale year-only EKHO confirmation remains explicit.
 The standalone EKHO monetary threshold policy remains open for Phase 314,
 followed by broader whole-career composition auditing before cooperative
 migration. Five legacy assumption families remain.
+
+## Phase 316 — whole-career audit before further retirement
+
+Postpone the cooperative migration until cross-year reconciliation gaps
+are addressed. The 153-pair matrix has 18 blocked pairs despite both
+annual fragments calculating separately. The cooperative, mixed 1998 and
+JENYI sickness paths are among the disjoint preparers rejecting an otherwise
+reconciled overlap. Non-monthly pooled mandates and overlapping wages
+have the same guard issue; four other cases instead lose the global
+unique-day proof due to unrelated partial recognition. Keep all five
+remaining legacy families and all previous frozen retirement observations.
+See PREPARATION-ARCHITECTURE Phase 316 for the two separate follow-up tasks.

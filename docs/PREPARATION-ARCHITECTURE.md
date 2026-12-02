@@ -1185,3 +1185,26 @@ silently added to the ordinary numerator. Ordinary-only proportional
 arithmetic, recognised days, source ledgers and confirmation contracts are
 unchanged. This is a conservative preparation boundary, not a new legal
 interpretation of EKHO proportional service.
+
+## Phase 316 — service reconciliation across a career
+
+The whole-career matrix in `tests/pdf-whole-career-composition.test.mjs`
+compares 18 isolated supported annual fragments across 153 pairs. 135
+calculate with unchanged annual entries and scopes; 18 are blocked. The
+review's `concurrentServiceEvidence()` currently requires every insurance
+row to be fully recognised, even disjoint rows outside the overlap years.
+This prevents proving a unique-day total for otherwise disjoint partially
+recognised employment. Eight pairs show this limitation. Ten others have
+valid concurrent evidence but an unrelated annual preparer's global
+`serviceIssues` guard still rejects the review (1993 JENYI sickness, 1996
+cooperative, mixed 1998, 2006 pooled mandate, 2016 overlapping wages).
+
+Next separate these changes: establish safe unique recognised-day evidence
+for disjoint partially recognised intervals without locating unknown days;
+then make disjoint annual guards consistent with the final career gate.
+Do not infer overlap deductions where any involved record is partly
+recognised; do not make an unresolved overlap, statement mismatch or layout
+issue acceptable. Every overlap year must still independently qualify, and
+scope acceptance must remain bound to the review and affected sources.
+No runtime change in this audit. Its blocked expectations are regression
+observations to replace with parity assertions as the limitations are fixed.

@@ -43,3 +43,13 @@ registers tests. Do not edit frozen observation data to make a regression pass.
 Use independently invented records; never include private registry data in a
 fixture. Test file isolation is intentional: avoid shared mutable test state
 or assumptions about execution order across files.
+
+## Whole-career composition (Phase 316)
+
+`pdf-whole-career-composition.test.mjs` compares 18 independently supported
+synthetic annual histories in all 153 pairs, plus longer combinations and
+confirmation/service-proof controls. It checks full annual entries and
+scopes, independently assembled pension inputs and service reductions. The
+18 currently blocked pairs are explicitly recorded limitations, not intended
+legal exclusions. When correcting them, retain the isolated controls and
+replace the relevant blocked expectations with successful parity checks.

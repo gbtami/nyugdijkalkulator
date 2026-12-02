@@ -1503,3 +1503,29 @@ multiset. On Node 22.16.0 in a sandbox with a four-CPU quota, sequential
 and 44.69 s after (one run of each, both 4,076 passing, zero failures). This
 is a wall-time improvement from file-level parallelism, not a reduction in
 regression coverage; total CPU time increased. Timings are environment-specific.
+
+### Phase 316 — whole-career composition compatibility audit
+
+Test 18 individually supported synthetic annual histories (1993–2025) in
+all 153 distinct pairs, keeping table references stable and rebuilding the
+hypothetical service statement from disjoint recognised counts and fully
+recognised overlap unions. 135 pairs calculate; 18 do not. Successful
+pairs retain their complete prepared annual entries and issued scope
+requirements, and agree with independently assembled annual pension inputs
+and additive amount-service reductions. Compare the detailed calculations
+using separately assembled annual plans, except for career-dependent
+favourable benefit choices (verify the existing favourable/deferred route).
+The 16 disjoint histories also calculate together, as do the nine histories
+with two overlap years and no incompatible fragments. The full 18-history
+combination remains withheld. Verify stale tokens, missing confirmations,
+ordinary monthly fallback and incorrect aggregate service statements.
+
+Eight blocked pairs reflect the all-rows-full-recognition restriction in
+`concurrentServiceEvidence()`; the four disjoint partly recognised years
+(2004, 2009, 2010, 2012) each fail with either overlap year (2018, 2019).
+Ten further pairs retain a valid concurrent proof but fail the global
+service-issue guards of JENYI sickness, cooperative, mixed 1998, non-monthly
+pooled mandate and overlapping wages. These are frozen observations of
+current limitations, not desirable outcomes or evidence of legal
+ineligibility. Preserve the controls when fixing them. No production code,
+legal rule, release gate or prior frozen observation has changed.
