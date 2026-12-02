@@ -1,15 +1,4 @@
-import {composedMissingEarningsPreparation} from '../dist/pdf/missing-earnings.js';
-import {composedJenyiSicknessPreparation} from '../dist/pdf/jenyi-baseline.js';
-import {composedMixed1998Preparation} from '../dist/pdf/mixed-1998.js';
-import {composedSequential1996Preparation} from '../dist/pdf/sequential-1996.js';
-import {composedCooperativePreparation} from '../dist/pdf/cooperative-scenario.js';
-import {monthlyFloorPreparation} from '../dist/pdf/monthly-floor.js';
-import {composedOverlappingWagePreparation} from '../dist/pdf/overlapping-wage-composition.js';
-import {composedMixedRegimePreparation} from '../dist/pdf/mixed-regime-composition.js';
-import {composedEkhoPreparation} from '../dist/pdf/ekho-composition.js';
-import {composedMandatePreparation} from '../dist/pdf/mandate-composition.js';
-import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
-import {ordinaryAbsenceScope} from '../dist/pdf/ordinary-absence.js';
+import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
 // Local development coverage audit, not a financial export or approval to
 // accept assumptions. Evaluate the existing engine without changing its inputs.
@@ -44,30 +33,16 @@ export function coverageAudit(review) {
   const confirmations=[];
   for(const year of unavailable) {
     const entry=review.years.find(e=>e.year===year);
-    const scope=entry?ordinaryAbsenceScope(review,entry):undefined;
-    const efo=entry?composedEfoPreparation(review,entry):undefined;
-    const mandate=entry?composedMandatePreparation(review,entry):undefined;
-    const ekho=entry?composedEkhoPreparation(review,entry):undefined;
-    const mixed=entry?composedMixedRegimePreparation(review,entry):undefined;
-    const wageGroup=entry?composedOverlappingWagePreparation(review,entry):undefined;
-    const cooperative=entry?composedCooperativePreparation(review,entry):undefined;
-    const sequential=entry?composedSequential1996Preparation(review,entry):undefined;
-    const mixed1998=entry?composedMixed1998Preparation(review,entry):undefined;
-    const jenyi=entry?composedJenyiSicknessPreparation(review,entry):undefined;
-    const missing=entry?composedMissingEarningsPreparation(review,entry):undefined;
-    const monthly=entry?monthlyFloorPreparation(review,entry):undefined;
-    if(monthly)confirmations.push(confirmPreparationAssumption(review,monthly.scope));
-    else if(mixed)confirmations.push(...mixed.scopes.map(s=>confirmPreparationAssumption(review,s)));
-    else if(ekho)confirmations.push(...ekho.scopes.map(s=>confirmPreparationAssumption(review,s)));
-    else if(mandate)confirmations.push(...mandate.scopes.map(s=>confirmPreparationAssumption(review,s)));
-    else if(efo)confirmations.push(...efo.scopes.map(s=>confirmPreparationAssumption(review,s)));
-    else if(wageGroup)confirmations.push(...wageGroup.scopes.map(s=>confirmPreparationAssumption(review,s)));
-    else if(cooperative)confirmations.push(...cooperative.scopes.map(s=>confirmPreparationAssumption(review,s)));
-    else if(sequential)confirmations.push(...sequential.scopes.map(s=>confirmPreparationAssumption(review,s)));
-    else if(mixed1998)confirmations.push(...mixed1998.scopes.map(s=>confirmPreparationAssumption(review,s)));
-    else if(jenyi)confirmations.push(...jenyi.scopes.map(s=>confirmPreparationAssumption(review,s)));
-    else if(scope)confirmations.push(confirmPreparationAssumption(review,scope));
-    else if(missing)confirmations.push(...missing.scopes.map(s=>confirmPreparationAssumption(review,s)));
+    if(!entry)continue;
+    const inventory=annualProposalInventory(review,entry);
+    // Coverage has its own first-match priority. Do not select optional
+    // proposals for already prepared years or use alphabetical enumeration.
+    for(const kind of ['monthly','mixed','ekho','mandate','efo','wage','cooperative','sequential','mixed1998','jenyi','absence','missing']) {
+      const proposal=inventory.get(kind);
+      if(!proposal)continue;
+      confirmations.push(...proposal.scopes.map(s=>confirmPreparationAssumption(review,s)));
+      break;
+    }
   }
   const conditional=unavailable.length?estimatePdfComparison(review,{confirmations}):automatic;
   return {automatic:summarize(automatic),allExistingScenarios:summarize(conditional),

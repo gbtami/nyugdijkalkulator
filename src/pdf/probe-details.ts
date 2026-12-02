@@ -1,18 +1,9 @@
+import {annualProposalInventory} from './preparation-proposals.js';
 import {disjointYearServiceAvailable} from './service-reconciliation.js';
-import {monthlyFloorPreparation} from './monthly-floor.js';
-import {composedOverlappingWagePreparation} from './overlapping-wage-composition.js';
-import {composedMixedRegimePreparation} from './mixed-regime-composition.js';
 import {ekhoRegime} from '../ekho-regime.js';
-import {composedEkhoPreparation} from './ekho-composition.js';
-import {composedMandatePreparation} from './mandate-composition.js';
 import {efoReferenceRegime} from './casual-employment-reference.js';
-import {composedEfoPreparation} from './efo-composition.js';
-import {cappedOrdinaryAbsenceScope,ordinaryAbsenceScope,ordinaryAbsencePreparation,ordinaryAbsenceKind,unidentifiedAbsenceCandidate} from './ordinary-absence.js';
-import {composedCooperativePreparation} from './cooperative-scenario.js';
-import {composedJenyiSicknessPreparation} from './jenyi-baseline.js';
+import {ordinaryAbsenceKind,unidentifiedAbsenceCandidate} from './ordinary-absence.js';
 import {hasStandardOtherWorkContribution} from './other-work-composition.js';
-import {composedMixed1998Preparation} from './mixed-1998.js';
-import {composedSequential1996Preparation} from './sequential-1996.js';
 import type {RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow,InsuranceRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
@@ -240,23 +231,24 @@ export function blockedYearProbe(review:RegistryReview) {
       const absenceRecognition=absenceRecognitionCheck(y.year,insurance,earnings);
       const lateBonus=lateBonusShape(review,y.year,insurance,earnings);
       const entry=review.years.find(e=>e.year===y.year);
-      const sequential=y.year===1996&&entry?!!composedSequential1996Preparation(review,entry):undefined;
-      const mixed=y.year===1998&&entry?composedMixed1998Preparation(review,entry):undefined;
-      const composedEkho=entry?.issues.includes('ekho-unresolved')?composedEkhoPreparation(review,entry):undefined;
-      const mixedEkho=entry?.issues.includes('ekho-unresolved')?composedMixedRegimePreparation(review,entry):undefined;
+      const inventory=entry?annualProposalInventory(review,entry):undefined;
+      const sequential=y.year===1996&&entry?!!inventory?.get('sequential'):undefined;
+      const mixed=y.year===1998&&entry?inventory?.get('mixed1998'):undefined;
+      const composedEkho=entry?.issues.includes('ekho-unresolved')?inventory?.get('ekho'):undefined;
+      const mixedEkho=entry?.issues.includes('ekho-unresolved')?inventory?.get('mixed'):undefined;
       const ekhoCheck=composedEkho||mixedEkho?'available':'composed-evidence-unresolved';
-      let jenyiCheck='available';
-      const jenyi=y.year===1993&&entry?composedJenyiSicknessPreparation(review,entry,reason=>{jenyiCheck=reason;}):undefined;
-      const cappedAbsence=entry&&y.year>=1992&&y.year<=2012?ordinaryAbsencePreparation(review,entry):undefined;
-      const cappedAbsenceInfo=cappedAbsence&&cappedAbsence.status!=='not-applicable'?{cappedOrdinaryAbsenceAvailable:!!(entry&&cappedOrdinaryAbsenceScope(review,entry)),cappedOrdinaryAbsenceCheck:cappedAbsence.status==='unresolved'?cappedAbsence.reason:'scoped-confirmation-required'}:{};
-      const modernAbsence=entry&&y.year>=2020?ordinaryAbsencePreparation(review,entry):undefined;
-      const modernAbsenceInfo=modernAbsence&&modernAbsence.status!=='not-applicable'?{modernOrdinaryAbsenceAvailable:!!(entry&&ordinaryAbsenceScope(review,entry)),modernOrdinaryAbsenceCheck:modernAbsence.status==='unresolved'?modernAbsence.reason:'scoped-confirmation-required'}:{};
-      const composedMandate=entry?composedMandatePreparation(review,entry):undefined;
+      const jenyi=y.year===1993?inventory?.get('jenyi'):undefined;
+      const jenyiCheck=y.year===1993?inventory?.jenyiFailure()??'available':'available';
+      const cappedAbsence=entry&&y.year>=1992&&y.year<=2012?inventory?.ordinaryAbsence():undefined;
+      const cappedAbsenceInfo=cappedAbsence&&cappedAbsence.status!=='not-applicable'?{cappedOrdinaryAbsenceAvailable:!!(entry&&inventory?.get('absence')),cappedOrdinaryAbsenceCheck:cappedAbsence.status==='unresolved'?cappedAbsence.reason:'scoped-confirmation-required'}:{};
+      const modernAbsence=entry&&y.year>=2020?inventory?.ordinaryAbsence():undefined;
+      const modernAbsenceInfo=modernAbsence&&modernAbsence.status!=='not-applicable'?{modernOrdinaryAbsenceAvailable:!!(entry&&inventory?.get('absence')),modernOrdinaryAbsenceCheck:modernAbsence.status==='unresolved'?modernAbsence.reason:'scoped-confirmation-required'}:{};
+      const composedMandate=entry?inventory?.get('mandate'):undefined;
       const otherWork=earnings.filter(e=>e.category==='other-work');
       // Report actual composed availability; do not claim a precise first failed
       // guard from the retired year-specific path. This screen is amount-free.
       const mandateCheck=composedMandate?'available':otherWork.some(e=>!hasStandardOtherWorkContribution(y.year,e))?'mandate-contribution-unresolved':'unresolved';
-      return {year:y.year,...(entry&&composedMixedRegimePreparation(review,entry)?{mixedRegimeAvailable:true}:{}),...cappedAbsenceInfo,...modernAbsenceInfo,...(entry&&monthlyFloorPreparation(review,entry)?{monthlyContributionFloorAvailable:true}:{}),...(entry?.issues.includes('casual-employment-unresolved')?{concurrentEfoScenarioAvailable:!!composedEfoPreparation(review,entry)}:{}),...(y.year===1993?{jenyi1993ScenarioAvailable:!!jenyi,jenyi1993ScenarioCheck:jenyiCheck}:{}),...(y.year===2012&&entry?.issues.includes('ekho-unresolved')?{ekho2012ScenarioCheck:ekhoCheck}:{}),...(y.year===2011&&entry?.issues.includes('ekho-unresolved')?{ekho2011ScenarioCheck:ekhoCheck}:{}),...(y.year===2010&&earnings.some(e=>e.category==='other-work')?{mandate2010SourceAfterJan10:earnings.filter(e=>e.category==='other-work').every(e=>e.start>='2010-01-11'&&e.end<='2010-12-31'),...(entry?{composedMandateCheck:mandateCheck}:{})}:{}),...([2000,2007,2009].includes(y.year)&&entry?.issues.includes('partially-recognised-insurance')?{historicalUnpaidLeaveScenarioAvailable:!!cappedOrdinaryAbsenceScope(review,entry)}:{}),...(entry&&(entry.issues.includes('contractual-coverage-unconfirmed')||earnings.some(e=>e.category==='contractor'||e.category==='long-term-mandate'))?{concurrentMandateScenarioAvailable:!!composedMandate}:{}),...(entry?.issues.includes('overlapping-earnings')?{overlappingWageScenarioAvailable:!!composedOverlappingWagePreparation(review,entry),composedOverlappingWageAvailable:!!composedOverlappingWagePreparation(review,entry)}:{}),...(entry?.issues.includes('ekho-unresolved')?{ekhoScenarioAvailable:!!(mixedEkho||composedEkho),composedEkhoAvailable:!!composedEkho,composedEkhoCheck:ekhoCheck}:{}),...(y.year===1998?{mixed1998ScenarioAvailable:!!mixed,...(mixed?{mixed1998CombinedWithinLimit:mixed.trace.excludedByCeiling===0}:{})}:{}),insuranceCalendarCoverage:insurance.map(i=>intervalCoverage(i,earnings,y.year)),
+      return {year:y.year,...(entry&&inventory?.get('mixed')?{mixedRegimeAvailable:true}:{}),...cappedAbsenceInfo,...modernAbsenceInfo,...(entry&&inventory?.get('monthly')?{monthlyContributionFloorAvailable:true}:{}),...(entry?.issues.includes('casual-employment-unresolved')?{concurrentEfoScenarioAvailable:!!inventory?.get('efo')}:{}),...(y.year===1993?{jenyi1993ScenarioAvailable:!!jenyi,jenyi1993ScenarioCheck:jenyiCheck}:{}),...(y.year===2012&&entry?.issues.includes('ekho-unresolved')?{ekho2012ScenarioCheck:ekhoCheck}:{}),...(y.year===2011&&entry?.issues.includes('ekho-unresolved')?{ekho2011ScenarioCheck:ekhoCheck}:{}),...(y.year===2010&&earnings.some(e=>e.category==='other-work')?{mandate2010SourceAfterJan10:earnings.filter(e=>e.category==='other-work').every(e=>e.start>='2010-01-11'&&e.end<='2010-12-31'),...(entry?{composedMandateCheck:mandateCheck}:{})}:{}),...([2000,2007,2009].includes(y.year)&&entry?.issues.includes('partially-recognised-insurance')?{historicalUnpaidLeaveScenarioAvailable:!!inventory?.get('absence')}:{}),...(entry&&(entry.issues.includes('contractual-coverage-unconfirmed')||earnings.some(e=>e.category==='contractor'||e.category==='long-term-mandate'))?{concurrentMandateScenarioAvailable:!!composedMandate}:{}),...(entry?.issues.includes('overlapping-earnings')?{overlappingWageScenarioAvailable:!!inventory?.get('wage'),composedOverlappingWageAvailable:!!inventory?.get('wage')}:{}),...(entry?.issues.includes('ekho-unresolved')?{ekhoScenarioAvailable:!!(mixedEkho||composedEkho),composedEkhoAvailable:!!composedEkho,composedEkhoCheck:ekhoCheck}:{}),...(y.year===1998?{mixed1998ScenarioAvailable:!!mixed,...(mixed?{mixed1998CombinedWithinLimit:mixed.payload.trace.excludedByCeiling===0}:{})}:{}),insuranceCalendarCoverage:insurance.map(i=>intervalCoverage(i,earnings,y.year)),
         ...(absenceRecognition?{absenceRecognitionCheck:absenceRecognition}:{}),
         // Reverse calendar coverage: historical payment-only rows may have no
         // insurance interval. This is not a decision on earnings eligibility.
@@ -264,7 +256,7 @@ export function blockedYearProbe(review:RegistryReview) {
         ...(lateBonus?{lateBonusSourceShape:lateBonus}:{}),
         earningsIntervalRelations:earnings.map(e=>earnings.map(other=>relation(e,other))),
         ...(sequential!==undefined?{sequential1996ScenarioAvailable:sequential,insuranceIntervalRelations:insurance.map(i=>insurance.map(other=>relation(i,other)))}:{}),
-        earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),...(entry?.issues.includes('agricultural-cooperative-unresolved')?{cooperativeChecks:cooperativeChecks(review,y.year,insurance,earnings),cooperativeScenarioAvailable:!!composedCooperativePreparation(review,entry)}:{}),issues:y.status==='unavailable'?y.issues:[],
+        earningsDailyAggregateWithinLimit:earnings.map(e=>dailyAggregateCheck(e,y.year)),...(checks?{soleProprietorChecks:checks}:{}),...(entry?.issues.includes('agricultural-cooperative-unresolved')?{cooperativeChecks:cooperativeChecks(review,y.year,insurance,earnings),cooperativeScenarioAvailable:!!inventory?.get('cooperative')}:{}),issues:y.status==='unavailable'?y.issues:[],
         insurance:insurance.map(i=>({...describe(i,y.year),recognition:recognition(i),...cooperativePeriods(i,i.tenHourWorkdays),...(i.tenHourWorkdays!==undefined?{tenHourWorkdays:presence(i.tenHourWorkdays)}:{})})),
         earnings:earnings.map(e=>{
           const legacy=legacyReportingChecks(e,y.year);

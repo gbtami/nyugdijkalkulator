@@ -1658,3 +1658,11 @@ tests against the unchanged Phase 330 discovery observations (40 histories,
 50 proposals and 107 scope requirements), plus local cache and consent checks.
 No engine/UI/probe/private-helper call sites have migrated yet; no legal evidence
 or release gate change. See [PROPOSAL-DISCOVERY](PROPOSAL-DISCOVERY.md).
+
+Phase 333: integrate the shared inventory into UI, coverage audit and
+blocked-year diagnostics. Preserve independent selection order, optional
+alternatives, grouped blocker gate, explicit consent and amount-free output.
+Freeze and replay 40 additional full lightweight UI observations from Phase
+332, including confirmation prompts and reset. Four of six consumers now
+use the inventory; private helper policies remain unchanged. No legal or
+release gate change. See [PROPOSAL-DISCOVERY](PROPOSAL-DISCOVERY.md).

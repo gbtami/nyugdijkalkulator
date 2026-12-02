@@ -1,0 +1,1251 @@
+{
+  "ordinary": {
+    "initial": "e22a05d24f99d9cfca900430216b650a7f5358a099de5b750e4f8412d63c6b39",
+    "clicks": []
+  },
+  "automatic-concurrent": {
+    "initial": "3b28b9ba51a2533ef096d834db4f3b671981d82209cf060bdaf761f6cb97ef1b",
+    "clicks": []
+  },
+  "automatic-gyes": {
+    "initial": "457f7073231fbbe5030141f8320f96a0d601b440542825b31686d6149f9f43c4",
+    "clicks": []
+  },
+  "automatic-absence": {
+    "initial": "0b71e270083022a208c992feb06a026a72a1f3ac1ddcd45dc55cdc683b51034a",
+    "clicks": []
+  },
+  "ordinary-jenyi": {
+    "initial": "70f39f235e2b9204512899c6e55adcef43d7aaba3743cd4bb64e7ff4135477b6",
+    "clicks": []
+  },
+  "missing-cross-year": {
+    "initial": "1a979c2ccde4ec8e57bbeaa73cedcd8f9c6cceccf3390dc8d974309756b51c0e",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "f898f6a3dab138b35e1cecde8914776559fc7fe4fa643f431189a08c80221c16",
+          "reset": "1a979c2ccde4ec8e57bbeaa73cedcd8f9c6cceccf3390dc8d974309756b51c0e"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "f898f6a3dab138b35e1cecde8914776559fc7fe4fa643f431189a08c80221c16",
+          "reset": "1a979c2ccde4ec8e57bbeaa73cedcd8f9c6cceccf3390dc8d974309756b51c0e"
+        }
+      },
+      {
+        "label": "1994: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1994: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1994: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "989dd949c2b1e053290bab6179c545b12081501cdea37cd1984619b57c6450af",
+          "reset": "1a979c2ccde4ec8e57bbeaa73cedcd8f9c6cceccf3390dc8d974309756b51c0e"
+        }
+      },
+      {
+        "label": "1995: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1995: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1995: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "136f495457461b924c946a07c660bb3686b17a2b058eedadd9439bfc6284c093",
+          "reset": "1a979c2ccde4ec8e57bbeaa73cedcd8f9c6cceccf3390dc8d974309756b51c0e"
+        }
+      }
+    ]
+  },
+  "missing-half-exact": {
+    "initial": "36fa5eb7fc46f7bf908b27c72949371c493b193b1748fa385951670278e907b1",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "1c8de2889baec44f30afd96b97af7baccedac08237803151a54abfbd661a71c2",
+          "reset": "36fa5eb7fc46f7bf908b27c72949371c493b193b1748fa385951670278e907b1"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "1c8de2889baec44f30afd96b97af7baccedac08237803151a54abfbd661a71c2",
+          "reset": "36fa5eb7fc46f7bf908b27c72949371c493b193b1748fa385951670278e907b1"
+        }
+      },
+      {
+        "label": "1988: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1988: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1988: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "4af3ee55bd2b877bee490038c9a8174ab8a2c0d7dd06e948d896a07e1b67c98b",
+          "reset": "36fa5eb7fc46f7bf908b27c72949371c493b193b1748fa385951670278e907b1"
+        }
+      },
+      {
+        "label": "1989: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1989: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1989: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "77bd7e68e64c4c13de172ef385c5c0e0f9a4570c909517c42117cc3d404f0147",
+          "reset": "36fa5eb7fc46f7bf908b27c72949371c493b193b1748fa385951670278e907b1"
+        }
+      },
+      {
+        "label": "1990: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1990: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1990: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "f8da4e0b9a99b1fbc26944fbddc7939948502bd3b241c01d91fb6355e9936a23",
+          "reset": "36fa5eb7fc46f7bf908b27c72949371c493b193b1748fa385951670278e907b1"
+        }
+      },
+      {
+        "label": "1991: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1991: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1991: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "dfacf82c4e0bbc66c949f443c50e9efaa8858f4fb16170fbba38e9beb2956046",
+          "reset": "36fa5eb7fc46f7bf908b27c72949371c493b193b1748fa385951670278e907b1"
+        }
+      },
+      {
+        "label": "1992: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1992: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1992: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "b1a3987838ba89f8f7e9498a971b36da1fdd26c269147b3e6217c0670c0916e8",
+          "reset": "36fa5eb7fc46f7bf908b27c72949371c493b193b1748fa385951670278e907b1"
+        }
+      },
+      {
+        "label": "1993: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1993: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1993: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "f58c83ebd2a60543fc0aeeecc716e22c98dd706b6113fb22d32a8369718756d5",
+          "reset": "36fa5eb7fc46f7bf908b27c72949371c493b193b1748fa385951670278e907b1"
+        }
+      },
+      {
+        "label": "1994: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1994: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1994: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "bc2b173458e2468c9c18176bd3751ab137eb1a129a88b13a4848b3e0e804c103",
+          "reset": "36fa5eb7fc46f7bf908b27c72949371c493b193b1748fa385951670278e907b1"
+        }
+      },
+      {
+        "label": "1995: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1995: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1995: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "94bc3f1f115fda28e83f01411238b26c0780403af60b67ca8e6f2538a4b1cb88",
+          "reset": "36fa5eb7fc46f7bf908b27c72949371c493b193b1748fa385951670278e907b1"
+        }
+      }
+    ]
+  },
+  "missing-half-failed": {
+    "initial": "5bb01498bcfd12affe2922352438441f2379c9e2e155de86eeadc48f4a37990b",
+    "clicks": [
+      {
+        "label": "1988: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1988: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1988: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "1611d2e2c75ff44784d8cb78730070318bab4a77aab092090ac989c10a5efa48",
+          "reset": "5bb01498bcfd12affe2922352438441f2379c9e2e155de86eeadc48f4a37990b"
+        }
+      },
+      {
+        "label": "1989: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1989: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1989: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "fc70ebe1cd2de02238ba44d74dba9834fcc4fecf81624334ca5cf01cb0f6c05b",
+          "reset": "5bb01498bcfd12affe2922352438441f2379c9e2e155de86eeadc48f4a37990b"
+        }
+      },
+      {
+        "label": "1990: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1990: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1990: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "a3b8a8848e96110d0e18b308d100c3202087ee9622f0599e731e7caebb6cecc2",
+          "reset": "5bb01498bcfd12affe2922352438441f2379c9e2e155de86eeadc48f4a37990b"
+        }
+      },
+      {
+        "label": "1991: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1991: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1991: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "68aa2a7b8b3b16dee0bec1d7f5c56d188fac8f72c94f9dfd95b2cf5e0d0c7637",
+          "reset": "5bb01498bcfd12affe2922352438441f2379c9e2e155de86eeadc48f4a37990b"
+        }
+      },
+      {
+        "label": "1992: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1992: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1992: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "387f57f8df8aeefd11c6b54497f7ea9f3cf317bebbe0bf4a9676848ad43cff30",
+          "reset": "5bb01498bcfd12affe2922352438441f2379c9e2e155de86eeadc48f4a37990b"
+        }
+      },
+      {
+        "label": "1993: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1993: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1993: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "02121fc067a6354e1a827cbefde17240c74d27c859fede8afc86ff48b3fd27d4",
+          "reset": "5bb01498bcfd12affe2922352438441f2379c9e2e155de86eeadc48f4a37990b"
+        }
+      },
+      {
+        "label": "1994: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1994: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1994: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "38aea93f74ed71c1b1717029797d9d5c78689074b03f0b7bb154d7e3cef20da4",
+          "reset": "5bb01498bcfd12affe2922352438441f2379c9e2e155de86eeadc48f4a37990b"
+        }
+      },
+      {
+        "label": "1995: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1995: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1995: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "f3743c7dfc08060a7ee28855ac07c6fae87168c5b308f339deeb5ec91f5b0f8c",
+          "reset": "5bb01498bcfd12affe2922352438441f2379c9e2e155de86eeadc48f4a37990b"
+        }
+      },
+      {
+        "label": "1996: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1996: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1996: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "4e19499ce89e922b6a3da5662db64da67db2024c5cc780bcf9ce542085cc65cc",
+          "reset": "5bb01498bcfd12affe2922352438441f2379c9e2e155de86eeadc48f4a37990b"
+        }
+      }
+    ]
+  },
+  "sequential": {
+    "initial": "95564da4df5357d65c470cd3e96b629b0aeefccef78440843174c2f345d591d7",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "ba49fd4bf935b5327db37a9193190fe981676343710afb17b8c528fdea949e36",
+          "reset": "95564da4df5357d65c470cd3e96b629b0aeefccef78440843174c2f345d591d7"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "ba49fd4bf935b5327db37a9193190fe981676343710afb17b8c528fdea949e36",
+          "reset": "95564da4df5357d65c470cd3e96b629b0aeefccef78440843174c2f345d591d7"
+        }
+      },
+      {
+        "label": "1996: JENYI / JEL – feltételes teszt",
+        "decline": {
+          "prompts": [],
+          "next": "ba49fd4bf935b5327db37a9193190fe981676343710afb17b8c528fdea949e36",
+          "reset": "95564da4df5357d65c470cd3e96b629b0aeefccef78440843174c2f345d591d7"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "ba49fd4bf935b5327db37a9193190fe981676343710afb17b8c528fdea949e36",
+          "reset": "95564da4df5357d65c470cd3e96b629b0aeefccef78440843174c2f345d591d7"
+        }
+      }
+    ]
+  },
+  "mixed-1998": {
+    "initial": "e3d653fb5531cdddaba184ced2a271394fc9283f66c566fe1746864e69a4af61",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "973fe71a50f50bcc25fa62939fa84e7c21681df1480f9017f391bd560530569f",
+          "reset": "e3d653fb5531cdddaba184ced2a271394fc9283f66c566fe1746864e69a4af61"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "973fe71a50f50bcc25fa62939fa84e7c21681df1480f9017f391bd560530569f",
+          "reset": "e3d653fb5531cdddaba184ced2a271394fc9283f66c566fe1746864e69a4af61"
+        }
+      },
+      {
+        "label": "1998: munkabér / megbízás / GYES – feltételes teszt",
+        "decline": {
+          "prompts": [],
+          "next": "973fe71a50f50bcc25fa62939fa84e7c21681df1480f9017f391bd560530569f",
+          "reset": "e3d653fb5531cdddaba184ced2a271394fc9283f66c566fe1746864e69a4af61"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "973fe71a50f50bcc25fa62939fa84e7c21681df1480f9017f391bd560530569f",
+          "reset": "e3d653fb5531cdddaba184ced2a271394fc9283f66c566fe1746864e69a4af61"
+        }
+      }
+    ]
+  },
+  "mixed-1998-clipped": {
+    "initial": "e3d653fb5531cdddaba184ced2a271394fc9283f66c566fe1746864e69a4af61",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "61c5522c3633d5848d3f568a8b9a660d20a104a8188083e3d9b8657707e314a9",
+          "reset": "e3d653fb5531cdddaba184ced2a271394fc9283f66c566fe1746864e69a4af61"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "61c5522c3633d5848d3f568a8b9a660d20a104a8188083e3d9b8657707e314a9",
+          "reset": "e3d653fb5531cdddaba184ced2a271394fc9283f66c566fe1746864e69a4af61"
+        }
+      },
+      {
+        "label": "1998: munkabér / megbízás / GYES – feltételes teszt",
+        "decline": {
+          "prompts": [],
+          "next": "61c5522c3633d5848d3f568a8b9a660d20a104a8188083e3d9b8657707e314a9",
+          "reset": "e3d653fb5531cdddaba184ced2a271394fc9283f66c566fe1746864e69a4af61"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "61c5522c3633d5848d3f568a8b9a660d20a104a8188083e3d9b8657707e314a9",
+          "reset": "e3d653fb5531cdddaba184ced2a271394fc9283f66c566fe1746864e69a4af61"
+        }
+      }
+    ]
+  },
+  "jenyi-sickness": {
+    "initial": "dc1005a180f2269ccafc1cf9dd605d7604bc6e5cd9ad2957b5411e5628906c5e",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "eecfdd1206fef2f0c749750973571206e21591012e5bcf342d4af758d1faf4a2",
+          "reset": "dc1005a180f2269ccafc1cf9dd605d7604bc6e5cd9ad2957b5411e5628906c5e"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "eecfdd1206fef2f0c749750973571206e21591012e5bcf342d4af758d1faf4a2",
+          "reset": "dc1005a180f2269ccafc1cf9dd605d7604bc6e5cd9ad2957b5411e5628906c5e"
+        }
+      },
+      {
+        "label": "1993: JENYI és táppénz feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "eecfdd1206fef2f0c749750973571206e21591012e5bcf342d4af758d1faf4a2",
+          "reset": "dc1005a180f2269ccafc1cf9dd605d7604bc6e5cd9ad2957b5411e5628906c5e"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "eecfdd1206fef2f0c749750973571206e21591012e5bcf342d4af758d1faf4a2",
+          "reset": "dc1005a180f2269ccafc1cf9dd605d7604bc6e5cd9ad2957b5411e5628906c5e"
+        }
+      }
+    ]
+  },
+  "cooperative": {
+    "initial": "f701639891dad515fa9019b984855d1492947e39cf569591cc9a6e3910ec1956",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "b2fdd761c797c2e9a10e29770fc7fd9e87d3a5b57000438199b0fa0d9111cbb6",
+          "reset": "f701639891dad515fa9019b984855d1492947e39cf569591cc9a6e3910ec1956"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "b2fdd761c797c2e9a10e29770fc7fd9e87d3a5b57000438199b0fa0d9111cbb6",
+          "reset": "f701639891dad515fa9019b984855d1492947e39cf569591cc9a6e3910ec1956"
+        }
+      },
+      {
+        "label": "1995: szövetkezeti kereset – feltételes teszt",
+        "decline": {
+          "prompts": [],
+          "next": "b2fdd761c797c2e9a10e29770fc7fd9e87d3a5b57000438199b0fa0d9111cbb6",
+          "reset": "f701639891dad515fa9019b984855d1492947e39cf569591cc9a6e3910ec1956"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "b2fdd761c797c2e9a10e29770fc7fd9e87d3a5b57000438199b0fa0d9111cbb6",
+          "reset": "f701639891dad515fa9019b984855d1492947e39cf569591cc9a6e3910ec1956"
+        }
+      }
+    ]
+  },
+  "cooperative-invalid-ref": {
+    "initial": "574366bb9dfc791f24ece15bd64e0796e99f1c2df301d719c5d16fc89be99d3e",
+    "clicks": []
+  },
+  "absence-capped": {
+    "initial": "a6315f09f82e5bc7acf48a89c20ba8db7761ca99426c8fe59a9921d0463d9537",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "6a5b0974c149d4c7838a3485fe120bf5a00e9d92ebdb044caf235426e260aa95",
+          "reset": "a6315f09f82e5bc7acf48a89c20ba8db7761ca99426c8fe59a9921d0463d9537"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "6a5b0974c149d4c7838a3485fe120bf5a00e9d92ebdb044caf235426e260aa95",
+          "reset": "a6315f09f82e5bc7acf48a89c20ba8db7761ca99426c8fe59a9921d0463d9537"
+        }
+      },
+      {
+        "label": "2009: távollét és történeti plafon – feltételes számítás",
+        "decline": {
+          "prompts": [],
+          "next": "6a5b0974c149d4c7838a3485fe120bf5a00e9d92ebdb044caf235426e260aa95",
+          "reset": "a6315f09f82e5bc7acf48a89c20ba8db7761ca99426c8fe59a9921d0463d9537"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "6a5b0974c149d4c7838a3485fe120bf5a00e9d92ebdb044caf235426e260aa95",
+          "reset": "a6315f09f82e5bc7acf48a89c20ba8db7761ca99426c8fe59a9921d0463d9537"
+        }
+      }
+    ]
+  },
+  "absence-transition": {
+    "initial": "87ad33802a36bc7aa8e7f526099d48833317a5343c85506a4e2eb792d2bdbfc5",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "c7ee596a657fb5c149e9ba0e09ff5ecc181f300b499b1f25e6bdd1599850d90e",
+          "reset": "87ad33802a36bc7aa8e7f526099d48833317a5343c85506a4e2eb792d2bdbfc5"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "c7ee596a657fb5c149e9ba0e09ff5ecc181f300b499b1f25e6bdd1599850d90e",
+          "reset": "87ad33802a36bc7aa8e7f526099d48833317a5343c85506a4e2eb792d2bdbfc5"
+        }
+      },
+      {
+        "label": "2012: távollét és történeti plafon – feltételes számítás",
+        "decline": {
+          "prompts": [],
+          "next": "c7ee596a657fb5c149e9ba0e09ff5ecc181f300b499b1f25e6bdd1599850d90e",
+          "reset": "87ad33802a36bc7aa8e7f526099d48833317a5343c85506a4e2eb792d2bdbfc5"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "c7ee596a657fb5c149e9ba0e09ff5ecc181f300b499b1f25e6bdd1599850d90e",
+          "reset": "87ad33802a36bc7aa8e7f526099d48833317a5343c85506a4e2eb792d2bdbfc5"
+        }
+      }
+    ]
+  },
+  "absence-modern": {
+    "initial": "f7a6197340c1ed4d03409d50e2caef030414ac63a2a5098df804300b11824dc7",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "e9b5a0c448788b2cb98ca9bc7d68ae8dd95f5b156687e69eb3c2174c2aff57aa",
+          "reset": "f7a6197340c1ed4d03409d50e2caef030414ac63a2a5098df804300b11824dc7"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "e9b5a0c448788b2cb98ca9bc7d68ae8dd95f5b156687e69eb3c2174c2aff57aa",
+          "reset": "f7a6197340c1ed4d03409d50e2caef030414ac63a2a5098df804300b11824dc7"
+        }
+      },
+      {
+        "label": "2021: távollét és járulékalap – feltételes számítás",
+        "decline": {
+          "prompts": [],
+          "next": "e9b5a0c448788b2cb98ca9bc7d68ae8dd95f5b156687e69eb3c2174c2aff57aa",
+          "reset": "f7a6197340c1ed4d03409d50e2caef030414ac63a2a5098df804300b11824dc7"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "e9b5a0c448788b2cb98ca9bc7d68ae8dd95f5b156687e69eb3c2174c2aff57aa",
+          "reset": "f7a6197340c1ed4d03409d50e2caef030414ac63a2a5098df804300b11824dc7"
+        }
+      }
+    ]
+  },
+  "wage-overlap": {
+    "initial": "555fb0d4fba611cba631d95bdf3d36d913f902d349451807aaea8c5fd11a00c1",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "444d4bc36c180d2f0cc520af80461dad9e04ea855304ab5b0749ebf53df0d199",
+          "reset": "555fb0d4fba611cba631d95bdf3d36d913f902d349451807aaea8c5fd11a00c1"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "444d4bc36c180d2f0cc520af80461dad9e04ea855304ab5b0749ebf53df0d199",
+          "reset": "555fb0d4fba611cba631d95bdf3d36d913f902d349451807aaea8c5fd11a00c1"
+        }
+      },
+      {
+        "label": "2018: átfedő munkabérek – külön kifizetések",
+        "decline": {
+          "prompts": [],
+          "next": "444d4bc36c180d2f0cc520af80461dad9e04ea855304ab5b0749ebf53df0d199",
+          "reset": "555fb0d4fba611cba631d95bdf3d36d913f902d349451807aaea8c5fd11a00c1"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "444d4bc36c180d2f0cc520af80461dad9e04ea855304ab5b0749ebf53df0d199",
+          "reset": "555fb0d4fba611cba631d95bdf3d36d913f902d349451807aaea8c5fd11a00c1"
+        }
+      }
+    ]
+  },
+  "efo": {
+    "initial": "0c790efe356cfdf4391dcd3a55a27fc43fd86bf078d336fd29e42bec3a6ee8b7",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "b76352f1bbfd2e68cf535ca83f8af1f44e1b71a1c147a567f62f4b998f853ed7",
+          "reset": "0c790efe356cfdf4391dcd3a55a27fc43fd86bf078d336fd29e42bec3a6ee8b7"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "b76352f1bbfd2e68cf535ca83f8af1f44e1b71a1c147a567f62f4b998f853ed7",
+          "reset": "0c790efe356cfdf4391dcd3a55a27fc43fd86bf078d336fd29e42bec3a6ee8b7"
+        }
+      },
+      {
+        "label": "2022: EFO feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "b76352f1bbfd2e68cf535ca83f8af1f44e1b71a1c147a567f62f4b998f853ed7",
+          "reset": "0c790efe356cfdf4391dcd3a55a27fc43fd86bf078d336fd29e42bec3a6ee8b7"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "b76352f1bbfd2e68cf535ca83f8af1f44e1b71a1c147a567f62f4b998f853ed7",
+          "reset": "0c790efe356cfdf4391dcd3a55a27fc43fd86bf078d336fd29e42bec3a6ee8b7"
+        }
+      }
+    ]
+  },
+  "ekho": {
+    "initial": "9a2f2313ff3f9512f110a59142ad058d09d32b2a33e2ff7eaba0643e8ffc4225",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "d75470c8b17525761a3c20d271c384b787ec8e9665fd37a8d2e815a7f1dafe56",
+          "reset": "9a2f2313ff3f9512f110a59142ad058d09d32b2a33e2ff7eaba0643e8ffc4225"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "d75470c8b17525761a3c20d271c384b787ec8e9665fd37a8d2e815a7f1dafe56",
+          "reset": "9a2f2313ff3f9512f110a59142ad058d09d32b2a33e2ff7eaba0643e8ffc4225"
+        }
+      },
+      {
+        "label": "2021: EKHO feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "d75470c8b17525761a3c20d271c384b787ec8e9665fd37a8d2e815a7f1dafe56",
+          "reset": "9a2f2313ff3f9512f110a59142ad058d09d32b2a33e2ff7eaba0643e8ffc4225"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "d75470c8b17525761a3c20d271c384b787ec8e9665fd37a8d2e815a7f1dafe56",
+          "reset": "9a2f2313ff3f9512f110a59142ad058d09d32b2a33e2ff7eaba0643e8ffc4225"
+        }
+      }
+    ]
+  },
+  "ekho-independent": {
+    "initial": "70ece51afe2c9c3f05113fcdfaa2fcfe75e45980de71bcdf0b3879e649a13375",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "8c454d36e16d59ab182a7e52bdd52d32471f40083d13dd10c2eeb5ad433ecad6",
+          "reset": "70ece51afe2c9c3f05113fcdfaa2fcfe75e45980de71bcdf0b3879e649a13375"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "8c454d36e16d59ab182a7e52bdd52d32471f40083d13dd10c2eeb5ad433ecad6",
+          "reset": "70ece51afe2c9c3f05113fcdfaa2fcfe75e45980de71bcdf0b3879e649a13375"
+        }
+      },
+      {
+        "label": "2021: EKHO feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "8c454d36e16d59ab182a7e52bdd52d32471f40083d13dd10c2eeb5ad433ecad6",
+          "reset": "70ece51afe2c9c3f05113fcdfaa2fcfe75e45980de71bcdf0b3879e649a13375"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "8c454d36e16d59ab182a7e52bdd52d32471f40083d13dd10c2eeb5ad433ecad6",
+          "reset": "70ece51afe2c9c3f05113fcdfaa2fcfe75e45980de71bcdf0b3879e649a13375"
+        }
+      }
+    ]
+  },
+  "ekho-capped": {
+    "initial": "1fd9648c476fe6ba71779b045c632acab5ef242819b0b0ab231e1a1d719803cb",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "ef5ab72eeb809f5bfe0b61f060e3c9b909a580f9049ff8cf86ea355f01b92c14",
+          "reset": "1fd9648c476fe6ba71779b045c632acab5ef242819b0b0ab231e1a1d719803cb"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "ef5ab72eeb809f5bfe0b61f060e3c9b909a580f9049ff8cf86ea355f01b92c14",
+          "reset": "1fd9648c476fe6ba71779b045c632acab5ef242819b0b0ab231e1a1d719803cb"
+        }
+      },
+      {
+        "label": "2012: EKHO feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "ef5ab72eeb809f5bfe0b61f060e3c9b909a580f9049ff8cf86ea355f01b92c14",
+          "reset": "1fd9648c476fe6ba71779b045c632acab5ef242819b0b0ab231e1a1d719803cb"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "ef5ab72eeb809f5bfe0b61f060e3c9b909a580f9049ff8cf86ea355f01b92c14",
+          "reset": "1fd9648c476fe6ba71779b045c632acab5ef242819b0b0ab231e1a1d719803cb"
+        }
+      }
+    ]
+  },
+  "mandate-unsupported": {
+    "initial": "bbc1711b5cca9a7b4273f84e22be066a16cf6e5b9e3d93b8e8ab3fb01532f243",
+    "clicks": []
+  },
+  "mandate-capped": {
+    "initial": "ba31b6c5b4062bfeacbfc4acdfdcd109aa0dfd11115ff77ee9e203da5b558cfd",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "7d2e560d7174b1fca7456260c8af3386bd846c0c633bbceff4e7f4729b38ff0d",
+          "reset": "ba31b6c5b4062bfeacbfc4acdfdcd109aa0dfd11115ff77ee9e203da5b558cfd"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "7d2e560d7174b1fca7456260c8af3386bd846c0c633bbceff4e7f4729b38ff0d",
+          "reset": "ba31b6c5b4062bfeacbfc4acdfdcd109aa0dfd11115ff77ee9e203da5b558cfd"
+        }
+      },
+      {
+        "label": "2006: megbízás feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "7d2e560d7174b1fca7456260c8af3386bd846c0c633bbceff4e7f4729b38ff0d",
+          "reset": "ba31b6c5b4062bfeacbfc4acdfdcd109aa0dfd11115ff77ee9e203da5b558cfd"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "7d2e560d7174b1fca7456260c8af3386bd846c0c633bbceff4e7f4729b38ff0d",
+          "reset": "ba31b6c5b4062bfeacbfc4acdfdcd109aa0dfd11115ff77ee9e203da5b558cfd"
+        }
+      }
+    ]
+  },
+  "mandate-early": {
+    "initial": "75197553a2d413c0351bc8f2eb3b2e763eaf3eaf0c6b346b29aa2d9548ac9e5d",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "9f6c11664cf6b3ffdcc9a65c4f3099b6f81f7d233eca5a1c21443388f6d1d556",
+          "reset": "75197553a2d413c0351bc8f2eb3b2e763eaf3eaf0c6b346b29aa2d9548ac9e5d"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "9f6c11664cf6b3ffdcc9a65c4f3099b6f81f7d233eca5a1c21443388f6d1d556",
+          "reset": "75197553a2d413c0351bc8f2eb3b2e763eaf3eaf0c6b346b29aa2d9548ac9e5d"
+        }
+      },
+      {
+        "label": "1997: megbízás feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "9f6c11664cf6b3ffdcc9a65c4f3099b6f81f7d233eca5a1c21443388f6d1d556",
+          "reset": "75197553a2d413c0351bc8f2eb3b2e763eaf3eaf0c6b346b29aa2d9548ac9e5d"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "9f6c11664cf6b3ffdcc9a65c4f3099b6f81f7d233eca5a1c21443388f6d1d556",
+          "reset": "75197553a2d413c0351bc8f2eb3b2e763eaf3eaf0c6b346b29aa2d9548ac9e5d"
+        }
+      }
+    ]
+  },
+  "mandate-absence": {
+    "initial": "a1a6fa067914b369c0c80864d41c573f66ed7a3ddccebc92a49ddedc758534c8",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "d332203b8badb77470b926cca6e83f566b89d784b62528dd860ec77aabb2e2f8",
+          "reset": "a1a6fa067914b369c0c80864d41c573f66ed7a3ddccebc92a49ddedc758534c8"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "d332203b8badb77470b926cca6e83f566b89d784b62528dd860ec77aabb2e2f8",
+          "reset": "a1a6fa067914b369c0c80864d41c573f66ed7a3ddccebc92a49ddedc758534c8"
+        }
+      },
+      {
+        "label": "2004: megbízás feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "d332203b8badb77470b926cca6e83f566b89d784b62528dd860ec77aabb2e2f8",
+          "reset": "a1a6fa067914b369c0c80864d41c573f66ed7a3ddccebc92a49ddedc758534c8"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "d332203b8badb77470b926cca6e83f566b89d784b62528dd860ec77aabb2e2f8",
+          "reset": "a1a6fa067914b369c0c80864d41c573f66ed7a3ddccebc92a49ddedc758534c8"
+        }
+      }
+    ]
+  },
+  "mandate-deficit": {
+    "initial": "483ddd2cad1c7d25fdd2f2f4e42151b61fa761180cc23e9bc273a2a966ddb40a",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "6aed7f01c385ac0c0c8d6050e5dc28473dfb6bd48848e1b2254b36542dcd3917",
+          "reset": "483ddd2cad1c7d25fdd2f2f4e42151b61fa761180cc23e9bc273a2a966ddb40a"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "6aed7f01c385ac0c0c8d6050e5dc28473dfb6bd48848e1b2254b36542dcd3917",
+          "reset": "483ddd2cad1c7d25fdd2f2f4e42151b61fa761180cc23e9bc273a2a966ddb40a"
+        }
+      },
+      {
+        "label": "2010: megbízás feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "6aed7f01c385ac0c0c8d6050e5dc28473dfb6bd48848e1b2254b36542dcd3917",
+          "reset": "483ddd2cad1c7d25fdd2f2f4e42151b61fa761180cc23e9bc273a2a966ddb40a"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "6aed7f01c385ac0c0c8d6050e5dc28473dfb6bd48848e1b2254b36542dcd3917",
+          "reset": "483ddd2cad1c7d25fdd2f2f4e42151b61fa761180cc23e9bc273a2a966ddb40a"
+        }
+      }
+    ]
+  },
+  "mandate-long-term": {
+    "initial": "3961efeac2b048169ff21464a6f6bc9606abb19b185d7751c543ef916d59f71c",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "ff6b1c149e266a8986676f54dc8ef62824ace0fd06d7a2ad186abd814439230a",
+          "reset": "3961efeac2b048169ff21464a6f6bc9606abb19b185d7751c543ef916d59f71c"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "ff6b1c149e266a8986676f54dc8ef62824ace0fd06d7a2ad186abd814439230a",
+          "reset": "3961efeac2b048169ff21464a6f6bc9606abb19b185d7751c543ef916d59f71c"
+        }
+      },
+      {
+        "label": "2026: megbízás feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "ff6b1c149e266a8986676f54dc8ef62824ace0fd06d7a2ad186abd814439230a",
+          "reset": "3961efeac2b048169ff21464a6f6bc9606abb19b185d7751c543ef916d59f71c"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "ff6b1c149e266a8986676f54dc8ef62824ace0fd06d7a2ad186abd814439230a",
+          "reset": "3961efeac2b048169ff21464a6f6bc9606abb19b185d7751c543ef916d59f71c"
+        }
+      }
+    ]
+  },
+  "mixed-modern": {
+    "initial": "f49852b07314ab5081dd3e8e92085917f8781d2b9794983d2707d403730e74cd",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "90758a2dc95636fd5b6dade231eb4529073b6a48b913adb4dd93c65cf566701e",
+          "reset": "f49852b07314ab5081dd3e8e92085917f8781d2b9794983d2707d403730e74cd"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "90758a2dc95636fd5b6dade231eb4529073b6a48b913adb4dd93c65cf566701e",
+          "reset": "f49852b07314ab5081dd3e8e92085917f8781d2b9794983d2707d403730e74cd"
+        }
+      },
+      {
+        "label": "2023: vegyes keresetek feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "90758a2dc95636fd5b6dade231eb4529073b6a48b913adb4dd93c65cf566701e",
+          "reset": "f49852b07314ab5081dd3e8e92085917f8781d2b9794983d2707d403730e74cd"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "90758a2dc95636fd5b6dade231eb4529073b6a48b913adb4dd93c65cf566701e",
+          "reset": "f49852b07314ab5081dd3e8e92085917f8781d2b9794983d2707d403730e74cd"
+        }
+      }
+    ]
+  },
+  "mixed-capped": {
+    "initial": "80a79ef35391ab27eb900cd016f4ab393b5fd5b7f5d8b4b04db24ba72a900cdf",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "a46cc5eabd09d28da6f2033f937d37aa56fce330aa9c623a5ae29e3b463a96a7",
+          "reset": "80a79ef35391ab27eb900cd016f4ab393b5fd5b7f5d8b4b04db24ba72a900cdf"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "a46cc5eabd09d28da6f2033f937d37aa56fce330aa9c623a5ae29e3b463a96a7",
+          "reset": "80a79ef35391ab27eb900cd016f4ab393b5fd5b7f5d8b4b04db24ba72a900cdf"
+        }
+      },
+      {
+        "label": "2011: vegyes keresetek feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "a46cc5eabd09d28da6f2033f937d37aa56fce330aa9c623a5ae29e3b463a96a7",
+          "reset": "80a79ef35391ab27eb900cd016f4ab393b5fd5b7f5d8b4b04db24ba72a900cdf"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "a46cc5eabd09d28da6f2033f937d37aa56fce330aa9c623a5ae29e3b463a96a7",
+          "reset": "80a79ef35391ab27eb900cd016f4ab393b5fd5b7f5d8b4b04db24ba72a900cdf"
+        }
+      }
+    ]
+  },
+  "mixed-overlap": {
+    "initial": "3bdb763d5662f14414912bbcceb54f6dc6d6f0acf52a2958fe039279783717bb",
+    "clicks": [
+      {
+        "label": "2020: vegyes keresetek feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "ab76ddc80ab0dd7f18c5680442e8491f98fbe6c88b4295a7430a4b9d3d4380ee",
+          "reset": "3bdb763d5662f14414912bbcceb54f6dc6d6f0acf52a2958fe039279783717bb"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "ab76ddc80ab0dd7f18c5680442e8491f98fbe6c88b4295a7430a4b9d3d4380ee",
+          "reset": "3bdb763d5662f14414912bbcceb54f6dc6d6f0acf52a2958fe039279783717bb"
+        }
+      }
+    ]
+  },
+  "monthly-reduced": {
+    "initial": "724ef4531dd6e06f99b9ab296e8d2e99ec00b2ffd1404e4dea94892a7710cfb6",
+    "clicks": [
+      {
+        "label": "2021: havi járulékalap – feltételes számítás",
+        "decline": {
+          "prompts": [],
+          "next": "8e02749e213d34d9279e57584a8e0f10cfaf8a874322e8fc945cdd0c27e0dfdc",
+          "reset": "724ef4531dd6e06f99b9ab296e8d2e99ec00b2ffd1404e4dea94892a7710cfb6"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "8e02749e213d34d9279e57584a8e0f10cfaf8a874322e8fc945cdd0c27e0dfdc",
+          "reset": "724ef4531dd6e06f99b9ab296e8d2e99ec00b2ffd1404e4dea94892a7710cfb6"
+        }
+      }
+    ]
+  },
+  "monthly-full": {
+    "initial": "43670fb932dfe28247467d2c51984e8e4802b6b2dec0f18192a3e26025312cec",
+    "clicks": [
+      {
+        "label": "2021: havi járulékalap – feltételes számítás",
+        "decline": {
+          "prompts": [],
+          "next": "fc20abcedeee08bb0aa4adec8708c04cfcefc30d8706d9a898e5620d5e8749df",
+          "reset": "43670fb932dfe28247467d2c51984e8e4802b6b2dec0f18192a3e26025312cec"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "fc20abcedeee08bb0aa4adec8708c04cfcefc30d8706d9a898e5620d5e8749df",
+          "reset": "43670fb932dfe28247467d2c51984e8e4802b6b2dec0f18192a3e26025312cec"
+        }
+      }
+    ]
+  },
+  "monthly-invalid": {
+    "initial": "b24769e9fe99c3cc3cf731d430940950adbf175f1597147cfe8446445cd8858f",
+    "clicks": []
+  },
+  "missing-with-unresolved": {
+    "initial": "fa58e9b7ac290cab887cecf99c124f065411b2f323f402d547d71e942f89aba8",
+    "clicks": [
+      {
+        "label": "1994: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1994: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1994: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "de3df25997c04a9be764f89d175a45a686e9262b43de42e7a928e3cc9ec6eb18",
+          "reset": "fa58e9b7ac290cab887cecf99c124f065411b2f323f402d547d71e942f89aba8"
+        }
+      },
+      {
+        "label": "1995: igazolhatatlan kereset – feltételes teszt",
+        "decline": {
+          "prompts": [
+            "1995: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": null,
+          "reset": null
+        },
+        "accept": {
+          "prompts": [
+            "1995: a kereseti adatok nem állnak rendelkezésre, és a beszerzésük sem lehetséges? A feltételes teszt csak az ismert kereseteket és azok osztónapjait használja. Ez nem igazolt nulla kereset és nem hivatalos számítás; az eredmény magasabb vagy alacsonyabb is lehet."
+          ],
+          "next": "0589cffda4944eb066cbb8993efc27deb2c34e24fdc2e3a55c1c863820203acf",
+          "reset": "fa58e9b7ac290cab887cecf99c124f065411b2f323f402d547d71e942f89aba8"
+        }
+      }
+    ]
+  },
+  "missing-invalid-date": {
+    "initial": "163ad3badcaef461b1e91cc333274248bce1143dd414747841a7eeb708dbe6b5",
+    "clicks": []
+  },
+  "mixed-with-monthly": {
+    "initial": "d05665bc789b4c328cc6d6d6998a402593704939598f07c18e0506c9ecae1a42",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "f4dca1c266b8277f584b9b95c3e4ffce662a8129da83c3ecf9f020ef71d0440d",
+          "reset": "d05665bc789b4c328cc6d6d6998a402593704939598f07c18e0506c9ecae1a42"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "f4dca1c266b8277f584b9b95c3e4ffce662a8129da83c3ecf9f020ef71d0440d",
+          "reset": "d05665bc789b4c328cc6d6d6998a402593704939598f07c18e0506c9ecae1a42"
+        }
+      },
+      {
+        "label": "1998: munkabér / megbízás / GYES – feltételes teszt",
+        "decline": {
+          "prompts": [],
+          "next": "f4dca1c266b8277f584b9b95c3e4ffce662a8129da83c3ecf9f020ef71d0440d",
+          "reset": "d05665bc789b4c328cc6d6d6998a402593704939598f07c18e0506c9ecae1a42"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "f4dca1c266b8277f584b9b95c3e4ffce662a8129da83c3ecf9f020ef71d0440d",
+          "reset": "d05665bc789b4c328cc6d6d6998a402593704939598f07c18e0506c9ecae1a42"
+        }
+      },
+      {
+        "label": "2021: havi járulékalap – feltételes számítás",
+        "decline": {
+          "prompts": [],
+          "next": "d737b3d98f24c7374a8694fb8c5a9d7bf58a31b74b355d592b7512cc8d294506",
+          "reset": "d05665bc789b4c328cc6d6d6998a402593704939598f07c18e0506c9ecae1a42"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "d737b3d98f24c7374a8694fb8c5a9d7bf58a31b74b355d592b7512cc8d294506",
+          "reset": "d05665bc789b4c328cc6d6d6998a402593704939598f07c18e0506c9ecae1a42"
+        }
+      }
+    ]
+  },
+  "sequential-with-cooperative": {
+    "initial": "8b4193daf789ffbbaa78c577fce9e6a3dd83206b08d6387eac82abf3b253f735",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "967df65ba37e852867c22b18a3064fa703dc56fe8a997671ba6077b2018fad6c",
+          "reset": "8b4193daf789ffbbaa78c577fce9e6a3dd83206b08d6387eac82abf3b253f735"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "967df65ba37e852867c22b18a3064fa703dc56fe8a997671ba6077b2018fad6c",
+          "reset": "8b4193daf789ffbbaa78c577fce9e6a3dd83206b08d6387eac82abf3b253f735"
+        }
+      },
+      {
+        "label": "1995: szövetkezeti kereset – feltételes teszt",
+        "decline": {
+          "prompts": [],
+          "next": "5c836f81e8211a0f25c76681ae0460856a52c12dc3edd64831694ba3c577b022",
+          "reset": "8b4193daf789ffbbaa78c577fce9e6a3dd83206b08d6387eac82abf3b253f735"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "5c836f81e8211a0f25c76681ae0460856a52c12dc3edd64831694ba3c577b022",
+          "reset": "8b4193daf789ffbbaa78c577fce9e6a3dd83206b08d6387eac82abf3b253f735"
+        }
+      },
+      {
+        "label": "1996: JENYI / JEL – feltételes teszt",
+        "decline": {
+          "prompts": [],
+          "next": "41913326f6f17397308c77bed92a87899e6f4751f437dc104e977900f81f7bbc",
+          "reset": "8b4193daf789ffbbaa78c577fce9e6a3dd83206b08d6387eac82abf3b253f735"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "41913326f6f17397308c77bed92a87899e6f4751f437dc104e977900f81f7bbc",
+          "reset": "8b4193daf789ffbbaa78c577fce9e6a3dd83206b08d6387eac82abf3b253f735"
+        }
+      }
+    ]
+  },
+  "ekho-with-mandate": {
+    "initial": "3fa64f025b6ee1c1d4cbad07b15d5fbb069b1b72e3299a4c229c3645b36ae9b6",
+    "clicks": [
+      {
+        "label": "Feltételes tesztszámítás indítása",
+        "decline": {
+          "prompts": [],
+          "next": "c4e11c7c8a95ad6988cfb68cd3632bcff3e4090fd4c00ab837a1796e47cbfae4",
+          "reset": "3fa64f025b6ee1c1d4cbad07b15d5fbb069b1b72e3299a4c229c3645b36ae9b6"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "c4e11c7c8a95ad6988cfb68cd3632bcff3e4090fd4c00ab837a1796e47cbfae4",
+          "reset": "3fa64f025b6ee1c1d4cbad07b15d5fbb069b1b72e3299a4c229c3645b36ae9b6"
+        }
+      },
+      {
+        "label": "2006: megbízás feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "e397f92d1c2641e6b542789525ae9a9f5e3cf494a0e254efea1bc4e9d673c184",
+          "reset": "3fa64f025b6ee1c1d4cbad07b15d5fbb069b1b72e3299a4c229c3645b36ae9b6"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "e397f92d1c2641e6b542789525ae9a9f5e3cf494a0e254efea1bc4e9d673c184",
+          "reset": "3fa64f025b6ee1c1d4cbad07b15d5fbb069b1b72e3299a4c229c3645b36ae9b6"
+        }
+      },
+      {
+        "label": "2021: EKHO feltételes számítása",
+        "decline": {
+          "prompts": [],
+          "next": "c39b32b9bc0c2415f1d831484b97fb21bc9c18ccb9466d41388b27fd29608e82",
+          "reset": "3fa64f025b6ee1c1d4cbad07b15d5fbb069b1b72e3299a4c229c3645b36ae9b6"
+        },
+        "accept": {
+          "prompts": [],
+          "next": "c39b32b9bc0c2415f1d831484b97fb21bc9c18ccb9466d41388b27fd29608e82",
+          "reset": "3fa64f025b6ee1c1d4cbad07b15d5fbb069b1b72e3299a4c229c3645b36ae9b6"
+        }
+      }
+    ]
+  },
+  "ordinary-invalid-review": {
+    "initial": "7d0ea10bbdf2fe60b3f23beee640884395cd103827db47f15851e86ee1060ab8",
+    "clicks": []
+  }
+}

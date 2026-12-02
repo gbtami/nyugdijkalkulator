@@ -267,3 +267,46 @@ policies. No new legal rules, confirmation rules, release gates, actual
 PDF or external MÁK validation are introduced. Phase 333 can migrate the
 UI, coverage audit and probe separately, preserving optional proposals,
 blocked-year selection, failure diagnostics and the current grouped UI gate.
+
+## Phase 333 — UI, coverage and probe integration
+
+The three consumers now use `annualProposalInventory()` with their existing
+annual selection filters. UI obtains scopes from the proposal envelope and
+reads disclosures from its native payload. An operation-local map retains
+annual inventories for the grouped missing-earnings disclosure, rather than
+running the preparer again. The existing individual action order, terminal
+monthly/mixed branches, first-offer-per-year grouping, explicit confirmation
+and reset behaviour remain unchanged. The grouped feasibility run retains its
+initial `unresolved-years`-only blocker gate; it does not automatically opt
+into optional monthly-floor proposals for otherwise prepared years.
+
+Coverage considers unavailable years only and performs a lazy first-match
+search in its documented original order (monthly, mixed, EKHO, mandate, EFO,
+wage, cooperative, sequential, mixed 1998, JENYI, absence, missing). This is
+hypothetical diagnostic acceptance, not applicant consent. Its summary and
+count semantics are unchanged. The blocked-year probe keeps the original
+calendar/issue filters and amount-free projection. It uses the inventory's
+ordinary-absence result and JENYI failure callback result, and reads only the
+necessary booleans or trace predicates. It does not expose proposal envelopes,
+scopes, ledgers or tokens. No shared cross-operation cache is added.
+
+The original Phase 330 observations and Phase 331–332 tests are unchanged.
+The 40 additional consumer tests freeze the complete lightweight UI element
+projection (tag, class, text, open state and children) of the pre-integration
+Phase 332 tree, including each individual/group action, confirmation prompt,
+accept/decline and reset outcomes. The fixture
+`tests/fixtures/phase-333-pre-integration-ui.json` was generated using the
+Phase 332 production modules and their own synthetic fixtures, before the
+new consumer integration was used for comparison. Hashes compact rendered
+synthetic text/structure; do not rebaseline unexplained differences. Tests
+repeat the UI observation after diagnostic runs, verify evidence immutability
+and assert no raw envelope/source/token keys appear in diagnostic outputs.
+The existing amount-free probe tests remain the more specific checks for
+private values. The lightweight element double is not a real browser,
+accessibility or privacy audit.
+
+Four of six consumers now use the inventory. Private comparison and MÁK form
+helper discovery and policies remain untouched for Phase 334. No numerical
+rules, legal evidence or release gates change. Same-year proposal collision
+coverage remains limited; no performance benchmarking or authentic PDF/MÁK
+validation was performed.
