@@ -426,3 +426,77 @@ or absent, exact scoped acceptance, mixed independent/secondary mandates,
 missing/ambiguous money, reversed row order and review UI. Independent
 historical authority calculation, export-field validation and complete
 historical amendment audit remain outstanding. No release-gate change.
+
+## Phase 322 — sequential JENYI/JEL compatibility inventory
+
+Before migrating the Phase 107 development scenario, freeze the unchanged
+Phase 321 adapter's domain in `tests/fixtures/phase-322-sequential-observations.json`
+and replay it with `tests/pdf-estimate-sequential-audit.test.mjs`. The 232
+labelled synthetic observations are software checkpoints, not distinct authentic
+records or independent pension determinations. Four geometries (original
+contained base, adjacent full-year coverage, reversed occupation order, and a
+leap-day/single-day pair) independently vary each occupation's amount at zero,
+one, below, at and above its own daily-ceiling boundary. Additional observations
+cover the optional bonus, both paid-contribution fields, zero vs absent cells,
+category labels, contrary regime hints, service gaps, recognition and structural
+failures, source ordering, malformed references and surrounding years.
+
+| Observation class | Count | Proposed migration policy |
+|---|---:|---|
+| Supported annual proposal with valid references and monetary/evidence shape | 74 | Preserve row, trace, assumptions and conditional netting |
+| Accepted malformed source references | 24 | Reject with scope validation |
+| Accepted invalid paid-contribution values | 6 | Reject with monetary-cell validation |
+| Accepted contrary cooperative subtype hints | 3 | Reject contradictory regime evidence |
+| No legacy proposal | 125 | Keep withheld |
+| Total | 232 | No expansion of legal coverage |
+
+The 74 supported local proposals include one career withheld due to another
+unresolved year. All 107 legacy proposals are unavailable automatically; none
+has a replacement among the audited monetary components or ordinary baselines.
+Twenty-four malformed-reference proposals cannot receive a valid issued scope,
+but the legacy year-only route and `legacyYears` accept them. Two additional
+malformed-reference cases (duplicate rows) are already rejected. Both paid
+pension contribution fields are ignored by the old scenario, including negative,
+fractional and unsafe values impossible through the normal integer parser.
+A positive valid reported paid contribution is not a second payment, statutory
+deduction or independently verified ratio; account for it as unused supporting
+information under the same narrow assumption. No additional ratio threshold is
+established. The three contrary subtype-only observations are synthetic evidence
+conflicts; the audit records, but does not fix, the current acceptance.
+
+The original annual row is 270,000 HUF regular (90,000 salary + 180,000 JEL),
+10,000 bonus, zero exempt, 152 divisor days, cap already applied. Salary's 60
+days permit 150,000 HUF, JEL's 92 earning days permit 230,000 HUF. The latter
+insurance interval has 153 recognised days; 61 have no reported earnings.
+Neither those unknown days nor unused headroom in the other occupation can
+increase the paid-period ceiling. Recognised service is 213 days locally and
+7,518 career-wide in this synthetic fixture; career divisor is 7,457 days.
+Keep the annual tax calculation joint but the cap decisions separate.
+
+| Frozen synthetic checkpoint | Simplified | Detailed |
+|---|---:|---:|
+| Gross eligible | 280,000 | 280,000 |
+| Regular after contributions | 238,950 | 241,650 |
+| Bonus after contributions | 8,850 | 8,850 |
+| Notional tax | 77,476 | 78,665 |
+| Net | 170,324 | 171,835 |
+| Valorised | 2,733,530 | 2,757,780 |
+| Final monthly pension | 274,480 | 274,520 |
+
+The earlier description of no detailed comparison was superseded by the
+existing conditional detailed JEL 10% marker; JENYI retains 11.5% and the
+simplified mode uses 11.5% for both. The detailed difference is 40 HUF for
+this synthetic career only. Freeze the existing private comparison and MÁK
+form helper availability for explicit legacy selection separately; this is
+not a recorded official comparison. The future migration must explicitly
+address private export policy and exact scoped acceptance, not silently
+translate a year into a token. The scenario also coexists with separately
+reconciled 2019 ordinary overlap without changing its local row or service.
+
+Next: compose the two earnings records using the shared 14-cell ledger,
+strict source validation, day geometry, separate occupation cap checks and
+a dedicated issued scope. Preserve the 1996 implementation boundary, not a
+claim that sequential occupations are a 1996-only statutory rule. Preserve
+unknown service-only days and the conditional detailed marker. No change to
+runtime, legal evidence, private helper behaviour or public release gates in
+Phase 322; four legacy families remain.

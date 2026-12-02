@@ -1426,3 +1426,20 @@ private official-form export is still refused. The existing year-only CLI
 cannot authorize this component. Four legacy assumption families remain:
 `missing-earnings`, `sequential-1996`, `mixed-1998`, `jenyi-sickness`.
 No legal evidence or release approval change. See AGRICULTURAL-COOPERATIVE.
+
+## Phase 322 — sequential 1996 compatibility inventory
+
+Freeze 232 labelled observations of the unchanged Phase 321 sequential
+JENYI/JEL adapter: 74 supported annual proposals (one with a separately blocked
+career), 24 malformed-reference acceptances, six invalid paid-contribution
+values, three contrary cooperative subtype hints, and 125 without a proposal.
+The 33 accepted defective inputs are proposed rejection cases, not compatibility
+requirements. No audited component replaces the supported annual proposals.
+Both original pension checkpoints (simplified and conditional detailed),
+separate paid-period ceiling capacity, recognised service vs earning divisor,
+private comparison/export and unrelated-year overlap composition are frozen.
+See PRIMARY-OCCUPATION Phase 322 for the matrix, policy and remaining legal
+uncertainties. The next migration should account for all 14 monetary cells
+and require an issued source scope without inventing earnings or dates for
+uncovered recognised days. No runtime, legal or release change; four legacy
+families remain.
