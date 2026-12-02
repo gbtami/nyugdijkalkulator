@@ -448,3 +448,49 @@ test('phase 296 amount-service wording is not an entitlement candidate even with
  const parsed=extractRegistryLayout([narrativePage('HATÁROZAT A 2022.01.01. és 2022.12.31. dátum közötti időszakra vonatkozóan Ön összesen 0 év 360 nap a nyugdíj összegének kiszámításánál figyelembe vehető szolgálati idővel')]);
  assert.deepEqual(parsed.serviceStatements,[]);
 });
+
+// Service-proof geometry is independent of payment and annual eligibility.
+// These synthetic records use known recognised counts only; no missing dates
+// are fabricated. The proof is diagnostic until the final service gate agrees.
+function serviceGeometry(intervals,total) {
+ const rows=intervals.map(([start,end,recognisedDays],k)=>insured({serial:k+1,start,end,recognisedDays}));
+ const l=layout([],rows,{serviceStatements:[{start:'2017-01-01',end:'2022-12-31',years:Math.floor(total/365),days:total%365}]});
+ return reviewRegistry(l,start);
+}
+const geometry=[['2018-01-01','2018-01-10',10],['2018-01-03','2018-01-05',3],['2018-01-08','2018-01-15',8]];
+for(const [name,extra,count] of [
+ ['partial before',[['2017-12-20','2017-12-31',5]],20],
+ ['partial after',[['2018-01-16','2018-01-20',2]],17],
+ ['partial on both sides',[['2017-12-20','2017-12-31',5],['2018-01-16','2018-01-20',2]],22],
+ ['two disjoint partials in same year',[['2018-01-16','2018-01-20',2],['2018-01-21','2018-01-31',7]],24],
+ ['disjoint cross-year partial',[['2019-12-29','2020-01-03',3]],18],
+]){
+ test(`phase 317 service geometry ${name} is order independent`,()=>{
+  const rows=[...geometry,...extra];
+  for(const order of [rows,[...rows].reverse(),[...extra,...geometry]]){
+   const r=serviceGeometry(order,count);assert.deepEqual(r.concurrentService,{uniqueDays:count,overlapYears:[2018]});
+   assert.ok(r.serviceIssues.includes('overlapping-insurance'));
+  }
+ });
+}
+for(const [name,extra] of [
+ ['partial at inclusive end',['2018-01-15','2018-01-20',2]],
+ ['partial preceding full group',['2017-12-30','2018-01-01',2]],
+ ['partial nested behind short predecessor',['2018-01-06','2018-01-07',1]],
+ ['partial same start',['2018-01-01','2018-01-05',3]],
+ ['zero recognised',['2019-01-01','2019-01-05',0]],
+ ['negative recognised',['2019-01-01','2019-01-05',-1]],
+ ['excess recognised',['2019-01-01','2019-01-05',6]],
+ ['fractional recognised',['2019-01-01','2019-01-05',1.5]],
+ ['reversed dates',['2019-01-05','2019-01-01',1]],
+])test(`phase 317 service geometry rejects ${name}`,()=>{
+ for(const rows of [[...geometry,extra],[extra,...geometry]])assert.equal(serviceGeometry(rows,15).concurrentService,undefined);
+});
+test('phase 317 fully recognised overlap crossing New Year retains both overlap years',()=>{
+ const rows=[['2018-12-28','2019-01-04',8],['2018-12-30','2019-01-06',8],['2019-01-07','2019-01-11',3]];
+ assert.deepEqual(serviceGeometry(rows,13).concurrentService,{uniqueDays:13,overlapYears:[2018,2019]});
+});
+test('phase 317 disjoint partials without overlap do not issue a concurrent proof',()=>{
+ const r=serviceGeometry([['2018-01-01','2018-01-05',3],['2018-01-06','2018-01-10',2]],5);
+ assert.equal(r.concurrentService,undefined);assert.deepEqual(r.serviceIssues,[]);
+});

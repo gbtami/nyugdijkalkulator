@@ -10,6 +10,7 @@ import {composedEkhoPreparation} from '../dist/pdf/ekho-composition.js';
 import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
 import {composedMixedRegimePreparation} from '../dist/pdf/mixed-regime-composition.js';
 import {calculateEstimates} from '../dist/estimates.js';
+import {reconciledConcurrentService} from '../dist/pdf/concurrent-baseline.js';
 import {coverageAudit} from '../scripts/pdf-coverage-audit.mjs';
 import {
   career,wage,insurance,days,get,year,cooperativeCareer,jenyiSickness1993Career,mixed1998History,
@@ -140,8 +141,8 @@ function expectedPair(a,b){
   const overlap=[a,b].find(c=>overlapNames.has(c.name));
   if(!overlap)return {ok:true};
   const other=overlap===a?b:a;
-  if(partialNames.has(other.name))return {blocked:[other.y,overlap.y],blockers:['service-unavailable','unresolved-years'],issues:['service-mismatch','overlapping-insurance']};
-  if(globalGuardNames.has(other.name))return {blocked:[other.y],blockers:['unresolved-years'],issues:['service-mismatch','overlapping-insurance']};
+  if(other.name==='ekho-recognition')return {ok:true};
+  if(partialNames.has(other.name)||globalGuardNames.has(other.name))return {blocked:[other.y],blockers:['unresolved-years'],issues:['service-mismatch','overlapping-insurance']};
   return {ok:true};
 }
 for(let i=0;i<cases.length;i++)for(let j=i+1;j<cases.length;j++){
@@ -159,9 +160,9 @@ test('phase 316 two reconciled overlaps coexist with seven other supported years
   assert.equal(selected.length,9);assert.deepEqual(inspect(selected),{ok:true});
 });
 
-test('phase 316 all independently supported years expose the combined service-proof limitation',()=>{
+test('phase 316 all independently supported years retain only the annual guard limitations',()=>{
   const observation=inspect(cases);
-  assert.deepEqual(observation,{blocked:[1993,1996,1998,2004,2006,2009,2010,2011,2012,2016,2018,2019,2022,2023,2024],blockers:['service-unavailable','unresolved-years'],issues:['service-mismatch','overlapping-insurance']});
+  assert.deepEqual(observation,{blocked:[1993,1996,1998,2004,2006,2009,2010,2016],blockers:['unresolved-years'],issues:['service-mismatch','overlapping-insurance']});
 });
 
 test('phase 316 successful career still needs independent review-bound confirmations',()=>{
@@ -182,16 +183,20 @@ test('phase 316 successful career still needs independent review-bound confirmat
 });
 
 // Isolate the two failure mechanisms instead of merely counting unavailable
-// years. In the first group the review cannot establish the concurrent proof;
-// in the second the proof is intact, but a disjoint preparer still rejects it.
-test('phase 316 unrelated partial recognition invalidates the current overlap proof',()=>{
+// years. The proof now survives disjoint partial recognition; the remaining
+// annual guards are tracked separately for Phase 318.
+test('phase 317 unrelated partial recognition preserves the concurrent proof',()=>{
   const overlap=cases.find(c=>c.name==='ekho-overlap');
   for(const name of partialNames){
     const partial=cases.find(c=>c.name===name),{l,n}=history([partial,overlap]),r=get(l);
-    assert.equal(r.recognisedDays,n);assert.equal(r.concurrentService,undefined);
+    assert.equal(r.recognisedDays,n);assert.deepEqual(r.concurrentService,{uniqueDays:n,overlapYears:[overlap.y]});
+    assert.ok(reconciledConcurrentService(r,true,true,true));
     assert.ok(l.insurance.some(i=>i.start.startsWith(`${partial.y}-`)&&i.recognisedDays<days(i.start,i.end)));
     assert.ok(controls.get(overlap.name).r.concurrentService);
-    assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+    const scopes=[...controls.get(partial.name).scopes,...controls.get(overlap.name).scopes];
+    const p=prepareSimplifiedPdf(r,accept(r,scopes));
+    assert.deepEqual(year(p,overlap.y),year(controls.get(overlap.name).p,overlap.y));
+    assert.equal(coverageAudit(r).allExistingScenarios.status,name==='ekho-recognition'?'calculated':'unavailable');
   }
 });
 test('phase 316 valid concurrent proof does not currently unblock disjoint guarded preparers',()=>{
@@ -204,5 +209,40 @@ test('phase 316 valid concurrent proof does not currently unblock disjoint guard
     assert.deepEqual(p.blockers,['unresolved-years']);assert.equal(year(p,other.y).status,'unavailable');
     assert.deepEqual(year(p,overlap.y).row,year(controls.get(overlap.name).p,overlap.y).row);
     assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+  }
+});
+
+
+test('phase 317 two overlap years coexist with disjoint partially recognised EKHO',()=>{
+  const selected=cases.filter(c=>overlapNames.has(c.name)||c.name==='ekho-recognition');
+  assert.deepEqual(inspect(selected),{ok:true});
+  const {l,n}=history(selected),r=get(l),scopes=selected.flatMap(c=>controls.get(c.name).scopes);
+  assert.deepEqual(r.concurrentService,{uniqueDays:n,overlapYears:[2018,2019]});
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  for(const c of selected){
+    const e=estimatePdfComparison(r,accept(r,scopes.filter(s=>s.year!==c.y)));
+    assert.equal(e.status,'unavailable');assert.ok(!('result' in e));
+  }
+  for(const delta of [-1,1]){
+    const wrong=structuredClone(l),total=n+delta;
+    Object.assign(wrong.serviceStatements[0],{years:Math.floor(total/365),days:total%365});
+    const bad=get(wrong);assert.deepEqual(bad.concurrentService,r.concurrentService);
+    assert.equal(reconciledConcurrentService(bad,true,true,true),false);
+    const e=estimatePdfComparison(bad,accept(bad,scopes));assert.equal(e.status,'unavailable');assert.ok(e.blockers.includes('service-unavailable'));
+  }
+});
+
+test('phase 317 partial recognition inside an actual overlap cannot be reconciled',()=>{
+  const selected=cases.filter(c=>overlapNames.has(c.name)||c.name==='ekho-recognition');
+  const {l}=history(selected),scopes=selected.flatMap(c=>controls.get(c.name).scopes);
+  for(const y of [2018,2019]){
+    const badLayout=structuredClone(l),rows=badLayout.insurance.filter(i=>i.start.startsWith(`${y}-`));
+    for(const row of rows){
+      row.recognisedDays--;
+      const r=get(badLayout);assert.equal(r.concurrentService,undefined);
+      assert.equal(reconciledConcurrentService(r,true,true,true),false);
+      const e=estimatePdfComparison(r,accept(r,scopes));assert.equal(e.status,'unavailable');assert.ok(e.blockers.includes('service-unavailable'));
+      row.recognisedDays++;
+    }
   }
 });

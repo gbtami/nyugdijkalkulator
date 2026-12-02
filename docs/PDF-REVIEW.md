@@ -150,3 +150,14 @@ explicit blockers, existing 360-day unconfirmed draft still available. This is
 a synthetic-only smoke-test procedure, not a completed browser check.
 
 Phase 82: [EXEMPT-BONUSES](EXEMPT-BONUSES.md) allows explicitly reported 1988–90 tax-exempt bonuses in otherwise supported ordinary wage rows, combining them with the exempt regular column only in the annual proposal. Original fields remain separate; unresolved exempt-bonus cases block partial proposals too.
+
+### Phase 317 — concurrent service evidence
+
+A fully recognised overlap group contributes its unique calendar-day union;
+a completely disjoint partially recognised insurance row contributes its
+reported recognised count. No missing days are located or allocated to
+particular years by this proof. A partial interval intersecting any other
+interval, invalid count or reversed dates still prevents the proof. The
+service statement must agree with the resulting total and every overlap
+year must qualify independently before any automatic estimate is released.
+Manual diagnostic flags and annual earnings/absence rules are unchanged.

@@ -1208,3 +1208,27 @@ issue acceptable. Every overlap year must still independently qualify, and
 scope acceptance must remain bound to the review and affected sources.
 No runtime change in this audit. Its blocked expectations are regression
 observations to replace with parity assertions as the limitations are fixed.
+
+## Phase 317 — concurrent proof with disjoint partial recognition
+
+Replace the global full-recognition prerequisite with a sorted inclusive
+interval sweep. Every connected overlapping group must still consist of
+fully recognised insurance records. A disjoint record contributes its
+reported recognised count, not its calendar span. Track the maximum end
+of the group to catch nested and chained overlaps, including a partial
+record at a shared endpoint. Require positive integral recognised counts
+no greater than the span; zero, malformed counts and reversed periods
+remain unsupported. Report overlap years only where dates truly overlap.
+No unknown missing dates are assigned, including for a disjoint record
+crossing a year boundary. This does not allocate its count to annual
+preparation or establish any new earnings eligibility.
+
+The existing `reconciledConcurrentService` checks and the final career
+coverage, statement equality, independent overlap-year preparation and
+confirmation gates remain unchanged. Preserve manual review diagnostics.
+All eight Phase 316 proof failures now reconcile; two 2012 EKHO pairs
+calculate with unchanged annual entries and scopes. The other six still
+fail their annual guards. The matrix is now 137 successful and 16 blocked
+pairs, and the complete 18-scenario career has only `unresolved-years`
+(1993, 1996, 1998, 2004, 2006, 2009, 2010 and 2016). Phase 318 must address
+these independent guards without authorising unresolved overlap years.

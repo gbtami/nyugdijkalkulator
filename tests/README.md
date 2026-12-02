@@ -53,3 +53,10 @@ scopes, independently assembled pension inputs and service reductions. The
 18 currently blocked pairs are explicitly recorded limitations, not intended
 legal exclusions. When correcting them, retain the isolated controls and
 replace the relevant blocked expectations with successful parity checks.
+
+Phase 317 resolves all eight service-proof failures in the original matrix;
+137 pairs now calculate and 16 remain blocked by annual preparation guards.
+`pdf-review.test.mjs` also checks disjoint partial recognition, order
+independence, nested and boundary overlaps, cross-year geometry and invalid
+counts. The whole-career suite checks multiple overlaps with disjoint partial
+recognition and retains statement equality and confirmation controls.

@@ -67,7 +67,7 @@ export interface RegistryReview {
   /** Never substitutes for authority's amount-specific service time. */
   recognisedDays:number|null;
   insuranceDaySum:number;
-  /** Full recognised intervals only; diagnostic for automatic concurrent scenarios. */
+  /** Fully recognised overlap groups plus disjoint recognised-day counts; diagnostic only. */
   concurrentService?:{uniqueDays:number;overlapYears:number[]};
   years:AnnualReview[];
   /** Minimal extracted fields for local source inspection, not additional legal inputs. */
@@ -133,18 +133,28 @@ function partialOrdinary(year:number,range:{start:string;end:string},records:Ear
  * Do not infer the placement of partially recognised days. Preserve the old
  * manual review warnings; automatic preparation must still validate each overlap. */
 function concurrentServiceEvidence(rows:readonly InsuranceRow[]):RegistryReview['concurrentService'] {
-  if(rows.some(r=>r.recognisedDays!==span(r)||!Number.isSafeInteger(r.recognisedDays)||r.recognisedDays<=0))return;
   const sorted=[...rows].sort((a,b)=>a.start.localeCompare(b.start));
-  let end=-Infinity,uniqueDays=0;
+  let end=-Infinity,uniqueDays=0,partialGroup=false;
   const overlapYears=new Set<number>();
   for(const r of sorted) {
     const a=day(r.start),b=day(r.end);
-    if(!Number.isFinite(a)||!Number.isFinite(b)||b<a)return;
+    const count=r.recognisedDays;
+    if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||b<a||!Number.isSafeInteger(count)||count<=0||count>b-a+1)return;
+    const partial=count!==b-a+1;
     if(a<=end) {
+      // Any overlap involving a partially recognised interval is ambiguous.
+      // Track the maximum end of the entire connected group, not just the
+      // preceding record, so nested intervals cannot hide an overlap.
+      if(partialGroup||partial)return;
       const last=new Date(Math.min(b,end)*DAY).getUTCFullYear();
       for(let y=yearOf(r.start);y<=last;y++)overlapYears.add(y);
+      uniqueDays+=Math.max(0,b-end);
+    } else {
+      // Disjoint intervals contribute their reported count exactly once;
+      // no need to locate their unrecognised days.
+      uniqueDays+=count;
+      partialGroup=partial;
     }
-    uniqueDays+=Math.max(0,b-Math.max(a,end+1)+1);
     end=Math.max(end,b);
   }
   if(overlapYears.size)return {uniqueDays,overlapYears:[...overlapYears].sort((a,b)=>a-b)};

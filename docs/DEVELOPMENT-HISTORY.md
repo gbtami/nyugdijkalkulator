@@ -1529,3 +1529,19 @@ pooled mandate and overlapping wages. These are frozen observations of
 current limitations, not desirable outcomes or evidence of legal
 ineligibility. Preserve the controls when fixing them. No production code,
 legal rule, release gate or prior frozen observation has changed.
+
+### Phase 317 — concurrent proof with disjoint partial recognition
+
+Allow the concurrent recognised-day proof to sum disjoint partially
+recognised counts alongside the calendar union of fully recognised overlap
+groups. The sorted sweep tracks the maximum group end and rejects any
+partial record involved in an overlap, including nested and inclusive
+endpoint cases. Retain the positive integral count and span validation and
+the existing aggregate service statement and annual preparation gates.
+Add geometry and whole-career regressions (including the 2012 EKHO + two
+independent overlap years, missing scopes and statement totals ±1 day).
+Update the Phase 316 observations: 137/153 pairs now calculate; all eight
+former proof failures reconcile, but six still hit annual guards alongside
+the ten previous guard-only failures. The full 18-fragment history has no
+service-proof blocker but eight annual years remain unavailable. No change
+to statutory calculations, annual guards, evidence status or release gates.

@@ -1371,3 +1371,14 @@ have the same guard issue; four other cases instead lose the global
 unique-day proof due to unrelated partial recognition. Keep all five
 remaining legacy families and all previous frozen retirement observations.
 See PREPARATION-ARCHITECTURE Phase 316 for the two separate follow-up tasks.
+
+## Phase 317 — disjoint recognised-day proof
+
+The service proof now accepts disjoint positive partial recognition counts
+without inferring missing dates; actual overlapping intervals must remain
+fully recognised. All eight Phase 316 proof failures reconcile, two of
+which calculate completely. Six join the ten guard-only pairs awaiting
+Phase 318. The entire 18-fragment career remains withheld due to eight
+annual guards, not the global recognised-day proof. Retain all five legacy
+families and all prior frozen retirement observations; no retirement or
+release gate change in this phase.
