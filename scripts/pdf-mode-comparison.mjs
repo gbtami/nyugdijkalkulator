@@ -1,20 +1,8 @@
-import {composedMissingEarningsPreparation} from '../dist/pdf/missing-earnings.js';
-import {composedJenyiSicknessPreparation} from '../dist/pdf/jenyi-baseline.js';
-import {composedMixed1998Preparation} from '../dist/pdf/mixed-1998.js';
-import {composedSequential1996Preparation} from '../dist/pdf/sequential-1996.js';
-import {composedCooperativePreparation} from '../dist/pdf/cooperative-scenario.js';
 // Local developer audit only. Never contact an external service or store records.
 import {estimatePdfComparison,prepareSimplifiedPdf,prepareDetailedPlan,calculatePreparedOrdinaryPdf} from '../dist/pdf/simplified-estimate.js';
-import {composedMixedRegimePreparation} from '../dist/pdf/mixed-regime-composition.js';
-import {composedEkhoPreparation} from '../dist/pdf/ekho-composition.js';
-import {missingPreparationAssumptions} from '../dist/pdf/preparation-contracts.js';
 import {privateMakFill} from './pdf-mak-fill.mjs';
+import {requirePrivateProposalConfirmations} from './pdf-private-proposal-policy.mjs';
 
-function confirmed(entry) {
-  return !!entry.monthlyContributionFloor||['mixed-regime-scenario','cooperative-scenario','missing-earnings-scenario','sequential-1996-scenario','mixed-1998-scenario','ekho-scenario','overlapping-wage-scenario'].includes(entry.status)||
-    entry.status==='partial-insurance-baseline'&&(entry.trace.historicalCeiling!==undefined||entry.trace.transitionCeiling!==undefined)||
-    entry.status==='jenyi-baseline'&&entry.trace.assumedSicknessDays!==undefined;
-}
 function annualAmounts(a) {
   const afterContributions=a.regularAfterContributions+a.bonusAfterContributions+a.exemptAfterContributions;
   return {days:a.days,gross:a.eligibleGross,contributions:a.eligibleGross-afterContributions,
@@ -30,23 +18,8 @@ export function privateModeComparison(review,acceptance={confirmations:[]}) {
   let e=estimatePdfComparison(review,acceptance);
   let comparisonBasis='prepared-detailed';
   if(e.status!=='calculated')throw Error('Comparison unavailable');
-  const accepted=e.years.filter(confirmed).map(y=>y.year);
-  // Only the existing supported private audit families are accepted. Require
-  // every token to be issued for the exact prepared component; no year consent.
-  const scopedPreparation=y=>{
-    const entry=review.years.find(r=>r.year===y.year);
-    return y.status==='mixed-regime-scenario'?composedMixedRegimePreparation(review,entry):
-      y.status==='ekho-scenario'?composedEkhoPreparation(review,entry):
-      y.status==='cooperative-scenario'?composedCooperativePreparation(review,entry):
-      y.status==='missing-earnings-scenario'?composedMissingEarningsPreparation(review,entry):
-      y.status==='sequential-1996-scenario'?composedSequential1996Preparation(review,entry):
-      y.status==='mixed-1998-scenario'?composedMixed1998Preparation(review,entry):
-      y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined?composedJenyiSicknessPreparation(review,entry):undefined;
-  };
-  const prepared=e.years.filter(confirmed).map(scopedPreparation);
-  const scopes=prepared.flatMap(p=>p?.scopes??[]);
-  if(!Array.isArray(acceptance.confirmations)||Object.keys(acceptance).some(k=>k!=='confirmations')||prepared.some(p=>!p)||
-    acceptance.confirmations.length!==scopes.length||missingPreparationAssumptions(review,scopes,acceptance).length)throw Error('Unmatched confirmation');
+  const selected=requirePrivateProposalConfirmations(review,e.years,acceptance,'comparison');
+  const accepted=selected.map(p=>p.year);
   // An automatically prepared absence may have no differently rated detailed
   // year. For this private diagnostic only, reconcile the unchanged baseline
   // using explicit fallback decisions. Do not invent a detailed refinement
@@ -81,7 +54,7 @@ export function privateModeComparison(review,acceptance={confirmations:[]}) {
   try {privateMakFill(review,acceptance);makFillAllowed=true;} catch { /* not equivalent or not supported */ }
   const makForm={status:makFillAllowed?'existing-private-helper-available':'not-supported-by-private-helper',
     ekhoYears:e.years.filter(y=>y.status==='ekho-scenario'||y.status==='mixed-regime-scenario'&&y.trace.ekhoOriginalBase).map(y=>y.year),
-    unverifiedScenarioYears:e.years.filter(y=>confirmed(y)&&!['missing-earnings-scenario','sequential-1996-scenario','mixed-1998-scenario'].includes(y.status)).map(y=>y.year)};
+    unverifiedScenarioYears:selected.filter(p=>!['missing','sequential','mixed1998'].includes(p.kind)).map(p=>p.year)};
   return {awardStart:review.start,confirmedYears:accepted,assumptions:e.assumptions,
     comparisonBasis,detailedStatus:d.status,deferredBenefitYears:d.deferredBenefitYears??[],makForm,
     simplified:summary(s),detailed:summary(c),delta:difference,changedYears:changed.map(a=>a.year),annual};

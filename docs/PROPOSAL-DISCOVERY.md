@@ -310,3 +310,54 @@ helper discovery and policies remain untouched for Phase 334. No numerical
 rules, legal evidence or release gates change. Same-year proposal collision
 coverage remains limited; no performance benchmarking or authentic PDF/MÁK
 validation was performed.
+
+## Phase 334 — private consumer integration
+
+Both private helpers now use the same annual inventory through
+`scripts/pdf-private-proposal-policy.mjs`. The policy identifies the selected
+family from the prepared annual status and trace, not from the first
+available proposal or the order of `all()`. For a composed regime with an
+auxiliary monthly-floor trace, the actual composed status determines the
+scope requirements; the standalone monthly alternative has a different
+scope. Ordinary automatic JENYI and ordinary automatic absence are not
+conditional selections.
+
+| Selected family | Private comparison | Private MÁK form |
+|---|---|---|
+| Missing, sequential, mixed 1998 | Eligible | Eligible |
+| Mixed regime, EKHO, cooperative, JENYI sickness | Eligible | Rejected |
+| EFO, mandate, wage, conditional absence, monthly floor | Rejected | Rejected |
+
+Eligibility is only the existing family-level policy, not proof of legal
+verification or a guarantee of output. Both consumers require exact issued
+confirmations of the selected components, with no surplus or missing tokens,
+no other acceptance properties, and no year-only, unissued, cloned or foreign
+consent. Unsupported families are now explicitly rejected rather than relying
+on their tokens being unmatched. A missing inventory proposal also fails
+closed. Comparison retains the existing fallback for automatically prepared
+absence, detailed-plan guards and annual reconciliation. Its MÁK availability
+indicator still calls the strict form helper without returning the expression.
+
+The form helper deliberately retains its ordered scenario/representability
+checks: failed preparation first, then monthly-floor, assumed EKHO base,
+mixed regime, cooperative, mandate, EFO, wage, historical/transition absence
+and JENYI sickness restrictions. Only then does it verify exact confirmations
+and family eligibility. The original form coverage, service, delay and annual
+input restrictions and the expression itself are unchanged. Modern conditional
+absence remains rejected with `Unmatched confirmation`. No network call,
+persistence or public export capability is introduced.
+
+All six audited production consumers now use the inventory. The Phase 330
+independent direct-preparer observations remain unchanged. The additional
+Phase 334 fixture was generated against the Phase 333 private helpers before
+editing them. It freezes complete result fingerprints and exact rejection
+messages for 44 synthetic histories and 552 acceptance variants per helper
+(1,104 observed calls). These include the 40 original histories and four
+combinations of restricted families, reversed confirmation order, surplus,
+duplicate, omitted, cloned, unissued and foreign tokens, obsolete acceptance
+shapes, and no-consent repeats. The new tests also check evidence immutability
+and the precedence of composed statuses over auxiliary monthly-floor traces.
+This is synthetic compatibility coverage, not an external MÁK comparison or
+a proof for all same-year proposal collisions. No legal evidence, numerical
+calculation rule or release gate changes. Phase 335 can audit the consolidated
+architecture and remaining policy questions before the next release review.

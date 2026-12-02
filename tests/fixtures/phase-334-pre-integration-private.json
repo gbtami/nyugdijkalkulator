@@ -1,0 +1,5610 @@
+{
+  "ordinary": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "7b6d55345516bfe527cec4288ee94e6088c4a42a575fa935b58ba276d45aea95"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "7b6d55345516bfe527cec4288ee94e6088c4a42a575fa935b58ba276d45aea95"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "7b6d55345516bfe527cec4288ee94e6088c4a42a575fa935b58ba276d45aea95"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "7b6d55345516bfe527cec4288ee94e6088c4a42a575fa935b58ba276d45aea95"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "7b6d55345516bfe527cec4288ee94e6088c4a42a575fa935b58ba276d45aea95"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "7b6d55345516bfe527cec4288ee94e6088c4a42a575fa935b58ba276d45aea95"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    }
+  },
+  "automatic-concurrent": {
+    "automatic": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "00fbd9b5165cd67974b869596accaee95d621cf194960c3590f00cf414263495"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "c3c7c42ecd0cf875f26e0ca06bba7a5a2fe4e20b2455345c2d3744b2cd6453e3"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "00fbd9b5165cd67974b869596accaee95d621cf194960c3590f00cf414263495"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "c3c7c42ecd0cf875f26e0ca06bba7a5a2fe4e20b2455345c2d3744b2cd6453e3"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "00fbd9b5165cd67974b869596accaee95d621cf194960c3590f00cf414263495"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "c3c7c42ecd0cf875f26e0ca06bba7a5a2fe4e20b2455345c2d3744b2cd6453e3"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "00fbd9b5165cd67974b869596accaee95d621cf194960c3590f00cf414263495"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "c3c7c42ecd0cf875f26e0ca06bba7a5a2fe4e20b2455345c2d3744b2cd6453e3"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "00fbd9b5165cd67974b869596accaee95d621cf194960c3590f00cf414263495"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "c3c7c42ecd0cf875f26e0ca06bba7a5a2fe4e20b2455345c2d3744b2cd6453e3"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "00fbd9b5165cd67974b869596accaee95d621cf194960c3590f00cf414263495"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "c3c7c42ecd0cf875f26e0ca06bba7a5a2fe4e20b2455345c2d3744b2cd6453e3"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    }
+  },
+  "automatic-gyes": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    }
+  },
+  "automatic-absence": {
+    "automatic": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "c915aa5548d06077f3ea453df4ed4f50f97da3cb0ada6e4bb416ba80eb9e8005"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "724410492692e5a0b678dafc572affc35be712ac617a3c5411ee6ae2aace914a"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "c915aa5548d06077f3ea453df4ed4f50f97da3cb0ada6e4bb416ba80eb9e8005"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "724410492692e5a0b678dafc572affc35be712ac617a3c5411ee6ae2aace914a"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "c915aa5548d06077f3ea453df4ed4f50f97da3cb0ada6e4bb416ba80eb9e8005"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "724410492692e5a0b678dafc572affc35be712ac617a3c5411ee6ae2aace914a"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "c915aa5548d06077f3ea453df4ed4f50f97da3cb0ada6e4bb416ba80eb9e8005"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "724410492692e5a0b678dafc572affc35be712ac617a3c5411ee6ae2aace914a"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "c915aa5548d06077f3ea453df4ed4f50f97da3cb0ada6e4bb416ba80eb9e8005"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "724410492692e5a0b678dafc572affc35be712ac617a3c5411ee6ae2aace914a"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "c915aa5548d06077f3ea453df4ed4f50f97da3cb0ada6e4bb416ba80eb9e8005"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "724410492692e5a0b678dafc572affc35be712ac617a3c5411ee6ae2aace914a"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    }
+  },
+  "ordinary-jenyi": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "758a39baf3eceac64f9db6674df08ac08213943c57a3b0b0b30c13e75acaf0e1"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "758a39baf3eceac64f9db6674df08ac08213943c57a3b0b0b30c13e75acaf0e1"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "758a39baf3eceac64f9db6674df08ac08213943c57a3b0b0b30c13e75acaf0e1"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "758a39baf3eceac64f9db6674df08ac08213943c57a3b0b0b30c13e75acaf0e1"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "758a39baf3eceac64f9db6674df08ac08213943c57a3b0b0b30c13e75acaf0e1"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "758a39baf3eceac64f9db6674df08ac08213943c57a3b0b0b30c13e75acaf0e1"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    }
+  },
+  "missing-cross-year": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "f554bd4dd4c6f5b787702dabb550f622fae35c2e2f1871a9817e0714c2d8bd49"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "7b6d55345516bfe527cec4288ee94e6088c4a42a575fa935b58ba276d45aea95"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "f554bd4dd4c6f5b787702dabb550f622fae35c2e2f1871a9817e0714c2d8bd49"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "7b6d55345516bfe527cec4288ee94e6088c4a42a575fa935b58ba276d45aea95"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "missing-half-exact": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "2acd19e92ad6c03d1f7a921d0703068e02b57dbbbb1c0c63280119159d8614fe"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "2acd19e92ad6c03d1f7a921d0703068e02b57dbbbb1c0c63280119159d8614fe"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-3": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-4": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-5": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-6": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-7": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "missing-half-failed": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-3": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-4": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-5": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-6": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-7": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-8": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "sequential": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "6b6ffce6e00cae4c67db4547e90b324bf5b024df85ed121977605477169c830a"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "2ed5131128a3e9684f0804093e45e96522fed6f0c116226dffed4f64e2719f0c"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "6b6ffce6e00cae4c67db4547e90b324bf5b024df85ed121977605477169c830a"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "2ed5131128a3e9684f0804093e45e96522fed6f0c116226dffed4f64e2719f0c"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "mixed-1998": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "1a5b22e26140f2eee6cefd75812a363448166d3f3043117d2299923461d8d0c1"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "1a7b80b207d14fd9b7edcee85637002a40fbf20a436cbefc23b4067f9b4da443"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "1a5b22e26140f2eee6cefd75812a363448166d3f3043117d2299923461d8d0c1"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "1a7b80b207d14fd9b7edcee85637002a40fbf20a436cbefc23b4067f9b4da443"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "mixed-1998-clipped": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "6732af234c4da7d68146e4b25bb12b24eb446926048d04f72b6e5442739b0507"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "e4802f048e1541469db7523840fef3477fda957cf7d84206f56d69b17bec8f9d"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "6732af234c4da7d68146e4b25bb12b24eb446926048d04f72b6e5442739b0507"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "e4802f048e1541469db7523840fef3477fda957cf7d84206f56d69b17bec8f9d"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "jenyi-sickness": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "d650150471510782a9b4e6047e064f79969ab004198faddd0888b2ddcabc6b23"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Conditional 1993 JENYI sickness scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "d650150471510782a9b4e6047e064f79969ab004198faddd0888b2ddcabc6b23"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Conditional 1993 JENYI sickness scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Conditional 1993 JENYI sickness scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Conditional 1993 JENYI sickness scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Conditional 1993 JENYI sickness scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "cooperative": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "e3c1cbcea7ae69659f10cc28f5a0e930fbb43068951bbabd5f84528d5e07acce"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Cooperative scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "e3c1cbcea7ae69659f10cc28f5a0e930fbb43068951bbabd5f84528d5e07acce"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Cooperative scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Cooperative scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Cooperative scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Cooperative scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "cooperative-invalid-ref": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "absence-capped": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Historical unpaid leave scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Historical unpaid leave scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Historical unpaid leave scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Historical unpaid leave scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Historical unpaid leave scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "absence-transition": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Historical unpaid leave scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Historical unpaid leave scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Historical unpaid leave scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Historical unpaid leave scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Historical unpaid leave scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "absence-modern": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "wage-overlap": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Overlapping wage scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Overlapping wage scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Overlapping wage scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Overlapping wage scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Overlapping wage scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "efo": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EFO scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EFO scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EFO scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EFO scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EFO scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "ekho": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "19a456eac53298530c817190d6959ab31cf7e528ce2c8b17ac2fe743d37c4db8"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "19a456eac53298530c817190d6959ab31cf7e528ce2c8b17ac2fe743d37c4db8"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "ekho-independent": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "bd2348e77d7b5ee091e8528a95d6949ad297bf555e80a23de3c59ff030612e17"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "bd2348e77d7b5ee091e8528a95d6949ad297bf555e80a23de3c59ff030612e17"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "ekho-capped": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "69bc4fc88ec866b8fa615d03e38e645fff618b9f953027e7097e3a834f22f18c"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "69bc4fc88ec866b8fa615d03e38e645fff618b9f953027e7097e3a834f22f18c"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-3": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-4": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-5": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-6": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-7": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "mandate-unsupported": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "mandate-capped": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-3": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-4": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "mandate-early": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-3": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "mandate-absence": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-3": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "mandate-deficit": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-3": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-4": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-5": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-6": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-7": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "mandate-long-term": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Concurrent mandate scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "mixed-modern": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "bc10a044cae66d4f08635930cb50cf48d719e06d9ea9c895cccce08ccc706691"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "bc10a044cae66d4f08635930cb50cf48d719e06d9ea9c895cccce08ccc706691"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-3": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-4": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "mixed-capped": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "bd2cb1107d6ab773b2b2e1cab999e1d37c468a945c1d02c42f411b784ddb0b39"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "bd2cb1107d6ab773b2b2e1cab999e1d37c468a945c1d02c42f411b784ddb0b39"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-3": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-4": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-5": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-6": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-7": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-8": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-9": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-10": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-11": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "mixed-overlap": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "8344ff91936c8d481f9989d46f87825d1aa1e2ecfbca67f7303b7321dd3dd1cc"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "8344ff91936c8d481f9989d46f87825d1aa1e2ecfbca67f7303b7321dd3dd1cc"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-3": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-4": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-5": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-6": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-7": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-8": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "monthly-reduced": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    }
+  },
+  "monthly-full": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    }
+  },
+  "monthly-invalid": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Ordinary detailed comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Not representable on official form"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      }
+    }
+  },
+  "missing-with-unresolved": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "missing-invalid-date": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "mixed-with-monthly": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "5e4daf07a71b404041d916fe3a9ea8fe46864cfcfc7727812b57986aa46db2a2"
+      },
+      "mak": {
+        "status": "available",
+        "fingerprint": "ac60c54e91c04eaf99defa706faa45c8e632023756c0b65c4f6ebd7da44b19f9"
+      }
+    }
+  },
+  "sequential-with-cooperative": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "71ea766355776adb33cea02bbbf0d4f025ff50f5e1d6d2c98a4165d5d2ae72c6"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Cooperative scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "71ea766355776adb33cea02bbbf0d4f025ff50f5e1d6d2c98a4165d5d2ae72c6"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Cooperative scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Cooperative scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Cooperative scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Cooperative scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "ekho-with-mandate": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-3": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-4": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-5": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-6": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "ordinary-invalid-review": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "monthly-and-ekho": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Monthly contribution floor scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "a57b347579f5e5bab8971161a4bfa3cddeb89b915ace62432f7d33fe5bc43eaf"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "ekho-and-cooperative": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "e05a4b1c85570acd87a181be2547cf989be337e332862d90a8d8133ef16f6c9f"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "e05a4b1c85570acd87a181be2547cf989be337e332862d90a8d8133ef16f6c9f"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "mixed-and-cooperative": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "b6a353a8106db39a2a82b0ed9ae56c87e582ed417d03ca817edd5bd757041422"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "available",
+        "fingerprint": "b6a353a8106db39a2a82b0ed9ae56c87e582ed417d03ca817edd5bd757041422"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EKHO scenario not representable on official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-3": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-4": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-5": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  },
+  "efo-and-historical-absence": {
+    "automatic": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "all": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EFO scenario not independently verified for official form"
+      }
+    },
+    "reversed": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EFO scenario not independently verified for official form"
+      }
+    },
+    "extra": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EFO scenario not independently verified for official form"
+      }
+    },
+    "extra-property": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EFO scenario not independently verified for official form"
+      }
+    },
+    "cloned": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "unissued": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "foreign": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "year-array": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "duplicate": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Unmatched confirmation"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "EFO scenario not independently verified for official form"
+      }
+    },
+    "omit-0": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-1": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    },
+    "omit-2": {
+      "comparison": {
+        "status": "rejected",
+        "reason": "Comparison unavailable"
+      },
+      "mak": {
+        "status": "rejected",
+        "reason": "Preparation unavailable"
+      }
+    }
+  }
+}
