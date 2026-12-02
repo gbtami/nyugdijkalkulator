@@ -32,6 +32,9 @@ type ProposalPayloads={
 export type PreparationProposalKind=keyof ProposalPayloads;
 // Alphabetical enumeration is NOT engine, UI or diagnostic dispatch priority.
 export const preparationProposalKinds=Object.freeze(['absence','cooperative','efo','ekho','jenyi','mandate','missing','mixed','mixed1998','monthly','sequential','wage'] as const satisfies readonly PreparationProposalKind[]);
+// `satisfies` rejects invalid names but does not detect an omitted kind.
+type AssertNever<T extends never>=T;
+type AllProposalKindsEnumerated=AssertNever<Exclude<PreparationProposalKind,typeof preparationProposalKinds[number]>>;
 type Proposal<K extends PreparationProposalKind>={
   readonly kind:K;
   readonly year:number;

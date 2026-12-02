@@ -361,3 +361,105 @@ This is synthetic compatibility coverage, not an external MÁK comparison or
 a proof for all same-year proposal collisions. No legal evidence, numerical
 calculation rule or release gate changes. Phase 335 can audit the consolidated
 architecture and remaining policy questions before the next release review.
+
+## Phase 335 — architectural checkpoint
+
+The six consumers remain consolidated. A source scan of `src` and `scripts`
+found no direct use of the twelve conditional annual entry points or their
+ordinary-absence scope wrappers outside their defining modules and the
+inventory. The two private consumers access the inventory indirectly via
+`pdf-private-proposal-policy.mjs`. Automatic preparers and lower-level
+relationship/payment/scope helpers are not discovery bypasses: they remain
+reusable components. Direct calls in tests (particularly the independent
+Phase 330 oracle) are deliberate. `ordinaryAbsenceScope` and
+`cappedOrdinaryAbsenceScope` now have test-only callers; retain them for
+independent baseline checks rather than rewrite the oracle to depend on its
+subject. `ordinaryAbsencePreparedScope` remains used by the inventory.
+`AnnualPreparationProposal` and `AnnualProposalInventory` describe its typed
+interface; no removal of those contracts or independent entry points is
+justified. This is a targeted audit, not a whole-project dead-code proof.
+
+The runtime enumeration previously used `satisfies` to disallow invalid
+kinds, but this alone could not detect an omitted member of the union. A
+compile-time `Exclude`/`never` check now also requires completeness. The
+reader map already requires every declared kind. The runtime checkpoint
+checks uniqueness and agreement with all twelve frozen families. The new
+source-level test detects uses of the named entry points (including named
+imports/re-exports) outside the intended owners. It is an architectural
+tripwire, not a security proof against arbitrary dynamic lookup or future
+unregistered entry points; extend it when adding a preparer.
+
+The 42 new tests include 40 synthetic histories, all 50 proposals and all
+107 requirements. For each proposal, the engine-selected row maps to the
+same private-policy family. Both private policy allowlists are checked in
+isolation from whole-career/export guards. Exact issued tokens and reversed
+reference order match; wrong-rule tokens, truncated scopes, additional
+available references (where applicable), cloned tokens, unissued scopes and
+issued tokens belonging to other review instances cannot satisfy a different
+requirement. Other proposals in the same review can satisfy a requirement
+only when the complete year/rule/reference set is identical; this is by
+scope, not by family name. The source and enumeration checks add two tests.
+Existing frozen observations and all family-specific regressions remain
+unchanged. No same-year proposal collisions occur in these fixtures.
+
+`confirmPreparationAssumption` is a local issuance primitive: valid source
+references and a nonempty rule alone do not prove a proposal exists or that
+consent was obtained. Its caller must ensure explicit consent (or an isolated
+hypothetical diagnostic run); matching separately verifies the required
+scope. Reviews are treated as immutable by contract. Tokens are associated
+with review object identity, not a digest of every monetary field, so do not
+mutate a review in place. The cache and consent tests do not establish
+security against arbitrary same-origin code or guarantee secure erasure.
+No runtime code, dispatch policy, legal evidence or release gate changes.
+
+### Open policy and test organization questions
+
+- The grouped UI initially filters on `unresolved-years` only. A reconciled
+  2020 overlap can be prepared after individual consent while the grouped
+  offer is absent. This is a known behavioural difference; investigate
+  whether the initial service blocker is actually resolved by the exact
+  selected proposals. Never simply suppress unresolved service errors.
+- Optional monthly-floor proposals remain separate from blocked-year
+  selection, and private comparison/export retain their narrower policies.
+  The engine, UI and coverage priority orders are still distinct; absence
+  of collisions in the present matrix does not prove equivalence. Future
+  synthetic same-year collision cases should precede any priority merge.
+- The inventory is intentionally local to one annual iteration. Independent
+  consumer calls repeat work: coverage performs automatic and hypothetical
+  estimates, UI tests repeat fresh renders and accept/reset transitions,
+  private comparison calls the form helper to evaluate availability, and
+  the Phase 330–334 replay suites cover some of the same histories. Preserve
+  the independent frozen outputs; do not substitute a single producer's
+  expectation for another's. The expensive replay suites can be profiled
+  separately, and test-only fixture construction or equivalent identical
+  runs can be deduplicated after measurement. Never share consent-bearing
+  state or cache across reviews to accelerate tests. The default full suite
+  stays intact; no tests skipped, merged or removed here.
+- The private policy's consumer lookup currently uses a plain object with
+  two known literal callers (`comparison`, `mak`). It is not a public API;
+  if that parameter is later exposed, make unknown keys (including inherited
+  object property names) fail closed explicitly. Do not treat this audit as
+  a security assessment of the JavaScript runtime.
+
+### Next: local coverage and v0.2.0 preview assessment
+
+The architectural milestone is complete, not legal or public release
+approval. Run `npm run --silent pdf:probe -- --coverage-audit` locally for
+each available private PDF; see the current roadmap. Compare against the
+same cohort and fixed award preview if an earlier baseline is available.
+Separate automatic availability from hypothetical conditional availability,
+missing earnings, service/coverage failures and deferred favourable decisions.
+Keep PDF-derived reports local, outside the repository. No actual cohort
+coverage, external MÁK comparison, browser security/accessibility check,
+standalone Windows packaging test or independent pension award validation
+was performed for this checkpoint. The version and release gates are
+unchanged.
+
+The Phase 335 Node 22.16.0 run completed 5,699 tests in about 68 seconds
+of test-runner elapsed time (72 seconds for `npm test` including TypeScript).
+As a rough profiling lead, summed TAP subtest durations for the Phase 330,
+331, 332, 333 and 334 suites were respectively 5.2, 0.5, 3.5, 8.8 and 6.0
+seconds; the five Phase 312 tests summed to 20.7 seconds. These are elapsed
+subtest durations under parallel execution, not additive wall-clock savings
+or isolated CPU measurements. Profile those tests independently before
+altering their organization. The full suite remains the release checkpoint.

@@ -76,18 +76,37 @@ applicability is verified. Next: general ordinary absence evidence and divisor
 reconciliation, then shared wage and special-income components. Keep all
 existing legal, numerical, privacy and release gates.
 
-## Phase 226 — Preparation contracts and handoff
+## Phase 335 — Consolidation checkpoint and next development preview
 
-Follow the [independent review and first migration acceptance cases](PREPARATION-HANDOFF.md).
-The new in-memory assumption/record scope is supported by annual preparation
-and the estimate entry points; the legacy UI and year-only developer commands
-still use their compatibility path. The monetary-cell ledger is a validated
-contract, not yet the source of annual totals. Before composing conditional
-components, migrate their acceptance producers/consumers and account for all
-source cells within each alternative. No legal coverage or public release
-expansion. Next: ordinary absence reconciliation with synthetic end-to-end
-cases and legacy comparisons; retain distinct divisor, ceiling and service
-measures. See [PREPARATION-ARCHITECTURE](PREPARATION-ARCHITECTURE.md).
+The Phase 226 preparation-contract migration is complete: by Phase 329 all
+ten legacy conditional acceptance families were retired, and by Phase 334
+all six consumers used the shared lazy inventory for twelve conditional
+families. The historical [handoff](PREPARATION-HANDOFF.md) remains useful as
+an audit trail, not the current implementation plan. See
+[LEGACY-RETIREMENT](LEGACY-RETIREMENT.md) and
+[PROPOSAL-DISCOVERY](PROPOSAL-DISCOVERY.md) for the frozen compatibility
+observations and remaining policy questions.
+
+Before assessing v0.2.0 as a **development preview**:
+
+1. Run a fresh local, amount-free coverage checkpoint on the available
+   private authentic histories, ideally against the same cohort and fixed
+   award date for the v0.1.0 comparison. Record counts of automatic and
+   hypothetical successful documents, remaining blocked years and issue
+   classes, service/coverage failures and deferred favourable decisions.
+   Do not commit PDF-derived observations or share private details. A
+   hypothetical result is not applicant consent or independent validation.
+2. Investigate remaining applicant-relevant blockers only where evidence
+   supports an actual improvement. Review the grouped UI blocker policy
+   separately; do not broaden legal eligibility or invent missing inputs.
+3. Review current documentation, local packaging and synthetic smoke tests;
+   assess whether a new draft development prerelease is useful. Keep actual
+   browser privacy/security, accessibility, independent legal/award review
+   and all public release gates outstanding until independently satisfied.
+
+Do not change the version number or publish a release as part of this
+architectural checkpoint. Historical observations stay frozen; no new
+legislative or numeric assumption is introduced.
 
 ## Next annual rule pack: 2027
 

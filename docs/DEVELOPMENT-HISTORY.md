@@ -1666,3 +1666,13 @@ Freeze and replay 40 additional full lightweight UI observations from Phase
 332, including confirmation prompts and reset. Four of six consumers now
 use the inventory; private helper policies remain unchanged. No legal or
 release gate change. See [PROPOSAL-DISCOVERY](PROPOSAL-DISCOVERY.md).
+
+Phase 335: checkpoint the completed Phase 332–334 integration of all six
+proposal consumers. Add a compile-only exhaustive-kind check and 42
+architecture regressions covering the direct discovery boundary, all twelve
+families, 50 proposals and 107 requirements, including exact scope matching
+and selected-family private policy. Keep independent direct-preparer tests,
+frozen fixtures, consumer priorities and the grouped UI gate intact. Refresh
+the active roadmap for local coverage and v0.2.0 development-preview review.
+No runtime calculation, legal evidence or release gate change. See
+[PROPOSAL-DISCOVERY](PROPOSAL-DISCOVERY.md).
