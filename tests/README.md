@@ -76,3 +76,15 @@ pairs, the full annual/scope and pension parity checks, and the negative
 controls for unsupported transition-year geometry, unsupported local
 annual evidence and absent overlap scopes. Alternatives for the same
 income year are deliberately not combined in a single history.
+
+## Monetary extraction completeness (Phase 336)
+
+`pdf-monetary-extraction-audit.test.mjs` exercises 38 generated, actual
+three-page PDFs through PDF.js, text positioning, layout, review, preparation,
+both estimates, coverage audit and the existing UI element double. The fixture
+writer needs no Python, font files, browser or private PDF. The printed-data
+oracle verifies all seven financial columns before and after layout extraction.
+The 15 unflagged-loss observations reproduce known defects, **not** intended
+behaviour. Keep the pre-fix observation file immutable and implement the
+ownership-or-structural-blocker contract in the repair phase. See
+[`docs/PDF-MONETARY-EXTRACTION-AUDIT.md`](../docs/PDF-MONETARY-EXTRACTION-AUDIT.md).

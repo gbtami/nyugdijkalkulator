@@ -1,0 +1,1521 @@
+{
+  "unruled-blank": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-printed-zero": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-aligned": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "275 100 Ft"
+    ],
+    "acceptedAmounts": [
+      "275 100 Ft"
+    ]
+  },
+  "unruled-plus-2": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "275 100 Ft"
+    ],
+    "acceptedAmounts": [
+      "275 100 Ft"
+    ]
+  },
+  "unruled-plus-3": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "bonus",
+        "printed": 500000,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-plus-5": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "bonus",
+        "printed": 500000,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-interior-shifted": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2015,
+        "field": "bonus",
+        "printed": 500000,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-shifted-zero": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "bonus",
+        "printed": 0,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-minus-5": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "bonus",
+        "printed": 500000,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-between-rows": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "bonus",
+        "printed": 500000,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-split-aligned": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "275 100 Ft"
+    ],
+    "acceptedAmounts": [
+      "275 100 Ft"
+    ]
+  },
+  "unruled-split-shifted": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "bonus",
+        "printed": 500000,
+        "extracted": 500
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "horizontal-only-shifted": {
+    "borderedRows": 40,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "bonus",
+        "printed": 500000,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "vertical-only-shifted": {
+    "borderedRows": 0,
+    "columnRuledRows": 40,
+    "layoutIssues": [
+      {
+        "page": 3,
+        "code": "unanchored-cell"
+      }
+    ],
+    "serviceIssues": [
+      "layout-issues"
+    ],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "bonus",
+        "printed": 500000,
+        "extracted": null
+      }
+    ],
+    "classification": "structural-blocker",
+    "preparation": "unavailable",
+    "simplified": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "comparison": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "accepted": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "unavailable",
+      "unavailable"
+    ],
+    "amounts": [],
+    "acceptedAmounts": []
+  },
+  "ruled-blank": {
+    "borderedRows": 40,
+    "columnRuledRows": 40,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "ruled-printed-zero": {
+    "borderedRows": 40,
+    "columnRuledRows": 40,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "ruled-aligned": {
+    "borderedRows": 40,
+    "columnRuledRows": 40,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "275 100 Ft"
+    ],
+    "acceptedAmounts": [
+      "275 100 Ft"
+    ]
+  },
+  "ruled-shifted": {
+    "borderedRows": 40,
+    "columnRuledRows": 40,
+    "layoutIssues": [
+      {
+        "page": 3,
+        "code": "unanchored-cell"
+      }
+    ],
+    "serviceIssues": [
+      "layout-issues"
+    ],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "bonus",
+        "printed": 500000,
+        "extracted": null
+      }
+    ],
+    "classification": "structural-blocker",
+    "preparation": "unavailable",
+    "simplified": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "comparison": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "accepted": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "unavailable",
+      "unavailable"
+    ],
+    "amounts": [],
+    "acceptedAmounts": []
+  },
+  "ruled-shifted-zero": {
+    "borderedRows": 40,
+    "columnRuledRows": 40,
+    "layoutIssues": [
+      {
+        "page": 3,
+        "code": "unanchored-cell"
+      }
+    ],
+    "serviceIssues": [
+      "layout-issues"
+    ],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "bonus",
+        "printed": 0,
+        "extracted": null
+      }
+    ],
+    "classification": "structural-blocker",
+    "preparation": "unavailable",
+    "simplified": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "comparison": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "accepted": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "unavailable",
+      "unavailable"
+    ],
+    "amounts": [],
+    "acceptedAmounts": []
+  },
+  "ruled-between-rows": {
+    "borderedRows": 40,
+    "columnRuledRows": 40,
+    "layoutIssues": [
+      {
+        "page": 3,
+        "code": "unanchored-cell"
+      }
+    ],
+    "serviceIssues": [
+      "layout-issues"
+    ],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "bonus",
+        "printed": 500000,
+        "extracted": null
+      }
+    ],
+    "classification": "structural-blocker",
+    "preparation": "unavailable",
+    "simplified": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "comparison": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "accepted": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "unavailable",
+      "unavailable"
+    ],
+    "amounts": [],
+    "acceptedAmounts": []
+  },
+  "ruled-split-aligned": {
+    "borderedRows": 40,
+    "columnRuledRows": 40,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 275100,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "275 100 Ft"
+    ],
+    "acceptedAmounts": [
+      "275 100 Ft"
+    ]
+  },
+  "ruled-split-shifted": {
+    "borderedRows": 40,
+    "columnRuledRows": 40,
+    "layoutIssues": [
+      {
+        "page": 3,
+        "code": "unanchored-cell"
+      }
+    ],
+    "serviceIssues": [
+      "layout-issues"
+    ],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "bonus",
+        "printed": 500000,
+        "extracted": 500
+      }
+    ],
+    "classification": "structural-blocker",
+    "preparation": "unavailable",
+    "simplified": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "comparison": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "accepted": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "unavailable",
+      "unavailable"
+    ],
+    "amounts": [],
+    "acceptedAmounts": []
+  },
+  "unruled-regular-aligned": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-regular-shifted": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "regular",
+        "printed": 3600000,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "unavailable",
+    "simplified": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "comparison": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "accepted": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "unavailable",
+      "unavailable"
+    ],
+    "amounts": [],
+    "acceptedAmounts": []
+  },
+  "unruled-profitShare-aligned": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "unavailable",
+    "simplified": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "comparison": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "accepted": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "unavailable",
+      "unavailable"
+    ],
+    "amounts": [],
+    "acceptedAmounts": []
+  },
+  "unruled-profitShare-shifted": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "profitShare",
+        "printed": 123456,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-exemptRegular-aligned": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "unavailable",
+    "simplified": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "comparison": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "accepted": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "unavailable",
+      "unavailable"
+    ],
+    "amounts": [],
+    "acceptedAmounts": []
+  },
+  "unruled-exemptRegular-shifted": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "exemptRegular",
+        "printed": 123456,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-exemptBonus-aligned": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "unavailable",
+    "simplified": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "comparison": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "accepted": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "unavailable",
+      "unavailable"
+    ],
+    "amounts": [],
+    "acceptedAmounts": []
+  },
+  "unruled-exemptBonus-shifted": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "exemptBonus",
+        "printed": 123456,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-contributionBase-aligned": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "unavailable",
+    "simplified": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "comparison": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "accepted": {
+      "status": "unavailable",
+      "blockers": [
+        "unresolved-years"
+      ]
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "unavailable",
+      "unavailable"
+    ],
+    "amounts": [],
+    "acceptedAmounts": []
+  },
+  "unruled-contributionBase-shifted": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "contributionBase",
+        "printed": 123456,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-paidPensionContribution-aligned": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-paidPensionContribution-shifted": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "paidPensionContribution",
+        "printed": 123456,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "unruled-neighbour-and-between": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [
+      {
+        "year": 2025,
+        "field": "bonus",
+        "printed": 500000,
+        "extracted": null
+      }
+    ],
+    "classification": "unflagged-loss",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274755,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274755,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274755,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 755 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 755 Ft"
+    ]
+  },
+  "unruled-nonfinancial-numbers": {
+    "borderedRows": 0,
+    "columnRuledRows": 0,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "ruled-numeric-employer": {
+    "borderedRows": 40,
+    "columnRuledRows": 40,
+    "layoutIssues": [],
+    "serviceIssues": [],
+    "differences": [],
+    "classification": "complete",
+    "preparation": "prepared",
+    "simplified": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "comparison": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "accepted": {
+      "status": "calculated",
+      "final": 274490,
+      "detailed": "not-prepared"
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "calculated",
+      "calculated"
+    ],
+    "amounts": [
+      "274 490 Ft"
+    ],
+    "acceptedAmounts": [
+      "274 490 Ft"
+    ]
+  },
+  "ruled-nonfinancial-numbers": {
+    "borderedRows": 40,
+    "columnRuledRows": 40,
+    "layoutIssues": [
+      {
+        "page": 3,
+        "code": "unrecognised-page"
+      }
+    ],
+    "serviceIssues": [
+      "layout-issues"
+    ],
+    "differences": [],
+    "classification": "structural-blocker",
+    "preparation": "unavailable",
+    "simplified": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "comparison": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "accepted": {
+      "status": "unavailable",
+      "blockers": [
+        "service-unavailable",
+        "unresolved-years"
+      ]
+    },
+    "confirmationCount": 0,
+    "coverage": [
+      "unavailable",
+      "unavailable"
+    ],
+    "amounts": [],
+    "acceptedAmounts": []
+  }
+}
