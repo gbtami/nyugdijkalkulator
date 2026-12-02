@@ -1485,3 +1485,21 @@ accepted below-minimum rounded-full-day combinations are withheld, not
 classified as legally ineligible earnings. Next, reorganise the monolithic
 PDF estimation regression file without reducing coverage; retain the
 immutable matrices and verify test identities and count before profiling.
+
+### Phase 315 — PDF estimation test organisation
+
+Replace the 9,942-line `pdf-simplified-estimate.test.mjs` with 24 domain
+suites and two shared, non-test helper modules. Keep domain-local fixture
+builders with their consumers; isolate the frozen retirement observation
+loaders from the general synthetic fixtures. See [test guide](../tests/README.md).
+The historical leave, mandate and EKHO retirement matrices can now run in
+separate Node workers. No change to production source, test runner, frozen
+observations, legal evidence or release gates.
+
+Verify all 930 original top-level test registration statements (including
+parameterized loops) verbatim and compare the complete runtime test-name
+multiset. On Node 22.16.0 in a sandbox with a four-CPU quota, sequential
+`npm test` measurements including TypeScript compilation were 96.51 s before
+and 44.69 s after (one run of each, both 4,076 passing, zero failures). This
+is a wall-time improvement from file-level parallelism, not a reduction in
+regression coverage; total CPU time increased. Timings are environment-specific.

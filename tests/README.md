@@ -1,0 +1,45 @@
+# JavaScript regression tests
+
+`npm test` compiles the TypeScript sources and runs `tests/*.test.mjs` using
+Node's built-in test runner. No runner or concurrency configuration is needed.
+Each test file can execute independently in a separate worker process.
+
+To iterate on one calculation domain, compile first and run the relevant file:
+
+```sh
+npx tsc
+node --test tests/pdf-estimate-ekho-retirement.test.mjs
+```
+
+Run the complete `npm test` and `npm run build` before committing a change.
+Do not run a build that modifies `dist/` concurrently with tests that import it.
+
+## PDF estimation tests (Phase 315)
+
+The former `pdf-simplified-estimate.test.mjs` is split by domain. All the
+original tests and parameterized registration loops are preserved. The names
+below omit the `pdf-estimate-` prefix and `.test.mjs` suffix.
+
+| Domain | Files |
+| --- | --- |
+| Baseline, eligibility and historical categories | `baseline`, `historical-insurance`, `historical-benefits-and-incomplete-history`, `legacy-scenarios`, `cooperative-and-early-composition` |
+| Benefits, service and ordinary wages | `benefits`, `proportional-service`, `ordinary-absence-and-bonus`, `ordinary-absence-composition`, `ordinary-period-composition`, `distinct-wage-composition` |
+| Contracts and special income | `historical-contracts`, `mandate-composition`, `efo-composition`, `ekho-composition`, `mixed-income-composition`, `payment-envelope-composition` |
+| Comparison, UI and forecasting | `comparison-and-exports`, `ui-and-forecast` |
+| Frozen compatibility and migration audits | `legacy-compatibility`, `historical-leave-retirement`, `mandate-retirement`, `ekho-migration`, `ekho-retirement` |
+
+The three large retirement matrices for historical leave, mandates and EKHO
+have separate worker files. The distinct-wage compatibility matrix remains in
+`distinct-wage-composition`. Other PDF test files (review, layout, modern
+monthly floors, special minimum, etc.) remain independent and unchanged.
+
+`pdf-estimate-fixtures.mjs` contains shared synthetic history constructors,
+service reconciliation utilities and scoped confirmation helpers. Domain-only
+fixtures remain with their tests. `pdf-estimate-retirement-fixtures.mjs`
+contains the frozen observation loaders and retirement comparison helpers, so
+unrelated workers do not load the retirement JSON data. Neither helper module
+registers tests. Do not edit frozen observation data to make a regression pass.
+
+Use independently invented records; never include private registry data in a
+fixture. Test file isolation is intentional: avoid shared mutable test state
+or assumptions about execution order across files.

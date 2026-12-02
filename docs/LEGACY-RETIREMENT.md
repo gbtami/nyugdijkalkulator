@@ -715,7 +715,7 @@ finite synthetic matrix. Audit the separate legacy EKHO family later.
 Retirement deferred. The original 290-input matrix has zero legacy-only
 cases but fixed the number/shape of payments and sampled residual deficits
 of only 0, 1 and 4 days. Before changing the adapter, execute the expanded
-756-input domain in `pdf-simplified-estimate.test.mjs`: 432 full-year
+756-input domain in `pdf-estimate-mandate-retirement.test.mjs`: 432 full-year
 1997/1998/2006 cases (three wages, four last-mandate windows, four bases,
 one/two/three payments), 108 2004 cases (three wages, four absence
 intervals, three bases, one/two/three payments), and 216 2010 cases (four

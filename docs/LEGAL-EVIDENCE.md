@@ -859,7 +859,7 @@ special periods outside ordinary paid envelopes remain unsupported. The
 2020 geometry opt-in is limited to mixed categories; the July transition
 and scoped timing hypothesis are unchanged. Implementation:
 `pdf/mixed-regime-composition.ts`, `divisor-days.ts`, global reconciliation
-and UI; synthetic regression tests in `pdf-simplified-estimate.test.mjs`.
+and UI; synthetic regression tests in `pdf-estimate-mixed-income-composition.test.mjs`.
 No independent official amount comparison or authentic PDF validation;
 legal evidence and release/export gates unchanged.
 

@@ -82,7 +82,7 @@ competing occupations, detailed deduction or historical exemption change.
 The new Hungarian assumption and blocked-year explanation make these
 limitations visible without a historical questionnaire.
 
-`tests/pdf-simplified-estimate.test.mjs` verifies exact and above-cap,
+`tests/pdf-estimate-historical-insurance.test.mjs` verifies exact and above-cap,
 missing/ambiguous/mixed/overlapping rows and 1995 rejection. The invented
 `--primary-jel` fixture adds a 1996 JEL base of 915,000 HUF to the ordinary
 2006–2025 career. `scripts/test-primary-jel-pdf.mjs` checks PDF.js extraction,

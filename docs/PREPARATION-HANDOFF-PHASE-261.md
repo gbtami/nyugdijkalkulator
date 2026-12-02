@@ -2,7 +2,7 @@
 
 **Review checkpoint** · 2026-12-01 · 37 commits from `5d25385` to `a0870b3` · 2026 award preview
 
-Fix the wage-threshold check and the combined confirmation offer before expanding conditional coverage. Two further regressions affect careers with supported scenarios in different years and the local mode-comparison command. All four findings below were reproduced with independently invented histories. The fixture builders and preview helpers are in the [preparation test suite](../tests/pdf-simplified-estimate.test.mjs).
+Fix the wage-threshold check and the combined confirmation offer before expanding conditional coverage. Two further regressions affect careers with supported scenarios in different years and the local mode-comparison command. All four findings below were reproduced with independently invented histories. The fixture builders and preview helpers are in the [preparation test suite](../tests/pdf-estimate-fixtures.mjs).
 
 ## Progress since the first handoff
 
