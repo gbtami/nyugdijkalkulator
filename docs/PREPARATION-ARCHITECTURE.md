@@ -1151,3 +1151,18 @@ EKHO/mixed scopes and cannot translate legacy year selections into them.
 Five original legacy assumption families remain (cooperative, missing
 earnings, sequential 1996, mixed 1998, JENYI sickness). See LEGACY-RETIREMENT
 Phase 312 for immutable synthetic observations and remaining evidence gaps.
+
+## Phase 313 — cross-year monthly-floor reconciliation
+
+Both monthly-floor entry points use the same service-evidence gate. A
+reconciled unique-day overlap elsewhere in the career does not suppress a
+monthly partition in a disjoint year. The gate uses the existing final
+career reconciliation domain (including supported historical and 2020
+mixed-category overlaps), and excludes overlap years themselves. The
+standalone EKHO and mandate callers permit this exception only for a valid
+monthly-floor proposal; their non-monthly service guards remain unchanged.
+The final career preparation still requires each overlap year to be
+separately resolved and its applicable scopes accepted. An inconsistent
+service statement cannot authorise the monthly proposal. The standalone
+ordinary no-uplift fallback remains unchanged. No monetary threshold,
+statutory deduction, source classification or export rule changes.

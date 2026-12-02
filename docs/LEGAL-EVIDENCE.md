@@ -1242,3 +1242,11 @@ pension checkpoints. Existing evidence and unresolved boundaries in Phases
 303, 305, 307–311 remain unchanged; no EKHO proportional-service numerator,
 new rate, independent authentic-document or legal validation, public release
 or private MÁK export approval.
+
+Phase 313 **SRV / ORD / EKHO (D/U unchanged)**: integration correction
+only, using existing concurrent unique-day reconciliation and Phase
+309–310 monthly evidence. A valid monthly proposal in another year does
+not itself resolve an overlap, change recognised entitlement or establish
+any new proportional-service numerator. The final career gate and all
+issued source scopes remain binding. No evidence promotion, new threshold,
+statutory rate, independent award validation or public/private export change.

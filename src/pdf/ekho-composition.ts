@@ -75,7 +75,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
   const {insurance,earnings}=sourceRecordsForYear(review,year);
   const {absences,unidentified}=ordinaryAbsenceRows(year,earnings);
   if(unidentified.length>1)return;
-  if(!regime||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&!reconciledConcurrentService(review,true,true))||entry.conditionalSources.length||
+  if(!regime||!review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||entry.conditionalSources.length||
     !issues.includes('ekho-unresolved')||issues.some(i=>!['ekho-unresolved','unrecognised-category','contribution-base','missing-regular','overlapping-earnings','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','unpaid-unmatched','partial-document-year','missing-earnings',...(capped?['mixed-ceiling']:[])].includes(i)))return;
   const wages=earnings.filter(r=>r.category==='employee'),ekho=earnings.filter(r=>r.category==='ekho');
   const ordinaryInsurance=insurance.filter(i=>i.category==='employee'),ekhoInsurance=insurance.filter(i=>i.category==='ekho');
@@ -86,6 +86,9 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
     wages.some(w=>w.ekhoEvidence||absenceHint(w)||!emptyOrZero(w.unpaidDays)||!positiveMoney(w.paidPensionContribution))||
     absences.some(a=>a.ekhoEvidence||!ordinaryAbsenceKind(a)&&!unidentified.includes(a)))return;
   const monthlyFloor=monthlyFloorForSpecialPayments(review,year,insurance,wages,absences);
+  // The monthly path can coexist with a reconciled overlap in another year.
+  // Other preparation paths retain their existing service eligibility guard.
+  if(!monthlyFloor&&(review.serviceIssues.length&&!reconciledConcurrentService(review,true,true)))return;
   const wageGroup=!monthlyFloor&&wages.length>=ordinaryInsurance.length?distinctOverlappingWages(year,ordinaryInsurance,wages,absences,false,ekhoInsurance.length===0):undefined;
   if(wages.length!==ordinaryInsurance.length&&!wageGroup&&!monthlyFloor)return;
   const allOrdered=[...insurance].sort((a,b)=>a.start.localeCompare(b.start));

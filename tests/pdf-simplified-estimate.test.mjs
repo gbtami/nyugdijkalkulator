@@ -8204,7 +8204,7 @@ test('phase 277 Hungarian confirmation and result disclose whole-payment ownersh
 });
 
 // Phase 278: recognition and absence counts are separate evidence. The
-// legacy hypotheses remain conditional; a count comparison never activates
+// composed hypotheses remain conditional; a count comparison never activates
 // general preparation or changes the authority's original service statement.
 for(const [y,make,expected,recognised,divisor] of [
   [2011,mixedEkho2011Career,['full-recognition-with-explicit-leave','no-reported-leave'],365,360],
@@ -8215,7 +8215,9 @@ for(const [y,make,expected,recognised,divisor] of [
   assert.deepEqual(probe.absenceRecognitionCheck,{status:'compared',relationships:expected});
   assert.equal(probe.composedEkhoAvailable,y!==2011);
   assert.equal(estimatePdfComparison(r).status,'unavailable');
-  const p=prepareSimplifiedPdf(r,y===2011?acceptMixed2011(r):[y]);assert.equal(p.status,'prepared');assert.equal(year(p,y).row.days,divisor);
+  assert.equal(prepareSimplifiedPdf(r,[y]).status,'unavailable');
+  const a=y===2011?acceptMixed2011(r):accepted(r,...composedEkhoPreparation(r,year(r,y)).scopes);
+  const p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.equal(year(p,y).row.days,divisor);
   assert.equal(r.sourceRecords.insurance.filter(i=>i.start.startsWith(String(y))).reduce((n,i)=>n+i.recognisedDays,0),recognised);
   assert.equal(p.input.serviceDays,r.recognisedDays);assert.deepEqual(r,before);
 });
@@ -9916,4 +9918,25 @@ for(const y of [2012,2013,2014,2021])test(`phase 312 EKHO ${y} scoped private co
   const view=await renderPreview(r);
   assert.ok(!previewFind(view,n=>n.tag==='button'&&n.textContent==='EKHO feltételes számítása'));
   assert.ok(previewFind(view,n=>n.tag==='button'&&n.textContent===`${y}: EKHO feltételes számítása`));
+});
+
+// The final service gate recognises distinct mixed-category 2020 overlaps
+// even without EKHO in that year. A later monthly EKHO proposal may coexist
+// with that proof without extending the non-monthly EKHO eligibility guard.
+test('phase 313 monthly EKHO after reconciled mixed 2020 overlap without EKHO',()=>{
+  const l=independentMixedCareer(2020,['contractor','casual-employment']);
+  moveMixedPair(l,'contractor','2020-06-01','2020-06-30',400000);
+  moveMixedPair(l,'casual-employment','2020-06-15','2020-06-16');resetEkhoUniqueService(l);
+  const control=get(l),original=composedMixedRegimePreparation(control,year(control,2020));assert.ok(original);
+  const jan=wage(2021,{serial:201,end:'2021-01-31',regular:278180,paidPensionContribution:51463});
+  const feb=wage(2021,{serial:202,start:'2021-02-01',end:'2021-02-28',regular:41920,paidPensionContribution:7755});
+  const e=wage(2021,{serial:203,start:feb.start,end:feb.start,category:'ekho',ekhoEvidence:true,regular:null,contributionBase:1000000,paidPensionContribution:39000});
+  l.earnings=l.earnings.filter(w=>!w.start.startsWith('2021'));l.earnings.push(jan,feb,e);
+  l.insurance=l.insurance.filter(i=>!i.start.startsWith('2021'));l.insurance.push(insurance({...jan,end:feb.end}));resetEkhoUniqueService(l);
+  const r=get(l),mixed=composedMixedRegimePreparation(r,year(r,2020)),ekho=composedEkhoPreparation(r,year(r,2021));
+  assert.deepEqual(mixed,original);assert.ok(ekho);assert.equal(ekho.trace.monthlyFloor.adjustment,8300);
+  const a=accepted(r,...mixed.scopes,...ekho.scopes),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.deepEqual(year(p,2020).row,mixed.row);assert.deepEqual(year(p,2021).row,ekho.row);
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.equal(estimatePdfComparison(r,accepted(r,...mixed.scopes.filter(s=>s.rule!=='mixed-regime-overlap-paid'),...ekho.scopes)).status,'unavailable');
 });

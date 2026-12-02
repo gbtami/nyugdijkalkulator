@@ -144,7 +144,7 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
   if(hasLongTerm&&year!==2026)return;
   const regime=pre1997?pre1997StandardMandateWindow(year):ordinaryRegimeForYear(year,modern?'standard-unified-insured':'standard-insured-mandate');
   if(year<1988||year>2026||regime?.from!==(year===2020?'2020-07-01':year===2010?'2010-01-11':`${year}-01-01`)||regime.to!==`${year}-12-31`||(!pre1997&&!capped&&regime.rateTenths!==(modern?185:170))||
-    !review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||(review.serviceIssues.length&&!((pre1997||hasLongTerm)&&reconciledConcurrentService(review,true)))||entry.conditionalSources.length||
+    !review.start.startsWith('2026-')||!review.coverage||review.layoutIssues.length||entry.conditionalSources.length||
     issues.some(i=>!['contractual-coverage-unconfirmed','insured-income-regime','contribution-base','partially-recognised-insurance','insurance-coverage','unpaid-ambiguous','partial-document-year','missing-earnings','overlapping-earnings',...(absences.length?['unpaid-unmatched']:[]),...(capped?['mixed-ceiling']:[]),...(transition?['early-ceiling']:[]),...(unidentified.length?unidentifiedAbsenceIssues:[]),...(otherWork.scope?['unrecognised-category','missing-regular']:[])].includes(i)))return;
   const wages=earnings.filter(r=>r.category==='employee'),mandates=earnings.filter(mandateCategory);
   const ordinaryInsurance=insurance.filter(i=>i.category==='employee'),mandateInsurance=insurance.filter(mandateCategory);
@@ -154,6 +154,9 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
     insurance.some(i=>absenceHint(i)||!emptyOrZero(i.tenHourWorkdays??null)||(mandateCategory(i)&&i.recognisedDays!==inclusiveSpan(i)))||
     wages.some(w=>absenceHint(w)||!emptyOrZero(w.unpaidDays)||((capped||transition)&&!positiveMoney(w.paidPensionContribution)))||absences.some(a=>!ordinaryAbsenceKind(a)&&!unidentified.includes(a)))return;
   const monthlyFloor=monthlyFloorForSpecialPayments(review,year,insurance,wages,absences);
+  // The monthly path can coexist with a reconciled overlap in another year.
+  // Other preparation paths retain their existing service eligibility guard.
+  if(!monthlyFloor&&(review.serviceIssues.length&&!((pre1997||hasLongTerm)&&reconciledConcurrentService(review,true))))return;
   const wageGroup=!monthlyFloor&&wages.length>=ordinaryInsurance.length?distinctOverlappingWages(year,ordinaryInsurance,wages,absences,capped&&year>=1997&&!mandateInsurance.length&&ordinaryInsurance.length===1):undefined;
   const unexplainedExcludedDays=wageGroup?.unexplainedExcludedDays??0;
   if(unexplainedExcludedDays) {

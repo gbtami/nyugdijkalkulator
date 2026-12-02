@@ -1347,3 +1347,15 @@ implementation change, not legal validation of EKHO. The unresolved EKHO
 proportional-service numerator, historical settlement and authentic field
 semantics remain open; no public release or private MÁK export change.
 Next inventory one remaining adapter's evidence and preparation domain.
+
+## Phase 313 — independent review integration fixes
+
+Before the next retirement, address the Phase 312 review's cross-year
+monthly-floor blocker and obsolete recognition tests. Keep the 1,077
+frozen EKHO observations and earlier retirement matrices unchanged. The
+monthly path may coexist with a separately reconciled overlap in another
+year; it does not authorise the overlap or change an individual annual
+proposal. Rejection of a stale year-only EKHO confirmation remains explicit.
+The standalone EKHO monetary threshold policy remains open for Phase 314,
+followed by broader whole-career composition auditing before cooperative
+migration. Five legacy assumption families remain.

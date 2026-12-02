@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {minimumWage} from '../dist/historical.js';
 import {reviewRegistry} from '../dist/pdf/annual-review.js';
 import {monthlyFloorComponent} from '../dist/pdf/ordinary-money.js';
-import {monthlyFloorForSpecialPayments} from '../dist/pdf/monthly-floor.js';
+import {monthlyFloorPreparation} from '../dist/pdf/monthly-floor.js';
 import {composedEkhoPreparation} from '../dist/pdf/ekho-composition.js';
 import {composedMandatePreparation} from '../dist/pdf/mandate-composition.js';
 import {composedEfoPreparation} from '../dist/pdf/efo-composition.js';
@@ -137,4 +137,55 @@ test('phase 310 UI discloses monthly mixed full-service basis before and after a
     action.click();assert.match(text(view.replacement),/Feltételes vegyes keresetek/);assert.match(text(view.replacement),/többletalap 8\s*300 Ft/);assert.match(text(view.replacement),/figyelembe vett alap 328\s*400 Ft/);
     assert.deepEqual(r,before);
   }finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+// Phase 313: an independently supported overlap in another year must not
+// suppress a month-resolved proposal. The career gate still requires the
+// overlap's own confirmation, and the reported unique-day total must agree.
+function withEkhoOverlap(l,y=2018) {
+  const w=l.earnings.find(w=>w.start===`${y}-01-01`),i=l.insurance.find(i=>i.start===w.start);
+  Object.assign(w,{end:`${y}-06-30`,regular:2400000,paidPensionContribution:240000});
+  Object.assign(i,{end:w.end,recognisedDays:days(i.start,w.end)});
+  const e={...wage(y,200,`${y}-06-01`,`${y}-08-31`,null),category:'ekho',ekhoEvidence:true,contributionBase:1000000,paidPensionContribution:150000};
+  l.earnings.push(e);l.insurance.push({...insured(e),category:'ekho',ekhoEvidence:true});
+  const union=new Set();for(const i of l.insurance)for(let d=Date.parse(i.start);d<=Date.parse(i.end);d+=86400000)union.add(d);
+  Object.assign(l.serviceStatements[0],{years:Math.floor(union.size/365),days:union.size%365});
+  return l;
+}
+for(const fs of [[],...combinations])test(`phase 313 ${fs.join('+')||'ordinary'} monthly floor coexists with reconciled EKHO overlap`,()=>{
+  const {l}=fixture(2021,fs),prepare=fs.length?prepFor(fs):monthlyFloorPreparation;
+  const standalone=review(l),monthly=prepare(standalone,entry(standalone,2021));assert.ok(monthly);
+  const control=structuredClone(l),w=wage(2021,16);
+  control.insurance=control.insurance.filter(i=>!i.start.startsWith('2021'));control.insurance.push(insured(w));
+  control.earnings=control.earnings.filter(e=>!e.start.startsWith('2021'));control.earnings.push(w);
+  const overlapOnly=review(withEkhoOverlap(control)),originalEkho=composedEkhoPreparation(overlapOnly,entry(overlapOnly,2018));assert.ok(originalEkho);
+  const r=review(withEkhoOverlap(l)),before=structuredClone(r);
+  assert.deepEqual(r.concurrentService.overlapYears,[2018]);assert.equal(r.concurrentService.uniqueDays,r.recognisedDays);
+  const e=composedEkhoPreparation(r,entry(r,2018)),m=prepare(r,entry(r,2021));assert.ok(e);assert.ok(m);
+  assert.deepEqual(m,monthly);assert.deepEqual(e,originalEkho);
+  const scopes=m.scopes??[m.scope],all=[...e.scopes,...scopes],a=accepted(r,all);
+  const p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared',JSON.stringify(p.blockers));
+  assert.deepEqual(entry(p,2018).row,e.row);assert.deepEqual(entry(p,2021).row,monthly.row);
+  assert.equal(entry(p,2021).monthlyContributionFloor.adjustment,8300);
+  assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays);
+  assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  const withoutOverlap=accepted(r,all.filter(s=>s.rule!=='composed-ekho-overlap-paid'));
+  assert.equal(estimatePdfComparison(r,withoutOverlap).status,'unavailable');
+  const wrong=structuredClone(l);wrong.serviceStatements[0].days++;const bad=review(wrong);
+  assert.equal(prepare(bad,entry(bad,2021)),undefined);
+  assert.equal(estimatePdfComparison(bad,accepted(bad,all)).status,'unavailable');assert.equal(coverageAudit(bad).allExistingScenarios.status,'unavailable');
+  assert.deepEqual(r,before);
+});
+
+test('phase 313 ordinary monthly reduced service coexists with reconciled EKHO overlap',()=>{
+  const {l}=fixture(2021,[]),jan=l.earnings.find(w=>w.serial===100);
+  jan.regular=40000;jan.paidPensionContribution=7400;
+  const control=review(l),monthly=monthlyFloorPreparation(control,entry(control,2021));assert.ok(monthly);
+  assert.ok(monthly.trace.service.amountDays<monthly.trace.service.insuredDays);
+  const r=review(withEkhoOverlap(l)),e=composedEkhoPreparation(r,entry(r,2018)),m=monthlyFloorPreparation(r,entry(r,2021));assert.ok(e);assert.deepEqual(m,monthly);
+  const a=accepted(r,[...e.scopes,m.scope]),p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');
+  assert.equal(p.input.serviceDays,r.recognisedDays);assert.equal(p.input.amountServiceDays,r.recognisedDays-m.trace.service.insuredDays+m.trace.service.amountDays);
+  assert.deepEqual(entry(p,2021).row,monthly.row);assert.equal(estimatePdfComparison(r,a).status,'calculated');assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  // Ordinary-only preparation retains the existing no-uplift fallback.
+  assert.equal(entry(prepareSimplifiedPdf(r,accepted(r,e.scopes)),2021).monthlyContributionFloor,undefined);
 });

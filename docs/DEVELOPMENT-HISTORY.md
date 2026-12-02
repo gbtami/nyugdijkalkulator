@@ -1453,3 +1453,20 @@ status and pure-engine arithmetic fixtures. Private comparison accepts exact
 issued standalone EKHO and mixed scopes only, while MÁK export remains
 blocked. Diagnostics now reflect composed availability. Five legacy families
 remain. No new legal rules, evidence promotion or release changes.
+
+### Phase 313 — cross-year monthly-floor reconciliation
+
+Address findings 1 and 2 of PREPARATION-HANDOFF-PHASE-312. Share the
+other-year overlap reconciliation gate between ordinary-only and
+special-payment monthly floors. Narrowly align the mandate and EKHO caller
+service guards for the monthly branch; do not broaden their non-monthly
+branches. Ten new whole-career synthetic regressions: eight combinations
+of ordinary monthly wages and all special-income families with a 2018
+EKHO overlap, a reduced ordinary monthly service case, and a 2020
+non-EKHO mixed overlap followed by monthly EKHO. Preserve complete annual
+proposals, the 8,300 HUF adjustment, service counts and final confirmation
+requirements. Verify the one-day statement mismatch and withheld overlap
+confirmation. Migrate the Phase 278 2012/2013 recognition assertions to
+issued scopes and explicitly reject year-only confirmation (also checked
+for 2011). Finding 3 (monetary minimum vs rounded full service) is a
+separate policy decision for Phase 314; five legacy families remain.
