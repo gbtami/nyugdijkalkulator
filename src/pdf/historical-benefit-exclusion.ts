@@ -9,8 +9,8 @@ import {inclusiveSpan} from './preparation-evidence.js';
 const allowed:readonly ReviewCode[]=['conditional-benefit','contribution-base','missing-regular','missing-earnings'];
 
 /** Research-only candidate for the exclusion branch of Tny 22(2)(a),(h).
- * No selection or confirmation issuance. Not registered with the proposal
- * inventory until the classification and integration audit is complete.
+ * Conditional proposal only: selection and confirmation issuance belong to
+ * the engine and its consumers, not this accounting component.
  * Require an explicit eligible allowance or combined allowance/replacement label on every benefit earnings row; the
  * broad historical service label alone cannot classify an unknown payment.
  * The research window and complete-year constraint are implementation limits. */

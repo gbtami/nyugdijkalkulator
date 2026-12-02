@@ -141,3 +141,42 @@ new hint. No production proposal registration, confirmation acceptance,
 calculation eligibility or public release gate changes. Synthetic geometry
 and monetary fixtures are independently invented; no authentic records or
 private diagnostic observations are included.
+
+
+## Phase 350 — scoped exclusion integration
+
+The existing disjoint exclusion component is now discoverable as
+`historicalUnemployment` through the shared annual proposal inventory. The
+calculation selects `historical-unemployment-scenario` only with an issued
+`historical-disjoint-unemployment-exclusion` confirmation for the exact review,
+year and all annual source references. Automatic benefit and concurrent-service
+precedence, terminal rejection guards and the 1994–1997 research window are
+unchanged. No historical rate, date or missing-value substitution is added.
+The selected preparation retains the complete monetary ledger, each wage
+ceiling screen and recognised service. The UI offers individual and grouped
+confirmation, discloses the exclusions and preserves the reset path.
+
+Both modes retain ordinary wages and bonuses; only their paid days enter the
+divisor. The excluded benefit base and days remain recorded in the trace and
+recognised service is unchanged. Both amounts carry conditional and deferred
+favourable-calculation qualifications. The detailed plan retains ordinary
+netting for this year; it does not pretend to calculate an included benefit
+alternative. The existing hypothetical gross-only upper-bound diagnostic now
+includes the entire included wage gross (regular, bonus and exempt fields),
+not just the regular wage. As before, its bound assumes the reported benefit
+base is complete eligible gross in that year and makes no legal grouping or
+favourable selection. Incomplete or unclassified benefit evidence remains
+blocked. JENYI mappings and missing benefit payment records are not enabled.
+
+Coverage and blocked-year diagnostics use the inventory; hypothetical coverage
+is not persistent consent. Both private comparison export and MÁK form export
+remain ineligible for this new family pending independent verification. Frozen
+Phase 330 observations are unchanged; the historical inventory enumeration
+checks explicitly distinguish the twelve original audited families from the
+new thirteenth. Updated synthetic draft/diagnostic tests reflect the deliberate
+eligibility change; added integration tests exercise the selected result,
+bonus-inclusive bound, exact scope/foreign-review rejection, two independent
+years, UI/reset, residual diagnostics and private-export restrictions. No
+private records, filenames or amounts are included in fixtures. Local trial
+coverage must be reassessed separately; legal evidence classifications and the
+public release gate remain unchanged.

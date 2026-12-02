@@ -30,7 +30,7 @@ const owners={
   ordinaryAbsenceScope:'ordinary-absence',cappedOrdinaryAbsenceScope:'ordinary-absence',
   composedJenyiSicknessPreparation:'jenyi-baseline',composedCooperativePreparation:'cooperative-scenario',
   composedSequential1996Preparation:'sequential-1996',composedMixed1998Preparation:'mixed-1998',
-  composedMissingEarningsPreparation:'missing-earnings',
+  composedMissingEarningsPreparation:'missing-earnings',historicalBenefitExclusionDraft:'historical-benefit-exclusion',
 };
 const inventoryPath='src/pdf/preparation-proposals.ts';
 const source=path=>ts.createSourceFile(path,readFileSync(join(root,path),'utf8'),ts.ScriptTarget.Latest,true);
@@ -112,11 +112,11 @@ for(const [i,{name,review,proposals}] of histories.entries())test(`phase 335 sco
   assert.deepEqual(review,before);
 });
 
-test('phase 335 checkpoint covers all twelve kinds without duplicate enumeration',()=>{
+test('phase 335 checkpoint covers the twelve frozen kinds plus historical unemployment without duplicate enumeration',()=>{
   // Use the fixture inventory directly rather than rely on other tests running
   // first (e.g. when using --test-name-pattern).
   const actual=[...new Set(histories.flatMap(h=>h.proposals.map(p=>p.kind)))].sort();
-  assert.deepEqual(preparationProposalKinds,actual);
+  assert.deepEqual(preparationProposalKinds,[...actual,'historicalUnemployment'].sort());
   assert.equal(new Set(preparationProposalKinds).size,preparationProposalKinds.length);
   assert.equal(histories.flatMap(h=>h.proposals).length,50);
   assert.equal(histories.flatMap(h=>h.proposals.flatMap(p=>p.scopes)).length,107);

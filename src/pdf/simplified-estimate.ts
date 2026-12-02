@@ -1,4 +1,5 @@
 import {annualProposalInventory} from './preparation-proposals.js';
+import type {AnnualPreparationProposal} from './preparation-proposals.js';
 import type {MissingEarningsEvidence} from './missing-earnings.js';
 import type {MonthlyFloorTrace} from './monthly-floor.js';
 import type {OverlappingWageTrace} from './overlapping-wage-composition.js';
@@ -43,6 +44,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'daily-ceiling-baseline'; row:PensionRow; trace:DailyBaselineTrace}
   | {status:'early-ceiling-baseline'; row:PensionRow; trace:EarlyBaselineTrace}
   | {status:'benefit-baseline'; trace:BenefitBaselineTrace}
+  | ({status:'historical-unemployment-scenario'} & Pick<AnnualPreparationProposal<'historicalUnemployment'>['payload'],'row'|'trace'|'monetary'|'wageCeilings'|'recognisedDays'>)
   | {status:'mixed-benefit-baseline'; row:PensionRow; trace:BenefitBaselineTrace}
   | {status:'passive-sickness'; trace:PassiveSicknessTrace}
   | {status:'mixed-passive-sickness'; trace:PassiveSicknessTrace; row:PensionRow}
@@ -60,7 +62,7 @@ export type BaselineYear = {year:number; proportionalService?:ProportionalServic
   | {status:'unavailable'; issues:readonly ReviewCode[]; absenceFailure?:AbsenceFailure}
 );
 export type BaselineBlocker = 'invalid-review'|'service-unavailable'|'unresolved-years'|'insufficient-coverage'|'engine-rejected';
-export type BaselineAssumption = 'confirmed-monthly-contribution-floor'|'confirmed-ordinary-bonus-full-service'|'confirmed-recognition-preserving-leave'|'confirmed-distinct-mandate-same-window'|'confirmed-mandate-pooled-service'|'confirmed-unexplained-recognition-deficit'|'confirmed-special-payment-cross-relationship'|'confirmed-other-work-standard-mandate-regime'|'confirmed-distinct-wage-cross-owner-envelope'|'confirmed-distinct-wage-partition-coverage'|'confirmed-special-payment-absence-envelope'|'confirmed-distinct-overlapping-mandate-payments'|'confirmed-distinct-wage-absence-envelope'|'confirmed-distinct-wage-same-window'|'confirmed-distinct-wage-exact-absences'|'confirmed-unidentified-non-earning-absence'|'confirmed-mandate-reporting-window-ceiling'|'confirmed-mixed-regime-scenario'|'confirmed-mixed-regime-overlap-paid'|'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-cooperative-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-composed-ekho-scenario'|'confirmed-ekho-historical-ceiling'|'confirmed-ekho-ordinary-floor'|'confirmed-ekho-independent-service'|'confirmed-ekho-overlap-paid'|'confirmed-overlapping-wage-scenario'|'confirmed-composed-mandate-scenario'|'confirmed-mandate-2020-timing'|'confirmed-mandate-long-term-reported-base'|'confirmed-mandate-ordinary-floor'|'confirmed-mandate-pre1997-primary'|'confirmed-mandate-pre1997-secondary-exclusion'|'confirmed-mandate-independent-service'|'confirmed-mandate-historical-ceiling'|'confirmed-mandate-historical-standard'|'confirmed-capped-ordinary-absence'|'confirmed-modern-ordinary-absence'|'confirmed-transition-ordinary-absence'|'confirmed-1993-jenyi-sickness'|'confirmed-concurrent-efo-scenario'|'confirmed-independent-efo-days'|'confirmed-efo-historical-ceiling';
+export type BaselineAssumption = 'confirmed-historical-unemployment-exclusion'|'confirmed-monthly-contribution-floor'|'confirmed-ordinary-bonus-full-service'|'confirmed-recognition-preserving-leave'|'confirmed-distinct-mandate-same-window'|'confirmed-mandate-pooled-service'|'confirmed-unexplained-recognition-deficit'|'confirmed-special-payment-cross-relationship'|'confirmed-other-work-standard-mandate-regime'|'confirmed-distinct-wage-cross-owner-envelope'|'confirmed-distinct-wage-partition-coverage'|'confirmed-special-payment-absence-envelope'|'confirmed-distinct-overlapping-mandate-payments'|'confirmed-distinct-wage-absence-envelope'|'confirmed-distinct-wage-same-window'|'confirmed-distinct-wage-exact-absences'|'confirmed-unidentified-non-earning-absence'|'confirmed-mandate-reporting-window-ceiling'|'confirmed-mixed-regime-scenario'|'confirmed-mixed-regime-overlap-paid'|'reported-history-only'|'blank-years-no-reported-earnings'|'amount-service-equals-entitlement'|'ordinary-domestic-no-delay'|'standard-ordinary-netting'|'early-aggregate-ceilings'|'daily-aggregate-ceilings'|'standard-reported-base'|'historical-reported-base'|'primary-jel-base'|'jenyi-salary'|'capped-reported-base'|'historical-sole-proprietor-base'|'transition-reported-base'|'sequential-wage-mandate'|'assumed-sequential-service'|'unresolved-sequential-service'|'concurrent-ordinary'|'concurrent-capped'|'isolated-benefit'|'mixed-benefit'|'assumed-proportional-service'|'assumed-contribution-floor'|'unresolved-contribution-floor'|'unresolved-concurrent-proportional-service'|'reconciled-unpaid-leave'|'historical-profit-share'|'full-year-sickness'|'passive-sickness'|'assumed-mandate-service'|'unresolved-mandate-service'|'ordinary-company-service'|'ordinary-sole-proprietor-service'|'historical-gyes-exclusion'|'historical-benefit-only-exclusion'|'confirmed-missing-earnings-scenario'|'confirmed-cooperative-scenario'|'confirmed-sequential-1996-scenario'|'confirmed-mixed-1998-scenario'|'confirmed-composed-ekho-scenario'|'confirmed-ekho-historical-ceiling'|'confirmed-ekho-ordinary-floor'|'confirmed-ekho-independent-service'|'confirmed-ekho-overlap-paid'|'confirmed-overlapping-wage-scenario'|'confirmed-composed-mandate-scenario'|'confirmed-mandate-2020-timing'|'confirmed-mandate-long-term-reported-base'|'confirmed-mandate-ordinary-floor'|'confirmed-mandate-pre1997-primary'|'confirmed-mandate-pre1997-secondary-exclusion'|'confirmed-mandate-independent-service'|'confirmed-mandate-historical-ceiling'|'confirmed-mandate-historical-standard'|'confirmed-capped-ordinary-absence'|'confirmed-modern-ordinary-absence'|'confirmed-transition-ordinary-absence'|'confirmed-1993-jenyi-sickness'|'confirmed-concurrent-efo-scenario'|'confirmed-independent-efo-days'|'confirmed-efo-historical-ceiling';
 interface PreparationTrace {
   years:readonly BaselineYear[];
   assumptions:readonly BaselineAssumption[];
@@ -173,6 +175,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     const sequentialWageMandate=sequentialWageMandateBaseline(review,entry);
     const base=reportedBaseBaseline(review,entry);
     const benefit=benefitBaseline(review,entry)??historicalBenefitOnly(review,entry);
+    const historicalUnemployment=inventory.get('historicalUnemployment');
     const scopedJenyi=inventory.get('jenyi');
     const jenyi=jenyiBaseline(review,entry)??(scopedJenyi&&missingPreparationAssumptions(review,scopedJenyi.scopes,acceptance).length===0?{row:scopedJenyi.payload.row,trace:scopedJenyi.payload.trace}:undefined);
     if(concurrent) {
@@ -184,6 +187,9 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
       years.push({year,status:'sequential-wage-mandate-baseline',...sequentialWageMandate});
     } else if(benefit) {
       years.push(benefit.wage?{year,status:'mixed-benefit-baseline',row:benefit.wage,trace:benefit}:{year,status:'benefit-baseline',trace:benefit});
+    } else if(historicalUnemployment&&missingPreparationAssumptions(review,historicalUnemployment.scopes,acceptance).length===0) {
+      const {row,trace,monetary,wageCeilings,recognisedDays}=historicalUnemployment.payload;
+      years.push({year,status:'historical-unemployment-scenario',row,trace,monetary,wageCeilings,recognisedDays});
     } else if(jenyi) {
       years.push({year,status:'jenyi-baseline',...jenyi});
     } else if(base) {
@@ -210,6 +216,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
   if(years.some(y=>((y.status==='partial-insurance-baseline'&&y.trace.ceilingDays!==undefined)||y.status==='overlapping-wage-scenario'||y.status==='composed-mandate-scenario'||y.status==='mixed-regime-scenario'||y.status==='concurrent-efo-scenario'||y.status==='ekho-scenario')&&y.trace.assumedUnidentifiedAbsenceDays!==undefined)) assumptions.push('confirmed-unidentified-non-earning-absence');
   if(years.some(y=>y.status==='composed-mandate-scenario'&&y.trace.pooledService)) assumptions.push('confirmed-mandate-pooled-service');
   if(years.some(y=>y.status==='composed-mandate-scenario'&&y.trace.unexplainedExcludedDays)) assumptions.push('confirmed-unexplained-recognition-deficit');
+  if(years.some(y=>y.status==='historical-unemployment-scenario'))assumptions.push('confirmed-historical-unemployment-exclusion');
   if(years.some(y=>y.status==='mixed-benefit-baseline'&&!y.trace.exclusionOnly)) assumptions.push('mixed-benefit');
   if(years.some(y=>y.status==='mixed-benefit-baseline'&&y.trace.exclusionOnly)) assumptions.push('historical-gyes-exclusion');
   if(years.some(y=>y.status==='benefit-baseline'&&!y.trace.exclusionOnly)) assumptions.push('isolated-benefit');
@@ -411,7 +418,7 @@ function qualifyEstimate(outcome:PdfCalculationOutcome,history:PdfResultQualific
   if(outcome.status!=='calculated')return outcome;
   const {years,assumptions,result}=outcome;
   const missingEarningsYears=years.filter(y=>y.status==='missing-earnings-scenario'||y.status==='sequential-1996-scenario'&&y.trace.uncoveredDays>0).map(y=>y.year);
-  const benefitYears=years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='mixed-1998-scenario').map(y=>y.year);
+  const benefitYears=years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='historical-unemployment-scenario'||y.status==='mixed-1998-scenario').map(y=>y.year);
   const conditional=history==='reported-history-with-supplement'||hasConfirmedScenario(years)||assumptions.some(a=>!ordinaryModelAssumptions.includes(a));
   const flags=(deferred:boolean,additionalAssumptions=false):ResultQualification[]=>{
     const values:ResultQualification[]=[];
@@ -445,7 +452,7 @@ export function baselineAuditRows(estimate:PdfEstimate) {
   });
 }
 function hasConfirmedScenario(years:readonly BaselineYear[]):boolean {
-  return years.some(y=>!!y.monthlyContributionFloor||(y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined)||(y.status==='partial-insurance-baseline'&&(y.trace.historicalCeiling!==undefined||y.trace.transitionCeiling||y.trace.modernFloor))||y.status==='mixed-regime-scenario'||y.status==='composed-mandate-scenario'||y.status==='concurrent-efo-scenario'||y.status==='overlapping-wage-scenario'||y.status==='ekho-scenario'||y.status==='missing-earnings-scenario'||y.status==='cooperative-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario');
+  return years.some(y=>!!y.monthlyContributionFloor||(y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined)||(y.status==='partial-insurance-baseline'&&(y.trace.historicalCeiling!==undefined||y.trace.transitionCeiling||y.trace.modernFloor))||y.status==='mixed-regime-scenario'||y.status==='composed-mandate-scenario'||y.status==='concurrent-efo-scenario'||y.status==='overlapping-wage-scenario'||y.status==='ekho-scenario'||y.status==='missing-earnings-scenario'||y.status==='cooperative-scenario'||y.status==='sequential-1996-scenario'||y.status==='mixed-1998-scenario'||y.status==='historical-unemployment-scenario');
 }
 function estimatePdf(review:RegistryReview,compare:boolean,acceptance:PreparationAcceptance={confirmations:[]}):PdfEstimate {
   const preparation=prepareSimplifiedPdf(review,acceptance);
@@ -456,7 +463,7 @@ function estimatePdf(review:RegistryReview,compare:boolean,acceptance:Preparatio
 function estimatePreparedPdf(preparation:Extract<BaselinePreparation,{status:'prepared'}>,compare:boolean,extraPlan:readonly DetailedYearPlan[]=[]):PdfCalculationOutcome {
   const {years,assumptions,input}=preparation;
   const service={serviceDays:input.serviceDays,amountServiceDays:input.amountServiceDays};
-  const benefits=years.flatMap(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'?[y.trace]:[]);
+  const benefits=years.flatMap(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='historical-unemployment-scenario'?[y.trace]:[]);
   const conditional=hasConfirmedScenario(years);
   const originalPlan=compare?prepareDetailedPlan(years,benefits.length>0||conditional,conditional):undefined;
   const plan=originalPlan?[...originalPlan,...extraPlan]:undefined;
@@ -497,7 +504,7 @@ function calculatePreparedOrdinary(preparation:Extract<BaselinePreparation,{stat
     if(hasConfirmedScenario(years)&&result.detailed.status==='calculated') {
       // Conditional ordinary comparison keeps all baseline benefit exclusions,
       // including GYES embedded in the mixed 1998 scenario. No favourable choice.
-      const deferredBenefitYears=years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='mixed-1998-scenario').map(y=>y.year);
+      const deferredBenefitYears=years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='historical-unemployment-scenario'||y.status==='mixed-1998-scenario').map(y=>y.year);
       const gyes=historicalGyesReferences(years,result.detailed.years);
       return {status:'calculated',years,assumptions,...service,result:{simplified:result.simplified,
         detailed:{...result.detailed,status:'conditional-calculated',deferredBenefitYears,historicalGyesReferences:gyes,benefitUpperBound:benefitUpperBoundReference(years,result.detailed.calculation,gyes)}}};
@@ -568,6 +575,7 @@ export function prepareDetailedPlan(years:readonly BaselineYear[],includeFallbac
       }
       return [{...fallback,reason:'A feltételes munkabér/megbízás alapot, együttes plafont és osztónapokat megtartjuk; a plafonnal csökkentett alap megosztása és a GYES kedvezőbb beszámítása nem igazolt.'}];
     }
+    if(entry.status==='historical-unemployment-scenario')return [{...fallback,reason:'A feltételes történeti munkabért és jutalmat megtartjuk; a munkanélküli ellátás kedvezőbb beszámítása nem igazolt.'}];
     if(entry.status==='mixed-benefit-baseline'&&(entry.trace.exclusionOnly||deferBenefits))return [{...fallback,reason:'Az ellátás nélküli munkabért megtartjuk; a kedvezőbb ellátásszámítás ebben a változatban még nem készült el.'}];
     if(entry.status==='mixed-benefit-baseline')return [{...fallback,reason:'A munkabér az ellátás nélküli éves változat alapja; a két teljes éves nettó összeget külön hasonlítjuk össze.'}];
     if(entry.year===2020&&entry.status==='reported-base-baseline') {

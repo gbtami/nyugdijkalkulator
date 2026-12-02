@@ -18,9 +18,10 @@ for(const y of [1994,1995,1996,1997])test(`disjoint historical benefit wage diag
   assert.deepEqual(check,{status:'compared',allRowsOwned:true,wageChecks:[ordinary,ordinary],benefitChecks:[{insuranceLabel:'explicit-allowance',earningsLabel:'explicit-allowance',financialCoverage:'complete',baseOnlyFields:true,positiveBase:true}]});
   const {residualYears,...summary}=residualBlockerAudit(r);
   assert.deepEqual(summary,coverageAudit(r));
-  assert.equal(summary.allExistingScenarios.status,'unavailable');
-  assert.deepEqual(residualYears.find(x=>x.year===y).historicalBenefitChecks,check);
-  assert.equal(residualYears.find(x=>x.year===y).hypotheticalProposalKind,null);
+  assert.equal(summary.automatic.status,'unavailable');
+  assert.equal(summary.allExistingScenarios.status,'calculated');
+  assert.equal(summary.newlyPreparedYearCount,1);
+  assert.deepEqual(residualYears,[]);
   assert.deepEqual(r,before);
   assert.doesNotMatch(JSON.stringify(check),/\d|"page"|"serial"|"sources"|"trace"|"row"/);
 });

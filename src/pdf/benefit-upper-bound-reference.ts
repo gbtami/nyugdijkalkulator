@@ -10,7 +10,7 @@ function family(kind:IsolatedBenefitKind):BenefitFamily {
 }
 function yearFamily(entry:BaselineYear):BenefitFamily|undefined {
   if(entry.status==='mixed-1998-scenario')return 'childcare';
-  if(entry.status!=='benefit-baseline'&&entry.status!=='mixed-benefit-baseline')return;
+  if(entry.status!=='benefit-baseline'&&entry.status!=='mixed-benefit-baseline'&&entry.status!=='historical-unemployment-scenario')return;
   const families=new Set((entry.trace.kinds??[entry.trace.kind]).map(family));
   return families.size===1?[...families][0]:undefined;
 }
@@ -24,9 +24,9 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
       const t=entry.trace;
       return [{year,additionalDays:t.benefitDays,grossUpper:t.excludedByCeiling?null:t.salary+t.mandateBase+t.benefitBase}];
     }
-    if(entry.status!=='benefit-baseline'&&entry.status!=='mixed-benefit-baseline')return [];
+    if(entry.status!=='benefit-baseline'&&entry.status!=='mixed-benefit-baseline'&&entry.status!=='historical-unemployment-scenario')return [];
     const t=entry.trace;
-    return [{year,additionalDays:t.days,grossUpper:t.reportedBaseIncomplete||!t.gross?null:t.gross+(t.wage?.regular??0)}];
+    return [{year,additionalDays:t.days,grossUpper:t.reportedBaseIncomplete||!t.gross?null:t.gross+(t.wage?.regular??0)+(t.wage?.bonus??0)+(t.wage?.exempt??0)}];
   });
   if(!inputs.length)return null;
   let grossOnly:ReturnType<typeof benefitUpperBounds>;

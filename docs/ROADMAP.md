@@ -105,7 +105,9 @@ P0 recommendations before the local coverage checkpoint:
 | 345 | Review local coverage and residual evidence; retain unsupported-case guards | Assessment complete on available local reports; no preparation expansion |
 | 346 | Reopen applicant coverage research; following-year arithmetic reference | Diagnostic only |
 | 347 | Disjoint historical unemployment and wage evidence audit | Diagnostic only; see [audit](HISTORICAL-BENEFIT-COMPOSITION-AUDIT.md) |
-| Next | Reusable historical benefit, agricultural cooperative and mixed-regime preparation | Evidence-dependent |
+| 348–349 | Disjoint historical unemployment exclusion accounting and combined category | Research draft and exact label normalization |
+| 350 | Scoped disjoint historical unemployment exclusion | Integrated, conditional; included-benefit comparison deferred |
+| Next | Historical JENYI/benefit combinations, cooperative averaging, contractual evidence and mixed-regime preparation | Evidence-dependent |
 | Later | Development-preview documentation and release assessment | Deferred |
 
 See [PDF-MONETARY-EXTRACTION-AUDIT](PDF-MONETARY-EXTRACTION-AUDIT.md),

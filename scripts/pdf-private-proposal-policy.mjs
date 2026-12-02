@@ -13,6 +13,7 @@ export function selectedProposalKind(y) {
     case 'cooperative-scenario':return 'cooperative';
     case 'missing-earnings-scenario':return 'missing';
     case 'sequential-1996-scenario':return 'sequential';
+    case 'historical-unemployment-scenario':return 'historicalUnemployment';
     case 'mixed-1998-scenario':return 'mixed1998';
     case 'composed-mandate-scenario':return 'mandate';
     case 'concurrent-efo-scenario':return 'efo';

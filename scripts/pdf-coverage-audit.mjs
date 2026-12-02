@@ -11,7 +11,7 @@ function summarize(estimate) {
   const blocked=estimate.years.filter(y=>y.status==='unavailable');
   const issues={};
   for(const year of blocked) for(const code of new Set(year.issues)) issues[code]=(issues[code]??0)+1;
-  const benefitYears=estimate.years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='mixed-1998-scenario');
+  const benefitYears=estimate.years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='historical-unemployment-scenario'||y.status==='mixed-1998-scenario');
   const detailed=estimate.status==='calculated'?estimate.result.detailed:undefined;
   return {
     status:estimate.status,
@@ -41,7 +41,7 @@ function runCoverageAudit(review,includeResidualDetails) {
     const inventory=annualProposalInventory(review,entry);
     // Coverage has its own first-match priority. Do not select optional
     // proposals for already prepared years or use alphabetical enumeration.
-    for(const kind of ['monthly','mixed','ekho','mandate','efo','wage','cooperative','sequential','mixed1998','jenyi','absence','missing']) {
+    for(const kind of ['monthly','mixed','ekho','mandate','efo','wage','cooperative','sequential','mixed1998','historicalUnemployment','jenyi','absence','missing']) {
       const proposal=inventory.get(kind);
       if(!proposal)continue;
       confirmations.push(...proposal.scopes.map(s=>confirmPreparationAssumption(review,s)));

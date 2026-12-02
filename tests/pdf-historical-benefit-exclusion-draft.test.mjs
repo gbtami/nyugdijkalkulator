@@ -1,11 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {benefitOnlyHistory,benefitInsurance,oldBenefit,wage,insurance,get} from './pdf-estimate-fixtures.mjs';
+import {benefitOnlyHistory,benefitInsurance,oldBenefit,wage,insurance,get,PreviewElement,previewFind,previewText} from './pdf-estimate-fixtures.mjs';
 import {historicalBenefitExclusionDraft} from '../dist/pdf/historical-benefit-exclusion.js';
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
-import {coverageAudit} from '../scripts/pdf-coverage-audit.mjs';
-import {estimateSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
+import {coverageAudit,residualBlockerAudit} from '../scripts/pdf-coverage-audit.mjs';
+import {estimateSimplifiedPdf,estimatePdfComparison,prepareSimplifiedPdf} from '../dist/pdf/simplified-estimate.js';
+
+import {calculatePension} from '../dist/pension.js';
+import {renderBaseline} from '../dist/pdf/review-ui.js';
+import {blockedYearProbe} from '../dist/pdf/probe-details.js';
+import {selectedProposalKind} from '../scripts/pdf-private-proposal-policy.mjs';
+import {privateMakFill} from '../scripts/pdf-mak-fill.mjs';
+import {privateModeComparison} from '../scripts/pdf-mode-comparison.mjs';
 
 // Independently invented history; no authentic dates or amounts copied.
 function layout(y=1997) {
@@ -26,12 +33,19 @@ for(const y of [1994,1995,1996,1997])test(`exclusion draft accounts for all cell
   assert.equal(d.monetary.cells.find(c=>c.source.serial===101&&c.source.field==='paidPensionContribution').role,'corroborating');
   assert.deepEqual(d.monetary.totals,{regular:252000,bonus:10000,exempt:0,deduction:0});
   assert.equal(d.scopes.length,1);assert.equal(d.scopes[0].sources.length,6);
-  assert.equal(annualProposalInventory(r,entry).all().length,0);
-  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+  assert.deepEqual(annualProposalInventory(r,entry).all().map(p=>p.kind),['historicalUnemployment']);
+  assert.deepEqual(annualProposalInventory(r,entry).get('historicalUnemployment').payload,d);
+  assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
+  assert.equal(coverageAudit(r).newlyPreparedYearCount,1);
   assert.deepEqual(r,before);
   const confirmation=confirmPreparationAssumption(r,d.scopes[0]);
   assert.equal(confirmation.rule,'historical-disjoint-unemployment-exclusion');
-  for(const estimate of [estimateSimplifiedPdf,estimatePdfComparison])assert.equal(estimate(r,{confirmations:[confirmation]}).status,'unavailable');
+  for(const estimate of [estimateSimplifiedPdf,estimatePdfComparison]){
+    assert.equal(estimate(r).status,'unavailable');
+    const result=estimate(r,{confirmations:[confirmation]});
+    assert.equal(result.status,'calculated');
+    assert.equal(result.years.find(e=>e.year===y).status,'historical-unemployment-scenario');
+  }
 });
 test('broad service label can retain explicit allowance financial evidence',()=>{
   const l=layout();l.insurance[1].benefitKind='historicalUnemploymentBenefit';assert.ok(draft(l));
@@ -84,9 +98,11 @@ test('combined statutory label supports exclusion draft without guessing subtype
  assert.equal(d.trace.exclusionOnly,true);assert.equal(d.favourableComparison,'deferred');
  assert.deepEqual(d.row,{year:1997,regular:252000,bonus:10000,exempt:0,days:306,capAlreadyApplied:true});
  assert.equal(d.monetary.cells.length,21);assert.equal(d.recognisedDays,365);
- assert.equal(annualProposalInventory(r,entry).all().length,0);
+ assert.deepEqual(annualProposalInventory(r,entry).all().map(p=>p.kind),['historicalUnemployment']);
+  assert.deepEqual(annualProposalInventory(r,entry).get('historicalUnemployment').payload,d);
  const token=confirmPreparationAssumption(r,d.scopes[0]);
- assert.equal(estimateSimplifiedPdf(r,{confirmations:[token]}).status,'unavailable');
+ assert.equal(estimateSimplifiedPdf(r).status,'unavailable');
+ assert.equal(estimateSimplifiedPdf(r,{confirmations:[token]}).status,'calculated');
 });
 test('mixed explicit payment labels preserve each category in exclusion trace',()=>{
  const l=layout(),b=l.earnings[0];b.end='1997-02-28';
@@ -100,4 +116,105 @@ test('combined hint cannot activate a modern benefit baseline',()=>{
  const l=layout(2024);l.insurance[1].benefitKind='unemploymentAllowanceOrEarningsReplacement';
  l.earnings[0].benefitKind='unemploymentAllowanceOrEarningsReplacement';
  const r=get(l);assert.equal(estimateSimplifiedPdf(r).status,'unavailable');
+});
+
+// Integration checks for the now-active scoped family. Keep the synthetic
+// arithmetic above independent of the selected annual preparation.
+function combinedLayout(y=1997){
+  const l=layout(y);l.insurance[1].benefitKind='historicalUnemploymentBenefit';
+  l.earnings[0].benefitKind='unemploymentAllowanceOrEarningsReplacement';return l;
+}
+function proposal(r,y=1997){return annualProposalInventory(r,r.years.find(e=>e.year===y)).get('historicalUnemployment');}
+function accepted(r,y=1997){return {confirmations:proposal(r,y).scopes.map(s=>confirmPreparationAssumption(r,s))};}
+
+test('selected historical exclusion accounts for gross, divisor, service and both qualified modes',()=>{
+  const r=get(combinedLayout()),before=structuredClone(r),a=accepted(r);
+  const p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');
+  const selected=p.years.find(e=>e.year===1997);
+  assert.equal(selectedProposalKind(selected),'historicalUnemployment');
+  assert.deepEqual(selected.monetary,proposal(r).payload.monetary);
+  assert.deepEqual(p.input.earnings.find(e=>e.year===1997),{year:1997,regular:252000,bonus:10000,exempt:0,days:306,capAlreadyApplied:true});
+  assert.equal(p.input.serviceDays,7305+365);assert.equal(p.input.amountServiceDays,7305+365);
+  const e=estimatePdfComparison(r,a);assert.equal(e.status,'calculated');
+  assert.equal(e.result.detailed.status,'conditional-calculated');
+  assert.deepEqual(e.result.detailed.deferredBenefitYears,[1997]);
+  assert.equal(e.result.detailed.years.find(y=>y.year===1997).status,'simplified');
+  assert.ok(e.assumptions.includes('confirmed-historical-unemployment-exclusion'));
+  assert.ok(!e.assumptions.includes('historical-gyes-exclusion'));
+  for(const mode of ['simplified','detailed']){
+    assert.deepEqual(e.qualifications[mode],['conditional-assumptions','deferred-favourable-calculation']);
+    const c=mode==='simplified'?e.result.simplified:e.result.detailed.calculation;
+    assert.equal(c.days,7305+306);assert.equal(c.annual.find(y=>y.year===1997).eligibleGross,262000);
+  }
+  assert.deepEqual(e.qualifications.benefitYears,[1997]);assert.deepEqual(e.qualifications.missingEarningsYears,[]);
+  assert.deepEqual(e.result.simplified,calculatePension(p.input));
+  const bound=e.result.detailed.benefitUpperBound;
+  assert.ok(bound);assert.equal(bound.annual.find(y=>y.year===1997).grossUpper,291000);
+  assert.equal(bound.annual.find(y=>y.year===1997).additionalDays,59);
+  assert.deepEqual(e.result.detailed.historicalGyesReferences,[]);
+  assert.deepEqual(r,before);
+});
+
+test('confirmation must be issued for the exact review and complete annual source set',()=>{
+  const r=get(combinedLayout()),foreign=get(combinedLayout()),p=proposal(r),scope=p.scopes[0];
+  for(const a of [{confirmations:[]},{confirmations:p.scopes},structuredClone(accepted(r)),accepted(foreign),
+    {confirmations:[confirmPreparationAssumption(r,{...scope,sources:scope.sources.slice(1)})]},
+    {confirmations:[confirmPreparationAssumption(r,{...scope,rule:'historical-disjoint-unemployment-exclusion-other'})]}]){
+    assert.equal(estimatePdfComparison(r,a).status,'unavailable');
+  }
+  assert.equal(estimatePdfComparison(r,accepted(r)).status,'calculated');
+  assert.equal(estimatePdfComparison(r).status,'unavailable');
+});
+
+test('coverage diagnostics do not issue persistent consent or leak local financial data',()=>{
+  const r=get(combinedLayout()),before=structuredClone(r),blocked=blockedYearProbe(r);
+  assert.match(JSON.stringify(blocked),/"historicalUnemploymentExclusionAvailable":true/);
+  const summary=residualBlockerAudit(r);
+  assert.equal(summary.automatic.blockedYearCount,1);assert.equal(summary.allExistingScenarios.blockedYearCount,0);
+  assert.equal(summary.allExistingScenarios.benefitYearCount,1);assert.equal(summary.allExistingScenarios.benefitExclusionOnlyCount,1);
+  assert.equal(summary.allExistingScenarios.deferredBenefitCount,1);assert.deepEqual(summary.residualYears,[]);
+  for(const result of [summary,blocked])assert.doesNotMatch(JSON.stringify(result),/"(?:monetary|wageCeilings|scopes|payload|page|serial|confirmations)":|262000|29000|291000/);
+  assert.equal(estimatePdfComparison(r).status,'unavailable');assert.deepEqual(r,before);
+});
+
+test('unidentified payment and independent private export restrictions remain blocked',()=>{
+  const l=combinedLayout();delete l.earnings[0].benefitKind;
+  const unresolved=get(l);assert.equal(proposal(unresolved),undefined);
+  assert.equal(residualBlockerAudit(unresolved).residualYears.find(y=>y.year===1997).historicalBenefitChecks.benefitChecks[0].earningsLabel,'unidentified');
+  const r=get(combinedLayout()),a=accepted(r);
+  assert.throws(()=>privateMakFill(r,a),/Historical unemployment exclusion not independently verified/);
+  assert.throws(()=>privateModeComparison(r,a),/Unmatched confirmation/);
+});
+
+test('individual and grouped UI actions disclose exclusion and reset consent',()=>{
+  const r=get(combinedLayout()),previous=globalThis.document;
+  globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try{
+    for(const action of [n=>n.tag==='button'&&n.textContent==='1997: munkabér és munkanélküli ellátás – feltételes számítás',n=>n.className==='primary pdf-scenario-primary']){
+      const view=renderBaseline(r),b=previewFind(view,action);
+      assert.ok(b);assert.match(previewText(view),/kedvezőbb ellátásszámítás nem igazolt/);
+      assert.equal(previewFind(view,n=>n.className==='amount'),undefined);
+      b.click();const next=view.replacement;assert.ok(next);
+      assert.ok(previewFind(next,n=>n.className==='amount'));
+      assert.match(previewText(next),/Feltételezésen alapuló számítás/);
+      assert.match(previewText(next),/Kedvezőbb ellátásszámítás ebben a változatban nem történt/);
+      previewFind(next,n=>n.tag==='button'&&n.textContent==='Vissza az automatikus tesztszámításhoz').click();
+      assert.equal(previewFind(next.replacement,n=>n.className==='amount'),undefined);
+    }
+  }finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+test('two independently confirmed historical unemployment years cannot authorize one another',()=>{
+  const l=combinedLayout(1997),other=combinedLayout(1996);
+  for(const row of other.insurance.slice(0,3))l.insurance.push({...row,serial:row.serial+10});
+  for(const row of other.earnings.slice(0,3))l.earnings.push({...row,serial:row.serial+10});
+  const s=l.serviceStatements[0];s.start='1996-01-01';const total=s.years*365+s.days+366;s.years=Math.floor(total/365);s.days=total%365;
+  const r=get(l),a=accepted(r,1996),b=accepted(r,1997);
+  for(const [only,missing] of [[a,1997],[b,1996]]){
+    const p=prepareSimplifiedPdf(r,only);assert.equal(p.status,'unavailable');
+    assert.equal(p.years.find(y=>y.year===missing).status,'unavailable');
+  }
+  const e=estimatePdfComparison(r,{confirmations:[...a.confirmations,...b.confirmations]});
+  assert.equal(e.status,'calculated');assert.deepEqual(e.result.detailed.deferredBenefitYears,[1996,1997]);
+  assert.equal(e.serviceDays,7305+365+366);assert.equal(e.result.simplified.days,7305+306*2);
 });

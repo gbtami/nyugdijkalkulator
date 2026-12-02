@@ -17,6 +17,7 @@ export function privateMakFill(review, acceptance={confirmations:[]}) {
   if(p.years.some(y=>y.status==='overlapping-wage-scenario'))throw Error('Overlapping wage scenario not independently verified for official form');
   if(p.years.some(y=>y.status==='partial-insurance-baseline'&&(y.trace.historicalCeiling!==undefined||y.trace.transitionCeiling)))throw Error('Historical unpaid leave scenario not independently verified for official form');
   if(p.years.some(y=>y.status==='jenyi-baseline'&&y.trace.assumedSicknessDays!==undefined))throw Error('Conditional 1993 JENYI sickness scenario not independently verified for official form');
+  if(p.years.some(y=>y.status==='historical-unemployment-scenario'))throw Error('Historical unemployment exclusion not independently verified for official form');
   requirePrivateProposalConfirmations(review,p.years,acceptance,'mak');
   const result=calculatePension(p.input);
   const endDate=new Date(Date.parse(p.input.start)-86400000).toISOString().slice(0,10);
