@@ -252,3 +252,64 @@ privacy and continued preparation refusal, plus the already supported
 annual netting of a verified irregular payment with 181 earning days.
 Independent amount or authentic source-mapping validation remains open.
 Do not ask applicants to reconstruct payment dates or historical payroll.
+
+## Phase 328 — final legacy compatibility inventory
+
+Freeze 169 labelled, independently invented observations of the unchanged
+`missingEarningsScenarioDays()` adapter. The fixture
+`tests/fixtures/phase-328-missing-earnings-observations.json` records proposal
+and source-scope validity, annual issues, automatic/year/scoped acceptance,
+selected-year service days, career blockers, both modes and private helper
+outcomes. SHA-256 digests freeze the exact prepared pension input and full
+annual calculation arrays without repeating identical known-earnings rows.
+These are local software observations, not authority award evidence. Do not
+regenerate them from the migrated implementation.
+
+Of 70 legacy annual proposals, retain 55: 51 complete careers calculate;
+three are separately blocked by unresolved years (one unselected year, the
+spill into 1997, another unresolved earnings year), and one by insufficient
+coverage. Close 15 defective acceptances: eight nonpositive, fractional or
+unsafe page/serial numbers, one duplicate insurance reference on disjoint
+intervals, two contradictory cooperative subtypes, two negative workday
+counts (one fractional), and two impossible calendar dates normalised by
+`Date.parse`. These synthetic malformed records exercise the preparation
+boundary, not evidence that the PDF parser emits them. Keep the 99
+non-proposals out of this adapter. A positive regular wage row can still
+independently qualify for ordinary automatic preparation. An absent row is
+not a present null/zero monetary row, partial earnings, or excluded benefit.
+Do not create a completed empty monetary ledger or a synthetic zero row.
+
+The 1988–96 interval is an implementation boundary, not a legal restriction.
+Retain full recognition, disjoint insurance, exact source record identity,
+strict calendar dates and absence of conflicting regime evidence. One
+cross-year insurance reference needs independent year-specific scopes even
+with identical source references. The original 1994-04-15 to 1995-02-10
+interval contributes 261 and 41 recognised days; service remains 7,607 days
+and divisor 7,305 days. Both comparison modes yield 274,490 HUF.
+`estimateSimplifiedPdf` alone offers no detailed calculation;
+`estimatePdfComparison` returns an identical conditional calculation when
+no other refinement applies. An interval from 1993-12-31 to 1995-01-01
+has slices 1/365/1; all three approvals are required. The pension is
+284,845 HUF with 7,672 service days and the same divisor. Pre-1988 days
+stay in authority service but are not added to the 1988 slice. Reconciled
+concurrency elsewhere is permitted, but own-year insurance overlap is not
+resolved by this assumption.
+
+The local half-coverage screen uses the ceiling of half the smaller of the
+award-to-1988 calendar span and recognised service. With 2,922 known and
+2,921/2,922/2,923 missing days, required days are 2,922/2,922/2,923: first
+two calculate 308,495 HUF, the third remains blocked. The private MÁK
+form helper separately requires at least half the entire award-to-1988
+calendar span and refuses all three; no supplementation is invented. This
+preserves software screening, not verified legal treatment of missing wages.
+
+The old scoped `missing-earnings` confirmation works in preparation but
+not in the private helpers. Year-only approval works for the missing-only
+career; legacy years can accompany certain already migrated scopes.
+Migration must require exact issued insurance-only scopes in preparation,
+UI and both private helpers, reject partial/forged/other-review and unused
+or duplicate private-helper approvals, retain independent approvals and
+private export restrictions, and remove year-only compatibility without
+implicitly minting consent. Keep unknown earnings explicitly unresolved
+in the conditional research trace, not zero or legally excluded. No runtime,
+legal-evidence, independent award validation or release-gate change.

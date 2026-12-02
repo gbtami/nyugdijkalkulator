@@ -1515,3 +1515,19 @@ Private mode comparison requires the issued component scope; private MÁK
 form export remains refused. See PRIMARY-OCCUPATION Phase 327.
 Only `missing-earnings` remains of the original ten legacy families. No
 legal evidence or release gate change.
+
+## Phase 328 — missing earnings compatibility inventory
+
+Freeze 169 labelled observations of the final legacy adapter: 55 supported
+annual proposals (51 complete careers), 15 defective acceptances (nine
+malformed/duplicate source references, two contradictory cooperative
+subtypes, two invalid workday values and two impossible dates), and 99
+non-proposals. The latter include an independent automatic positive wage
+route. See MISSING-EARNINGS Phase 328 for cross-year slices, source-scope
+identity, both modes, half-coverage boundaries and the private helper
+asymmetry. Missing earnings require a distinct incomplete-evidence trace,
+not a completed empty monetary ledger or synthetic zero row. Next retire
+the final legacy rule and year-only acceptance infrastructure, preserving
+explicit per-year insurance-only consent, service and known earnings, all
+blockers and private export limitations. No runtime or legal evidence change;
+one legacy family remains and public release gates are unchanged.

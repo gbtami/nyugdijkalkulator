@@ -1637,3 +1637,8 @@ modes for 107 complete careers; reject 28 defective acceptances, retain
 ordinary JENYI and the hybrid ceiling screen. Update UI, probe and private
 comparison; retain official-form export refusal. Only missing earnings
 remains a legacy assumption family. No evidence or release gate change.
+Phase 328: freeze 169 missing-earnings observations before the final legacy
+migration. Identify 55 supported proposals and 15 defective acceptances;
+preserve 99 non-proposals, the independent ordinary wage route, cross-year
+insurance slices, both modes, exact half-coverage and private export guards.
+No runtime, legal evidence or release gate change.
