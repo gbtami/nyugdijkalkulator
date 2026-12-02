@@ -3,7 +3,7 @@ import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
 import {emptyOrZero,positiveMoney,inclusiveSpan,withinCalendarYear} from './preparation-evidence.js';
-import {combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship,ordinaryAbsenceRows,unidentifiedAbsenceCandidate,unidentifiedAbsenceScope} from './ordinary-absence.js';
+import {ordinaryRelationshipMeetsMinimum,combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship,ordinaryAbsenceRows,unidentifiedAbsenceCandidate,unidentifiedAbsenceScope} from './ordinary-absence.js';
 import {distinctOverlappingWages,type DistinctWageAbsenceTrace} from './overlapping-wage-composition.js';
 import {ordinaryDailyCeiling} from './ordinary-money.js';
 import {efoIntervalBaseCandidates} from './casual-employment-reference.js';
@@ -74,7 +74,7 @@ export function composedEfoPreparation(review:RegistryReview,entry:AnnualReview)
     if(!matching.length||(!wageGroup&&matching.length!==1)||[...matching,...owned].some(r=>used.has(r)))return;
     const w=matching[0]!;
     const component=wageGroup?.components.get(i)??prepareOrdinaryRelationship(year,i,w,owned,capped||!!wageGroup,!!wageGroup);
-    if(component.status!=='prepared'||component.proportionalService)return;
+    if(component.status!=='prepared'||component.proportionalService||!ordinaryRelationshipMeetsMinimum(component))return;
     [...matching,...owned].forEach(r=>used.add(r));
     decisions.push(...component.trace.monetaryCells);salary+=component.row.regular;days+=component.row.days;
     ordinaryBonus+=component.row.bonus;ordinaryCalendarDays+=component.trace.calendarDays;

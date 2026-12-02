@@ -1470,3 +1470,18 @@ confirmation. Migrate the Phase 278 2012/2013 recognition assertions to
 issued scopes and explicitly reject year-only confirmation (also checked
 for 2011). Finding 3 (monetary minimum vs rounded full service) is a
 separate policy decision for Phase 314; five legacy families remain.
+
+### Phase 314 — consistent ordinary monetary minimum safeguards
+
+Address finding 3 of PREPARATION-HANDOFF-PHASE-312. All four special-income
+callers use the same independently sufficient ordinary base predicate,
+including the existing corroborated bonus exception. Preserve pre-1997
+handling, capped mandate pooling and the explicit monthly floor screen.
+Nine synthetic tests reproduce the rounding inconsistency across seven
+special-income combinations and verify the corroborated bonus and
+ordinary-only controls. Compare 10, 4,599, 4,600 and 4,601 HUF for the
+one-day 2018 example; no new legal formula or source scope. Previously
+accepted below-minimum rounded-full-day combinations are withheld, not
+classified as legally ineligible earnings. Next, reorganise the monolithic
+PDF estimation regression file without reducing coverage; retain the
+immutable matrices and verify test identities and count before profiling.

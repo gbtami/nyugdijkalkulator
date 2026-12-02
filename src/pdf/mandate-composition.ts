@@ -11,7 +11,7 @@ import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
 import {reconciledConcurrentService} from './concurrent-baseline.js';
 import {sourceRecordsForYear} from './source-records.js';
-import {combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship,ordinaryAbsenceRows,unidentifiedAbsenceScope,unidentifiedAbsenceIssues} from './ordinary-absence.js';
+import {ordinaryRelationshipMeetsMinimum,combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship,ordinaryAbsenceRows,unidentifiedAbsenceScope,unidentifiedAbsenceIssues} from './ordinary-absence.js';
 import {emptyOrZero,positiveMoney,withinCalendarYear,inclusiveSpan} from './preparation-evidence.js';
 import {proportionalPeriodService,type ProportionalServiceTrace} from './proportional-service.js';
 import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision,type AccountedMonetaryCell} from './preparation-contracts.js';
@@ -216,7 +216,7 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
       days+=i.recognisedDays;calendarDays+=i.recognisedDays;
       continue;
     }
-    if(component.status!=='prepared'||component.proportionalService||(pre1997&&component.row.exempt!==0))return;
+    if(component.status!=='prepared'||component.proportionalService||!ordinaryRelationshipMeetsMinimum(component)||(pre1997&&component.row.exempt!==0))return;
     [...matching,...owned].forEach(r=>used.add(r));decisions.push(...component.trace.monetaryCells);
     if(pre1997) {
       const gross=component.row.regular+component.row.bonus+component.row.exempt;

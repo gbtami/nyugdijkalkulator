@@ -71,6 +71,16 @@ export interface OrdinaryAbsenceTrace {
 export type OrdinaryAbsencePreparation={status:'not-applicable'}|{status:'unresolved';reason:AbsenceFailure}|{
   status:'prepared';row:PensionRow;trace:OrdinaryAbsenceTrace;proportionalService?:ProportionalServiceTrace;
 };
+/** Special-income callers need independent monetary evidence for full ordinary
+ * service, not merely a day count rounded up to the full interval. Respect
+ * the pre-1997 boundary and the explicitly corroborated bonus hypothesis.
+ * paidPeriodMinimum already includes the conservative full-period reference
+ * for recognition-preserving leave and upper bounds for count-only absences. */
+export function ordinaryRelationshipMeetsMinimum(component:Extract<OrdinaryAbsencePreparation,{status:'prepared'}>):boolean {
+  const {row,trace}=component;
+  return row.year<1997||(trace.paidPeriodMinimum!==undefined&&
+    (trace.bonusService?.gross??row.regular)>=trace.paidPeriodMinimum);
+}
 const special=(r:SourceRow)=>r.benefitKind||r.ekhoEvidence||r.kataEvidence||r.agriculturalProducerEvidence||r.agriculturalCooperativeEvidence||r.cooperativeEvidence||r.casualEmploymentEvidence||r.paidSickLeaveEvidence||r.passiveSicknessBenefit;
 const absenceHint=(r:SourceRow)=>r.unpaidLeave||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit;
 export const ordinaryAbsenceKind=(r:EarningsRow):OrdinaryAbsence['kind']|undefined=>special(r)||r.category!=='unpaid'?undefined:

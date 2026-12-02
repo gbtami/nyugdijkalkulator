@@ -1166,3 +1166,22 @@ separately resolved and its applicable scopes accepted. An inconsistent
 service statement cannot authorise the monthly proposal. The standalone
 ordinary no-uplift fallback remains unchanged. No monetary threshold,
 statutory deduction, source classification or export rule changes.
+
+## Phase 314 — independent ordinary monetary minimum
+
+Resolve finding 3 of PREPARATION-HANDOFF-PHASE-312. Ordinary relationships
+used by the EKHO, mandate, EFO and mixed special-payment preparations must
+pass `ordinaryRelationshipMeetsMinimum()` in addition to the existing
+no-reduction and structural screens. From 1997 the independently established
+ordinary base must reach the component's monetary minimum reference; a
+rounded full amount-service day count is not interchangeable evidence.
+Use regular earnings, except for the already corroborated Phase 304 bonus
+base when its separate scope is issued. Retain the full-period reference for
+recognition-preserving leave and conservative count-only upper bounds.
+The pre-1997 mandate path, scoped capped mandate pooling, monthly-floor
+monetary screen, overlapping wage screens and independently recognised
+special relationships retain their existing rules. No special income is
+silently added to the ordinary numerator. Ordinary-only proportional
+arithmetic, recognised days, source ledgers and confirmation contracts are
+unchanged. This is a conservative preparation boundary, not a new legal
+interpretation of EKHO proportional service.

@@ -1250,3 +1250,17 @@ not itself resolve an overlap, change recognised entitlement or establish
 any new proportional-service numerator. The final career gate and all
 issued source scopes remain binding. No evidence promotion, new threshold,
 statutory rate, independent award validation or public/private export change.
+
+Phase 314 **SRV / ORD / EKHO (D/U unchanged)**: align the conservative
+ordinary monetary minimum screen across EKHO, mandate, EFO and mixed
+special-income preparation in the existing 1997–2026 domains (individual
+regime boundaries unchanged), for 2026 awards. Reuse Tny §39, Vhr §56 and
+the Phase 304/310 evidence; no new statutory formula or rate. Rounded full
+service alone is no longer sufficient for an ordinary component used as
+independent full-service evidence. Existing corroborated bonus, capped
+mandate pooling and monthly adjusted-base hypotheses retain their scopes
+and boundaries. Pre-1997 treatment, ordinary-only upward rounding and
+independent special-service screens are unchanged. See PROPORTIONAL-SERVICE
+Phase 314 and synthetic `pdf-special-minimum.test.mjs`. No independent
+award or authentic-document validation, evidence promotion or public/private
+export approval.

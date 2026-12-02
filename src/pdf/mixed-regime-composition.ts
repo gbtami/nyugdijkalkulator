@@ -14,7 +14,7 @@ import type {AnnualReview,RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow,InsuranceRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
 import {DAY_MS,calendarCoverage,emptyOrZero,positiveMoney,inclusiveSpan,withinCalendarYear} from './preparation-evidence.js';
-import {combinedOrdinaryMinimum,prepareOrdinaryRelationship,ordinaryAbsenceRows,ordinaryAbsenceKind,unidentifiedAbsenceScope} from './ordinary-absence.js';
+import {ordinaryRelationshipMeetsMinimum,combinedOrdinaryMinimum,prepareOrdinaryRelationship,ordinaryAbsenceRows,ordinaryAbsenceKind,unidentifiedAbsenceScope} from './ordinary-absence.js';
 import {mandateMonetaryComponent,longTermMandateReportedFloor,mandateWindowExcesses,mandateWindowScope,overlappingMandatePaymentScope,sameWindowMandatePaymentScope,type MandateWindowExcess,type LongTermMandateTrace} from './mandate-composition.js';
 import {efoMonetaryComponent} from './efo-composition.js';
 import {ambiguousCappedEkhoRatio} from './ekho-reference.js';
@@ -106,7 +106,7 @@ export function composedMixedRegimePreparation(review:RegistryReview,entry:Annua
     const matches=wageGroup?.anchorOwners.get(i)??wages.filter(w=>w.start===i.start&&w.end===i.end);
     if(!matches.length||(!wageGroup&&matches.length!==1)||matches.some(r=>used.has(r)))return;
     const w=matches[0]!,owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end),c=wageGroup?.components.get(i)??prepareOrdinaryRelationship(year,i,w,owned,capped||!!wageGroup,exactAbsences||!!wageGroup,[],false,exactAbsences&&active.includes('ekho'));
-    if(c.status!=='prepared'||c.proportionalService||c.row.exempt||
+    if(c.status!=='prepared'||c.proportionalService||!ordinaryRelationshipMeetsMinimum(c)||c.row.exempt||
       (insurance.some(j=>j!==i&&overlaps(i,j))&&c.row.regular<(c.trace.paidPeriodMinimum??Infinity)))return;
     if(exactAbsences&&(owned.some(a=>used.has(a))||c.trace.paidPeriodMinimum===undefined||c.row.regular<c.trace.paidPeriodMinimum||
       (capped&&!ordinaryDailyCeiling(year,c.row.days,0,c.row.regular+c.row.bonus)?.withinCeiling)))return;

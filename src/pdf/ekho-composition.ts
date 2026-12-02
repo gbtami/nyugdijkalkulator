@@ -8,7 +8,7 @@ import type {SourceRow,EarningsRow} from './registry-layout.js';
 import type {PensionRow} from '../pension.js';
 import {sourceRecordsForYear} from './source-records.js';
 import {DAY_MS,emptyOrZero,inclusiveSpan,positiveMoney,withinCalendarYear} from './preparation-evidence.js';
-import {combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship,ordinaryAbsenceRows,unidentifiedAbsenceScope} from './ordinary-absence.js';
+import {ordinaryRelationshipMeetsMinimum,combinedOrdinaryMinimum,ordinaryAbsenceKind,prepareOrdinaryRelationship,ordinaryAbsenceRows,unidentifiedAbsenceScope} from './ordinary-absence.js';
 import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision} from './preparation-contracts.js';
 import {plausibleFullRate,ambiguousCappedEkhoRatio} from './ekho-reference.js';
 import type {MonthlyFloorTrace} from './monthly-floor.js';
@@ -111,7 +111,7 @@ export function composedEkhoPreparation(review:RegistryReview,entry:AnnualReview
     const matching=wageGroup?.anchorOwners.get(i)??wages.filter(w=>w.start===i.start&&w.end===i.end),owned=absences.filter(a=>a.start>=i.start&&a.end<=i.end);
     if(!matching.length||(!wageGroup&&matching.length!==1)||[...matching,...owned].some(r=>used.has(r)))return;
     const w=matching[0]!,component=wageGroup?.components.get(i)??prepareOrdinaryRelationship(year,i,w,owned,capped,unidentified.length>0,[],false,ekhoInsurance.length===0,false,insurance.length===1&&wages.length===1);
-    if(component.status!=='prepared'||component.proportionalService||component.row.exempt)return;
+    if(component.status!=='prepared'||component.proportionalService||!ordinaryRelationshipMeetsMinimum(component)||component.row.exempt)return;
     [...matching,...owned].forEach(r=>used.add(r));
     decisions.push(...component.trace.monetaryCells);salary+=component.row.regular;days+=component.row.days;
     recognitionPreservedLeaveDays+=component.trace.recognitionPreservedLeaveDays??0;

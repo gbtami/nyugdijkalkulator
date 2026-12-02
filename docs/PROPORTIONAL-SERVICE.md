@@ -608,3 +608,24 @@ bases independently support full service, composed proposals remain
 available under their existing scoped assumptions. See EKHO and
 LEGACY-RETIREMENT Phase 311. No change to Tny §39/Vhr §56 arithmetic,
 recognition policy or evidence status.
+
+## Phase 314 — distinguish the monetary reference from rounded days
+
+For the supported 2026 award, reuse the existing Tny §39 and Vhr §56
+reference (SRV evidence; see Phases 286–288, 303–305 and 309–310). For
+example, an exact one-day employment on 2018-03-01 has a 4,600 HUF
+minimum reference (138,000/30). Even 10 HUF yields one amount-service day
+under the upward rounding calculation. This does not establish that the
+ordinary base reaches 4,600 HUF. Under the existing conservative special-
+income full-service policy, require the monetary threshold independently
+of rounded service. Apply it consistently to ordinary anchors in standalone
+EKHO, mandate, EFO and mixed special-payment compositions in their existing
+post-1996 domains. The scoped capped mandate pooling exception and modern
+monthly adjusted-base threshold are unchanged, as is ordinary-only service
+arithmetic. The existing 2013–2019 exact, corroborated bonus-inclusive EKHO
+screen remains available under its own assumption; no extension to other
+bonus regimes or new EKHO service numerator. `pdf-special-minimum.test.mjs`
+checks 10, 4,599, 4,600 and 4,601 HUF, the 10 + 1 HUF bonus variant,
+corroborated bonus inclusion and its one-forint/uncorroborated rejection
+boundaries, and the ordinary-only result through the preparation/estimate interfaces. No new effective
+interval, legal evidence promotion or independent validation.
