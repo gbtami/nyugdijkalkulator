@@ -541,3 +541,58 @@ translation or new CLI consent mechanism is introduced. Form compatibility
 is not independent validation. Existing export guards and public release
 restrictions remain. The three remaining legacy families are mixed 1998,
 JENYI sickness and missing earnings.
+
+## Phase 326 — JENYI sickness compatibility inventory (no rule change)
+
+Freeze 342 labelled synthetic observations in
+`tests/fixtures/phase-326-jenyi-sickness-observations.json` and replay them
+in `tests/pdf-estimate-jenyi-sickness-audit.test.mjs`. These are observations
+of the Phase 325 software, not independent validation or distinct authentic
+records. Of 136 sickness proposals, 108 are supported (107 complete careers,
+one separately blocked), 24 accept malformed page/serial references, and
+four accept contrary cooperative subtype hints. The latter 28 are defects
+to close. Of 206 non-proposals, one is the independent ordinary JENYI route
+with no absence records; keep it automatic. The others have no automatic
+annual preparation in this matrix. Existing monetary guards reject the
+invalid numeric fields tested. No evidence status changes.
+
+The original invented record has regular 600,000, bonus 50,000 and reported
+contribution 65,000 HUF; preserve the conditional statutory 12% deduction
+rather than inferring a rate from the contribution. The two sickness rows
+contain no nonzero money. A subsequent component should account for all
+seven money cells of each earnings record (21 in the original, variable
+with the number of absence records); use absent/zero decisions and retain
+reported contributions as corroboration, not another deduction. Sickness
+records establish day exclusions only, not a monetary benefit calculation.
+Preserve 365 recognised service days, 357 divisor days and the eight excluded
+days, even with fully recognised insurance spanning another year. Require
+one issued scope covering the insurance record, salary record and every
+sickness record, without automatic conversion of old year/rule acceptance.
+
+Independent geometry tests freeze the Phase 180 conservative aggregate
+screen at equality and one HUF excess, including full/partial Jan/Feb,
+transition-spanning intervals, a fully paid February (75,000 even though
+28 x 2,500 is smaller), one remaining paid day and no remaining paid days.
+Never clip or allocate excess between salary and bonus. Selected checkpoints
+for the synthetic 2026 award, both simplified and detailed (explicit
+simplified fallback for 1993):
+
+| Scenario | Divisor | Ceiling | Gross | Net | Valorised | Pension |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | 357 | 895000 | 650000 | 414399 | 11193746 | 293160 |
+| Original dates, exact ceiling | 357 | 895000 | 895000 | 543373 | 14677591 | 299245 |
+| Jan/Feb partial, exact ceiling | 357 | 890000 | 890000 | 540733 | 14606280 | 299120 |
+| Jan/Feb partial, exact ceiling with bonus | 357 | 890000 | 890000 | 542450 | 14652659 | 299200 |
+| Feb/Mar transition, exact ceiling | 360 | 897500 | 897500 | 545288 | 14729319 | 299235 |
+
+Both service measures remain 7,670 days in these complete careers. The
+full annual statutory trace and both pension modes are frozen for each
+available complete sickness proposal. The detailed plan retains a
+conditional simplified decision, not a new primary-occupation proof.
+Private mode comparison currently accepts the legacy year list but rejects
+the legacy scoped confirmation despite preparation accepting it. Migrate
+this audit helper to issued component scopes; private MÁK form export must
+remain refused. Preserve unrelated-year reconciled overlaps and ordinary
+JENYI. Actual primary occupation, sickness field semantics, historical
+monthly settlement and independent validation remain open. The 1993
+restriction is an implementation boundary, not a legal restriction.

@@ -1486,3 +1486,18 @@ authorize preparation. Retain private simplified export with exact issued
 consent, and preserve the one-forint cap boundary. See
 CONCURRENT-CONTRIBUTIONS Phase 325. Two legacy families remain:
 `jenyi-sickness` and `missing-earnings`. No legal or release gate change.
+
+## Phase 326 — JENYI sickness compatibility inventory
+
+Freeze 342 labelled observations of the unchanged Phase 325 sickness
+adapter: 108 supported annual proposals (107 complete careers), 24
+malformed-reference acceptances, four contradictory cooperative subtype
+acceptances and 206 non-proposals. One non-proposal retains the ordinary
+automatic JENYI route. Close the 28 defective acceptances rather than
+preserve them. See PRIMARY-OCCUPATION Phase 326 for complete monetary-cell
+accounting requirements, variable absence counts, service/divisor separation,
+monthly/daily ceiling geometry and five frozen pension checkpoints in both
+modes. Preserve the explicit detailed fallback, private comparison with
+issued consent after migration and the existing private official-form
+export refusal. No production calculation, legal evidence or release gate
+change; two legacy families remain.

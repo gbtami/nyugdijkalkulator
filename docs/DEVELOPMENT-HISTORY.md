@@ -1624,3 +1624,9 @@ aggregate ceiling reduction without inventing allocation; preserve both
 pension modes and research diagnostics. Update UI, probe and private helpers;
 keep private simplified export with exact consent. Two legacy families
 remain. No evidence or release gate change.
+
+Phase 326: freeze 342 synthetic JENYI sickness observations and five
+pension checkpoints, including the hybrid ceiling transition, exact/excess
+boundaries, both modes, ordinary JENYI fallback and private export refusal.
+Identify 28 defective acceptances for the next scoped migration. No runtime,
+evidence or release gate change.
