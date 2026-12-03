@@ -1205,3 +1205,38 @@ compatibility report still reveals calendar years and issue categories; keep
 it local and share only voluntarily selected non-identifying summaries.
 Synthetic regression checks are not observations on authentic statements.
 No legal evidence level, active preparation or release gate changes.
+
+## Phase 371 — Full-recognition cross-year employee geometry
+
+Amount-free local residual feedback establishes that a mixed pre-1991 year
+can have a fully recognised cross-year ordinary insurance record and a
+separate annual wage record with historical taxable profit sharing. The
+cooperative insurance and earnings dates can be disjoint from the ordinary
+relationship. The earlier exact within-year source requirement is too narrow
+for this reporting structure.
+
+The mixed-early research draft opts in to clipping fully recognised employee
+insurance to the reviewed calendar year. The original source interval must
+be valid, within document coverage and before the award; no partial service
+or cooperative workday units are clipped. Earnings must remain independently
+reported within the year, and match the clipped interval exactly. Existing
+category, service, coverage, disjointness and monetary checks still apply.
+The original review and source references are retained; no earnings allocation
+or new recognised service is inferred. Other callers of `completeYearSources`
+retain their previous strict within-year policy. The existing ordinary gross
+ledger consumes taxable profit sharing once as nonregular earnings (Phase 84).
+
+Synthetic cross-year regression checks verify the same numerical references
+as equivalent within-year coverage, unchanged source identity, diagnostic
+availability, and rejection of partial service, cross-year earnings, mismatched
+intervals, cross-year cooperative insurance and ordinary workday units.
+Actual reference availability still requires a local re-run; the authentic
+contribution figures were not provided. No new active preparation or legal
+approval. Separately, the amount-free 2010 following-year research results
+confirm an available hypothetical career comparison but do not establish
+payment date, income year or ceiling attribution; leave that guard intact.
+
+Further research: an annual cooperative insurance record with two separately
+reported earnings intervals (one broad JENYI) in 1992, and a single aggregate
+JENYI earnings record covering distinct insurance relationships in 1993.
+Neither structure is accepted by the existing research drafts yet.

@@ -18,7 +18,7 @@ export function mixedEarlyCooperativeDraft(review:RegistryReview,year:number,opt
   const entry=review.years.find(e=>e.year===year);
   if(!entry?.issues.includes('agricultural-cooperative-unresolved')||entry.issues.some(i=>
     !['agricultural-cooperative-unresolved','unrecognised-category','missing-earnings','partially-recognised-insurance','contribution-base'].includes(i)))return;
-  const sources=completeYearSources(review,entry);
+  const sources=completeYearSources(review,entry,{clipFullyRecognisedEmployeeInsurance:true});
   if(!sources)return;
   const {insurance,earnings}=sources,all=[...insurance,...earnings];
   const scope={year,rule:`historical-cooperative-mixed-tax-references-excluded-${options.assumedExcludedCooperativeDays}`,sources:annualSourceRefs(review,year)};

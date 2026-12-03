@@ -19,14 +19,27 @@ export function withinCalendarYear(r:CalendarInterval,year:number):boolean {
 /** Structural precondition for legacy scenarios requiring a complete calendar
  * year. Not proof that the authority's report contains all earnings, nor a
  * legal eligibility test. Partial years use other preparation paths. */
-export function completeYearSources(review:RegistryReview,entry:AnnualReview):SourceRecords|undefined {
+export function completeYearSources(review:RegistryReview,entry:AnnualReview,options:{clipFullyRecognisedEmployeeInsurance?:boolean}={}):SourceRecords|undefined {
   const {year}=entry,from=`${year}-01-01`,to=`${year}-12-31`;
   if(!review.coverage||review.layoutIssues.length||!disjointYearServiceAvailable(review,year)||entry.conditionalSources.length||
     review.coverage.start>from||review.coverage.end<to||review.start<=to)return;
   const sources=sourceRecordsForYear(review,year);
   if(sources.insurance.length!==entry.insuranceSources.length||sources.earnings.length!==entry.sources.length||
-    [...sources.insurance,...sources.earnings].some(r=>!withinCalendarYear(r,year)))return;
-  return sources;
+    sources.earnings.some(r=>!withinCalendarYear(r,year)))return;
+  // Opt-in research geometry only: a fully recognised ordinary relationship
+  // establishes service on every day of its original interval. Never clip
+  // money, partial recognition or cooperative workday units.
+  const insurance=[];
+  for(const r of sources.insurance) {
+    if(withinCalendarYear(r,year)){insurance.push(r);continue;}
+    if(!options.clipFullyRecognisedEmployeeInsurance||r.category!=='employee'||
+      !validDay(r.start)||!validDay(r.end)||r.start>r.end||r.start>to||r.end<from||
+      r.start<review.coverage.start||r.end>review.coverage.end||r.end>=review.start||
+      r.recognisedDays!==inclusiveSpan(r)||!emptyOrZero(r.tenHourWorkdays??null))return;
+    const period={start:r.start<from?from:r.start,end:r.end>to?to:r.end};
+    insurance.push({...r,...period,recognisedDays:inclusiveSpan(period)});
+  }
+  return {...sources,insurance};
 }
 
 export interface CalendarCoverage {

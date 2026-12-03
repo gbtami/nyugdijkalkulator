@@ -6,7 +6,7 @@ import {annualNotionalTax} from '../dist/net-earnings.js';
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
-import {coverageAudit,residualBlockerAudit,privateCooperativeSensitivity} from '../scripts/pdf-coverage-audit.mjs';
+import {coverageAudit,residualBlockerAudit,privateCooperativeSensitivity,cooperativeCompatibilityAudit} from '../scripts/pdf-coverage-audit.mjs';
 import {get,cooperativeCareer,wage,insurance,year} from './pdf-estimate-fixtures.mjs';
 
 // Invented sequential membership/wage periods, never authentic records.
@@ -67,4 +67,43 @@ test('mixed private output reports annual alternatives, never a partial career o
  assert.doesNotMatch(JSON.stringify(p),/"sources"|"serial"|"page"|"gross"|"row"|"ledger"/);
  const c=residualBlockerAudit(r).residualYears.find(y=>y.year===1990).historicalCooperativeChecks;
  assert.deepEqual(c,{status:'not-isolated',mixedNettingReferencesAvailable:true});assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');assert.deepEqual(r,before);
+});
+
+// A cross-year fully recognised ordinary relationship, with separately
+// reported annual earnings. Dates and amounts are independently synthetic.
+function crossYearLayout(){
+ const l=layout(),w=l.earnings.at(-1),i=l.insurance.at(-1);
+ i.end='1991-06-30';i.recognisedDays=365;
+ w.bonus=0;w.profitShare=10000;
+ reconcile(l);return l;
+}
+test('fully recognised cross-year ordinary insurance is clipped without splitting annual money or source refs',()=>{
+ const r=get(crossYearLayout()),before=structuredClone(r),a=draft(r,1990,opts);
+ assert.ok(a);assert.deepEqual(a.references,ref(input));
+ assert.equal(a.ledger.cells.find(c=>c.source.serial===91&&c.source.field==='profitShare').role,'bonus');
+ assert.equal(a.scope.sources.filter(s=>s.table==='insurance'&&s.serial===91).length,1);
+ assert.equal(a.ledger.totals.bonus,10000);
+ assert.equal(residualBlockerAudit(r).residualYears.find(y=>y.year===1990).historicalCooperativeChecks.mixedNettingReferencesAvailable,true);
+ assert.equal(privateCooperativeSensitivity(r).mixedAnnualScenarios.length,2);
+ const c=cooperativeCompatibilityAudit(r).annual.find(a=>a.year===1990);
+ assert.equal(c.zeroExclusionReferenceAvailable,true);assert.equal(c.thirtyExclusionReferenceAvailable,true);
+ assert.deepEqual(r,before);assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+});
+for(const [name,mutate] of [
+ ['partial cross-year recognition',l=>{l.insurance.at(-1).recognisedDays--;reconcile(l);}],
+ ['cross-year earnings',l=>{l.earnings.at(-1).end='1991-06-30';}],
+ ['unmatched clipped interval',l=>{l.earnings.at(-1).end='1990-12-30';}],
+ ['cross-year cooperative insurance',l=>{l.insurance[0].start='1989-12-01';l.insurance[0].recognisedDays+=31;l.serviceStatements[0].start='1989-12-01';reconcile(l);}],
+ ['ordinary workday units',l=>{l.insurance.at(-1).tenHourWorkdays=1;}],
+])test(`mixed draft rejects ${name}`,()=>{const l=crossYearLayout();mutate(l);assert.equal(draft(get(l),1990,opts),undefined);});
+
+test('fully recognised ordinary insurance beginning before the review year clips at January 1',()=>{
+ const l=layout(),w=l.earnings.at(-1),i=l.insurance.at(-1),c=l.earnings[0],ci=l.insurance[0];
+ Object.assign(w,{start:'1990-01-01',end:'1990-06-30',bonus:0,profitShare:10000});
+ Object.assign(i,{start:'1989-12-01',end:w.end,recognisedDays:212});
+ Object.assign(c,{start:'1990-07-01',end:'1990-12-31'});
+ Object.assign(ci,{start:c.start,end:c.end,recognisedDays:184});
+ l.serviceStatements[0].start='1989-12-01';reconcile(l);
+ const a=draft(get(l),1990,opts);assert.ok(a);
+ assert.deepEqual(a.references,ref({...input,cooperativeRecognisedDays:184,cooperativeDivisorDays:184,ordinaryDays:181}));
 });
