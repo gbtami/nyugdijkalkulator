@@ -40,3 +40,50 @@ export function followingYearOtherWorkNettingReferences(review:RegistryReview,en
       ceilingAttribution:'not-established' as const};
   } catch(error) {if(!(error instanceof RangeError))throw error;return;}
 }
+
+/** Compare annual income-year attribution, holding the Phase 361 hypothetical
+ * 2011 contribution and source-year ceiling attribution fixed. The following
+ * row must come from the existing preparation run, not a reconstructed payroll
+ * history. This does not certify either allocation, change consent, settle a
+ * destination-year ceiling or provide a whole-career pension estimate. */
+export function followingYearOtherWorkAllocationReferences(
+  review:RegistryReview,entry:AnnualReview,following:import('./simplified-estimate.js').BaselineYear|undefined
+) {
+  const reference=followingYearOtherWorkNettingReferences(review,entry);
+  if(!reference||!following||following.year!==2011||!('row' in following)||following.row.year!==2011)return;
+  // Restrict the receiving year to existing wage/mandate/EKHO preparations;
+  // no favourable-benefit, missing-income or other special income inference.
+  if(!['reported','reported-partial-year','daily-ceiling-baseline','partial-insurance-baseline',
+    'overlapping-wage-scenario','composed-mandate-scenario','ekho-scenario','mixed-regime-scenario'].includes(following.status))return;
+  const row:import("../pension.js").PensionRow=following.row;
+  if(row.exempt!==0||row.gaps?.length||row.ordinaryInsuredIncome||row.ordinaryInsuredIncomes||
+    row.assumedEfoOutsideCap!==undefined||
+    row.assumedHistoricalRegime!==undefined||row.assumedEarlyEntrepreneurBase!==undefined)return;
+  try {
+    const next=netEarnings(row);
+    // Reject implicit clipping in the receiving year. We do not invent a
+    // settlement for the delayed payment; the source-year cap is held fixed.
+    if(next.eligibleGross!==row.regular+row.bonus||next.exemptAfterContributions!==0)return;
+    const current=reference.followingYearDeductionReference;
+    const payment=current.mandateContribution;
+    const annual=(year:number,days:number,gross:number,R:number,B:number,factor:number)=>{
+      const tax=annualNotionalTax(year,days,R,B);
+      const net=R+B-tax.tax;
+      if(net<0||!Number.isSafeInteger(gross)||gross<0)throw new RangeError('Invalid research allocation');
+      return {year,days,eligibleGross:gross,regularAfterContributions:R,bonusAfterContributions:B,...tax,net,
+        valorised:roundProduct(net,factor,1000)};
+    };
+    const reportedYearAllocation=[current,next] as const;
+    const paymentYearAllocation=[
+      annual(2010,current.days,current.eligibleGross-payment.gross,current.regularAfterContributions-payment.afterContributions,
+        current.bonusAfterContributions,reference.reportedYearReference.factorThousandths),
+      annual(2011,next.days,next.eligibleGross+payment.gross,next.regularAfterContributions+payment.afterContributions,
+        next.bonusAfterContributions,next.factorThousandths)
+    ] as const;
+    const total=(rows:readonly {days:number;eligibleGross:number;net:number;valorised:number}[])=>rows.reduce((t,r)=>({days:t.days+r.days,gross:t.gross+r.eligibleGross,net:t.net+r.net,valorised:t.valorised+r.valorised}),{days:0,gross:0,net:0,valorised:0});
+    return {status:'research-only' as const,reportedYearAllocation,paymentYearAllocation,
+      reportedYearTotal:total(reportedYearAllocation),paymentYearTotal:total(paymentYearAllocation),
+      receivingYearStatus:following.status,ceilingHypothesis:'source-year-held-fixed' as const,
+      incomeYear:'not-established' as const};
+  } catch(error) {if(!(error instanceof RangeError))throw error;return;}
+}

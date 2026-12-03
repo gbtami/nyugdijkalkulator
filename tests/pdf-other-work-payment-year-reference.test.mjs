@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mixed2010UnexplainedCareer,get,year,accepted,wage} from './pdf-estimate-fixtures.mjs';
-import {followingYearOtherWorkNettingReferences} from '../dist/pdf/other-work-payment-year-reference.js';
+import {mixed2010UnexplainedCareer,mixedEkho2011Career,get,year,accepted,wage} from './pdf-estimate-fixtures.mjs';
+import {followingYearOtherWorkNettingReferences,followingYearOtherWorkAllocationReferences} from '../dist/pdf/other-work-payment-year-reference.js';
 import {followingYearOtherWorkCompositionDraft,composedMandatePreparation} from '../dist/pdf/mandate-composition.js';
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {prepareSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
@@ -116,4 +116,72 @@ test('standard contribution route remains active, and research does not extrapol
   assert.equal(coverageAudit(r).allExistingScenarios.status,'calculated');
   assert.equal(followingYearOtherWorkNettingReferences(r,year(r,2011)),undefined);
   assert.equal(followingYearOtherWorkCompositionDraft(r,year(r,2011)),undefined);
+});
+
+
+const following=r=>prepareSimplifiedPdf(r).years.find(y=>y.year===2011);
+const allocation=(r,y=following(r))=>followingYearOtherWorkAllocationReferences(r,year(r,2010),y);
+
+test('income-year sensitivity recomputes both annual taxes and valorisation with the same gross and days',()=>{
+  const r=make(),before=structuredClone(r),x=allocation(r);assert.ok(x);
+  assert.equal(x.status,'research-only');assert.equal(x.incomeYear,'not-established');
+  assert.equal(x.ceilingHypothesis,'source-year-held-fixed');
+  assert.deepEqual(x.reportedYearTotal,{days:716,gross:5850000,net:4151821,valorised:14595782});
+  assert.deepEqual(x.paymentYearTotal,{days:716,gross:5850000,net:4153954,valorised:14574247});
+  assert.deepEqual(x.reportedYearAllocation.map(a=>[a.year,a.days,a.eligibleGross,a.net,a.valorised]),[[2010,351,2250000,1640125,5983176],[2011,365,3600000,2511696,8612606]]);
+  assert.deepEqual(x.paymentYearAllocation.map(a=>[a.year,a.days,a.eligibleGross,a.net,a.valorised]),[[2010,351,2050000,1508396,5502629],[2011,365,3800000,2645558,9071618]]);
+  assert.equal(x.reportedYearAllocation[0].regularAfterContributions-x.paymentYearAllocation[0].regularAfterContributions,168000);
+  assert.equal(x.paymentYearAllocation[1].regularAfterContributions-x.reportedYearAllocation[1].regularAfterContributions,168000);
+  assert.deepEqual(r,before);
+  const {residualYears,...summary}=residualBlockerAudit(r);assert.deepEqual(summary,coverageAudit(r));
+  const c=residualYears[0].otherWork2010Checks;
+  assert.equal(c.incomeYearAllocationResearchAvailable,true);assert.equal(c.receivingYearPreparation,'reported');
+  assert.equal(c.allocationCeilingHypothesis,'source-year-held-fixed');
+  assert.doesNotMatch(JSON.stringify(c),/\d|"page"|"serial"|"sources"|"trace"|"row"/);
+});
+
+test('allocation supports an already prepared conditional EKHO receiving year without re-netting its base',()=>{
+  const r=make(l=>{l.earnings.find(e=>e.start==='2011-01-01').paidPensionContribution=360000;l.earnings.push(wage(2011,{serial:941,category:'ekho',ekhoEvidence:true,regular:null,contributionBase:200000,paidPensionContribution:7800}));});
+  const p=annualProposalInventory(r,year(r,2011)).get('ekho');assert.ok(p);
+  const y=prepareSimplifiedPdf(r,accepted(r,...p.scopes)).years.find(y=>y.year===2011);
+  assert.equal(y.status,'ekho-scenario');const x=allocation(r,y);assert.ok(x);
+  assert.equal(x.receivingYearStatus,'ekho-scenario');
+  assert.equal(x.reportedYearTotal.gross,x.paymentYearTotal.gross);
+  assert.equal(x.reportedYearTotal.days,x.paymentYearTotal.days);
+  assert.equal(x.paymentYearAllocation[1].regularAfterContributions-x.reportedYearAllocation[1].regularAfterContributions,168000);
+  const c=residualBlockerAudit(r).residualYears.find(y=>y.year===2010).otherWork2010Checks;
+  assert.equal(c.incomeYearAllocationResearchAvailable,true);assert.equal(c.receivingYearPreparation,'ekho-scenario');
+});
+
+for(const [name,mutate] of [
+  ['unavailable',y=>({year:2011,status:'unavailable',issues:[]})],
+  ['outside document',y=>({year:2011,status:'outside-document'})],
+  ['wrong year',y=>({...y,year:2012})],
+  ['wrong row year',y=>({...y,row:{...y.row,year:2012}})],
+  ['unsupported benefit',y=>({...y,status:'mixed-benefit-baseline'})],
+  ['implicit clipping',y=>({...y,row:{...y.row,regular:20000000}})],
+  ['zero days',y=>({...y,row:{...y.row,days:0}})],
+  ['unresolved gap',y=>({...y,row:{...y.row,gaps:[{days:1}]}})],
+])test(`allocation rejects ${name}`,()=>{const r=make();assert.equal(allocation(r,mutate(following(r))),undefined);});
+
+test('allocation not available without prepared receiving-year evidence, and no new consent or eligibility',()=>{
+  const r=make(l=>{l.earnings=l.earnings.filter(e=>e.start!=='2011-01-01');});
+  const x=reference(r);assert.ok(x);assert.equal(allocation(r),undefined);
+  assert.equal(followingYearOtherWorkAllocationReferences(r,year(r,2010),undefined),undefined);
+  assert.equal(prepareSimplifiedPdf(r,accepted(r,...x.draft.scopes)).status,'unavailable');
+  assert.equal(residualBlockerAudit(r).residualYears.find(y=>y.year===2010).otherWork2010Checks.incomeYearAllocationResearchAvailable,false);
+});
+
+
+test('allocation reuses a mixed wage, mandate and EKHO receiving-year preparation',()=>{
+  const r=make(l=>{const m=mixedEkho2011Career();for(const key of ['insurance','earnings'])l[key]=l[key].filter(e=>!e.start.startsWith('2011-')).concat(m[key].filter(e=>e.start.startsWith('2011-')));});
+  const p=annualProposalInventory(r,year(r,2011)).get('mixed');assert.ok(p);
+  const y=prepareSimplifiedPdf(r,accepted(r,...p.scopes)).years.find(y=>y.year===2011);
+  assert.equal(y.status,'mixed-regime-scenario');const x=allocation(r,y);assert.ok(x);
+  assert.equal(x.receivingYearStatus,'mixed-regime-scenario');
+  assert.equal(x.reportedYearTotal.gross,x.paymentYearTotal.gross);
+  assert.equal(x.reportedYearTotal.days,x.paymentYearTotal.days);
+  assert.equal(x.paymentYearAllocation[1].regularAfterContributions-x.reportedYearAllocation[1].regularAfterContributions,168000);
+  const c=residualBlockerAudit(r).residualYears.find(y=>y.year===2010).otherWork2010Checks;
+  assert.equal(c.incomeYearAllocationResearchAvailable,true);assert.equal(c.receivingYearPreparation,'mixed-regime-scenario');
 });

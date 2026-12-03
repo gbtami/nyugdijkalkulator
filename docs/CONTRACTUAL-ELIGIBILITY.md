@@ -704,3 +704,54 @@ rounding ambiguity, malformed references, source conflicts, ceiling excesses,
 unchanged ordinary eligibility and consent isolation. No authentic financial
 values, legal evidence promotion, independent award validation or changes to
 release gates.
+
+### Phase 362 — two-year income attribution sensitivity (not a selected rule)
+
+For the Phase 361 research slice only, distinguish the pension income-year
+question from the hypothetical 2011 payment-time contribution deduction.
+Sources checked 2026-12-03:
+
+- [Szja tv., 2011-01-01 consolidated text](https://njt.jog.gov.hu/jogszabaly/1995-117-00-00.84)
+  §9(1), (2)(a), (3): generally cash income is acquired at receipt, credit or
+  qualifying transfer, including income from a ceased relationship. This
+  supports investigating payment-year income taxation; it is not itself a
+  pension-specific annual allocation rule. The employment-specific §26
+  exception and the separate Phase 348 Tbj transition must not be generalized
+  to all mandate income. No actual payment/acquisition date is established.
+- [Tny, 2026-09-27 consolidated text](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.103)
+  §22(1),(4),(6),(9),(10) and [Vhr, 2026-07-01 consolidated text](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101)
+  §15(1)–(6), §16: payment-time contribution rules, annual notional PIT and
+  annual valorisation, earning days. Vhr §15(5)(k),(l) has distinct 2010 and
+  2011 credit references. Neither the old Tbj ceiling attribution nor NAV's
+  separate insurance-year return pages decide the annual pension tax bucket.
+- [Kúria Mfv.10630/2012/4, 2013-09-16](https://eakta.birosag.hu/anonimizalt-hatarozat-pdf/?azonosito=AHK4T__13544763&birosagName=K%C3%BAria&ugyszam=Mfv.10630%2F2012%2F4)
+  distinguishes periodic arrears from a one-off payment and attributes regular
+  salary arrears to the entitlement period under the *special* Hszt service
+  pension calculation. It is not a precedent establishing attribution for
+  ordinary mandate income under the 2026 Tny. Extracted decision text was
+  accessible; rendered page retrieval failed.
+
+`followingYearOtherWorkAllocationReferences()` compares two income-year
+allocations of the same hypothetical 2011-deducted mandate payment. The
+2011 receiving row is taken from the existing preparation run (including
+its conditional ordinary wage, mandate or EKHO treatment); do not infer a
+receiving year from an absent or unavailable row. Both alternatives retain
+all ordinary income, original divisor days and the source-year cap
+hypothesis. Only the mandate subset, after its separate contribution
+calculation, is transferred between annual tax buckets. Recompute the
+existing annual notional tax and valorisation once per year, preserving
+bonus and other prepared income accounting. Do not recompute the transferred
+income as ordinary salary, count its days twice or apply an additional
+payment-year contribution ceiling. The receiving row's existing netting must
+not silently clip gross again. EFO, missing/benefit evidence and unsupported
+receiving-year preparations are excluded from this research slice.
+
+This is a numerical attribution sensitivity, **not** a legal allocation,
+range of legally guaranteed results, verified shared ceiling settlement,
+complete detailed-mode comparison or pension estimate. The two-year total
+can differ even where gross and days are identical; no automatic choice of
+larger result. The residual probe uses the same hypothetical preparation run
+and reports only availability, receiving preparation status and the fixed
+ceiling hypothesis. The actual payment, income year and ceiling attribution
+remain unestablished. No new confirmation or active calculation path, no
+authentic financial values, no promotion of evidence or release gates.

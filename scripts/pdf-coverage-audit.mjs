@@ -8,6 +8,7 @@ import {historicalBenefitResidualChecks} from '../dist/pdf/historical-benefit-pr
 import {historicalCooperativeResidualChecks} from '../dist/pdf/historical-cooperative-probe.js';
 import {efoBenefitResidualChecks,taxableUnemploymentEfoDraft} from '../dist/pdf/efo-benefit-probe.js';
 import {taxableUnemploymentEfoNettingReferences} from '../dist/pdf/efo-benefit-netting-reference.js';
+import {followingYearOtherWorkAllocationReferences} from '../dist/pdf/other-work-payment-year-reference.js';
 import {otherWork2010ResidualChecks} from '../dist/pdf/other-work-probe.js';
 
 function summarize(estimate) {
@@ -63,6 +64,12 @@ function runCoverageAudit(review,includeResidualDetails) {
   if(!includeResidualDetails)return summary;
   return {...summary,residualYears:unavailableYearDetails(review,conditional.years).map(year=>{
     const checks=otherWork2010ResidualChecks(review,year.year);
+    const allocation=checks?.followingYearPaymentResearchAvailable?followingYearOtherWorkAllocationReferences(
+      review,review.years.find(e=>e.year===year.year),conditional.years.find(e=>e.year===year.year+1)):undefined;
+    const timingChecks=checks?.followingYearPaymentResearchAvailable?{...checks,
+      incomeYearAllocationResearchAvailable:!!allocation,
+      receivingYearPreparation:allocation?.receivingYearStatus??'not-supported',
+      allocationCeilingHypothesis:allocation?.ceilingHypothesis??'not-established'}:checks;
     const efoBenefit=efoBenefitResidualChecks(review,year.year);
     const cooperative=historicalCooperativeResidualChecks(review,year.year);
     const benefits=historicalBenefitResidualChecks(review,year.year);
@@ -71,7 +78,7 @@ function runCoverageAudit(review,includeResidualDetails) {
     const entry=benefits?.continuationChecks?review.years.find(e=>e.year===year.year):undefined;
     const benefitDetails=entry?{...benefits,continuationDraftAvailable:!!annualProposalInventory(review,entry).get('historicalUnemployment')?.payload.continuationHypothesis}:benefits;
     return {...year,hypotheticalProposalKind:attemptedKinds.get(year.year)??null,
-      ...(efoBenefit?{efoBenefitChecks:{...efoBenefit,...(efoBenefit.benefitChecks?.some(b=>b.insuranceLabel==='taxableUnemploymentBenefit')?{taxableUnemploymentDraftAvailable:!!taxableUnemploymentEfoDraft(review,year.year),taxableUnemploymentNettingReferencesAvailable:!!taxableUnemploymentEfoNettingReferences(review,year.year)}:{})}}:{}),...(cooperative?{historicalCooperativeChecks:cooperative}:{}),...(checks?{otherWork2010Checks:checks}:{}),...(benefitDetails?{historicalBenefitChecks:benefitDetails}:{})};
+      ...(efoBenefit?{efoBenefitChecks:{...efoBenefit,...(efoBenefit.benefitChecks?.some(b=>b.insuranceLabel==='taxableUnemploymentBenefit')?{taxableUnemploymentDraftAvailable:!!taxableUnemploymentEfoDraft(review,year.year),taxableUnemploymentNettingReferencesAvailable:!!taxableUnemploymentEfoNettingReferences(review,year.year)}:{})}}:{}),...(cooperative?{historicalCooperativeChecks:cooperative}:{}),...(timingChecks?{otherWork2010Checks:timingChecks}:{}),...(benefitDetails?{historicalBenefitChecks:benefitDetails}:{})};
   })};
 }
 
