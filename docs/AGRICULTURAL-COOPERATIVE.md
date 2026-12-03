@@ -1125,3 +1125,54 @@ No proposal inventory entry, active preparation, evidence promotion or release
 gate change. Authentic compatibility still requires a local check. Next:
 combine available 1990–93 references with all other prepared years without
 omitting blocked years or treating hypothetical endpoints as legal bounds.
+
+## Phase 369 — Combined whole-career reference matrix
+
+Reuse the Phase 365–368 annual research arithmetic and its existing source
+checks; no additional interpretation or effective-date claim is made. The
+private combined research requires at least two remaining blocked years and
+an available zero-exclusion annual reference for **every** remaining blocked
+year. It covers the existing mixed 1988–90, isolated 1991, 1992 transition
+and 1993 JENYI draft scopes, not arbitrary cooperative histories. Existing
+conditional proposals for other years still require their own confirmations.
+Every available annual matrix requires exact, review-identity-bound consent
+for its year, complete source set and assumed excluded days. The local
+explicit sensitivity command issues hypothetical tokens only for that run.
+No inventory entry, active preparation or public estimate is enabled.
+
+Each year independently varies the existing tax-period and deduction models
+and zero/30 hypothetical excluded cooperative days. If thirty is not valid
+for a particular year, only zero is compared and the option list says so.
+This is a Cartesian experiment, not a claim that all combinations represent
+consistent historical legal regimes. Zero-exclusion private geometry carriers
+obtain the existing service and coverage preparation, but are never passed
+to annual netting or the detailed-plan dispatch. Both modes reuse unaffected
+annual netting and amount-service decisions; the cooperative annual valorised
+amounts and divisor days replace the carriers exactly once. Each combination
+is checked against half-coverage and unscaled recognised service. No
+supplementation or new favourable-benefit decision is introduced; excluded
+coverage combinations are counted, not silently reported as a complete range.
+An unsupported remaining year, invalid review, or failed detailed plan
+withholds the combined comparison. Benefits, incomplete earnings and other
+conditional assumptions remain explicitly qualified.
+
+`pdf:probe -- --cooperative-sensitivity` adds `combinedWholeCareer` when
+multiple cooperative years remain blocked, with null if the combined run
+cannot proceed. Existing annual outputs are preserved. Each mode reports
+minimum/maximum tested monthly pension, spread and one reproducible set of
+annual hypotheses for each endpoint (first encountered in case of ties),
+number of tested/rejected combinations and the divisor range. No preferred
+or legal bound is implied. Private output includes financial amounts; do not
+share it or commit it. The default and residual diagnostics remain unchanged.
+
+Independent synthetic combination of the four previous annual examples
+with twenty ordinary wage years: 4 × 8 × 8 × 4 = 1,024 combinations;
+8,766 recognised service days, divisor 8,646–8,766; both modes 321,910 to
+325,795 HUF/month, spread 3,885 HUF. An independent Cartesian test reproduces
+both endpoints. Additional tests cover distinct detailed refinements,
+short cooperative periods, the half-coverage boundary (64 of 1,024 admissible),
+source-scoped acceptance, unrelated blockers and service mismatch. These
+examples are synthetic software checks only. Authentic applicability still
+requires local verification; actual excluded days, eligibility, subtype,
+ceilings, and legal tax conventions remain unresolved. No evidence status or
+release gate changes.

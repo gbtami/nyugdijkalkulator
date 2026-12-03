@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {get,career,wage,insurance} from './pdf-estimate-fixtures.mjs';
+import {combinedCooperativeCareerScopes as scopes,combinedCooperativeCareerReferences as evaluate,estimatePdfComparison,prepareSimplifiedPdf} from '../dist/pdf/simplified-estimate.js';
+import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
+import {privateCooperativeSensitivity,coverageAudit,residualBlockerAudit} from '../scripts/pdf-coverage-audit.mjs';
+import {privateMakFill} from '../scripts/pdf-mak-fill.mjs';
+import {privateModeComparison} from '../scripts/pdf-mode-comparison.mjs';
+import {netEarnings} from '../dist/net-earnings.js';
+import {pensionAmount} from '../dist/pension.js';
+import {mixedEarlyCooperativeTaxReferences,cooperative1992TaxReferences,cooperative1993TaxReferences} from '../dist/historical-cooperative-netting.js';
+
+// Independently invented four-year sequence plus ordinary control years.
+function layout(){
+ const l=career();
+ const add=(y,serial,start,end,category,extra,iExtra={})=>{
+  const w=wage(y,{serial,start:`${y}-${start}`,end:`${y}-${end}`,category,...extra});
+  l.earnings.push(w);l.insurance.push(insurance(w,{category,...iExtra}));
+ };
+ add(1990,90,'01-01','06-30','agricultural-cooperative',{regular:120000,contributionBase:120000,paidPensionContribution:12000},{tenHourWorkdays:90});
+ add(1990,91,'07-01','12-31','employee',{regular:180000,bonus:10000,exemptRegular:5000});
+ add(1991,92,'01-01','12-31','agricultural-cooperative',{regular:200000,paidPensionContribution:20000},{tenHourWorkdays:150});
+ add(1992,93,'01-01','02-29','agricultural-cooperative',{regular:40000,paidPensionContribution:4000},{tenHourWorkdays:26});
+ add(1992,94,'03-01','12-31','agricultural-cooperative',{regular:240000,contributionBase:240000,paidPensionContribution:14400});
+ add(1993,95,'01-01','02-28','mixed-insured',{regular:100000,bonus:10000,contributionBase:110000,paidPensionContribution:6600},{category:'agricultural-cooperative'});
+ add(1993,96,'03-01','12-31','mixed-insured',{regular:200000,bonus:20000,paidPensionContribution:13200},{category:'employee'});
+ reconcile(l);return l;
+}
+function reconcile(l){const n=l.insurance.reduce((a,r)=>a+r.recognisedDays,0);Object.assign(l.serviceStatements[0],{start:'1990-01-01',years:Math.floor(n/365),days:n%365});}
+const empty={confirmations:[]};
+function accepted(r){const s=scopes(r,empty);assert.ok(s,JSON.stringify(prepareSimplifiedPdf(r).blockers));return {confirmations:s.map(a=>confirmPreparationAssumption(r,a))};}
+
+test('all four years, independent 1024 combinations and fixed recognised service',()=>{
+ const r=get(layout()),before=structuredClone(r),a=accepted(r),x=evaluate(r,a);assert.ok(x);assert.equal(x.combinationCount,1024);assert.equal(x.evaluatedCount,1024);assert.equal(x.coverageRejectedCount,0);
+ assert.deepEqual(x.annualOptions,[{year:1990,excludedDays:[0,30],count:4},{year:1991,excludedDays:[0,30],count:8},{year:1992,excludedDays:[0,30],count:8},{year:1993,excludedDays:[0,30],count:4}]);
+ assert.equal(x.recognisedServiceDays,8766);assert.equal(x.amountServiceDays,8766);assert.equal(x.minimumDivisorDays,8646);assert.equal(x.maximumDivisorDays,8766);
+ // Independent Cartesian calculation with frozen isolated 1991 annual
+ // references and direct numerical functions for the other three years.
+ const ordinary=Array.from({length:20},(_,i)=>2006+i).map(y=>netEarnings({year:y,regular:3600000,bonus:0,exempt:0,days:y%4===0?366:365}));
+ const total=ordinary.reduce((n,r)=>n+r.valorised,0),days=ordinary.reduce((n,r)=>n+r.days,0);
+ const choices=[[],[],[],[]];
+ for(const e of [0,30]){
+  const m=mixedEarlyCooperativeTaxReferences({year:1990,cooperativeGross:120000,cooperativeRecognisedDays:181,cooperativeDivisorDays:181-e,ordinaryRegular:180000,ordinaryBonus:10000,ordinaryExempt:5000,ordinaryDays:184});
+  choices[0].push(...[m.mixedTaxPeriodReference,m.ordinaryCalendarReference].map(a=>[a.valorised,m.days]));
+  choices[1].push(...(e?[5986751,5866707,5976262,5856218]:[5986751,5969398,5976262,5958909]).map(v=>[v,365-e]));
+  const t=cooperative1992TaxReferences({preGross:40000,postGross:240000,membershipDays:366,preDays:60,postDays:306,assumedExcludedDays:e});
+  choices[2].push(...[t.pensionHealth,t.pensionHealthAndWorker].flatMap(a=>[a.thirtyDayReference,a.ordinaryCalendarReference]).map(a=>[a.valorised,t.days]));
+  const j=cooperative1993TaxReferences({cooperativeRegular:100000,cooperativeBonus:10000,ordinaryRegular:200000,ordinaryBonus:20000,cooperativeDays:59,ordinaryDays:306,assumedExcludedDays:e});
+  choices[3].push(...[j.pensionHealth,j.pensionHealthAndWorker].map(a=>[a.valorised,j.days]));
+ }
+ const amounts=[];for(const a of choices[0])for(const b of choices[1])for(const c of choices[2])for(const d of choices[3]){
+  const all=[a,b,c,d];amounts.push(pensionAmount(total+all.reduce((n,r)=>n+r[0],0),days+all.reduce((n,r)=>n+r[1],0),8766,'full',0,8766).final);
+ }
+ assert.equal(x.simplified.minimum.monthlyPension,Math.min(...amounts));assert.equal(x.simplified.maximum.monthlyPension,Math.max(...amounts));assert.deepEqual(x.detailed,x.simplified);
+ for(const w of [x.simplified.minimum,x.simplified.maximum]){
+  assert.equal(w.choices.length,4);assert.equal(w.divisorDays,days+w.choices.reduce((n,c)=>n+c.days,0));
+  assert.equal(w.monthlyPension,pensionAmount(total+w.choices.reduce((n,c)=>n+c.valorised,0),w.divisorDays,8766,'full',0,8766).final);
+ }
+ assert.equal(x.rangeKind,'tested-hypotheses-not-legal-bounds');assert.deepEqual(r,before);assert.equal(Object.hasOwn(x,'selected'),false);
+});
+test('all exact scopes required and active estimates remain blocked',()=>{
+ const r=get(layout()),a=accepted(r);assert.equal(a.confirmations.length,8);
+ for(const bad of [empty,structuredClone(a),{confirmations:a.confirmations.slice(1)},accepted(get(layout()))])assert.equal(evaluate(r,bad),undefined);
+ assert.equal(estimatePdfComparison(r,a).status,'unavailable');assert.equal(prepareSimplifiedPdf(r,a).status,'unavailable');assert.throws(()=>privateMakFill(r,a));assert.throws(()=>privateModeComparison(r,a));
+});
+test('private output has combined range only, regular audit stays unchanged and amount-free',()=>{
+ const r=get(layout()),before=structuredClone(r),audit=coverageAudit(r),res=residualBlockerAudit(r),p=privateCooperativeSensitivity(r);
+ assert.deepEqual(p.combinedWholeCareer,evaluate(r,accepted(r)));assert.ok(p.scenarios.every(s=>s.wholeCareer===null));
+ assert.doesNotMatch(JSON.stringify(p),/"sources"|"serial"|"page"|"gross"|"row"|"ledger"/);
+ assert.doesNotMatch(JSON.stringify(res),/combinedWholeCareer|monthlyPension|assumedExcludedDays/);assert.deepEqual(coverageAudit(r),audit);assert.deepEqual(r,before);
+});
+test('one unsupported cooperative year or another unrelated blocker prevents the combined result',()=>{
+ for(const serial of [93,8]){
+  const l=layout();l.earnings.find(e=>e.serial===serial).regular=null;
+  const r=get(l);assert.equal(scopes(r,empty),undefined);assert.equal(evaluate(r,empty),undefined);assert.equal(privateCooperativeSensitivity(r).combinedWholeCareer,null);
+ }
+});
+test('short cooperative period may only admit zero exclusions',()=>{
+ const l=layout(),w=l.earnings.find(e=>e.serial===95),i=l.insurance.find(e=>e.serial===95);
+ // March-only short cooperative period: move ordinary employment to April.
+ Object.assign(w,{start:'1993-03-01',end:'1993-03-20',regular:40000,bonus:null,contributionBase:40000,paidPensionContribution:2400});Object.assign(i,{start:w.start,end:w.end,recognisedDays:20});
+ const w2=l.earnings.find(e=>e.serial===96),i2=l.insurance.find(e=>e.serial===96);w2.start='1993-04-01';i2.start=w2.start;i2.recognisedDays=275;reconcile(l);
+ const r=get(l),x=evaluate(r,accepted(r));assert.ok(x);assert.deepEqual(x.annualOptions.at(-1),{year:1993,excludedDays:[0],count:2});assert.equal(x.combinationCount,512);
+});
+test('authority service mismatch blocks combined calculation',()=>{
+ const l=layout();l.serviceStatements[0].days++;const r=get(l);assert.equal(scopes(r,empty),undefined);assert.equal(evaluate(r,empty),undefined);
+});
+test('unaffected detailed preparation still changes the whole-career reference',()=>{
+ const l=layout(),w=wage(1996,{serial:97,category:'primary-company-member',regular:null,contributionBase:915000});
+ l.earnings.push(w);l.insurance.push(insurance(w,{category:w.category}));reconcile(l);
+ const r=get(l),x=evaluate(r,accepted(r));assert.ok(x);assert.equal(x.combinationCount,1024);
+ assert.ok(x.detailed.minimum.monthlyPension>x.simplified.minimum.monthlyPension);
+ assert.ok(x.detailed.maximum.monthlyPension>x.simplified.maximum.monthlyPension);
+ assert.equal(x.detailed.minimum.divisorDays,x.simplified.minimum.divisorDays);
+ assert.equal(x.recognisedServiceDays,9132);
+});
+test('half-coverage boundary excludes insufficient divisor alternatives instead of supplementing',()=>{
+ const l=layout(),kept=new Set([1990,1991,1992,1993,2006,2007,2008,2009]);
+ l.earnings=l.earnings.filter(w=>kept.has(Number(w.start.slice(0,4))));l.insurance=l.insurance.filter(w=>kept.has(Number(w.start.slice(0,4))));
+ for(const [index,y] of [1997,1998,1999,2000,2021,2022,2023,2024].entries()){
+  const w=wage(y,{serial:110+index,category:'conditional-benefit',benefitKind:'gyes',regular:null,contributionBase:120000});
+  l.earnings.push(w);l.insurance.push(insurance(w,{category:w.category,benefitKind:w.benefitKind}));
+ }
+ reconcile(l);const r=get(l),x=evaluate(r,accepted(r));assert.ok(x);assert.equal(x.combinationCount,1024);
+ assert.equal(x.evaluatedCount,64);assert.equal(x.coverageRejectedCount,960);assert.equal(x.minimumDivisorDays,x.maximumDivisorDays);
+ assert.equal(x.deferredBenefitYears.length,8);assert.equal(x.minimumDivisorDays,2922);
+});

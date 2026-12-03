@@ -1,3 +1,4 @@
+import {cooperativeAnnualReferences,type CooperativeChoice} from './cooperative-career-references.js';
 import {isolated1991CooperativeReferences} from './historical-cooperative-draft.js';
 import {followingYearOtherWorkNettingReferences,followingYearOtherWorkAllocationReferences} from './other-work-payment-year-reference.js';
 import {annualProposalInventory} from './preparation-proposals.js';
@@ -88,7 +89,7 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
 // It cannot be supplied through the active preparation or estimate API.
 function preparePdf(review:RegistryReview,acceptance:PreparationAcceptance,
   research?:NonNullable<ReturnType<typeof followingYearOtherWorkNettingReferences>>['draft'],
-  cooperativeResearch?:PensionRow):BaselinePreparation {
+  cooperativeResearch?:ReadonlyMap<number,PensionRow>):BaselinePreparation {
   // Untyped/obsolete callers cannot supply consent through a year array.
   if(!Array.isArray(acceptance?.confirmations))acceptance={confirmations:[]};
   const expected=Array.from({length:AWARD_YEAR-FIRST_YEAR+1},(_,i)=>FIRST_YEAR+i).filter(y=>availableDays(y,review.start)>0);
@@ -152,8 +153,9 @@ function preparePdf(review:RegistryReview,acceptance:PreparationAcceptance,
       years.push({year,status:'composed-mandate-scenario',row:research.row,trace:research.trace});continue;
     }
     // Private geometry carrier only; never supplied by an active estimate.
-    if(cooperativeResearch&&year===cooperativeResearch.year) {
-      years.push({year,status:'reported',row:cooperativeResearch});continue;
+    const cooperativeCarrier=cooperativeResearch?.get(year);
+    if(cooperativeCarrier) {
+      years.push({year,status:'reported',row:cooperativeCarrier});continue;
     }
     const cooperative=inventory.get('cooperative');
     if(cooperative&&missingPreparationAssumptions(review,cooperative.scopes,acceptance).length===0) {years.push({year,status:'cooperative-scenario',row:cooperative.payload.row,trace:cooperative.payload.trace});continue;}
@@ -313,7 +315,7 @@ function preparePdf(review:RegistryReview,acceptance:PreparationAcceptance,
   let reduction=0;
   for(const entry of years) {
     // Preserve authority service for the pre-1993 cooperative reference.
-    if(cooperativeResearch&&entry.year===cooperativeResearch.year)continue;
+    if(cooperativeResearch?.has(entry.year))continue;
     if(entry.monthlyContributionFloor) {
       const trace=entry.monthlyContributionFloor.service;
       if(trace.amountDays<trace.insuredDays) {entry.proportionalService=trace;reduction+=trace.insuredDays-trace.amountDays;}
@@ -491,7 +493,7 @@ export function isolated1991CooperativeCareerReferences(review:RegistryReview,ac
   if(original.status!=='unavailable'||original.blockers.some(b=>b!=='unresolved-years')||
     original.years.filter(y=>y.status==='unavailable').map(y=>y.year).join(',')!=='1991')return;
   const carrier={year:1991,days:reference.days,regular:reference.gross,bonus:0,exempt:0};
-  const preparation=preparePdf(review,acceptance,undefined,carrier);
+  const preparation=preparePdf(review,acceptance,undefined,new Map([[carrier.year,carrier]]));
   if(preparation.status!=='prepared')return;
   const {input,years}=preparation;
   const plan=prepareDetailedPlan(years,true,true);
@@ -524,6 +526,87 @@ export function isolated1991CooperativeCareerReferences(review:RegistryReview,ac
       recognisedServiceDays:input.serviceDays,amountServiceDays:input.amountServiceDays,
       assumptions:preparation.assumptions,missingEarningsYears,deferredBenefitYears:benefitYears,benefitContinuityYears,incompleteBenefitYears,benefitEfo,
       history:'reported-history-only' as const,incomeEvidence:reference.incomeEvidence,divisorEvidence:reference.divisorEvidence};
+  } catch(error) {if(!(error instanceof RangeError))throw error;return;}
+}
+
+/** Discover the exact source-scoped reference matrix for ALL remaining blocked
+ * years. No substitution for unrelated unresolved years or unsupported shapes. */
+function combinedCooperativeMatrix(review:RegistryReview,acceptance:PreparationAcceptance) {
+  const original=prepareSimplifiedPdf(review,acceptance);
+  if(original.status!=='unavailable'||original.blockers.some(b=>b!=='unresolved-years'))return;
+  const blocked=original.years.filter(y=>y.status==='unavailable');
+  if(blocked.length<2)return;
+  const annual=blocked.map(({year})=>[0,30].flatMap(excluded=>{
+    const reference=cooperativeAnnualReferences(review,year,excluded);
+    return reference?[reference]:[];
+  }));
+  // Require the zero-exclusion reference for each year. A short cooperative
+  // spell may not admit thirty exclusions: report its actual tested set.
+  if(annual.some(a=>a[0]?.choices[0]?.assumedExcludedDays!==0))return;
+  return annual;
+}
+export function combinedCooperativeCareerScopes(review:RegistryReview,acceptance:PreparationAcceptance) {
+  return combinedCooperativeMatrix(review,acceptance)?.flatMap(a=>a.map(r=>r.scope));
+}
+
+/** Cartesian sensitivity only, never an estimator or legally favourable
+ * selection. Independent year choices are hypotheses, not probability or
+ * legal bounds. All other preparation decisions remain fixed. */
+export function combinedCooperativeCareerReferences(review:RegistryReview,acceptance:PreparationAcceptance) {
+  if(!Array.isArray(acceptance?.confirmations))return;
+  const matrix=combinedCooperativeMatrix(review,acceptance);
+  if(!matrix||missingPreparationAssumptions(review,matrix.flatMap(a=>a.map(r=>r.scope)),acceptance).length)return;
+  const carriers=new Map(matrix.map(a=>[a[0]!.carrier.year,a[0]!.carrier]));
+  const preparation=preparePdf(review,acceptance,undefined,carriers);
+  if(preparation.status!=='prepared')return;
+  const {input,years}=preparation;
+  // Do not run even the detailed-plan dispatch for the geometry carriers.
+  const plan=prepareDetailedPlan(years.filter(y=>!carriers.has(y.year)),true,true);
+  if(!plan||plan.some(p=>p.status==='unavailable'))return;
+  const unaffected=(detailed:boolean)=>{
+    const rows=input.earnings.filter(r=>!carriers.has(r.year)).map(r=>detailed?plan.find(p=>p.year===r.year)?.row??r:r);
+    if(new Set(rows.map(r=>r.year)).size!==rows.length||rows.some(row=>
+      !Number.isSafeInteger(row.days)||row.days<1||row.days>availableDays(row.year,input.start)||
+      (row.capDays!==undefined&&(!Number.isSafeInteger(row.capDays)||row.capDays<(row.assumedEfoOutsideCap===undefined?1:0)||row.capDays>availableDays(row.year,input.start)))||
+      reviewedOrdinaryComponents(row).some(c=>c.paymentTo>=input.start)||
+      (!row.regular&&!row.bonus&&!row.exempt&&!reviewedOrdinaryComponents(row).some(c=>c.gross))))return;
+    const annual=rows.map(r=>netEarnings(r));
+    if(annual.some(a=>a.minimumWageDays!==0))return;
+    return {days:annual.reduce((n,a)=>n+a.days,0),total:annual.reduce((n,a)=>n+a.valorised,0)};
+  };
+  type Witness={monthlyPension:number;divisorDays:number;choices:CooperativeChoice[]};
+  type Extrema={minimum:Witness;maximum:Witness};
+  try {
+    // Ensure the private preparation really consumed exactly the intended
+    // carriers rather than an earlier active dispatch branch.
+    if([...carriers].some(([year,row])=>input.earnings.find(r=>r.year===year)!==row))return;
+    const s=unaffected(false),d=unaffected(true);
+    if(!s||!d||s.days!==d.days)return;
+    const requiredDays=Math.ceil(Math.min((Date.parse(input.start)-Date.UTC(FIRST_YEAR,0,1))/86400000,input.serviceDays)/2);
+    const choicesByYear=matrix.map(a=>a.flatMap(r=>r.choices));
+    let simplified:Extrema|undefined,detailed:Extrema|undefined,evaluatedCount=0,coverageRejectedCount=0;
+    let minimumDivisorDays=Infinity,maximumDivisorDays=0;
+    const visit=(choices:CooperativeChoice[],index:number,total:number,days:number)=>{
+      if(index<choicesByYear.length) {
+        for(const c of choicesByYear[index]!)visit([...choices,c],index+1,total+c.valorised,days+c.days);
+        return;
+      }
+      if(days<requiredDays||days>input.serviceDays){coverageRejectedCount++;return;}
+      const witness=(base:number):Witness=>({monthlyPension:pensionAmount(base+total,days,input.amountServiceDays,input.pensionType,input.delayDays,input.serviceDays).final,divisorDays:days,choices});
+      const extend=(range:Extrema|undefined,w:Witness):Extrema=>!range?{minimum:w,maximum:w}:{minimum:w.monthlyPension<range.minimum.monthlyPension?w:range.minimum,maximum:w.monthlyPension>range.maximum.monthlyPension?w:range.maximum};
+      simplified=extend(simplified,witness(s.total));detailed=extend(detailed,witness(d.total));evaluatedCount++;
+      minimumDivisorDays=Math.min(minimumDivisorDays,days);maximumDivisorDays=Math.max(maximumDivisorDays,days);
+    };
+    visit([],0,0,s.days);
+    if(!simplified||!detailed)return;
+    const range=(r:Extrema)=>({...r,spread:r.maximum.monthlyPension-r.minimum.monthlyPension});
+    const {missingEarningsYears,benefitYears,benefitContinuityYears,incompleteBenefitYears,benefitEfo}=evidenceYearQualifications(years);
+    return {status:'research-only' as const,rangeKind:'tested-hypotheses-not-legal-bounds' as const,
+      annualOptions:choicesByYear.map(a=>({year:a[0]!.year,excludedDays:[...new Set(a.map(c=>c.assumedExcludedDays))],count:a.length})),
+      combinationCount:evaluatedCount+coverageRejectedCount,evaluatedCount,coverageRejectedCount,minimumDivisorDays,maximumDivisorDays,
+      simplified:range(simplified),detailed:range(detailed),recognisedServiceDays:input.serviceDays,amountServiceDays:input.amountServiceDays,
+      assumptions:preparation.assumptions,missingEarningsYears,deferredBenefitYears:benefitYears,benefitContinuityYears,incompleteBenefitYears,benefitEfo,
+      history:'reported-history-only' as const,uncoveredAfterStatementDays:daysAfterStatement(review),incomeEvidence:'assumed-taxable-eligible' as const,divisorEvidence:'assumed-not-established' as const};
   } catch(error) {if(!(error instanceof RangeError))throw error;return;}
 }
 

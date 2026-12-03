@@ -2,7 +2,7 @@ import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
 // Local development coverage audit, not a financial export or approval to
 // accept assumptions. Evaluate the existing engine without changing its inputs.
-import {estimatePdfComparison,followingYearOtherWorkCareerScopes,followingYearOtherWorkCareerReferences,isolated1991CooperativeCareerReferences} from '../dist/pdf/simplified-estimate.js';
+import {estimatePdfComparison,followingYearOtherWorkCareerScopes,followingYearOtherWorkCareerReferences,isolated1991CooperativeCareerReferences,combinedCooperativeCareerScopes,combinedCooperativeCareerReferences} from '../dist/pdf/simplified-estimate.js';
 import {unavailableYearDetails} from '../dist/pdf/probe-details.js';
 import {historicalBenefitResidualChecks} from '../dist/pdf/historical-benefit-probe.js';
 import {isolated1991CooperativeReferences} from '../dist/pdf/historical-cooperative-draft.js';
@@ -104,7 +104,12 @@ function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false
         unverifiedBenefitEfoDivisor:result.benefitEfo,assumptions:result.assumptions,history:result.history}:null});
     }
     if(!scenarios.length&&!mixedAnnualScenarios.length&&!transitionAnnualScenarios.length&&!jenyiAnnualScenarios.length)return {status:'unavailable'};
+    const acceptance={confirmations};
+    const scopes=combinedCooperativeCareerScopes(review,acceptance);
+    const combined=scopes&&combinedCooperativeCareerReferences(review,{confirmations:[...confirmations,...scopes.map(s=>confirmPreparationAssumption(review,s))]});
+    const multipleCooperativeBlockers=conditional.years.filter(y=>y.status==='unavailable'&&y.issues.includes('agricultural-cooperative-unresolved')).length>1;
     return {status:'research-only',incomeEvidence:'assumed-taxable-eligible',divisorEvidence:'assumed-not-established',scenarios,
+      ...(multipleCooperativeBlockers?{combinedWholeCareer:combined??null}:{}),
       ...(mixedAnnualScenarios.length?{mixedAnnualScenarios}:{}),...(transitionAnnualScenarios.length?{transitionAnnualScenarios}:{}),...(jenyiAnnualScenarios.length?{jenyiAnnualScenarios}:{})};
   }
   if(privateSensitivity) {
