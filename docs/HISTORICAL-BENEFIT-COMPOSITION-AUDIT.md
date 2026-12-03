@@ -300,3 +300,47 @@ No legal evidence promotion, active calculation change or release-gate change.
 Before activation, evaluate the local diagnostic and decide whether the
 continuity hypothesis is defensible or additional legal/reporting evidence
 is required. Preserve the existing strict explicit-label paths.
+
+## Phase 353 — conditional continuity research integration
+
+The Phase 352 alternative is now selectable for **developer research only**
+through the existing `historicalUnemployment` family. The explicit-label
+alternative retains precedence and its previous scope. All Phase 352 evidence
+screens remain mandatory; the 1994–1996 range remains an implementation window,
+not a verified legal effective interval. The historical classification and
+payment dates, actual benefit subtype, primary occupation and complete
+favourable grouping remain unresolved. The evidence and statutory references
+above are unchanged; there is no new legal rate or eligibility finding.
+
+The earlier-year exclusion and the following-year corroboration have separate
+exact scopes (the existing research rule identifiers). Both must be accepted
+before selecting the earlier-year preparation. A following-year corroboration
+scope cannot authorize the following year's independent exclusion; that year
+requires its own proposal and confirmation. No following-year earnings or days
+are transferred to the earlier year. The earlier label is not reclassified.
+The Phase 351 standalone JENYI draft remains inactive.
+
+The selected annual preparation retains the continuity marker and the missing
+benefit intervals. An incomplete reported subtotal is not a complete amount.
+The result flags `unverified-benefit-continuity` and, where applicable,
+`incomplete-benefit-evidence` are displayed beside both amounts and survive
+recent-employment supplementation. Favourable comparison remains deferred;
+no known-gross upper bound is asserted for the continuity year even when all
+its payment rows exist. This is a hypothetical exclusion branch, not a
+validated estimate, award calculation, or conclusion that the exclusion is
+legally permissible. The private comparison and MÁK form export remain barred.
+
+The coverage probe uses the same inventory and issued hypothetical scopes;
+`continuationDraftAvailable` retains its name for compatibility, but now
+indicates availability of the continuity research proposal, not independent
+validation or consent. Optional amount-free counts distinguish selected
+continuity years and incomplete benefit evidence from other prepared years,
+even when another year still blocks the career calculation.
+
+Tests exercise all three implementation years, both scope requirements,
+separate following-year acceptance, stale and cloned confirmations, both
+calculation modes, complete versus absent benefit rows, deferred upper-bound
+research, local UI disclosure/reset, supplementation, private export rejection
+and the previous negative evidence cases. The public synthetic-only gate and
+independent legal/award-validation requirements are unchanged. No authentic
+records or diagnostic results are committed.

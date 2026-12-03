@@ -5,7 +5,6 @@ import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js
 import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
 import {unavailableYearDetails} from '../dist/pdf/probe-details.js';
 import {historicalBenefitResidualChecks} from '../dist/pdf/historical-benefit-probe.js';
-import {historicalJenyiContinuationExclusionDraft} from '../dist/pdf/historical-benefit-exclusion.js';
 import {otherWork2010ResidualChecks} from '../dist/pdf/other-work-probe.js';
 
 function summarize(estimate) {
@@ -14,6 +13,8 @@ function summarize(estimate) {
   for(const year of blocked) for(const code of new Set(year.issues)) issues[code]=(issues[code]??0)+1;
   const benefitYears=estimate.years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='historical-unemployment-scenario'||y.status==='mixed-1998-scenario');
   const detailed=estimate.status==='calculated'?estimate.result.detailed:undefined;
+  const continuity=benefitYears.filter(y=>y.status==='historical-unemployment-scenario'&&y.continuationHypothesis);
+  const incomplete=continuity.filter(y=>y.trace.reportedBaseIncomplete);
   return {
     status:estimate.status,
     blockers:estimate.status==='unavailable'?[...estimate.blockers]:[],
@@ -21,6 +22,8 @@ function summarize(estimate) {
     blockedYearIssueCounts:issues,
     missingWageScenarioCount:estimate.years.filter(y=>y.status==='missing-earnings-scenario').length,
     benefitYearCount:benefitYears.length,
+    ...(continuity.length?{unverifiedBenefitContinuityCount:continuity.length}:{}),
+    ...(incomplete.length?{incompleteBenefitEvidenceCount:incomplete.length}:{}),
     benefitExclusionOnlyCount:benefitYears.filter(y=>y.trace.exclusionOnly===true||y.status==='mixed-1998-scenario').length,
     detailedStatus:detailed?.status??'not-reached',
     deferredBenefitCount:detailed?.status==='conditional-calculated'?detailed.deferredBenefitYears.length:
@@ -57,9 +60,10 @@ function runCoverageAudit(review,includeResidualDetails) {
   return {...summary,residualYears:unavailableYearDetails(review,conditional.years).map(year=>{
     const checks=otherWork2010ResidualChecks(review,year.year);
     const benefits=historicalBenefitResidualChecks(review,year.year);
-    // Research availability only; this does not add a selectable proposal.
+    // Reuse inventory discovery for the conditional research alternative.
+    // Availability is not consent or proof of the earlier benefit subtype.
     const entry=benefits?.continuationChecks?review.years.find(e=>e.year===year.year):undefined;
-    const benefitDetails=entry?{...benefits,continuationDraftAvailable:!!historicalJenyiContinuationExclusionDraft(review,entry)}:benefits;
+    const benefitDetails=entry?{...benefits,continuationDraftAvailable:!!annualProposalInventory(review,entry).get('historicalUnemployment')?.payload.continuationHypothesis}:benefits;
     return {...year,hypotheticalProposalKind:attemptedKinds.get(year.year)??null,
       ...(checks?{otherWork2010Checks:checks}:{}),...(benefitDetails?{historicalBenefitChecks:benefitDetails}:{})};
   })};

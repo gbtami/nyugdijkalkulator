@@ -11,7 +11,7 @@ import {composedJenyiSicknessPreparation} from './jenyi-baseline.js';
 import {composedCooperativePreparation} from './cooperative-scenario.js';
 import {composedSequential1996Preparation} from './sequential-1996.js';
 import {composedMixed1998Preparation} from './mixed-1998.js';
-import {historicalBenefitExclusionDraft} from './historical-benefit-exclusion.js';
+import {historicalBenefitExclusionDraft,historicalJenyiContinuationExclusionDraft} from './historical-benefit-exclusion.js';
 import {composedMissingEarningsPreparation} from './missing-earnings.js';
 
 // Preserve the native component payloads (including traces and optional
@@ -98,7 +98,7 @@ export function annualProposalInventory(review:RegistryReview,entry:AnnualReview
     cooperative:scoped('cooperative',()=>composedCooperativePreparation(review,entry)),
     efo:scoped('efo',()=>composedEfoPreparation(review,entry)),
     ekho:scoped('ekho',()=>composedEkhoPreparation(review,entry)),
-    historicalUnemployment:scoped('historicalUnemployment',()=>historicalBenefitExclusionDraft(review,entry)),
+    historicalUnemployment:scoped('historicalUnemployment',()=>historicalBenefitExclusionDraft(review,entry)??historicalJenyiContinuationExclusionDraft(review,entry)),
     jenyi:scoped('jenyi',()=>jenyi().payload),
     mandate:scoped('mandate',()=>composedMandatePreparation(review,entry)),
     missing:scoped('missing',()=>composedMissingEarningsPreparation(review,entry)),

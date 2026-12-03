@@ -25,9 +25,9 @@ export function historicalJenyiBenefitExclusionDraft(review:RegistryReview,entry
   return historicalExclusionAccounting(review,entry,true);
 }
 
-/** Inactive research alternative: the shared cross-year source plus explicit
- * later payments support a continuity hypothesis, not a verified subtype.
- * Separate scopes cover both years; no production consumer selects this draft. */
+/** Conditional developer research alternative: the shared cross-year source
+ * plus explicit later payments support a continuity hypothesis, not a verified
+ * subtype. Both exact scopes must be accepted; never a supported estimate. */
 export function historicalJenyiContinuationExclusionDraft(review:RegistryReview,entry:AnnualReview) {
   return historicalExclusionAccounting(review,entry,true,true);
 }
@@ -74,7 +74,7 @@ function historicalExclusionAccounting(review:RegistryReview,entry:AnnualReview,
       const value=benefit[field];
       decisions.push({source:{table:'earnings',page:benefit.page,serial:benefit.serial,field},
         role:value===null?'absent':value===0?'zero':field==='contributionBase'?'excluded':'corroborating',
-        reason:field==='contributionBase'?(benefit.benefitKind==='historicalUnemploymentBenefit'?'Continuity hypothesis only; broad benefit excluded in inactive research alternative':'Explicit unemployment benefit excluded in this alternative; included netting unresolved'):
+        reason:field==='contributionBase'?(benefit.benefitKind==='historicalUnemploymentBenefit'?'Continuity hypothesis only; broad benefit excluded in conditional research alternative':'Explicit unemployment benefit excluded in this alternative; included netting unresolved'):
           field==='paidPensionContribution'?'Reported contribution, not an additional earning or statutory deduction':'Blank or zero benefit field'});
     }
   }
@@ -100,5 +100,6 @@ function historicalExclusionAccounting(review:RegistryReview,entry:AnnualReview,
   const trace:BenefitBaselineTrace={kind:continuationResearch?'historicalUnemploymentBenefit':combined?'unemploymentAllowanceOrEarningsReplacement':'unemploymentAllowance',year,gross:benefitGross,days:benefitDays,exclusionOnly:true,wage:row,
     ...(combined||continuationResearch?{kinds}:{}),...(missingBenefitDays?{reportedBaseIncomplete:true as const}:{})};
   return {row,trace,monetary,wageCeilings,recognisedDays,scopes,favourableComparison:'deferred' as const,
+    ...(continuationResearch?{continuationHypothesis:true as const}:{}),
     ...(jenyiResearch?{jenyiResearch:{missingBenefitDays,missingBenefitIntervals:missingBenefits.map(r=>({start:r.start,end:r.end,days:inclusiveSpan(r),reason:'no-financial-row' as const})),benefitAmountEvidence:missingBenefitDays?'incomplete' as const:'reported' as const}}:{})};
 }

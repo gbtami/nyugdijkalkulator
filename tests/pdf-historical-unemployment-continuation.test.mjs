@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {benefitOnlyHistory,benefitInsurance,oldBenefit,wage,insurance,get,year,days} from './pdf-estimate-fixtures.mjs';
+import {benefitOnlyHistory,benefitInsurance,oldBenefit,wage,insurance,get,year,days,PreviewElement,previewFind,previewText} from './pdf-estimate-fixtures.mjs';
 import {historicalUnemploymentContinuationEvidence,historicalBenefitResidualChecks} from '../dist/pdf/historical-benefit-probe.js';
 import {historicalJenyiBenefitExclusionDraft,historicalJenyiContinuationExclusionDraft} from '../dist/pdf/historical-benefit-exclusion.js';
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {confirmPreparationAssumption,missingPreparationAssumptions} from '../dist/pdf/preparation-contracts.js';
-import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
+import {estimatePdfComparison,estimateSimplifiedPdf,prepareSimplifiedPdf,estimateSupplementedPdf} from '../dist/pdf/simplified-estimate.js';
 import {coverageAudit,residualBlockerAudit} from '../scripts/pdf-coverage-audit.mjs';
+import {renderBaseline} from '../dist/pdf/review-ui.js';
+import {privateMakFill} from '../scripts/pdf-mak-fill.mjs';
+import {privateModeComparison} from '../scripts/pdf-mode-comparison.mjs';
+import {calculatePension} from '../dist/pension.js';
 
 // Independently invented dates and amounts, not copied from a real history.
 function layout(y=1995,followingEnd=`${y+1}-04-30`) {
@@ -22,7 +26,7 @@ function layout(y=1995,followingEnd=`${y+1}-04-30`) {
 const examine=(l,y=1995)=>{const r=get(l);return historicalBenefitResidualChecks(r,y)?.continuationChecks?.[0];};
 const draft=(l,y=1995)=>{const r=get(l);return historicalJenyiContinuationExclusionDraft(r,year(r,y));};
 const positive={status:'corroborated-continuation',fullIntervalExceedsSixMonths:true,crossesIntoFollowingYear:true,sameInsuranceRecord:true,currentFinancialCoverage:true,followingExplicitCoverage:true};
-for(const y of [1994,1995,1996])test(`shared cross-year benefit source supports an inactive continuity hypothesis ${y}`,()=>{
+for(const y of [1994,1995,1996])test(`shared cross-year benefit source supports a scoped continuity research alternative ${y}`,()=>{
   const r=get(layout(y)),entry=year(r,y),before=structuredClone(r);
   const evidence=historicalUnemploymentContinuationEvidence(r,y);
   assert.equal(evidence.length,1);
@@ -39,12 +43,50 @@ for(const y of [1994,1995,1996])test(`shared cross-year benefit source supports 
   assert.equal(missingPreparationAssumptions(r,d.scopes,{confirmations}).length,0);
   for(const c of confirmations)assert.equal(missingPreparationAssumptions(r,d.scopes,{confirmations:[c]}).length,1);
   assert.equal(historicalJenyiBenefitExclusionDraft(r,entry),undefined);
-  assert.equal(annualProposalInventory(r,entry).get('historicalUnemployment'),undefined);
-  assert.equal(estimatePdfComparison(r,{confirmations}).status,'unavailable');
+  const proposal=annualProposalInventory(r,entry).get('historicalUnemployment');
+  assert.deepEqual(proposal.payload,d);
+  const next=annualProposalInventory(r,year(r,y+1)).get('historicalUnemployment');assert.ok(next);
+  const nextConfirmations=next.scopes.map(s=>confirmPreparationAssumption(r,s));
+  assert.equal(estimatePdfComparison(r).status,'unavailable');
+  // The continuity scope is not acceptance of next year's own exclusion.
+  const onlyCurrent=prepareSimplifiedPdf(r,{confirmations});
+  assert.equal(onlyCurrent.status,'unavailable');
+  assert.equal(onlyCurrent.years.find(x=>x.year===y).status,'historical-unemployment-scenario');
+  assert.equal(onlyCurrent.years.find(x=>x.year===y+1).status,'unavailable');
+  for(const partial of [[],[confirmations[0]],[confirmations[1]],confirmations.map(c=>({...c})),d.scopes]) {
+    const p=prepareSimplifiedPdf(r,{confirmations:[...partial,...nextConfirmations]});
+    assert.equal(p.status,'unavailable');assert.equal(p.years.find(x=>x.year===y).status,'unavailable');
+  }
+  const foreign=get(layout(y));
+  const foreignConfirmations=d.scopes.map(s=>confirmPreparationAssumption(foreign,s));
+  assert.equal(estimatePdfComparison(r,{confirmations:[...foreignConfirmations,...nextConfirmations]}).status,'unavailable');
+  const a={confirmations:[...confirmations,...nextConfirmations]};
+  const p=prepareSimplifiedPdf(r,a);assert.equal(p.status,'prepared');
+  const selected=p.years.find(x=>x.year===y);assert.equal(selected.continuationHypothesis,true);
+  assert.deepEqual(selected.jenyiResearch,d.jenyiResearch);assert.deepEqual(selected.row,d.row);
+  assert.equal(p.input.serviceDays,7305+365+days(`${y+1}-01-01`,`${y+1}-12-31`));
+  assert.equal(p.input.amountServiceDays,p.input.serviceDays);
+  const result=estimatePdfComparison(r,a);assert.equal(result.status,'calculated');
+  assert.equal(result.result.detailed.status,'conditional-calculated');
+  assert.deepEqual(result.result.detailed.deferredBenefitYears,[y,y+1]);
+  assert.deepEqual(result.result.simplified,calculatePension(p.input));
+  assert.equal(result.result.simplified.days,7305+212+245);
+  assert.deepEqual(result.qualifications.benefitContinuityYears,[y]);
+  assert.deepEqual(result.qualifications.incompleteBenefitYears,[y]);
+  assert.deepEqual(result.qualifications.missingEarningsYears,[]);
+  for(const mode of ['simplified','detailed'])assert.deepEqual(result.qualifications[mode],['conditional-assumptions','unverified-benefit-continuity','incomplete-benefit-evidence','deferred-favourable-calculation']);
+  assert.deepEqual(estimateSimplifiedPdf(r,a).result.simplified,result.result.simplified);
   const {residualYears,...summary}=residualBlockerAudit(r);
   assert.deepEqual(summary,coverageAudit(r));
-  assert.deepEqual(residualYears.find(x=>x.year===y).historicalBenefitChecks.continuationChecks,[positive]);
-  assert.equal(residualYears.find(x=>x.year===y).historicalBenefitChecks.continuationDraftAvailable,true);
+  assert.equal(summary.newlyPreparedYearCount,2);assert.equal(summary.allExistingScenarios.status,'calculated');
+  assert.equal(summary.allExistingScenarios.unverifiedBenefitContinuityCount,1);
+  assert.equal(summary.allExistingScenarios.incompleteBenefitEvidenceCount,1);
+  assert.equal(summary.automatic.unverifiedBenefitContinuityCount,undefined);
+  assert.doesNotMatch(JSON.stringify(summary),/49000|58000|"(?:page|serial|scopes|payload|monetary)":/);
+  assert.deepEqual(residualYears,[]);
+  assert.throws(()=>privateMakFill(r,a),/Historical unemployment exclusion not independently verified/);
+  assert.throws(()=>privateModeComparison(r,a),/Unmatched confirmation/);
+  assert.equal(estimatePdfComparison(r).status,'unavailable');
   assert.doesNotMatch(JSON.stringify(positive),/\d|"(?:page|serial|rows|owner|sources)"/);
   assert.deepEqual(r,before);
 });
@@ -70,6 +112,7 @@ for(const [name,mutate,status] of [
  ['next-year wage with wrong insurance owner',l=>l.earnings[4].category='conditional-benefit','following-owner-unresolved'],
 ])test(`continuity evidence does not authorize ${name}`,()=>{
   const l=layout();mutate(l);assert.equal(examine(l)?.status,status);assert.equal(draft(l),undefined);
+  const r=get(l);assert.equal(annualProposalInventory(r,year(r,1995)).get('historicalUnemployment'),undefined);
 });
 test('adjacent periods with separate insurance records do not corroborate continuation',()=>{
   const l=layout(),i=l.insurance[3];i.end='1995-12-31';i.recognisedDays=days(i.start,i.end);
@@ -86,4 +129,51 @@ test('structural failure suppresses the entire diagnostic and draft',()=>{
 test('independently valid continuation does not bypass a JENYI wage ceiling',()=>{
   const l=layout();l.earnings[0].regular=1e6;assert.deepEqual(examine(l),positive);assert.equal(draft(l),undefined);
   assert.equal(residualBlockerAudit(get(l)).residualYears.find(x=>x.year===1995).historicalBenefitChecks.continuationDraftAvailable,false);
+});
+
+
+test('continuity disclosure, individual confirmation, separate next-year acceptance and reset',()=>{
+  const r=get(layout(1996)),previous=globalThis.document;
+  globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {
+    const view=renderBaseline(r);
+    assert.match(previewText(view),/ez nem bizonyítja a korábbi ellátás jogcímét/);
+    assert.match(previewText(view),/az ellátási összeg ismeretlen, nem nulla/);
+    const earlier=previewFind(view,n=>n.tag==='button'&&n.textContent==='1996: JENYI és éven átnyúló ellátás – kutatási számítás');assert.ok(earlier);earlier.click();
+    const intermediate=view.replacement;assert.ok(intermediate);assert.equal(previewFind(intermediate,n=>n.className==='amount'),undefined);
+    const later=previewFind(intermediate,n=>n.tag==='button'&&n.textContent==='1997: munkabér és munkanélküli ellátás – feltételes számítás');assert.ok(later);later.click();
+    const result=intermediate.replacement;assert.ok(result);assert.ok(previewFind(result,n=>n.className==='amount'));
+    assert.match(previewText(result),/Nem igazolt ellátási folytonosság \(1996\)/);
+    assert.match(previewText(result),/Hiányos ellátási adatok \(1996\)/);
+    assert.match(previewText(result),/Kutatási számítás, nem teljes nyugdíjbecslés/);
+    const reset=previewFind(result,n=>n.tag==='button'&&n.textContent==='Vissza az automatikus tesztszámításhoz');assert.ok(reset);reset.click();
+    assert.equal(previewFind(result.replacement,n=>n.className==='amount'),undefined);
+    const grouped=renderBaseline(r),b=previewFind(grouped,n=>n.className==='primary pdf-scenario-primary');assert.ok(b);b.click();
+    assert.ok(previewFind(grouped.replacement,n=>n.className==='amount'));
+    assert.match(previewText(grouped.replacement),/Hiányos ellátási adatok \(1996\)/);
+  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+test('complete payment evidence still cannot verify the historical benefit subtype',()=>{
+  const l=layout(1996);l.earnings.push(oldBenefit(1996,'unemploymentAllowance',{serial:207,start:'1996-03-01',end:'1996-03-31',contributionBase:12000}));
+  const r=get(l),proposals=[1996,1997].map(y=>annualProposalInventory(r,year(r,y)).get('historicalUnemployment'));
+  const a={confirmations:proposals.flatMap(p=>p.scopes.map(s=>confirmPreparationAssumption(r,s)))};
+  const e=estimatePdfComparison(r,a);assert.equal(e.status,'calculated');
+  assert.equal(e.qualifications.incompleteBenefitYears,undefined);
+  assert.deepEqual(e.qualifications.benefitContinuityYears,[1996]);
+  assert.ok(e.qualifications.simplified.includes('unverified-benefit-continuity'));
+  assert.ok(e.qualifications.detailed.includes('deferred-favourable-calculation'));
+  assert.ok(!e.qualifications.simplified.includes('supported-estimate'));
+  assert.ok(e.result.detailed.benefitUpperBound.unresolved.years.includes(1996));
+});
+
+
+test('two JENYI wage records and later supplementation retain incomplete-benefit qualifications',()=>{
+  const l=layout(1996);l.earnings[1].category='mixed-insured';
+  const r=get(l),proposals=[1996,1997].map(y=>annualProposalInventory(r,year(r,y)).get('historicalUnemployment'));
+  const a={confirmations:proposals.flatMap(p=>p.scopes.map(s=>confirmPreparationAssumption(r,s)))};
+  const e=estimatePdfComparison(r,a);assert.equal(e.status,'calculated');
+  const s=estimateSupplementedPdf(r,[{from:'2026-02',to:'2026-04',monthlyGross:420000,dailyHours:8}],a);
+  assert.deepEqual(s.qualifications,{...e.qualifications,history:'reported-history-with-supplement',uncoveredAfterStatementDays:245});
+  assert.deepEqual(estimatePdfComparison(r,a),e);
 });

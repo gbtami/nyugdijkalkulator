@@ -89,3 +89,14 @@ and diagnostic/export policies remain regression-tested.
 No new legal evidence classifications or public release gates are established.
 Real-browser accessibility/layout and privacy testing, authentic-document
 coverage and independent validation remain separate tasks.
+
+## Phase 353 — historical continuity research
+
+For the conditional historical JENYI/benefit continuity alternative only,
+`benefitContinuityYears` and `incompleteBenefitYears` are optional arrays,
+present when nonempty. The corresponding per-amount flags
+`unverified-benefit-continuity` and `incomplete-benefit-evidence` disclose the
+unverified earlier benefit classification and absent financial rows separately
+from missing wages. Both modes retain deferred favourable comparison. A
+continuity research result is explicitly not a complete pension estimate. See
+[HISTORICAL-BENEFIT-COMPOSITION-AUDIT](HISTORICAL-BENEFIT-COMPOSITION-AUDIT.md).

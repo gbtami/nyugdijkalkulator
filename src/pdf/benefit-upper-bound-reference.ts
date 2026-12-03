@@ -26,7 +26,7 @@ export function benefitUpperBoundReference(years:readonly BaselineYear[],base:Re
     }
     if(entry.status!=='benefit-baseline'&&entry.status!=='mixed-benefit-baseline'&&entry.status!=='historical-unemployment-scenario')return [];
     const t=entry.trace;
-    return [{year,additionalDays:t.days,grossUpper:t.reportedBaseIncomplete||!t.gross?null:t.gross+(t.wage?.regular??0)+(t.wage?.bonus??0)+(t.wage?.exempt??0)}];
+    return [{year,additionalDays:t.days,grossUpper:(entry.status==='historical-unemployment-scenario'&&entry.continuationHypothesis)||t.reportedBaseIncomplete||!t.gross?null:t.gross+(t.wage?.regular??0)+(t.wage?.bonus??0)+(t.wage?.exempt??0)}];
   });
   if(!inputs.length)return null;
   let grossOnly:ReturnType<typeof benefitUpperBounds>;

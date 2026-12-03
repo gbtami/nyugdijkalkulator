@@ -30,7 +30,7 @@ const owners={
   ordinaryAbsenceScope:'ordinary-absence',cappedOrdinaryAbsenceScope:'ordinary-absence',
   composedJenyiSicknessPreparation:'jenyi-baseline',composedCooperativePreparation:'cooperative-scenario',
   composedSequential1996Preparation:'sequential-1996',composedMixed1998Preparation:'mixed-1998',
-  composedMissingEarningsPreparation:'missing-earnings',historicalBenefitExclusionDraft:'historical-benefit-exclusion',
+  composedMissingEarningsPreparation:'missing-earnings',historicalBenefitExclusionDraft:'historical-benefit-exclusion',historicalJenyiContinuationExclusionDraft:'historical-benefit-exclusion',
 };
 const inventoryPath='src/pdf/preparation-proposals.ts';
 const source=path=>ts.createSourceFile(path,readFileSync(join(root,path),'utf8'),ts.ScriptTarget.Latest,true);
