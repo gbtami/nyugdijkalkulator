@@ -6,6 +6,7 @@ import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
 import {unavailableYearDetails} from '../dist/pdf/probe-details.js';
 import {historicalBenefitResidualChecks} from '../dist/pdf/historical-benefit-probe.js';
 import {historicalCooperativeResidualChecks} from '../dist/pdf/historical-cooperative-probe.js';
+import {efoBenefitResidualChecks} from '../dist/pdf/efo-benefit-probe.js';
 import {otherWork2010ResidualChecks} from '../dist/pdf/other-work-probe.js';
 
 function summarize(estimate) {
@@ -60,6 +61,7 @@ function runCoverageAudit(review,includeResidualDetails) {
   if(!includeResidualDetails)return summary;
   return {...summary,residualYears:unavailableYearDetails(review,conditional.years).map(year=>{
     const checks=otherWork2010ResidualChecks(review,year.year);
+    const efoBenefit=efoBenefitResidualChecks(review,year.year);
     const cooperative=historicalCooperativeResidualChecks(review,year.year);
     const benefits=historicalBenefitResidualChecks(review,year.year);
     // Reuse inventory discovery for the conditional research alternative.
@@ -67,7 +69,7 @@ function runCoverageAudit(review,includeResidualDetails) {
     const entry=benefits?.continuationChecks?review.years.find(e=>e.year===year.year):undefined;
     const benefitDetails=entry?{...benefits,continuationDraftAvailable:!!annualProposalInventory(review,entry).get('historicalUnemployment')?.payload.continuationHypothesis}:benefits;
     return {...year,hypotheticalProposalKind:attemptedKinds.get(year.year)??null,
-      ...(cooperative?{historicalCooperativeChecks:cooperative}:{}),...(checks?{otherWork2010Checks:checks}:{}),...(benefitDetails?{historicalBenefitChecks:benefitDetails}:{})};
+      ...(efoBenefit?{efoBenefitChecks:efoBenefit}:{}),...(cooperative?{historicalCooperativeChecks:cooperative}:{}),...(checks?{otherWork2010Checks:checks}:{}),...(benefitDetails?{historicalBenefitChecks:benefitDetails}:{})};
   })};
 }
 

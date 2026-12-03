@@ -314,3 +314,56 @@ confirmations no longer authorise EFO. See [LEGACY-RETIREMENT](LEGACY-RETIREMENT
 for the compatibility boundary and synthetic regression comparisons. No
 new legal evidence or MÁK export permission; the open pension-specific
 netting question remains unresolved.
+
+## Phase 357 — EFO during benefit receipt (2020 residual research)
+
+The existing composed EFO and mixed-regime paths do not accept conditional
+benefit sources. The isolated benefit baseline does not handle 2020 or EFO.
+Do not discard the benefit source to reuse those paths.
+
+The [Efo text effective 1 July 2020](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.20)
+§10(1) distinguishes qualifying EFO from Tbj insurance, while §10(2) establishes
+fixed daily pension bases of 1370/2740 HUF. The
+[1 January 2021 version](https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.21)
+retains these provisions. The earlier 2020 consolidated version could not be
+reopened in this phase; this is a targeted check, not a complete historical
+amendment audit. The original Efo reference is already documented above.
+
+[Tny §22(2)(h)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00) refers to
+income from insured relationships during specified benefit receipt. It is not
+sufficient evidence to exclude a concurrent non-insured EFO pension base along
+with a benefit. Conversely, inclusion of the EFO base alone does not establish
+whether its dates enter the divisor when benefit income is excluded. See
+[Vhr §16(1)–(3)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22), which uses
+insured earning days and specifies rules for concurrent insured relationships.
+Retain the unresolved EFO deduction interpretation described in Phase 240.
+Benefit eligibility, grouping and favourable inclusion remain separate.
+
+The local opt-in `--residual-blockers` diagnostic now includes
+`efoBenefitChecks` for a 2020 residual year with EFO earnings and conditional
+benefit insurance. It checks full recognition, disjoint insurance geometry,
+source references and monetary cell validity, then describes independently:
+
+- Calendar containment of every earnings row and category-compatible owners
+  for wages, absences and benefit payments (not EFO insurance ownership).
+- Existing `distinctOverlappingWages` preparation on the ordinary subset,
+  plus individual relationship checks. A failed group can also mean that the
+  subset has no qualifying overlapping/partitioned payment shape; the
+  per-owner screens help distinguish that from an unresolved wage pair.
+- Dated EFO base candidates, the theoretical 10% contribution comparison,
+  existing EFO monetary-cell accounting, location within ordinary employment
+  or benefits, boundary crossing, and overlap with a reported absence envelope.
+- Supported matching benefit labels, exact financial interval coverage,
+  base-only fields, positive bases and the descriptive 10% contribution
+  reference. This comparison does not certify the applicable benefit regime.
+
+No new divisor or monetary inclusion policy is selected. In particular EFO
+inside a benefit period neither creates extra recognised service nor implies
+that the whole benefit interval counts toward the earnings divisor. A count-only
+absence envelope cannot establish the exact EFO day classification either.
+`benefitEfoDayRule` remains `not-established` even when all arithmetic and
+ownership screens pass. Only fixed diagnostic statuses, booleans and normalized
+labels are emitted; no raw dates, monetary amounts, source IDs or confirmation
+tokens. The array lengths and labels still disclose source structure; keep the
+reports local. Existing coverage summaries, active proposals, calculations and
+release gates remain unchanged. Tests use independently invented records only.
