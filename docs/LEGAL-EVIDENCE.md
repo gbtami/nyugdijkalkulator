@@ -1315,3 +1315,13 @@ mandate netting and deferred favourable GYES treatment. The frozen Phase 324
 software observations are regression evidence only; no new primary law,
 payment-date facts, actual cap allocation or independent validation. See
 CONCURRENT-CONTRIBUTIONS Phase 325. No release gate change.
+
+Phase 354 **pre-1993 cooperative research (D/U unchanged)**: Vhr .101
+§§17 and 40 rechecked; new amount-free residual screen compares the
+reported workday/service evidence to both statutory arithmetic references
+without choosing a threshold or establishing divisor days. Separate 10%
+monetary reference comparisons are not payment-date or legal classification
+findings. See [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md), Phase
+354. Special tax-period handling, actual exclusions, historical base and
+netting remain unresolved. No calculation, independent validation or
+release-gate changes.

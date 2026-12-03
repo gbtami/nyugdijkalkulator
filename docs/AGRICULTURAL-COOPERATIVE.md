@@ -689,3 +689,75 @@ uses the new scope without changing service or annual rows. These remain
 synthetic software observations only; D/U evidence, unresolved subtype/levy,
 pre-1993 workday rules, unsupported 1993/post-1996 and mixed/multiple-owner
 cases, independent validation and public release gates are unchanged.
+
+## Phase 354 — isolated pre-March-1992 source evidence screen
+
+Start the pre-1993 investigation with an isolated membership year. Rechecked
+[Vhr version .101, effective 2026-07-01](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101),
+§17(1)–(3) and §40(4),(6)–(9), on 2026-12-03. No subsequent award-date version
+is certified here. The following distinctions are essential:
+
+- §40(7) has two different full-year workday thresholds (150 and 100),
+  and 30-calendar-day blocks per 13 or 8 workdays for the other cases,
+  capped at membership duration. §40(4) defines the historical ten-hour
+  units. Compare these references separately without inferring sex or
+  recalculating the authority's recognised service. §40(9) changes the
+  service basis after February 1992. Do not apply a pre-March threshold to
+  the post-February period or allocate an annual workday count across it.
+- Under §40(6) some credited days count towards service; §17(1) excludes
+  those listed periods from the earnings divisor and provides further
+  exclusions where workday credit was not granted. Full recognition and
+  a positive workday count cannot establish the absence of these periods.
+- §17(2) uses the earnings corresponding to 30 service days as monthly
+  earnings, including for notional PIT on post-1987 earnings, subject to
+  the stated membership-duration limits. This is separate from the
+  divisor. The ordinary `annualNotionalTax` annualises regular income
+  using calendar-year days and the divisor; it does not represent the
+  special cooperative tax period. A distinct tax input and independently
+  justified scaling and rounding will be needed. Do not replace every
+  calendar-year length by 360, round service months arbitrarily, or use
+  workday units as the divisor. §17(3) also distinguishes eligible
+  earnings from other insured relationships during membership.
+
+The local source catalogue already records the dated 1975 II / 89/1990 MT
+consolidations NJT-02 (1991-01-28–03-28), NJT-04 (1991-09-12–12-31) and
+NJT-05 (1992-01-20–02-29). The existing historical-benefits research records
+R. §307(1)'s general 10% pension contribution at the latter two checkpoints.
+Those files were not re-inspected in this phase; no complete 1988–92
+cooperative payment-date contribution schedule is claimed. For the next
+legal check use these exact archived texts, particularly R. §§305–307 and
+applicable amendments, to distinguish actual distributions from statutory
+deemed credited-workday income and the special notional tax exception
+previously documented in Phase 202. The general reference is not proof of
+the correct cooperative base or of applicable additional contributions.
+
+The new `historicalCooperativeResidualChecks` opt-in projection in
+`--residual-blockers` handles 1988–92 source shapes. It requires valid unique
+source references, confirmed statement coverage, independently available
+service geometry and a single explicit cooperative insurance/earnings pair
+with identical dates before March 1992. It rejects conflicting hints,
+invalid calendar dates, workday metadata, recognised-day counts or financial
+fields. Multiple or cross-year source shapes and the 1992 transition are
+reported as unresolved research boundaries, not ordinary wage cases.
+
+For an isolated valid pair it compares the authority's recognised-day
+count against both §40(7) arithmetic references (including part-year caps)
+and reports how many match. Full-year threshold support is separate. This
+is not a reconstruction of actual qualifying workdays. It reports the
+regular/base monetary shape, whether the regular amount has no other
+reported income components, positive pension-contribution presence and
+rounded 10% comparisons against regular-only income and/or a positive base.
+The 10% comparisons in years outside the documented checkpoints are only
+arithmetic references, not verified historical rates. No positive monetary
+cells are combined or assumed tax-exempt, and the divisor is explicitly
+`not-established`. No raw counts, amounts, dates or source refs are
+returned. No preparation, ledger, tax/netting formula, proposal, consent,
+private export or coverage eligibility changes. D for the statutory rule
+text and descriptive diagnostics; U for the unresolved mapping, actual
+excluded periods, deduction and special tax treatment. No independent
+award validation and no public release-gate change.
+
+Synthetic tests cover isolated years, both full-year reference boundaries,
+part-year caps, leap February, malformed source evidence, split-era and
+mixed cases, monetary shape and privacy. No authentic observations are
+embedded in the tests or documentation.
