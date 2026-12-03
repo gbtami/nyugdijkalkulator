@@ -8,7 +8,7 @@ import { reviewRegistry } from '../dist/pdf/annual-review.js';
 import { blockedYearProbe } from '../dist/pdf/probe-details.js';
 import { privateMakFill } from './pdf-mak-fill.mjs';
 import { privateModeComparison } from './pdf-mode-comparison.mjs';
-import { coverageAudit, residualBlockerAudit, privateOtherWorkSensitivity, privateCooperativeSensitivity, cooperativeCompatibilityAudit } from './pdf-coverage-audit.mjs';
+import { coverageAudit, residualBlockerAudit, privateOtherWorkSensitivity, privateCooperativeSensitivity, privateCooperativeProjection, cooperativeCompatibilityAudit } from './pdf-coverage-audit.mjs';
 import { positionRegistryPage } from '../dist/pdf/text-layer.js';
 
 let loadingTask;
@@ -20,7 +20,8 @@ try {
   const privateComparison=process.argv[2]==='--compare-modes';
   const privateSensitivity=process.argv[2]==='--other-work-sensitivity';
   const privateCooperative=process.argv[2]==='--cooperative-sensitivity';
-  const privateOutput=privateFill||privateComparison||privateSensitivity||privateCooperative;
+  const privateProjection=process.argv[2]==='--cooperative-projection';
+  const privateOutput=privateFill||privateComparison||privateSensitivity||privateCooperative||privateProjection;
   const args=process.argv.slice(3);
   // Year-only acceptance is retired. Conditional private exports require the
   // programmatic helpers and explicit issued scopes.
@@ -76,6 +77,12 @@ try {
     const comparison=privateModeComparison(review);
     console.error('PRIVATE financial comparison: keep this output local; do not share, log or commit it. Conditional results are not independently validated.');
     console.log(JSON.stringify(comparison,null,2));
+  } else if(privateProjection) {
+    stage='private cooperative conditional projection';
+    console.error('PRIVATE conditional research projection: keep local; do not share, log or commit. Zero cooperative exclusions and eligible income are hypotheses, not established facts. Other conditional preparation assumptions remain. No selected pension or legal range.');
+    const projection=privateCooperativeProjection(review);
+    console.log(JSON.stringify(projection,null,2));
+    if(projection.status==='unavailable')process.exitCode=1;
   } else if(privateCooperative) {
     stage='private cooperative research sensitivity';
     console.error('PRIVATE hypothetical cooperative amounts: keep local; do not share, log or commit. Neither the assumed days nor the deduction/tax alternatives are verified or legal bounds. Individual mixed-year references are annual only. Check combinedWholeCareer separately for the multi-year comparison.');

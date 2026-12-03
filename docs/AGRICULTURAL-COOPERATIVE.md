@@ -1543,3 +1543,42 @@ legal bounds. The next policy decision is whether to expose explicitly
 research-only conditional projections (distinct from the withheld ordinary
 estimates), with a clear record of what is and is not assumed. No automatic
 zero-exclusion fallback is established by this audit.
+
+## Phase 378 — Conditional research projection contract
+
+`cooperativeConditionalProjection(review, acceptance)` is a separate private
+research result, not a prepared pension row, an ordinary estimate or a
+favourable-benefit calculation. It reuses the already computed
+`specialPeriodZeroExclusions` subset of the combined career experiment, with
+no new arithmetic or rate. The whole matrix still requires its existing
+exact, review-bound, record-scoped research confirmations (including stress
+references); the projection issues none of its own. All alternatives in the
+selected subset must pass the existing coverage and career preparation checks.
+If the complete subset cannot be evaluated, withhold the projection.
+
+The contract states the assumed taxable eligible earnings, unverified special
+pre-1993 tax-period candidate, zero cooperative exclusions (not evidence of
+absence), unresolved contribution classification and ceiling allocation,
+retained authority service for the cooperative years and general 365/12 final
+conversion. See Phases 374, 376 and 377 for applicable law and effective-date
+qualifications (no new statutory interpretation here). Retain the underlying
+other-year preparation assumptions and all career qualifications, including
+missing earnings, benefit continuity, incomplete benefit evidence, deferred
+benefit comparison, EFO divisor uncertainty and incomplete reported history.
+The tested 1993 allocation endpoints remain hypothetical.
+
+The two modes each return the lowest and highest tested monthly amounts,
+endpoint model names by year, and spread. No selected amount, legal bounds,
+annual monetary data, source references or prepared inputs are exported. The
+30-day stress and calendar counterfactuals remain in the separate sensitivity
+experiment. Neither a small spread nor successful evaluation resolves the
+missing legal or source facts. The ordinary estimate and MÁK export stay
+withheld. Scope is the same multi-year cooperative research scope as before;
+this is not a general single-year or unsupported-regime fallback.
+
+`pdf:probe -- --cooperative-projection <local PDF>` invokes the existing local
+hypothetical proposal selection and research token issuance, not applicant
+consent. It prints private monthly amounts only on explicit request; ordinary
+and compatibility diagnostics are unchanged. Keep output local. Public UI,
+release and legal evidence status are unchanged. No request for historical
+payroll reconstruction or administrative publications.

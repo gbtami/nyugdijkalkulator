@@ -274,3 +274,11 @@ report. Neither blank nor zero absence fields, workday units, nor full
 recognition establish the excluded-day count. Ordinary preparation stays
 withheld; consider a separately labelled research projection contract rather
 than an unverified automatic fallback. No further periodical retrieval.
+
+Phase 378 adds an explicit private conditional cooperative projection contract
+and local opt-in diagnostic. It exposes the existing special-period,
+zero-exclusion subset, with assumptions and qualifications and no selected
+amount. Ordinary preparation, public UI and release gates are unchanged.
+Next review how to present conditional research distinctly from supported
+estimates, including the remaining other-work payment-year uncertainty; no
+historical source reconstruction is required of applicants.

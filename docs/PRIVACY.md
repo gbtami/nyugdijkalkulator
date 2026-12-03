@@ -55,3 +55,9 @@ the computed research amounts or service/divisor lengths. Years and issue
 categories may still reveal private history; review locally and share only
 voluntarily selected non-identifying summaries. Financial sensitivity output
 remains private. No public-use approval is implied.
+
+The explicit local `--cooperative-projection` mode prints private monthly
+research amounts and endpoint hypothesis names, not annual earnings, source
+identifiers or a MÁK expression. The default and amount-free diagnostics are
+unchanged. Keep results local and out of shared logs, AI tools and the repo.
+No external service, file export or public-use approval is introduced.

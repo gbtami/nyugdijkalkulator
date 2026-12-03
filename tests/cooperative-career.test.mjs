@@ -1,9 +1,10 @@
+import {cooperativeConditionalProjection as project} from '../dist/pdf/cooperative-conditional-projection.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {get,career,wage,insurance} from './pdf-estimate-fixtures.mjs';
 import {combinedCooperativeCareerScopes as scopes,combinedCooperativeCareerReferences as evaluate,estimatePdfComparison,prepareSimplifiedPdf} from '../dist/pdf/simplified-estimate.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
-import {privateCooperativeSensitivity,coverageAudit,residualBlockerAudit,cooperativeCompatibilityAudit} from '../scripts/pdf-coverage-audit.mjs';
+import {privateCooperativeSensitivity,privateCooperativeProjection,coverageAudit,residualBlockerAudit,cooperativeCompatibilityAudit} from '../scripts/pdf-coverage-audit.mjs';
 import {privateMakFill} from '../scripts/pdf-mak-fill.mjs';
 import {privateModeComparison} from '../scripts/pdf-mode-comparison.mjs';
 import {netEarnings} from '../dist/net-earnings.js';
@@ -200,4 +201,42 @@ test('monthly averaging comparison uses only pre-1993 cooperative service and ze
  assert.ok(pairs.some(p=>JSON.stringify(p)===JSON.stringify(m.simplified.minimumDifference)));
  assert.ok(pairs.some(p=>JSON.stringify(p)===JSON.stringify(m.simplified.maximumDifference)));
  assert.equal(estimatePdfComparison(r,accepted(r)).status,'unavailable');
+});
+
+
+test('conditional projection exposes only special-period zero-exclusion endpoints and qualifications',()=>{
+ const r=get(layout()),a=accepted(r),before=structuredClone(r),x=evaluate(r,a),p=project(r,a);
+ assert.ok(p);assert.equal(p.status,'conditional-research-projection');assert.equal(p.ordinaryEstimateStatus,'withheld');
+ assert.equal(p.rangeKind,'tested-hypotheses-not-legal-bounds');assert.deepEqual(p.cooperativeYears,[1990,1991,1992,1993]);
+ assert.equal(p.assumptions.excludedCooperativeDays,0);assert.equal(p.assumptions.divisorEvidence,'not-established');assert.equal(p.assumptions.finalMonthlyConversion,'365/12');
+ assert.equal(p.combinationCount,8);assert.equal(p.evaluatedCount,8);
+ const subset=x.researchSubsets.find(s=>s.kind==='specialPeriodZeroExclusions');
+ for(const mode of ['simplified','detailed']){
+  assert.equal(p[mode].spread,subset[mode].spread);
+  for(const [key,original] of [['lowestTested','minimum'],['highestTested','maximum']]){
+   assert.deepEqual(p[mode][key],{monthlyPension:subset[mode][original].monthlyPension,hypotheses:subset[mode][original].choices.map(({year,model})=>({year,model}))});
+  }
+ }
+ assert.deepEqual(p.assumptions.otherPreparationAssumptions,x.assumptions);
+ for(const key of ['history','uncoveredAfterStatementDays','missingEarningsYears','deferredBenefitYears','benefitContinuityYears','incompleteBenefitYears','benefitEfo'])assert.deepEqual(p.qualifications[key],x[key]);
+ assert.deepEqual(privateCooperativeProjection(r),{...p,acceptance:'local-hypothetical-research-only'});
+ assert.doesNotMatch(JSON.stringify(p),/"sources"|"serial"|"page"|"valorised"|"gross"|"divisorDays"|"selected"|"weightedMonthly"/);
+ assert.deepEqual(r,before);assert.equal(estimatePdfComparison(r,a).status,'unavailable');assert.throws(()=>privateMakFill(r,a));assert.throws(()=>privateModeComparison(r,a));
+});
+test('projection requires issued exact research scopes and refuses unsupported careers',()=>{
+ const r=get(layout()),a=accepted(r);
+ for(const bad of [empty,structuredClone(a),{confirmations:a.confirmations.slice(1)},accepted(get(layout()))])assert.equal(project(r,bad),undefined);
+ for(const serial of [93,8]){
+  const l=layout();l.earnings.find(e=>e.serial===serial).regular=null;
+  assert.deepEqual(privateCooperativeProjection(get(l)),{status:'unavailable'});
+ }
+ assert.deepEqual(privateCooperativeProjection(get(career())),{status:'unavailable'});
+ const l=layout();l.serviceStatements[0].days++;assert.deepEqual(privateCooperativeProjection(get(l)),{status:'unavailable'});
+});
+test('conditional projection preserves separate modes and does not change ordinary diagnostics',()=>{
+ const l=layout(),w=wage(1996,{serial:97,category:'primary-company-member',regular:null,contributionBase:915000});
+ l.earnings.push(w);l.insurance.push(insurance(w,{category:w.category}));reconcile(l);
+ const r=get(l),coverage=coverageAudit(r),compatibility=cooperativeCompatibilityAudit(r),sensitivity=privateCooperativeSensitivity(r),p=privateCooperativeProjection(r);
+ assert.equal(p.status,'conditional-research-projection');assert.ok(p.detailed.lowestTested.monthlyPension>p.simplified.lowestTested.monthlyPension);
+ assert.deepEqual(coverageAudit(r),coverage);assert.deepEqual(cooperativeCompatibilityAudit(r),compatibility);assert.deepEqual(privateCooperativeSensitivity(r),sensitivity);
 });

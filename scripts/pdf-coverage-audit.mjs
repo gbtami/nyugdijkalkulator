@@ -1,3 +1,4 @@
+import {cooperativeConditionalProjection} from '../dist/pdf/cooperative-conditional-projection.js';
 import {cooperativeDivisorEvidence} from '../dist/pdf/cooperative-divisor-evidence.js';
 import {cooperativeAnnualReferences} from '../dist/pdf/cooperative-career-references.js';
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
@@ -95,6 +96,13 @@ function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false
       }
     }
     return {status:'research-only',ordinaryCoverage:summary,annual,combinedStatus};
+  }
+  if(privateSensitivity==='cooperative-projection') {
+    // Same hypothetical scoped research acceptance as sensitivity. Not actual
+    // applicant confirmation, and never an input to ordinary preparation.
+    const scopes=combinedCooperativeCareerScopes(review,{confirmations});
+    const projection=scopes&&cooperativeConditionalProjection(review,{confirmations:[...confirmations,...scopes.map(s=>confirmPreparationAssumption(review,s))]});
+    return projection?{...projection,acceptance:'local-hypothetical-research-only'}:{status:'unavailable'};
   }
   if(privateSensitivity==='cooperative') {
     // Explicit hypothetical experiment: zero and thirty assumed excluded
@@ -205,4 +213,9 @@ export function privateCooperativeSensitivity(review) {
 // Local compatibility check; only fixed status codes and annual availability.
 export function cooperativeCompatibilityAudit(review) {
   return runCoverageAudit(review,false,'cooperative-compatibility');
+}
+
+// Private projection of the special-period zero-exclusion research subset.
+export function privateCooperativeProjection(review) {
+  return runCoverageAudit(review,false,'cooperative-projection');
 }

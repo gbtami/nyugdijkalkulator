@@ -1408,3 +1408,10 @@ compatibility inventory distinguishes blank, zero and absence indicators;
 none establishes a complete excluded-day count. Tny's final 365/12 formula
 also limits the interpretation of the Phase 376 weighted-month counterfactual.
 See AGRICULTURAL-COOPERATIVE Phase 377. No new preparation or release approval.
+
+Phase 378 **conditional cooperative research projection (D/U unchanged)**:
+projects the existing special-period/zero-exclusion subset under the exact
+existing research scopes, retaining general 365/12 conversion and all other
+career qualifications. No new legal rule, default divisor or supported
+preparation. See AGRICULTURAL-COOPERATIVE Phase 378 and the effective-date
+checkpoints in Phases 374–377. Local synthetic tests are software checks only.
