@@ -279,6 +279,14 @@ Phase 378 adds an explicit private conditional cooperative projection contract
 and local opt-in diagnostic. It exposes the existing special-period,
 zero-exclusion subset, with assumptions and qualifications and no selected
 amount. Ordinary preparation, public UI and release gates are unchanged.
-Next review how to present conditional research distinctly from supported
-estimates, including the remaining other-work payment-year uncertainty; no
-historical source reconstruction is required of applicants.
+Phase 379 exposes the cooperative projection in a separately accepted local
+PDF research panel, following the already implemented Phase 364 other-work
+panel. Both modes show only tested endpoints and spread, with all retained
+qualifications. No selected pension, later earnings or MÁK export; resetting
+or changing the review discards consent. The authentic cooperative history
+can now reach a local research projection alongside the three previously
+covered authentic histories. Track practical conditional coverage separately
+from supported estimates. No further historical source reconstruction is
+required of applicants; legal and release gates are unchanged. Next verify
+the actual browser presentation and four-document practical coverage before
+reviewing release readiness.

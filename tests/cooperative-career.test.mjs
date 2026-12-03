@@ -1,7 +1,7 @@
 import {cooperativeConditionalProjection as project} from '../dist/pdf/cooperative-conditional-projection.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {get,career,wage,insurance} from './pdf-estimate-fixtures.mjs';
+import {get,career,wage,insurance,renderPreview,previewText,previewFind,PreviewElement} from './pdf-estimate-fixtures.mjs';
 import {combinedCooperativeCareerScopes as scopes,combinedCooperativeCareerReferences as evaluate,estimatePdfComparison,prepareSimplifiedPdf} from '../dist/pdf/simplified-estimate.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
 import {privateCooperativeSensitivity,privateCooperativeProjection,coverageAudit,residualBlockerAudit,cooperativeCompatibilityAudit} from '../scripts/pdf-coverage-audit.mjs';
@@ -239,4 +239,42 @@ test('conditional projection preserves separate modes and does not change ordina
  const r=get(l),coverage=coverageAudit(r),compatibility=cooperativeCompatibilityAudit(r),sensitivity=privateCooperativeSensitivity(r),p=privateCooperativeProjection(r);
  assert.equal(p.status,'conditional-research-projection');assert.ok(p.detailed.lowestTested.monthlyPension>p.simplified.lowestTested.monthlyPension);
  assert.deepEqual(coverageAudit(r),coverage);assert.deepEqual(cooperativeCompatibilityAudit(r),compatibility);assert.deepEqual(privateCooperativeSensitivity(r),sensitivity);
+});
+
+test('phase 379 offer hides research amounts until explicit acceptance, shows endpoints and resets',async()=>{
+ const r=get(layout()),before=structuredClone(r),p=project(r,accepted(r)),view=await renderPreview(r);
+ const offer=previewFind(view,n=>n.className==='pdf-cooperative-research-offer');assert.ok(offer);
+ assert.match(previewText(offer),/nulla kizárt osztónapot/);assert.match(previewText(offer),/nem jogi alsó és felső határ/);
+ assert.match(previewText(offer),/30 kizárt napot/);assert.match(previewText(offer),/10,2%/);
+ assert.doesNotMatch(previewText(offer),/Ft\/hó/);
+ assert.equal(previewFind(view,n=>n.className==='pdf-cooperative-research-result'),undefined);
+ const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+ try {
+  previewFind(offer,n=>n.tag==='button').click();const next=view.replacement;
+  const result=previewFind(next,n=>n.className==='pdf-cooperative-research-result');assert.ok(result);
+  assert.match(previewText(result),/nem teljes nyugdíjbecslés/);assert.match(previewText(result),/8 tesztelt változat/);
+  for(const mode of ['simplified','detailed'])for(const amount of [p[mode].lowestTested.monthlyPension,p[mode].highestTested.monthlyPension,p[mode].spread])assert.ok(previewText(result).replace(/\s/g,'').includes(`${amount}Ft/hó`));
+  assert.equal(previewFind(next,n=>n.className==='pdf-estimate-comparison'),undefined);
+  assert.equal(previewFind(next,n=>n.className==='pdf-recent-employment'),undefined);
+  assert.equal(previewFind(next,n=>n.className==='pdf-cooperative-research-offer'),undefined);
+  previewFind(next,n=>n.tag==='button'&&n.textContent.includes('Vissza az automatikus')).click();
+  assert.equal(previewText(next.replacement),previewText(view));
+ } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+ assert.deepEqual(r,before);assert.equal(estimatePdfComparison(r).status,'unavailable');
+});
+test('phase 379 no result with missing or foreign scope, no offer for unsupported careers',async()=>{
+ const r=get(layout()),a=accepted(r);
+ for(const c of [[],a.confirmations.slice(1),structuredClone(a.confirmations),accepted(get(layout())).confirmations])assert.equal(previewFind(await renderPreview(r,c),n=>n.className==='pdf-cooperative-research-result'),undefined);
+ for(const mutate of [l=>l.serviceStatements[0].days++,l=>l.earnings.find(e=>e.serial===93).regular=null,l=>l.issues.push({page:1,code:'unanchored-cell'})]) {
+  const l=layout();mutate(l);const view=await renderPreview(get(l));
+  assert.equal(previewFind(view,n=>n.className==='pdf-cooperative-research-offer'),undefined);assert.equal(previewFind(view,n=>n.className==='pdf-cooperative-research-result'),undefined);
+ }
+});
+test('phase 379 offer and result preserve other-year missing earnings and explicit consent',async()=>{
+ const l=layout();l.insurance.push(insurance(wage(1996,{serial:999,start:'1996-01-01',end:'1996-01-31'})));reconcile(l);
+ const r=get(l),view=await renderPreview(r),offer=previewFind(view,n=>n.className==='pdf-cooperative-research-offer');assert.ok(offer);
+ assert.match(previewText(offer),/Hiányos kereseti adatok \(1996\)/);assert.match(previewText(offer),/A hiányzó kereset nem nulla/);
+ const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+ try {previewFind(offer,n=>n.tag==='button').click();const result=previewFind(view.replacement,n=>n.className==='pdf-cooperative-research-result');assert.ok(result);assert.match(previewText(result),/Hiányos kereseti adatok \(1996\)/);}
+ finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });

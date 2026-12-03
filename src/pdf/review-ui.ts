@@ -1,3 +1,4 @@
+import {cooperativeConditionalProjection} from './cooperative-conditional-projection.js';
 import {annualProposalInventory,type AnnualProposalInventory} from './preparation-proposals.js';
 import type {PooledMandateServiceTrace} from './mandate-composition.js';
 import {unidentifiedAbsenceRule} from './ordinary-absence.js';
@@ -8,7 +9,7 @@ import {divisorDraft,planDivisorDraft} from './divisor-draft.js';
 import {ordinaryBaseDraft,planOrdinaryDraft,jenyiSalaryDraft,planJenyiSalaryDraft} from './ordinary-draft.js';
 import { installSourceDialog } from './source-dialog.js';
 import { readPdfReview } from './browser-reader.js';
-import {baselineAuditRows, followingYearOtherWorkCareerScopes, followingYearOtherWorkCareerReferences, estimatePdfComparison, estimateSupplementedPdf, forecastPdf2027Sensitivity, type BaselineAssumption, type BaselineBlocker, type PdfResultQualifications, type ResultQualification} from './simplified-estimate.js';
+import {baselineAuditRows, combinedCooperativeCareerScopes, followingYearOtherWorkCareerScopes, followingYearOtherWorkCareerReferences, estimatePdfComparison, estimateSupplementedPdf, forecastPdf2027Sensitivity, type BaselineAssumption, type BaselineBlocker, type PdfResultQualifications, type ResultQualification} from './simplified-estimate.js';
 import type { RegistryReview, ReviewCode } from './annual-review.js';
 import { FormError, validStart, type FormFields, type RowFields } from '../form-data.js';
 import { hasEnteredValues, PrefillSession, type YearStatus } from './prefill.js';
@@ -201,6 +202,44 @@ function renderResultQualifications(q:PdfResultQualifications,mode:'simplified'|
   panel.append(el('p',q.history==='reported-history-only'?'Csak a nyilvántartott adatok alapján.':'A nyilvántartott adatok és a megadott későbbi béridőszakok alapján.'));
   if(q.uncoveredAfterStatementDays!==null&&q.uncoveredAfterStatementDays>0)panel.append(el('p',`A dokumentum vége után ${number.format(q.uncoveredAfterStatementDays)} nap nincs lefedve; erre nem számolunk keresetet vagy szolgálati időt.`));
   return panel;
+}
+
+type CooperativeProjection=NonNullable<ReturnType<typeof cooperativeConditionalProjection>>;
+const cooperativeResearchExplanation='A közölt szövetkezeti kereseteket teljes, beszámítható adóköteles keresetnek feltételezzük. Az elismert szolgálati idő megmarad. A szövetkezeti időszakokra nulla kizárt osztónapot feltételezünk; ez nem igazolt tény, a 10 órás munkanapokból nem vezethető le. 1993 előtt a különleges 30 napos adószámítási változatot használjuk (a pontos értelmezés nem igazolt), a végső havi átlagnál a 365/12 szorzót. A járulékbesorolás és a tényleges plafonelszámolás nem igazolt.';
+const cooperativeRangeExplanation='A legkisebb és legnagyobb tesztelt összeg nem jogi alsó és felső határ; a tényleges nyugdíj mindkettőtől eltérhet. Nem választjuk ki a magasabb összeget. A későbbi keresetek hozzáadása és a MÁK-export ebben a kutatási változatban nem támogatott.';
+const cooperativeModelLabels:Record<string,string>={
+  mixedTaxPeriod:'10%-os levonási feltételezés, vegyes különleges adóidőszak',
+  'pensionOnly/thirtyDay':'10%-os levonás, különleges adóidőszak',
+  'pensionAndWorker/thirtyDay':'10,2%-os levonás, különleges adóidőszak',
+  'pensionHealth/thirtyDay':'10%-os levonás, különleges adóidőszak',
+  'pensionHealthAndWorker/thirtyDay':'11%-os levonás, különleges adóidőszak',
+  pensionHealth:'10% szövetkezeti, 11% munkaviszonyi levonás',
+  pensionHealthAndWorker:'11%-os levonás',
+  uniformWorkerLevy:'11% az összes közölt keresetre',
+  cooperativeLevyExemptMinimumAllocation:'10% a feltételezett legkisebb szövetkezeti részre, 11% a fennmaradó részre',
+  cooperativeLevyExemptMaximumAllocation:'10% a feltételezett legnagyobb szövetkezeti részre, 11% a fennmaradó részre',
+};
+function cooperativeQualifications(p:CooperativeProjection):PdfResultQualifications {
+  const q=p.qualifications,flags:ResultQualification[]=['conditional-assumptions'];
+  if(q.missingEarningsYears.length)flags.push('known-earnings-only');
+  if(q.benefitContinuityYears.length)flags.push('unverified-benefit-continuity');
+  if(q.incompleteBenefitYears.length)flags.push('incomplete-benefit-evidence');
+  if(q.benefitEfo)flags.push('unverified-benefit-efo-divisor');
+  if(q.deferredBenefitYears.length)flags.push('deferred-favourable-calculation');
+  return {history:q.history,uncoveredAfterStatementDays:q.uncoveredAfterStatementDays,missingEarningsYears:q.missingEarningsYears,
+    benefitYears:q.deferredBenefitYears,benefitContinuityYears:q.benefitContinuityYears,incompleteBenefitYears:q.incompleteBenefitYears,simplified:flags,detailed:flags};
+}
+function cooperativeDisclosure(p:CooperativeProjection):HTMLElement {
+  const details=el('div');details.append(el('p',`Érintett szövetkezeti évek: ${p.cooperativeYears.join(', ')}.`),el('p',cooperativeResearchExplanation));
+  const years=p.cooperativeYears;
+  if(years.some(y=>y<=1990))details.append(el('p','1988–1990 érintett évei: 10%-os levonást feltételezünk, a szövetkezeti és munkabért együtt adóztatjuk.'));
+  if(years.includes(1991))details.append(el('p','1991: 10% és 10,2% levonási változat.'));
+  if(years.includes(1992))details.append(el('p','1992: 10% és 11% levonási változat, az év közbeni járulékváltozással.'));
+  if(years.includes(1993))details.append(el('p','1993: 10% vagy 11% szövetkezeti levonás, 11% munkaviszonyi levonás. Összesített JENYI-keresetnél az összeg feltételezett megoszlásának két szélső változatát és az egységes 11%-ot vizsgáljuk; a tényleges megoszlást nem ismerjük.'));
+  details.append(el('p',cooperativeRangeExplanation),renderResultQualifications(cooperativeQualifications(p),'simplified'));
+  const assumptions=el('details');assumptions.append(el('summary','A kutatási számítás további feltételezései'));
+  const list=el('ul');for(const a of p.assumptions.otherPreparationAssumptions)list.append(el('li',baselineAssumptions[a]));assumptions.append(list);details.append(assumptions);
+  return details;
 }
 
 export function renderBaseline(review:RegistryReview,confirmedComponents:readonly AssumptionConfirmation[]=[]):HTMLElement {
@@ -552,6 +591,41 @@ export function renderBaseline(review:RegistryReview,confirmedComponents:readonl
           if(hypothetical.missingEarningsYears.length)offer.append(el('p','A hiányzó kereset nem tekinthető nullának; csak az ismert keresetekkel számolunk.'));
           if(hypothetical.deferredBenefitYears.length)offer.append(el('p','Az ellátások kedvezőbb beszámítása mindkét változatban elmarad.'));
           offer.append(renderResultQualifications(hypothetical.qualifications,'simplified'),renderResearchAssumptions(hypothetical),el('p','A gombra kattintva elfogadja a felsorolt feltételezéseket, beleértve a 2010. és 2011. évi forrássorokat érintő külön megerősítéseket. Csak helyi kutatási eredmény készül.'),button('Két kutatási változat kiszámítása',()=>showScenario(selected())));section.append(offer);
+        }
+      }
+    }
+    // Phase 379: distinct research projection, never an ordinary estimate.
+    if(unavailable.length&&estimate.blockers.every(b=>b==='unresolved-years')) {
+      const projection=cooperativeConditionalProjection(review,acceptance);
+      if(projection) {
+        const panel=el('div');panel.className='pdf-cooperative-research-result';
+        panel.append(el('h4','Mezőgazdasági szövetkezet – kutatási számítás, nem teljes nyugdíjbecslés'),cooperativeDisclosure(projection),
+          el('p',`${projection.evaluatedCount} tesztelt változat.`));
+        for(const [label,range] of [['Egyszerűsített kutatási változat',projection.simplified],['Részletes kutatási változat',projection.detailed]] as const) {
+          panel.append(el('h5',label),el('p',`Legkisebb tesztelt összeg: ${number.format(range.lowestTested.monthlyPension)} Ft/hó; legnagyobb tesztelt összeg: ${number.format(range.highestTested.monthlyPension)} Ft/hó. Eltérés: ${number.format(range.spread)} Ft/hó.`));
+          const endpoints=el('details');endpoints.append(el('summary','A két tesztelt végpont feltételezései'));
+          for(const [name,endpoint] of [['Legkisebb',range.lowestTested],['Legnagyobb',range.highestTested]] as const) {
+            endpoints.append(el('p',name));const list=el('ul');for(const {year,model} of endpoint.hypotheses)list.append(el('li',`${year}: ${cooperativeModelLabels[model]??model}`));endpoints.append(list);
+          }panel.append(endpoints);
+        }
+        section.append(panel);
+      } else {
+        const cooperativeYears=unavailable.filter(y=>review.years.find(e=>e.year===y)?.issues.includes('agricultural-cooperative-unresolved'));
+        const otherYears=unavailable.filter(y=>!cooperativeYears.includes(y));
+        if(cooperativeYears.length>=2&&otherYears.every(y=>availableOffers.has(y))) {
+          // Preflight tokens stay local to the feasibility check. Issue fresh
+          // review-bound tokens for the disclosed scopes only on user click.
+          const otherScopes=otherYears.flatMap(y=>availableOffers.get(y)!.scopes);
+          const selectedOther=()=>[...confirmedComponents,...otherScopes.map(s=>confirmPreparationAssumption(review,s))];
+          const preflight=selectedOther();
+          const scopes=combinedCooperativeCareerScopes(review,{confirmations:preflight});
+          const hypothetical=scopes&&cooperativeConditionalProjection(review,{confirmations:[...preflight,...scopes.map(s=>confirmPreparationAssumption(review,s))]});
+          if(hypothetical&&scopes) {
+            const offer=el('div');offer.className='pdf-cooperative-research-offer';
+            offer.append(el('h4','Mezőgazdasági szövetkezet – feltételes kutatási számítás elérhető'),cooperativeDisclosure(hypothetical));
+            const items=el('ul');for(const y of otherYears)items.append(el('li',`${y}: ${availableOffers.get(y)!.explanation}`));offer.append(items);
+            offer.append(el('p','A gombra kattintva elfogadja a felsorolt, az érintett forrássorokra vonatkozó kutatási feltételezéseket. A belső érzékenységi teszt a naptári adóidőszakot és a feltételezett 30 kizárt napot is vizsgálja; ezek nem részei a megjelenített eredménynek. Csak helyi kutatási eredmény készül.'),button('Szövetkezeti kutatási változatok kiszámítása',()=>showScenario([...selectedOther(),...scopes.map(s=>confirmPreparationAssumption(review,s))])));section.append(offer);
+          }
         }
       }
     }

@@ -1415,3 +1415,11 @@ existing research scopes, retaining general 365/12 conversion and all other
 career qualifications. No new legal rule, default divisor or supported
 preparation. See AGRICULTURAL-COOPERATIVE Phase 378 and the effective-date
 checkpoints in Phases 374–377. Local synthetic tests are software checks only.
+
+Phase 379 **local cooperative research presentation (D/U unchanged)**:
+exposes the Phase 378 conditional projection after separately disclosed
+source-scoped acceptance, without selecting a pension or promoting any
+hypothesis to supported preparation. Tested endpoints are not legal bounds.
+All prior qualifications and legal/release gates remain in force. See
+AGRICULTURAL-COOPERATIVE Phase 379. The earlier Phase 364 other-work research
+presentation remains complete and unchanged.

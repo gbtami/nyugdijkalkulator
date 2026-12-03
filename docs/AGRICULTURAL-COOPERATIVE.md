@@ -1582,3 +1582,25 @@ consent. It prints private monthly amounts only on explicit request; ordinary
 and compatibility diagnostics are unchanged. Keep output local. Public UI,
 release and legal evidence status are unchanged. No request for historical
 payroll reconstruction or administrative publications.
+
+## Phase 379 — Local conditional projection panel
+
+Reuse the Phase 378 projection in the existing PDF review UI. The offer
+is available only if every other blocked year can be prepared through its
+existing disclosed annual offer and the full cooperative projection passes
+all existing gates. Hypothetical preflight confirmations are discarded;
+explicit local acceptance issues fresh review-bound, source-scoped
+confirmations. Disclose the special tax-period candidate, zero-exclusion
+hypothesis, year-specific deduction alternatives, unverified ceiling and
+JENYI allocation, internal stress references and other-year assumptions.
+Preserve missing-earnings, benefit continuity, incomplete benefit evidence,
+EFO divisor, deferred favourable calculation and statement-end qualifications.
+
+Display the lowest and highest tested monthly amounts and spread separately
+for both modes, with year/model descriptions of endpoint hypotheses. These
+are not legal bounds, a selected pension or supported estimates. Ordinary
+preparation remains withheld; no new prepared rows, later earnings or MÁK
+export. Reset removes the research result and all confirmations, and a new
+review cannot reuse old confirmations. The Phase 364 other-work panel is
+unchanged. All calculation and evidence rules remain unchanged. The public
+panel is local to the browser; it does not transmit the source or results.
