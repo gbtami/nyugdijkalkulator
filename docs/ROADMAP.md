@@ -256,3 +256,11 @@ inputs. Prioritize original ONYF reporting instructions, current-award
 special tax/averaging arithmetic, and evidence for divisor exclusions before
 promoting any scenario. No sensitivity threshold waives a release gate. See
 [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).
+
+Phase 375 locates a potential physical source for the June 1996 ONYF special
+issue and records retrieval details. Independent scaled-bracket arithmetic
+checks preserve the existing research model; they are not an authority
+oracle. Confirm the special issue and recover its instructions before further
+source-mapping claims; request independent current-award cooperative averaging
+examples. No preparation or release changes. See
+[AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).

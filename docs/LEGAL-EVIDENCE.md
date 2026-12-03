@@ -1380,3 +1380,12 @@ Keep historical references research-only; user consent and small sensitivity
 spreads cannot resolve unverified law or missing source facts. See
 [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md) Phase 374. No active
 preparation or release gate changes.
+
+Phase 375 **cooperative reporting provenance and arithmetic audit (D/U unchanged)**:
+1995 XII §22 and 174/1995 Korm. §38 establish the retrospective reporting
+obligation and ONYF form authority, not the original field semantics. A physical
+listing of the 1996 volume plus special issue is a retrieval lead only. The
+special tax reference is independently checked as arithmetic, not validated
+as an award formula. Original instructions, modern field mapping, final
+mixed-career averaging and divisor evidence remain unresolved. See
+[AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md) Phase 375.

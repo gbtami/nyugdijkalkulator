@@ -1369,3 +1369,66 @@ four-year example counts are respectively 64, 8 and 64 (96, 12 and 96 for the
 aggregate JENYI variant); coverage rejections are counted per projection.
 The compatibility audit remains amount-free and unchanged. Financial output
 is private; no real records or amounts in regression fixtures or the repo.
+
+## Phase 375 — Original reporting-source retrieval and monthly arithmetic audit
+
+The original ONYF 3516-30 completion instructions are still not in hand.
+The 2026-12-03 search for the exact form number, title and 8892 program
+reconfirmed the secondary [Kiss article, section 3.1](https://ado.hu/tb-nyugdij/a-nyugdijbiztositasi-adatszolgaltatas/).
+The legal provenance is [1995 XII §22](https://mkogy.jogtar.hu/jogszabaly?docid=99500012.TV)
+(inserting T. 120/A), and [174/1995 Korm. §§38,39(1)](https://njt.jog.gov.hu/jogszabaly/1995-174-20-22)
+(inserting R. 464(4), applicable from 1996-01-01). The latter delegates the
+form and magnetic-media specifications to ONYF; the statute/decree do not
+supply the field instructions. The reporting obligation concerns retrospective
+1988-01-01 through 1992-02-29 data, not a new earnings regime in 1996.
+
+A physical-source lead is the [Antikvárium listing, item 508734](https://www.antikvarium.hu/konyv/dr-bartucz-sandor-tarsadalombiztositasi-kozlony-1996-januar-december-kulonszam-508734-0),
+Társadalombiztosítási Közlöny 1996, XXXIII, Infoprint, 354 pages, described
+as the year's issues plus an ONYF special issue. Its special issue's month
+and contents have NOT been inspected. Confirm the June issue and form before
+buying or requesting a scan. Alternatively [OSZK reproduction service](https://oszk.hu/masolatkeszites)
+and [interlibrary document supply](https://oszk.hu/konyvtarkozi_dokumentumellatas)
+are retrieval routes, not verified holdings of this exact issue. Request the
+June 1996 special issue, ONYF 3516-30, the completion instructions and relevant
+8892 field descriptions. Record the cover, issue date, page numbers and
+provenance; do not commit scans or any person's historical records.
+
+Questions for the original source: does reported regular remuneration include
+credited-workday imputation, what is the separation of taxable and exempt
+components, are no-work days recorded in calendar days or workday units,
+which absence categories are omitted, and does a blank field mean zero or
+unknown? Even original form instructions alone cannot prove how the modern
+extract maps or omits those fields for an individual. No source recovery or
+legal evidence promotion is claimed.
+
+### Monthly arithmetic and limits of the current experiment
+
+Rechecked the original [Vhr .0 §17(2)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.0),
+[248/2003 Korm. §6](https://njt.jog.gov.hu/jogszabaly/2003-248-20-22)
+(effective 2004-01-01, see Phase 202), and [Vhr .101 §§15–17](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101).
+The original provision specified tax calculation; the replacement expressly
+addresses monthly earnings too and limits the service, divisor and coverage
+day counts to membership duration. It does not specify intermediate rounding,
+a cap of twelve tax months, or a mixed-career weighting formula. Under the
+existing fractional-month hypothesis, with contribution-reduced income R and
+recognised service S, monthly income is 30R/S and annualised income 360R/S.
+Scaling annual tax back by S/360 is algebraically equivalent (before rounding)
+to applying the annual bracket thresholds and fixed reductions scaled by S/360
+to the reported period income. The ordinary calendar comparator and mixed-year
+fraction are still research hypotheses. For 365 and 366 days the candidate has
+12+5/30 and 12+6/30 months respectively; do not silently cap these or replace
+the actual divisor with 360. Vhr 16(1)'s general career average uses 365/12
+rather than 30; the relation to the special monthly rule needs independent
+validation, including mixed histories. The existing career matrix uses the
+general engine; it does not establish that composition as the correct law.
+
+New synthetic tests independently compute tax on scaled bracket thresholds
+for the 1991 and 1992 candidates across the full service-day domain, including
+fractional months and leap year. They compare with the current staged rounding
+within one HUF for the tested amounts, and verify that changing divisor days
+alone does not change the service-based candidate. These are arithmetic
+checks of a hypothesis, not authority oracle results or a legal rounding rule.
+The absence of original reporting/award evidence still prevents a defensible
+zero-exclusion fallback. Full recognition is compatible with credited absences;
+no unique excluded day count can be recovered from aggregate workday units.
+No runtime code, preparation policy, release gate or sensitivity matrix changes.
