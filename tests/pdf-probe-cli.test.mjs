@@ -48,3 +48,10 @@ test('residual blocker CLI requires one path and does not echo private paths',()
   failure(['--residual-blockers','FICTIONAL_PRIVATE_missing.pdf'],'file lookup');
   failure(['--residual-blockers','FICTIONAL_PRIVATE_one.pdf','FICTIONAL_PRIVATE_two.pdf'],'arguments');
 });
+
+test('private attribution sensitivity CLI requires one path and rejects obsolete flags',()=>{
+  failure(['--other-work-sensitivity'],'arguments');
+  failure(['--other-work-sensitivity','FICTIONAL_PRIVATE_missing.pdf'],'file lookup');
+  failure(['--other-work-sensitivity','FICTIONAL_PRIVATE_one.pdf','FICTIONAL_PRIVATE_two.pdf'],'arguments');
+  failure(['--other-work-sensitivity','--confirm-years=2010','FICTIONAL_PRIVATE.pdf'],'arguments');
+});

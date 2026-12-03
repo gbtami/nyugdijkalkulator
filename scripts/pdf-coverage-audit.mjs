@@ -2,7 +2,7 @@ import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
 // Local development coverage audit, not a financial export or approval to
 // accept assumptions. Evaluate the existing engine without changing its inputs.
-import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
+import {estimatePdfComparison,followingYearOtherWorkCareerScopes,followingYearOtherWorkCareerReferences} from '../dist/pdf/simplified-estimate.js';
 import {unavailableYearDetails} from '../dist/pdf/probe-details.js';
 import {historicalBenefitResidualChecks} from '../dist/pdf/historical-benefit-probe.js';
 import {historicalCooperativeResidualChecks} from '../dist/pdf/historical-cooperative-probe.js';
@@ -36,7 +36,7 @@ function summarize(estimate) {
   };
 }
 
-function runCoverageAudit(review,includeResidualDetails) {
+function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false) {
   const automatic=estimatePdfComparison(review);
   const unavailable=automatic.years.filter(y=>y.status==='unavailable').map(y=>y.year);
   // This is a hypothetical engine run, not acceptance by an applicant. Only
@@ -61,15 +61,35 @@ function runCoverageAudit(review,includeResidualDetails) {
   const conditional=unavailable.length?estimatePdfComparison(review,{confirmations}):automatic;
   const summary={automatic:summarize(automatic),allExistingScenarios:summarize(conditional),
     newlyPreparedYearCount:unavailable.length-conditional.years.filter(y=>y.status==='unavailable').length};
+  // Hypothetical local investigation only. Preserve the ordinary coverage
+  // acceptance policy and issue additional tokens only for the research run.
+  const careerReference=()=>{
+    const scopes=followingYearOtherWorkCareerScopes(review);
+    if(!scopes)return;
+    return followingYearOtherWorkCareerReferences(review,{confirmations:[...confirmations,...scopes.map(s=>confirmPreparationAssumption(review,s))]});
+  };
+  if(privateSensitivity) {
+    const result=careerReference();
+    if(!result)return {status:'unavailable'};
+    const amounts=({reportedYear,paymentYear,difference})=>({reportedYear,paymentYear,difference});
+    return {status:result.status,simplified:amounts(result.simplified),detailed:amounts(result.detailed),
+      paymentDate:result.paymentDate,incomeYear:result.incomeYear,ceilingHypothesis:result.ceilingHypothesis,
+      deferredBenefitComparison:result.deferredBenefitYears.length>0,missingEarnings:result.missingEarningsYears.length>0,
+      history:result.history};
+  }
   if(!includeResidualDetails)return summary;
   return {...summary,residualYears:unavailableYearDetails(review,conditional.years).map(year=>{
     const checks=otherWork2010ResidualChecks(review,year.year);
     const allocation=checks?.followingYearPaymentResearchAvailable?followingYearOtherWorkAllocationReferences(
       review,review.years.find(e=>e.year===year.year),conditional.years.find(e=>e.year===year.year+1)):undefined;
+    const career=allocation?careerReference():undefined;
+    const direction=x=>x.difference===0?'equal':x.difference>0?'payment-year-higher':'reported-year-higher';
     const timingChecks=checks?.followingYearPaymentResearchAvailable?{...checks,
       incomeYearAllocationResearchAvailable:!!allocation,
       receivingYearPreparation:allocation?.receivingYearStatus??'not-supported',
-      allocationCeilingHypothesis:allocation?.ceilingHypothesis??'not-established'}:checks;
+      allocationCeilingHypothesis:allocation?.ceilingHypothesis??'not-established',
+      wholeCareerResearchAvailable:!!career,
+      ...(career?{wholeCareerSimplifiedEffect:direction(career.simplified),wholeCareerDetailedEffect:direction(career.detailed)}:{})}:checks;
     const efoBenefit=efoBenefitResidualChecks(review,year.year);
     const cooperative=historicalCooperativeResidualChecks(review,year.year);
     const benefits=historicalBenefitResidualChecks(review,year.year);
@@ -90,4 +110,10 @@ export function coverageAudit(review) {
 // second selection policy or an automatic probe filtered by year number.
 export function residualBlockerAudit(review) {
   return runCoverageAudit(review,true);
+}
+
+// Explicit private local output: only final amounts, never annual amounts,
+// source identifiers or a MÁK form expression. Not an ordinary estimate.
+export function privateOtherWorkSensitivity(review) {
+  return runCoverageAudit(review,false,true);
 }

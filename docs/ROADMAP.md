@@ -143,10 +143,13 @@ divisor hypothesis (see [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md)). Its
 availability is not a completed favourable calculation. Verify its local
 coverage separately from legally supported estimates.
 
-Phase 361 adds an inactive cross-year other-work research draft and two
-reported-year deduction references. Confirm draft availability locally;
-research payment/annual-income and ceiling attribution before considering
-conditional integration. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
+Phases 361–363 add inactive cross-year other-work research references,
+including a whole-career sensitivity comparison for the two possible income
+years. Verify the amount-free availability locally and inspect the private
+sensitivity locally if useful. Neither allocation is an active estimate;
+actual payment timing, annual-income attribution and ceiling settlement
+remain unverified. Assess these limitations before any conditional
+integration. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
 
 Before assessing v0.2.0 as a **development preview**:
 

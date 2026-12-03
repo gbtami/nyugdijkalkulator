@@ -755,3 +755,39 @@ and reports only availability, receiving preparation status and the fixed
 ceiling hypothesis. The actual payment, income year and ceiling attribution
 remain unestablished. No new confirmation or active calculation path, no
 authentic financial values, no promotion of evidence or release gates.
+
+### Phase 363 — whole-career income attribution sensitivity (research only)
+
+`followingYearOtherWorkCareerScopes()` and
+`followingYearOtherWorkCareerReferences()` extend the Phase 362 comparison
+without promoting either allocation into the active estimate. In addition to
+the Phase 361 research scopes, the complete receiving-year source set must
+be independently confirmed for `other-work-income-year-allocation-research`.
+Any ordinary conditional preparation (including the receiving year's mixed
+regime) still needs its own issued scopes. The existing engine must have only
+the 2010 unresolved annual blocker before the research-only preparation can
+run. Other unresolved years, invalid layout or service, insufficient coverage,
+and invalid refined calculations prevent the complete comparison.
+
+The shared preparation and pension calculation retain the recognised and
+amount-specific service, all original annual earning days and the existing
+other-year inputs. In each mode only the two annual valorised totals are
+replaced with the corresponding Phase 362 references; then the same pension
+amount function computes the final monthly amount. In the detailed research
+mode the receiving year and other unaffected years retain their existing
+conditional refinements. The 2010 contribution hypothesis is shared by both
+research modes. No supplementary earnings, new ceiling settlement, income
+reclassification, duplicate payment or extra service is inferred. Any
+benefit choice is deferred in both modes and a known-earnings-only history
+remains incomplete. All other preparation assumptions remain in force.
+
+The explicit local `--other-work-sensitivity` probe uses hypothetical scopes
+with the existing coverage selection policy and prints only the two final
+amounts and signed difference per mode, with a privacy warning. Ordinary
+coverage and active estimate/export eligibility are unchanged. The residual
+projection reports only availability and the direction of the difference.
+No external service is contacted. These are two sensitivity references, not
+upper/lower bounds on the legal pension or independent estimates. The actual
+payment date, pension income year and historical ceiling settlement remain
+unverified; Phase 361–362 sources and effective-date limitations remain
+controlling. No new statutory evidence or release approval is asserted.

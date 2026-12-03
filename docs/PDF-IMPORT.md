@@ -439,3 +439,28 @@ outcomes. None of the mismatch cases authorizes preparation. No authentic
 observations are committed. The Phase 289 corroboration requirement remains
 unchanged pending evidence of the actual reported field and regime. No new
 legal research, deduction rate, public release approval or evidence promotion.
+
+### Phase 363 — Private whole-career contractual timing sensitivity
+
+The residual probe's `otherWork2010Checks` can report
+`wholeCareerResearchAvailable` and, when available, the amount-free
+`wholeCareerSimplifiedEffect` / `wholeCareerDetailedEffect` directions.
+This does not change the ordinary coverage summary or unblock the estimate.
+For explicit private numerical investigation only, run:
+
+```sh
+npm run --silent pdf:probe -- --other-work-sensitivity /absolute/path/to/document.pdf
+```
+
+This mode hypothetically accepts the existing coverage scenarios and the
+separate research scopes. It prints only the final monthly HUF amounts for
+reported-year and payment-year allocation and their signed difference,
+separately for the simplified-style and detailed-style research references.
+It does not print annual amounts, service data or source identifiers. Both
+references use the hypothetical following-year contribution deduction and
+hold the source-year ceiling assumption fixed. Neither is a legally verified
+estimate or guaranteed bound. Other assumptions, incomplete earnings,
+deferred benefit decisions and the reported-history-only limitation remain.
+Keep the output local and out of shared logs, support requests and Git. An
+unavailable sensitivity emits no pension amounts. Private MÁK export and the
+ordinary comparison API remain restricted. See CONTRACTUAL-ELIGIBILITY.md.

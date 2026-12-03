@@ -27,3 +27,11 @@ separate privacy review, lawful basis, retention and deletion policy, secure
 transfer and informed agreement. Prefer the amount-free blocked-year probe.
 
 The optional standalone Go launcher embeds only the static browser build and license notices, uses a dynamically allocated IPv4 loopback port, and serves files with restrictive response CSP (including workers), no-store, no-referrer and nosniff headers. It rejects foreign hosts, cross-site requests, query strings, request bodies and non-GET/HEAD methods; it has no upload route, file-system serving or request logging. It does not read the user's PDF. These safeguards do not replace the real-browser privacy audit, protect against browser extensions or establish secure erasure. See [launcher documentation](../release_make/README.md). The existing release gates remain in force.
+
+The explicit developer `pdf:probe -- --other-work-sensitivity` mode prints
+private final monthly research amounts (and differences) only, under
+hypothetical existing conditional and contractual timing assumptions. It
+neither exports annual source data nor contacts an external service. Keep
+its output local and do not share, log or commit it. The default, coverage
+and residual diagnostics remain amount-free. No new public-use approval is
+implied.

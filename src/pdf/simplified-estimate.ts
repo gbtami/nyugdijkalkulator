@@ -1,3 +1,4 @@
+import {followingYearOtherWorkNettingReferences,followingYearOtherWorkAllocationReferences} from './other-work-payment-year-reference.js';
 import {annualProposalInventory} from './preparation-proposals.js';
 import type {AnnualPreparationProposal} from './preparation-proposals.js';
 import type {MissingEarningsEvidence} from './missing-earnings.js';
@@ -7,7 +8,7 @@ import type {MixedRegimeTrace} from './mixed-regime-composition.js';
 import {composedMandateServiceReduction,type ComposedMandateTrace} from './mandate-composition.js';
 import type {ComposedEfoTrace} from './efo-composition.js';
 import type {AbsenceFailure} from './ordinary-absence.js';
-import {missingPreparationAssumptions,type PreparationAcceptance} from './preparation-contracts.js';
+import {annualSourceRefs,preparationScopeValid,missingPreparationAssumptions,type PreparationAcceptance} from './preparation-contracts.js';
 import type {ComposedCooperativeTrace} from './cooperative-scenario.js';
 import type {ComposedEkhoTrace} from './ekho-composition.js';
 import {forecast2027,forecastSensitivityRates,type ForecastScenario,type ForecastAnnual} from './retirement-forecast.js';
@@ -28,7 +29,7 @@ import {compareAssumedBenefit} from '../favourable.js';
 import {benefitBaseline,historicalBenefitOnly,type BenefitBaselineTrace} from './benefit-baseline.js';
 import {calculateEstimates, type DetailedYearPlan} from '../estimates.js';
 import {availableDays, FIRST_YEAR, AWARD_YEAR, validStart} from '../form-data.js';
-import {pensionAmount,type PensionInput,type PensionRow} from '../pension.js';
+import {calculatePension,pensionAmount,type PensionInput,type PensionRow} from '../pension.js';
 import {concurrentBaseline,sequentialWageMandateBaseline,reconciledConcurrentService,type ConcurrentBaselineTrace} from './concurrent-baseline.js';
 import {dailyBaseline,type DailyBaselineTrace} from './daily-baseline.js';
 import {reportedBaseBaseline,type ReportedBaseTrace} from './reported-base-baseline.js';
@@ -79,6 +80,13 @@ export type BaselinePreparation = PreparationTrace & (
  * zero: the incomplete-evidence scenario uses only known earnings and divisor days.
  * The existing release and manual-review gates are not changed. */
 export function prepareSimplifiedPdf(review:RegistryReview,acceptance:PreparationAcceptance={confirmations:[]}):BaselinePreparation {
+  return preparePdf(review,acceptance);
+}
+
+// The optional draft is private to the whole-career research function below.
+// It cannot be supplied through the active preparation or estimate API.
+function preparePdf(review:RegistryReview,acceptance:PreparationAcceptance,
+  research?:NonNullable<ReturnType<typeof followingYearOtherWorkNettingReferences>>['draft']):BaselinePreparation {
   // Untyped/obsolete callers cannot supply consent through a year array.
   if(!Array.isArray(acceptance?.confirmations))acceptance={confirmations:[]};
   const expected=Array.from({length:AWARD_YEAR-FIRST_YEAR+1},(_,i)=>FIRST_YEAR+i).filter(y=>availableDays(y,review.start)>0);
@@ -137,6 +145,9 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     const composedMandate=inventory.get('mandate');
     if(composedMandate&&missingPreparationAssumptions(review,composedMandate.scopes,acceptance).length===0) {
       const {row,trace}=composedMandate.payload;years.push({year,status:'composed-mandate-scenario',row,trace,...(trace.monthlyFloor?{monthlyContributionFloor:trace.monthlyFloor}:{})});continue;
+    }
+    if(research&&year===research.row.year) {
+      years.push({year,status:'composed-mandate-scenario',row:research.row,trace:research.trace});continue;
     }
     const cooperative=inventory.get('cooperative');
     if(cooperative&&missingPreparationAssumptions(review,cooperative.scopes,acceptance).length===0) {years.push({year,status:'cooperative-scenario',row:cooperative.payload.row,trace:cooperative.payload.trace});continue;}
@@ -389,6 +400,67 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
     // an assertion of verified real-world history or an authority decision.
     historyConfirmed:true,earnings,serviceDays,amountServiceDays,
     pensionType:serviceDays>=20*365?'full':'partial',delayDays:0}};
+}
+
+/** Discover research-only consent, including the receiving year's complete
+ * source scope. Discovery does not issue tokens or activate an estimate. */
+export function followingYearOtherWorkCareerScopes(review:RegistryReview) {
+  const entry=review.years.find(e=>e.year===2010);
+  const reference=entry&&followingYearOtherWorkNettingReferences(review,entry);
+  if(!reference||!review.years.some(e=>e.year===2011))return;
+  const scopes=[...reference.draft.scopes,{year:2011,rule:'other-work-income-year-allocation-research',sources:annualSourceRefs(review,2011)}];
+  if(scopes.every(s=>preparationScopeValid(review,s)))return scopes;
+}
+
+/** Whole-career attribution sensitivity ONLY. No annual proposal is activated,
+ * no favourable choice is made, and no prepared input is returned for export.
+ * Hold all other preparation assumptions and both years' divisor days fixed. */
+export function followingYearOtherWorkCareerReferences(review:RegistryReview,acceptance:PreparationAcceptance) {
+  if(!Array.isArray(acceptance?.confirmations))return;
+  const scopes=followingYearOtherWorkCareerScopes(review);
+  if(!scopes||missingPreparationAssumptions(review,scopes,acceptance).length)return;
+  const original=prepareSimplifiedPdf(review,acceptance);
+  if(original.status!=='unavailable'||original.blockers.some(b=>b!=='unresolved-years')||
+    original.years.filter(y=>y.status==='unavailable').map(y=>y.year).join(',')!=='2010')return;
+  const entry=review.years.find(e=>e.year===2010)!;
+  const reference=followingYearOtherWorkNettingReferences(review,entry)!;
+  const preparation=preparePdf(review,acceptance,reference.draft);
+  if(preparation.status!=='prepared')return;
+  const {input,years}=preparation;
+  const receiving=years.find(y=>y.year===2011);
+  if(!receiving||!('row' in receiving))return;
+  // Use the ordinary engine for coverage, all unaffected annual arithmetic
+  // and validation of service. Replace only the two annual contributions to
+  // the valorised total, without exposing this temporary calculation as a
+  // baseline result. No supplementation is supported by this preparation.
+  const plan=prepareDetailedPlan(years,true,true);
+  if(!plan||plan.some(p=>p.status==='unavailable'))return;
+  const evaluate=(detailed:boolean)=>{
+    const earnings=input.earnings.map(row=>detailed&&row.year!==2010?plan.find(p=>p.year===row.year)?.row??row:row);
+    const next=earnings.find(r=>r.year===2011);
+    if(!next)return;
+    const allocation=followingYearOtherWorkAllocationReferences(review,entry,{...receiving,row:next});
+    if(!allocation)return;
+    const baseline=calculatePension({...input,earnings});
+    const affected=baseline.annual.filter(a=>a.year===2010||a.year===2011);
+    if(affected.length!==2||baseline.pre1988.length||baseline.annual.some(a=>a.minimumWageDays!==0)||
+      affected.some((a,i)=>a.days!==allocation.reportedYearAllocation[i]?.days||a.eligibleGross!==allocation.reportedYearAllocation[i]?.eligibleGross)||
+      allocation.reportedYearTotal.gross!==allocation.paymentYearTotal.gross||allocation.reportedYearTotal.days!==allocation.paymentYearTotal.days)return;
+    const unaffected=baseline.total-affected.reduce((n,a)=>n+a.valorised,0);
+    const amount=(valorised:number)=>pensionAmount(unaffected+valorised,baseline.days,input.amountServiceDays,input.pensionType,input.delayDays,input.serviceDays).final;
+    const reportedYear=amount(allocation.reportedYearTotal.valorised),paymentYear=amount(allocation.paymentYearTotal.valorised);
+    return {reportedYear,paymentYear,difference:paymentYear-reportedYear,divisorDays:baseline.days};
+  };
+  try {
+    const simplified=evaluate(false),detailed=evaluate(true);
+    if(!simplified||!detailed||simplified.divisorDays!==detailed.divisorDays)return;
+    return {status:'research-only' as const,simplified,detailed,recognisedServiceDays:input.serviceDays,amountServiceDays:input.amountServiceDays,
+      receivingYearStatus:receiving.status,ceilingHypothesis:'source-year-held-fixed' as const,
+      paymentDate:'not-established' as const,incomeYear:'not-established' as const,
+      deferredBenefitYears:years.filter(y=>['benefit-baseline','mixed-benefit-baseline','historical-unemployment-scenario','taxable-unemployment-efo-scenario','mixed-1998-scenario'].includes(y.status)).map(y=>y.year),
+      missingEarningsYears:years.filter(y=>y.status==='missing-earnings-scenario').map(y=>y.year),
+      history:'reported-history-only' as const};
+  } catch(error) {if(!(error instanceof RangeError))throw error;return;}
 }
 
 /** Calculate only when the complete scenario is prepared; keep engine failures

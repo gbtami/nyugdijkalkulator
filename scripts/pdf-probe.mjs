@@ -8,7 +8,7 @@ import { reviewRegistry } from '../dist/pdf/annual-review.js';
 import { blockedYearProbe } from '../dist/pdf/probe-details.js';
 import { privateMakFill } from './pdf-mak-fill.mjs';
 import { privateModeComparison } from './pdf-mode-comparison.mjs';
-import { coverageAudit, residualBlockerAudit } from './pdf-coverage-audit.mjs';
+import { coverageAudit, residualBlockerAudit, privateOtherWorkSensitivity } from './pdf-coverage-audit.mjs';
 import { positionRegistryPage } from '../dist/pdf/text-layer.js';
 
 let loadingTask;
@@ -18,7 +18,8 @@ let stage='arguments';
 try {
   const privateFill=process.argv[2]==='--mak-fill';
   const privateComparison=process.argv[2]==='--compare-modes';
-  const privateOutput=privateFill||privateComparison;
+  const privateSensitivity=process.argv[2]==='--other-work-sensitivity';
+  const privateOutput=privateFill||privateComparison||privateSensitivity;
   const args=process.argv.slice(3);
   // Year-only acceptance is retired. Conditional private exports require the
   // programmatic helpers and explicit issued scopes.
@@ -73,6 +74,12 @@ try {
     const comparison=privateModeComparison(review);
     console.error('PRIVATE financial comparison: keep this output local; do not share, log or commit it. Conditional results are not independently validated.');
     console.log(JSON.stringify(comparison,null,2));
+  } else if(privateSensitivity) {
+    stage='private research sensitivity';
+    const sensitivity=privateOtherWorkSensitivity(review);
+    console.error('PRIVATE hypothetical research calculation: keep this output local; do not share, log or commit it. The two references are not a verified estimate or a guaranteed range. Other conditional assumptions and unresolved benefit decisions remain.');
+    console.log(JSON.stringify(sensitivity,null,2));
+    if(sensitivity.status==='unavailable')process.exitCode=1;
   } else if(audit||residual) {
     stage=residual?'residual blocker audit':'coverage audit';
     console.log(JSON.stringify(residual?residualBlockerAudit(review):coverageAudit(review),null,2));
