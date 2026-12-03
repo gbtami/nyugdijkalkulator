@@ -1067,3 +1067,61 @@ aggregation, exclusions, source identity, service, and fail-closed paths.
 Actual document compatibility remains to be checked locally; a single
 unsplit transition record is deliberately not supported. Next: 1993 JENYI
 mapping, then combined career research without skipping unresolved years.
+
+## Phase 368 — 1993 cooperative and JENYI composition sensitivity
+
+Rechecked [Vhr .101 §17](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101)
+(2026-07-01 checkpoint): the special 30-day averaging period ends before
+1993. [1993 VIII §§29–30,39(1)](https://njt.jog.gov.hu/jogszabaly/1993-8-00-00)
+introduces the daily 2,500 HUF reference from March 1993. Reuse the earlier
+Jan–Feb 75,000 HUF/month and 6% pension + 4% health contribution research,
+including the unresolved worker-levy classification. The earlier inspection
+of [39/1993 Korm. annex 4](https://njt.jog.gov.hu/jogszabaly/1993-39-20-22)
+explains the JENYI reporting columns; no verified cooperative subtype code
+or original individual reporting mapping was recovered. No new independently
+verified statutory deduction rule or award observation.
+
+`cooperative1993JenyiDraft` requires complete year statement coverage,
+unique source references, independently reconciled service, exactly matched
+disjoint insurance/earnings periods and full recognised service per pair.
+At least one insurance pair must explicitly identify agricultural cooperative
+membership. Salary-shaped `mixed-insured` earnings can be paired to either
+an employee or cooperative insurance interval under the explicit ownership
+hypothesis. Ordinary employee and explicit cooperative earnings labels are
+also supported with matching insurance categories. A generic JENYI label
+alone proves neither subtype nor primary employment. No matching by serial
+number across tables. Positive ten-hour units, ambiguous categories, absences,
+concurrent work and partially recognised insurance remain withheld.
+
+Regular and bonus earnings enter the ledger once; an equal total contribution
+base is corroboration, not another payment. Explicit cooperative base-only
+records without bonus are a separate assumed eligible gross reference, not
+inferred for JENYI alone. All pairs require a positive matching rounded 6%
+pension contribution. This deliberately strict arithmetic screen can reject
+authentic payment-level rounding. Use `earlyAggregateCeiling` per matched pair
+(full Jan/Feb months only, calendar days March onward); do not borrow unused
+capacity from another pair, allocate an unsplit source to a month, or clip
+money. A crossing pair is assessed in aggregate; passing does not prove
+payment-date allocation, actual paid days or a legally correct cap.
+
+`cooperative1993TaxReferences` compares 10% and 11% aggregate cooperative
+deduction hypotheses; ordinary employee income uses the existing 11%
+reference. Reduce regular and bonus components separately with the ordinary
+whole-HUF reduced-component rounding convention; combine them before one
+ordinary annual progressive tax calculation. No 360-day tax convention.
+Compare zero and thirty assumed cooperative divisor exclusions (not changes
+to service or ceiling capacity). No assertion these are actual days or legal
+bounds. Eligible taxable gross, no omitted earnings, applicable health/levy
+bases, primary employment and dividend exclusions remain assumptions.
+
+Synthetic example, 100000 cooperative regular + 10000 bonus over 59 days,
+200000 ordinary regular + 20000 bonus over 306 days: with zero hypothetical
+excluded days, net annual 239020/238305 HUF; with thirty, 235895/235177 HUF.
+No authentic figures. The private `--cooperative-sensitivity` output adds
+`jenyiAnnualScenarios`, each with `wholeCareer: null`; `--residual-blockers`
+adds `historicalCooperativeChecks` status `1993-jenyi-or-cooperative` and
+boolean `jenyiNettingReferencesAvailable`. Keep private amounts local.
+No proposal inventory entry, active preparation, evidence promotion or release
+gate change. Authentic compatibility still requires a local check. Next:
+combine available 1990–93 references with all other prepared years without
+omitting blocked years or treating hypothetical endpoints as legal bounds.

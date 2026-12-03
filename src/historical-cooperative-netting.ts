@@ -113,3 +113,25 @@ export function cooperative1992TaxReferences(input:{preGross:number;postGross:nu
   return {status:'research-only' as const,days:D,recognisedDays:S,preDays,postDays,
     pensionHealth:compare(100),pensionHealthAndWorker:compare(110)};
 }
+
+/** 1993 calendar-year references only: the special pre-1993 tax period
+ * has ended. Compare the cooperative levy hypothesis, while ordinary
+ * employment uses the existing 11% aggregate employee reference.
+ * Gross is assumed eligible and already capped, not reconstructed pay. */
+export function cooperative1993TaxReferences(input:{cooperativeRegular:number;cooperativeBonus:number;ordinaryRegular:number;ordinaryBonus:number;cooperativeDays:number;ordinaryDays:number;assumedExcludedDays:number}) {
+  const {cooperativeRegular,cooperativeBonus,ordinaryRegular,ordinaryBonus,cooperativeDays,ordinaryDays,assumedExcludedDays}=input;
+  const amounts=[cooperativeRegular,cooperativeBonus,ordinaryRegular,ordinaryBonus];
+  if(!amounts.every(v=>Number.isSafeInteger(v)&&v>=0&&v<=1e12)||cooperativeRegular<=0||amounts.reduce((a,b)=>a+b,0)>1e12||
+    ![cooperativeDays,ordinaryDays,assumedExcludedDays].every(Number.isSafeInteger)||cooperativeDays<1||ordinaryDays<0||
+    cooperativeDays+ordinaryDays>365||assumedExcludedDays<0||assumedExcludedDays>=cooperativeDays||
+    (ordinaryDays===0)!==(ordinaryRegular+ordinaryBonus===0))throw new RangeError('Invalid 1993 cooperative reference');
+  const days=cooperativeDays+ordinaryDays-assumedExcludedDays;
+  const compare=(rate:number)=>{
+    const R=roundProduct(cooperativeRegular,1000-rate,1000)+roundProduct(ordinaryRegular,890,1000);
+    const B=roundProduct(cooperativeBonus,1000-rate,1000)+roundProduct(ordinaryBonus,890,1000);
+    const tax=annualNotionalTax(1993,days,R,B),net=R+B-tax.tax;
+    if(net<0)throw new RangeError('Unsupported negative 1993 cooperative net');
+    return {deductionRateTenths:rate,regularAfterContributions:R,bonusAfterContributions:B,...tax,net,valorised:roundProduct(net,factorThousandths(1993),1000)};
+  };
+  return {status:'research-only' as const,days,cooperativeDays,ordinaryDays,pensionHealth:compare(100),pensionHealthAndWorker:compare(110)};
+}

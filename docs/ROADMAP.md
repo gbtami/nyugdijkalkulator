@@ -243,3 +243,8 @@ a **draft prerelease** only; inspect the binaries and applicable release gates
 before publication. Verify Windows browser launch and shutdown, real-browser
 PDF worker/network behavior, the supported Go toolchain and unsigned executable
 trust warnings. See [launcher documentation](../release_make/README.md).
+
+Phase 368 adds research-only 1993 cooperative/JENYI annual references for
+exact disjoint matched pairs, the existing hybrid ceiling plausibility screen
+and ordinary calendar-year tax alternatives. No legal or release promotion;
+authentic shape compatibility and four-year career composition remain open.

@@ -7,6 +7,7 @@ import {unavailableYearDetails} from '../dist/pdf/probe-details.js';
 import {historicalBenefitResidualChecks} from '../dist/pdf/historical-benefit-probe.js';
 import {isolated1991CooperativeReferences} from '../dist/pdf/historical-cooperative-draft.js';
 import {mixedEarlyCooperativeDraft} from '../dist/pdf/mixed-early-cooperative-draft.js';
+import {cooperative1993JenyiDraft} from '../dist/pdf/cooperative-jenyi-draft.js';
 import {cooperative1992TransitionDraft} from '../dist/pdf/cooperative-transition-draft.js';
 import {historicalCooperativeResidualChecks} from '../dist/pdf/historical-cooperative-probe.js';
 import {efoBenefitResidualChecks,taxableUnemploymentEfoDraft} from '../dist/pdf/efo-benefit-probe.js';
@@ -85,6 +86,11 @@ function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false
       return [{year:1992,assumedExcludedDays,annualValorised:{pensionHealth:values(a.references.pensionHealth),pensionHealthAndWorker:values(a.references.pensionHealthAndWorker)},
         ceilingEvidence:a.ceilingEvidence,wholeCareer:null}];
     });
+    const jenyiAnnualScenarios=[0,30].flatMap(assumedExcludedDays=>{
+      const a=cooperative1993JenyiDraft(review,assumedExcludedDays);
+      if(!a)return [];
+      return [{year:1993,assumedExcludedDays,annualValorised:{pensionHealth:a.references.pensionHealth.valorised,pensionHealthAndWorker:a.references.pensionHealthAndWorker.valorised},ceilingEvidence:a.ceilingEvidence,wholeCareer:null}];
+    });
     const scenarios=[];
     for(const assumedExcludedDays of [0,30]) {
       const a=isolated1991CooperativeReferences(review,assumedExcludedDays);
@@ -97,9 +103,9 @@ function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false
         unverifiedBenefitContinuity:result.benefitContinuityYears.length>0,incompleteBenefitEvidence:result.incompleteBenefitYears.length>0,
         unverifiedBenefitEfoDivisor:result.benefitEfo,assumptions:result.assumptions,history:result.history}:null});
     }
-    if(!scenarios.length&&!mixedAnnualScenarios.length&&!transitionAnnualScenarios.length)return {status:'unavailable'};
+    if(!scenarios.length&&!mixedAnnualScenarios.length&&!transitionAnnualScenarios.length&&!jenyiAnnualScenarios.length)return {status:'unavailable'};
     return {status:'research-only',incomeEvidence:'assumed-taxable-eligible',divisorEvidence:'assumed-not-established',scenarios,
-      ...(mixedAnnualScenarios.length?{mixedAnnualScenarios}:{}),...(transitionAnnualScenarios.length?{transitionAnnualScenarios}:{})};
+      ...(mixedAnnualScenarios.length?{mixedAnnualScenarios}:{}),...(transitionAnnualScenarios.length?{transitionAnnualScenarios}:{}),...(jenyiAnnualScenarios.length?{jenyiAnnualScenarios}:{})};
   }
   if(privateSensitivity) {
     const result=careerReference();
@@ -128,7 +134,7 @@ function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false
       wholeCareerResearchAvailable:!!career,
       ...(career?{wholeCareerSimplifiedEffect:direction(career.simplified),wholeCareerDetailedEffect:direction(career.detailed)}:{})}:checks;
     const efoBenefit=efoBenefitResidualChecks(review,year.year);
-    const cooperative=historicalCooperativeResidualChecks(review,year.year);
+    const cooperative=historicalCooperativeResidualChecks(review,year.year)??(year.year===1993&&review.years.find(e=>e.year===1993)?.issues.includes('agricultural-cooperative-unresolved')?{status:'1993-jenyi-or-cooperative',jenyiNettingReferencesAvailable:!!cooperative1993JenyiDraft(review,0)}:undefined);
     const benefits=historicalBenefitResidualChecks(review,year.year);
     // Reuse inventory discovery for the conditional research alternative.
     // Availability is not consent or proof of the earlier benefit subtype.
