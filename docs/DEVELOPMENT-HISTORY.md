@@ -1689,3 +1689,9 @@ shared progressive-tax aggregation and monetary accounting, private annual
 references and amount-free availability. Preserve isolated 1991 career
 research and all active preparation/release gates. See
 [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).
+
+Phase 367: add separately reported 1992 cooperative transition annual
+research, 10%/6% pension contribution corroboration before/after March,
+post-March base ownership and conservative aggregate ceiling screen, four
+annual tax/deduction references and private diagnostic projection. Unsplit
+records remain blocked; no active estimate or gate changes.

@@ -1362,3 +1362,11 @@ research ledger. 10% cooperative deduction and eligibility remain
 hypotheses; no new verified effective-rate interval, reporting mapping,
 independent award validation or active estimate. See
 [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md) Phase 366.
+
+Phase 367 **1992 cooperative transition research (D/U unchanged)**: 1992 IX
+§§21,49; 48/1992 Korm. §§24,71; Vhr .101 §§17,40(9). Separately reported
+pre/post-March records only. 10%/11% deduction and special/calendar tax
+references with explicit eligible already-capped post-March base hypothesis;
+aggregate ceiling screen is not settlement evidence. No new verified
+payment-date schedule, source mapping, active preparation or independent
+award validation. See [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).

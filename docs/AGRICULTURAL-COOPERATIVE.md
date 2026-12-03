@@ -1003,3 +1003,67 @@ with 30, 225306/223288 HUF. These are annual net amounts, not monthly
 pensions. No authentic income or day counts included. Remaining boundaries:
 check actual mixed source shape locally; research the March 1992 transition
 and 1993 JENYI mapping before combining all four years into a career matrix.
+
+## Phase 367 — separately reported March 1992 transition sensitivity
+
+Rechecked 2026-12-03: [1992 IX §§21,49](https://mkogy.jogtar.hu/jogszabaly?docid=99200009.TV)
+introduces T. §103/B with the standard 6% pension and 4% healthcare
+contributions from 1992-03-01, and annual/monthly/daily ceiling references
+(900,000/75,000/2,500 HUF). [48/1992 Korm. §§24,41–42,71](https://njt.jog.gov.hu/jogszabaly/1992-48-20-22)
+amends R. §99, distinguishes employment-like and enterprise-like cooperative
+insurance, and includes the 750,000 HUF transitional ten-month ceiling
+(§71(11), application of R. §295). This is not a universal per-payment cap.
+The earlier 10% pension reference is based on the archived February 1992
+checkpoint described in Phases 354–356; that archive was not re-inspected
+here. The existing 11% ordinary employee annual rate is the alternative
+including the worker levy, not a finding of the applicable cooperative
+subtype or a newly audited historical levy schedule.
+[Vhr .101 §§17,40(9)](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101)
+(2026-07-01 checkpoint) preserves the pre-1993 special averaging treatment
+and distinguishes post-February insured service. The statutory deemed-income
+exception and source reporting semantics identified in Phases 201–203
+remain unresolved; no new verified pension-specific formula.
+
+`cooperative1992TransitionDraft` accepts exact disjoint cooperative insurance
+and earnings pairs, within 1992 and the reviewed statement coverage. It
+requires at least one post-February pair, independent service reconciliation,
+complete source refs and a complete monetary ledger. Pre-March regular
+income must be positive with a rounded 10% pension contribution match and
+positive workday evidence; an equal contribution base is corroboration only.
+Post-February records require an explicit positive base, a matching rounded
+6% pension amount, and absent/zero or identical regular earnings. The base
+is counted once as assumed eligible taxable gross, never added to regular.
+Full recognised post-February calendar months only: 75,000 HUF times the
+number of months is a conservative aggregate plausibility screen, **not**
+proof of monthly ceiling allocation, payment timing, annual settlement or
+actual contribution liability. No cap is calculated from divisor days and
+no reported amount is truncated. Relationship dates are not payment dates.
+The reported base is explicitly assumed to be already eligible and capped;
+no inference of a common health/levy/PIT base is promoted as law.
+
+`cooperative1992TaxReferences` compares 10% and 11% annual aggregate
+contribution-deduction references, using whole-HUF rounding and one annual
+notional tax calculation in each alternative. For both, reuse the existing
+360-day service-based tax fraction and ordinary calendar/divisor comparator.
+Zero and thirty hypothetical excluded days are diagnostic reference points,
+not findings or proven bounds; workdays are not converted to divisor or
+service days. The leap-year geometry remains 366 days (60 before March,
+306 afterward). The annual-only result is not a PensionRow. No split of a
+cross-boundary source amount or annual workday count, and no separate annual
+tax per contribution regime. Mixed categories, mismatched base/gross,
+additional monetary components, partial post-March months, absences,
+conflicting evidence and non-disjoint records remain withheld.
+
+`--cooperative-sensitivity` adds private `transitionAnnualScenarios` only
+when the research gate succeeds; `wholeCareer` is null until multi-year
+composition is implemented. `--residual-blockers` adds only the boolean
+`transitionNettingReferencesAvailable` for the relevant transition status.
+No source references, raw amounts or exact personal days in residual output.
+No proposal inventory registration, active acceptance, independent award
+validation, evidence promotion or release gate changes. D/U unchanged.
+The 28 new synthetic tests cover the leap-day boundary, separate base-only
+and matching-base records, monthly ceiling equality/excess, annual tax
+aggregation, exclusions, source identity, service, and fail-closed paths.
+Actual document compatibility remains to be checked locally; a single
+unsplit transition record is deliberately not supported. Next: 1993 JENYI
+mapping, then combined career research without skipping unresolved years.

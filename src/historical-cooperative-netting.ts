@@ -91,3 +91,25 @@ export function mixedEarlyCooperativeTaxReferences(input:{
     mixedTaxPeriodReference:finish({numerator,denominator,annualised,taxBase,taxBeforeCredit,annualTax,tax}),
     ordinaryCalendarReference:finish(annualNotionalTax(year,days,R,B))};
 }
+
+/** 1992 transition sensitivity: the pre-March 10% pension reference and
+ * March-onward 6% pension + 4% health reference have the same total rate.
+ * Compare with the standard employee 11% aggregate reference (including
+ * levy) for the entire year; generic membership does not establish it.
+ * Input postGross is an assumed eligible already-capped amount, never an
+ * inferred monthly allocation. Tax is annual, not split at March. */
+export function cooperative1992TaxReferences(input:{preGross:number;postGross:number;membershipDays:number;preDays:number;postDays:number;assumedExcludedDays:number}) {
+  const {preGross,postGross,membershipDays,preDays,postDays,assumedExcludedDays}=input;
+  const S=preDays+postDays,D=S-assumedExcludedDays;
+  if(![preGross,postGross,membershipDays,preDays,postDays,assumedExcludedDays].every(Number.isSafeInteger)||
+    preGross<0||postGross<=0||preGross+postGross>1e12||preDays<0||preDays>60||postDays<1||postDays>306||
+    (preDays===0)!==(preGross===0)||assumedExcludedDays<0||D<1||S>membershipDays||membershipDays>366)
+    throw new RangeError('Invalid 1992 cooperative reference');
+  const compare=(rate:number)=>{
+    const gross=preGross+postGross,deduction=roundProduct(gross,rate,1000);
+    return {deductionRateTenths:rate,deduction,...historicalCooperativeTaxPeriodComparison({year:1992,membershipDays,recognisedDays:S,divisorDays:D,
+      taxableAfterContributions:gross-deduction,taxPeriodModel:'thirty-day-proportional'})};
+  };
+  return {status:'research-only' as const,days:D,recognisedDays:S,preDays,postDays,
+    pensionHealth:compare(100),pensionHealthAndWorker:compare(110)};
+}

@@ -167,6 +167,12 @@ establish the legally applicable formula or resolve overlapping periods.
 Check the local mixed-year diagnostic, then address the March 1992 and
 1993 JENYI boundaries before whole-career composition.
 
+Phase 367 adds separately reported March 1992 transition annual research,
+with an explicit already-capped eligible-base hypothesis and four deduction/
+tax references. Unsplit transition amounts and mixed categories remain
+blocked. Check local source compatibility before combining years; next
+research the 1993 JENYI boundary. No release gate change.
+
 Before assessing v0.2.0 as a **development preview**:
 
 1. Run a fresh local, amount-free coverage checkpoint on the available
