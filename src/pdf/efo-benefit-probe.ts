@@ -1,7 +1,7 @@
 import type {RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
-import {annualSourceRefs,preparationScopeValid,monetaryFields,accountMonetaryCells} from './preparation-contracts.js';
+import {annualSourceRefs,preparationScopeValid,monetaryFields,accountMonetaryCells,type MonetaryDecision} from './preparation-contracts.js';
 import {emptyOrZero,nonnegativeMoney,positiveMoney,withinCalendarYear,inclusiveSpan} from './preparation-evidence.js';
 import {efoIntervalBaseCandidates} from './casual-employment-reference.js';
 import {efoMonetaryComponent} from './efo-composition.js';
@@ -76,4 +76,49 @@ export function efoBenefitResidualChecks(review:RegistryReview,year:number) {
     combinedWageMinimum:group?!!combinedOrdinaryMinimum(year,[...employees].sort((a,b)=>a.start.localeCompare(b.start)),[...group.components.values()].reduce((n,c)=>n+c.row.regular,0)):null,
     efoChecks,efoIntervalsDisjoint:efo.every((r,k)=>!efo.slice(0,k).some(s=>overlaps(r,s))),
     benefitChecks,benefitEfoDayRule:'not-established'};
+}
+
+/** Research only: account for the narrow 2020 taxable-unemployment case with
+ * both ordinary and benefit-contained EFO. The benefit classification is a
+ * reporting-family hypothesis; neither divisor reference is authorized. */
+export function taxableUnemploymentEfoDraft(review:RegistryReview,year:number) {
+  const checks=efoBenefitResidualChecks(review,year);
+  if(!checks||checks.status!=='compared'||!checks.allRowsContained||!checks.compatibleOwners||
+    checks.wageAbsenceGroup!=='available'||!checks.combinedWageMinimum||!checks.efoIntervalsDisjoint||
+    !checks.efoChecks?.every(c=>c.baseReferenceMatch&&c.theoreticalContributionMatch&&c.monetaryComponentAvailable&&!c.overlapsReportedAbsence&&
+      (c.calendarLocation==='ordinary'||c.calendarLocation==='benefit'))||
+    !checks.efoChecks.some(c=>c.calendarLocation==='benefit')||
+    !checks.benefitChecks||checks.benefitChecks.length!==1||!checks.benefitChecks.every(c=>c.insuranceLabel==='taxableUnemploymentBenefit'&&
+      c.earningsLabels.every(k=>k==='taxableUnemploymentBenefit')&&c.exactCoverage&&c.baseOnlyFields&&c.positiveBases&&c.tenPercentContributionReference))return;
+  const {insurance,earnings}=sourceRecordsForYear(review,year);
+  const employees=insurance.filter(i=>i.category==='employee'),benefits=insurance.filter(i=>i.category==='conditional-benefit');
+  const wages=earnings.filter(r=>r.category==='employee'),payments=earnings.filter(r=>r.category==='conditional-benefit'),efo=earnings.filter(r=>r.category==='casual-employment');
+  const {absences}=ordinaryAbsenceRows(year,earnings),group=distinctOverlappingWages(year,employees,wages,absences);
+  if(!group||group.unexplainedExcludedDays||group.crossOwnerEnvelopes)return;
+  const decisions:MonetaryDecision[]=[...group.decisions];
+  let ordinaryDays=0,ordinaryGross=0,monthlyFloorAssumed=false;
+  for(const component of group.components.values()) {
+    if(component.proportionalService||component.trace.countOnlyAbsenceDays||component.trace.unexplainedExcludedDays)return;
+    ordinaryDays+=component.row.days;ordinaryGross+=component.row.regular+component.row.bonus+component.row.exempt;
+    monthlyFloorAssumed ||= component.trace.modernFloor?.mode==='assumed-no-monthly-uplift';
+    decisions.push(...component.trace.monetaryCells);
+  }
+  ordinaryGross+=group.extraRegular+group.extraBonus;
+  let efoBase=0,benefitEfoDays=0,benefitEfoBase=0;
+  for(const r of efo) {
+    const component=efoMonetaryComponent(r);if(!component)return;
+    decisions.push(...component);efoBase+=r.contributionBase!;
+    if(benefits.some(i=>contains(i,r))) {benefitEfoDays+=inclusiveSpan(r);benefitEfoBase+=r.contributionBase!;}
+  }
+  for(const r of payments)for(const field of monetaryFields)decisions.push({source:{table:'earnings',page:r.page,serial:r.serial,field},
+    role:r[field]===null?'absent':r[field]===0?'zero':field==='contributionBase'?'excluded':'corroborating',
+    reason:field==='contributionBase'?'Taxable unemployment reporting-family exclusion hypothesis, not a verified subtype':'Benefit source evidence, not an additional earning or statutory deduction'});
+  const ledger=accountMonetaryCells(earnings,decisions);
+  const recognisedDays=insurance.reduce((n,i)=>n+i.recognisedDays,0),benefitDays=benefits.reduce((n,i)=>n+i.recognisedDays,0);
+  if(ledger.status!=='complete'||ledger.totals.regular+ledger.totals.bonus+ledger.totals.exempt!==ordinaryGross+efoBase||ordinaryGross+efoBase>1e12||
+    ordinaryDays<=0||benefitEfoDays<=0||benefitEfoDays>benefitDays||ordinaryDays+benefitDays>recognisedDays)return;
+  return {status:'research-only' as const,ledger,recognisedDays,ordinaryDays,ordinaryGross,efoBase,benefitEfoBase,benefitEfoDays,benefitDays,monthlyFloorAssumed,
+    // These are reference geometries, not legally approved divisor choices.
+    divisorReferences:{ordinaryOnly:ordinaryDays,ordinaryPlusBenefitEfo:ordinaryDays+benefitEfoDays},
+    excludedBenefitBase:payments.reduce((n,r)=>n+r.contributionBase!,0)};
 }

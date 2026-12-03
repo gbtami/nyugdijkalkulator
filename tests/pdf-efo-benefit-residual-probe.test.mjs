@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {career,wage,insurance,get} from './pdf-estimate-fixtures.mjs';
-import {efoBenefitResidualChecks} from '../dist/pdf/efo-benefit-probe.js';
+import {efoBenefitResidualChecks,taxableUnemploymentEfoDraft} from '../dist/pdf/efo-benefit-probe.js';
 import {coverageAudit,residualBlockerAudit} from '../scripts/pdf-coverage-audit.mjs';
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 
@@ -76,3 +76,34 @@ test('no diagnostic for an unrelated year or absence of benefit or EFO',()=>{
   assert.equal(efoBenefitResidualChecks(get(layout()),2019),undefined);
   assert.equal(examine(career()),undefined);
 });
+
+function taxableLayout(){const l=layout();find(l,93).benefitKind='taxableUnemploymentBenefit';l.insurance.find(i=>i.serial===93).benefitKind='taxableUnemploymentBenefit';return l;}
+test('taxable unemployment EFO draft accounts for every cell without selecting a divisor',()=>{
+  const r=get(taxableLayout()),before=structuredClone(r),draft=taxableUnemploymentEfoDraft(r,2020);
+  assert.ok(draft);assert.equal(draft.status,'research-only');assert.equal(draft.ledger.cells.length,56);
+  assert.equal(draft.ordinaryGross,2830000);assert.equal(draft.efoBase,6850);assert.equal(draft.benefitEfoBase,2740);
+  assert.equal(draft.recognisedDays,366);assert.equal(draft.benefitDays,61);assert.equal(draft.ordinaryDays,300);assert.equal(draft.benefitEfoDays,1);
+  assert.deepEqual(draft.divisorReferences,{ordinaryOnly:300,ordinaryPlusBenefitEfo:301});
+  assert.equal(draft.excludedBenefitBase,180000);assert.equal(draft.ledger.totals.regular,2836850);
+  assert.equal(draft.ledger.totals.deduction,0);
+  const {residualYears,...summary}=residualBlockerAudit(r);assert.deepEqual(summary,coverageAudit(r));
+  assert.equal(summary.allExistingScenarios.status,'unavailable');
+  const c=residualYears.find(y=>y.year===2020).efoBenefitChecks;
+  assert.equal(c.taxableUnemploymentDraftAvailable,true);
+  assert.equal(c.benefitChecks[0].matchingSupportedLabels,false);
+  assert.equal(c.benefitEfoDayRule,'not-established');
+  assert.doesNotMatch(JSON.stringify(c),/\d|"page"|"serial"|"sources"|"ledger"|"ordinaryDays"/);
+  assert.deepEqual(annualProposalInventory(r,r.years.find(y=>y.year===2020)).all(),[]);assert.deepEqual(r,before);
+});
+for(const [label,mutate] of [
+ ['conflicting category',l=>{find(l,93).benefitKind='jobseekerAllowance';}],
+ ['missing benefit days',l=>{find(l,93).end='2020-05-30';}],
+ ['unexpected benefit money',l=>{find(l,93).bonus=1;}],
+ ['wrong benefit contribution',l=>{find(l,93).paidPensionContribution++;}],
+ ['wrong EFO contribution',l=>{find(l,97).paidPensionContribution++;}],
+ ['cross-boundary EFO',l=>{Object.assign(find(l,97),{start:'2020-03-31',end:'2020-04-01'});}],
+ ['EFO in absence',l=>{Object.assign(find(l,98),{start:'2020-08-04',end:'2020-08-04'});}],
+ ['duplicate reference',l=>{find(l,97).serial=96;}],
+ ['no benefit EFO',l=>{Object.assign(find(l,97),{start:'2020-02-05',end:'2020-02-05'});}],
+ ['partial recognition',l=>{l.insurance.find(i=>i.serial===93).recognisedDays--;}],
+])test(`taxable unemployment draft rejects ${label}`,()=>{const l=taxableLayout();mutate(l);assert.equal(taxableUnemploymentEfoDraft(get(l),2020),undefined);});

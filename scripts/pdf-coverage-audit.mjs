@@ -6,7 +6,7 @@ import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
 import {unavailableYearDetails} from '../dist/pdf/probe-details.js';
 import {historicalBenefitResidualChecks} from '../dist/pdf/historical-benefit-probe.js';
 import {historicalCooperativeResidualChecks} from '../dist/pdf/historical-cooperative-probe.js';
-import {efoBenefitResidualChecks} from '../dist/pdf/efo-benefit-probe.js';
+import {efoBenefitResidualChecks,taxableUnemploymentEfoDraft} from '../dist/pdf/efo-benefit-probe.js';
 import {otherWork2010ResidualChecks} from '../dist/pdf/other-work-probe.js';
 
 function summarize(estimate) {
@@ -69,7 +69,7 @@ function runCoverageAudit(review,includeResidualDetails) {
     const entry=benefits?.continuationChecks?review.years.find(e=>e.year===year.year):undefined;
     const benefitDetails=entry?{...benefits,continuationDraftAvailable:!!annualProposalInventory(review,entry).get('historicalUnemployment')?.payload.continuationHypothesis}:benefits;
     return {...year,hypotheticalProposalKind:attemptedKinds.get(year.year)??null,
-      ...(efoBenefit?{efoBenefitChecks:efoBenefit}:{}),...(cooperative?{historicalCooperativeChecks:cooperative}:{}),...(checks?{otherWork2010Checks:checks}:{}),...(benefitDetails?{historicalBenefitChecks:benefitDetails}:{})};
+      ...(efoBenefit?{efoBenefitChecks:{...efoBenefit,...(efoBenefit.benefitChecks?.some(b=>b.insuranceLabel==='taxableUnemploymentBenefit')?{taxableUnemploymentDraftAvailable:!!taxableUnemploymentEfoDraft(review,year.year)}:{})}}:{}),...(cooperative?{historicalCooperativeChecks:cooperative}:{}),...(checks?{otherWork2010Checks:checks}:{}),...(benefitDetails?{historicalBenefitChecks:benefitDetails}:{})};
   })};
 }
 

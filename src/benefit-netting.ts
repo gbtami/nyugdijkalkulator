@@ -3,7 +3,7 @@ import {netEarnings,progressiveTax,type AnnualEarnings} from './net-earnings.js'
 import {roundProduct} from './rounding.js';
 
 // Broad and combined unemployment source labels are never included-netting regimes.
-export type IsolatedBenefitKind = 'gyes' | 'gyet' | 'gyed' | 'jobseekerAllowance' | 'unemploymentAllowance' | 'historicalUnemploymentBenefit' | 'unemploymentAllowanceOrEarningsReplacement';
+export type IsolatedBenefitKind = 'gyes' | 'gyet' | 'gyed' | 'jobseekerAllowance' | 'unemploymentAllowance' | 'historicalUnemploymentBenefit' | 'unemploymentAllowanceOrEarningsReplacement' | 'taxableUnemploymentBenefit';
 export interface IsolatedBenefitInput {
   kind: IsolatedBenefitKind;
   /** Payment year, not simply the year of a registry row's start date. */

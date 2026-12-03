@@ -367,3 +367,55 @@ labels are emitted; no raw dates, monetary amounts, source IDs or confirmation
 tokens. The array lengths and labels still disclose source structure; keep the
 reports local. Existing coverage summaries, active proposals, calculations and
 release gates remain unchanged. Tests use independently invented records only.
+
+### Phase 358 — Taxable unemployment reporting family and EFO accounting draft
+
+The exact closed-cell label `adóköteles munkanélküli ellátásban részesülő személy`
+is normalized to `taxableUnemploymentBenefit`, not `jobseekerAllowance`. The
+label is corroborated by the 1908 NAV instructions (Appendix 1, code 25), and
+by the 2008 instructions, Appendix 1 (printed page 201, code 25, now called
+`álláskeresési támogatásban részesülő személy`). The latter guide's printed
+pages 124–125 and 143–144 describe the benefit reporting period, payment amount
+(row 602) and 10% pension contribution (row 603); row 604 specifically refers
+to the taxable unemployment category using code 25. This is reporting-family
+evidence, not proof of the particular statutory benefit or a verified mapping
+of every modern registry field. The retrieved text was available, but online
+page screenshots could not be retrieved.
+
+Sources (public digital access):
+
+- NAV 1908 instructions: https://nav.gov.hu/pfile/file?path=%2Fnyomtatvanyok%2Fletoltesek%2Fnyomtatvanykitolto_programok%2Fnyomtatvanykitolto_programok_nav%2F1908%2F1908_kitoltesi_utmutato
+- NAV 2008 instructions: https://nav.gov.hu/pfile/file?path=%2Fnyomtatvanyok%2Fletoltesek%2Fnyomtatvanykitolto_programok%2Fnyomtatvanykitolto_programok_nav%2F2008_1578929852550%2F2008_kitoltesi_utmutato
+- Tny. 22(2)(a),(h): https://njt.jog.gov.hu/jogszabaly/1997-81-00-00
+- Vhr. 16(1),(3): https://net.jogtar.hu/jogszabaly?docid=99700168.kor
+- Efo tv. 10(1),(2), 2020-07-01 version: https://njt.jog.gov.hu/jogszabaly/2010-75-00-00.20
+
+The benefit list in Tny. 22(2)(a) and the unemployment payment types in the
+2020 NAV guide substantially corroborate one another. Tny. 22(2)(h) refers to
+income from insured relationships during benefit receipt. Flat-levy EFO is
+not such a relationship under Efo tv. 10; its statutory pension base must be
+considered independently. Vhr. 16(1) refers to insurance days with included
+income, and 16(3) addresses simultaneous insured relationships. Counting
+benefit-contained EFO dates once, if the EFO base is retained and the benefit
+excluded, is a plausible reading of 16(1), not independently established
+administrative practice. Do not select either reference geometry or assume
+included benefit netting solely from the reporting category.
+
+`taxableUnemploymentEfoDraft` reuses the 2020 residual screen and the distinct
+wage/absence group. It records every monetary cell, with reported pension
+contributions corroborating rather than adding or deducting money, and keeps
+all EFO bases in one hypothetical benefit-excluded ledger. It records the EFO
+base/days within the benefit separately and computes two reference divisor
+counts (ordinary paid days, ordinary paid days plus benefit-contained EFO
+days). Neither changes recognised service. This is not a prepared pension row,
+netting implementation or proposal. The standalone modern benefit baseline
+explicitly rejects the new broad kind. No acceptance or export policy changes.
+
+The local residual diagnostic adds `taxableUnemploymentDraftAvailable` only
+when the new insurance label is detected. `matchingSupportedLabels` remains
+false because the broad label does not authorize the existing specific-benefit
+route. The diagnostic exposes no amounts, counts, dates or source references.
+No authentic financial values or source shapes are stored in tests; the new
+regressions use independently invented records. The remaining work is to
+establish day handling, favourable comparison and benefit-specific netting,
+then consider scoped integration with the existing monthly-floor assumptions.

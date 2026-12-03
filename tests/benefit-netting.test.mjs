@@ -58,3 +58,8 @@ test('combined historical unemployment label does not authorize included netting
  assert.throws(()=>netIsolatedBenefit(input('unemploymentAllowanceOrEarningsReplacement',2024)),RangeError);
  assert.throws(()=>netAssumedBenefit(input('unemploymentAllowanceOrEarningsReplacement',2024)),RangeError);
 });
+
+test('taxable unemployment reporting family does not authorize included netting',()=>{
+ assert.throws(()=>netIsolatedBenefit(input('taxableUnemploymentBenefit',2024)),RangeError);
+ assert.throws(()=>netAssumedBenefit(input('taxableUnemploymentBenefit',2024)),RangeError);
+});

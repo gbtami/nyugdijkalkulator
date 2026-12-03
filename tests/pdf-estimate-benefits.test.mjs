@@ -204,3 +204,8 @@ test('different statutory benefit categories across years retain exactly the sim
  assert.equal(e.result.simplified.days,6850);
  assert.match(e.result.detailed.reason,/csoportosítás/);
 });
+
+test('broad taxable unemployment category cannot enable the existing automatic modern benefit route',()=>{
+ const l=modernBenefitCareer('taxableUnemploymentBenefit',2024);
+ withheld(get(l),'unresolved-years');
+});

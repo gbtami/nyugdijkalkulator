@@ -781,3 +781,22 @@ for(const [label,closed,expected] of [
  p[0]=closed?ruled(a,[118,160],ins):a;
  const r=extractRegistryLayout(p);assert.equal(r.insurance[0].category,'conditional-benefit');assert.equal(r.insurance[0].benefitKind,expected);
 });
+
+test('closed wrapped taxable unemployment category preserves broad reporting kind',()=>{
+ const p=basic();
+ p[1]=ruled(page(2,[...head('earnings',100),...erow(1,151).filter(w=>w.text!=='Munkaviszony'),
+   word('adóköteles',390,130,65),word('munkanélküli',390,141,60),word('ellátásban',390,152,65),word('részesülő személy',390,163,70)]),[118,180]);
+ const r=extractRegistryLayout(p);assert.deepEqual(r.issues,[]);
+ assert.equal(r.earnings[0].category,'conditional-benefit');
+ assert.equal(r.earnings[0].benefitKind,'taxableUnemploymentBenefit');
+});
+for(const [label,closed,expected] of [
+ ['adóköteles munkanélküli ellátásban részesülő személy',true,'taxableUnemploymentBenefit'],
+ ['adóköteles munkanélküli ellátásban részesülő személy',false,undefined],
+ ['adómentes munkanélküli ellátásban részesülő személy',true,undefined],
+ ['adóköteles munkanélküli ellátásban részesülő személy egyéb',true,undefined],
+])test(`taxable unemployment exact label, closed=${closed}, ${label}`,()=>{
+ const p=basic();const a=page(1,[...head('insurance',100),...irow(1,140).filter(w=>w.text!=='Munkaviszony'),word(label,345,140,60)]);
+ p[0]=closed?ruled(a,[118,160],ins):a;
+ const r=extractRegistryLayout(p);assert.equal(r.insurance[0].category,'conditional-benefit');assert.equal(r.insurance[0].benefitKind,expected);
+});

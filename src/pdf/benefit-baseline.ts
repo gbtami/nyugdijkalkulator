@@ -63,7 +63,7 @@ export function benefitBaseline(review:RegistryReview,entry:AnnualReview):Benefi
   if(!i||!e||!i.benefitKind||i.benefitKind!==e.benefitKind||[i,e].some(r=>r.category!=='conditional-benefit')||i.start!==e.start||i.end!==e.end||!i.start.startsWith(`${year}-`)||!i.end.startsWith(`${year}-`))return;
   const kind=i.benefitKind;
   if(historical&&(kind!=='gyes'||insurance.length<2))return;
-  if(kind==='unemploymentAllowance'||kind==='historicalUnemploymentBenefit'||kind==='unemploymentAllowanceOrEarningsReplacement'||kind==='gyed'&&year>=2025)return;
+  if(kind==='unemploymentAllowance'||kind==='historicalUnemploymentBenefit'||kind==='unemploymentAllowanceOrEarningsReplacement'||kind==='taxableUnemploymentBenefit'||kind==='gyed'&&year>=2025)return;
   const days=(Date.parse(i.end)-Date.parse(i.start))/86400000+1;
   if(!Number.isSafeInteger(days)||days<1||(kind==='jobseekerAllowance'?days>90:insurance.length===1&&days!==yearDays(year)))return;
   if(i.recognisedDays!==days||e.end>=review.start||e.contributionBase===null||!Number.isSafeInteger(e.contributionBase)||e.contributionBase<=0||e.contributionBase>1e12||
