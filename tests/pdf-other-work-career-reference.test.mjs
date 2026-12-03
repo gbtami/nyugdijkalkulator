@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mixed2010UnexplainedCareer,mixedEkho2011Career,get,year,accepted,insurance,wage} from './pdf-estimate-fixtures.mjs';
+import {mixed2010UnexplainedCareer,mixedEkho2011Career,get,year,accepted,insurance,wage,gyesCareer,renderPreview,previewText,previewFind,PreviewElement} from './pdf-estimate-fixtures.mjs';
 import {followingYearOtherWorkCareerScopes,followingYearOtherWorkCareerReferences,prepareSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {coverageAudit,residualBlockerAudit,privateOtherWorkSensitivity} from '../scripts/pdf-coverage-audit.mjs';
@@ -76,7 +76,7 @@ for(const [name,mutate] of [
 
 test('hypothetical residual diagnostic remains amount-free and separate from coverage',()=>{
   const r=make(true),before=structuredClone(r),{residualYears,...summary}=residualBlockerAudit(r);
-  assert.deepEqual(summary,coverageAudit(r));assert.equal(summary.allExistingScenarios.status,'unavailable');
+  assert.deepEqual(summary,coverageAudit(r));assert.equal(summary.allExistingScenarios.status,'unavailable');assert.equal(summary.otherWorkCareerResearchAvailable,true);assert.equal(summary.allExistingScenarios.blockedYearCount,1);
   const c=residualYears.find(y=>y.year===2010).otherWork2010Checks;
   assert.equal(c.wholeCareerResearchAvailable,true);assert.equal(c.wholeCareerSimplifiedEffect,'reported-year-higher');
   assert.equal(c.wholeCareerDetailedEffect,'reported-year-higher');assert.doesNotMatch(JSON.stringify(c),/\d|"sources"|"row"|"trace"/);
@@ -94,4 +94,75 @@ test('known-earnings-only qualification survives a separately accepted service-o
   assert.equal(evaluate(r),undefined);
   const x=evaluate(r,accepted(r,...allScopes(r),...missing.scopes));assert.ok(x);
   assert.deepEqual(x.missingEarningsYears,[1996]);assert.equal(privateOtherWorkSensitivity(r).missingEarnings,true);
+});
+
+
+test('phase 364 local research offer discloses both hypotheses and shows no amount until explicit acceptance',async()=>{
+  const r=make(true),before=structuredClone(r),view=await renderPreview(r);
+  const offer=previewFind(view,n=>n.className==='pdf-other-work-research-offer');assert.ok(offer);
+  assert.match(previewText(offer),/16%/);assert.match(previewText(offer),/plafonelszámolás nem igazoltak/);
+  assert.match(previewText(offer),/2010\. és 2011\. évi forrássorokat/);
+  assert.equal(previewFind(view,n=>n.className==='pdf-other-work-research-result'),undefined);
+  assert.equal(previewFind(view,n=>n.className==='pdf-estimate-comparison'),undefined);
+  assert.doesNotMatch(previewText(offer),/263[\s\u00a0]*(430|390|455|420)/);
+  const action=previewFind(offer,n=>n.tag==='button'),previous=globalThis.document;
+  globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {
+    action.click();const next=view.replacement;assert.ok(next);
+    const result=previewFind(next,n=>n.className==='pdf-other-work-research-result');assert.ok(result);
+    const text=previewText(result);
+    for(const amount of ['263430','263390','263455','263420'])assert.ok(text.replace(/\s/g,'').includes(amount+'Ft/hó'));
+    assert.match(text,/nem teljes nyugdíjbecslés/);assert.match(text,/nem jogi alsó és felső határ/);
+    assert.equal(previewFind(next,n=>n.className==='pdf-estimate-comparison'),undefined);
+    assert.equal(previewFind(next,n=>n.className==='pdf-other-work-research-offer'),undefined);
+    const reset=previewFind(next,n=>n.tag==='button'&&n.textContent.includes('Vissza az automatikus'));
+    assert.ok(reset);reset.click();assert.equal(previewText(next.replacement),previewText(view));
+  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+  assert.deepEqual(r,before);assert.equal(estimatePdfComparison(r).status,'unavailable');
+});
+
+test('phase 364 research amounts are withheld for incomplete or foreign scopes',async()=>{
+  const r=make(true),a=accepted(r,...allScopes(r));
+  for(const tokens of [a.confirmations.slice(1),structuredClone(a.confirmations),[]]){
+    const view=await renderPreview(r,tokens);assert.equal(previewFind(view,n=>n.className==='pdf-other-work-research-result'),undefined);
+  }
+  const foreign=make(true),view=await renderPreview(r,accepted(foreign,...allScopes(foreign)).confirmations);
+  assert.equal(previewFind(view,n=>n.className==='pdf-other-work-research-result'),undefined);
+});
+
+test('phase 364 no local research offer or coverage marker for structurally blocked or incomplete careers',async()=>{
+  for(const mutate of [l=>l.issues.push({page:1,code:'unanchored-cell'}),l=>{l.earnings.find(e=>e.start==='2013-01-01').regular=null;}]){
+    const r=make(false,mutate),view=await renderPreview(r);
+    assert.equal(previewFind(view,n=>n.className==='pdf-other-work-research-offer'),undefined);
+    assert.equal(previewFind(view,n=>n.className==='pdf-other-work-research-result'),undefined);
+    assert.equal(coverageAudit(r).otherWorkCareerResearchAvailable,undefined);
+  }
+});
+
+test('phase 364 missing wage evidence remains visible in research offer and result',async()=>{
+  const r=make(false,l=>{
+    l.insurance.push(insurance(wage(1996,{serial:999,start:'1996-01-01',end:'1996-01-31'})));
+    const statement=l.serviceStatements[0];statement.start='1996-01-01';statement.days+=31;
+    if(statement.days>=365){statement.years++;statement.days-=365;}
+  });
+  const missing=annualProposalInventory(r,year(r,1996)).get('missing');assert.ok(missing);
+  const offer=previewFind(await renderPreview(r),n=>n.className==='pdf-other-work-research-offer');assert.ok(offer);assert.match(previewText(offer),/hiányzó kereset nem tekinthető nullának/);
+  const view=await renderPreview(r,accepted(r,...allScopes(r),...missing.scopes).confirmations);
+  const result=previewFind(view,n=>n.className==='pdf-other-work-research-result');assert.ok(result);assert.match(previewText(result),/Hiányos kereseti adatok \(1996\)/);
+});
+
+
+test('phase 364 deferred favourable treatment is explicitly qualified in both research modes',async()=>{
+  const r=make(false,l=>{
+    const benefit=gyesCareer(2024);
+    for(const key of ['insurance','earnings'])l[key]=l[key].filter(e=>!e.start.startsWith('2024-')).concat(benefit[key].filter(e=>e.start.startsWith('2024-')));
+  });
+  const x=evaluate(r);assert.ok(x);assert.deepEqual(x.deferredBenefitYears,[2024]);
+  assert.deepEqual(x.qualifications.simplified,['conditional-assumptions','deferred-favourable-calculation']);
+  assert.deepEqual(x.qualifications.detailed,x.qualifications.simplified);assert.equal(x.qualifications.uncoveredAfterStatementDays,334);
+  const view=await renderPreview(r,accepted(r,...allScopes(r)).confirmations);
+  const result=previewFind(view,n=>n.className==='pdf-other-work-research-result');assert.ok(result);
+  assert.match(previewText(result),/Kedvezőbb ellátásszámítás ebben a változatban nem történt \(2024\)/);
+  assert.match(previewText(result),/334 nap nincs lefedve/);
+  assert.equal(previewFind(view,n=>n.className==='pdf-recent-employment'),undefined);
 });

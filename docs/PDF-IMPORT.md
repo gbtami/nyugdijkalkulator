@@ -464,3 +464,14 @@ deferred benefit decisions and the reported-history-only limitation remain.
 Keep the output local and out of shared logs, support requests and Git. An
 unavailable sensitivity emits no pension amounts. Private MÁK export and the
 ordinary comparison API remain restricted. See CONTRACTUAL-ELIGIBILITY.md.
+
+### Phase 364 — local review research action
+
+When the Phase 363 career sensitivity is feasible, the local development
+review offers a separate conditional research action. It shows the two
+allocation results per mode only after explicit acceptance, retains evidence
+warnings, and can be reset. It is not the ordinary PDF estimate and does not
+support later earnings, forecasts or MÁK export. Coverage output may include
+`otherWorkCareerResearchAvailable: true` at the top level; ordinary annual
+blockers and `allExistingScenarios` remain unchanged. Absence of the marker
+does not establish a legal conclusion. Keep authentic amounts local.

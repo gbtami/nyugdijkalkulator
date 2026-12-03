@@ -791,3 +791,32 @@ upper/lower bounds on the legal pension or independent estimates. The actual
 payment date, pension income year and historical ceiling settlement remain
 unverified; Phase 361–362 sources and effective-date limitations remain
 controlling. No new statutory evidence or release approval is asserted.
+
+### Phase 364 — explicitly accepted local career research panel
+
+Expose the Phase 363 comparison in the local PDF development review as a
+separate whole-career research action, **not** an annual inventory proposal or
+an ordinary estimate. A feasible complete comparison is necessary before an
+offer is displayed. The existing conditional offers for any other blocked
+years are included with their disclosures; the 2010 and 2011 research scopes
+are issued on explicit acceptance. The actual result is recomputed using
+those tokens, and resetting removes it. No result amounts appear in the
+hypothetical offer. Both allocations and their signed difference are shown
+for each mode; neither is selected as a preferred amount. The timing,
+contribution, source-year ceiling and day assumptions remain explicit.
+
+The result retains the existing preparation assumption disclosures and shares
+the ordinary estimate's evidence-year qualification extraction, including
+missing earnings, incomplete benefit records, benefit continuity, unverified
+EFO divisor and deferred favourable calculation. Later earnings are not added;
+there is no MÁK export, ordinary comparison or forecast for this research
+route. The amount-free coverage audit adds an optional top-level
+`otherWorkCareerResearchAvailable: true` when a complete hypothetical
+comparison succeeds, without changing ordinary `allExistingScenarios` or
+blocked-year counts. This distinction prevents a numerically successful
+sensitivity calculation being counted as a complete supported estimate.
+
+No new source, legal interpretation, historical effective interval or
+numerical assumption is introduced. Phases 361–363 remain the controlling
+research evidence and limitations. A small sensitivity difference is not a
+bound on other uncertainties, and no public release gate changes.

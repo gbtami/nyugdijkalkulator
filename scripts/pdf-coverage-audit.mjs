@@ -77,12 +77,16 @@ function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false
       deferredBenefitComparison:result.deferredBenefitYears.length>0,missingEarnings:result.missingEarningsYears.length>0,
       history:result.history};
   }
+  // Report research availability separately: neither annual blocker counts
+  // nor ordinary estimate eligibility are altered by a sensitivity result.
+  const research=unavailable.includes(2010)?careerReference():undefined;
+  if(research)summary.otherWorkCareerResearchAvailable=true;
   if(!includeResidualDetails)return summary;
   return {...summary,residualYears:unavailableYearDetails(review,conditional.years).map(year=>{
     const checks=otherWork2010ResidualChecks(review,year.year);
     const allocation=checks?.followingYearPaymentResearchAvailable?followingYearOtherWorkAllocationReferences(
       review,review.years.find(e=>e.year===year.year),conditional.years.find(e=>e.year===year.year+1)):undefined;
-    const career=allocation?careerReference():undefined;
+    const career=allocation?research:undefined;
     const direction=x=>x.difference===0?'equal':x.difference>0?'payment-year-higher':'reported-year-higher';
     const timingChecks=checks?.followingYearPaymentResearchAvailable?{...checks,
       incomeYearAllocationResearchAvailable:!!allocation,

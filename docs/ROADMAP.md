@@ -150,6 +150,10 @@ sensitivity locally if useful. Neither allocation is an active estimate;
 actual payment timing, annual-income attribution and ceiling settlement
 remain unverified. Assess these limitations before any conditional
 integration. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
+Phase 364 exposes both allocations in a separately accepted local research
+panel, without selecting one or promoting either into an ordinary estimate.
+Track successful research comparisons separately from supported calculations;
+keep the outstanding legal and release gates unchanged.
 
 Before assessing v0.2.0 as a **development preview**:
 

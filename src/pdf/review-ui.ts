@@ -8,7 +8,7 @@ import {divisorDraft,planDivisorDraft} from './divisor-draft.js';
 import {ordinaryBaseDraft,planOrdinaryDraft,jenyiSalaryDraft,planJenyiSalaryDraft} from './ordinary-draft.js';
 import { installSourceDialog } from './source-dialog.js';
 import { readPdfReview } from './browser-reader.js';
-import {baselineAuditRows, estimatePdfComparison, estimateSupplementedPdf, forecastPdf2027Sensitivity, type BaselineAssumption, type BaselineBlocker, type PdfResultQualifications, type ResultQualification} from './simplified-estimate.js';
+import {baselineAuditRows, followingYearOtherWorkCareerScopes, followingYearOtherWorkCareerReferences, estimatePdfComparison, estimateSupplementedPdf, forecastPdf2027Sensitivity, type BaselineAssumption, type BaselineBlocker, type PdfResultQualifications, type ResultQualification} from './simplified-estimate.js';
 import type { RegistryReview, ReviewCode } from './annual-review.js';
 import { FormError, validStart, type FormFields, type RowFields } from '../form-data.js';
 import { hasEnteredValues, PrefillSession, type YearStatus } from './prefill.js';
@@ -521,6 +521,40 @@ export function renderBaseline(review:RegistryReview,confirmedComponents:readonl
     const list=el('ul');for(const code of estimate.blockers)list.append(el('li',baselineBlockers[code]));section.append(list);
     const unavailable=estimate.years.filter(year=>year.status==='unavailable').map(year=>year.year);
     if(unavailable.length)section.append(el('p',`Nem előkészíthető évek: ${unavailable.join(', ')}. A részletek az alábbi részletes nézetben olvashatók.`));
+    // This is a whole-career research alternative, not an annual proposal or
+    // a successful ordinary preparation. Keep both attribution hypotheses visible.
+    const researchScopes=unavailable.includes(2010)&&estimate.blockers.every(b=>b==='unresolved-years')
+      ?followingYearOtherWorkCareerScopes(review):undefined;
+    if(researchScopes) {
+      const explanation='A 2010-ben közölt egyéb munkavégzés alapját külön, biztosított megbízási díjnak, a 10%-os közölt nyugdíjjárulékot 2011. évi fizetés jelének feltételezzük. Mindkét változatban 16% a feltételezett teljes levonás (10% + 6%), a 2010. évi plafonfeltételezést megtartjuk. A fizetés időpontja, az éves jövedelem-hozzárendelés, a mentességek és a tényleges plafonelszámolás nem igazoltak. A napok változatlanok. Nem választjuk ki a magasabb összeget.';
+      const renderResearchAssumptions=(result:NonNullable<ReturnType<typeof followingYearOtherWorkCareerReferences>>)=>{
+        const details=el('details');details.append(el('summary','A kutatási számítás további feltételezései'));
+        const items=el('ul');for(const a of result.assumptions)items.append(el('li',baselineAssumptions[a]));details.append(items);return details;
+      };
+      const research=followingYearOtherWorkCareerReferences(review,acceptance);
+      if(research) {
+        const panel=el('div');panel.className='pdf-other-work-research-result';
+        panel.append(el('h4','Éven átnyúló megbízási díj – kutatási számítás, nem teljes nyugdíjbecslés'),el('p',explanation),
+          el('p','Csak a nyilvántartott adatok alapján. A két összeg nem jogi alsó és felső határ; a tényleges nyugdíj mindkettőtől eltérhet. A későbbi keresetek hozzáadása és a MÁK-export ebben a kutatási változatban nem támogatott.'),
+          el('p',`Elismert szolgálati idő: ${number.format(research.recognisedServiceDays)} nap; az összeghez számított szolgálati idő: ${number.format(research.amountServiceDays)} nap.`),renderResultQualifications(research.qualifications,'simplified'));
+        for(const [label,values] of [['Egyszerűsített kutatási változat',research.simplified],['Részletes kutatási változat',research.detailed]] as const) {
+          panel.append(el('h5',label),el('p',`2010. évi jövedelemként: ${number.format(values.reportedYear)} Ft/hó; 2011. évi jövedelemként: ${number.format(values.paymentYear)} Ft/hó. Eltérés (2011 − 2010): ${number.format(values.difference)} Ft/hó. Osztónap: ${number.format(values.divisorDays)}.`));
+        }
+        panel.append(renderResearchAssumptions(research));section.append(panel);
+      } else if(unavailable.filter(y=>y!==2010).every(y=>availableOffers.has(y))) {
+        const otherYears=unavailable.filter(y=>y!==2010);
+        const selected=()=>[...confirmedComponents,...[...researchScopes,...otherYears.flatMap(y=>availableOffers.get(y)!.scopes)].map(s=>confirmPreparationAssumption(review,s))];
+        const hypothetical=followingYearOtherWorkCareerReferences(review,{confirmations:selected()});
+        if(hypothetical) {
+          const offer=el('div');offer.className='pdf-other-work-research-offer';
+          offer.append(el('h4','Éven átnyúló megbízási díj – feltételes kutatási számítás elérhető'),el('p',explanation));
+          const items=el('ul');for(const y of otherYears)items.append(el('li',`${y}: ${availableOffers.get(y)!.explanation}`));offer.append(items);
+          if(hypothetical.missingEarningsYears.length)offer.append(el('p','A hiányzó kereset nem tekinthető nullának; csak az ismert keresetekkel számolunk.'));
+          if(hypothetical.deferredBenefitYears.length)offer.append(el('p','Az ellátások kedvezőbb beszámítása mindkét változatban elmarad.'));
+          offer.append(renderResultQualifications(hypothetical.qualifications,'simplified'),renderResearchAssumptions(hypothetical),el('p','A gombra kattintva elfogadja a felsorolt feltételezéseket, beleértve a 2010. és 2011. évi forrássorokat érintő külön megerősítéseket. Csak helyi kutatási eredmény készül.'),button('Két kutatási változat kiszámítása',()=>showScenario(selected())));section.append(offer);
+        }
+      }
+    }
     // Offer only the existing narrowly supported scenarios, and only if their
     // combination actually passes every preparation and calculation gate.
     if(unavailable.length&&unavailable.every(y=>availableOffers.has(y))&&estimate.blockers.every(b=>b==='unresolved-years')) {

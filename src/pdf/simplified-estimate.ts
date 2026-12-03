@@ -454,11 +454,19 @@ export function followingYearOtherWorkCareerReferences(review:RegistryReview,acc
   try {
     const simplified=evaluate(false),detailed=evaluate(true);
     if(!simplified||!detailed||simplified.divisorDays!==detailed.divisorDays)return;
+    const {missingEarningsYears,benefitYears,benefitContinuityYears,incompleteBenefitYears,benefitEfo}=evidenceYearQualifications(years);
+    const flags:ResultQualification[]=['conditional-assumptions'];
+    if(missingEarningsYears.length)flags.push('known-earnings-only');
+    if(benefitContinuityYears.length)flags.push('unverified-benefit-continuity');
+    if(incompleteBenefitYears.length)flags.push('incomplete-benefit-evidence');
+    if(benefitEfo)flags.push('unverified-benefit-efo-divisor');
+    if(benefitYears.length)flags.push('deferred-favourable-calculation');
+    const qualifications:PdfResultQualifications={history:'reported-history-only',uncoveredAfterStatementDays:daysAfterStatement(review),missingEarningsYears,benefitYears,
+      ...(benefitContinuityYears.length?{benefitContinuityYears}:{}),...(incompleteBenefitYears.length?{incompleteBenefitYears}:{}),simplified:flags,detailed:[...flags]};
     return {status:'research-only' as const,simplified,detailed,recognisedServiceDays:input.serviceDays,amountServiceDays:input.amountServiceDays,
-      receivingYearStatus:receiving.status,ceilingHypothesis:'source-year-held-fixed' as const,
+      assumptions:preparation.assumptions,qualifications,receivingYearStatus:receiving.status,ceilingHypothesis:'source-year-held-fixed' as const,
       paymentDate:'not-established' as const,incomeYear:'not-established' as const,
-      deferredBenefitYears:years.filter(y=>['benefit-baseline','mixed-benefit-baseline','historical-unemployment-scenario','taxable-unemployment-efo-scenario','mixed-1998-scenario'].includes(y.status)).map(y=>y.year),
-      missingEarningsYears:years.filter(y=>y.status==='missing-earnings-scenario').map(y=>y.year),
+      deferredBenefitYears:benefitYears,missingEarningsYears,
       history:'reported-history-only' as const};
   } catch(error) {if(!(error instanceof RangeError))throw error;return;}
 }
@@ -503,13 +511,17 @@ const ordinaryModelAssumptions:readonly BaselineAssumption[]=[
   'reported-history-only','amount-service-equals-entitlement','ordinary-domestic-no-delay',
   'standard-ordinary-netting','blank-years-no-reported-earnings',
 ];
-function qualifyEstimate(outcome:PdfCalculationOutcome,history:PdfResultQualifications['history'],uncoveredAfterStatementDays:number|null):PdfEstimate {
-  if(outcome.status!=='calculated')return outcome;
-  const {years,assumptions,result}=outcome;
+function evidenceYearQualifications(years:readonly BaselineYear[]) {
   const missingEarningsYears=years.filter(y=>y.status==='missing-earnings-scenario'||y.status==='sequential-1996-scenario'&&y.trace.uncoveredDays>0).map(y=>y.year);
   const benefitYears=years.filter(y=>y.status==='benefit-baseline'||y.status==='mixed-benefit-baseline'||y.status==='historical-unemployment-scenario'||y.status==='taxable-unemployment-efo-scenario'||y.status==='mixed-1998-scenario').map(y=>y.year);
   const benefitContinuityYears=years.filter(y=>y.status==='historical-unemployment-scenario'&&y.continuationHypothesis).map(y=>y.year);
   const incompleteBenefitYears=years.filter(y=>y.status==='historical-unemployment-scenario'&&y.continuationHypothesis&&y.trace.reportedBaseIncomplete).map(y=>y.year);
+  return {missingEarningsYears,benefitYears,benefitContinuityYears,incompleteBenefitYears,benefitEfo:years.some(y=>y.status==='taxable-unemployment-efo-scenario')};
+}
+function qualifyEstimate(outcome:PdfCalculationOutcome,history:PdfResultQualifications['history'],uncoveredAfterStatementDays:number|null):PdfEstimate {
+  if(outcome.status!=='calculated')return outcome;
+  const {years,assumptions,result}=outcome;
+  const {missingEarningsYears,benefitYears,benefitContinuityYears,incompleteBenefitYears,benefitEfo}=evidenceYearQualifications(years);
   const conditional=history==='reported-history-with-supplement'||hasConfirmedScenario(years)||assumptions.some(a=>!ordinaryModelAssumptions.includes(a));
   const flags=(deferred:boolean,additionalAssumptions=false):ResultQualification[]=>{
     const values:ResultQualification[]=[];
@@ -517,7 +529,7 @@ function qualifyEstimate(outcome:PdfCalculationOutcome,history:PdfResultQualific
     if(missingEarningsYears.length)values.push('known-earnings-only');
     if(benefitContinuityYears.length)values.push('unverified-benefit-continuity');
     if(incompleteBenefitYears.length)values.push('incomplete-benefit-evidence');
-    if(years.some(y=>y.status==='taxable-unemployment-efo-scenario'))values.push('unverified-benefit-efo-divisor');
+    if(benefitEfo)values.push('unverified-benefit-efo-divisor');
     if(deferred&&benefitYears.length)values.push('deferred-favourable-calculation');
     if(!values.length&&uncoveredAfterStatementDays===0)values.push('supported-estimate');
     return values;
