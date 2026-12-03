@@ -248,3 +248,11 @@ Phase 368 adds research-only 1993 cooperative/JENYI annual references for
 exact disjoint matched pairs, the existing hybrid ceiling plausibility screen
 and ordinary calendar-year tax alternatives. No legal or release promotion;
 authentic shape compatibility and four-year career composition remain open.
+
+Phase 374 records the historical cooperative preparation policy and separates
+special-period/zero-exclusion research subsets from the original full stress
+matrix. Both ordinary estimates remain withheld for unresolved cooperative
+inputs. Prioritize original ONYF reporting instructions, current-award
+special tax/averaging arithmetic, and evidence for divisor exclusions before
+promoting any scenario. No sensitivity threshold waives a release gate. See
+[AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).

@@ -1304,3 +1304,68 @@ career evaluates 1,536 combinations. Ordinary coverage remains unchanged.
 Other conditional benefit and EFO qualifications remain fixed; the comparison
 is not a full uncertainty analysis. No authentic financial data is committed.
 No legal evidence level, active preparation or release gate changes.
+
+## Phase 374 — Evidence assessment and preparation policy
+
+Rechecked the 2026-07-01 award-date checkpoint of [Vhr §§16–17,40,43](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101)
+and [Tny §22(1)(a),(6)–(10)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.97)
+on 2026-12-03. No claim is made about a different award-date pack. The
+following separates established statutory requirements from evidence about
+individual records and from numerical experiments.
+
+| Question | Evidence and policy |
+| --- | --- |
+| Pre-1993 tax period | Vhr 17(2) prescribes a 30-day service month for cooperative earnings and notional tax. The fractional-month implementation, mixed-year composition, rounding and interaction with the final career average still require verification. The ordinary calendar comparator is a counterfactual, not an equally authorised alternative under this provision. |
+| Divisor | Vhr 17(1), 40(6) and 43(2) require specific exclusions, including certain credited periods. From 1993 the ordinary earning-day requirements apply instead. Neither full service nor aggregate ten-hour units identifies excluded calendar days. Zero is an explicit no-exclusion hypothesis, not a finding; thirty is a stress point, not a statutory allowance or upper bound. |
+| Income selection | Tny 22(1)(a) requires the end-of-1996 primary-occupation earnings rules. Historical R. 305 and the March 1992 change (Phase 201/356) distinguish actual and imputed remuneration. The source ledger and pension contribution ratio corroborate reported amounts but cannot settle deemed income, taxability or completeness. |
+| Contribution deductions | Tny 22(6) uses historically applicable rates, and 22(7) specifies the special 1991 0.2% worker rate. The generic membership label does not establish worker-levy liability or a separate health contribution base. Keep the existing hypotheses, not a selected rate. |
+| Ceiling and 1993 allocation | The 1992/1993 aggregate screens and 1993 JENYI allocation endpoints remain conditional on eligible already-capped gross and the assumed rate structure. No proof of payment dates, monthly ceiling allocation, or actual remuneration per relationship. |
+| Service | Preserve the authority statement and the independently reconciled service geometry. Ten-hour workday units can include credited work; never subtract units from recognised service to derive divisor exclusions. |
+
+Authentic compatibility now supports the four tested record shapes, not
+statutory correctness or completeness of the career. Original ONYF 3516-30
+instructions and underlying credited-day/monetary semantics remain missing.
+No authoritative individual award calculation has validated the special
+averaging and mixed-tax treatment. The absence of an explicit absence row
+cannot be promoted to proof of zero excluded days. The applicant must not be
+asked to reconstruct historical payroll or select a legal formula. If the
+applicant independently has relevant records, the future preparation path may
+use the facts they establish, but agreement with a research assumption is
+not evidence of an unknown fact or permission to apply unverified law.
+
+The preparation decision for the four historical research paths remains
+**withhold both ordinary estimates** until the applicable formula and
+source interpretation are supported, or a separately justified and disclosed
+fallback is designed and tested. A small numerical spread cannot validate a
+fallback, and no amount/spread threshold overrides this decision. Any future
+conditional component must use exact assumption-and-record-scoped acceptance
+and preserve the separate monetary/day decisions. No inventory registration,
+MÁK export, evidence promotion or public release gate change.
+
+### Separating the existing sensitivity experiment
+
+Keep the original Cartesian experiment and its extrema unchanged. The private
+`combinedWholeCareer.researchSubsets` adds three nested/comparable projections
+of the very same combinations (no new assumption tokens or calculation paths):
+
+- `zeroExclusions`: all existing tax and deduction models with zero assumed
+  excluded days in every year.
+- `specialPeriodZeroExclusions`: only the pre-1993 special-period numerical
+  candidates and ordinary 1993 references, with zero exclusions throughout.
+  This is more directly motivated by Vhr 17(2), but the arithmetic and inputs
+  remain hypothetical. It is not a recommended or supported estimate.
+- `specialPeriodPre1993Stress`: the same period candidates, varying only the
+  pre-1993 zero/30 stress points and holding 1993 exclusions at zero. This
+  separates the special-period divisor stress from the ordinary post-1992
+  absence question; zero 1993 exclusions is still an assumption.
+
+For each projection count tested and rejected combinations, return both modes'
+minimum/maximum witnesses and spread, or null ranges when no combination
+passes the existing coverage check. Do not compare the ranges as additive
+uncertainty components or claim they bound missing historical evidence.
+The original all-model matrix still includes the 1993 ordinary absence stress;
+none of the stress points has become a legal divisor estimate. Synthetic
+four-year example counts are respectively 64, 8 and 64 (96, 12 and 96 for the
+aggregate JENYI variant); coverage rejections are counted per projection.
+The compatibility audit remains amount-free and unchanged. Financial output
+is private; no real records or amounts in regression fixtures or the repo.

@@ -586,15 +586,28 @@ export function combinedCooperativeCareerReferences(review:RegistryReview,accept
     const choicesByYear=matrix.map(a=>a.flatMap(r=>r.choices));
     let simplified:Extrema|undefined,detailed:Extrema|undefined,evaluatedCount=0,coverageRejectedCount=0;
     let minimumDivisorDays=Infinity,maximumDivisorDays=0;
+    // These are subsets of the existing experiment, not approved defaults.
+    // In particular, zero exclusions is not evidence that none occurred.
+    const specialPeriodCandidate=(c:CooperativeChoice)=>c.year<=1990?c.model==='mixedTaxPeriod':
+      c.year===1991?['pensionOnly/thirtyDay','pensionAndWorker/thirtyDay'].includes(c.model):
+      c.year===1992?['pensionHealth/thirtyDay','pensionHealthAndWorker/thirtyDay'].includes(c.model):c.year===1993;
+    const subsets=[
+      {kind:'zeroExclusions' as const,includes:(cs:CooperativeChoice[])=>cs.every(c=>c.assumedExcludedDays===0)},
+      {kind:'specialPeriodZeroExclusions' as const,includes:(cs:CooperativeChoice[])=>cs.every(c=>specialPeriodCandidate(c)&&c.assumedExcludedDays===0)},
+      {kind:'specialPeriodPre1993Stress' as const,includes:(cs:CooperativeChoice[])=>cs.every(c=>specialPeriodCandidate(c)&&(c.year<1993||c.assumedExcludedDays===0))},
+    ].map(subset=>({...subset,evaluatedCount:0,coverageRejectedCount:0,simplified:undefined as Extrema|undefined,detailed:undefined as Extrema|undefined}));
     const visit=(choices:CooperativeChoice[],index:number,total:number,days:number)=>{
       if(index<choicesByYear.length) {
         for(const c of choicesByYear[index]!)visit([...choices,c],index+1,total+c.valorised,days+c.days);
         return;
       }
-      if(days<requiredDays||days>input.serviceDays){coverageRejectedCount++;return;}
+      const matching=subsets.filter(subset=>subset.includes(choices));
+      if(days<requiredDays||days>input.serviceDays){coverageRejectedCount++;for(const subset of matching)subset.coverageRejectedCount++;return;}
       const witness=(base:number):Witness=>({monthlyPension:pensionAmount(base+total,days,input.amountServiceDays,input.pensionType,input.delayDays,input.serviceDays).final,divisorDays:days,choices});
       const extend=(range:Extrema|undefined,w:Witness):Extrema=>!range?{minimum:w,maximum:w}:{minimum:w.monthlyPension<range.minimum.monthlyPension?w:range.minimum,maximum:w.monthlyPension>range.maximum.monthlyPension?w:range.maximum};
-      simplified=extend(simplified,witness(s.total));detailed=extend(detailed,witness(d.total));evaluatedCount++;
+      const sw=witness(s.total),dw=witness(d.total);
+      simplified=extend(simplified,sw);detailed=extend(detailed,dw);evaluatedCount++;
+      for(const subset of matching){subset.simplified=extend(subset.simplified,sw);subset.detailed=extend(subset.detailed,dw);subset.evaluatedCount++;}
       minimumDivisorDays=Math.min(minimumDivisorDays,days);maximumDivisorDays=Math.max(maximumDivisorDays,days);
     };
     visit([],0,0,s.days);
@@ -604,7 +617,11 @@ export function combinedCooperativeCareerReferences(review:RegistryReview,accept
     return {status:'research-only' as const,rangeKind:'tested-hypotheses-not-legal-bounds' as const,
       annualOptions:choicesByYear.map(a=>({year:a[0]!.year,excludedDays:[...new Set(a.map(c=>c.assumedExcludedDays))],count:a.length})),
       combinationCount:evaluatedCount+coverageRejectedCount,evaluatedCount,coverageRejectedCount,minimumDivisorDays,maximumDivisorDays,
-      simplified:range(simplified),detailed:range(detailed),recognisedServiceDays:input.serviceDays,amountServiceDays:input.amountServiceDays,
+      simplified:range(simplified),detailed:range(detailed),
+      researchSubsets:subsets.map(({kind,evaluatedCount,coverageRejectedCount,simplified,detailed})=>({kind,
+        combinationCount:evaluatedCount+coverageRejectedCount,evaluatedCount,coverageRejectedCount,
+        simplified:simplified?range(simplified):null,detailed:detailed?range(detailed):null})),
+      recognisedServiceDays:input.serviceDays,amountServiceDays:input.amountServiceDays,
       assumptions:preparation.assumptions,missingEarningsYears,deferredBenefitYears:benefitYears,benefitContinuityYears,incompleteBenefitYears,benefitEfo,
       history:'reported-history-only' as const,uncoveredAfterStatementDays:daysAfterStatement(review),incomeEvidence:'assumed-taxable-eligible' as const,divisorEvidence:'assumed-not-established' as const};
   } catch(error) {if(!(error instanceof RangeError))throw error;return;}

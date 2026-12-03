@@ -104,6 +104,7 @@ test('half-coverage boundary excludes insufficient divisor alternatives instead 
  reconcile(l);const r=get(l),x=evaluate(r,accepted(r));assert.ok(x);assert.equal(x.combinationCount,1024);
  assert.equal(x.evaluatedCount,64);assert.equal(x.coverageRejectedCount,960);assert.equal(x.minimumDivisorDays,x.maximumDivisorDays);
  assert.equal(x.deferredBenefitYears.length,8);assert.equal(x.minimumDivisorDays,2922);
+ assert.deepEqual(x.researchSubsets.map(s=>[s.combinationCount,s.evaluatedCount,s.coverageRejectedCount]),[[64,64,0],[8,8,0],[64,8,56]]);
 });
 
 test('compatibility audit reports all four annual models without private result data',()=>{
@@ -148,7 +149,27 @@ test('aggregate JENYI adds three allocation hypotheses per divisor, without acti
  assert.equal(x.combinationCount,1536);assert.equal(x.evaluatedCount,1536);assert.equal(x.coverageRejectedCount,0);
  assert.deepEqual(x.annualOptions.at(-1),{year:1993,excludedDays:[0,30],count:6});
  assert.equal(x.recognisedServiceDays,8766);assert.equal(x.minimumDivisorDays,8646);assert.equal(x.maximumDivisorDays,8766);
+ assert.deepEqual(x.researchSubsets.map(s=>s.combinationCount),[96,12,96]);
  assert.equal(estimatePdfComparison(r,a).status,'unavailable');
  assert.equal(cooperativeCompatibilityAudit(r).combinedStatus,'available');
  assert.deepEqual(privateCooperativeSensitivity(r).combinedWholeCareer,x);
+});
+
+test('research subsets separate deductions, tax period and pre-1993 stress without selecting a pension',()=>{
+ const r=get(layout()),x=evaluate(r,accepted(r));assert.ok(x);
+ const subsets=x.researchSubsets;
+ assert.deepEqual(subsets.map(s=>[s.kind,s.combinationCount,s.evaluatedCount,s.coverageRejectedCount]),[
+  ['zeroExclusions',64,64,0],['specialPeriodZeroExclusions',8,8,0],['specialPeriodPre1993Stress',64,64,0]]);
+ for(const [index,s] of subsets.entries())for(const mode of ['simplified','detailed']){
+  const a=s[mode],all=x[mode];assert.ok(a);assert.ok(a.minimum.monthlyPension>=all.minimum.monthlyPension);assert.ok(a.maximum.monthlyPension<=all.maximum.monthlyPension);
+  for(const w of [a.minimum,a.maximum])for(const c of w.choices){
+   if(index<2||c.year===1993)assert.equal(c.assumedExcludedDays,0);
+   if(index>0&&c.year<1993)assert.ok(c.model==='mixedTaxPeriod'||c.model.endsWith('/thirtyDay'));
+  }
+ }
+ assert.equal(subsets[0].simplified.minimum.divisorDays,8766);
+ assert.equal(subsets[0].simplified.maximum.divisorDays,8766);
+ assert.ok(subsets[1].simplified.spread<=subsets[0].simplified.spread);
+ assert.ok(subsets[1].simplified.spread<=subsets[2].simplified.spread);
+ assert.equal(estimatePdfComparison(r,accepted(r)).status,'unavailable');
 });

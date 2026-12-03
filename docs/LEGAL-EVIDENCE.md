@@ -1370,3 +1370,13 @@ references with explicit eligible already-capped post-March base hypothesis;
 aggregate ceiling screen is not settlement evidence. No new verified
 payment-date schedule, source mapping, active preparation or independent
 award validation. See [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).
+
+Phase 374 **cooperative evidence assessment (D/U unchanged)**: Vhr .101
+§§16–17,40,43 and Tny §22 rechecked. Distinguish the prescribed special
+pre-1993 period from the unverified fractional-month implementation, actual
+recognised service from unknown divisor exclusions, and arithmetic pension
+contribution corroboration from eligible income and levy classification.
+Keep historical references research-only; user consent and small sensitivity
+spreads cannot resolve unverified law or missing source facts. See
+[AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md) Phase 374. No active
+preparation or release gate changes.
