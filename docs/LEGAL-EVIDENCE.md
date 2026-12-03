@@ -1325,3 +1325,13 @@ findings. See [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md), Phase
 354. Special tax-period handling, actual exclusions, historical base and
 netting remain unresolved. No calculation, independent validation or
 release-gate changes.
+
+Phase 355 **pre-1993 cooperative research (D/U unchanged)**: Vhr .101
+§§14–17, Tny §22(6)–(7) and original Flt §58(5) support investigating a
+separate cooperative tax-period convention and the worker-levy question.
+The isolated 360-day tax reference and 1991 monetary draft are explicitly
+hypothetical; neither resolves deemed-income mapping, excluded divisor days,
+full-year tax-period scaling, actual contribution classification or mixed
+monthly averaging. The authoritative dated 1991 local snapshots were not
+re-inspected. No production calculation eligibility or release-gate change.
+See AGRICULTURAL-COOPERATIVE Phase 355.

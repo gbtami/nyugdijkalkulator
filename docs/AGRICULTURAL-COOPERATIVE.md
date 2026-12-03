@@ -761,3 +761,77 @@ Synthetic tests cover isolated years, both full-year reference boundaries,
 part-year caps, leap February, malformed source evidence, split-era and
 mixed cases, monetary shape and privacy. No authentic observations are
 embedded in the tests or documentation.
+
+## Phase 355 — research-only 30-day tax reference and isolated 1991 draft
+
+Rechecked [Vhr .101 (2026-07-01) §§14(7)–(8),15(1)–(5),16,17](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101)
+and [Tny §22(6)–(7)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00)
+on 2026-12-03. Under §17(2), 30 days of pre-1993 cooperative service
+correspond to one month's earnings, also for the notional tax period. The
+ordinary Vhr §15(3) annualisation uses 365/366 calendar days and earning
+(divisor) days; substituting the cooperative service period for both service
+and divisor is not justified. The special rule also concerns monthly earnings;
+its composition with other employment and the final career-average rule
+needs separate verification. The annual membership-duration bounds on service,
+divisor and coverage remain separate. Do not change global yearDays or the
+ordinary netting function.
+
+The original [1991 IV §§41,58(1),(5)](https://njt.jog.gov.hu/jogszabaly/1991-4-00-00.0)
+defines membership involving an obligation to work as employment for this Act;
+the levy began with July 1991 earnings. Tny §22(7) specifies the special 0.2%
+1991 notional worker-contribution rate. This strengthens the lead for a
+10.2% pension calculation hypothesis, not proof that the member or the entire
+reported income was subject to it. A 10% reported pension contribution is
+compatible with a separate worker levy. Keep both components distinct from
+historical payroll; do not infer payment dates or obligation from the ratio.
+
+The 1990 original R. §305 and the later 129/1990 amendment (secondary annotated
+source [129/1990 Korm.](https://www.kodb.hu/jsz/1990_129_korm_rendelet_4965796))
+distinguish actual distributions and credited-workday income. The original
+1990 text alone is insufficient for 1991. The authoritative NJT .2 and .6
+consolidations were not accessible online in this phase and a Library lookup
+did not recover the named archives. The local NJT-02 and NJT-04 catalogue
+entries are not a substitute for re-reading those files. In particular,
+48/1992 §71(19)'s historical deemed-income exception and modern Vhr §14(7)–(8)
+require checking the specific income basis, not a blanket exemption. A
+positive regular amount with a matching pension contribution cannot establish
+that all income was actually distributed, wholly taxable, or complete. No
+promotion of D/U evidence levels.
+
+`historicalCooperativeTaxReference` is an isolated research function, not a
+new ordinary AnnualEarnings mode. Explicit candidate `thirty-day-proportional`
+uses already contribution-reduced taxable regular earnings R and independently
+supplied membership M, recognised service S and divisor D (restricted to
+1 <= D <= S <= M <= calendar-year days; no general claim for other shapes).
+The candidate treats S/30 as the number of tax months, including fractions,
+annualises R by 360/S, applies existing historical annual tax brackets and
+§15(4)–(5) reductions, then scales the nonnegative annual tax back by S/360.
+Use existing whole-HUF roundProduct stages, not independently rounded monthly
+income. The full-year 365/30 and leap-year 366/30 treatment, proportional
+credit allocation and rounding are explicit research interpretations; no
+independent award example establishes them. The 360 reference is not a
+replacement for calendar service, coverage or divisor days. D can vary
+without altering the candidate tax stage. No bonus, exempt or mixed income
+is supported by this restricted reference.
+
+`isolated1991CooperativeNettingDraft` reuses the Phase 354 screen for a full
+calendar-year, single matched pair with full recognised service, both workday
+references, regular-only income, absent/zero reported base and exact 10%
+corroboration. It accounts for every reported monetary cell using the shared
+ledger. Explicit caller-supplied research hypotheses are required: all regular
+income is complete eligible taxable income, a number of assumed excluded
+divisor days, and one of the 10% or 10.2% deduction references. There is no
+default and no automatic derivation of excluded days. This is a sensitivity
+exercise, not a statutory interval or a lower/upper bound. A complete cell
+ledger does not establish missing evidence. The result is a research-only
+trace, never a PensionRow, and the proposed scope is not registered in the
+inventory. Issuing that scope does not authorize either calculation mode.
+No change to the CLI projection, private helpers, service statement,
+calculation eligibility or release gates. Synthetic fixtures only.
+
+Next research: re-read NJT-04 (and NJT-02 for the earlier period), in particular
+R. §§305–307 and §151, and establish how the original workday/credited-income
+fields map to the modern extract. Then decide whether a clearly qualified
+no-exclusions hypothesis is justified and how to represent special tax and
+monthly-averaging semantics throughout the whole career. Do not ask the
+applicant to invent historic excluded days or payroll amounts.
