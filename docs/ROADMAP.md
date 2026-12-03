@@ -267,3 +267,10 @@ and available authority-record evidence; the paired monthly averaging experiment
 isolates the effect of 30-day conversion from the existing tax hypotheses.
 No preparation or release changes. See
 [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).
+
+Phase 377 documents the statutory exclusion/credit distinction and adds
+an amount-free cooperative divisor evidence inventory to the compatibility
+report. Neither blank nor zero absence fields, workday units, nor full
+recognition establish the excluded-day count. Ordinary preparation stays
+withheld; consider a separately labelled research projection contract rather
+than an unverified automatic fallback. No further periodical retrieval.

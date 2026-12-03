@@ -1482,3 +1482,64 @@ conditions and whether available fields corroborate them. Where a defensible
 conditional preparation cannot be established, retain an explicit unsupported
 scope rather than indefinitely seeking administrative publications. No active
 preparation or release gate changes.
+
+## Phase 377 — Statutory divisor evidence inventory
+
+Rechecked [Vhr .101](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101)
+(2026-07-01) §§16,17(1)–(3),40(4),(6),(7),(9),43(1)(b),(2) and the
+[Tny](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00) 2026-09-27 text
+§22(4),(5),(10). This is a dated award-method checkpoint, not a new audit of
+all historical contribution or service rules. Earlier 2026 award dates retain
+existing effective-date qualifications. Tny 22(10) itself specifies 365/12
+for the final monthly conversion: the Phase 376 weighted-month comparison
+has no demonstrated statutory basis as an alternative final-career rule.
+Keep it a counterfactual, not a preferred statutory model.
+
+Vhr 17(1) excludes the days listed by 40(6) and additionally the five listed
+cases when no workday credit was given. The 40(6) list contains credited
+absences (including sickness, child care and military service) and other
+insured work; the latter also requires the separate income rule in 17(3).
+Do not apply the no-credit condition indiscriminately to all 40(6) cases.
+The 43(2) exclusion is narrower: it concerns the written-agreement suspension
+in 43(1)(b) for specified care or housing purposes, with paid pension
+contributions and no workday credit; service recognition there is limited to
+1992-12-31. It is not a blanket rule for all unpaid leave. The special 17(1)
+rule ends with 1992, even though 40(9) already changes service recognition
+from March 1992. For 1993 apply the general earning-day conditions instead.
+A retained ten-hour field in a 1993 record does not extend the special rule.
+
+An aggregate workday total can contain actually worked and credited units.
+A calendar membership interval, full recognised service, and a positive
+annual earnings amount do not locate the excluded calendar days. A blank
+absence cell does not establish zero exclusions; an explicit zero is a
+stronger statement about that particular field, not evidence that every
+statutory exclusion was absent. Even if a sickness indicator is present, its
+ownership, exact excluded calendar days, and interaction with other income
+may not be established. Do not equate any service deficit with excluded days.
+As a non-identifiability example, consider two independently hypothetical
+full-year histories with equal recognised service and 180 workday units,
+one without an absence and another with some credited sickness among those
+units, not separately recorded in the extract. The aggregate fields cannot
+distinguish their eligible day counts. This is a logical counterexample,
+not an independent validation of any particular modern field mapping.
+
+`cooperativeDivisorEvidence` in the amount-free `--cooperative-compatibility`
+annual report inventories source recognition, workday-field presence and
+blank/zero/reported absence indicators overlapping cooperative periods. It
+flags multiple insurance intervals touched by an earnings row, without
+assigning ownership or amounts. Invalid or incomplete source references
+remain distinct from observed fields. The policy is `withhold` and the
+excluded day evidence is `not-established` for this unresolved cooperative
+scope, including where numerical references are available. No assumption token,
+preparer, day allocation, or rule changes; unrelated blockers return null.
+
+Private authentic compatibility was checked with the local anonymized
+extract, without committing it or its amounts: all four annual research
+models and combined matrix remain available, all divisor decisions remain
+unresolved. Regression fixtures contain independently invented values only.
+No legal evidence level or release gate changes. Do not require applicants
+to find historical payroll data, or reinterpret arbitrary stress points as
+legal bounds. The next policy decision is whether to expose explicitly
+research-only conditional projections (distinct from the withheld ordinary
+estimates), with a clear record of what is and is not assumed. No automatic
+zero-exclusion fallback is established by this audit.

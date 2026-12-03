@@ -113,7 +113,7 @@ test('compatibility audit reports all four annual models without private result 
  assert.equal(audit.status,'research-only');assert.equal(audit.combinedStatus,'available');
  assert.deepEqual(audit.ordinaryCoverage,coverage);
  assert.deepEqual(audit.annual.map(({year,zeroExclusionReferenceAvailable,thirtyExclusionReferenceAvailable})=>[year,zeroExclusionReferenceAvailable,thirtyExclusionReferenceAvailable]),[1990,1991,1992,1993].map(year=>[year,true,true]));
- for(const a of audit.annual)assert.deepEqual(Object.keys(a),['year','issues','zeroExclusionReferenceAvailable','thirtyExclusionReferenceAvailable']);
+ for(const a of audit.annual)assert.deepEqual(Object.keys(a),['year','issues','zeroExclusionReferenceAvailable','thirtyExclusionReferenceAvailable','cooperativeDivisorEvidence']);
  assert.doesNotMatch(JSON.stringify(audit),/monthlyPension|valorised|divisorDays|recognisedServiceDays|sources|serial|gross|assumptions|choices/);
  assert.deepEqual(r,before);assert.equal(estimatePdfComparison(r).status,'unavailable');
 });

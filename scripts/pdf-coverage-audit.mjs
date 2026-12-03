@@ -1,3 +1,4 @@
+import {cooperativeDivisorEvidence} from '../dist/pdf/cooperative-divisor-evidence.js';
 import {cooperativeAnnualReferences} from '../dist/pdf/cooperative-career-references.js';
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
@@ -79,7 +80,8 @@ function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false
     const blocked=conditional.years.filter(y=>y.status==='unavailable');
     const annual=blocked.map(({year,issues})=>({year,issues:[...new Set(issues)],
       zeroExclusionReferenceAvailable:!!cooperativeAnnualReferences(review,year,0),
-      thirtyExclusionReferenceAvailable:!!cooperativeAnnualReferences(review,year,30)}));
+      thirtyExclusionReferenceAvailable:!!cooperativeAnnualReferences(review,year,30),
+      cooperativeDivisorEvidence:cooperativeDivisorEvidence(review,year)}));
     let combinedStatus;
     if(blocked.length<2)combinedStatus='fewer-than-two-blocked-years';
     else if(annual.some(a=>!a.zeroExclusionReferenceAvailable))combinedStatus='annual-reference-unavailable';

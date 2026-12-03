@@ -1399,3 +1399,12 @@ Only monthly averages are compared; coverage and pension calculations are
 unchanged. Phase 375 periodical retrieval is superseded, not an independent
 release requirement. See AGRICULTURAL-COOPERATIVE Phase 376 for formula,
 scope and limitations. No evidence promotion.
+
+Phase 377 **cooperative divisor evidence (D/U unchanged)**: Vhr .101
+§§17(1)–(3),40(4),(6),(9),43(1)(b),(2), Tny §22(10) (2026-09-27).
+Distinguish credited workday units from excluded calendar days, and the
+pre-1993 special exclusion rule from the later general rule. The amount-free
+compatibility inventory distinguishes blank, zero and absence indicators;
+none establishes a complete excluded-day count. Tny's final 365/12 formula
+also limits the interpretation of the Phase 376 weighted-month counterfactual.
+See AGRICULTURAL-COOPERATIVE Phase 377. No new preparation or release approval.
