@@ -1346,3 +1346,10 @@ applicable convention, deemed-income tax status or actual exclusions.
 Secondary reporting-history lead: ONYF 3516–30 and the June 1996 special
 issue of Társadalombiztosítási Közlöny; original form/guide not recovered.
 See AGRICULTURAL-COOPERATIVE Phase 356. No eligibility or release gate change.
+
+Phase 361 adds reporting and statutory timing references for the 2010/2011
+other-work boundary, including historical Tbj §18(5), 195/1997 Korm. rendelet
+§4/A and NAV 1108 example 6; see [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
+The two same-reported-year netting references are research-only. The income
+year, actual payment date, ceiling attribution and individual mandate
+classification remain unverified. No evidence level or release gate changes.

@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {career,wage,insurance,get} from './pdf-estimate-fixtures.mjs';
+import {career,wage,insurance,get,PreviewElement,previewFind,previewText} from './pdf-estimate-fixtures.mjs';
 import {efoBenefitResidualChecks,taxableUnemploymentEfoDraft} from '../dist/pdf/efo-benefit-probe.js';
 import {taxableUnemploymentEfoNettingReferences} from '../dist/pdf/efo-benefit-netting-reference.js';
 import {confirmPreparationAssumption,missingPreparationAssumptions} from '../dist/pdf/preparation-contracts.js';
-import {prepareSimplifiedPdf,estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
+import {prepareSimplifiedPdf,estimatePdfComparison,estimateSupplementedPdf} from '../dist/pdf/simplified-estimate.js';
 import {coverageAudit,residualBlockerAudit} from '../scripts/pdf-coverage-audit.mjs';
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
+import {renderBaseline} from '../dist/pdf/review-ui.js';
+import {privateMakFill} from '../scripts/pdf-mak-fill.mjs';
+import {privateModeComparison} from '../scripts/pdf-mode-comparison.mjs';
 
 // Independently invented dates, amounts and geometry; no authentic PDF data.
 function layout() {
@@ -90,14 +93,14 @@ test('taxable unemployment EFO draft accounts for every cell without selecting a
   assert.equal(draft.excludedBenefitBase,180000);assert.equal(draft.ledger.totals.regular,2836850);
   assert.equal(draft.ledger.totals.deduction,0);
   const {residualYears,...summary}=residualBlockerAudit(r);assert.deepEqual(summary,coverageAudit(r));
-  assert.equal(summary.allExistingScenarios.status,'unavailable');
-  const c=residualYears.find(y=>y.year===2020).efoBenefitChecks;
-  assert.equal(c.taxableUnemploymentDraftAvailable,true);
-  assert.equal(c.taxableUnemploymentNettingReferencesAvailable,true);
+  assert.equal(summary.allExistingScenarios.status,'calculated');
+  assert.equal(summary.allExistingScenarios.unverifiedBenefitEfoDivisorCount,1);
+  assert.equal(residualYears.some(y=>y.year===2020),false);
+  const c=efoBenefitResidualChecks(r,2020);
   assert.equal(c.benefitChecks[0].matchingSupportedLabels,false);
   assert.equal(c.benefitEfoDayRule,'not-established');
   assert.doesNotMatch(JSON.stringify(c),/\d|"page"|"serial"|"sources"|"ledger"|"ordinaryDays"/);
-  assert.deepEqual(annualProposalInventory(r,r.years.find(y=>y.year===2020)).all(),[]);assert.deepEqual(r,before);
+  assert.deepEqual(annualProposalInventory(r,r.years.find(y=>y.year===2020)).all().map(p=>p.kind),['taxableUnemploymentEfo']);assert.deepEqual(r,before);
 });
 for(const [label,mutate] of [
  ['conflicting category',l=>{find(l,93).benefitKind='jobseekerAllowance';}],
@@ -165,7 +168,7 @@ test('prospective scope requirements preserve the exact wage, absence and floor 
   assert.deepEqual(missingPreparationAssumptions(r,d.scopes,acceptance),[]);
   assert.equal(prepareSimplifiedPdf(r,acceptance).status,'unavailable');
   assert.equal(estimatePdfComparison(r,acceptance).status,'unavailable');
-  assert.deepEqual(annualProposalInventory(r,r.years.find(y=>y.year===2020)).all(),[]);
+  assert.deepEqual(annualProposalInventory(r,r.years.find(y=>y.year===2020)).all().map(p=>p.kind),['taxableUnemploymentEfo']);
   const other=get(taxableLayout());assert.deepEqual(missingPreparationAssumptions(other,d.scopes,acceptance),d.scopes);
 });
 for(const [label,mutate] of [
@@ -179,4 +182,73 @@ for(const [label,mutate] of [
 test('research netting references do not extrapolate the income year or award year',()=>{
   const r=get(taxableLayout());assert.equal(taxableUnemploymentEfoNettingReferences(r,2019),undefined);
   assert.equal(taxableUnemploymentEfoNettingReferences({...r,start:'2027-01-01'},2020),undefined);
+});
+
+const proposal=r=>annualProposalInventory(r,r.years.find(y=>y.year===2020)).get('taxableUnemploymentEfo');
+const accepted=(r,scopes=proposal(r).scopes)=>({confirmations:scopes.map(s=>confirmPreparationAssumption(r,s))});
+
+test('scoped retained-EFO-day research alternative preserves netting and full service',()=>{
+  const r=get(taxableLayout()),before=structuredClone(r),p=proposal(r);assert.ok(p);
+  assert.ok(p.scopes.some(s=>s.rule==='taxable-unemployment-efo-retained-days'&&s.sources.length===11));
+  assert.ok(!p.scopes.some(s=>s.rule==='taxable-unemployment-efo-research'));
+  const ref=taxableUnemploymentEfoNettingReferences(r,2020).ordinaryPlusBenefitEfo;
+  const a=accepted(r),prepared=prepareSimplifiedPdf(r,a);assert.equal(prepared.status,'prepared');
+  const y=prepared.years.find(y=>y.year===2020);assert.equal(y.status,'taxable-unemployment-efo-scenario');
+  assert.equal(y.trace.ledger.cells.length,56);assert.equal(y.row.days,301);
+  assert.equal(y.trace.divisorHypothesis,'retain-benefit-efo-days');
+  assert.equal(y.contributionFloorUnresolved,true);
+  assert.equal(prepared.input.serviceDays,7305);assert.equal(prepared.input.amountServiceDays,7305);
+  const e=estimatePdfComparison(r,a);assert.equal(e.status,'calculated');
+  assert.deepEqual(e.result.simplified.annual.find(y=>y.year===2020),{...ref,supplementDates:[]});
+  assert.equal(e.result.detailed.status,'conditional-calculated');
+  assert.deepEqual(e.result.detailed.calculation.annual.find(y=>y.year===2020),{...ref,supplementDates:[]});
+  assert.deepEqual(e.result.detailed.deferredBenefitYears,[2020]);
+  assert.equal(e.result.detailed.benefitUpperBound,null);
+  for(const mode of ['simplified','detailed'])assert.deepEqual(e.qualifications[mode],['conditional-assumptions','unverified-benefit-efo-divisor','deferred-favourable-calculation']);
+  assert.throws(()=>privateMakFill(r,a),/EFO benefit research scenario not independently verified/);
+  assert.throws(()=>privateModeComparison(r,a),/Unmatched confirmation/);
+  assert.deepEqual(r,before);assert.equal(estimatePdfComparison(r).status,'unavailable');
+});
+
+test('every active scope required; old research scope and foreign or copied tokens do not authorize preparation',()=>{
+  const r=get(taxableLayout()),p=proposal(r),a=accepted(r);
+  for(let i=0;i<p.scopes.length;i++)assert.equal(estimatePdfComparison(r,accepted(r,p.scopes.filter((_,k)=>k!==i))).status,'unavailable');
+  assert.equal(estimatePdfComparison(r,accepted(r,taxableUnemploymentEfoDraft(r,2020).scopes)).status,'unavailable');
+  assert.equal(estimatePdfComparison(r,{confirmations:p.scopes}).status,'unavailable');
+  assert.equal(estimatePdfComparison(r,structuredClone(a)).status,'unavailable');
+  assert.equal(estimatePdfComparison(r,accepted(get(taxableLayout()),p.scopes)).status,'unavailable');
+});
+
+test('UI discloses hypothesis and accepts individual/grouped scopes; reset removes result',()=>{
+  const r=get(taxableLayout()),previous=globalThis.document;
+  globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {
+    for(const predicate of [n=>n.tag==='button'&&n.textContent==='2020: EFO és munkanélküli ellátás – kutatási számítás',n=>n.className==='primary pdf-scenario-primary']) {
+      const view=renderBaseline(r);assert.equal(previewFind(view,n=>n.className==='amount'),undefined);
+      assert.match(previewText(view),/A havi járulékalap-emelés hiánya külön feltételezés/);
+      const b=previewFind(view,predicate);assert.ok(b);b.click();
+      const result=view.replacement;assert.ok(result);assert.ok(previewFind(result,n=>n.className==='amount'));
+      assert.match(previewText(result),/Nem igazolt EFO-osztónapok és ellátáskizárás \(2020\)/);
+      assert.match(previewText(result),/Kedvezőbb ellátásszámítás ebben a változatban nem történt/);
+      const reset=previewFind(result,n=>n.tag==='button'&&n.textContent==='Vissza az automatikus tesztszámításhoz');assert.ok(reset);reset.click();
+      assert.equal(previewFind(result.replacement,n=>n.className==='amount'),undefined);
+    }
+  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+test('supplemented earnings preserve the EFO research qualifications and original calculation',()=>{
+  const r=get(taxableLayout()),a=accepted(r),e=estimatePdfComparison(r,a);
+  const s=estimateSupplementedPdf(r,[{from:'2026-02',to:'2026-04',monthlyGross:420000,dailyHours:8}],a);
+  assert.deepEqual(s.qualifications,{...e.qualifications,history:'reported-history-with-supplement',uncoveredAfterStatementDays:245});
+  assert.deepEqual(estimatePdfComparison(r,a),e);
+});
+
+test('coverage counts the EFO research alternative even with an independent unresolved year',()=>{
+  const l=taxableLayout();l.earnings.find(e=>e.start==='2019-01-01').category='other';
+  const r=get(l),{residualYears,...summary}=residualBlockerAudit(r);
+  assert.deepEqual(summary,coverageAudit(r));assert.equal(summary.allExistingScenarios.status,'unavailable');
+  assert.equal(summary.allExistingScenarios.unverifiedBenefitEfoDivisorCount,1);
+  assert.deepEqual(residualYears.map(y=>y.year),[2019]);
+  assert.equal(summary.newlyPreparedYearCount,1);
+  assert.doesNotMatch(JSON.stringify(summary),/2836850|180000|"(?:page|serial|scopes|payload|ledger)":/);
 });

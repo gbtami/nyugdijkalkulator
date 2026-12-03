@@ -1,3 +1,4 @@
+import {followingYearOtherWorkNettingReferences} from './other-work-payment-year-reference.js';
 import {dailyCeiling} from '../historical.js';
 import {roundProduct} from '../rounding.js';
 import type {RegistryReview} from './annual-review.js';
@@ -39,6 +40,11 @@ export function otherWork2010ResidualChecks(review:RegistryReview,year:number) {
   const broad=earnings.filter(r=>r.category==='other-work');
   if(!broad.length)return;
   const references=broad.map(contributionReferences);
+  const entry=review.years.find(e=>e.year===year);
+  const timing=entry&&references.some(r=>r.followingYearStandardMatch&&!r.standardMatch)?{
+    followingYearPaymentResearchAvailable:!!followingYearOtherWorkNettingReferences(review,entry),
+    paymentDate:'not-established',incomeYear:'not-established',ceilingAttribution:'not-established'
+  }:undefined;
   const {absences,unidentified}=ordinaryAbsenceRows(year,earnings);
   const wages=earnings.filter(r=>r.category==='employee');
   // Restrict the independent screens to one ordinary owner and a complete
@@ -47,9 +53,9 @@ export function otherWork2010ResidualChecks(review:RegistryReview,year:number) {
   if(!owner||insurance.length!==1||owner.category!=='employee'||wages.length<2||unidentified.length||
     wages.length+absences.length+broad.length!==earnings.length||!review.coverage||
     [...insurance,...earnings].some(r=>!withinCalendarYear(r,year)||r.start<review.coverage!.start||r.end>review.coverage!.end||r.end>=review.start))
-    return {references,wageAbsenceGroup:'not-applicable'};
+    return {references,wageAbsenceGroup:'not-applicable',...timing};
   const group=distinctOverlappingWages(year,insurance,wages,absences,true);
-  if(!group)return {references,wageAbsenceGroup:'unresolved'};
+  if(!group)return {references,wageAbsenceGroup:'unresolved',...timing};
   const component=group.components.get(owner)!;
   const limit=dailyCeiling(year);
   const bases=broad.map(r=>r.contributionBase);
@@ -59,5 +65,5 @@ export function otherWork2010ResidualChecks(review:RegistryReview,year:number) {
   });
   const gross=bases.every(positiveMoney)?component.row.regular+component.row.bonus+group.extraRegular+group.extraBonus+bases.reduce((n,b)=>n+b,0):null;
   return {references,wageAbsenceGroup:'available',unexplainedRecognitionDeficit:group.unexplainedExcludedDays>0,
-    reducedWindowWithinLimit,annualAggregateWithinLimit:gross===null?null:ordinaryDailyCeiling(year,component.trace.calendarDays,component.trace.calendarDays-component.row.days,gross)?.withinCeiling??null};
+    reducedWindowWithinLimit,annualAggregateWithinLimit:gross===null?null:ordinaryDailyCeiling(year,component.trace.calendarDays,component.trace.calendarDays-component.row.days,gross)?.withinCeiling??null,...timing};
 }

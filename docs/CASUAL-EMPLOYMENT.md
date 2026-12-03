@@ -474,3 +474,36 @@ benefit-contained EFO days, scope isolation and unsupported inputs. This is
 not a legal evidence status promotion. A subsequent integration would need
 an explicitly qualified research interpretation and a deferred whole-career
 benefit comparison. Existing private/public release restrictions remain.
+
+### Phase 360 — Scoped retained-EFO-day research alternative
+
+The Phase 359 references now feed a separate `taxableUnemploymentEfo`
+proposal (2020 income, 2026 commencement only). The active research
+interpretation excludes the reported taxable-unemployment benefit base,
+retains all verified EFO base cells, and uses ordinary paid days plus
+benefit-contained EFO dates once. It preserves full recognised service and
+assumed full amount-service, subject to all existing evidence guards. No
+new contribution rate or statutory conclusion is introduced. The ordinary
+and included-benefit references remain independent research calculations;
+we do not select a maximum of their annual results.
+
+The active overall scope is `taxable-unemployment-efo-retained-days`, not
+the Phase 359 prospective scope. The additional existing wage, absence
+and monthly-floor scopes are mandatory. Discovery does not issue consent.
+Both modes use ordinary annual netting for this row and explicitly defer
+favourable benefit inclusion. The `unverified-benefit-efo-divisor` result
+qualification is displayed with both amounts, including supplemented
+results. The whole-career benefit upper-bound diagnostic is withheld when
+this unresolved divisor interpretation is present; otherwise an incomplete
+set of benefit years could be mistaken for a comprehensive bound. The
+ordinary comparison and official form private helpers reject this family.
+
+Coverage reports count the selected research years in
+`unverifiedBenefitEfoDivisorCount`, even when a different year prevents a
+complete calculation. No amounts, dates or source references are added to
+that aggregate. Synthetic integration tests exercise exact and missing
+scopes, obsolete/foreign/copied consent, numeric parity with the reference,
+service, UI confirmation/reset, supplement qualifications, private exports,
+and residual blockers. The statutory divisor interpretation and precise
+benefit subtype remain unverified; this is a developer research alternative,
+not approval of a public estimate or promotion of legal evidence status.

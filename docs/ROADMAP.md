@@ -137,6 +137,17 @@ sources. If required information is absent, document the precise limitation;
 never treat unresolved income as zero or a debugging calculation as a complete
 estimate. Reassess the release target explicitly if a history remains blocked.
 
+The Phase 360 mixed EFO/taxable-unemployment research alternative retains
+EFO dates during the excluded benefit period as an explicit, unverified
+divisor hypothesis (see [CASUAL-EMPLOYMENT](CASUAL-EMPLOYMENT.md)). Its
+availability is not a completed favourable calculation. Verify its local
+coverage separately from legally supported estimates.
+
+Phase 361 adds an inactive cross-year other-work research draft and two
+reported-year deduction references. Confirm draft availability locally;
+research payment/annual-income and ceiling attribution before considering
+conditional integration. See [CONTRACTUAL-ELIGIBILITY](CONTRACTUAL-ELIGIBILITY.md).
+
 Before assessing v0.2.0 as a **development preview**:
 
 1. Run a fresh local, amount-free coverage checkpoint on the available

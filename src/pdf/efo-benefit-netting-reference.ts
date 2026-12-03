@@ -47,3 +47,16 @@ export function taxableUnemploymentEfoNettingReferences(review:RegistryReview,ye
       favourableDecision:'not-established' as const};
   } catch(error) {if(!(error instanceof RangeError))throw error;return;}
 }
+
+/** Explicitly conditional 2026 developer calculation. Choose the union-day
+ * exclusion reference, NOT the most favourable annual result. Keep the
+ * other alternatives research-only and require fresh, exact consent. */
+export function composedTaxableUnemploymentEfoPreparation(review:RegistryReview,year:number) {
+  const draft=taxableUnemploymentEfoDraft(review,year);
+  if(!draft||!taxableUnemploymentEfoNettingReferences(review,year))return;
+  const {regular,bonus,exempt}=draft.ledger.totals;
+  const scopes=draft.scopes.map(s=>s.rule==='taxable-unemployment-efo-research'?
+    {...s,rule:'taxable-unemployment-efo-retained-days'}:s);
+  return {row:{year,regular,bonus,exempt,days:draft.divisorReferences.ordinaryPlusBenefitEfo},
+    trace:{...draft,scopes,exclusionOnly:true as const,divisorHypothesis:'retain-benefit-efo-days' as const},scopes};
+}

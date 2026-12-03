@@ -12,6 +12,7 @@ import {composedCooperativePreparation} from './cooperative-scenario.js';
 import {composedSequential1996Preparation} from './sequential-1996.js';
 import {composedMixed1998Preparation} from './mixed-1998.js';
 import {historicalBenefitExclusionDraft,historicalJenyiContinuationExclusionDraft} from './historical-benefit-exclusion.js';
+import {composedTaxableUnemploymentEfoPreparation} from './efo-benefit-netting-reference.js';
 import {composedMissingEarningsPreparation} from './missing-earnings.js';
 
 // Preserve the native component payloads (including traces and optional
@@ -29,11 +30,12 @@ type ProposalPayloads={
   mixed1998:NonNullable<ReturnType<typeof composedMixed1998Preparation>>;
   monthly:NonNullable<ReturnType<typeof monthlyFloorPreparation>>;
   sequential:NonNullable<ReturnType<typeof composedSequential1996Preparation>>;
+  taxableUnemploymentEfo:NonNullable<ReturnType<typeof composedTaxableUnemploymentEfoPreparation>>;
   wage:NonNullable<ReturnType<typeof composedOverlappingWagePreparation>>;
 };
 export type PreparationProposalKind=keyof ProposalPayloads;
 // Alphabetical enumeration is NOT engine, UI or diagnostic dispatch priority.
-export const preparationProposalKinds=Object.freeze(['absence','cooperative','efo','ekho','historicalUnemployment','jenyi','mandate','missing','mixed','mixed1998','monthly','sequential','wage'] as const satisfies readonly PreparationProposalKind[]);
+export const preparationProposalKinds=Object.freeze(['absence','cooperative','efo','ekho','historicalUnemployment','jenyi','mandate','missing','mixed','mixed1998','monthly','sequential','taxableUnemploymentEfo','wage'] as const satisfies readonly PreparationProposalKind[]);
 // `satisfies` rejects invalid names but does not detect an omitted kind.
 type AssertNever<T extends never>=T;
 type AllProposalKindsEnumerated=AssertNever<Exclude<PreparationProposalKind,typeof preparationProposalKinds[number]>>;
@@ -109,6 +111,7 @@ export function annualProposalInventory(review:RegistryReview,entry:AnnualReview
       if(payload)return envelope('monthly',payload,[payload.scope]);
     }),
     sequential:scoped('sequential',()=>composedSequential1996Preparation(review,entry)),
+    taxableUnemploymentEfo:scoped('taxableUnemploymentEfo',()=>composedTaxableUnemploymentEfoPreparation(review,year)),
     wage:scoped('wage',()=>composedOverlappingWagePreparation(review,entry)),
   };
   // The mapped reader table guarantees a kind's payload at the lookup site.

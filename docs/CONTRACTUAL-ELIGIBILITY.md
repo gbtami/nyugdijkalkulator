@@ -624,3 +624,83 @@ following year, treat a matching contribution as proof of the payment date,
 or apply the 2011 statutory netting rate to a 2010 row on that basis alone.
 Do not require applicants to reconstruct historical payroll. This is a legal
 research lead, not a new permitted category, rate or calculation.
+
+### Phase 361 — separate relationship, payment and pension calculation years
+
+Research for a 2026 award, confined to the existing post-2010-01-10
+2010 broad other-work composition and a hypothetical standard 2011
+payment. This is not a new supported rule or proof of an actual payment date.
+
+Primary sources, checked 2026-12-03:
+
+- Old Tbj [2011-01-01](https://njt.jog.gov.hu/jogszabaly/1997-80-00-00.48)
+  §18(5) uses the rate at payment, including payments after termination;
+  §§19(2)–(3), 25/A(a) give the standard insured mandate components (10%
+  pension, 4% in-kind and 2% cash health, no labour-market levy).
+  Keep Phase 348's [2010 CXXIII §§167–168](https://mkogy.jogtar.hu/jogszabaly?docid=a1000123.TV&pagenum=3)
+  transition: qualifying December 2010 income received by 2011-01-10 and
+  included in the December return follows the previous rules. A standard
+  2011 rate hypothesis excludes the transition, exemptions, fund-specific
+  rules and mixed liability dates; no individual date is inferred.
+- Old Tbj implementing decree [195/1997 (XI. 5.) Korm. rendelet,
+  2010-01-01](https://njt.jog.gov.hu/jogszabaly/1997-195-20-22.33),
+  [2010-12-23](https://njt.jog.gov.hu/jogszabaly/1997-195-20-22.36),
+  [2011-01-01](https://njt.jog.gov.hu/jogszabaly/1997-195-20-22.37)
+  §§4(2), 4/A(1)–(5). Nonmonthly remuneration can be assessed at payment or
+  due date over the underlying remunerated interval. The general ceiling
+  rule uses the payment date, but §4/A(2) has a late-payment attribution
+  rule, and (5) treats post-termination remuneration as paid on the
+  termination date for the ceiling. Paragraph (3) deals with an interval
+  extending into the following year. Therefore neither the 2011 ceiling
+  nor the 2010 ceiling is automatically correct just from the ratio. The
+  actual termination, due date, payment and allocation remain unestablished.
+- Tny [§22(4),(6),(9)–(10)](https://net.jogtar.hu/jogszabaly?docid=99700081.TV)
+  and [Vhr §15](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22) distinguish
+  payment-time contribution rates from calendar-year tax and valorisation.
+  The current wording refers to income earned/paid; the legal allocation
+  of this reporting shape to a particular annual pension tax/valorisation
+  bucket has not been independently established. Do not equate the
+  relationship interval to the income acquisition year.
+
+Supporting reporting evidence: NAV [1108 instructions, printed p.103,
+example 6](https://nav.gov.hu/pfile/file?path=%2Fnyomtatvanyok%2Fletoltesek%2Fnyomtatvanykitolto_programok%2Farchiv_programok%2Fnyomtatvanykitolto_2011%2F1108%2F1108#page=103)
+explicitly splits a multiyear mandate fee paid in 2011 across the underlying
+insurance years (including 2010) on separate return pages. The accompanying
+example 3 also describes broad code 41 for mandate relationships. This is
+contemporary supporting reporting evidence, not proof of the MÁK extract's
+income-year mapping or a specific payment date. Extracted text was accessible;
+the rendered PDF page retrieval failed.
+
+`followingYearOtherWorkCompositionDraft()` uses the same annual mandate
+composition and ledger guards as the active route. The separate research
+mapping requires positive integer base and contribution, a rounded match
+with the 2011 10% reference and a mismatch with the 2010 9.5% reference,
+valid 2010 dates within the existing post-January-10 window, broad payment
+shape, ordinary ownership, absence reconciliation, exact source scopes and
+both the reduced-envelope and shared annual reference ceilings. No reporting
+window exception is accepted. Mixed timing/explicit mandate rows are outside
+this initial research slice. A short or long reporting interval does not
+establish the actual payment date. No changes to the ordinary guard, raw
+sources, monetary attribution, service or divisor dates.
+
+`followingYearOtherWorkNettingReferences()` compares two arithmetic
+references keeping the same reported-year annual tax, valorisation and
+ceiling: the counterfactual 15.5% standard 2010 mandate deduction versus the
+hypothetical 16% standard 2011 deduction. Only the mandate subset changes
+rate; the wage and bonus deductions remain the 2010 values. Annual notional
+PIT is recomputed once on the combined taxable earnings, not independently
+per payment. The 2011 deduction reference is not a complete payment-year
+allocation alternative; it does not move income or validate either tax year.
+The original paid contribution is corroboration, not an actual deduction.
+The next step is to research the annual allocation and possible defensible
+conditional treatment; any payment-year allocation must reconcile both
+calendar years and the applicable ceiling exceptions without double counting.
+
+The opt-in residual diagnostic exposes only availability and explicit
+unestablished timing/ceiling statuses. Neither draft nor references are in
+the active inventory, so even issued research scopes cannot enable the
+calculation. Synthetic tests include different intervals, multiple payments,
+rounding ambiguity, malformed references, source conflicts, ceiling excesses,
+unchanged ordinary eligibility and consent isolation. No authentic financial
+values, legal evidence promotion, independent award validation or changes to
+release gates.

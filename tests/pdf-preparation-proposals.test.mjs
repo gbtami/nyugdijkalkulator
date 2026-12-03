@@ -52,9 +52,9 @@ for(const [name,make] of discoveryCases)test(`phase 331 inventory matches frozen
   assert.deepEqual(r,before,'inventory must not mutate evidence');
 });
 
-test('phase 331 enumerates the twelve frozen families and the new historical unemployment family',()=>{
+test('phase 331 enumerates the twelve frozen families and the two newer research families',()=>{
   const kinds=[...new Set(Object.values(observations).flatMap(o=>o.discovered.map(p=>p.kind)))].sort();
-  assert.deepEqual(preparationProposalKinds,[...kinds,'historicalUnemployment'].sort());
+  assert.deepEqual(preparationProposalKinds,[...kinds,'historicalUnemployment','taxableUnemploymentEfo'].sort());
   assert.equal(Object.values(observations).flatMap(o=>o.discovered).length,50);
   assert.equal(Object.values(observations).flatMap(o=>o.discovered.flatMap(p=>p.scopes)).length,107);
 });

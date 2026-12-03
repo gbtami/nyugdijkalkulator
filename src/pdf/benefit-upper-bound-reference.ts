@@ -18,6 +18,9 @@ function yearFamily(entry:BaselineYear):BenefitFamily|undefined {
 /** Diagnostic on the existing conditional ordinary comparison only. No new
  * PDF classifications, no inferred amounts, no change to monthly results. */
 export function benefitUpperBoundReference(years:readonly BaselineYear[],base:ReturnType<typeof calculatePension>,gyes:ReturnType<typeof historicalGyesReferences>=[]) {
+  // The EFO/benefit divisor itself is unresolved. Do not present a partial
+  // upper bound as if it covered every affected benefit year.
+  if(years.some(y=>y.status==='taxable-unemployment-efo-scenario'))return null;
   const inputs:BenefitUpperBoundYear[]=years.flatMap(entry=>{
     const {year}=entry;
     if(entry.status==='mixed-1998-scenario') {

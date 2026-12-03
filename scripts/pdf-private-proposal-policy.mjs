@@ -16,6 +16,7 @@ export function selectedProposalKind(y) {
     case 'historical-unemployment-scenario':return 'historicalUnemployment';
     case 'mixed-1998-scenario':return 'mixed1998';
     case 'composed-mandate-scenario':return 'mandate';
+    case 'taxable-unemployment-efo-scenario':return 'taxableUnemploymentEfo';
     case 'concurrent-efo-scenario':return 'efo';
     case 'overlapping-wage-scenario':return 'wage';
     case 'jenyi-baseline':if(y.trace.assumedSicknessDays!==undefined)return 'jenyi';break;

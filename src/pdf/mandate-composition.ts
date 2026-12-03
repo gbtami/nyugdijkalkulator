@@ -1,6 +1,6 @@
 import {monthlyFloorForSpecialPayments,type MonthlyFloorTrace} from './monthly-floor.js';
 import {ordinaryEnvelopeOwners,specialCrossRelationshipScope} from './special-cross-relationship.js';
-import {assumedOtherWorkPayments} from './other-work-composition.js';
+import {assumedOtherWorkPayments,followingYearOtherWorkPayments} from './other-work-composition.js';
 import {conservativePaidEnvelopeDays,specialAbsenceEnvelopeScope} from './special-absence-envelope.js';
 import {distinctOverlappingWages,type DistinctWageAbsenceTrace} from './overlapping-wage-composition.js';
 import {assumed2020H1MandateRateTenths,ordinaryRegimeForYear,pre1997StandardMandateWindow} from '../ordinary-insured-contributions.js';
@@ -134,8 +134,18 @@ export function sameWindowMandatePaymentScope(year:number,rows:readonly Earnings
  * No threshold inference, payer identity or additional recognised service from earnings alone. Separately dated 2020
  * envelopes support only an explicitly assumed attribution, not proof of payment dates. */
 export function composedMandatePreparation(review:RegistryReview,entry:AnnualReview):{row:PensionRow;trace:ComposedMandateTrace;scopes:AssumptionScope[]}|undefined {
+  return mandatePreparation(review,entry,false);
+}
+
+/** Separate research route; never called by the active proposal inventory.
+ * Preserve all annual composition, ledger, source and ceiling guards. */
+export function followingYearOtherWorkCompositionDraft(review:RegistryReview,entry:AnnualReview) {
+  return mandatePreparation(review,entry,true);
+}
+
+function mandatePreparation(review:RegistryReview,entry:AnnualReview,followingYearResearch:boolean):{row:PensionRow;trace:ComposedMandateTrace;scopes:AssumptionScope[]}|undefined {
   const {year,issues}=entry,pre1997=year>=1988&&year<=1996,transition=year===1992||year===1993,modern=year>=2020,capped=year>=1994&&year<=2012;
-  const original=sourceRecordsForYear(review,year),{insurance}=original,otherWork=assumedOtherWorkPayments(year,original);
+  const original=sourceRecordsForYear(review,year),{insurance}=original,otherWork=followingYearResearch?followingYearOtherWorkPayments(year,original):assumedOtherWorkPayments(year,original);
   if(!otherWork)return;
   const {earnings}=otherWork;
   const {absences,unidentified}=ordinaryAbsenceRows(year,earnings);
@@ -338,12 +348,13 @@ export function composedMandatePreparation(review:RegistryReview,entry:AnnualRev
   if(pre1997)scopes.push({year,rule:'composed-mandate-pre1997-primary',sources:annualSourceRefs(review,year)});
   if(capped||hybrid?.ceiling!=null)scopes.push({year,rule:'composed-mandate-historical-ceiling',sources:annualSourceRefs(review,year)});
   const windowExcesses=mandateWindowExcesses(year,mandates),windowScope=mandateWindowScope(year,windowExcesses);
+  if(followingYearResearch&&windowExcesses.length)return;
   if(windowScope)scopes.push(windowScope);
   if(overlapScope)scopes.push(overlapScope);
   if(sameWindow)scopes.push(sameWindow.scope);
   if(absenceEnvelope)scopes.push(absenceEnvelope);
   if(crossPayment.scope)scopes.push(crossPayment.scope);
-  if(pre1997||capped||transition)scopes.push({year,rule:'composed-mandate-historical-standard',sources:annualSourceRefs(review,year)});
+  if(pre1997||capped||transition)scopes.push({year,rule:followingYearResearch?'composed-mandate-reported-year-netting-research':'composed-mandate-historical-standard',sources:annualSourceRefs(review,year)});
   if(timingSources.length)scopes.push({year,rule:'composed-mandate-2020-timing',sources:timingSources});
   if(monthlyFloor)scopes.push({year,rule:'ordinary-monthly-contribution-floor',sources:annualSourceRefs(review,year)});
   if(floorSources.length)scopes.push({year,rule:'composed-mandate-ordinary-floor',sources:floorSources});
