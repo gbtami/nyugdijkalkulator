@@ -883,3 +883,54 @@ historic payroll inputs from the applicant.
 
 No inventory registration, eligibility or release gate changes. No authentic
 PDF or personal monetary values included in tests or repository.
+
+## Phase 365 — isolated 1991 whole-career sensitivity
+
+Reuse the Phase 355–356 isolated full-year 1991 source gate and the
+complete monetary ledger. No new historical rate or legal interpretation
+is established. The four combinations are the existing 10% pension-only
+and 10.2% pension-plus-worker deduction references, crossed with the
+360-day service-based tax reference and the ordinary calendar/divisor-based
+reference. All four assume the reported regular amount is the entire
+eligible taxable income. They are numerical hypotheses, not a verified
+interval or a favourable statutory selection. The actual composition of
+paid/deemed income, tax exclusions and divisor exclusions remains unknown.
+
+The `isolated1991CooperativeReferences` helper compares those four annual
+valorised amounts for an explicitly chosen assumed excluded-day count.
+`isolated1991CooperativeCareerReferences` requires a new exact review- and
+source-scoped confirmation for the entire four-way matrix and the chosen
+count. It is not in the active proposal inventory. All other years must
+be prepared using existing rules and confirmations. The internal geometry
+carrier is used only for the existing preparation/service/coverage checks;
+its ordinary employee netting is never evaluated. In each mode the
+unaffected annual rows are netted with existing arithmetic, the cooperative
+valorised reference and divisor are included once, half-coverage and actual
+service consistency are checked, and the same final pension amount function
+is applied. No pre-1988/minimum-wage supplementation, favourable selection,
+forecast, exportable row or active estimate is introduced. Existing deferred
+benefit and incomplete-evidence qualifications remain explicit.
+
+For the explicit private local CLI experiment:
+
+```sh
+npm run --silent pdf:probe -- --cooperative-sensitivity /path/to/local.pdf
+```
+
+This compares zero and 30 hypothetical excluded days as sensitivity points,
+not findings about the person or a proposed range of possible days. The
+private output contains annual valorised references and, only when 1991 is
+the sole remaining blocked year, monthly whole-career amounts in both
+modes. `wholeCareer: null` means no complete career comparison; it is not
+permission to omit the other blocked years. Output is sensitive: keep local,
+do not share/log/commit. The amount-free residual diagnostic adds
+`isolatedNettingReferencesAvailable` for 1991; ordinary coverage status and
+release gates do not change. No authentic values are included in tests.
+
+Synthetic independently aggregated checkpoints (invented 200,000 HUF annual
+gross, 20 later invented wage years): zero assumed excluded days yields
+283815/283785 HUF (pension-only, thirty-day/calendar), 283795/283765 HUF
+(pension-plus-worker); 30 assumed excluded days yields 284755/284545 and
+284740/284530 HUF. These are engineering checks only, not authentic or
+independently verified statutory outcomes. The mixed 1990 year, March 1992
+transition and 1993 JENYI composition remain separate research tasks.

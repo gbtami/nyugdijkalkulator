@@ -2,9 +2,10 @@ import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
 // Local development coverage audit, not a financial export or approval to
 // accept assumptions. Evaluate the existing engine without changing its inputs.
-import {estimatePdfComparison,followingYearOtherWorkCareerScopes,followingYearOtherWorkCareerReferences} from '../dist/pdf/simplified-estimate.js';
+import {estimatePdfComparison,followingYearOtherWorkCareerScopes,followingYearOtherWorkCareerReferences,isolated1991CooperativeCareerReferences} from '../dist/pdf/simplified-estimate.js';
 import {unavailableYearDetails} from '../dist/pdf/probe-details.js';
 import {historicalBenefitResidualChecks} from '../dist/pdf/historical-benefit-probe.js';
+import {isolated1991CooperativeReferences} from '../dist/pdf/historical-cooperative-draft.js';
 import {historicalCooperativeResidualChecks} from '../dist/pdf/historical-cooperative-probe.js';
 import {efoBenefitResidualChecks,taxableUnemploymentEfoDraft} from '../dist/pdf/efo-benefit-probe.js';
 import {taxableUnemploymentEfoNettingReferences} from '../dist/pdf/efo-benefit-netting-reference.js';
@@ -68,6 +69,23 @@ function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false
     if(!scopes)return;
     return followingYearOtherWorkCareerReferences(review,{confirmations:[...confirmations,...scopes.map(s=>confirmPreparationAssumption(review,s))]});
   };
+  if(privateSensitivity==='cooperative') {
+    // Explicit hypothetical experiment: zero and thirty assumed excluded
+    // days are reference points, not reconstructed days or legal bounds.
+    const scenarios=[];
+    for(const assumedExcludedDays of [0,30]) {
+      const a=isolated1991CooperativeReferences(review,assumedExcludedDays);
+      if(!a)return {status:'unavailable'};
+      const result=isolated1991CooperativeCareerReferences(review,{confirmations:[...confirmations,confirmPreparationAssumption(review,a.scope)]},assumedExcludedDays);
+      const amounts=({pensionOnly,pensionAndWorker})=>({pensionOnly,pensionAndWorker});
+      scenarios.push({assumedExcludedDays,annualValorised:amounts(a.valorised),wholeCareer:result?{
+        simplified:amounts(result.simplified),detailed:amounts(result.detailed),
+        missingEarnings:result.missingEarningsYears.length>0,deferredBenefitComparison:result.deferredBenefitYears.length>0,
+        unverifiedBenefitContinuity:result.benefitContinuityYears.length>0,incompleteBenefitEvidence:result.incompleteBenefitYears.length>0,
+        unverifiedBenefitEfoDivisor:result.benefitEfo,assumptions:result.assumptions,history:result.history}:null});
+    }
+    return {status:'research-only',incomeEvidence:'assumed-taxable-eligible',divisorEvidence:'assumed-not-established',scenarios};
+  }
   if(privateSensitivity) {
     const result=careerReference();
     if(!result)return {status:'unavailable'};
@@ -102,7 +120,7 @@ function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false
     const entry=benefits?.continuationChecks?review.years.find(e=>e.year===year.year):undefined;
     const benefitDetails=entry?{...benefits,continuationDraftAvailable:!!annualProposalInventory(review,entry).get('historicalUnemployment')?.payload.continuationHypothesis}:benefits;
     return {...year,hypotheticalProposalKind:attemptedKinds.get(year.year)??null,
-      ...(efoBenefit?{efoBenefitChecks:{...efoBenefit,...(efoBenefit.benefitChecks?.some(b=>b.insuranceLabel==='taxableUnemploymentBenefit')?{taxableUnemploymentDraftAvailable:!!taxableUnemploymentEfoDraft(review,year.year),taxableUnemploymentNettingReferencesAvailable:!!taxableUnemploymentEfoNettingReferences(review,year.year)}:{})}}:{}),...(cooperative?{historicalCooperativeChecks:cooperative}:{}),...(timingChecks?{otherWork2010Checks:timingChecks}:{}),...(benefitDetails?{historicalBenefitChecks:benefitDetails}:{})};
+      ...(efoBenefit?{efoBenefitChecks:{...efoBenefit,...(efoBenefit.benefitChecks?.some(b=>b.insuranceLabel==='taxableUnemploymentBenefit')?{taxableUnemploymentDraftAvailable:!!taxableUnemploymentEfoDraft(review,year.year),taxableUnemploymentNettingReferencesAvailable:!!taxableUnemploymentEfoNettingReferences(review,year.year)}:{})}}:{}),...(cooperative?{historicalCooperativeChecks:{...cooperative,...(year.year===1991?{isolatedNettingReferencesAvailable:!!isolated1991CooperativeReferences(review,0)}:{})}}:{}),...(timingChecks?{otherWork2010Checks:timingChecks}:{}),...(benefitDetails?{historicalBenefitChecks:benefitDetails}:{})};
   })};
 }
 
@@ -120,4 +138,10 @@ export function residualBlockerAudit(review) {
 // source identifiers or a MÁK form expression. Not an ordinary estimate.
 export function privateOtherWorkSensitivity(review) {
   return runCoverageAudit(review,false,true);
+}
+
+// Explicitly private local amounts, including annual valorised references
+// even if other cooperative years prevent a complete career comparison.
+export function privateCooperativeSensitivity(review) {
+  return runCoverageAudit(review,false,'cooperative');
 }

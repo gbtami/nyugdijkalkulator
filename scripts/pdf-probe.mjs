@@ -8,7 +8,7 @@ import { reviewRegistry } from '../dist/pdf/annual-review.js';
 import { blockedYearProbe } from '../dist/pdf/probe-details.js';
 import { privateMakFill } from './pdf-mak-fill.mjs';
 import { privateModeComparison } from './pdf-mode-comparison.mjs';
-import { coverageAudit, residualBlockerAudit, privateOtherWorkSensitivity } from './pdf-coverage-audit.mjs';
+import { coverageAudit, residualBlockerAudit, privateOtherWorkSensitivity, privateCooperativeSensitivity } from './pdf-coverage-audit.mjs';
 import { positionRegistryPage } from '../dist/pdf/text-layer.js';
 
 let loadingTask;
@@ -19,7 +19,8 @@ try {
   const privateFill=process.argv[2]==='--mak-fill';
   const privateComparison=process.argv[2]==='--compare-modes';
   const privateSensitivity=process.argv[2]==='--other-work-sensitivity';
-  const privateOutput=privateFill||privateComparison||privateSensitivity;
+  const privateCooperative=process.argv[2]==='--cooperative-sensitivity';
+  const privateOutput=privateFill||privateComparison||privateSensitivity||privateCooperative;
   const args=process.argv.slice(3);
   // Year-only acceptance is retired. Conditional private exports require the
   // programmatic helpers and explicit issued scopes.
@@ -74,6 +75,12 @@ try {
     const comparison=privateModeComparison(review);
     console.error('PRIVATE financial comparison: keep this output local; do not share, log or commit it. Conditional results are not independently validated.');
     console.log(JSON.stringify(comparison,null,2));
+  } else if(privateCooperative) {
+    stage='private cooperative research sensitivity';
+    console.error('PRIVATE hypothetical cooperative amounts: keep local; do not share, log or commit. Neither the assumed days nor any of the four deduction/tax combinations are verified or legal bounds. Null wholeCareer means no complete career comparison.');
+    const sensitivity=privateCooperativeSensitivity(review);
+    console.log(JSON.stringify(sensitivity,null,2));
+    if(sensitivity.status==='unavailable')process.exitCode=1;
   } else if(privateSensitivity) {
     stage='private research sensitivity';
     const sensitivity=privateOtherWorkSensitivity(review);

@@ -35,3 +35,11 @@ neither exports annual source data nor contacts an external service. Keep
 its output local and do not share, log or commit it. The default, coverage
 and residual diagnostics remain amount-free. No new public-use approval is
 implied.
+
+The explicit local developer `pdf:probe -- --cooperative-sensitivity` mode
+prints private annual valorised reference amounts and, where available,
+whole-career monthly research amounts. It does not expose source rows,
+identifiers or a MÁK form expression, contact an external service or write
+files. Keep its output local and out of shared logs, AI tools and the
+repository. The default and residual probes remain amount-free. No new
+public use approval or production estimate is implied.

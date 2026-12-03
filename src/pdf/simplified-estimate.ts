@@ -1,3 +1,4 @@
+import {isolated1991CooperativeReferences} from './historical-cooperative-draft.js';
 import {followingYearOtherWorkNettingReferences,followingYearOtherWorkAllocationReferences} from './other-work-payment-year-reference.js';
 import {annualProposalInventory} from './preparation-proposals.js';
 import type {AnnualPreparationProposal} from './preparation-proposals.js';
@@ -12,7 +13,7 @@ import {annualSourceRefs,preparationScopeValid,missingPreparationAssumptions,typ
 import type {ComposedCooperativeTrace} from './cooperative-scenario.js';
 import type {ComposedEkhoTrace} from './ekho-composition.js';
 import {forecast2027,forecastSensitivityRates,type ForecastScenario,type ForecastAnnual} from './retirement-forecast.js';
-import {netEarnings} from '../net-earnings.js';
+import {netEarnings,reviewedOrdinaryComponents} from '../net-earnings.js';
 import {prepareForecastEmployment,prepareRecentEmployment,type RecentEmploymentPeriod} from './recent-employment.js';
 import {benefitUpperBoundReference} from './benefit-upper-bound-reference.js';
 import {historicalGyesReferences} from './historical-gyes-reference.js';
@@ -86,7 +87,8 @@ export function prepareSimplifiedPdf(review:RegistryReview,acceptance:Preparatio
 // The optional draft is private to the whole-career research function below.
 // It cannot be supplied through the active preparation or estimate API.
 function preparePdf(review:RegistryReview,acceptance:PreparationAcceptance,
-  research?:NonNullable<ReturnType<typeof followingYearOtherWorkNettingReferences>>['draft']):BaselinePreparation {
+  research?:NonNullable<ReturnType<typeof followingYearOtherWorkNettingReferences>>['draft'],
+  cooperativeResearch?:PensionRow):BaselinePreparation {
   // Untyped/obsolete callers cannot supply consent through a year array.
   if(!Array.isArray(acceptance?.confirmations))acceptance={confirmations:[]};
   const expected=Array.from({length:AWARD_YEAR-FIRST_YEAR+1},(_,i)=>FIRST_YEAR+i).filter(y=>availableDays(y,review.start)>0);
@@ -148,6 +150,10 @@ function preparePdf(review:RegistryReview,acceptance:PreparationAcceptance,
     }
     if(research&&year===research.row.year) {
       years.push({year,status:'composed-mandate-scenario',row:research.row,trace:research.trace});continue;
+    }
+    // Private geometry carrier only; never supplied by an active estimate.
+    if(cooperativeResearch&&year===cooperativeResearch.year) {
+      years.push({year,status:'reported',row:cooperativeResearch});continue;
     }
     const cooperative=inventory.get('cooperative');
     if(cooperative&&missingPreparationAssumptions(review,cooperative.scopes,acceptance).length===0) {years.push({year,status:'cooperative-scenario',row:cooperative.payload.row,trace:cooperative.payload.trace});continue;}
@@ -306,6 +312,8 @@ function preparePdf(review:RegistryReview,acceptance:PreparationAcceptance,
   // Entitlement and divisor days remain unchanged.
   let reduction=0;
   for(const entry of years) {
+    // Preserve authority service for the pre-1993 cooperative reference.
+    if(cooperativeResearch&&entry.year===cooperativeResearch.year)continue;
     if(entry.monthlyContributionFloor) {
       const trace=entry.monthlyContributionFloor.service;
       if(trace.amountDays<trace.insuredDays) {entry.proportionalService=trace;reduction+=trace.insuredDays-trace.amountDays;}
@@ -468,6 +476,54 @@ export function followingYearOtherWorkCareerReferences(review:RegistryReview,acc
       paymentDate:'not-established' as const,incomeYear:'not-established' as const,
       deferredBenefitYears:benefitYears,missingEarningsYears,
       history:'reported-history-only' as const};
+  } catch(error) {if(!(error instanceof RangeError))throw error;return;}
+}
+
+/** Whole-career comparison for an isolated 1991 source shape only. All
+ * other years must be prepared; no missing cooperative year is omitted. The
+ * geometry carrier is used exclusively to obtain the existing career service
+ * and coverage decisions. Its ordinary netting is NEVER evaluated. */
+export function isolated1991CooperativeCareerReferences(review:RegistryReview,acceptance:PreparationAcceptance,assumedExcludedDays:number) {
+  if(!Array.isArray(acceptance?.confirmations))return;
+  const reference=isolated1991CooperativeReferences(review,assumedExcludedDays);
+  if(!reference||missingPreparationAssumptions(review,[reference.scope],acceptance).length)return;
+  const original=prepareSimplifiedPdf(review,acceptance);
+  if(original.status!=='unavailable'||original.blockers.some(b=>b!=='unresolved-years')||
+    original.years.filter(y=>y.status==='unavailable').map(y=>y.year).join(',')!=='1991')return;
+  const carrier={year:1991,days:reference.days,regular:reference.gross,bonus:0,exempt:0};
+  const preparation=preparePdf(review,acceptance,undefined,carrier);
+  if(preparation.status!=='prepared')return;
+  const {input,years}=preparation;
+  const plan=prepareDetailedPlan(years,true,true);
+  if(!plan||plan.some(p=>p.year!==1991&&p.status==='unavailable'))return;
+  const evaluate=(detailed:boolean)=>{
+    const unaffected=input.earnings.filter(r=>r.year!==1991).map(row=>detailed?plan.find(p=>p.year===row.year)?.row??row:row);
+    // The unaffected rows retain the ordinary engine's annual validation.
+    // Check award-date geometry explicitly: half-coverage of the unaffected
+    // subset alone is not required. Include the cooperative divisor once.
+    if(new Set(unaffected.map(r=>r.year)).size!==unaffected.length||unaffected.some(row=>
+      !Number.isSafeInteger(row.days)||row.days<1||row.days>availableDays(row.year,input.start)||
+      (row.capDays!==undefined&&(!Number.isSafeInteger(row.capDays)||row.capDays<(row.assumedEfoOutsideCap===undefined?1:0)||row.capDays>availableDays(row.year,input.start)))||
+      reviewedOrdinaryComponents(row).some(c=>c.paymentTo>=input.start)||
+      (!row.regular&&!row.bonus&&!row.exempt&&!reviewedOrdinaryComponents(row).some(c=>c.gross))))return;
+    const annual=unaffected.map(row=>netEarnings(row));
+    if(annual.some(a=>a.minimumWageDays!==0))return;
+    const days=annual.reduce((n,a)=>n+a.days,reference.days);
+    const requiredDays=Math.ceil(Math.min((Date.parse(input.start)-Date.UTC(FIRST_YEAR,0,1))/86400000,input.serviceDays)/2);
+    if(days<requiredDays||days>input.serviceDays)return;
+    const total=annual.reduce((n,a)=>n+a.valorised,0);
+    const amount=(v:number)=>pensionAmount(total+v,days,input.amountServiceDays,input.pensionType,input.delayDays,input.serviceDays).final;
+    const pair=(v:typeof reference.valorised.pensionOnly)=>({thirtyDay:amount(v.thirtyDay),calendar:amount(v.calendar)});
+    return {pensionOnly:pair(reference.valorised.pensionOnly),pensionAndWorker:pair(reference.valorised.pensionAndWorker),divisorDays:days};
+  };
+  try {
+    const simplified=evaluate(false),detailed=evaluate(true);
+    if(!simplified||!detailed||simplified.divisorDays!==detailed.divisorDays)return;
+    const {missingEarningsYears,benefitYears,benefitContinuityYears,incompleteBenefitYears,benefitEfo}=evidenceYearQualifications(years);
+    return {status:'research-only' as const,simplified,detailed,assumedExcludedDays,
+      recognisedServiceDays:input.serviceDays,amountServiceDays:input.amountServiceDays,
+      assumptions:preparation.assumptions,missingEarningsYears,deferredBenefitYears:benefitYears,benefitContinuityYears,incompleteBenefitYears,benefitEfo,
+      history:'reported-history-only' as const,incomeEvidence:reference.incomeEvidence,divisorEvidence:reference.divisorEvidence};
   } catch(error) {if(!(error instanceof RangeError))throw error;return;}
 }
 

@@ -1676,3 +1676,10 @@ frozen fixtures, consumer priorities and the grouped UI gate intact. Refresh
 the active roadmap for local coverage and v0.2.0 development-preview review.
 No runtime calculation, legal evidence or release gate change. See
 [PROPOSAL-DISCOVERY](PROPOSAL-DISCOVERY.md).
+
+Phase 365: compare four isolated 1991 cooperative netting references at
+explicit hypothetical divisor exclusions, with a source-scoped whole-career
+sensitivity path when no other year remains blocked. Add a private local
+CLI for zero/30-day stress points and an amount-free availability diagnostic.
+Keep active preparation, official export, evidence status and public release
+gates unchanged. See [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).

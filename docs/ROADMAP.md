@@ -155,6 +155,12 @@ panel, without selecting one or promoting either into an ordinary estimate.
 Track successful research comparisons separately from supported calculations;
 keep the outstanding legal and release gates unchanged.
 
+Phase 365 compares isolated 1991 cooperative deduction and tax-period
+references, with whole-career sensitivity only when no other year remains
+blocked. Use the private annual comparison even when the mixed 1990, 1992
+transition and 1993 JENYI years remain unresolved. No hypothesis is selected;
+see [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).
+
 Before assessing v0.2.0 as a **development preview**:
 
 1. Run a fresh local, amount-free coverage checkpoint on the available

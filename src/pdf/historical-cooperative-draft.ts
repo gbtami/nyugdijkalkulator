@@ -47,3 +47,20 @@ export function isolated1991CooperativeNettingDraft(review:RegistryReview,option
     incomeEvidence:'assumed-taxable-eligible' as const,netting:taxPeriodComparison.thirtyDayReference,
     taxPeriodComparison};
 }
+
+/** Compare both deduction and both tax-period hypotheses together. The
+ * exclusion count is a researcher-selected sensitivity parameter, not a
+ * finding of absence days. Consent to this matrix is distinct from the
+ * older single-reference draft and from all active preparation scopes. */
+export function isolated1991CooperativeReferences(review:RegistryReview,assumedExcludedDays:number) {
+  const options={assumedExcludedDays,assumeReportedRegularIsEntireTaxableEligibleGross:true as const};
+  const pension=isolated1991CooperativeNettingDraft(review,{...options,deductionModel:'pension-only-reference'});
+  const worker=isolated1991CooperativeNettingDraft(review,{...options,deductionModel:'pension-and-worker-reference'});
+  if(!pension||!worker)return;
+  const scope={...pension.scope,rule:`historical-cooperative-1991-four-references-excluded-${assumedExcludedDays}`};
+  const values=(d:typeof pension)=>({thirtyDay:d.taxPeriodComparison.thirtyDayReference.valorised,
+    calendar:d.taxPeriodComparison.ordinaryCalendarReference.valorised});
+  return {status:'research-only' as const,scope,assumedExcludedDays,gross:pension.gross,days:pension.netting.divisorDays,
+    recognisedDays:pension.netting.recognisedDays,valorised:{pensionOnly:values(pension),pensionAndWorker:values(worker)},
+    incomeEvidence:pension.incomeEvidence,divisorEvidence:pension.divisorEvidence};
+}

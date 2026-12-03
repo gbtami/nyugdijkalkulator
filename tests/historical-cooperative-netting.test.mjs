@@ -1,13 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {historicalCooperativeTaxReference as ref,historicalCooperativeTaxPeriodComparison as compare} from '../dist/historical-cooperative-netting.js';
-import {annualNotionalTax} from '../dist/net-earnings.js';
-import {isolated1991CooperativeNettingDraft as draft} from '../dist/pdf/historical-cooperative-draft.js';
+import {annualNotionalTax,netEarnings} from '../dist/net-earnings.js';
+import {isolated1991CooperativeNettingDraft as draft,isolated1991CooperativeReferences as references} from '../dist/pdf/historical-cooperative-draft.js';
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
-import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
-import {coverageAudit,residualBlockerAudit} from '../scripts/pdf-coverage-audit.mjs';
+import {estimatePdfComparison,isolated1991CooperativeCareerReferences as careerReferences,prepareSimplifiedPdf} from '../dist/pdf/simplified-estimate.js';
+import {coverageAudit,residualBlockerAudit,privateCooperativeSensitivity} from '../scripts/pdf-coverage-audit.mjs';
 import {get,cooperativeCareer,year} from './pdf-estimate-fixtures.mjs';
+
+import {pensionAmount} from '../dist/pension.js';
+import {privateMakFill} from '../scripts/pdf-mak-fill.mjs';
+import {privateModeComparison} from '../scripts/pdf-mode-comparison.mjs';
 
 const base={year:1991,membershipDays:365,recognisedDays:365,divisorDays:365,taxableAfterContributions:180000,taxPeriodModel:'thirty-day-proportional'};
 // Hand-derived synthetic checkpoints for the candidate 360-day reference.
@@ -111,4 +115,59 @@ test('1991 draft exposes a comparison without replacing its existing netting or 
 test('tax-period comparison preserves the existing strict research input boundary',()=>{
  for(const input of [{...base,year:1993},{...base,divisorDays:366},{...base,taxableAfterContributions:-1}])
   assert.throws(()=>compare(input),RangeError);
+});
+
+// Phase 365: independent whole-career aggregation using frozen, synthetic
+// annual references from the Phase 355–356 arithmetic.
+const accept=(r,days)=>({confirmations:[confirmPreparationAssumption(r,references(r,days).scope)]});
+for(const [excluded,annual,expected] of [
+ [0,{pensionOnly:{thirtyDay:5986751,calendar:5969398},pensionAndWorker:{thirtyDay:5976262,calendar:5958909}},
+    {pensionOnly:{thirtyDay:283815,calendar:283785},pensionAndWorker:{thirtyDay:283795,calendar:283765},divisorDays:7670}],
+ [30,{pensionOnly:{thirtyDay:5986751,calendar:5866707},pensionAndWorker:{thirtyDay:5976262,calendar:5856218}},
+    {pensionOnly:{thirtyDay:284755,calendar:284545},pensionAndWorker:{thirtyDay:284740,calendar:284530},divisorDays:7640}],
+])test(`four cooperative career references with ${excluded} hypothetical excluded days`,()=>{
+ const r=get(layout()),before=structuredClone(r),a=references(r,excluded),x=careerReferences(r,accept(r,excluded),excluded);
+ assert.deepEqual(a.valorised,annual);assert.equal(x.status,'research-only');
+ const ordinary=Array.from({length:20},(_,i)=>2006+i).map(year=>netEarnings({year,days:year%4===0?366:365,regular:3600000,bonus:0,exempt:0}));
+ const total=ordinary.reduce((n,a)=>n+a.valorised,0),days=ordinary.reduce((n,a)=>n+a.days,365-excluded);
+ const pension=v=>pensionAmount(total+v,days,7670,'full',0,7670).final;
+ const pair=v=>({thirtyDay:pension(v.thirtyDay),calendar:pension(v.calendar)});
+ assert.deepEqual(x.simplified,{pensionOnly:pair(annual.pensionOnly),pensionAndWorker:pair(annual.pensionAndWorker),divisorDays:days});
+ assert.deepEqual(x.simplified,expected);assert.deepEqual(x.detailed,x.simplified);
+ assert.equal(x.recognisedServiceDays,7670);assert.equal(x.amountServiceDays,7670);assert.equal(x.divisorEvidence,'assumed-not-established');
+ assert.deepEqual(r,before);assert.equal(Object.hasOwn(x,'selected'),false);
+});
+test('scope is exact to the entire four-reference matrix, assumed days and review identity',()=>{
+ const r=get(layout()),a=accept(r,0);
+ for(const acceptance of [{confirmations:[]},structuredClone(a),accept(get(layout()),0),{confirmations:[references(r,0).scope]},
+   {confirmations:[confirmPreparationAssumption(r,draft(r,options).scope)]}])assert.equal(careerReferences(r,acceptance,0),undefined);
+ assert.equal(careerReferences(r,a,30),undefined);
+ assert.equal(careerReferences(r,a,-1),undefined);
+ assert.equal(prepareSimplifiedPdf(r,a).status,'unavailable');
+ assert.equal(estimatePdfComparison(r,a).status,'unavailable');
+ assert.throws(()=>privateMakFill(r,a));assert.throws(()=>privateModeComparison(r,a));
+});
+test('another unresolved year withholds the career but retains the isolated annual references',()=>{
+ const l=layout();l.earnings.find(e=>e.start==='2013-01-01').regular=null;
+ const r=get(l);assert.ok(references(r,0));assert.equal(careerReferences(r,accept(r,0),0),undefined);
+ const p=privateCooperativeSensitivity(r);assert.equal(p.status,'research-only');
+ assert.equal(p.scenarios.length,2);assert.ok(p.scenarios.every(s=>s.wholeCareer===null));
+ assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');
+});
+test('research diagnostics remain amount-free and private output never contains source identifiers or a prepared row',()=>{
+ const r=get(layout()),before=structuredClone(r),p=privateCooperativeSensitivity(r);
+ const c=residualBlockerAudit(r).residualYears.find(y=>y.year===1991).historicalCooperativeChecks;
+ assert.equal(c.isolatedNettingReferencesAvailable,true);assert.doesNotMatch(JSON.stringify(c),/\d{4,}|"sources"|"row"|"trace"/);
+ assert.equal(p.status,'research-only');assert.equal(p.scenarios[0].wholeCareer.simplified.pensionOnly.thirtyDay,283815);
+ assert.doesNotMatch(JSON.stringify(p),/"sources"|"serial"|"page"|"gross"|"row"|"ledger"/);
+ assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');assert.deepEqual(r,before);
+});
+test('unsupported source shape has no private annual or career output',()=>{
+ const r=get(layout({bonus:1}));assert.deepEqual(privateCooperativeSensitivity(r),{status:'unavailable'});
+ assert.equal(residualBlockerAudit(r).residualYears.find(y=>y.year===1991).historicalCooperativeChecks.isolatedNettingReferencesAvailable,false);
+});
+test('authority service mismatch prevents a cooperative research result',()=>{
+ const l=layout();l.serviceStatements[0].days++;const r=get(l);
+ const a=references(r,0);if(a)assert.equal(careerReferences(r,accept(r,0),0),undefined);
+ else assert.deepEqual(privateCooperativeSensitivity(r),{status:'unavailable'});
 });
