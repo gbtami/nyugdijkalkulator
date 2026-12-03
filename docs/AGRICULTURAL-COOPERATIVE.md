@@ -1432,3 +1432,53 @@ The absence of original reporting/award evidence still prevents a defensible
 zero-exclusion fallback. Full recognition is compatible with credited absences;
 no unique excluded day count can be recovered from aggregate workday units.
 No runtime code, preparation policy, release gate or sensitivity matrix changes.
+
+
+## Phase 376 — Legislation-first monthly averaging comparison
+
+The maintainer cannot obtain the 1996 periodical remotely. Phase 375's
+physical retrieval proposal is superseded; do not make further retrieval a
+prerequisite. Only legislation promulgated in Magyar Közlöny (including
+applicable dated NJT texts) determines the statutory rules. Historical
+administrative instructions, even if accessible, would be supporting evidence
+only; missing instructions neither establish nor disprove a field meaning.
+The existing uncertainty about credited remuneration and actual exclusions
+remains. Do not invent payroll details or require applicants to recover them.
+
+Rechecked [Vhr .101 §§16–17](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101)
+for the 2026-07-01 checkpoint, including §17(2)'s amendment provenance in
+[248/2003 Korm. §§6,25(3)](https://njt.jog.gov.hu/jogszabaly/2003-248-20-22).
+The general §16(1) calculation converts a daily average using 365/12, whereas
+§17(2) specifies 30 service days per monthly earnings reference before 1993.
+The legislation does not expressly give a mixed-career weighting formula.
+Consequently we test, but do not select, the following time-weighted monthly
+conversion on identical earnings and zero assumed cooperative exclusions:
+
+- T = total valorised earnings; D = existing actual divisor days under the
+  tested hypothesis; C = recognised pre-1993 cooperative service among those
+  days (only zero-exclusion cases); O = D - C.
+- General reference = T * 365 / (12 * D).
+- Candidate = T / (12 * O / 365 + C / 30), equivalently
+  T * 10950 / (360 * O + 365 * C).
+
+The candidate reduces to the general formula at C=0 and to 30*T/D at C=D.
+Neither the recognised service nor actual day-based half-coverage check is
+changed. The denominator is months, not an alternative calendar-day count.
+No 1993 service, ordinary part of a mixed year, or ten-hour workday units are
+included in C. The private career diagnostic reports paired differences of
+rounded *monthly average earnings before degression*, not pension amounts,
+in `combinedWholeCareer.monthlyAveragingComparison`. Only admissible choices
+from `specialPeriodZeroExclusions` contribute; no comparison is provided if
+there is no special service or no admissible zero-exclusion choice. Differences
+are candidate minus calendar and use paired values for identical choices;
+no favourable selection or comparison of unrelated extrema. The ordinary
+pension amounts, annual tax arithmetic, and research matrix remain unchanged.
+This comparison isolates a mathematical consequence of a possible
+interpretation; it is not legal validation of mixed-career averaging, income
+selection, historical tax rounding, or the absence of excluded days.
+
+Next research should address the applicable statutory inclusion and exclusion
+conditions and whether available fields corroborate them. Where a defensible
+conditional preparation cannot be established, retain an explicit unsupported
+scope rather than indefinitely seeking administrative publications. No active
+preparation or release gate changes.

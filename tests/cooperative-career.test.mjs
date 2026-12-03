@@ -8,7 +8,7 @@ import {privateMakFill} from '../scripts/pdf-mak-fill.mjs';
 import {privateModeComparison} from '../scripts/pdf-mode-comparison.mjs';
 import {netEarnings} from '../dist/net-earnings.js';
 import {pensionAmount} from '../dist/pension.js';
-import {mixedEarlyCooperativeTaxReferences,cooperative1992TaxReferences,cooperative1993TaxReferences} from '../dist/historical-cooperative-netting.js';
+import {historicalCooperativeTaxReference,mixedEarlyCooperativeTaxReferences,cooperative1992TaxReferences,cooperative1993TaxReferences} from '../dist/historical-cooperative-netting.js';
 
 // Independently invented four-year sequence plus ordinary control years.
 function layout(){
@@ -171,5 +171,33 @@ test('research subsets separate deductions, tax period and pre-1993 stress witho
  assert.equal(subsets[0].simplified.maximum.divisorDays,8766);
  assert.ok(subsets[1].simplified.spread<=subsets[0].simplified.spread);
  assert.ok(subsets[1].simplified.spread<=subsets[2].simplified.spread);
+ assert.equal(estimatePdfComparison(r,accepted(r)).status,'unavailable');
+});
+
+test('monthly averaging comparison uses only pre-1993 cooperative service and zero exclusions',()=>{
+ const r=get(layout()),x=evaluate(r,accepted(r)),m=x.monthlyAveragingComparison;
+ assert.equal(m.status,'research-only');assert.equal(m.model,'weighted-months-zero-cooperative-exclusions');
+ assert.equal(m.specialDays,181+365+366);assert.equal(m.evaluatedCount,8);
+ assert.deepEqual(m.simplified,m.detailed);
+ // Recompute each paired difference from the independent ordinary and special
+ // month lengths; rounding occurs only after the career monthly average.
+ const ordinary=Array.from({length:20},(_,i)=>2006+i).map(y=>netEarnings({year:y,regular:3600000,bonus:0,exempt:0,days:y%4===0?366:365}));
+ const ordinaryTotal=ordinary.reduce((n,r)=>n+r.valorised,0);
+ const a=mixedEarlyCooperativeTaxReferences({year:1990,cooperativeGross:120000,cooperativeRecognisedDays:181,cooperativeDivisorDays:181,ordinaryRegular:180000,ordinaryBonus:10000,ordinaryExempt:5000,ordinaryDays:184});
+ const b=cooperative1992TaxReferences({preGross:40000,postGross:240000,membershipDays:366,preDays:60,postDays:306,assumedExcludedDays:0});
+ const c=cooperative1993TaxReferences({cooperativeRegular:100000,cooperativeBonus:10000,ordinaryRegular:200000,ordinaryBonus:20000,cooperativeDays:59,ordinaryDays:306,assumedExcludedDays:0});
+ const pairs=[];
+ for(const v of [historicalCooperativeTaxReference({year:1991,membershipDays:365,recognisedDays:365,divisorDays:365,taxableAfterContributions:180000,taxPeriodModel:'thirty-day-proportional'}).valorised,historicalCooperativeTaxReference({year:1991,membershipDays:365,recognisedDays:365,divisorDays:365,taxableAfterContributions:179600,taxPeriodModel:'thirty-day-proportional'}).valorised])
+ for(const w of [b.pensionHealth.thirtyDayReference.valorised,b.pensionHealthAndWorker.thirtyDayReference.valorised])
+ for(const z of [c.pensionHealth.valorised,c.pensionHealthAndWorker.valorised]) {
+  const total=ordinaryTotal+a.mixedTaxPeriodReference.valorised+v+w+z;
+  const calendarMonthly=Math.round(total/(8766*12/365));
+  const weightedMonthly=Math.round(total/((8766-912)*12/365+912/30));
+  pairs.push({calendarMonthly,weightedMonthly,difference:weightedMonthly-calendarMonthly});
+ }
+ assert.equal(m.simplified.minimumDifference.difference,Math.min(...pairs.map(p=>p.difference)));
+ assert.equal(m.simplified.maximumDifference.difference,Math.max(...pairs.map(p=>p.difference)));
+ assert.ok(pairs.some(p=>JSON.stringify(p)===JSON.stringify(m.simplified.minimumDifference)));
+ assert.ok(pairs.some(p=>JSON.stringify(p)===JSON.stringify(m.simplified.maximumDifference)));
  assert.equal(estimatePdfComparison(r,accepted(r)).status,'unavailable');
 });

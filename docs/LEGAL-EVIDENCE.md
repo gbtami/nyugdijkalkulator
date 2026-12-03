@@ -1389,3 +1389,13 @@ special tax reference is independently checked as arithmetic, not validated
 as an award formula. Original instructions, modern field mapping, final
 mixed-career averaging and divisor evidence remain unresolved. See
 [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md) Phase 375.
+
+Phase 376 **cooperative monthly averaging (D/U unchanged)**: Vhr .101
+§§16(1),17(2) and 248/2003 Korm. §§6,25(3) support the distinction between
+ordinary and special monthly references. A time-weighted mixed-career
+candidate is compared with the general conversion under zero assumed
+cooperative exclusions; the law does not explicitly settle that weighting.
+Only monthly averages are compared; coverage and pension calculations are
+unchanged. Phase 375 periodical retrieval is superseded, not an independent
+release requirement. See AGRICULTURAL-COOPERATIVE Phase 376 for formula,
+scope and limitations. No evidence promotion.

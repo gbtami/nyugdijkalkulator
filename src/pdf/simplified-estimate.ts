@@ -1,3 +1,4 @@
+import {cooperativeMonthlyAverageReferences} from '../historical-cooperative-netting.js';
 import {cooperativeAnnualReferences,type CooperativeChoice} from './cooperative-career-references.js';
 import {isolated1991CooperativeReferences} from './historical-cooperative-draft.js';
 import {followingYearOtherWorkNettingReferences,followingYearOtherWorkAllocationReferences} from './other-work-payment-year-reference.js';
@@ -586,6 +587,16 @@ export function combinedCooperativeCareerReferences(review:RegistryReview,accept
     const choicesByYear=matrix.map(a=>a.flatMap(r=>r.choices));
     let simplified:Extrema|undefined,detailed:Extrema|undefined,evaluatedCount=0,coverageRejectedCount=0;
     let minimumDivisorDays=Infinity,maximumDivisorDays=0;
+    // Only zero-exclusion references are eligible for this paired experiment.
+    // Use the recognised cooperative portions of the actual matched intervals,
+    // not whole-year carrier days in mixed years or post-1992 service.
+    const specialDays=matrix.reduce((n,a)=>n+a[0]!.pre1993CooperativeServiceDays,0);
+    type MonthlyPair=ReturnType<typeof cooperativeMonthlyAverageReferences>;
+    type MonthlyRange={minimumDifference:MonthlyPair;maximumDifference:MonthlyPair};
+    let monthlySimplified:MonthlyRange|undefined,monthlyDetailed:MonthlyRange|undefined,monthlyCount=0;
+    const extendMonthly=(range:MonthlyRange|undefined,pair:MonthlyPair):MonthlyRange=>!range?{minimumDifference:pair,maximumDifference:pair}:{
+      minimumDifference:pair.difference<range.minimumDifference.difference?pair:range.minimumDifference,
+      maximumDifference:pair.difference>range.maximumDifference.difference?pair:range.maximumDifference};
     // These are subsets of the existing experiment, not approved defaults.
     // In particular, zero exclusions is not evidence that none occurred.
     const specialPeriodCandidate=(c:CooperativeChoice)=>c.year<=1990?c.model==='mixedTaxPeriod':
@@ -607,6 +618,11 @@ export function combinedCooperativeCareerReferences(review:RegistryReview,accept
       const extend=(range:Extrema|undefined,w:Witness):Extrema=>!range?{minimum:w,maximum:w}:{minimum:w.monthlyPension<range.minimum.monthlyPension?w:range.minimum,maximum:w.monthlyPension>range.maximum.monthlyPension?w:range.maximum};
       const sw=witness(s.total),dw=witness(d.total);
       simplified=extend(simplified,sw);detailed=extend(detailed,dw);evaluatedCount++;
+      if(specialDays>0&&choices.every(c=>specialPeriodCandidate(c)&&c.assumedExcludedDays===0)) {
+        monthlySimplified=extendMonthly(monthlySimplified,cooperativeMonthlyAverageReferences(s.total+total,days,specialDays));
+        monthlyDetailed=extendMonthly(monthlyDetailed,cooperativeMonthlyAverageReferences(d.total+total,days,specialDays));
+        monthlyCount++;
+      }
       for(const subset of matching){subset.simplified=extend(subset.simplified,sw);subset.detailed=extend(subset.detailed,dw);subset.evaluatedCount++;}
       minimumDivisorDays=Math.min(minimumDivisorDays,days);maximumDivisorDays=Math.max(maximumDivisorDays,days);
     };
@@ -621,6 +637,8 @@ export function combinedCooperativeCareerReferences(review:RegistryReview,accept
       researchSubsets:subsets.map(({kind,evaluatedCount,coverageRejectedCount,simplified,detailed})=>({kind,
         combinationCount:evaluatedCount+coverageRejectedCount,evaluatedCount,coverageRejectedCount,
         simplified:simplified?range(simplified):null,detailed:detailed?range(detailed):null})),
+      monthlyAveragingComparison:monthlyCount?{status:'research-only' as const,model:'weighted-months-zero-cooperative-exclusions' as const,
+        evaluatedCount:monthlyCount,specialDays,simplified:monthlySimplified!,detailed:monthlyDetailed!}:null,
       recognisedServiceDays:input.serviceDays,amountServiceDays:input.amountServiceDays,
       assumptions:preparation.assumptions,missingEarningsYears,deferredBenefitYears:benefitYears,benefitContinuityYears,incompleteBenefitYears,benefitEfo,
       history:'reported-history-only' as const,uncoveredAfterStatementDays:daysAfterStatement(review),incomeEvidence:'assumed-taxable-eligible' as const,divisorEvidence:'assumed-not-established' as const};

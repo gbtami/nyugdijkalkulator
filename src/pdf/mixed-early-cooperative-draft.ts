@@ -58,5 +58,5 @@ export function mixedEarlyCooperativeDraft(review:RegistryReview,year:number,opt
   if(ledger.status!=='complete'||ledger.totals.regular!==cooperativeGross+ordinaryRegular||ledger.totals.bonus!==ordinaryBonus||ledger.totals.exempt!==ordinaryExempt||
     ledger.totals.regular+ledger.totals.bonus+ledger.totals.exempt>1e12)return;
   const references=mixedEarlyCooperativeTaxReferences({year,cooperativeGross,cooperativeRecognisedDays:S,cooperativeDivisorDays:D,ordinaryRegular,ordinaryBonus,ordinaryExempt,ordinaryDays});
-  return {status:'research-only' as const,scope,ledger,references,incomeEvidence:'assumed-taxable-eligible' as const,divisorEvidence:'assumed-not-established' as const};
+  return {status:'research-only' as const,scope,ledger,references,cooperativeRecognisedDays:S,incomeEvidence:'assumed-taxable-eligible' as const,divisorEvidence:'assumed-not-established' as const};
 }

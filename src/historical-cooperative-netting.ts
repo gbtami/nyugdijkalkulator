@@ -160,3 +160,17 @@ export function aggregate1993JenyiTaxReferences(input:{gross:number;cooperativeD
     uniformWorkerLevy:compare(0),cooperativeLevyExemptMinimumAllocation:compare(minimumCooperativeGross),
     cooperativeLevyExemptMaximumAllocation:compare(maximumCooperativeGross)};
 }
+
+/** Research-only monthly conversion with zero assumed cooperative exclusions.
+ * Hold actual earning days and valorised earnings fixed. The candidate sums
+ * ordinary months (12*O/365) and special months (C/30); this is a possible
+ * mixed-career weighting, NOT an established interpretation of Vhr 17(2).
+ * Never use equivalent months as coverage days or service days. */
+export function cooperativeMonthlyAverageReferences(total:number,days:number,specialDays:number) {
+  if(![total,days,specialDays].every(Number.isSafeInteger)||total<0||days<1||days>30000||specialDays<0||specialDays>days)
+    throw new RangeError('Invalid cooperative monthly average reference');
+  const ordinaryDays=days-specialDays;
+  const calendarMonthly=roundProduct(total,365,12*days);
+  const weightedMonthly=roundProduct(total,10950,360*ordinaryDays+365*specialDays);
+  return {calendarMonthly,weightedMonthly,difference:weightedMonthly-calendarMonthly};
+}

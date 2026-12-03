@@ -252,15 +252,18 @@ authentic shape compatibility and four-year career composition remain open.
 Phase 374 records the historical cooperative preparation policy and separates
 special-period/zero-exclusion research subsets from the original full stress
 matrix. Both ordinary estimates remain withheld for unresolved cooperative
-inputs. Prioritize original ONYF reporting instructions, current-award
-special tax/averaging arithmetic, and evidence for divisor exclusions before
+inputs. Prioritize applicable promulgated legislation, current-award
+special tax/averaging arithmetic, and available evidence for divisor exclusions before
 promoting any scenario. No sensitivity threshold waives a release gate. See
 [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).
 
-Phase 375 locates a potential physical source for the June 1996 ONYF special
-issue and records retrieval details. Independent scaled-bracket arithmetic
-checks preserve the existing research model; they are not an authority
-oracle. Confirm the special issue and recover its instructions before further
-source-mapping claims; request independent current-award cooperative averaging
-examples. No preparation or release changes. See
+Phase 375 records an uninspected historical reporting-source lead and tests
+fractional-month arithmetic independently. Phase 376 supersedes the retrieval
+priority: the publication is not accessible remotely to the maintainer and is
+not a source of promulgated legislation. Its absence is not a research task or
+an independent release requirement. Unresolved field meanings remain evidence
+limitations, not grounds for assuming facts. Use applicable promulgated law
+and available authority-record evidence; the paired monthly averaging experiment
+isolates the effect of 30-day conversion from the existing tax hypotheses.
+No preparation or release changes. See
 [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).

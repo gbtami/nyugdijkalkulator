@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {historicalCooperativeTaxReference as ref} from '../dist/historical-cooperative-netting.js';
+import {cooperativeMonthlyAverageReferences,historicalCooperativeTaxReference as ref} from '../dist/historical-cooperative-netting.js';
 
 // Independent numerical expression of the existing fractional-month hypothesis.
 // This is not a legal oracle: the bracket schedule and fixed credit are the
@@ -29,4 +29,15 @@ for(const year of [1991,1992])test(`${year} fractional-month candidate agrees wi
     assert.equal(a.tax,b.tax);assert.equal(a.net,b.net);
     assert.equal(a.taxPeriodDays,S);assert.equal(a.taxReferenceDays,360);
   }
+});
+
+test('monthly conversion candidate has exact ordinary and special limiting cases',()=>{
+ for(const days of [1,30,59,60,365,366,2000])for(const total of [0,1,1234567,9000000]) {
+  const a=cooperativeMonthlyAverageReferences(total,days,0);
+  assert.equal(a.calendarMonthly,a.weightedMonthly);assert.equal(a.difference,0);
+  const b=cooperativeMonthlyAverageReferences(total,days,days);
+  assert.equal(b.weightedMonthly,Math.round(total*30/days));assert.ok(b.difference<=0);
+ }
+ for(const args of [[-1,365,0],[10,0,0],[10,365,366],[10,365,-1],[10,365,0.5],[1.5,365,30],[10,30001,1]])
+  assert.throws(()=>cooperativeMonthlyAverageReferences(...args),RangeError);
 });
