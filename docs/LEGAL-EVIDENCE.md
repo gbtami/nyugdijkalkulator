@@ -1353,3 +1353,12 @@ other-work boundary, including historical Tbj §18(5), 195/1997 Korm. rendelet
 The two same-reported-year netting references are research-only. The income
 year, actual payment date, ceiling attribution and individual mandate
 classification remain unverified. No evidence level or release gate changes.
+
+Phase 366 **mixed pre-1991 cooperative research (D/U unchanged)**: Vhr .101
+§§15–17 (2026-07-01 checkpoint), previous R. §305 and contribution research.
+Mixed tax-year fraction S/360+W/Y and ordinary calendar comparator apply
+one annual allowance/tax to disjoint income components, with a complete
+research ledger. 10% cooperative deduction and eligibility remain
+hypotheses; no new verified effective-rate interval, reporting mapping,
+independent award validation or active estimate. See
+[AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md) Phase 366.

@@ -77,7 +77,7 @@ try {
     console.log(JSON.stringify(comparison,null,2));
   } else if(privateCooperative) {
     stage='private cooperative research sensitivity';
-    console.error('PRIVATE hypothetical cooperative amounts: keep local; do not share, log or commit. Neither the assumed days nor any of the four deduction/tax combinations are verified or legal bounds. Null wholeCareer means no complete career comparison.');
+    console.error('PRIVATE hypothetical cooperative amounts: keep local; do not share, log or commit. Neither the assumed days nor the deduction/tax alternatives are verified or legal bounds. Mixed-year references are annual only. Null wholeCareer means no complete career comparison.');
     const sensitivity=privateCooperativeSensitivity(review);
     console.log(JSON.stringify(sensitivity,null,2));
     if(sensitivity.status==='unavailable')process.exitCode=1;

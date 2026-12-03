@@ -1683,3 +1683,9 @@ sensitivity path when no other year remains blocked. Add a private local
 CLI for zero/30-day stress points and an amount-free availability diagnostic.
 Keep active preparation, official export, evidence status and public release
 gates unchanged. See [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).
+
+Phase 366: add disjoint pre-1991 cooperative/ordinary annual sensitivity,
+shared progressive-tax aggregation and monetary accounting, private annual
+references and amount-free availability. Preserve isolated 1991 career
+research and all active preparation/release gates. See
+[AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).

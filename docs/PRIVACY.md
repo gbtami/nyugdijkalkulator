@@ -43,3 +43,7 @@ identifiers or a MÁK form expression, contact an external service or write
 files. Keep its output local and out of shared logs, AI tools and the
 repository. The default and residual probes remain amount-free. No new
 public use approval or production estimate is implied.
+
+Phase 366 extends the same private cooperative diagnostic with mixed-year
+annual valorised references only. The default/residual probes expose
+availability, not money or raw source identifiers.

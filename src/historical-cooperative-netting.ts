@@ -52,3 +52,42 @@ export function historicalCooperativeTaxPeriodComparison(input:Parameters<typeof
     thirtyDayReference,
     ordinaryCalendarReference:{...ordinary,net,valorised:roundProduct(net,factorThousandths(year),1000)}};
 }
+
+/** Numerical alternatives for disjoint pre-1991 regular cooperative income
+ * and ordinary wages. Apply one annual progressive tax and one allowance.
+ * Special candidate uses a fraction of a tax year S/360 + W/Y; ordinary
+ * candidate uses (D+W)/Y. Neither is an interpretation selected as law.
+ * The fraction can exceed one for a complete calendar year, consistently
+ * with the isolated fractional-month reference. Days are not tax fractions. */
+export function mixedEarlyCooperativeTaxReferences(input:{
+  year:number;cooperativeGross:number;cooperativeRecognisedDays:number;cooperativeDivisorDays:number;
+  ordinaryRegular:number;ordinaryBonus:number;ordinaryExempt:number;ordinaryDays:number;
+}) {
+  const {year,cooperativeGross,cooperativeRecognisedDays:S,cooperativeDivisorDays:D,
+    ordinaryRegular,ordinaryBonus,ordinaryExempt,ordinaryDays:W}=input;
+  if(!Number.isInteger(year)||year<1988||year>1990)throw new RangeError('Unsupported mixed cooperative reference year');
+  const Y=yearDays(year);
+  if(![S,D,W].every(Number.isSafeInteger)||D<1||D>S||W<1||S+W>Y)
+    throw new RangeError('Invalid disjoint cooperative day evidence');
+  const amounts=[cooperativeGross,ordinaryRegular,ordinaryBonus,ordinaryExempt];
+  if(!amounts.every(v=>Number.isSafeInteger(v)&&v>=0&&v<=1e12)||cooperativeGross===0||ordinaryRegular===0||amounts.reduce((a,b)=>a+b,0)>1e12)
+    throw new RangeError('Invalid mixed cooperative gross');
+  // 10% is an explicit cooperative hypothesis; ordinary components reuse
+  // the existing pre-1991 10% contribution-reduced rounding convention.
+  const cooperativeReduced=cooperativeGross-roundProduct(cooperativeGross,100,1000);
+  const reduced=(v:number)=>roundProduct(v,900,1000);
+  const R=cooperativeReduced+reduced(ordinaryRegular),B=reduced(ordinaryBonus),E=reduced(ordinaryExempt);
+  const days=D+W;
+  const numerator=S*Y+W*360,denominator=360*Y;
+  const annualised=roundProduct(R,denominator,numerator)+B;
+  const taxBase=Math.max(0,annualised-12000),taxBeforeCredit=progressiveTax(year,taxBase);
+  const annualTax=taxBeforeCredit,tax=roundProduct(annualTax,numerator,denominator);
+  const finish=<T extends {tax:number}>(reference:T)=>{
+    const net=R+B+E-reference.tax;
+    if(net<0)throw new RangeError('Unsupported negative mixed reference net');
+    return {...reference,net,valorised:roundProduct(net,factorThousandths(year),1000)};
+  };
+  return {status:'research-only' as const,days,cooperativeReduced,regularAfterContributions:R,bonusAfterContributions:B,exemptAfterContributions:E,
+    mixedTaxPeriodReference:finish({numerator,denominator,annualised,taxBase,taxBeforeCredit,annualTax,tax}),
+    ordinaryCalendarReference:finish(annualNotionalTax(year,days,R,B))};
+}

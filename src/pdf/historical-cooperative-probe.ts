@@ -7,7 +7,7 @@ import {disjointYearServiceAvailable} from './service-reconciliation.js';
 import {roundProduct} from '../rounding.js';
 
 const explicit=(r:SourceRow)=>r.category==='agricultural-cooperative';
-const special=(r:SourceRow)=>r.benefitKind||r.cooperativeSubtype||r.cooperativeEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||r.ekhoEvidence||r.kataEvidence||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.paidSickLeaveEvidence;
+export const conflictingHistoricalCooperativeEvidence=(r:SourceRow)=>r.benefitKind||r.cooperativeSubtype||r.cooperativeEvidence||r.agriculturalProducerEvidence||r.casualEmploymentEvidence||r.ekhoEvidence||r.kataEvidence||r.sicknessBenefit||r.accidentSicknessBenefit||r.childCareSicknessBenefit||r.passiveSicknessBenefit||r.unpaidLeave||r.paidSickLeaveEvidence;
 
 /** Local research screen, not a preparer. Keep the 1992 transition and
  * mixed relationships outside the isolated pre-March-1992 hypothesis.
@@ -26,7 +26,7 @@ export function historicalCooperativeResidualChecks(review:RegistryReview,year:n
   if(all.some(r=>r.end>='1992-03-01'))return {status:'march-1992-transition-or-later'} as const;
   const [i]=insurance,[e]=earnings;
   if(insurance.length!==1||earnings.length!==1||!i||!e)return {status:'not-isolated'} as const;
-  if(!explicit(i)||!explicit(e)||[i,e].some(special))return {status:'category-unresolved'} as const;
+  if(!explicit(i)||!explicit(e)||[i,e].some(conflictingHistoricalCooperativeEvidence))return {status:'category-unresolved'} as const;
   if(i.start!==e.start||i.end!==e.end)return {status:'interval-unresolved'} as const;
   const span=inclusiveSpan(i),recognised=i.recognisedDays,units=i.tenHourWorkdays;
   if(!Number.isSafeInteger(recognised)||recognised<0||recognised>span)return {status:'recognition-unresolved'} as const;

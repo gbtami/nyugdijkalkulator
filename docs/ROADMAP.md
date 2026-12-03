@@ -161,6 +161,12 @@ blocked. Use the private annual comparison even when the mixed 1990, 1992
 transition and 1993 JENYI years remain unresolved. No hypothesis is selected;
 see [AGRICULTURAL-COOPERATIVE](AGRICULTURAL-COOPERATIVE.md).
 
+Phase 366 adds annual mixed pre-1991 cooperative/ordinary research for
+exact disjoint sources. The two combined annual tax references do not
+establish the legally applicable formula or resolve overlapping periods.
+Check the local mixed-year diagnostic, then address the March 1992 and
+1993 JENYI boundaries before whole-career composition.
+
 Before assessing v0.2.0 as a **development preview**:
 
 1. Run a fresh local, amount-free coverage checkpoint on the available

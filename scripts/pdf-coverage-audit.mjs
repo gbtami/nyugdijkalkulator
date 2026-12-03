@@ -6,6 +6,7 @@ import {estimatePdfComparison,followingYearOtherWorkCareerScopes,followingYearOt
 import {unavailableYearDetails} from '../dist/pdf/probe-details.js';
 import {historicalBenefitResidualChecks} from '../dist/pdf/historical-benefit-probe.js';
 import {isolated1991CooperativeReferences} from '../dist/pdf/historical-cooperative-draft.js';
+import {mixedEarlyCooperativeDraft} from '../dist/pdf/mixed-early-cooperative-draft.js';
 import {historicalCooperativeResidualChecks} from '../dist/pdf/historical-cooperative-probe.js';
 import {efoBenefitResidualChecks,taxableUnemploymentEfoDraft} from '../dist/pdf/efo-benefit-probe.js';
 import {taxableUnemploymentEfoNettingReferences} from '../dist/pdf/efo-benefit-netting-reference.js';
@@ -72,10 +73,14 @@ function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false
   if(privateSensitivity==='cooperative') {
     // Explicit hypothetical experiment: zero and thirty assumed excluded
     // days are reference points, not reconstructed days or legal bounds.
+    const mixedAnnualScenarios=review.years.flatMap(({year})=>[0,30].flatMap(assumedExcludedDays=>{
+      const a=mixedEarlyCooperativeDraft(review,year,{assumedExcludedCooperativeDays:assumedExcludedDays,assumeReportedRegularIsEntireTaxableEligibleGross:true});
+      return a?[{year,assumedExcludedDays,annualValorised:{mixedTaxPeriod:a.references.mixedTaxPeriodReference.valorised,calendar:a.references.ordinaryCalendarReference.valorised},wholeCareer:null}]:[];
+    }));
     const scenarios=[];
     for(const assumedExcludedDays of [0,30]) {
       const a=isolated1991CooperativeReferences(review,assumedExcludedDays);
-      if(!a)return {status:'unavailable'};
+      if(!a)continue;
       const result=isolated1991CooperativeCareerReferences(review,{confirmations:[...confirmations,confirmPreparationAssumption(review,a.scope)]},assumedExcludedDays);
       const amounts=({pensionOnly,pensionAndWorker})=>({pensionOnly,pensionAndWorker});
       scenarios.push({assumedExcludedDays,annualValorised:amounts(a.valorised),wholeCareer:result?{
@@ -84,7 +89,9 @@ function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false
         unverifiedBenefitContinuity:result.benefitContinuityYears.length>0,incompleteBenefitEvidence:result.incompleteBenefitYears.length>0,
         unverifiedBenefitEfoDivisor:result.benefitEfo,assumptions:result.assumptions,history:result.history}:null});
     }
-    return {status:'research-only',incomeEvidence:'assumed-taxable-eligible',divisorEvidence:'assumed-not-established',scenarios};
+    if(!scenarios.length&&!mixedAnnualScenarios.length)return {status:'unavailable'};
+    return {status:'research-only',incomeEvidence:'assumed-taxable-eligible',divisorEvidence:'assumed-not-established',scenarios,
+      ...(mixedAnnualScenarios.length?{mixedAnnualScenarios}:{})};
   }
   if(privateSensitivity) {
     const result=careerReference();
@@ -120,7 +127,7 @@ function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false
     const entry=benefits?.continuationChecks?review.years.find(e=>e.year===year.year):undefined;
     const benefitDetails=entry?{...benefits,continuationDraftAvailable:!!annualProposalInventory(review,entry).get('historicalUnemployment')?.payload.continuationHypothesis}:benefits;
     return {...year,hypotheticalProposalKind:attemptedKinds.get(year.year)??null,
-      ...(efoBenefit?{efoBenefitChecks:{...efoBenefit,...(efoBenefit.benefitChecks?.some(b=>b.insuranceLabel==='taxableUnemploymentBenefit')?{taxableUnemploymentDraftAvailable:!!taxableUnemploymentEfoDraft(review,year.year),taxableUnemploymentNettingReferencesAvailable:!!taxableUnemploymentEfoNettingReferences(review,year.year)}:{})}}:{}),...(cooperative?{historicalCooperativeChecks:{...cooperative,...(year.year===1991?{isolatedNettingReferencesAvailable:!!isolated1991CooperativeReferences(review,0)}:{})}}:{}),...(timingChecks?{otherWork2010Checks:timingChecks}:{}),...(benefitDetails?{historicalBenefitChecks:benefitDetails}:{})};
+      ...(efoBenefit?{efoBenefitChecks:{...efoBenefit,...(efoBenefit.benefitChecks?.some(b=>b.insuranceLabel==='taxableUnemploymentBenefit')?{taxableUnemploymentDraftAvailable:!!taxableUnemploymentEfoDraft(review,year.year),taxableUnemploymentNettingReferencesAvailable:!!taxableUnemploymentEfoNettingReferences(review,year.year)}:{})}}:{}),...(cooperative?{historicalCooperativeChecks:{...cooperative,...(year.year===1991?{isolatedNettingReferencesAvailable:!!isolated1991CooperativeReferences(review,0)}:{}),...(year.year>=1988&&year.year<=1990&&cooperative.status==='not-isolated'?{mixedNettingReferencesAvailable:!!mixedEarlyCooperativeDraft(review,year.year,{assumedExcludedCooperativeDays:0,assumeReportedRegularIsEntireTaxableEligibleGross:true})}:{})}}:{}),...(timingChecks?{otherWork2010Checks:timingChecks}:{}),...(benefitDetails?{historicalBenefitChecks:benefitDetails}:{})};
   })};
 }
 

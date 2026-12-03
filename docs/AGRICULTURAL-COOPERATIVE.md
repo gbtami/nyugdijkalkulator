@@ -934,3 +934,72 @@ gross, 20 later invented wage years): zero assumed excluded days yields
 284740/284530 HUF. These are engineering checks only, not authentic or
 independently verified statutory outcomes. The mixed 1990 year, March 1992
 transition and 1993 JENYI composition remain separate research tasks.
+
+## Phase 366 — disjoint mixed pre-1991 annual sensitivity
+
+Rechecked [Vhr .101 §§15–17](https://njt.jog.gov.hu/jogszabaly/1997-168-20-22.101)
+(2026-07-01 checkpoint). Section 17(2) addresses the special cooperative
+30-day tax period; §17(3) separately addresses other insured work. The
+statute does not establish the proposed combined annual tax fraction below
+or resolve the paid/deemed reporting split. Reuse earlier historical
+source research, not a newly verified 1988–90 cooperative rate schedule.
+No independent award example or original ONYF reporting instructions recovered.
+
+`mixedEarlyCooperativeTaxReferences` compares two explicitly hypothetical
+annual calculations for disjoint pre-1991 income periods (1988–90, including
+leap years). Under the cooperative 10% deduction hypothesis, reduce the
+cooperative regular amount separately as in Phase 355; reduce ordinary
+annual regular, bonus and exempt components with the ordinary pre-1991
+10% convention. Combine reduced taxable regular income R and taxable
+bonus B once; E is the independently reduced explicitly exempt ordinary
+component. The matching cooperative base, if present, and paid pension
+contribution are arithmetic corroboration, not additional earnings.
+
+Let S be authority-recognised cooperative days, D the same less explicit
+hypothetical divisor exclusions, W the independent ordinary earning days,
+and Y the calendar year length. Compare:
+
+- Ordinary calendar reference: tax fraction (D+W)/Y.
+- Mixed 30-day reference: tax fraction S/360+W/Y (exact rational, not
+  rounded separately; may exceed one for a full calendar year). This is
+  an engineering hypothesis extending Phase 355, NOT a verified Vhr formula.
+
+For both references annualise R by the inverse tax fraction, add B once,
+apply the 12,000 HUF annual tax-base reduction and progressive tax once,
+scale the tax by the same fraction and subtract it from R+B+E. Apply the
+existing annual valorisation and exact whole-HUF rounding. Both carry
+D+W divisor days, never the tax-fraction numerator. No independent tax
+allowance per relationship, no service inflation, no legal bounds.
+
+The PDF draft requires complete calendar-year document coverage, valid
+unique sources, disjoint insurance/earnings geometry and service
+reconciliation, one explicit cooperative pair and one or more exact
+ordinary employee pairs. It requires positive cooperative workday units,
+positive recognised cooperative service, regular-only cooperative income,
+absent/zero or exactly matching base and matching positive 10% contribution.
+Ordinary records use existing gross-cell accounting and full recognised
+calendar service. No unresolved absences, concurrent relationships,
+cooperative bonus/exempt income, different reported base, ambiguous
+category or unsupported year. Positive workday units are not a service
+formula. All gross cells are accounted once; income eligibility, reported
+completeness, divisor and ordinary primary-employment selection remain
+hypotheses; this is not a preparer and no active confirmation can enable it.
+The ordinary minimum-wage/actual paid-day checks are not proven by this
+research draft. No historical rate/evidence or release-gate promotion.
+
+The existing opt-in `--cooperative-sensitivity` CLI gains optional
+`mixedAnnualScenarios` (zero/30 hypothetical cooperative excluded days,
+where feasible), even if the 1991 references are unavailable. Each has
+`wholeCareer: null`; mixed-career integration is deferred. The amount-free
+residual probe adds `mixedNettingReferencesAvailable` for non-isolated
+1988–90 cases. Keep annual amounts local; do not share/commit/log them.
+The isolated 1991 comparison remains unchanged for existing supported
+inputs; missing isolated stress points no longer suppress available ones.
+
+Synthetic 1990 example: 120000 cooperative gross, 180000 ordinary regular,
+10000 bonus, 5000 exempt; 181/184 disjoint recognised days. With zero
+assumed excluded days, mixed/calendar net amounts are 225306/225150 HUF;
+with 30, 225306/223288 HUF. These are annual net amounts, not monthly
+pensions. No authentic income or day counts included. Remaining boundaries:
+check actual mixed source shape locally; research the March 1992 transition
+and 1993 JENYI mapping before combining all four years into a career matrix.
