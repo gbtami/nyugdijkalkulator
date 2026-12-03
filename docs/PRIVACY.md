@@ -47,3 +47,11 @@ public use approval or production estimate is implied.
 Phase 366 extends the same private cooperative diagnostic with mixed-year
 annual valorised references only. The default/residual probes expose
 availability, not money or raw source identifiers.
+
+The local `--cooperative-compatibility` diagnostic projects only existing
+coverage statuses, remaining blocked years, issue codes, annual reference
+availability and a combined research availability status. It never prints
+the computed research amounts or service/divisor lengths. Years and issue
+categories may still reveal private history; review locally and share only
+voluntarily selected non-identifying summaries. Financial sensitivity output
+remains private. No public-use approval is implied.

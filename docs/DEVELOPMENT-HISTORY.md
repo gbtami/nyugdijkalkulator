@@ -1695,3 +1695,9 @@ research, 10%/6% pension contribution corroboration before/after March,
 post-March base ownership and conservative aggregate ceiling screen, four
 annual tax/deduction references and private diagnostic projection. Unsplit
 records remain blocked; no active estimate or gate changes.
+
+Phase 370: add an amount-free cooperative compatibility diagnostic using the
+existing annual and combined reference functions and unchanged coverage
+selection. Separate annual and career-stage failures from ordinary estimate
+availability. Private sensitivity remains local; authentic compatibility is
+not measured by synthetic tests. No rule or release gate changes.

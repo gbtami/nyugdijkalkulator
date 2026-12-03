@@ -1176,3 +1176,32 @@ examples are synthetic software checks only. Authentic applicability still
 requires local verification; actual excluded days, eligibility, subtype,
 ceilings, and legal tax conventions remain unresolved. No evidence status or
 release gate changes.
+
+## Phase 370 — Local compatibility checkpoint
+
+Run `npm run --silent pdf:probe -- --cooperative-compatibility /absolute/path/to/document.pdf`
+locally before further rule changes. This uses exactly the existing coverage
+scenario selection and combined annual reference discovery. For each remaining
+blocked year it reports fixed issue codes and availability of the zero- and
+thirty-exclusion research references, not actual excluded days. It does not
+serialize annual money, pension amounts, extrema, service or divisor lengths,
+scopes, identifiers or raw records. `ordinaryCoverage` is the unchanged
+coverage summary; it remains independent of the research result.
+
+`combinedStatus` is `available` only if the existing combined career function
+returns a result, `fewer-than-two-blocked-years` if outside its multi-year
+scope, `annual-reference-unavailable` if any remaining blocked year lacks a
+zero-exclusion reference, `matrix-unavailable` if the complete matrix cannot
+be issued, or `career-reference-unavailable` if evaluation cannot complete.
+These are stage-level classifications, not first-failed-guard diagnoses.
+Thirty-exclusion unavailability alone does not prevent the combined result.
+A report with no blocked years does not guarantee ordinary calculation success.
+Check `ordinaryCoverage.allExistingScenarios` independently.
+
+If available, inspect the existing `--cooperative-sensitivity` output locally
+for the actual monthly spread; do not share financial output or infer legal
+bounds from it. No arbitrary threshold for materiality is imposed. The
+compatibility report still reveals calendar years and issue categories; keep
+it local and share only voluntarily selected non-identifying summaries.
+Synthetic regression checks are not observations on authentic statements.
+No legal evidence level, active preparation or release gate changes.

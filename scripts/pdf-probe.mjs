@@ -8,7 +8,7 @@ import { reviewRegistry } from '../dist/pdf/annual-review.js';
 import { blockedYearProbe } from '../dist/pdf/probe-details.js';
 import { privateMakFill } from './pdf-mak-fill.mjs';
 import { privateModeComparison } from './pdf-mode-comparison.mjs';
-import { coverageAudit, residualBlockerAudit, privateOtherWorkSensitivity, privateCooperativeSensitivity } from './pdf-coverage-audit.mjs';
+import { coverageAudit, residualBlockerAudit, privateOtherWorkSensitivity, privateCooperativeSensitivity, cooperativeCompatibilityAudit } from './pdf-coverage-audit.mjs';
 import { positionRegistryPage } from '../dist/pdf/text-layer.js';
 
 let loadingTask;
@@ -28,9 +28,10 @@ try {
   const detailed=process.argv.length===4&&process.argv[2]==='--blocked-years';
   const audit=process.argv.length===4&&process.argv[2]==='--coverage-audit';
   const residual=process.argv[2]==='--residual-blockers';
-  if(residual&&process.argv.length!==4)throw Error('usage');
-  if (!privateOutput&&process.argv.length !== 3&&!detailed&&!audit&&!residual) throw Error('usage');
-  const path=privateOutput?args[0]:process.argv[detailed||audit||residual?3:2];
+  const cooperativeCompatibility=process.argv[2]==='--cooperative-compatibility';
+  if((residual||cooperativeCompatibility)&&process.argv.length!==4)throw Error('usage');
+  if (!privateOutput&&process.argv.length !== 3&&!detailed&&!audit&&!residual&&!cooperativeCompatibility) throw Error('usage');
+  const path=privateOutput?args[0]:process.argv[detailed||audit||residual||cooperativeCompatibility?3:2];
   stage='file lookup';
   const info=await stat(path);
   stage='file limits';
@@ -77,7 +78,7 @@ try {
     console.log(JSON.stringify(comparison,null,2));
   } else if(privateCooperative) {
     stage='private cooperative research sensitivity';
-    console.error('PRIVATE hypothetical cooperative amounts: keep local; do not share, log or commit. Neither the assumed days nor the deduction/tax alternatives are verified or legal bounds. Mixed-year references are annual only. Null wholeCareer means no complete career comparison.');
+    console.error('PRIVATE hypothetical cooperative amounts: keep local; do not share, log or commit. Neither the assumed days nor the deduction/tax alternatives are verified or legal bounds. Individual mixed-year references are annual only. Check combinedWholeCareer separately for the multi-year comparison.');
     const sensitivity=privateCooperativeSensitivity(review);
     console.log(JSON.stringify(sensitivity,null,2));
     if(sensitivity.status==='unavailable')process.exitCode=1;
@@ -87,6 +88,10 @@ try {
     console.error('PRIVATE hypothetical research calculation: keep this output local; do not share, log or commit it. The two references are not a verified estimate or a guaranteed range. Other conditional assumptions and unresolved benefit decisions remain.');
     console.log(JSON.stringify(sensitivity,null,2));
     if(sensitivity.status==='unavailable')process.exitCode=1;
+  } else if(cooperativeCompatibility) {
+    stage='cooperative compatibility audit';
+    console.log(JSON.stringify(cooperativeCompatibilityAudit(review),null,2));
+    if(result.issues.length)process.exitCode=1;
   } else if(audit||residual) {
     stage=residual?'residual blocker audit':'coverage audit';
     console.log(JSON.stringify(residual?residualBlockerAudit(review):coverageAudit(review),null,2));

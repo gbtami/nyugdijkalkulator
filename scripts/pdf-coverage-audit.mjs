@@ -1,3 +1,4 @@
+import {cooperativeAnnualReferences} from '../dist/pdf/cooperative-career-references.js';
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
 // Local development coverage audit, not a financial export or approval to
@@ -72,6 +73,27 @@ function runCoverageAudit(review,includeResidualDetails,privateSensitivity=false
     if(!scopes)return;
     return followingYearOtherWorkCareerReferences(review,{confirmations:[...confirmations,...scopes.map(s=>confirmPreparationAssumption(review,s))]});
   };
+  if(privateSensitivity==='cooperative-compatibility') {
+    // Explicit allowlist projection. Never serialize a research result, its
+    // witnesses, source scopes, service days, or financial values.
+    const blocked=conditional.years.filter(y=>y.status==='unavailable');
+    const annual=blocked.map(({year,issues})=>({year,issues:[...new Set(issues)],
+      zeroExclusionReferenceAvailable:!!cooperativeAnnualReferences(review,year,0),
+      thirtyExclusionReferenceAvailable:!!cooperativeAnnualReferences(review,year,30)}));
+    let combinedStatus;
+    if(blocked.length<2)combinedStatus='fewer-than-two-blocked-years';
+    else if(annual.some(a=>!a.zeroExclusionReferenceAvailable))combinedStatus='annual-reference-unavailable';
+    else {
+      const acceptance={confirmations};
+      const scopes=combinedCooperativeCareerScopes(review,acceptance);
+      if(!scopes)combinedStatus='matrix-unavailable';
+      else {
+        const combined=combinedCooperativeCareerReferences(review,{confirmations:[...confirmations,...scopes.map(s=>confirmPreparationAssumption(review,s))]});
+        combinedStatus=combined?'available':'career-reference-unavailable';
+      }
+    }
+    return {status:'research-only',ordinaryCoverage:summary,annual,combinedStatus};
+  }
   if(privateSensitivity==='cooperative') {
     // Explicit hypothetical experiment: zero and thirty assumed excluded
     // days are reference points, not reconstructed days or legal bounds.
@@ -170,4 +192,9 @@ export function privateOtherWorkSensitivity(review) {
 // even if other cooperative years prevent a complete career comparison.
 export function privateCooperativeSensitivity(review) {
   return runCoverageAudit(review,false,'cooperative');
+}
+
+// Local compatibility check; only fixed status codes and annual availability.
+export function cooperativeCompatibilityAudit(review) {
+  return runCoverageAudit(review,false,'cooperative-compatibility');
 }

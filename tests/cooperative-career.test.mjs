@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {get,career,wage,insurance} from './pdf-estimate-fixtures.mjs';
 import {combinedCooperativeCareerScopes as scopes,combinedCooperativeCareerReferences as evaluate,estimatePdfComparison,prepareSimplifiedPdf} from '../dist/pdf/simplified-estimate.js';
 import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js';
-import {privateCooperativeSensitivity,coverageAudit,residualBlockerAudit} from '../scripts/pdf-coverage-audit.mjs';
+import {privateCooperativeSensitivity,coverageAudit,residualBlockerAudit,cooperativeCompatibilityAudit} from '../scripts/pdf-coverage-audit.mjs';
 import {privateMakFill} from '../scripts/pdf-mak-fill.mjs';
 import {privateModeComparison} from '../scripts/pdf-mode-comparison.mjs';
 import {netEarnings} from '../dist/net-earnings.js';
@@ -104,4 +104,37 @@ test('half-coverage boundary excludes insufficient divisor alternatives instead 
  reconcile(l);const r=get(l),x=evaluate(r,accepted(r));assert.ok(x);assert.equal(x.combinationCount,1024);
  assert.equal(x.evaluatedCount,64);assert.equal(x.coverageRejectedCount,960);assert.equal(x.minimumDivisorDays,x.maximumDivisorDays);
  assert.equal(x.deferredBenefitYears.length,8);assert.equal(x.minimumDivisorDays,2922);
+});
+
+test('compatibility audit reports all four annual models without private result data',()=>{
+ const r=get(layout()),before=structuredClone(r),coverage=coverageAudit(r),audit=cooperativeCompatibilityAudit(r);
+ assert.deepEqual(Object.keys(audit),['status','ordinaryCoverage','annual','combinedStatus']);
+ assert.equal(audit.status,'research-only');assert.equal(audit.combinedStatus,'available');
+ assert.deepEqual(audit.ordinaryCoverage,coverage);
+ assert.deepEqual(audit.annual.map(({year,zeroExclusionReferenceAvailable,thirtyExclusionReferenceAvailable})=>[year,zeroExclusionReferenceAvailable,thirtyExclusionReferenceAvailable]),[1990,1991,1992,1993].map(year=>[year,true,true]));
+ for(const a of audit.annual)assert.deepEqual(Object.keys(a),['year','issues','zeroExclusionReferenceAvailable','thirtyExclusionReferenceAvailable']);
+ assert.doesNotMatch(JSON.stringify(audit),/monthlyPension|valorised|divisorDays|recognisedServiceDays|sources|serial|gross|assumptions|choices/);
+ assert.deepEqual(r,before);assert.equal(estimatePdfComparison(r).status,'unavailable');
+});
+test('compatibility identifies an unsupported annual model or unrelated blocker',()=>{
+ for(const serial of [93,8]){
+  const l=layout();const w=l.earnings.find(e=>e.serial===serial);const year=Number(w.start.slice(0,4));w.regular=null;
+  const r=get(l),a=cooperativeCompatibilityAudit(r);
+  assert.equal(a.combinedStatus,'annual-reference-unavailable');
+  assert.equal(a.annual.find(y=>y.year===year).zeroExclusionReferenceAvailable,false);
+  assert.equal(a.annual.find(y=>y.year===1991).zeroExclusionReferenceAvailable,true);
+  assert.equal(privateCooperativeSensitivity(r).combinedWholeCareer,null);
+ }
+});
+test('compatibility does not treat service mismatch as successful research',()=>{
+ const l=layout();l.serviceStatements[0].days++;
+ const r=get(l),a=cooperativeCompatibilityAudit(r);
+ assert.notEqual(a.combinedStatus,'available');
+ assert.ok(a.ordinaryCoverage.allExistingScenarios.blockers.length>0);
+ assert.equal(privateCooperativeSensitivity(r).combinedWholeCareer??null,null);
+});
+test('ordinary career without remaining blockers does not claim combined research availability',()=>{
+ const r=get(career()),a=cooperativeCompatibilityAudit(r);
+ assert.deepEqual(a.annual,[]);assert.equal(a.combinedStatus,'fewer-than-two-blocked-years');
+ assert.equal(a.ordinaryCoverage.allExistingScenarios.status,'calculated');
 });

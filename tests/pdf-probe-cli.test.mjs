@@ -55,3 +55,9 @@ test('private attribution sensitivity CLI requires one path and rejects obsolete
   failure(['--other-work-sensitivity','FICTIONAL_PRIVATE_one.pdf','FICTIONAL_PRIVATE_two.pdf'],'arguments');
   failure(['--other-work-sensitivity','--confirm-years=2010','FICTIONAL_PRIVATE.pdf'],'arguments');
 });
+
+test('cooperative compatibility CLI requires one path and does not echo it',()=>{
+ failure(['--cooperative-compatibility'],'arguments');
+ failure(['--cooperative-compatibility','FICTIONAL_PRIVATE_missing.pdf'],'file lookup');
+ failure(['--cooperative-compatibility','FICTIONAL_PRIVATE_one.pdf','FICTIONAL_PRIVATE_two.pdf'],'arguments');
+});
