@@ -40,3 +40,8 @@ test('overview explains local privacy, distinguishes private trials from public 
   assert.match(primary,/Nyugdíjbiztosítási adatok betöltése/);
   assert.match(developer,/Szakértői nézet/);
 });
+
+test('overview distinguishes detailed calculation and research comparisons from validated accuracy',()=>{
+  assert.match(primary,/ettől nem feltétlenül pontosabb/);
+  assert.match(primary,/A külön kutatási számítások feltételezett változatokat mutatnak, nem jogi alsó és felső határt/);
+});

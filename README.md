@@ -55,7 +55,9 @@ A program elsődleges célja a saját nyugdíjbiztosítási adategyeztetési kim
 3. Válassza ki a hatóságtól kapott, szolgálati időt és kereseti adatokat tartalmazó PDF-kimutatást. Nem kell feltölteni semmilyen internetes szolgáltatásba.
 4. Ha elérhető, tekintse meg az automatikus tesztszámítás eredményét. A **Feltételes tesztszámítás indítása** gomb olyan esetekben jelenik meg, amikor dokumentált feltételezésekkel elvégezhető a számítás. A **Részletes összehasonlítás** további információkat mutathat.
 
-A PDF időszaka utáni, támogatott munkabérek külön megadhatók. A 2027-es előrejelzés csak tájékoztató jellegű forgatókönyv. Nem minden PDF vagy történeti jogviszony támogatott; hiányzó adatok miatt a program megtagadhatja a számítást. A kapott összeg eltérhet a tényleges nyugdíjtól, és nem igazolja a jogosultságot.
+Egyes történeti jogviszonyoknál külön kutatási számítás érhető el (például éven átnyúló megbízási díj vagy mezőgazdasági szövetkezeti tagság esetén). A program előbb bemutatja a feltételezéseket, és csak külön elfogadás után jeleníti meg a tesztelt összegeket. Nem választ közülük nyugdíjösszeget. A tesztelt legkisebb és legnagyobb összeg nem jogi alsó és felső határ; a tényleges nyugdíj ezeken kívül is lehet.
+
+A PDF időszaka utáni, támogatott munkabérek csak az erre alkalmas számítási útvonalakon adhatók meg. A külön kutatási számításokhoz nem adhatók hozzá későbbi keresetek, és ezekből nem készül MÁK-export. A 2027-es előrejelzés csak tájékoztató jellegű forgatókönyv. Nem minden PDF vagy történeti jogviszony támogatott; hiányzó adatok miatt a program megtagadhatja a számítást. A kapott összeg eltérhet a tényleges nyugdíjtól, és nem igazolja a jogosultságot.
 
 ## Adatvédelem
 
@@ -96,4 +98,4 @@ Plain TypeScript, HTML and CSS; local PDF.js assets. No backend. Run `npm test` 
 
 Start with the [maintenance roadmap](docs/ROADMAP.md), [legal evidence](docs/LEGAL-EVIDENCE.md), [algorithm](docs/ALGORITHM.md), [estimation modes](docs/ESTIMATION-MODES.md), [privacy](docs/PRIVACY.md) and [MÁK comparison tests](docs/ORACLE-TESTING.md). See [2027 changes](docs/2027-CHANGES.md) for future-year gates. Detailed development documentation is in English.
 
-Standalone development preview builds: see [launcher documentation](release_make/README.md).
+Standalone development preview builds: see [launcher documentation](release_make/README.md) and the [v0.2.0 candidate checklist](docs/RELEASE-0.2.0.md).

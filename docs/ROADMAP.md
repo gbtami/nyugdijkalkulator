@@ -290,3 +290,8 @@ from supported estimates. No further historical source reconstruction is
 required of applicants; legal and release gates are unchanged. Next verify
 the actual browser presentation and four-document practical coverage before
 reviewing release readiness.
+
+Phase 380 starts the v0.2.0 development-preview assessment, not a public
+release or a new legal audit. See [RELEASE-0.2.0](RELEASE-0.2.0.md) for
+reproducible local browser/packaging checks, candidate notes and outstanding
+gates. Keep the version unchanged until a separate tagging decision.
