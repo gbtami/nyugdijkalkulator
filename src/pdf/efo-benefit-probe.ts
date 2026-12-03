@@ -1,7 +1,7 @@
 import type {RegistryReview} from './annual-review.js';
 import type {SourceRow,EarningsRow} from './registry-layout.js';
 import {sourceRecordsForYear} from './source-records.js';
-import {annualSourceRefs,preparationScopeValid,monetaryFields,accountMonetaryCells,type MonetaryDecision} from './preparation-contracts.js';
+import {annualSourceRefs,preparationScopeValid,monetaryFields,accountMonetaryCells,type MonetaryDecision,type AssumptionScope} from './preparation-contracts.js';
 import {emptyOrZero,nonnegativeMoney,positiveMoney,withinCalendarYear,inclusiveSpan} from './preparation-evidence.js';
 import {efoIntervalBaseCandidates} from './casual-employment-reference.js';
 import {efoMonetaryComponent} from './efo-composition.js';
@@ -97,10 +97,15 @@ export function taxableUnemploymentEfoDraft(review:RegistryReview,year:number) {
   if(!group||group.unexplainedExcludedDays||group.crossOwnerEnvelopes)return;
   const decisions:MonetaryDecision[]=[...group.decisions];
   let ordinaryDays=0,ordinaryGross=0,monthlyFloorAssumed=false;
-  for(const component of group.components.values()) {
+  const floorSources:AssumptionScope['sources'][number][]=[];
+  for(const [owner,component] of group.components) {
     if(component.proportionalService||component.trace.countOnlyAbsenceDays||component.trace.unexplainedExcludedDays)return;
     ordinaryDays+=component.row.days;ordinaryGross+=component.row.regular+component.row.bonus+component.row.exempt;
-    monthlyFloorAssumed ||= component.trace.modernFloor?.mode==='assumed-no-monthly-uplift';
+    if(component.trace.modernFloor?.mode==='assumed-no-monthly-uplift') {
+      monthlyFloorAssumed=true;
+      floorSources.push({table:'insurance',page:owner.page,serial:owner.serial},
+        ...[...group.anchorOwners.get(owner)!,...absences.filter(a=>contains(owner,a))].map(({page,serial})=>({table:'earnings' as const,page,serial})));
+    }
     decisions.push(...component.trace.monetaryCells);
   }
   ordinaryGross+=group.extraRegular+group.extraBonus;
@@ -117,7 +122,13 @@ export function taxableUnemploymentEfoDraft(review:RegistryReview,year:number) {
   const recognisedDays=insurance.reduce((n,i)=>n+i.recognisedDays,0),benefitDays=benefits.reduce((n,i)=>n+i.recognisedDays,0);
   if(ledger.status!=='complete'||ledger.totals.regular+ledger.totals.bonus+ledger.totals.exempt!==ordinaryGross+efoBase||ordinaryGross+efoBase>1e12||
     ordinaryDays<=0||benefitEfoDays<=0||benefitEfoDays>benefitDays||ordinaryDays+benefitDays>recognisedDays)return;
-  return {status:'research-only' as const,ledger,recognisedDays,ordinaryDays,ordinaryGross,efoBase,benefitEfoBase,benefitEfoDays,benefitDays,monthlyFloorAssumed,
+  // Preserve the wage group's independent assumptions for eventual integration.
+  // These are prospective scope requirements, not issued confirmations.
+  const scopes:AssumptionScope[]=[{year,rule:'taxable-unemployment-efo-research',sources:annualSourceRefs(review,year)},group.scope];
+  for(const scope of [group.partitionScope,group.sameWindowScope,group.absenceScope,group.absenceEnvelopeScope])if(scope)scopes.push(scope);
+  if(floorSources.length)scopes.push({year,rule:'composed-efo-ordinary-floor',sources:floorSources});
+  if(scopes.some(s=>!preparationScopeValid(review,s)))return;
+  return {status:'research-only' as const,ledger,scopes,recognisedDays,ordinaryDays,ordinaryGross,efoBase,benefitEfoBase,benefitEfoDays,benefitDays,monthlyFloorAssumed,
     // These are reference geometries, not legally approved divisor choices.
     divisorReferences:{ordinaryOnly:ordinaryDays,ordinaryPlusBenefitEfo:ordinaryDays+benefitEfoDays},
     excludedBenefitBase:payments.reduce((n,r)=>n+r.contributionBase!,0)};

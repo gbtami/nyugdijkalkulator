@@ -419,3 +419,58 @@ No authentic financial values or source shapes are stored in tests; the new
 regressions use independently invented records. The remaining work is to
 establish day handling, favourable comparison and benefit-specific netting,
 then consider scoped integration with the existing monthly-floor assumptions.
+
+### Phase 359 — Annual netting and divisor sensitivity references
+
+Scope remains the 2020 income year and a 2026 award, within the complete
+Phase 358 wage / absence / EFO / taxable-unemployment evidence screen.
+The 2026 consolidated Tny. 22(2)(a),(h) and Vhr. 16(1),(3) and the Efo tv.
+10(1),(2) (2020-07-01 snapshot, links above) were rechecked. They support
+investigating retained EFO pension bases independently of benefit income.
+The ordinary-plus-benefit-EFO divisor is a plausible reading of Vhr. 16(1):
+the benefit insurance already covers those days and the retained EFO base
+is income for those dates. This is not a verified authority interpretation.
+No official worked example of this exact combination was found. The first
+half of 2020 EFO effective text has not been independently recovered here;
+retain the existing dated base checks and their provisional classification.
+
+`taxableUnemploymentEfoNettingReferences` constructs three **research-only**
+annual references from the complete ledger:
+
+- Exclude the benefit base, retain all EFO bases, use ordinary paid days.
+- Exclude the benefit base, retain all EFO bases, use ordinary paid days
+  plus the distinct EFO dates already insured via the benefit relationship.
+- Hypothetically include the complete reported benefit base as taxable
+  gross with 10% pension deduction (old Tbj. 19(2), 26(1–2); new Tbj.
+  25(2), 37(1–2), existing [BENEFIT-NETTING](BENEFIT-NETTING.md) evidence).
+  Use ordinary paid days plus the benefit interval, without adding the
+  benefit-contained EFO dates again. This is not a verified classification
+  of every payment under the broad reporting label.
+
+All references retain the existing MÁK-method ordinary/EFO 18.5% deduction
+approximation and 2020 15% notional PIT. For the included reference combine
+contribution-reduced regular amounts before the one annual tax stage;
+retain the separate bonus annualisation convention, aggregate the reported
+benefit bases before reference rounding, and preserve the original service
+count. Build a complete separate monetary ledger for the included reference;
+reported contributions are corroboration in both ledgers. No actual EFO
+contribution or extra service is inferred. No included-benefit upper bound
+is asserted, no annual-average comparison is substituted for a whole-career
+favourable decision, and no maximum of the two divisor references is selected.
+
+The draft now retains prospective source scopes for its overall research
+assumption and each applicable wage-group, exact-absence, same-window,
+partition, spanning-absence and ordinary-floor hypothesis. The monthly
+floor scope covers its ordinary insurance owner, wage anchors and owned
+absence rows, not benefit/EFO bases. No monthly uplift is inferred from
+annual money. The draft does not issue confirmations, enter the inventory,
+or authorize the engine even if a caller issues every prospective scope.
+
+The opt-in residual diagnostic reports only a new boolean,
+`taxableUnemploymentNettingReferencesAvailable`, alongside existing fields;
+no annual net amounts, divisor counts or scope references are exported.
+Synthetic regressions cover bonus tax, split benefit records, additional
+benefit-contained EFO days, scope isolation and unsupported inputs. This is
+not a legal evidence status promotion. A subsequent integration would need
+an explicitly qualified research interpretation and a deferred whole-career
+benefit comparison. Existing private/public release restrictions remain.
