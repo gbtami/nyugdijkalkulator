@@ -1240,3 +1240,31 @@ Further research: an annual cooperative insurance record with two separately
 reported earnings intervals (one broad JENYI) in 1992, and a single aggregate
 JENYI earnings record covering distinct insurance relationships in 1993.
 Neither structure is accepted by the existing research drafts yet.
+
+## Phase 372 — Annual insurance with separately reported 1992 JENYI earnings
+
+An anonymized authentic document confirms a single fully recognised annual
+cooperative insurance interval, separately reported January–February
+cooperative remuneration and March–December JENYI remuneration. The two
+monetary records are disjoint and align with the contribution transition.
+The pension amounts corroborate the respective 10% and 6% references. The
+later contribution-base column is zero, not an additional income amount.
+
+The transition draft now matches each separately reported earnings interval
+to a unique containing cooperative insurance row. Non-exact containment
+requires full recognition of the original insurance interval. Coverage
+must be disjoint and exhaustive on both sides. Workday units stay on the
+original row and are not apportioned or used as divisor days. A monetary
+record crossing March remains unsupported. Post-March JENYI salary-shaped
+regular remuneration with no conflicting base or extra components can be
+used under the research hypothesis of eligible already-capped gross, with
+the 6% contribution match and full-month aggregate ceiling screen. This
+is not proof of employment subtype, payment allocation or a monthly cap.
+Explicit cooperative base records retain the previous checks.
+
+Synthetic tests use invented amounts only. Local execution against the
+anonymized authentic document confirms both zero- and thirty-exclusion
+references for 1990, 1991 and 1992; 1993 still lacks an annual reference.
+The ordinary coverage result remains unchanged. No authentic financial
+records are included in tests or version control. No legal evidence level,
+active preparation or release gate changes.

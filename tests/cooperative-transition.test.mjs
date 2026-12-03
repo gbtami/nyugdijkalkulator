@@ -69,3 +69,33 @@ test('private diagnostics keep the transition annual-only and residual amount-fr
  assert.deepEqual(residualBlockerAudit(r).residualYears.find(y=>y.year===1992).historicalCooperativeChecks,{status:'march-1992-transition-or-later',transitionNettingReferencesAvailable:true});
  assert.equal(coverageAudit(r).allExistingScenarios.status,'unavailable');assert.deepEqual(r,before);
 });
+
+// Independently invented amounts; one insurance record, two earnings records.
+function annualJenyiLayout(){
+ const l=layout(),i=l.insurance[0];
+ Object.assign(i,{end:'1992-12-31',recognisedDays:366,tenHourWorkdays:220});
+ l.insurance.pop();
+ Object.assign(l.earnings.at(-1),{category:'mixed-insured',contributionBase:0});
+ reconcile(l);return l;
+}
+test('fully recognised annual insurance owns disjoint pre-March and JENYI earnings',()=>{
+ const r=get(annualJenyiLayout()),before=structuredClone(r),a=draft(r,0);assert.ok(a,JSON.stringify(year(r,1992)));
+ assert.deepEqual(a.references,ref(input));assert.deepEqual(draft(r,30)?.references,ref({...input,assumedExcludedDays:30}));
+ assert.equal(a.ceilingEvidence,'jenyi-remuneration-and-aggregate-screen-only');assert.equal(a.ledger.totals.regular,280000);
+ assert.equal(a.ledger.cells.find(c=>c.source.serial===91&&c.source.field==='regular').role,'regular');
+ assert.equal(annualProposalInventory(r,year(r,1992)).all().length,0);
+ assert.equal(estimatePdfComparison(r,{confirmations:[confirmPreparationAssumption(r,a.scope)]}).status,'unavailable');
+ assert.equal(residualBlockerAudit(r).residualYears.find(y=>y.year===1992).historicalCooperativeChecks.transitionNettingReferencesAvailable,true);
+ assert.deepEqual(r,before);
+});
+for(const [name,mutate] of [
+ ['partial annual recognition',l=>{l.insurance[0].recognisedDays--;reconcile(l);}],
+ ['unsplit earnings crossing March',l=>{l.earnings[0].end='1992-03-01';l.earnings.at(-1).start='1992-03-02';}],
+ ['uncovered insurance day',l=>{l.earnings[0].end='1992-02-28';}],
+ ['JENYI before March',l=>{l.earnings[0].category='mixed-insured';}],
+ ['post-March JENYI rate mismatch',l=>{l.earnings.at(-1).paidPensionContribution++;}],
+ ['post-March JENYI base conflict',l=>{l.earnings.at(-1).contributionBase=200000;}],
+ ['post-March JENYI base only',l=>{l.earnings.at(-1).contributionBase=240000;l.earnings.at(-1).regular=null;}],
+ ['post-March JENYI bonus',l=>{l.earnings.at(-1).bonus=1;}],
+ ['post-March JENYI excess aggregate',l=>{l.earnings.at(-1).regular=800000;l.earnings.at(-1).paidPensionContribution=48000;}],
+])test(`annual insurance withholds ${name}`,()=>{const l=annualJenyiLayout();mutate(l);assert.equal(draft(get(l),0),undefined);});
