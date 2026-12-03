@@ -108,6 +108,7 @@ P0 recommendations before the local coverage checkpoint:
 | 348–349 | Disjoint historical unemployment exclusion accounting and combined category | Research draft and exact label normalization |
 | 350 | Scoped disjoint historical unemployment exclusion | Integrated, conditional; included-benefit comparison deferred |
 | 351 | Historical JENYI wages and absent explicitly classified benefit records | Research draft and diagnostic only; broad label unresolved |
+| 352 | Cross-year unemployment continuity evidence | Inactive research alternative and amount-free corroboration; subtype not verified |
 | Next | Historical benefit classification, cooperative averaging, contractual evidence and mixed-regime preparation | Evidence-dependent |
 | Later | Development-preview documentation and release assessment | Deferred |
 

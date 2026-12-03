@@ -1,7 +1,7 @@
 import type {AnnualReview,RegistryReview,ReviewCode} from './annual-review.js';
 import type {PensionRow} from '../pension.js';
 import type {BenefitBaselineTrace} from './benefit-baseline.js';
-import {historicalBenefitEvidence,explicitHistoricalUnemployment,historicalJenyiWageAccounting} from './historical-benefit-probe.js';
+import {historicalBenefitEvidence,explicitHistoricalUnemployment,historicalJenyiWageAccounting,historicalUnemploymentContinuationEvidence} from './historical-benefit-probe.js';
 import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision} from './preparation-contracts.js';
 import {ordinaryDailyCeiling,ordinaryGrossAccounting} from './ordinary-money.js';
 import {inclusiveSpan} from './preparation-evidence.js';
@@ -25,14 +25,25 @@ export function historicalJenyiBenefitExclusionDraft(review:RegistryReview,entry
   return historicalExclusionAccounting(review,entry,true);
 }
 
-function historicalExclusionAccounting(review:RegistryReview,entry:AnnualReview,jenyiResearch:boolean) {
+/** Inactive research alternative: the shared cross-year source plus explicit
+ * later payments support a continuity hypothesis, not a verified subtype.
+ * Separate scopes cover both years; no production consumer selects this draft. */
+export function historicalJenyiContinuationExclusionDraft(review:RegistryReview,entry:AnnualReview) {
+  return historicalExclusionAccounting(review,entry,true,true);
+}
+
+function historicalExclusionAccounting(review:RegistryReview,entry:AnnualReview,jenyiResearch:boolean,continuationResearch=false) {
   const {year,issues}=entry;
   if(jenyiResearch&&(year<1994||year>1996||!issues.includes('insured-income-regime')))return;
   if(!review.years.includes(entry)||!issues.includes('conditional-benefit')||issues.some(i=>!allowed.includes(i)&&!(jenyiResearch&&i==='insured-income-regime')))return;
   const evidence=historicalBenefitEvidence(review,year);
+  const continuations=continuationResearch?historicalUnemploymentContinuationEvidence(review,year):[];
+  // The duration screen is additional corroboration, never sufficient on its own.
+  if(continuationResearch&&(!continuations.length||continuations.some(c=>c.status!=='corroborated-continuation'||!c.fullIntervalExceedsSixMonths)))return;
+  const continuationRows=new Set(continuations.flatMap(c=>c.rows));
   if(!evidence||!('sources' in evidence)||!evidence.sources||!evidence.allRowsOwned||
     !evidence.wageChecks.length||evidence.wageChecks.some(c=>!(c.status==='compared'&&c.withinDailyAggregate===true)&&!(jenyiResearch&&c.status==='legacy-mapping-required'))||
-    !evidence.benefitChecks.length||evidence.benefitChecks.some(c=>!(jenyiResearch&&c.financialCoverage==='absent'&&['explicit-allowance','explicit-allowance-or-replacement'].includes(c.insuranceLabel))&&(!['explicit-allowance','explicit-allowance-or-replacement'].includes(c.earningsLabel)||c.financialCoverage!=='complete'||!c.baseOnlyFields||!c.positiveBase)))return;
+    !evidence.benefitChecks.length||evidence.benefitChecks.some(c=>!(jenyiResearch&&c.financialCoverage==='absent'&&['explicit-allowance','explicit-allowance-or-replacement'].includes(c.insuranceLabel))&&((!['explicit-allowance','explicit-allowance-or-replacement'].includes(c.earningsLabel)&&!(continuationResearch&&c.earningsLabel==='broad'))||c.financialCoverage!=='complete'||!c.baseOnlyFields||!c.positiveBase)))return;
   const {earnings,wages,benefits,clipped}=evidence.sources;
   if(jenyiResearch&&!wages.some(w=>w.category==='mixed-insured'))return;
   const missingBenefits=clipped.filter(i=>i.category==='conditional-benefit'&&!benefits.some(r=>r.start>=i.start&&r.end<=i.end));
@@ -41,7 +52,7 @@ function historicalExclusionAccounting(review:RegistryReview,entry:AnnualReview,
   const missingBenefitDays=missingBenefits.reduce((n,r)=>n+inclusiveSpan(r),0);
   // The diagnostic's aggregate label is not sufficient if future label
   // handling changes: preserve explicit eligible benefit evidence on each payment.
-  if(benefits.some(r=>!explicitHistoricalUnemployment(r)))return;
+  if(benefits.some(r=>!explicitHistoricalUnemployment(r)&&!(continuationResearch&&r.benefitKind==='historicalUnemploymentBenefit'&&continuationRows.has(r))))return;
   const decisions:MonetaryDecision[]=[];
   const wageCeilings=[];
   let wageDays=0;
@@ -63,7 +74,7 @@ function historicalExclusionAccounting(review:RegistryReview,entry:AnnualReview,
       const value=benefit[field];
       decisions.push({source:{table:'earnings',page:benefit.page,serial:benefit.serial,field},
         role:value===null?'absent':value===0?'zero':field==='contributionBase'?'excluded':'corroborating',
-        reason:field==='contributionBase'?'Explicit unemployment benefit excluded in this alternative; included netting unresolved':
+        reason:field==='contributionBase'?(benefit.benefitKind==='historicalUnemploymentBenefit'?'Continuity hypothesis only; broad benefit excluded in inactive research alternative':'Explicit unemployment benefit excluded in this alternative; included netting unresolved'):
           field==='paidPensionContribution'?'Reported contribution, not an additional earning or statutory deduction':'Blank or zero benefit field'});
     }
   }
@@ -73,13 +84,21 @@ function historicalExclusionAccounting(review:RegistryReview,entry:AnnualReview,
   const recognisedDays=clipped.reduce((n,r)=>n+inclusiveSpan(r),0);
   const benefitDays=benefits.reduce((n,r)=>n+inclusiveSpan(r),0)+missingBenefitDays;
   if(wageDays+benefitDays!==recognisedDays||evidence.geometry.uncoveredInsuranceDays!==missingBenefitDays)return;
-  const scope:AssumptionScope={year,rule:jenyiResearch?'historical-jenyi-unemployment-exclusion-draft':'historical-disjoint-unemployment-exclusion',sources:annualSourceRefs(review,year)};
+  const scope:AssumptionScope={year,rule:continuationResearch?'historical-jenyi-continuation-exclusion-draft':jenyiResearch?'historical-jenyi-unemployment-exclusion-draft':'historical-disjoint-unemployment-exclusion',sources:annualSourceRefs(review,year)};
   if(!preparationScopeValid(review,scope))return;
+  const scopes=[scope];
+  if(continuationResearch) {
+    const followingScope:AssumptionScope={year:year+1,rule:'historical-unemployment-continuation-evidence-draft',sources:continuations.flatMap(c=>[
+      {table:'insurance' as const,page:c.owner.page,serial:c.owner.serial},
+      ...c.followingRows.map(r=>({table:'earnings' as const,page:r.page,serial:r.serial}))])};
+    if(!preparationScopeValid(review,followingScope))return;
+    scopes.push(followingScope);
+  }
   const row:PensionRow={year,regular:monetary.totals.regular,bonus:monetary.totals.bonus,exempt:monetary.totals.exempt,days:wageDays,capAlreadyApplied:true};
   const kinds=[...new Set([...benefits,...missingBenefits].map(r=>r.benefitKind!))];
   const combined=kinds.includes('unemploymentAllowanceOrEarningsReplacement');
-  const trace:BenefitBaselineTrace={kind:combined?'unemploymentAllowanceOrEarningsReplacement':'unemploymentAllowance',year,gross:benefitGross,days:benefitDays,exclusionOnly:true,wage:row,
-    ...(combined?{kinds}:{}),...(missingBenefitDays?{reportedBaseIncomplete:true as const}:{})};
-  return {row,trace,monetary,wageCeilings,recognisedDays,scopes:[scope],favourableComparison:'deferred' as const,
+  const trace:BenefitBaselineTrace={kind:continuationResearch?'historicalUnemploymentBenefit':combined?'unemploymentAllowanceOrEarningsReplacement':'unemploymentAllowance',year,gross:benefitGross,days:benefitDays,exclusionOnly:true,wage:row,
+    ...(combined||continuationResearch?{kinds}:{}),...(missingBenefitDays?{reportedBaseIncomplete:true as const}:{})};
+  return {row,trace,monetary,wageCeilings,recognisedDays,scopes,favourableComparison:'deferred' as const,
     ...(jenyiResearch?{jenyiResearch:{missingBenefitDays,missingBenefitIntervals:missingBenefits.map(r=>({start:r.start,end:r.end,days:inclusiveSpan(r),reason:'no-financial-row' as const})),benefitAmountEvidence:missingBenefitDays?'incomplete' as const:'reported' as const}}:{})};
 }

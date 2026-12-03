@@ -5,6 +5,7 @@ import {confirmPreparationAssumption} from '../dist/pdf/preparation-contracts.js
 import {estimatePdfComparison} from '../dist/pdf/simplified-estimate.js';
 import {unavailableYearDetails} from '../dist/pdf/probe-details.js';
 import {historicalBenefitResidualChecks} from '../dist/pdf/historical-benefit-probe.js';
+import {historicalJenyiContinuationExclusionDraft} from '../dist/pdf/historical-benefit-exclusion.js';
 import {otherWork2010ResidualChecks} from '../dist/pdf/other-work-probe.js';
 
 function summarize(estimate) {
@@ -56,8 +57,11 @@ function runCoverageAudit(review,includeResidualDetails) {
   return {...summary,residualYears:unavailableYearDetails(review,conditional.years).map(year=>{
     const checks=otherWork2010ResidualChecks(review,year.year);
     const benefits=historicalBenefitResidualChecks(review,year.year);
+    // Research availability only; this does not add a selectable proposal.
+    const entry=benefits?.continuationChecks?review.years.find(e=>e.year===year.year):undefined;
+    const benefitDetails=entry?{...benefits,continuationDraftAvailable:!!historicalJenyiContinuationExclusionDraft(review,entry)}:benefits;
     return {...year,hypotheticalProposalKind:attemptedKinds.get(year.year)??null,
-      ...(checks?{otherWork2010Checks:checks}:{}),...(benefits?{historicalBenefitChecks:benefits}:{})};
+      ...(checks?{otherWork2010Checks:checks}:{}),...(benefitDetails?{historicalBenefitChecks:benefitDetails}:{})};
   })};
 }
 

@@ -236,3 +236,67 @@ Synthetic tests cover 1994–1996, leap-year accounting, complete/absent benefit
 amounts, mixed ordinary/JENYI wages, per-owner cap equality and excess,
 invalid references/fields, missing wages, broad or contradictory benefit
 labels and inactive research scope. No authentic records are used.
+
+## Phase 352 — cross-year unemployment continuity evidence
+
+The legal question is not whether the period is recognised service, but whether
+its earnings belong to the favourable-comparison grouping for a 2026 award.
+[168/1997 Korm. §29(4)](https://net.jogtar.hu/jogszabaly?docid=99700168.kor)
+recognises the former school-leaver allowance for service; this does not add
+it to the list in [Tny §22(2)(a)](https://njt.jog.gov.hu/jogszabaly/1997-81-00-00.95).
+Do not treat service recognition as proof of income exclusion.
+
+Historical duration checkpoints (consulted 2026-12-03):
+
+- [1991 IV original §33(2)](https://njt.jog.gov.hu/jogszabaly/1991-4-00-00.0),
+  effective 1991-03-01, limits school-leaver allowance payments to six months.
+  [1991 LXXXIX §§17,28](https://njt.jog.gov.hu/jogszabaly/1991-89-00-00),
+  effective 1991-12-29, specifies six months in total, including repeated
+  unemployment within the specified period. [1995 LII §11](https://mkogy.jogtar.hu/jogszabaly?docid=99500052.TV)
+  amends the monthly amount, not the duration.
+- [1995 CXXIV §30(3),(8)](https://njt.jog.gov.hu/jogszabaly/1995-124-00-00)
+  repeals the regime from 1996-07-01 and preserves previously established
+  awards until expiry. Suspension, resumption and the full effective-text
+  chain still matter. Do not equate a registry span with actual payment days.
+- [1996 LXXXVII §§13,27](https://njt.jog.gov.hu/jogszabaly/1996-87-00-00)
+  and the following-year explicit allowance/replacement terminology provide
+  a classification lead, not a retroactive definition of the earlier label.
+  The original registry code mapping is still unavailable.
+
+`historicalUnemploymentContinuationEvidence` adds an amount-free
+`continuationChecks` projection for broad payment labels in the existing
+1994–1996 research window. Require the exact same original, fully recognised
+insurance record in both annual reviews, with disjoint geometry and compatible
+unique ownership, rather than merely adjacent records or equal categories.
+Check complete annual financial coverage, positive bases and base-only
+financial shapes on both sides; the following year's rows must have explicit
+eligible allowance or combined allowance/replacement labels. The following
+annual review must pass the shared structural evidence screen, which also
+requires wage evidence. `fullIntervalExceedsSixMonths` compares the original
+interval to a conservative 184-calendar-day maximum (not a statutory daily
+payment formula). It is only an extra screening observation; a long interval
+can group different benefits. A `corroborated-continuation` result is not
+proof of subtype identity, payment dates or legal eligibility. The residual
+coverage report also exposes `continuationDraftAvailable`, a boolean for the
+complete inactive draft, not an offer of a calculation.
+
+`historicalJenyiContinuationExclusionDraft` remains inactive, like the
+Phase 351 research draft. It requires the complete continuity checks and
+long-interval screen in addition to the prior JENYI, absent explicit benefit,
+financial and service guards. It accounts only the current year's money and
+clipped service/divisor days, without using later money as earlier earnings or
+renaming a broad source label. A separate exact next-year scope covers the
+shared insurance source and its explicit later financial rows. Both scopes
+would be required if ever activated; issuing both now does not authorize an
+estimate. Neither the engine, inventory, UI nor private helpers select the
+new research alternative. The incomplete benefit subtotal and deferred
+favourable comparison remain explicit.
+
+Synthetic cases cover all three research years, the 184/185-day arithmetic
+boundary, separate adjacent insurance sources, missing/partial/conflicting
+later payments, malformed sources, overlap, money and independent wage guards.
+No authentic records, intervals, amounts or diagnostic results are committed.
+No legal evidence promotion, active calculation change or release-gate change.
+Before activation, evaluate the local diagnostic and decide whether the
+continuity hypothesis is defensible or additional legal/reporting evidence
+is required. Preserve the existing strict explicit-label paths.

@@ -85,6 +85,35 @@ export function historicalBenefitEvidence(review:RegistryReview,year:number) {
   return {status:'compared',allRowsOwned,wageChecks,benefitChecks,sources:{insurance,earnings,clipped,wages,benefits},geometry} as const;
 }
 
+/** Research evidence only. A shared, fully recognised insurance record and
+ * explicit payment label in the following year are corroboration, not proof
+ * that a broad earlier payment has the same statutory subtype. Compare the
+ * whole original interval, not its clipped annual portion. Six calendar months
+ * never exceed 184 days; exceeding this is a screening observation, not a
+ * finding of the actual payment duration or an exhaustive benefit classification. */
+export function historicalUnemploymentContinuationEvidence(review:RegistryReview,year:number) {
+  const current=historicalBenefitEvidence(review,year);
+  if(year<1994||year>1996||!current||!('sources' in current)||!current.sources||!current.allRowsOwned)return [];
+  const following=historicalBenefitEvidence(review,year+1);
+  return current.sources.insurance.filter(i=>i.benefitKind==='historicalUnemploymentBenefit').flatMap(owner=>{
+    const rows=current.sources.benefits.filter(r=>r.start>=owner.start&&r.end<=owner.end);
+    if(!rows.some(r=>r.benefitKind==='historicalUnemploymentBenefit'))return [];
+    const fullIntervalExceedsSixMonths=inclusiveSpan(owner)>184;
+    const crossesIntoFollowingYear=withinCalendarYear({start:owner.start,end:`${year}-12-31`},year)&&
+      withinCalendarYear({start:`${year+1}-01-01`,end:owner.end},year+1);
+    const currentFinancialCoverage=rows.reduce((n,r)=>n+inclusiveSpan(r),0)===inclusiveSpan({start:owner.start>=`${year}-01-01`?owner.start:`${year}-01-01`,end:owner.end<=`${year}-12-31`?owner.end:`${year}-12-31`});
+    const baseOnly=(r:EarningsRow)=>positiveMoney(r.contributionBase)&&[r.regular,r.bonus,r.profitShare,r.exemptRegular,r.exemptBonus,r.unpaidDays].every(emptyOrZero);
+    const currentCompatible=currentFinancialCoverage&&rows.every(r=>baseOnly(r)&&(explicitHistoricalUnemployment(r)||r.benefitKind==='historicalUnemploymentBenefit'));
+    const sameInsuranceRecord=!!(crossesIntoFollowingYear&&following&&'sources' in following&&following.sources&&following.allRowsOwned&&following.sources.insurance.includes(owner));
+    const followingRows=sameInsuranceRecord&&following&&'sources' in following&&following.sources?
+      following.sources.benefits.filter(r=>r.start>=owner.start&&r.end<=owner.end):[];
+    const followingExplicitCoverage=sameInsuranceRecord&&followingRows.length>0&&followingRows.every(r=>explicitHistoricalUnemployment(r)&&baseOnly(r))&&
+      followingRows.reduce((n,r)=>n+inclusiveSpan(r),0)===inclusiveSpan({start:`${year+1}-01-01`,end:owner.end});
+    const status=!crossesIntoFollowingYear?'not-cross-year':!sameInsuranceRecord?'following-owner-unresolved':!currentCompatible?'current-payment-unresolved':!followingExplicitCoverage?'following-payment-unresolved':'corroborated-continuation';
+    return [{owner,rows,followingRows,status,fullIntervalExceedsSixMonths,crossesIntoFollowingYear,sameInsuranceRecord,currentFinancialCoverage,followingExplicitCoverage}];
+  });
+}
+
 /** Diagnostic only; never export the local evidence or source references. */
 export function historicalBenefitResidualChecks(review:RegistryReview,year:number) {
   const evidence=historicalBenefitEvidence(review,year);
@@ -100,5 +129,7 @@ export function historicalBenefitResidualChecks(review:RegistryReview,year:numbe
     const draft=historicalJenyiWageAccounting(year,w);
     return draft?{status:'conditional-primary-wage',withinDailyAggregate:draft.ceiling.withinCeiling}:{status:'fields-or-window-unresolved'};
   });
-  return {status,allRowsOwned,wageChecks,benefitChecks,...(jenyiWages.length?{jenyiWageChecks}:{})};
+  const continuationChecks=historicalUnemploymentContinuationEvidence(review,year).map(({status,fullIntervalExceedsSixMonths,crossesIntoFollowingYear,sameInsuranceRecord,currentFinancialCoverage,followingExplicitCoverage})=>
+    ({status,fullIntervalExceedsSixMonths,crossesIntoFollowingYear,sameInsuranceRecord,currentFinancialCoverage,followingExplicitCoverage}));
+  return {status,allRowsOwned,wageChecks,benefitChecks,...(jenyiWages.length?{jenyiWageChecks}:{}),...(continuationChecks.length?{continuationChecks}:{})};
 }
