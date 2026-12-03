@@ -4,7 +4,7 @@ import type {PensionRow} from '../pension.js';
 import {isolated1991CooperativeReferences} from './historical-cooperative-draft.js';
 import {mixedEarlyCooperativeDraft} from './mixed-early-cooperative-draft.js';
 import {cooperative1992TransitionDraft} from './cooperative-transition-draft.js';
-import {cooperative1993JenyiDraft} from './cooperative-jenyi-draft.js';
+import {cooperative1993JenyiDraft,aggregate1993JenyiDraft} from './cooperative-jenyi-draft.js';
 
 export interface CooperativeChoice {
   year:number; assumedExcludedDays:number; model:string; days:number; valorised:number;
@@ -30,5 +30,9 @@ export function cooperativeAnnualReferences(review:RegistryReview,year:number,ex
   } else if(year===1993) {
     const a=cooperative1993JenyiDraft(review,excluded);
     if(a)return build(a.scope,a.references.days,{pensionHealth:a.references.pensionHealth.valorised,pensionHealthAndWorker:a.references.pensionHealthAndWorker.valorised},a.ledger.totals);
+    const aggregate=aggregate1993JenyiDraft(review,excluded);
+    if(aggregate){const r=aggregate.references;return build(aggregate.scope,r.days,{uniformWorkerLevy:r.uniformWorkerLevy.valorised,
+      cooperativeLevyExemptMinimumAllocation:r.cooperativeLevyExemptMinimumAllocation.valorised,
+      cooperativeLevyExemptMaximumAllocation:r.cooperativeLevyExemptMaximumAllocation.valorised},aggregate.ledger.totals);}
   }
 }

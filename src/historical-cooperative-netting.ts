@@ -135,3 +135,28 @@ export function cooperative1993TaxReferences(input:{cooperativeRegular:number;co
   };
   return {status:'research-only' as const,days,cooperativeDays,ordinaryDays,pensionHealth:compare(100),pensionHealthAndWorker:compare(110)};
 }
+
+/** A single regular-remuneration aggregate spanning disjoint 1993 regimes.
+ * C is unknown, not a reconstructed payroll allocation. Under the assumed
+ * eligible/capped gross and aggregate rounding convention, test the two
+ * feasible C endpoints with no cooperative worker levy, plus uniform 11%.
+ * The ceiling constraints are aggregate screens, not payment-date evidence. */
+export function aggregate1993JenyiTaxReferences(input:{gross:number;cooperativeDays:number;ordinaryDays:number;cooperativeCeiling:number;ordinaryCeiling:number;assumedExcludedDays:number}) {
+  const {gross,cooperativeDays,ordinaryDays,cooperativeCeiling,ordinaryCeiling,assumedExcludedDays}=input;
+  if(![gross,cooperativeDays,ordinaryDays,cooperativeCeiling,ordinaryCeiling,assumedExcludedDays].every(Number.isSafeInteger)||
+    gross<=0||cooperativeDays<1||ordinaryDays<1||cooperativeDays+ordinaryDays>365||assumedExcludedDays<0||assumedExcludedDays>=cooperativeDays||
+    cooperativeCeiling<=0||ordinaryCeiling<=0||cooperativeCeiling+ordinaryCeiling>915000||gross>cooperativeCeiling+ordinaryCeiling)
+    throw new RangeError('Invalid aggregate JENYI reference');
+  const days=cooperativeDays+ordinaryDays-assumedExcludedDays;
+  const minimumCooperativeGross=Math.max(0,gross-ordinaryCeiling),maximumCooperativeGross=Math.min(gross,cooperativeCeiling);
+  const compare=(levyExemptGross:number)=>{
+    // One aggregate rounding, no invented component-level rounding or wages.
+    const regularAfterContributions=roundProduct(89*gross+levyExemptGross,1,100);
+    const tax=annualNotionalTax(1993,days,regularAfterContributions,0),net=regularAfterContributions-tax.tax;
+    if(net<0)throw new RangeError('Unsupported negative aggregate JENYI net');
+    return {regularAfterContributions,...tax,net,valorised:roundProduct(net,factorThousandths(1993),1000)};
+  };
+  return {status:'research-only' as const,days,minimumCooperativeGross,maximumCooperativeGross,
+    uniformWorkerLevy:compare(0),cooperativeLevyExemptMinimumAllocation:compare(minimumCooperativeGross),
+    cooperativeLevyExemptMaximumAllocation:compare(maximumCooperativeGross)};
+}

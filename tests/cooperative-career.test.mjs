@@ -138,3 +138,17 @@ test('ordinary career without remaining blockers does not claim combined researc
  assert.deepEqual(a.annual,[]);assert.equal(a.combinedStatus,'fewer-than-two-blocked-years');
  assert.equal(a.ordinaryCoverage.allExistingScenarios.status,'calculated');
 });
+
+test('aggregate JENYI adds three allocation hypotheses per divisor, without active preparation',()=>{
+ const l=layout(),w=l.earnings.find(e=>e.serial===95);
+ Object.assign(w,{end:'1993-12-31',regular:330000,bonus:0,contributionBase:0,paidPensionContribution:19800});
+ l.earnings=l.earnings.filter(e=>e.serial!==96);
+ l.insurance.find(i=>i.serial===95).tenHourWorkdays=40;
+ const r=get(l),a=accepted(r),x=evaluate(r,a);assert.ok(x);
+ assert.equal(x.combinationCount,1536);assert.equal(x.evaluatedCount,1536);assert.equal(x.coverageRejectedCount,0);
+ assert.deepEqual(x.annualOptions.at(-1),{year:1993,excludedDays:[0,30],count:6});
+ assert.equal(x.recognisedServiceDays,8766);assert.equal(x.minimumDivisorDays,8646);assert.equal(x.maximumDivisorDays,8766);
+ assert.equal(estimatePdfComparison(r,a).status,'unavailable');
+ assert.equal(cooperativeCompatibilityAudit(r).combinedStatus,'available');
+ assert.deepEqual(privateCooperativeSensitivity(r).combinedWholeCareer,x);
+});

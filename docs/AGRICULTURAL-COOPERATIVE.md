@@ -1268,3 +1268,39 @@ references for 1990, 1991 and 1992; 1993 still lacks an annual reference.
 The ordinary coverage result remains unchanged. No authentic financial
 records are included in tests or version control. No legal evidence level,
 active preparation or release gate changes.
+
+## Phase 373 — Aggregate 1993 JENYI remuneration across relationships
+
+An authentic anonymized statement has one annual regular-remuneration JENYI
+record covering consecutive fully recognised cooperative and employee
+insurance intervals, with the employee interval extending into later years.
+The recorded contribution corroborates the 6% pension reference. There is
+no separate monetary allocation to each relationship. The new research
+path clips only fully recognised cross-year employee geometry, requires
+complete disjoint coverage, a single salary-shaped JENYI earnings record,
+matching contribution and no conflicting base or extra monetary components.
+The cooperative ten-hour workday units remain unused in 1993 arithmetic.
+Existing exact-pair research is unchanged.
+
+Let G be the aggregate eligible already-capped gross hypothesis and C its
+unknown cooperative share. Under uniform 11% deductions the reduced regular
+income is 0.89G. Under a 10% cooperative and 11% employee hypothesis it is
+0.89G + 0.01C, rounded once at aggregate level. The tested allocation endpoints
+are max(0,G-employee aggregate ceiling) and min(G,cooperative aggregate
+ceiling). Both endpoints are hypothetical; a zero allocation is not evidence
+of unpaid work. The screens require complete capped January/February months
+and use calendar days from March. Actual monthly/daily payment allocation,
+levy liability, eligible gross and rounding are not established. No salary
+split, extra source row, or divisor reconstruction is performed. Tax is
+calculated once on the contribution-reduced aggregate per tested divisor.
+These are tested hypotheses, not a guarantee of legal or numerical bounds
+for every possible payroll interpretation.
+
+The private diagnostic identifies all three alternatives explicitly. The
+career matrix uses them for each available exclusion reference; existing
+exact-pair years still use their two models. All four years in the authentic
+anonymized document now have both exclusion references, and the combined
+career evaluates 1,536 combinations. Ordinary coverage remains unchanged.
+Other conditional benefit and EFO qualifications remain fixed; the comparison
+is not a full uncertainty analysis. No authentic financial data is committed.
+No legal evidence level, active preparation or release gate changes.
