@@ -2,7 +2,7 @@ import type {RegistryReview} from './annual-review.js';
 import {historicalCooperativeResidualChecks} from './historical-cooperative-probe.js';
 import {accountMonetaryCells,annualSourceRefs,monetaryFields,preparationScopeValid,type AssumptionScope,type MonetaryDecision} from './preparation-contracts.js';
 import {sourceRecordsForYear} from './source-records.js';
-import {historicalCooperativeTaxReference} from '../historical-cooperative-netting.js';
+import {historicalCooperativeTaxPeriodComparison} from '../historical-cooperative-netting.js';
 import {roundProduct} from '../rounding.js';
 
 /** Developer research draft only. A complete ledger accounts for reported
@@ -40,9 +40,10 @@ export function isolated1991CooperativeNettingDraft(review:RegistryReview,option
   const deductionRateTenths=options.deductionModel==='pension-only-reference'?100:102;
   const deduction=roundProduct(gross,deductionRateTenths,1000);
   const recognisedDays=i.recognisedDays,divisorDays=recognisedDays-options.assumedExcludedDays;
-  const netting=historicalCooperativeTaxReference({year,membershipDays:365,recognisedDays,divisorDays,
+  const taxPeriodComparison=historicalCooperativeTaxPeriodComparison({year,membershipDays:365,recognisedDays,divisorDays,
     taxableAfterContributions:gross-deduction,taxPeriodModel:'thirty-day-proportional'});
   return {status:'research-only' as const,scope,ledger,gross,deductionRateTenths,deduction,
     assumedExcludedDays:options.assumedExcludedDays,divisorEvidence:'assumed-not-established' as const,
-    incomeEvidence:'assumed-taxable-eligible' as const,netting};
+    incomeEvidence:'assumed-taxable-eligible' as const,netting:taxPeriodComparison.thirtyDayReference,
+    taxPeriodComparison};
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {historicalCooperativeTaxReference as ref} from '../dist/historical-cooperative-netting.js';
+import {historicalCooperativeTaxReference as ref,historicalCooperativeTaxPeriodComparison as compare} from '../dist/historical-cooperative-netting.js';
 import {annualNotionalTax} from '../dist/net-earnings.js';
 import {isolated1991CooperativeNettingDraft as draft} from '../dist/pdf/historical-cooperative-draft.js';
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
@@ -84,4 +84,31 @@ test('research scope cannot enable preparation, modify evidence or expose moneta
  assert.equal(res.residualYears.find(y=>y.year===1991).hypotheticalProposalKind,null);
  assert.doesNotMatch(JSON.stringify(res),/200000|154978|deductionRateTenths|assumedExcludedDays|taxPeriodDays/);
  assert.deepEqual(coverageAudit(r),audit);assert.deepEqual(r,before);
+});
+
+// Phase 356: historical R. 99(2) points to the ordinary partial-period
+// calculation when R. 99(1) determines the divisor. The modern provision
+// differs; comparing arithmetic does not establish which rule applies.
+test('tax-period comparison retains both candidates without selecting a legal result',()=>{
+ const full=compare(base);
+ assert.equal(full.status,'research-only');assert.equal(full.divisorDiffersFromService,false);
+ assert.equal(full.thirtyDayReference.net,155250);assert.equal(full.ordinaryCalendarReference.net,154800);
+ assert.equal(Object.hasOwn(full,'selected'),false);
+ const partial=compare({...base,divisorDays:335});
+ assert.equal(partial.divisorDiffersFromService,true);
+ assert.equal(partial.thirtyDayReference.net,155250);
+ assert.equal(partial.ordinaryCalendarReference.annualised,196119);
+ assert.equal(partial.ordinaryCalendarReference.tax,27863);
+ assert.equal(partial.ordinaryCalendarReference.net,152137);
+});
+test('1991 draft exposes a comparison without replacing its existing netting or authorizing a pension',()=>{
+ const r=get(layout()),a=draft(r,{...options,assumedExcludedDays:30});
+ assert.deepEqual(a.netting,a.taxPeriodComparison.thirtyDayReference);
+ assert.equal(a.taxPeriodComparison.status,'research-only');
+ assert.equal(a.taxPeriodComparison.divisorDiffersFromService,true);
+ assert.equal(estimatePdfComparison(r,{confirmations:[confirmPreparationAssumption(r,a.scope)]}).status,'unavailable');
+});
+test('tax-period comparison preserves the existing strict research input boundary',()=>{
+ for(const input of [{...base,year:1993},{...base,divisorDays:366},{...base,taxableAfterContributions:-1}])
+  assert.throws(()=>compare(input),RangeError);
 });

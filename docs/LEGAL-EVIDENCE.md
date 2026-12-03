@@ -1335,3 +1335,14 @@ full-year tax-period scaling, actual contribution classification or mixed
 monthly averaging. The authoritative dated 1991 local snapshots were not
 re-inspected. No production calculation eligibility or release-gate change.
 See AGRICULTURAL-COOPERATIVE Phase 355.
+
+Phase 356 **dated cooperative sources (D/U unchanged)**: NJT-02 and NJT-04
+and both date screenshots re-inspected and hash-verified. R. §§305–307
+establish the general 10% rate and distinct paid/credited income bases at
+both dated checkpoints; R. §§64, 151 and 99 distinguish service, divisor
+and historical tax conventions. Current Vhr §17 differs from the old award
+rule. The new ordinary-calendar research comparator does not determine the
+applicable convention, deemed-income tax status or actual exclusions.
+Secondary reporting-history lead: ONYF 3516–30 and the June 1996 special
+issue of Társadalombiztosítási Közlöny; original form/guide not recovered.
+See AGRICULTURAL-COOPERATIVE Phase 356. No eligibility or release gate change.

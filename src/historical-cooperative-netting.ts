@@ -1,5 +1,5 @@
 import {yearDays} from './historical.js';
-import {annualCredit,progressiveTax} from './net-earnings.js';
+import {annualCredit,annualNotionalTax,progressiveTax} from './net-earnings.js';
 import {roundProduct} from './rounding.js';
 import {factorThousandths} from './valorisation-2026.js';
 
@@ -33,4 +33,22 @@ export function historicalCooperativeTaxReference(input:{
   return {year,membershipDays,recognisedDays,divisorDays,taxPeriodDays:recognisedDays,
     taxReferenceDays:360,annualised,taxBase,taxBeforeCredit,credit,annualTax,tax,net,
     valorised:roundProduct(net,factorThousandths(year),1000)};
+}
+
+/** Compare the candidate special tax period with ordinary partial-period
+ * arithmetic. The 1991 R. 99(2) expressly referred to R. 97(2)-(3) where
+ * divisor exclusions applied. Modern Vhr 17 has different wording: this
+ * comparison does NOT select a legal formula for a current award or prove
+ * that any excluded days occurred. Both inputs assume wholly taxable income
+ * after contributions. Do not select the larger net or call this a bound. */
+export function historicalCooperativeTaxPeriodComparison(input:Parameters<typeof historicalCooperativeTaxReference>[0]) {
+  const thirtyDayReference=historicalCooperativeTaxReference(input);
+  const {year,divisorDays,recognisedDays,taxableAfterContributions:taxable}=input;
+  const ordinary=annualNotionalTax(year,divisorDays,taxable,0);
+  const net=taxable-ordinary.tax;
+  if(net<0)throw new RangeError('Unsupported negative ordinary reference net');
+  return {status:'research-only' as const,
+    divisorDiffersFromService:divisorDays!==recognisedDays,
+    thirtyDayReference,
+    ordinaryCalendarReference:{...ordinary,net,valorised:roundProduct(net,factorThousandths(year),1000)}};
 }

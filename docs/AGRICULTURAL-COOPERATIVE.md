@@ -835,3 +835,51 @@ fields map to the modern extract. Then decide whether a clearly qualified
 no-exclusions hypothesis is justified and how to represent special tax and
 monthly-averaging semantics throughout the whole career. Do not ask the
 applicant to invent historic excluded days or payroll amounts.
+
+### Phase 356 — dated 1991 sources and reporting provenance
+
+Re-inspected NJT-02 and NJT-04 and their effective-date screenshots; all four
+SHA-256 digests match the local source catalogue. These are two dated
+checkpoints (28 January–28 March and 12 September–31 December 1991),
+not verification of every intervening version. In both, R. §305(1)(a)–(d),
+(2) (p. 58) includes both paid remuneration and income attributed to specified
+credited workdays in the pension contribution base. The latter is based on
+the cooperative's previous-year average distribution per workday. R. §307(1)
+confirms the general 10% rate; the exceptions in §§305(3), 307(2) are not
+eliminated by that reference. A matching reported contribution cannot
+identify the paid/deemed split. R. §151(3)–(4) (pp. 31–32) and §64(1)–(4)
+(p. 12) distinguish worked and credited days; neither establishes the modern
+annual divisor from an aggregate ten-hour-workday count.
+
+R. §99(2) (p. 21) historically used 30 recognised service days for a tax
+month but referred back to R. §97(2)–(3) when the divisor had to be determined
+under §99(1). R. §99(3) separately covers earnings and calendar days from
+other insured work. The current Vhr .101 §17(2) does not repeat the old
+§99(2) proviso. Do not transplant the historical award rule into a new
+award, or assume the Phase 355 fractional-month interpretation is verified.
+Nor does R. §305(1)(c)–(d) prove that credited-workday income falls into the
+specific statutory deemed-income exemptions in historical R. §96(4) or
+current Vhr §14(7)–(8). The actual reporting mapping remains unresolved.
+
+The research draft now exposes `taxPeriodComparison`: the existing 360-day
+service-based reference and an ordinary calendar-year reference using the
+explicit assumed divisor, with neither selected as law. The ordinary
+reference is a sensitivity comparator using current engine rules, not a
+reimplementation of the historical R. §97 award calculation. Its different
+valorised output must not be interpreted as a proven bound. Existing draft
+`netting` retains its Phase 355 meaning; neither reference is a PensionRow.
+
+Reporting-provenance lead (secondary, not a recovered original): Dr Kiss
+Sándor, [A nyugdíjbiztosítási adatszolgáltatás](https://ado.hu/tb-nyugdij/a-nyugdijbiztositasi-adatszolgaltatas/),
+section 3.1, identifies ONYF 3516–30, *mezőgazdasági szövetkezeti tagok
+keresetigazolása*, for 1 January 1988–29 February 1992, and separate reporting
+of ten-hour workday units and days without work. It identifies the June 1996
+special issue of Társadalombiztosítási Közlöny as the publication containing
+forms, completion instructions and the 8892 program description. Locate that
+original before asserting that modern regular income includes or excludes
+specific deemed amounts or that omitted days are zero. No original form or
+instructions have been recovered in this phase. Do not request invented
+historic payroll inputs from the applicant.
+
+No inventory registration, eligibility or release gate changes. No authentic
+PDF or personal monetary values included in tests or repository.
