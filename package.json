@@ -16,11 +16,14 @@
     "test:fast:compiled": "node scripts/test-suite.mjs fast",
     "test:extended": "npm run compile && npm run test:extended:compiled",
     "test:extended:compiled": "node scripts/test-suite.mjs extended",
-    "lint": "tsc --noEmit && node scripts/source-quality.mjs lint",
-    "format": "node scripts/source-quality.mjs format",
-    "format:check": "node scripts/source-quality.mjs check"
+    "lint": "tsc --noEmit && npm run lint:source",
+    "format": "oxfmt --write \"src/**/*.ts\" \"scripts/**/*.mjs\" \"scripts/**/*.js\" \"tests/**/*.mjs\" \"release_make/**/*.mjs\"",
+    "format:check": "oxfmt --check \"src/**/*.ts\" \"scripts/**/*.mjs\" \"scripts/**/*.js\" \"tests/**/*.mjs\" \"release_make/**/*.mjs\"",
+    "lint:source": "oxlint --deny-warnings src scripts tests release_make && node scripts/source-quality.mjs"
   },
   "devDependencies": {
+    "oxfmt": "0.71.0",
+    "oxlint": "1.86.0",
     "pdfjs-dist": "6.5.438",
     "typescript": "5.9.3"
   }

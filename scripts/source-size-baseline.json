@@ -1,214 +1,78 @@
 {
-  "src/benefit-netting.ts": {
-    "longLines": 1
-  },
-  "src/benefit-upper-bound.ts": {
-    "longLines": 5
-  },
-  "src/estimates.ts": {
-    "longLines": 1
-  },
-  "src/form-data.ts": {
-    "longLines": 4
-  },
   "src/help-content.ts": {
-    "longLines": 12
-  },
-  "src/historical-benefit-contributions.ts": {
-    "longLines": 1
-  },
-  "src/historical-cooperative-netting.ts": {
-    "longLines": 1
-  },
-  "src/historical.ts": {
-    "longLines": 2
+    "longLines": 14
   },
   "src/main.ts": {
-    "longLines": 15
+    "lines": 640,
+    "longLines": 2
   },
   "src/net-earnings.ts": {
-    "longLines": 12
+    "lines": 620
   },
   "src/pdf/annual-review.ts": {
-    "longLines": 8
-  },
-  "src/pdf/benefit-baseline.ts": {
-    "longLines": 2
+    "lines": 606
   },
   "src/pdf/benefit-upper-bound-reference.ts": {
-    "longLines": 3
-  },
-  "src/pdf/browser-reader.ts": {
-    "longLines": 1
-  },
-  "src/pdf/concurrent-baseline.ts": {
-    "longLines": 1
-  },
-  "src/pdf/cooperative-career-references.ts": {
-    "longLines": 4
-  },
-  "src/pdf/cooperative-divisor-evidence.ts": {
-    "longLines": 1
-  },
-  "src/pdf/cooperative-scenario.ts": {
-    "longLines": 2
-  },
-  "src/pdf/cooperative-transition-draft.ts": {
-    "longLines": 2
+    "lines": 404
   },
   "src/pdf/detailed-plan.ts": {
-    "longLines": 31
-  },
-  "src/pdf/divisor-draft.ts": {
-    "longLines": 1
-  },
-  "src/pdf/efo-benefit-netting-reference.ts": {
-    "longLines": 1
-  },
-  "src/pdf/efo-benefit-probe.ts": {
-    "longLines": 2
-  },
-  "src/pdf/efo-composition.ts": {
-    "longLines": 11
-  },
-  "src/pdf/ekho-composition.ts": {
-    "longLines": 9
-  },
-  "src/pdf/estimate-assumptions.ts": {
-    "longLines": 2
-  },
-  "src/pdf/estimate-qualifications.ts": {
-    "longLines": 2
-  },
-  "src/pdf/estimate-types.ts": {
-    "longLines": 5
-  },
-  "src/pdf/full-year-sickness.ts": {
-    "longLines": 1
-  },
-  "src/pdf/historical-benefit-exclusion.ts": {
-    "longLines": 5
-  },
-  "src/pdf/historical-benefit-probe.ts": {
-    "longLines": 7
-  },
-  "src/pdf/historical-cooperative-probe.ts": {
-    "longLines": 1
-  },
-  "src/pdf/jenyi-baseline.ts": {
-    "longLines": 8
-  },
-  "src/pdf/mandate-composition.ts": {
-    "longLines": 16
-  },
-  "src/pdf/missing-earnings.ts": {
-    "longLines": 1
-  },
-  "src/pdf/mixed-1998.ts": {
-    "longLines": 5
-  },
-  "src/pdf/mixed-regime-composition.ts": {
-    "longLines": 15
-  },
-  "src/pdf/monthly-floor.ts": {
-    "longLines": 3
-  },
-  "src/pdf/ordinary-absence.ts": {
-    "longLines": 19
-  },
-  "src/pdf/ordinary-draft.ts": {
-    "longLines": 2
-  },
-  "src/pdf/other-work-composition.ts": {
-    "longLines": 1
-  },
-  "src/pdf/other-work-payment-year-reference.ts": {
-    "longLines": 1
-  },
-  "src/pdf/other-work-probe.ts": {
-    "longLines": 1
-  },
-  "src/pdf/overlapping-wage-composition.ts": {
-    "longLines": 13
-  },
-  "src/pdf/partial-insurance-baseline.ts": {
-    "longLines": 1
-  },
-  "src/pdf/prefill.ts": {
-    "longLines": 2
-  },
-  "src/pdf/preparation-proposals.ts": {
-    "longLines": 1
-  },
-  "src/pdf/probe-details.ts": {
-    "longLines": 9
-  },
-  "src/pdf/recent-employment.ts": {
-    "longLines": 1
-  },
-  "src/pdf/registry-layout.ts": {
-    "lines": 690,
-    "longLines": 18
-  },
-  "src/pdf/reported-base-baseline.ts": {
-    "longLines": 4
-  },
-  "src/pdf/retirement-forecast.ts": {
-    "longLines": 1
-  },
-  "src/pdf/review-annual-details.ts": {
-    "longLines": 41
-  },
-  "src/pdf/review-baseline.ts": {
-    "longLines": 73
-  },
-  "src/pdf/review-copy.ts": {
-    "longLines": 89
-  },
-  "src/pdf/review-install.ts": {
-    "longLines": 27
-  },
-  "src/pdf/review-qualifications.ts": {
-    "longLines": 7
-  },
-  "src/pdf/review-recent-employment.ts": {
+    "lines": 565,
     "longLines": 20
   },
-  "src/pdf/review-research.ts": {
+  "src/pdf/ekho-composition.ts": {
+    "lines": 491
+  },
+  "src/pdf/mandate-composition.ts": {
+    "lines": 882
+  },
+  "src/pdf/mixed-regime-composition.ts": {
+    "lines": 735
+  },
+  "src/pdf/ordinary-absence.ts": {
+    "lines": 862
+  },
+  "src/pdf/overlapping-wage-composition.ts": {
+    "lines": 530
+  },
+  "src/pdf/probe-details.ts": {
+    "lines": 613
+  },
+  "src/pdf/registry-layout.ts": {
+    "lines": 1328,
     "longLines": 4
   },
+  "src/pdf/review-annual-details.ts": {
+    "longLines": 32
+  },
+  "src/pdf/review-baseline.ts": {
+    "lines": 1165,
+    "longLines": 49
+  },
+  "src/pdf/review-copy.ts": {
+    "longLines": 79
+  },
+  "src/pdf/review-install.ts": {
+    "lines": 564,
+    "longLines": 14
+  },
+  "src/pdf/review-qualifications.ts": {
+    "longLines": 4
+  },
+  "src/pdf/review-recent-employment.ts": {
+    "lines": 437,
+    "longLines": 6
+  },
+  "src/pdf/review-research.ts": {
+    "longLines": 3
+  },
   "src/pdf/review-scenario-offers.ts": {
-    "longLines": 30
-  },
-  "src/pdf/sequential-1996.ts": {
-    "longLines": 2
-  },
-  "src/pdf/service-reconciliation.ts": {
-    "longLines": 1
-  },
-  "src/pdf/simplified-estimate.ts": {
-    "lines": 697,
+    "lines": 469,
     "longLines": 19
   },
+  "src/pdf/simplified-estimate.ts": {
+    "lines": 1460
+  },
   "src/pdf/source-dialog.ts": {
-    "longLines": 7
-  },
-  "src/pdf/source-records.ts": {
-    "longLines": 2
-  },
-  "src/pdf/special-absence-envelope.ts": {
-    "longLines": 1
-  },
-  "src/pdf/special-cross-relationship.ts": {
-    "longLines": 2
-  },
-  "src/pdf/table-borders.ts": {
-    "longLines": 2
-  },
-  "src/pdf/text-layer.ts": {
-    "longLines": 1
-  },
-  "src/valorisation-2026.ts": {
-    "longLines": 1
+    "longLines": 3
   }
 }

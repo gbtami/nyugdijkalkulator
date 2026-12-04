@@ -10,7 +10,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run format:check
-      - run: node scripts/source-quality.mjs lint
+      - run: npm run lint:source
       - run: npm run compile
       - run: npm run test:fast:compiled
       - run: npm run test:extended:compiled

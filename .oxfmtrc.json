@@ -1,0 +1,13 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "printWidth": 120,
+    "tabWidth": 4,
+    "singleQuote": true,
+    "semi": true,
+    "trailingComma": "all",
+    "embeddedLanguageFormatting": "off",
+    "sortImports": false,
+    "ignorePatterns": [
+        "scripts/official-form.mjs"
+    ]
+}

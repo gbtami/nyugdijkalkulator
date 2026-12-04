@@ -50,7 +50,7 @@ research endpoint, output qualification or user consent requirement.
 | 2. Commencement-year packs | Introduced explicit 2026 pack; future award support remains gated. |
 | 3. Extraction completeness | Retain P0 ownership checks and subsequent grouped-expression guard and fixtures. General completeness for unknown layouts is not proven; follow up in the coverage milestone. |
 | 4. Scenario descriptors | Centralize family identification and ordered disclosures. Further generic dispatch is deferred to avoid crossing the private research boundary. |
-| 5. Formatter, lint and split modules | Split the two main files; TypeScript formatter for selected architecture modules and a source-wide size/explicit-any/ts-ignore ratchet. Existing long lines are recorded rather than reformatted indiscriminately. This is not a full ESLint/Prettier setup. |
+| 5. Formatter, lint and split modules | Split the two main files; pinned Oxfmt and Oxlint, with a source-wide size/explicit-any/ts-ignore ratchet. Correctness lints are errors. |
 | 6. Test tiers and evidence | Complete file-level manifest, fast and extended tiers; both run in CI and `npm test` still runs everything. Seeded synthetic arithmetic properties do not constitute an independent oracle. |
 | 7. Contextual minimum-pension discrepancy | Existing external observations remain documented in ORACLE-TESTING. Result-specific UI wording remains follow-up work; this checkpoint prioritizes exact presentation parity. |
 | 8. Documentation | Current reference map and concise changelog; retain archival ledger and unresolved evidence. Do not erase historical provenance. |
@@ -65,15 +65,27 @@ research endpoint, output qualification or user consent requirement.
 `npm test` runs both. `npm run compile` followed by the `:compiled` variants
 avoids repeated compilation when the source has not changed.
 
-`npm run format` uses the pinned TypeScript language service; it is scoped to
-award rules and extracted review/estimate modules. It does not reflow prose or
-long statements. `npm run format:check` checks the same scope. `npm run lint`
-checks TypeScript (including unused locals) and rejects increases beyond the
-recorded size/long-line/explicit-any/ts-ignore budgets. New files get a 400-line
-budget and no lines over 200 characters. Shrink existing budgets during future
-cleanup; do not regenerate the baseline to bypass a failing check. Full
-conventional formatter/linter integration remains desirable when dependencies
-can be obtained and reviewed.
+`npm run format` uses Oxfmt 0.71.0 for TypeScript and JavaScript source,
+scripts, tests and standalone JavaScript tooling; `npm run format:check`
+checks the same scope. The 120-column, four-space, single-quote style matches
+the PyChess project. Import sorting and embedded-language formatting are off.
+Legal evidence, JSON reference fixtures, HTML/CSS and generated files are not
+formatted by this command. `scripts/official-form.mjs` is excluded from Oxfmt
+because its function source is serialized verbatim in private MÁK diagnostics
+and covered by frozen byte-level fingerprints; it is still linted. `npm run lint` checks TypeScript and calls
+`npm run lint:source` (Oxlint 1.86.0 correctness rules plus the architecture
+ratchet). CI uses the latter before its single TypeScript compilation.
+
+The first Oxfmt migration remeasures physical lines and long-line counts for
+the formatted source; explicit-any and ts-ignore budgets are unchanged.
+New files retain the 400-line budget and no lines over 200 characters. Shrink
+existing budgets during future cleanup; do not regenerate the baseline to
+bypass a failing check. The intentional sparse-array negative fixture uses a
+narrow lint suppression. No historical observations were rewritten.
+
+Both Oxc tools are dev dependencies with optional platform-specific native
+bindings. Use `npm ci --include=optional` (or the matching platform's offline
+wheelhouse); the wheelhouse must be regenerated after lockfile changes.
 
 ## Candidate release checks
 

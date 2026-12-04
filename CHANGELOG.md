@@ -10,7 +10,7 @@ legal evidence classification or release gate.
 - Smaller PDF preparation and presentation modules, with shared assumption,
   selected-family and qualification logic.
 - Evidence-tagged test tiers, deterministic arithmetic invariants and CI checks
-  for source formatting and growth.
+  for source formatting and growth using pinned Oxlint and Oxfmt.
 - Node loopback development server using the standalone CSP; no Python
   dependency for the ordinary development server.
 - No intended calculation or evidence-policy change from 0.2.0.
