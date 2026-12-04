@@ -9,6 +9,7 @@ import os
 import re
 from pathlib import Path
 import subprocess
+import shutil
 import tempfile
 import sys
 import traceback
@@ -507,12 +508,56 @@ def debug_helper(stderr):
             print(f'[debug]   pdf-deidentify.mjs:{frame[1]}:{frame[2]}', file=sys.stderr)
 
 
+def preview_command(preview, viewer=None):
+    """Select a local reader without using a generic desktop URL handler."""
+    if viewer:
+        executable = shutil.which(viewer)
+        return [executable, str(preview)] if executable else None
+    if sys.platform.startswith('linux'):
+        if not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
+            return None
+        for name in ('evince', 'papers', 'okular', 'atril', 'xreader', 'qpdfview', 'mupdf'):
+            executable = shutil.which(name)
+            if executable:
+                return [executable, str(preview)]
+    elif sys.platform == 'darwin':
+        return ['/usr/bin/open', '-a', 'Preview', str(preview)]
+    elif sys.platform == 'win32':
+        executable = shutil.which('SumatraPDF.exe')
+        if executable:
+            return [executable, str(preview)]
+    return None
+
+
+def open_preview(preview, viewer=None):
+    """Request a local window without waiting for (or killing) the reader.
+
+    Some readers delegate to an existing instance and exit immediately. A
+    successful launch is not evidence that the user saw or checked the file.
+    """
+    try:
+        command = preview_command(preview, viewer)
+        if command is None:
+            return False
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            return process.wait(timeout=.5) == 0
+        except subprocess.TimeoutExpired:
+            return True
+    except OSError:
+        return False
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--debug', action='store_true', help='Show local stages and sanitized stack frames (no PDF text).')
     parser.add_argument('--debug-raw', action='store_true', help='Show full local tracebacks, helper stderr and offending PDF text. Do not share output.')
+    preview_options = parser.add_mutually_exclusive_group()
+    preview_options.add_argument('--viewer', help='Trusted local PDF reader executable (no command-line arguments).')
+    preview_options.add_argument('--manual-preview', action='store_true', help='Do not launch a viewer; open the printed preview path yourself.')
     args = parser.parse_args()
     show_progress = sys.stderr.isatty()
     if args.debug_raw:
@@ -572,14 +617,21 @@ def main():
                 # Local informational output, never interpret control characters.
                 print(f'  {json.dumps(word, ensure_ascii=False)} – eredeti oldal: {", ".join(map(str, sorted(pages)))}')
             print('A megtartott táblázatszöveg betűtípusa, helye és a vonalrajz egyezik.')
-            print('Nyissa meg ezt az ELŐNÉZETET helyi, offline PDF-olvasóban:')
-            print(preview)
+            print('ELŐNÉZET – átmeneti helyi PDF:')
+            print(preview, flush=True)
+            stage = progress('előnézet megnyitása')
+            if not args.manual_preview and (args.viewer or sys.stdin.isatty()):
+                if open_preview(preview, args.viewer):
+                    print('A helyi PDF-olvasó megnyitását elindítottuk. Ellenőrizze, hogy az előnézet látható.')
+                else:
+                    print('Az előnézet automatikus megnyitása nem sikerült.')
+            print('Ha az ELŐNÉZET nem látható, nyissa meg a fenti fájlt megbízható, helyi, offline PDF-olvasóban.')
             print('Ellenőrizze MINDEN oldalt és oszlopot: név, TAJ, ügyszám, munkáltató, egyéb azonosítók.')
             print('A helyi előnézet átmeneti fájl; ellenőrzés után zárja be az olvasót.')
             print('A dátumok és keresetek megmaradnak; az irat továbbra is azonosítható lehet.')
             print('Ne töltse fel GitHubra vagy külső szolgáltatásba. Zárja be az előnézetet.')
             stage = progress('jóváhagyás')
-            if input('Mentéshez írja be: JÓVÁHAGYOM (más válasz: megszakítás): ').strip() != 'JÓVÁHAGYOM':
+            if input('Csak az összes oldal ellenőrzése után írja be: JÓVÁHAGYOM (más válasz: megszakítás): ').strip() != 'JÓVÁHAGYOM':
                 print('Megszakítva. Nem készült végleges másolat.')
                 return 0
             if hashlib.sha256(preview.read_bytes()).digest() != digest:

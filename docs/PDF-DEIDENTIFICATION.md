@@ -34,8 +34,18 @@ progress for redaction and preview verification, and announces the calculation
 comparison before prompting for approval. The progress display uses standard
 error and is enabled only for terminals.
 
-Open the printed temporary preview path in a trusted **local offline** PDF
-reader while the command is waiting. Review every page at readable zoom,
+In an interactive terminal the tool attempts to open the verified temporary
+PDF in a recognized local reader before asking for approval. On Linux it looks
+for Evince, Papers, Okular, Atril, Xreader, qpdfview or MuPDF in a graphical
+session; on macOS it requests Preview, and on Windows it looks for SumatraPDF
+on PATH. It does not use a generic browser/URL opener. If the reader is missing,
+fails to launch, or the window is not visible, open the printed temporary path
+manually in a trusted **local offline** PDF reader while the command is waiting.
+To select your own trusted offline executable, pass `--viewer /path/to/reader`;
+to disable automatic opening, pass `--manual-preview`. Non-interactive runs do
+not launch a reader unless explicitly requested with `--viewer`. A launch does
+not prove that a window appeared or that its contents were reviewed. Do not
+approve until you actually see the preview. Review every page at readable zoom,
 including wrapped cells and continuation rows. Check names, case numbers, TAJ,
 addresses, employers and any other identifying text. Close the reader. Type
 `JÓVÁHAGYOM` to save the exact verified preview bytes, or enter anything else

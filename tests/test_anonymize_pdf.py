@@ -462,6 +462,116 @@ class AnonymizeTests(unittest.TestCase):
         self.assertNotEqual(self.run_tool('JÓVÁHAGYOM').returncode, 0)
         self.assertEqual(self.output.read_bytes(), b'keep')
 
+    def test_preview_launched_before_approval_and_exact_bytes_saved(self):
+        self.generate(sensitive=True)
+        anonymizer = load_anonymizer()
+        original = self.source.read_bytes()
+        opened = []
+
+        def launch(path, viewer):
+            self.assertIsNone(viewer)
+            self.assertNotEqual(path, self.source)
+            self.assertFalse(self.output.exists())
+            data = path.read_bytes()
+            with fitz.open(path) as doc:
+                self.assertNotIn(SECRET, '\n'.join(page.get_text() for page in doc))
+            opened.append((path, data))
+            return True
+
+        def approve(prompt):
+            self.assertIn('JÓVÁHAGYOM', prompt)
+            self.assertEqual(len(opened), 1)
+            self.assertTrue(opened[0][0].is_file())
+            self.assertFalse(self.output.exists())
+            return 'JÓVÁHAGYOM'
+
+        with (
+            patch.object(sys, 'argv', ['anonymize-pdf.py', str(self.source), str(self.output)]),
+            patch.object(sys.stdin, 'isatty', return_value=True),
+            patch.object(anonymizer, 'open_preview', side_effect=launch),
+            patch('builtins.input', side_effect=approve),
+            redirect_stdout(StringIO()),
+        ):
+            self.assertEqual(anonymizer.main(), 0)
+        self.assertEqual(self.output.read_bytes(), opened[0][1])
+        self.assertFalse(opened[0][0].exists())
+        self.assertEqual(self.source.read_bytes(), original)
+
+    def test_preview_failure_and_manual_mode_allow_safe_cancellation(self):
+        self.generate()
+        anonymizer = load_anonymizer()
+        for options in ([], ['--manual-preview']):
+            with self.subTest(options=options):
+                output = StringIO()
+                with (
+                    patch.object(sys, 'argv', ['anonymize-pdf.py', *options, str(self.source), str(self.output)]),
+                    patch.object(sys.stdin, 'isatty', return_value=True),
+                    patch.object(anonymizer, 'open_preview', return_value=False) as launch,
+                    patch('builtins.input', return_value='NEM'),
+                    redirect_stdout(output),
+                ):
+                    self.assertEqual(anonymizer.main(), 0)
+                self.assertIn('helyi, offline PDF-olvasóban', output.getvalue())
+                if options:
+                    launch.assert_not_called()
+                else:
+                    launch.assert_called_once()
+                    self.assertIn('automatikus megnyitása nem sikerült', output.getvalue())
+                    self.assertFalse(launch.call_args.args[0].exists())
+                self.assertFalse(self.output.exists())
+
+    def test_changed_preview_cannot_be_approved(self):
+        self.generate()
+        anonymizer = load_anonymizer()
+        opened = []
+
+        def launch(path, viewer):
+            opened.append(path)
+            path.write_bytes(b'changed')
+            return True
+
+        output = StringIO()
+        with (
+            patch.object(sys, 'argv', ['anonymize-pdf.py', str(self.source), str(self.output)]),
+            patch.object(sys.stdin, 'isatty', return_value=True),
+            patch.object(anonymizer, 'open_preview', side_effect=launch),
+            patch('builtins.input', return_value='JÓVÁHAGYOM'),
+            redirect_stdout(output),
+        ):
+            self.assertEqual(anonymizer.main(), 1)
+        self.assertIn('preview changed', output.getvalue())
+        self.assertFalse(self.output.exists())
+        self.assertFalse(opened[0].exists())
+
+    def test_preview_launch_uses_local_executable_and_handles_failures(self):
+        anonymizer = load_anonymizer()
+        preview = self.directory / 'preview with spaces.pdf'
+        with (
+            patch.object(sys, 'platform', 'linux'),
+            patch.dict(os.environ, {'DISPLAY': ':0'}, clear=True),
+            patch.object(anonymizer.shutil, 'which', side_effect=lambda name: '/usr/bin/evince' if name == 'evince' else None),
+            patch.object(subprocess, 'Popen') as popen,
+        ):
+            popen.return_value.wait.side_effect = subprocess.TimeoutExpired('evince', .5)
+            self.assertTrue(anonymizer.open_preview(preview))
+            popen.assert_called_once_with(['/usr/bin/evince', str(preview)], stdin=subprocess.DEVNULL,
+                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            popen.return_value.wait.side_effect = None
+            popen.return_value.wait.return_value = 1
+            self.assertFalse(anonymizer.open_preview(preview))
+            popen.side_effect = OSError('private path')
+            self.assertFalse(anonymizer.open_preview(preview))
+            self.assertFalse(anonymizer.open_preview(preview, 'missing-reader'))
+        with (
+            patch.object(sys, 'platform', 'linux'),
+            patch.dict(os.environ, {}, clear=True),
+            patch.object(anonymizer.shutil, 'which') as which,
+        ):
+            self.assertIsNone(anonymizer.preview_command(preview))
+            which.assert_not_called()
+            which.return_value = '/local/trusted-reader'
+            self.assertEqual(anonymizer.preview_command(preview, 'trusted-reader'), ['/local/trusted-reader', str(preview)])
+
     def test_terminal_progress_precedes_review(self):
         self.generate(sensitive=True)
         anonymizer = load_anonymizer()
