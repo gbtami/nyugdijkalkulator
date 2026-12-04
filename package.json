@@ -1,14 +1,24 @@
 {
   "name": "nyugdijkalkulator",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc && node scripts/build.mjs",
-    "test": "tsc && node --test tests/*.test.mjs",
-    "dev": "npm run build && python3 -m http.server 8000 --bind 127.0.0.1 --directory dist",
+    "build": "npm run compile && npm run build:assets",
+    "test": "npm run compile && npm run test:compiled",
+    "dev": "npm run build && node scripts/dev-server.mjs",
     "oracle": "tsc && node scripts/oracle.mjs",
-    "pdf:probe": "tsc && node scripts/pdf-probe.mjs"
+    "pdf:probe": "tsc && node scripts/pdf-probe.mjs",
+    "compile": "tsc",
+    "build:assets": "node scripts/build.mjs",
+    "test:compiled": "node scripts/test-suite.mjs all",
+    "test:fast": "npm run compile && npm run test:fast:compiled",
+    "test:fast:compiled": "node scripts/test-suite.mjs fast",
+    "test:extended": "npm run compile && npm run test:extended:compiled",
+    "test:extended:compiled": "node scripts/test-suite.mjs extended",
+    "lint": "tsc --noEmit && node scripts/source-quality.mjs lint",
+    "format": "node scripts/source-quality.mjs format",
+    "format:check": "node scripts/source-quality.mjs check"
   },
   "devDependencies": {
     "pdfjs-dist": "6.5.438",

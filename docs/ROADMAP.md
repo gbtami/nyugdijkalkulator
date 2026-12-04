@@ -1,10 +1,10 @@
 # Maintenance roadmap
 
-The 2026 engine is at the post-P0 engineering checkpoint (phase 341). Keep existing
-calculation paths, regression tests and independent observations intact. Do not
-expand historical assumptions merely to cover more cases. Resume research when
-new primary evidence, an independent calculation or a reproducible defect
-justifies it.
+v0.2.0 is the released development-preview regression baseline. The active
+engineering milestone is v0.3.0; see [ENGINEERING-0.3.0](ENGINEERING-0.3.0.md)
+for current module boundaries, test evidence, review decisions and release
+checks. Do not expand historical assumptions merely to cover more cases.
+The next vocabulary and coverage milestone is v0.4.0, not this refactor.
 
 This is a development preview, **not a public pension estimator**. The full
 [development history and outstanding research backlog](DEVELOPMENT-HISTORY.md)

@@ -1,8 +1,30 @@
-# JavaScript regression tests
+# Test suites and evidence
 
-`npm test` compiles the TypeScript sources and runs `tests/*.test.mjs` using
-Node's built-in test runner. No runner or concurrency configuration is needed.
-Each test file can execute independently in a separate worker process.
+Run `npm test` for the complete suite; neither tier is optional in CI.
+`npm run test:fast` is the shorter feedback loop for engine changes.
+`npm run test:extended` covers PDF and remaining characterization cases.
+After an up-to-date `npm run compile`, use the corresponding `:compiled`
+commands. The manifest must include every top-level `*.test.mjs` exactly once.
+
+Evidence tags describe files, not proof for every individual assertion:
+
+- `mixed-external-reference`: some expected values are externally published
+  or manually recorded official calculator observations; other assertions in
+  the same file may be local. See `docs/ORACLE-TESTING.md` and `docs/LEGAL-EVIDENCE.md`.
+- `characterization`: includes frozen implementation observations. These guard
+  numerical or behavioral parity, not statutory correctness.
+- `synthetic-regression`: invented scenarios, source-contract checks or local
+  regression cases; no independent award validation is claimed by this tag.
+- `seeded-invariant`: repeatable generated arithmetic properties with fixed seed
+  and iteration index in failures. No claim of independent legal validity.
+
+For new files, record the tier, conservative evidence tag and a short note
+in `suite-manifest.json`. Preserve original external observations and frozen
+fixtures; do not update a frozen expectation solely to make a refactor pass.
+Never add private earnings, PDFs, amount-free personal coverage reports or
+identifying career sequences to repository fixtures.
+
+## Historical domain and fixture guide
 
 To iterate on one calculation domain, compile first and run the relevant file:
 

@@ -1,5 +1,9 @@
 # Development history and research backlog
 
+For the concise current release and architecture index see [CHANGELOG](../CHANGELOG.md)
+and [ENGINEERING-0.3.0](ENGINEERING-0.3.0.md). This archival ledger retains the
+provenance and open research obligations; it is not the current implementation guide.
+
 Archived at the phase 182 maintenance checkpoint. See [the active maintenance roadmap](ROADMAP.md). All unchecked items and release gates below remain outstanding unless explicitly resolved by later evidence. Historical status statements are retained in their original context.
 
 - [x] Establish scope, legal map, draft algorithm and source register.

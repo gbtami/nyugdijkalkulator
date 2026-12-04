@@ -1,6 +1,6 @@
 import {ekhoRegime} from './ekho-regime.js';
 import {dailyCeiling, employeeRate, taxBrackets, yearDays} from './historical.js';
-import {factorThousandths} from './valorisation-2026.js';
+import { award2026, awardRules } from './award-rules.js';
 import {roundProduct, roundRatio} from './rounding.js';
 import {assumed2020H1MandateRateTenths,pre1997StandardMandateWindow,ordinaryInsuredContribution, ordinaryRegimeForYear, sharedHistoricalNonemployeeRateTenths, sequentialHistoricalDifferentRateRegimes, type ReviewedOrdinaryIncome} from './ordinary-insured-contributions.js';
 
@@ -127,6 +127,13 @@ export function annualNotionalTax(year:number,days:number,R:number,B:number) {
   return {annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax};
 }
 export function netEarnings(input: AnnualEarnings) {
+  return netEarningsForAward(input,award2026.year);
+}
+
+/** Award-date valorisation is separate from earnings-year rates. Netting
+ * itself is still the audited 2026 interpretation; no future pack is enabled. */
+export function netEarningsForAward(input: AnnualEarnings, awardYear: number) {
+  const rules=awardRules(awardYear);
   const {year,days: actualDays,bonus,exempt}=input;
   const synthetic=input.minimumWageSupplement;
   const days=actualDays+(synthetic?.days??0);
@@ -279,6 +286,6 @@ export function netEarnings(input: AnnualEarnings) {
   const {annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax}=annualNotionalTax(year,days,R,B);
   const net=R+B+E-tax;
   if(net<0) throw new RangeError('Unsupported negative net earnings');
-  const factor=factorThousandths(year);
+  const factor=rules.factorThousandths(year);
   return {year,days,actualDays,minimumWageGross:synthetic?.gross??0,minimumWageDays:synthetic?.days??0,supplementAfterContributions,ceiling,eligibleGross:regular+bonus+exempt+insuredGross+(synthetic?.gross??0),contributionRate:rate,...(assumedEkhoContribution?{assumedEkhoContribution}:{}),...(assumedMandateContribution?{assumedMandateContribution}:{}),...(assumedEarlyEntrepreneurContribution?{assumedEarlyEntrepreneurContribution}:{}),...(assumedHistoricalContribution?{assumedHistoricalContribution}:{}),...(assumedSequentialHistoricalContributions?{assumedSequentialHistoricalContributions}:{}),ordinaryInsuredContribution:insured.length===1?insured[0]:undefined,ordinaryInsuredContributions:insured,regularAfterContributions:R,bonusAfterContributions:B,exemptAfterContributions:E,annualised,supplement,taxBase,taxBeforeCredit,credit,annualTax,tax,net,factorThousandths:factor,valorised:roundProduct(net,factor,1000)};
 }

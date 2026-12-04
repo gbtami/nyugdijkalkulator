@@ -3,29 +3,8 @@
 import {annualProposalInventory} from '../dist/pdf/preparation-proposals.js';
 import {missingPreparationAssumptions} from '../dist/pdf/preparation-contracts.js';
 
-// Identify the selected preparation, not every discoverable alternative.
-// A composed component may carry a monthly-floor trace of its own; its
-// status takes precedence over that auxiliary marker for scope matching.
-export function selectedProposalKind(y) {
-  switch(y.status) {
-    case 'mixed-regime-scenario':return 'mixed';
-    case 'ekho-scenario':return 'ekho';
-    case 'cooperative-scenario':return 'cooperative';
-    case 'missing-earnings-scenario':return 'missing';
-    case 'sequential-1996-scenario':return 'sequential';
-    case 'historical-unemployment-scenario':return 'historicalUnemployment';
-    case 'mixed-1998-scenario':return 'mixed1998';
-    case 'composed-mandate-scenario':return 'mandate';
-    case 'taxable-unemployment-efo-scenario':return 'taxableUnemploymentEfo';
-    case 'concurrent-efo-scenario':return 'efo';
-    case 'overlapping-wage-scenario':return 'wage';
-    case 'jenyi-baseline':if(y.trace.assumedSicknessDays!==undefined)return 'jenyi';break;
-    case 'partial-insurance-baseline':
-      if(y.trace.historicalCeiling!==undefined||y.trace.transitionCeiling!==undefined||y.trace.modernFloor)return 'absence';
-      break;
-  }
-  if(y.monthlyContributionFloor)return 'monthly';
-}
+import {selectedProposalKind} from '../dist/pdf/scenario-descriptors.js';
+export {selectedProposalKind};
 
 // Keep both eligibility policies explicit and fail closed for an unknown
 // consumer or a selected family not admitted by that consumer.

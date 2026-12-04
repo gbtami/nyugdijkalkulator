@@ -116,7 +116,6 @@ export const unidentifiedAbsenceIssues=['unrecognised-category','missing-regular
  * exceeds the full-interval minimum (a sufficient upper bound). */
 export function ordinaryAbsencePreparation(review:RegistryReview,entry:AnnualReview):OrdinaryAbsencePreparation {
   const {year,issues}=entry;
-  const modern=year>=2020&&year<=2026;
   const early=year>=1988&&year<=1991,capped=year>=1994&&year<=2012,transition=year===1992||year===1993;
   if((!early&&!transition&&!capped&&(year<2013||year>2026))||!review.start.startsWith('2026-')||!issues.some(i=>i==='partially-recognised-insurance'||i==='unpaid-ambiguous'||transition&&i==='early-ceiling'))return {status:'not-applicable'};
   const {insurance,earnings}=sourceRecordsForYear(review,year);

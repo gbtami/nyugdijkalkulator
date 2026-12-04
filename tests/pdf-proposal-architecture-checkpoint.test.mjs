@@ -53,7 +53,7 @@ test('phase 335 conditional discovery remains behind the inventory',()=>{
     walk(source(path));
   }
   assert.deepEqual(violations,[]);
-  for(const consumer of ['src/pdf/simplified-estimate.ts','src/pdf/review-ui.ts','src/pdf/probe-details.ts','scripts/pdf-coverage-audit.mjs','scripts/pdf-private-proposal-policy.mjs']){
+  for(const consumer of ['src/pdf/simplified-estimate.ts','src/pdf/review-scenario-offers.ts','src/pdf/probe-details.ts','scripts/pdf-coverage-audit.mjs','scripts/pdf-private-proposal-policy.mjs']){
     assert.ok(imported(consumer,'annualProposalInventory'),consumer);
   }
   for(const consumer of ['scripts/pdf-mode-comparison.mjs','scripts/pdf-mak-fill.mjs']){

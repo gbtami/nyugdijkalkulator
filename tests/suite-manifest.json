@@ -1,0 +1,477 @@
+{
+  "aggregate-cooperative-jenyi.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "agricultural-producer-reference.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "award-rules-properties.test.mjs": {
+    "tier": "fast",
+    "evidence": "seeded-invariant",
+    "note": "Deterministic generated arithmetic invariants, not a legal oracle."
+  },
+  "benefit-netting.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "benefit-upper-bound.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "casual-employment-reference.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "cooperative-career.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "cooperative-divisor-evidence.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "cooperative-jenyi.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "cooperative-monthly-arithmetic.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "cooperative-transition.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "core.test.mjs": {
+    "tier": "fast",
+    "evidence": "mixed-external-reference",
+    "note": "Includes external reference checkpoints or recorded observations; other assertions may be local. See ORACLE-TESTING and LEGAL-EVIDENCE."
+  },
+  "dev-server.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "divisor-days.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "efo-netting-research.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "estimates.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "favourable.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "form-data.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "help-content.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "historical-benefit-contributions.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "historical-cooperative-netting.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "historical-gyes-netting.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "kata-reference.test.mjs": {
+    "tier": "fast",
+    "evidence": "mixed-external-reference",
+    "note": "Includes external reference checkpoints or recorded observations; other assertions may be local. See ORACLE-TESTING and LEGAL-EVIDENCE."
+  },
+  "minimum-wage-evidence.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "mixed-early-cooperative.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "multiple-ordinary-income.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "net-earnings.test.mjs": {
+    "tier": "fast",
+    "evidence": "mixed-external-reference",
+    "note": "Includes external reference checkpoints or recorded observations; other assertions may be local. See ORACLE-TESTING and LEGAL-EVIDENCE."
+  },
+  "oracle-zero-days.test.mjs": {
+    "tier": "fast",
+    "evidence": "mixed-external-reference",
+    "note": "Includes external reference checkpoints or recorded observations; other assertions may be local. See ORACLE-TESTING and LEGAL-EVIDENCE."
+  },
+  "oracle.test.mjs": {
+    "tier": "fast",
+    "evidence": "mixed-external-reference",
+    "note": "Includes external reference checkpoints or recorded observations; other assertions may be local. See ORACLE-TESTING and LEGAL-EVIDENCE."
+  },
+  "ordinary-income-form.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "ordinary-insured-contributions.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-amount-service-display.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-borders.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-efo-benefit-residual-probe.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-baseline.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-benefits.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-comparison-and-exports.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-cooperative-and-early-composition.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-cooperative-audit.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-estimate-distinct-wage-composition.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-estimate-efo-composition.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-ekho-composition.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-ekho-migration.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-estimate-ekho-retirement.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-estimate-historical-benefits-and-incomplete-history.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-historical-contracts.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-historical-insurance.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-historical-leave-retirement.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-estimate-jenyi-sickness-audit.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-estimate-legacy-compatibility.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-estimate-legacy-scenarios.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-estimate-mandate-composition.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-mandate-retirement.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-estimate-missing-earnings-audit.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-estimate-mixed-1998-audit.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-estimate-mixed-income-composition.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-ordinary-absence-and-bonus.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-ordinary-absence-composition.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-ordinary-period-composition.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-payment-envelope-composition.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-estimate-proportional-service.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-estimate-sequential-audit.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-estimate-ui-and-forecast.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-historical-benefit-exclusion-draft.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-historical-benefit-residual-probe.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-historical-cooperative-residual-probe.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-historical-jenyi-benefit-draft.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-historical-unemployment-continuation.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-layout.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-mixed-monthly-floor.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-monetary-extraction-audit.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-monthly-floor.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-other-work-career-reference.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-other-work-payment-year-reference.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-other-work-residual-probe.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-p0-conformance-checkpoint.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-prefill.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-preparation-evidence.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-preparation-proposals.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-private-proposal-integration.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-probe-cli.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-probe-details.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-proposal-architecture-checkpoint.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-proposal-consumer-integration.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-proposal-discovery-audit.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-proposal-engine-integration.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-residual-blocker-audit.test.mjs": {
+    "tier": "extended",
+    "evidence": "characterization",
+    "note": "Includes previously frozen implementation observations; parity is not external correctness."
+  },
+  "pdf-result-qualifications.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-review.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-source-records.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-special-minimum.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-whole-career-composition.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-workflow-markup.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pension.test.mjs": {
+    "tier": "fast",
+    "evidence": "mixed-external-reference",
+    "note": "Includes external reference checkpoints or recorded observations; other assertions may be local. See ORACLE-TESTING and LEGAL-EVIDENCE."
+  },
+  "service-earnings-consistency.test.mjs": {
+    "tier": "fast",
+    "evidence": "synthetic-regression",
+    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  }
+}

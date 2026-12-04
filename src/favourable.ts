@@ -1,5 +1,5 @@
-import {prepareActualPensionHistory, pensionAmount, type PensionInput,type PensionRow} from './pension.js';
-import {factorThousandths} from './valorisation-2026.js';
+import {prepareActualPensionHistory, pensionAmountForAward, type PensionInput,type PensionRow} from './pension.js';
+import { awardRules } from './award-rules.js';
 import {roundProduct} from './rounding.js';
 import {yearDays} from './historical.js';
 import {netIsolatedBenefit, netAssumedBenefit, netAssumedMixedBenefit, type IsolatedBenefitInput} from './benefit-netting.js';
@@ -67,6 +67,7 @@ function compareAlternatives(common:CommonInput,alternatives:readonly BenefitYea
   // Net the common rows without requiring the incomplete history to satisfy
   // the coverage test. Both complete branches must satisfy it independently.
   const base=prepareActualPensionHistory(common);
+  const rules=awardRules(Number(common.start.slice(0,4)));
   // For a mixed year the complete excluded baseline contains that year's wages.
   // Validate and remove that annual total before inserting either replacement;
   // coverage is established on the full baseline, not just unrelated years.
@@ -80,7 +81,7 @@ function compareAlternatives(common:CommonInput,alternatives:readonly BenefitYea
   function alternative(key:'included'|'excluded') {
     const annual=alternatives.flatMap(row=>{
       const value=row[key]; if(value===null)return [];
-      const factor=factorThousandths(row.year);
+      const factor=rules.factorThousandths(row.year);
       return [{year:row.year,...value,factorThousandths:factor,valorised:roundProduct(value.net,factor,1000)}];
     }).sort((a,b)=>a.year-b.year);
     const total=annual.reduce((sum,r)=>sum+r.valorised,commonTotal),days=annual.reduce((sum,r)=>sum+r.days,commonDays);
@@ -88,7 +89,7 @@ function compareAlternatives(common:CommonInput,alternatives:readonly BenefitYea
     if(days<base.requiredDays)throw new RangeError('Insufficient earnings coverage in alternative');
     // Same recognised service duration in both branches. Pension minima, delay,
     // degression and final rounding are evaluated independently.
-    return {annual,total,days,...pensionAmount(total,days,common.amountServiceDays,common.pensionType,common.delayDays,common.serviceDays)};
+    return {annual,total,days,...pensionAmountForAward(rules.year,total,days,common.amountServiceDays,common.pensionType,common.delayDays,common.serviceDays)};
   }
   const included=alternative('included'),excluded=alternative('excluded');
   const preferred=included.final>excluded.final?'included':included.final<excluded.final?'excluded':'tie';

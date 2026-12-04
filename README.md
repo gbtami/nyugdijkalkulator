@@ -22,7 +22,7 @@ A tesztprogram nincs digitálisan aláírva; a Windows biztonsági figyelmeztet�
 
 ## Futtatás forráskódból (fejlesztőknek)
 
-Szükséges: Git, Node.js (legalább 22.13; a 24-es LTS ajánlott), npm és Python 3.
+Szükséges: Git, Node.js (legalább 22.13; a 24-es LTS ajánlott), npm.
 
 Terminálban (Linux/macOS; Windows alatt a Git és a szükséges programok telepítése után):
 
@@ -37,12 +37,7 @@ Nyissa meg a böngészőben: <http://127.0.0.1:8000/>.
 
 **Ez nem egy internetes weboldal címe.** A `127.0.0.1` cím mindig a saját számítógépét jelöli. Bár a program a böngészőben jelenik meg, helyben fut, és az adatai feldolgozásához nem használja az internetet. A telepítéshez és a frissítéshez szükség van internetkapcsolatra, a számításhoz nem.
 
-Ha Windows alatt a `python3` parancs nem érhető el, a `npm run dev` helyett a következő két parancs használható:
-
-```sh
-npm run build
-py -3 -m http.server 8000 --bind 127.0.0.1 --directory dist
-```
+A helyi fejlesztői szerver Node.js-t használ, a standalone kiadással azonos tartalombiztonsági házirenddel (CSP).
 
 A szerver leállítása: `Ctrl+C` a terminálban. Frissítéshez a tároló könyvtárában futtassa a `git pull`, `npm ci`, majd `npm run dev` parancsokat.
 
