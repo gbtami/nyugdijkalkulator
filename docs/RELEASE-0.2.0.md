@@ -64,7 +64,10 @@ For private self-directed trials only, repeat the four-document practical
 coverage check locally at the same commencement date. Run the existing
 amount-free `--coverage-audit` individually per PDF; the research paths have
 separate diagnostics. Verify the immediate browser preview and, separately, any later-earnings acceptance,
-not just CLI feasibility. Do not copy financial outputs, filenames,
+not just CLI feasibility. Verify that the 2026 recalculation action is
+visible immediately after the wage rows, that the 2027 forecast is separate,
+and that entering a month beyond the 2026 cutoff disables only the 2026 action
+with a visible explanation. Do not copy financial outputs, filenames,
 screenshots or authentic record details into the repository or release notes.
 The ordinary-estimate blocker on a research-only path is expected.
 

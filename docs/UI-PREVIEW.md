@@ -219,3 +219,14 @@ Shorten the ordinary workflow copy; retain technical scope and audit details
 on demand. Renderer tests check the primary amount against the scenario engine,
 closed comparisons, the explicit growth assumptions and visible warnings.
 Real-browser layout and accessibility verification remains outstanding.
+
+## Phase 389: visible later-earnings recalculation
+
+In the result-first user interface, supersede Phase 160's collapsed 2026 action: place the 2026 recalculation
+button, cutoff explanation and result immediately after the wage rows and
+add-row action. Keep the separately labelled 2027 forecast below it. Neither
+action requires expanding a details element. Preserve the supported month
+window, explicit scoped historical acceptance, cutoff disabling, independent
+result invalidation and all result qualifications. No engine or release-gate
+changes.
+The legacy developer renderer retains its frozen layout for parity tests.

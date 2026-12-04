@@ -344,3 +344,43 @@ test('result-first upload withholds genuinely unsupported and structurally inval
     assert.ok(!previewFind(view,n=>n.className==='pdf-preview-continuation'));
   }
 });
+
+// Phase 389: exercise the exact public-facing continuation after consent.
+test('accepted conditional preview shows a visible 2026 calculation action after the wage rows',async()=>{
+ const {renderResultFirst,visiblePreviewNodes}=await import('./pdf-estimate-fixtures.mjs');
+ const r=get(mixed1998History()),view=await renderResultFirst(r);
+ const continuation=previewFind(view,n=>n.className==='pdf-preview-continuation');
+ const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+ try {
+  previewFind(continuation,n=>n.tag==='button').click();
+  const panel=previewFind(view.replacement,n=>n.className==='pdf-recent-employment');
+  const visible=visiblePreviewNodes(panel),action=visible.find(n=>n.tag==='button'&&n.textContent==='Újraszámítás a megadott bérekkel (2026)');
+  const row=previewFind(panel,n=>n.className==='pdf-recent-row'),inputs=row.children.filter(n=>n.tag==='label').map(n=>n.children[0]);
+  assert.ok(action);assert.ok(visible.indexOf(action)>visible.indexOf(row));assert.equal(action.disabled,false);
+  inputs[2].value='420000';inputs[2].oninput();action.click();
+  const expected=estimateSupplementedPdf(r,[recentPeriod(inputs[0].value,inputs[1].value)],mixed1998Confirmation(r));
+  const result=previewFind(panel,n=>n.className==='pdf-recent-test');
+  assert.equal(visiblePreviewNodes(result).find(n=>n.className==='amount').textContent,`${new Intl.NumberFormat('hu-HU').format(expected.result.simplified.final)} Ft`);
+  inputs[2].oninput();assert.ok(!visiblePreviewNodes(result).some(n=>n.className==='amount'));
+  assert.equal(estimatePdfComparison(r).status,'unavailable');
+ } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+test('result-first planning keeps both actions visible, with 2026 first and the existing cutoff',async()=>{
+ const {renderResultFirst,visiblePreviewNodes}=await import('./pdf-estimate-fixtures.mjs');
+ const view=await renderResultFirst(normal()),panel=previewFind(view,n=>n.className==='pdf-recent-employment');
+ const testSection=previewFind(panel,n=>n.className==='pdf-recent-test'),forecast=previewFind(panel,n=>n.className==='pdf-retirement-forecast');
+ const compare=previewFind(testSection,n=>n.tag==='button'),action=previewFind(forecast,n=>n.tag==='button');
+ assert.equal(testSection.tag,'section');assert.ok(panel.children.indexOf(testSection)<panel.children.indexOf(forecast));
+ assert.equal(compare.className,'primary');assert.ok(visiblePreviewNodes(panel).includes(compare));assert.ok(visiblePreviewNodes(panel).includes(action));
+ const row=previewFind(panel,n=>n.className==='pdf-recent-row'),inputs=row.children.filter(n=>n.tag==='label').map(n=>n.children[0]);
+ assert.equal(compare.disabled,false);inputs[1].value='2026-12';inputs[1].oninput();assert.equal(compare.disabled,true);
+ assert.match(previewText(testSection),/csak 2026-11-ig/);assert.notEqual(action.disabled,true);
+ inputs[2].value='420000';const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+ try {
+  action.click();assert.match(previewText(forecast),/Egyszerűsített előrejelzés/);
+  compare.click();assert.ok(!visiblePreviewNodes(testSection).some(n=>n.className==='amount'));
+  inputs[1].value='2026-11';inputs[1].oninput();assert.equal(compare.disabled,false);assert.doesNotMatch(previewText(forecast),/Egyszerűsített előrejelzés/);
+  compare.click();assert.ok(visiblePreviewNodes(testSection).some(n=>n.className==='amount'));
+ } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

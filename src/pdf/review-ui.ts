@@ -751,7 +751,7 @@ export function renderBaseline(review:RegistryReview,confirmedComponents:readonl
       const next=el('details');next.className='pdf-preview-continuation';next.append(el('summary','A PDF utáni keresetek megadása'),el('p','A további számításhoz fogadja el az itt ismertetett történeti feltételezéseket. Az előnézet megtekintése önmagában nem jelent elfogadást.'));
       const items=el('ul');for(const text of previewDisclosures)items.append(el('li',text));for(const a of estimate.assumptions)items.append(el('li',assumptionText(a)));
       const assumptions=el('details');assumptions.append(el('summary','Alkalmazott feltételezések'),items);next.append(assumptions,button('Feltételezések elfogadása és a későbbi bérek megadása',()=>showScenario(confirmedComponents.map(s=>confirmPreparationAssumption(review,s)))));section.append(next);
-    } else if(window)section.append(renderRecentEmployment(review,acceptance,window,estimate.result));
+    } else if(window)section.append(renderRecentEmployment(review,acceptance,window,estimate.result,resultFirst));
   }
   if(scenarioActions.childElementCount&&!hypothetical&&!resultFirst) {
     scenarioTools.append(scenarioActions);
@@ -911,7 +911,7 @@ const stateLabels:Record<YearStatus,string>={
   imported:'Átvéve és ellenőrizve', manual:'Kézzel ellenőrizve', 'no-earnings':'Kereset nélküli évként ellenőrizve', partial:'Részleges javaslat átvéve', 'simplified-manual':'Részleges kézi adat elfogadva', omitted:'Kihagyva a hiányos tesztszámításból',
 };
 /** Separate in-memory scenario; never changes the PDF-only audit or export. */
-function renderRecentEmployment(review:RegistryReview,years:PreparationAcceptance,window:{from:string;to:string},baseline:ReturnType<typeof estimateSupplementedPdf>['result']):HTMLElement {
+function renderRecentEmployment(review:RegistryReview,years:PreparationAcceptance,window:{from:string;to:string},baseline:ReturnType<typeof estimateSupplementedPdf>['result'],resultFirst:boolean):HTMLElement {
   const panel=el('section');panel.className='pdf-recent-employment';
   const forecastWindow=review.coverage&&forecastEmploymentWindow(review.coverage.end);
   panel.append(el('h3','3. A PDF utáni keresetek megadása'),
@@ -926,7 +926,8 @@ function renderRecentEmployment(review:RegistryReview,years:PreparationAcceptanc
   type Entry={node:HTMLElement;from:HTMLInputElement;to:HTMLInputElement;gross:HTMLInputElement;hours:HTMLInputElement};
   const entries:Entry[]=[];
   const testHint=el('p');testHint.className='muted';testHint.setAttribute('role','status');
-  const testAction=button('Kiegészített tesztszámítás',()=>apply());
+  const testAction=button(resultFirst?'Újraszámítás a megadott bérekkel (2026)':'Kiegészített tesztszámítás',()=>apply());
+  if(resultFirst)testAction.className='primary';
   const updateTestAvailability=()=>{
     const beyond=entries.some(e=>e.from.value>window.to||e.to.value>window.to);
     testAction.disabled=beyond;
@@ -982,9 +983,12 @@ function renderRecentEmployment(review:RegistryReview,years:PreparationAcceptanc
     }
   };
   const actions=el('div');actions.className='pdf-scenario-actions';actions.append(button('Új béridőszak',add));
-  const testDetails=el('details');testDetails.className='pdf-recent-test';testDetails.open=!forecastWindow;
-  testDetails.append(el('summary','2026. évi összehasonlító teszt (nem előrejelzés)'),testHint,testAction,result);
+  const legacyDetails=resultFirst?undefined:el('details');
+  const testSection=legacyDetails??el('section');testSection.className='pdf-recent-test';
+  if(legacyDetails){legacyDetails.open=!forecastWindow;legacyDetails.append(el('summary','2026. évi összehasonlító teszt (nem előrejelzés)'));}
+  testSection.append(testHint,testAction,result);
   add();panel.append(rows,actions);
+  if(resultFirst)panel.append(testSection);
   if(forecastWindow) {
     const forecast=el('section');forecast.className='pdf-retirement-forecast';
     forecast.append(el('h3','4. Tervezett nyugdíj 2027-ben – feltételes előrejelzés'),
@@ -1031,7 +1035,7 @@ function renderRecentEmployment(review:RegistryReview,years:PreparationAcceptanc
       } catch(error) {const message=el('p',error instanceof RangeError?error.message:'Az előrejelzés nem végezhető el.');message.className='pdf-blocked-heading';message.setAttribute('role','alert');forecastResult.append(message);}
     });forecastAction.className='primary';forecast.append(forecastAction,forecastResult);panel.append(forecast);
   }
-  panel.append(testDetails);
+  if(!resultFirst)panel.append(testSection);
   return panel;
 }
 

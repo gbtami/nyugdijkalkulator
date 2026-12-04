@@ -662,9 +662,10 @@ button.help-button:hover { background: #dcece2; }
 .pdf-forecast-breakdown dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .pdf-forecast-breakdown dt:last-of-type, .pdf-forecast-breakdown dd:last-of-type { font-weight: bold; border-top: 1px solid var(--line); padding-top: .5rem; }
 
-/* Phase 160: distinguish the primary forecast from the optional 2026 test. */
+/* Phase 389: both calculation actions remain visible, with 2026 first. */
 .pdf-recent-test { border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: .75rem; }
 .pdf-recent-test[open] > summary { margin-bottom: .75rem; }
+.pdf-recent-test .primary { max-width: 100%; white-space: normal; }
 .pdf-forecast-range { background: #e6f0ea; border-radius: .4rem; padding: .7rem .9rem; font-weight: 650; }
 .pdf-forecast-sensitivity table { min-width: 35rem; }
 .pdf-recent-row label { display: grid; gap: .25rem; min-width: 0; }
@@ -676,7 +677,7 @@ button.help-button:hover { background: #dcece2; }
   .pdf-baseline, .pdf-recent-employment { padding: .8rem; }
   .pdf-recent-row { grid-template-columns: repeat(2,minmax(0,1fr)); padding: .75rem; border: 1px solid var(--line); border-radius: .4rem; }
   .pdf-recent-row button { grid-column: 1 / -1; }
-  .pdf-retirement-forecast .primary, .pdf-scenario-primary { width: 100%; }
+  .pdf-retirement-forecast .primary, .pdf-recent-test .primary, .pdf-scenario-primary { width: 100%; }
   .pdf-forecast-breakdown dl { grid-template-columns: minmax(0,1fr); gap: .2rem; }
   .pdf-forecast-breakdown dd { text-align: left; margin-bottom: .5rem; }
   .pdf-forecast-breakdown dd:last-of-type { border: 0; padding-top: 0; }
