@@ -2,6 +2,7 @@
 """Experimental local de-identification preview; not an anonymity guarantee."""
 import argparse
 from collections import Counter
+from contextlib import contextmanager
 import unicodedata
 import hashlib
 import json
@@ -12,6 +13,7 @@ import subprocess
 import shutil
 import tempfile
 import sys
+import time
 import traceback
 
 try:
@@ -508,6 +510,17 @@ def debug_helper(stderr):
             print(f'[debug]   pdf-deidentify.mjs:{frame[1]}:{frame[2]}', file=sys.stderr)
 
 
+def windows_reader(name, relative_paths):
+    """Find a named executable in standard installations, then on PATH."""
+    for variable, relative in relative_paths:
+        base = os.environ.get(variable)
+        if base:
+            candidate = Path(base) / relative / name
+            if candidate.is_absolute() and candidate.is_file():
+                return str(candidate)
+    return shutil.which(name)
+
+
 def preview_command(preview, viewer=None):
     """Select a local reader without using a generic desktop URL handler."""
     if viewer:
@@ -523,9 +536,13 @@ def preview_command(preview, viewer=None):
     elif sys.platform == 'darwin':
         return ['/usr/bin/open', '-a', 'Preview', str(preview)]
     elif sys.platform == 'win32':
-        executable = shutil.which('SumatraPDF.exe')
+        roots = ('LOCALAPPDATA', 'ProgramW6432', 'ProgramFiles', 'ProgramFiles(x86)')
+        executable = windows_reader('SumatraPDF.exe', [(root, 'SumatraPDF') for root in roots])
         if executable:
             return [executable, str(preview)]
+        executable = windows_reader('msedge.exe', [(root, Path('Microsoft') / 'Edge' / 'Application') for root in roots])
+        if executable:
+            return [executable, '--inprivate', '--no-first-run', str(preview)]
     return None
 
 
@@ -539,6 +556,8 @@ def open_preview(preview, viewer=None):
         command = preview_command(preview, viewer)
         if command is None:
             return False
+        if sys.platform == 'win32' and Path(command[0]).name.lower() == 'msedge.exe':
+            print('A Microsoft Edge nem garantáltan offline. Személyes adatok esetén az előnézetet csak leválasztott internetkapcsolattal használja; ne használjon online PDF-funkciókat.', flush=True)
         process = subprocess.Popen(command, stdin=subprocess.DEVNULL,
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
@@ -547,6 +566,33 @@ def open_preview(preview, viewer=None):
             return True
     except OSError:
         return False
+
+
+@contextmanager
+def preview_directory():
+    """Remove the sensitive temporary copy before publishing any output.
+
+    Windows viewers or scanners can briefly retain file handles after closing.
+    Retry without killing applications or silently ignoring cleanup failures.
+    """
+    directory = Path(tempfile.mkdtemp(prefix='nyugdij-preview-'))
+    try:
+        yield directory
+    finally:
+        for attempt in range(5):
+            try:
+                shutil.rmtree(directory)
+                break
+            except OSError as error:
+                if isinstance(error, FileNotFoundError) and not directory.exists():
+                    break
+                if isinstance(error, (PermissionError, FileNotFoundError)) and attempt < 4:
+                    time.sleep(.25)
+                    continue
+                print('Az átmeneti előnézet törlése nem sikerült. Zárja be a PDF-olvasót, majd törölje kézzel ezt a mappát:')
+                print(directory, flush=True)
+                print('Nem készült végleges másolat.')
+                raise
 
 
 def main():
@@ -595,8 +641,8 @@ def main():
             return 1
         stage = progress('táblázatok ellenőrzése', announce=True)
         plan = json.loads(helper('plan', source, debug=args.debug, raw_debug=args.debug_raw))
-        with tempfile.TemporaryDirectory(prefix='nyugdij-preview-') as tmp:
-            preview = Path(tmp) / 'preview.pdf'
+        with preview_directory() as tmp:
+            preview = tmp / 'preview.pdf'
             stage = progress('végleges kitakarás')
             unknown_headers = redact(source, plan, preview, show_progress=show_progress)
             del plan
@@ -633,19 +679,21 @@ def main():
             stage = progress('jóváhagyás')
             if input('Csak az összes oldal ellenőrzése után írja be: JÓVÁHAGYOM (más válasz: megszakítás): ').strip() != 'JÓVÁHAGYOM':
                 print('Megszakítva. Nem készült végleges másolat.')
+                stage = progress('előnézet törlése')
                 return 0
             if hashlib.sha256(preview.read_bytes()).digest() != digest:
                 raise ValueError('preview changed')
-            stage = progress('mentés')
-            # Never overwrite an existing file, including the original.
-            fd = os.open(output, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-            try:
-                with os.fdopen(fd, 'wb') as f:
-                    f.write(checked)
-            except BaseException:
-                output.unlink(missing_ok=True)
-                raise
-            print('A jóváhagyott helyi tesztmásolat elkészült. Megosztása nem automatikus.')
+            stage = progress('előnézet törlése')
+        stage = progress('mentés')
+        # Never overwrite an existing file, including the original.
+        fd = os.open(output, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        try:
+            with os.fdopen(fd, 'wb') as f:
+                f.write(checked)
+        except BaseException:
+            output.unlink(missing_ok=True)
+            raise
+        print('A jóváhagyott helyi tesztmásolat elkészült. Megosztása nem automatikus.')
         return 0
     except subprocess.CalledProcessError as e:
         # Only the helper's fixed, allowlisted diagnostic is displayed. Other

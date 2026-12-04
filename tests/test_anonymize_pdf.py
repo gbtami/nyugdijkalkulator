@@ -572,6 +572,101 @@ class AnonymizeTests(unittest.TestCase):
             which.return_value = '/local/trusted-reader'
             self.assertEqual(anonymizer.preview_command(preview, 'trusted-reader'), ['/local/trusted-reader', str(preview)])
 
+    def test_windows_viewer_priority_and_standard_installations(self):
+        anonymizer = load_anonymizer()
+        preview = self.directory / 'preview with spaces.pdf'
+        local = self.directory / 'Local AppData'
+        programs = self.directory / 'Program Files (x86)'
+        sumatra = local / 'SumatraPDF' / 'SumatraPDF.exe'
+        edge = programs / 'Microsoft' / 'Edge' / 'Application' / 'msedge.exe'
+        for executable in (sumatra, edge):
+            executable.parent.mkdir(parents=True)
+            executable.touch()
+        with (
+            patch.object(sys, 'platform', 'win32'),
+            patch.dict(os.environ, {'LOCALAPPDATA': str(local), 'ProgramFiles(x86)': str(programs)}, clear=True),
+            patch.object(anonymizer.shutil, 'which', side_effect=lambda name: '/local/custom.exe' if name == 'custom.exe' else None),
+        ):
+            self.assertEqual(anonymizer.preview_command(preview, 'custom.exe'), ['/local/custom.exe', str(preview)])
+            self.assertIsNone(anonymizer.preview_command(preview, 'missing.exe'))
+            self.assertEqual(anonymizer.preview_command(preview), [str(sumatra), str(preview)])
+            sumatra.unlink()
+            self.assertEqual(anonymizer.preview_command(preview), [str(edge), '--inprivate', '--no-first-run', str(preview)])
+            edge.unlink()
+            self.assertIsNone(anonymizer.preview_command(preview))
+
+    def test_windows_edge_path_fallback_and_local_launch(self):
+        anonymizer = load_anonymizer()
+        preview = self.directory / 'preview with spaces.pdf'
+        edge = str(self.directory / 'msedge.exe')
+        output = StringIO()
+        with (
+            patch.object(sys, 'platform', 'win32'),
+            patch.dict(os.environ, {}, clear=True),
+            patch.object(anonymizer.shutil, 'which', side_effect=lambda name: edge if name == 'msedge.exe' else None),
+            patch.object(subprocess, 'Popen') as popen,
+            redirect_stdout(output),
+        ):
+            popen.return_value.wait.side_effect = subprocess.TimeoutExpired('msedge', .5)
+            self.assertTrue(anonymizer.open_preview(preview))
+            popen.assert_called_once_with([edge, '--inprivate', '--no-first-run', str(preview)], stdin=subprocess.DEVNULL,
+                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self.assertIn('nem garantáltan offline', output.getvalue())
+            popen.side_effect = OSError('private path')
+            self.assertFalse(anonymizer.open_preview(preview))
+
+    def test_preview_cleanup_retries_transient_file_lock(self):
+        anonymizer = load_anonymizer()
+        remove = anonymizer.shutil.rmtree
+        attempts = []
+
+        def cleanup(path):
+            attempts.append(path)
+            if len(attempts) == 1:
+                raise PermissionError('locked')
+            remove(path)
+
+        with (
+            patch.object(anonymizer.shutil, 'rmtree', side_effect=cleanup),
+            patch.object(anonymizer.time, 'sleep') as sleep,
+        ):
+            with anonymizer.preview_directory() as directory:
+                self.addCleanup(remove, directory, ignore_errors=True)
+                (directory / 'preview.pdf').write_bytes(b'invented')
+            self.assertFalse(directory.exists())
+            self.assertEqual(len(attempts), 2)
+            sleep.assert_called_once_with(.25)
+
+    def test_persistent_preview_lock_prevents_publishing_and_reports_cleanup(self):
+        self.generate()
+        anonymizer = load_anonymizer()
+        original = self.source.read_bytes()
+        opened = []
+        remove = anonymizer.shutil.rmtree
+        output = StringIO()
+
+        def launch(path, viewer):
+            opened.append(path)
+            self.addCleanup(remove, path.parent)
+            return True
+
+        with (
+            patch.object(sys, 'argv', ['anonymize-pdf.py', str(self.source), str(self.output)]),
+            patch.object(sys.stdin, 'isatty', return_value=True),
+            patch.object(anonymizer, 'open_preview', side_effect=launch),
+            patch.object(anonymizer.shutil, 'rmtree', side_effect=PermissionError('locked')) as cleanup,
+            patch.object(anonymizer.time, 'sleep'),
+            patch('builtins.input', return_value='JÓVÁHAGYOM'),
+            redirect_stdout(output),
+        ):
+            self.assertEqual(anonymizer.main(), 1)
+        self.assertEqual(cleanup.call_count, 5)
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.source.read_bytes(), original)
+        self.assertTrue(opened[0].is_file())
+        self.assertIn('törölje kézzel ezt a mappát', output.getvalue())
+        self.assertIn(str(opened[0].parent), output.getvalue())
+
     def test_terminal_progress_precedes_review(self):
         self.generate(sensitive=True)
         anonymizer = load_anonymizer()

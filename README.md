@@ -67,7 +67,9 @@ munkáltatói oszlop adatait, miközben megtartja az eredeti táblázatok minden
 fejlécét és a többi oszlop adatait. A korábbi fejlécszótárban nem szereplő
 szavakat külön felsorolja; ezeket nem törli.
 A mentés előtt a program megkísérli megnyitni a helyi PDF-előnézetet egy ismert
-PDF-olvasóban. Ha ez nem sikerül, a kiírt útvonalon nyissa meg kézzel, vagy adja
+PDF-olvasóban (Windows alatt SumatraPDF, ennek hiányában Microsoft Edge).
+Személyes adatok ellenőrzése előtt válassza le az internetkapcsolatot.
+Ha az automatikus megnyitás nem sikerül, a kiírt útvonalon nyissa meg kézzel, vagy adja
 meg a megbízható helyi olvasót a `--viewer` kapcsolóval. Csak az összes oldal
 ellenőrzése után hagyja jóvá. A keresetek
 és dátumok továbbra is személyes adatnak minősülhetnek; az eredmény nem garantáltan

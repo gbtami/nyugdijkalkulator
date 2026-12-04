@@ -37,8 +37,12 @@ error and is enabled only for terminals.
 In an interactive terminal the tool attempts to open the verified temporary
 PDF in a recognized local reader before asking for approval. On Linux it looks
 for Evince, Papers, Okular, Atril, Xreader, qpdfview or MuPDF in a graphical
-session; on macOS it requests Preview, and on Windows it looks for SumatraPDF
-on PATH. It does not use a generic browser/URL opener. If the reader is missing,
+session; on macOS it requests Preview. On Windows it prefers SumatraPDF,
+then Microsoft Edge (InPrivate, with the local PDF path). It checks standard
+per-user and system installation directories as well as PATH. Edge is a
+convenience fallback, not an offline/privacy guarantee: disconnect from the
+internet first and do not use online PDF features. A dedicated local reader
+is preferable. It does not use a generic browser/URL opener. If the reader is missing,
 fails to launch, or the window is not visible, open the printed temporary path
 manually in a trusted **local offline** PDF reader while the command is waiting.
 To select your own trusted offline executable, pass `--viewer /path/to/reader`;
@@ -50,8 +54,11 @@ including wrapped cells and continuation rows. Check names, case numbers, TAJ,
 addresses, employers and any other identifying text. Close the reader. Type
 `JÓVÁHAGYOM` to save the exact verified preview bytes, or enter anything else
 (or Ctrl+C) to cancel. The destination must not already exist. The temporary
-folder is removed on normal exit; abnormal termination, OS caches and backups
-are not secure-erasure mechanisms. Do not share the preview or output under
+folder must be removed before the approved output is written. If a reader
+or scanner temporarily locks a file, removal is retried briefly. If cleanup
+still fails, no final copy is written, the command returns an error, and it
+prints the folder to remove manually after closing the reader. Abnormal
+termination, OS caches and backups are not secure-erasure mechanisms. Do not share the preview or output under
 current project policy. See PRIVACY.md for conditions before any collection.
 
 ## What is actually preserved
