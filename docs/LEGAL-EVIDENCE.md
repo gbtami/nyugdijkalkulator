@@ -1433,3 +1433,11 @@ legal classification is promoted. The changes preserve the existing legal
 input boundaries; they improve structural validation, actual-day consistency
 and evidence disclosure. The applicable award-date review uses the Tny.
 2026-09-27 text and Vhr. 2026-07-01 text and the reviewed earlier 2026 versions.
+
+Phase 390 (D, supplementary conditional scenario): separate hours-adjusted
+part-time wage plausibility from the monthly contribution-base guard for
+2025–2026 complete months. Reuse the dated Phase 156 sources, Tny §§22,39,
+Vhr §§15,56, Tbj §27(2)–(3), MW-01 and SRV-01/03. No changed statutory
+parameters or legal interpretation; the assumed gross-as-base scenario is
+explicitly qualified for affected months. The 30% floor and eight-hour
+minimum remain blocking. See ESTIMATION-MODES phase 390. No release change.

@@ -1203,3 +1203,20 @@ translation to new assumptions. The private year-only comparison helper
 cannot select this alternative, and composed mandate export to MÁK remains
 unsupported. Existing recognised concurrent baseline paths and the separate
 legacy EKHO alternative are unaffected. See LEGACY-RETIREMENT Phase 292.
+
+## Phase 390 — supplementary part-time wage plausibility
+
+For the Phase 156 ordinary complete-month scenario (2025–2026 earnings,
+2026 test award or separately labelled 2027 forecast), the 1–7 hour wage
+below the hours-prorated general minimum is now a warning rather than a
+blocker. The entered gross remains explicitly assumed to be the entire
+actual pension contribution base. Affected months travel with the result
+qualifications in both paths; changing the input invalidates the results.
+This is not a determination that the wage is lawful or that the actual
+contribution base equals gross. Retain the monthly 30% contribution-floor
+screen, the eight-hour ordinary full-time minimum guard and all original
+scope restrictions. Reuse MW-01, ORD-01/06 and SRV-01/03; no new rate,
+contribution-floor synthesis, or proportional-service formula. Annual
+entitlement and earning days remain unreduced, while amount-specific service
+uses the existing annual relationship calculation under Tny §39 and Vhr §56.
+No evidence promotion, independent authority validation or release approval.

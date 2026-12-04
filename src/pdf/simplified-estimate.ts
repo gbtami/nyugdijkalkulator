@@ -666,6 +666,8 @@ export interface PdfResultQualifications {
   readonly history: 'reported-history-only'|'reported-history-with-supplement';
   /** A reconciliation interval does not establish that earlier service is absent. */
   readonly earlierHistory: 'not-established';
+  /** Explicit supplementary wage-as-base hypothesis below the part-time wage reference. */
+  readonly partTimeBelowMinimumMonths?: readonly string[];
   /** Calendar days after the statement not covered by the scenario; null when
    * only a prepared input (without a statement) is available. Not lost service. */
   readonly uncoveredAfterStatementDays: number|null;
@@ -975,7 +977,8 @@ export function estimateSupplementedPdf(review:RegistryReview,periods:readonly R
   const extraPlan:DetailedYearPlan[]=supplement.annual.map(a=>({year:a.row.year,status:'simplified',reason:'Megadott, teljes havi munkabér; az általános levonást mindkét változatban használjuk.'}));
   const estimate=qualifyEstimate(estimatePreparedPdf({...preparation,input:supplement.input},true,extraPlan),'reported-history-with-supplement',supplement.uncoveredDays);
   if(estimate.status!=='calculated')throw new RangeError('A kiegészített tesztszámítás nem ad érvényes eredményt.');
-  return {supplement,result:estimate.result,qualifications:estimate.qualifications};
+  return {supplement,result:estimate.result,qualifications:{...estimate.qualifications,
+    ...(supplement.partTimeBelowMinimumMonths?{partTimeBelowMinimumMonths:supplement.partTimeBelowMinimumMonths}:{})}};
 }
 
 /** Separate hypothetical 2027 scenario using validated 2026 historical traces.
@@ -1007,7 +1010,8 @@ function preparePdfForecast(review:RegistryReview,periods:readonly RecentEmploym
     }
     const qualified=qualifyEstimate(estimate,'reported-history-with-supplement',supplement.uncoveredDays);
     if(qualified.status!=='calculated')throw new RangeError('Forecast qualifications unavailable');
-    return {simplified,detailed,supplement,qualifications:qualified.qualifications};
+    return {simplified,detailed,supplement,qualifications:{...qualified.qualifications,
+      ...(supplement.partTimeBelowMinimumMonths?{partTimeBelowMinimumMonths:supplement.partTimeBelowMinimumMonths}:{})}};
   };
   return {projectScenario,baseline:estimate.result.simplified,input:preparation.input};
 }

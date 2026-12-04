@@ -198,6 +198,8 @@ function renderResultQualifications(q:PdfResultQualifications,mode:'simplified'|
     'known-earnings-only':`Hiányos kereseti adatok (${q.missingEarningsYears.join(', ')}): csak az ismert keresetekkel végzett kutatási számítás, nem teljes nyugdíjbecslés. A hiányzó kereset nem nulla.`,
     'deferred-favourable-calculation':`Kedvezőbb ellátásszámítás ebben a változatban nem történt (${q.benefitYears.join(', ')}); a kedvezőbb beszámítás nem eldöntött.`,
   };
+  const lowWageWarning=q.partTimeBelowMinimumMonths?.length?`A megadott havi bér a munkaidővel arányos minimálbér alatt van (${q.partTimeBelowMinimumMonths.join(', ')}). A számítás feltételezi, hogy a megadott bér a teljes tényleges járulékalap. Ha ez eltér, a nyugdíj összege is eltérhet.`:undefined;
+  if(lowWageWarning){const warning=el('p',lowWageWarning);warning.className='notice';panel.append(warning);}
   if(compact) {
     // Keep material qualifications visible, while moving their full wording
     // (including special-case exclusions) into a closed disclosure.

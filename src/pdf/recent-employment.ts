@@ -45,6 +45,7 @@ function prepareEmployment(input:PensionInput,coverageEnd:string,periods:readonl
   if(!window||!periods.length||periods.length>24)throw new RangeError('Nincs megadható időszak vagy hiányzik a munkabér.');
   const ordered=periods.map(p=>({...p,first:monthIndex(p.from),last:monthIndex(p.to)})).sort((a,b)=>a.first-b.first);
   const totals=new Map<number,{first:number;last:number;gross:number}>();
+  const partTimeBelowMinimumMonths:string[]=[];
   for(const [index,p] of ordered.entries()) {
     if(p.first>p.last||p.first<monthIndex(window.from)||p.last>monthIndex(window.to))throw new RangeError('Az időszak a PDF utáni, kezdőnap előtti teljes hónapokra korlátozódik.');
     if(index&&p.first!==ordered[index-1]!.last+1)throw new RangeError('Egyetlen folyamatos munkaviszony adható meg, átfedés és köztes hiány nélkül.');
@@ -53,7 +54,11 @@ function prepareEmployment(input:PensionInput,coverageEnd:string,periods:readonl
       const year=Math.floor(i/12),minimum=minimumWage(monthDate(i));
       // Do not infer the employer-paid contribution floor or special wage
       // exceptions. Gross is explicitly assumed to be the entire pension base.
-      if(p.monthlyGross*10<minimum*3||p.monthlyGross*8<minimum*p.dailyHours)throw new RangeError('A havi bér a támogatott minimálbér-/járulékalap-határ alatt van; külön ellenőrzés szükséges.');
+      if(p.monthlyGross*10<minimum*3)throw new RangeError('A havi bér a minimális járulékalap (a minimálbér 30%-a) alatt van; a tényleges járulékalap külön ellenőrzése szükséges.');
+      if(p.dailyHours===8&&p.monthlyGross<minimum)throw new RangeError('A teljes munkaidős havi bér a minimálbér alatt van; külön ellenőrzés szükséges.');
+      // A part-time wage below its hours-adjusted minimum is a plausibility
+      // warning, not a reason to discard the explicitly assumed pension base.
+      if(p.dailyHours<8&&p.monthlyGross*8<minimum*p.dailyHours)partTimeBelowMinimumMonths.push(monthDate(i).slice(0,7));
       if(input.earnings.some(r=>r.year===year))throw new RangeError('A PDF-fel azonos kereseti év nem egészíthető ki.');
       const t=totals.get(year)??{first:i,last:i,gross:0};t.last=i;t.gross+=p.monthlyGross;totals.set(year,t);
     }
@@ -73,5 +78,6 @@ function prepareEmployment(input:PensionInput,coverageEnd:string,periods:readonl
   // Everything outside the one explicit employment relationship stays outside
   // the scenario; not proof of no earnings/service, never zero-filled rows.
   const uncoveredDays=(Date.parse(end)-Date.parse(coverageEnd))/DAY-1-addedServiceDays;
-  return {input:supplemented,annual,addedServiceDays,addedAmountDays,uncoveredDays};
+  return {input:supplemented,annual,addedServiceDays,addedAmountDays,uncoveredDays,
+    ...(partTimeBelowMinimumMonths.length?{partTimeBelowMinimumMonths}:{})};
 }

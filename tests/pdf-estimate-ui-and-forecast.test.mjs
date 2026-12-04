@@ -384,3 +384,52 @@ test('result-first planning keeps both actions visible, with 2026 first and the 
   compare.click();assert.ok(visiblePreviewNodes(testSection).some(n=>n.className==='amount'));
  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 390: a wage plausibility warning is distinct from a missing contribution base.
+test('part-time wage below hours-adjusted minimum remains a qualified pension scenario',async()=>{
+ const r=normal(),periods=[recentPeriod('2026-01','2026-11',150000,4)];
+ const {supplement:s,result,qualifications:q}=estimateSupplementedPdf(r,periods);
+ assert.equal(s.addedServiceDays,334);assert.equal(s.addedAmountDays,156);
+ assert.equal(s.annual[0].row.regular,1650000);assert.equal(result.simplified.annual.at(-1).days,334);
+ assert.equal(q.partTimeBelowMinimumMonths.length,11);assert.deepEqual(q.partTimeBelowMinimumMonths,s.partTimeBelowMinimumMonths);
+ assert.ok(q.simplified.includes('conditional-assumptions'));
+ const {forecastPdf2027}=await import('../dist/pdf/simplified-estimate.js');
+ const f=forecastPdf2027(r,periods,{start:'2027-01-01',growthTenths:100,extraServiceDays:0});
+ assert.deepEqual(f.qualifications.partTimeBelowMinimumMonths,q.partTimeBelowMinimumMonths);
+ assert.equal(f.supplement.addedAmountDays,156);
+});
+test('recent wage guards: monthly floor and full-time minimum remain blocking; warning boundaries are exact',()=>{
+ const r=careerThrough2024(),p=prepareSimplifiedPdf(r).input;
+ for(const [year,floor,half] of [[2025,87240,145400],[2026,96840,161400]]) {
+  const month=`${year}-01`,prepare=(gross,hours=4)=>prepareRecentEmployment(p,'2024-12-31',[recentPeriod(month,month,gross,hours)]);
+  assert.throws(()=>prepare(floor-1),/minimális járulékalap/);
+  assert.deepEqual(prepare(floor).partTimeBelowMinimumMonths,[month]);
+  assert.deepEqual(prepare(half-1).partTimeBelowMinimumMonths,[month]);
+  assert.equal(prepare(half).partTimeBelowMinimumMonths,undefined);
+  assert.throws(()=>prepare(half,8),/teljes munkaidős/);
+  assert.equal(prepare(half*2,8).partTimeBelowMinimumMonths,undefined);
+ }
+ assert.throws(()=>prepareRecentEmployment(p,'2024-12-31',[recentPeriod('2025-12','2026-01',90000,1)]),/minimális járulékalap/);
+});
+test('result-first later earnings displays the low part-time wage qualification for both calculation paths',async()=>{
+ const {renderResultFirst,visiblePreviewNodes}=await import('./pdf-estimate-fixtures.mjs');
+ const view=await renderResultFirst(normal()),panel=previewFind(view,n=>n.className==='pdf-recent-employment');
+ const row=previewFind(panel,n=>n.className==='pdf-recent-row'),inputs=row.children.filter(n=>n.tag==='label').map(n=>n.children[0]);
+ const section=previewFind(panel,n=>n.className==='pdf-recent-test'),forecast=previewFind(panel,n=>n.className==='pdf-retirement-forecast');
+ const calc=previewFind(section,n=>n.tag==='button'),project=previewFind(forecast,n=>n.tag==='button');
+ const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+ try {
+  inputs[2].value='150000';inputs[3].value='4';inputs[3].oninput();
+  for(const [action,target] of [[calc,section],[project,forecast]]) {
+   action.click();assert.ok(visiblePreviewNodes(target).some(n=>n.className==='amount'));
+   assert.ok(visiblePreviewNodes(target).some(n=>n.textContent.includes('a munkaidővel arányos minimálbér alatt van')));
+  }
+  inputs[2].value='96839';inputs[2].oninput();calc.click();
+  assert.ok(!visiblePreviewNodes(section).some(n=>n.className==='amount'));
+  assert.match(previewText(section),/minimális járulékalap/);
+  assert.ok(!visiblePreviewNodes(forecast).some(n=>n.className==='amount'));
+  inputs[2].value='161400';inputs[2].oninput();calc.click();
+  assert.ok(visiblePreviewNodes(section).some(n=>n.className==='amount'));
+  assert.doesNotMatch(previewText(section),/a munkaidővel arányos minimálbér alatt van/);
+ } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

@@ -321,3 +321,10 @@ ordinary preparation and structural guards, distinct research contracts,
 no selected research endpoint, and explicit scoped acceptance for supported
 later-earnings calculations. No release-gate change. Actual browser and
 privacy verification remain required.
+
+Phase 390 separates the supplementary part-time wage plausibility warning
+from the contribution-base guard. For ordinary complete months, 1–7 daily
+hours and gross at or above the monthly 30% floor can use the existing
+proportional amount-service calculation even below the hours-adjusted wage
+reference, with explicit result qualifications for both 2026 and the 2027
+forecast. Full-time and below-floor guards remain. No release-gate change.
