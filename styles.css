@@ -703,3 +703,23 @@ button.help-button:hover { background: #dcece2; }
 .pdf-other-work-research-offer h4, .pdf-other-work-research-result h4, .pdf-cooperative-research-offer h4, .pdf-cooperative-research-result h4 { margin-top: 0; }
 .pdf-other-work-research-result h5, .pdf-cooperative-research-result h5 { margin: 1rem 0 .4rem; font-size: 1rem; }
 .pdf-other-work-research-offer button, .pdf-cooperative-research-offer button { max-width: 100%; white-space: normal; }
+
+/* Phase 388: result-first local preview, with equally visible alternatives. */
+.pdf-result-first-comparison, .pdf-research-amounts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: .85rem;
+}
+.pdf-result-first-comparison .amount, .pdf-research-amounts .amount {
+  font-size: clamp(1.7rem, 3.4vw, 3.1rem);
+  overflow-wrap: anywhere;
+}
+.pdf-research-mode { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: .5rem; padding: 1rem; }
+.pdf-research-mode h5 { margin-top: 0; }
+.pdf-research-endpoints { display: grid; gap: .5rem; }
+.pdf-research-endpoints > div { min-width: 0; }
+.pdf-research-endpoints > div + div { border-top: 1px solid var(--line); padding-top: .5rem; }
+.pdf-research-endpoints p { margin: .25rem 0; }
+.pdf-preview-assumptions, .pdf-preview-continuation { border-top: 1px solid var(--line); padding-block: .5rem; margin-top: .75rem; }
+.pdf-preview-continuation button { max-width: 100%; white-space: normal; }
+.pdf-coverage-info p { margin: .4rem 0; }

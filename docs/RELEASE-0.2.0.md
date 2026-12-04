@@ -12,9 +12,10 @@ and MÁK comparisons are supporting evidence only.
   A 2027 statutory rule pack is not included.
 - Retain the P0 conformance fixes and frozen official observations; see
   [LEGAL-CONFORMANCE-P0-CHECKPOINT](LEGAL-CONFORMANCE-P0-CHECKPOINT.md).
-- Phase 364 presents alternative 2010/2011 payment-year allocations after
-  explicit local research acceptance. Phase 379 presents the agricultural
-  cooperative tested endpoints under the Phase 378 conditional contract.
+- Phase 364 implements alternative 2010/2011 payment-year allocations;
+  Phase 379 implements agricultural cooperative tested endpoints under
+  the Phase 378 conditional contract. Phase 388 displays both as immediate
+  local hypothetical previews, without treating display as consent.
   These are not ordinary supported estimates or legally established bounds.
 - Keep incomplete earnings, deferred favourable calculations, unknown
   divisor days and unsupported categories explicit. No legal evidence or
@@ -57,12 +58,12 @@ financial histories.
 | Persistence and reset | No cookies, local/session storage, IndexedDB or Cache Storage entries containing inputs; reset clears file, results, review and acceptance; reload/back navigation and cancelled imports do not expose old results. No secure-erasure claim. |
 | PDF rejection | Shifted numeric cell blocks calculation; malformed, encrypted, oversized, unsupported scanned or hostile synthetic PDF cannot cause a successful result or external request. |
 | Accessibility and layout | Keyboard-only navigation, visible focus, readable labels, dialog close/focus return, live result announcements, 200% zoom and narrow viewport without clipped controls. |
-| Conditional panels | Synthetic other-work and cooperative cases show assumptions before acceptance, only tested amounts afterward, no selected amount or later-income/MÁK export; reset removes consent. |
+| Conditional panels | Synthetic other-work and cooperative cases show tested amounts immediately, visible conditional labels and closed assumption details; no selected amount or later-income/MÁK export. Ordinary conditional preview does not authorize later earnings; reset removes any actual consent. |
 
 For private self-directed trials only, repeat the four-document practical
 coverage check locally at the same commencement date. Run the existing
 amount-free `--coverage-audit` individually per PDF; the research paths have
-separate diagnostics. Verify the actual browser offers and explicit acceptance,
+separate diagnostics. Verify the immediate browser preview and, separately, any later-earnings acceptance,
 not just CLI feasibility. Do not copy financial outputs, filenames,
 screenshots or authentic record details into the repository or release notes.
 The ordinary-estimate blocker on a research-only path is expected.
@@ -91,7 +92,7 @@ not a distribution build. Do not publish those test binaries.
 - Javított PDF-ellenőrzés és részletesebb tájékoztatás a számítás korlátairól.
 - További feltételes helyi számítások történeti jogviszonyokhoz, többek között
   az éven átnyúló megbízási díjhoz és a mezőgazdasági szövetkezeti tagsághoz.
-- A kutatási változatok külön elfogadást igényelnek; a megjelenített összegek
+- A feltételes eredmények közvetlenül megjelennek; a kutatási összegek
   nem jogi alsó és felső határok és nem jelentenek nyugdíjmegállapítást.
 - A 2026-os számítás mellett a 2027-es előrejelzés továbbra is feltételezett
   forgatókönyv, nem a végleges 2027-es szabályok szerinti számítás.

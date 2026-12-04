@@ -278,3 +278,17 @@ test('phase 379 offer and result preserve other-year missing earnings and explic
  try {previewFind(offer,n=>n.tag==='button').click();const result=previewFind(view.replacement,n=>n.className==='pdf-cooperative-research-result');assert.ok(result);assert.match(previewText(result),/Hiányos kereseti adatok \(1996\)/);}
  finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+test('phase 388 result-first cooperative comparison displays both tested endpoints in both modes',async()=>{
+ const {renderResultFirst,visiblePreviewNodes}=await import('./pdf-estimate-fixtures.mjs');
+ const r=get(layout()),before=structuredClone(r),expected=project(r,accepted(r)),view=await renderResultFirst(r),visible=visiblePreviewNodes(view);
+ const amounts=visible.filter(n=>n.className==='amount').map(n=>Number(n.textContent.replace(/\s|Ft\/hó/g,'')));
+ assert.deepEqual(amounts,[expected.simplified.lowestTested.monthlyPension,expected.simplified.highestTested.monthlyPension,expected.detailed.lowestTested.monthlyPension,expected.detailed.highestTested.monthlyPension]);
+ assert.ok(!visible.some(n=>n.tag==='button'||n.className==='pdf-blocked-heading'));
+ assert.match(visible.map(n=>n.textContent).join(' '),/nulla kizárt osztónapot feltételezünk/);
+ assert.match(visible.map(n=>n.textContent).join(' '),/nem jogi alsó és felső határok/);
+ assert.ok(!previewFind(view,n=>n.className==='pdf-recent-employment'));
+ assert.equal(estimatePdfComparison(r).status,'unavailable');assert.deepEqual(r,before);
+ const bad=layout();bad.issues.push({page:1,code:'unanchored-cell'});
+ assert.ok(!previewFind(await renderResultFirst(get(bad)),n=>n.className==='amount'));
+});

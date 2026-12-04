@@ -808,3 +808,14 @@ export function jenyiSicknessConfirmation(r) {
   const entry=year(r,1993),c=entry?composedJenyiSicknessPreparation(r,entry):undefined;
   return accepted(r,...(c?.scopes??[]));
 }
+
+// Exercise the actual import presentation, not the legacy opt-in renderer.
+export async function renderResultFirst(review){
+  const {renderPdfResult}=await import('../dist/pdf/review-ui.js');
+  const previous=globalThis.document;
+  globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try{return renderPdfResult(review);}finally{
+    if(previous===undefined)delete globalThis.document;else globalThis.document=previous;
+  }
+}
+export const visiblePreviewNodes=node=>[node,...(node.tag==='details'&&!node.open?node.children.filter(c=>c.tag==='summary'):node.children).flatMap(visiblePreviewNodes)];

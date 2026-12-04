@@ -299,3 +299,48 @@ test('planning UI prioritises forecast, keeps scope visible and prevents the 202
   assert.match(previewText(optional),/Kiegészített egyszerűsített teszt/);
  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+// Phase 388: result-first upload flow. Previewing a conditional amount must
+// not create consent for further calculations, or waive structural blockers.
+test('result-first ordinary PDF shows available amounts without expanding a panel',async()=>{
+  const {renderResultFirst,visiblePreviewNodes}=await import('./pdf-estimate-fixtures.mjs');
+  const r=get(gyesCareer()),view=await renderResultFirst(r),visible=visiblePreviewNodes(view);
+  assert.equal(visible.filter(n=>n.className==='amount').length,2);
+  const plain=visiblePreviewNodes(await renderResultFirst(normal()));
+  assert.equal(plain.filter(n=>n.className==='amount').length,1);
+  assert.match(plain.map(n=>n.textContent).join(' '),/nincs alkalmazható részletes finomítás/);
+  assert.ok(visible.some(n=>n.className==='pdf-result-qualifications'));
+  assert.ok(!visible.some(n=>n.className==='pdf-blocked-heading'));
+  assert.ok(!visible.some(n=>n.className==='pdf-preview-assumptions'));
+});
+test('result-first grouped preview preserves both accepted amounts but not consent',async()=>{
+  const {renderResultFirst,visiblePreviewNodes}=await import('./pdf-estimate-fixtures.mjs');
+  const r=get(mixed1998History()),before=structuredClone(r),view=await renderResultFirst(r),visible=visiblePreviewNodes(view);
+  const expected=estimatePdfComparison(r,mixed1998Confirmation(r));
+  const amounts=visible.filter(n=>n.className==='amount').map(n=>Number(n.textContent.replace(/\s|Ft/g,'')));
+  assert.deepEqual(amounts,[expected.result.simplified.final,expected.result.detailed.calculation.final]);
+  assert.match(visible.map(n=>n.textContent).join(' '),/nem tekintjük elfogadottnak vagy igazoltnak/);
+  assert.equal(estimatePdfComparison(r).status,'unavailable');
+  assert.ok(!visible.some(n=>n.tag==='button'));
+  assert.ok(!previewFind(view,n=>n.className==='pdf-recent-employment'));
+  const details=previewFind(view,n=>n.className==='pdf-preview-assumptions');assert.ok(details);assert.equal(details.open,false);
+  assert.match(previewText(details),/1998:/);
+  const continuation=previewFind(view,n=>n.className==='pdf-preview-continuation');assert.ok(continuation);assert.equal(continuation.open,false);
+  const previous=globalThis.document;globalThis.document={createElement:tag=>new PreviewElement(tag)};
+  try {
+    previewFind(continuation,n=>n.tag==='button').click();
+    assert.ok(previewFind(view.replacement,n=>n.className==='pdf-recent-employment'));
+    assert.deepEqual(visiblePreviewNodes(view.replacement).filter(n=>n.className==='amount').map(n=>n.textContent),visible.filter(n=>n.className==='amount').map(n=>n.textContent));
+  } finally {if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+  assert.deepEqual(r,before);assert.equal(estimatePdfComparison(r).status,'unavailable');
+  assert.ok(!previewFind(await renderResultFirst(r),n=>n.className==='pdf-recent-employment'));
+});
+test('result-first upload withholds genuinely unsupported and structurally invalid PDFs',async()=>{
+  const {renderResultFirst,visiblePreviewNodes}=await import('./pdf-estimate-fixtures.mjs');
+  for(const modify of [l=>l.earnings.at(-1).regular=null,l=>l.issues.push({page:1,code:'invalid-row'})]) {
+    const l=missingWageHistory();modify(l);const view=await renderResultFirst(get(l)),visible=visiblePreviewNodes(view);
+    assert.ok(visible.some(n=>n.className==='pdf-blocked-heading'));
+    assert.ok(!visible.some(n=>n.className==='amount'));
+    assert.ok(!previewFind(view,n=>n.className==='pdf-preview-continuation'));
+  }
+});

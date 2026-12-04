@@ -53,11 +53,11 @@ A program elsődleges célja a saját nyugdíjbiztosítási adategyeztetési kim
 1. Indítsa el a letöltött programot, vagy kövesse a forráskódból való futtatás lépéseit.
 2. Válassza ki a nyugdíj 2026-os tervezett kezdőnapját.
 3. Válassza ki a hatóságtól kapott, szolgálati időt és kereseti adatokat tartalmazó PDF-kimutatást. Nem kell feltölteni semmilyen internetes szolgáltatásba.
-4. Ha elérhető, tekintse meg az automatikus tesztszámítás eredményét. A **Feltételes tesztszámítás indítása** gomb olyan esetekben jelenik meg, amikor dokumentált feltételezésekkel elvégezhető a számítás. A **Részletes összehasonlítás** további információkat mutathat.
+4. Ha elérhető, az egyszerűsített és a részletes tesztszámítás eredménye közvetlenül a PDF beolvasása után jelenik meg. Dokumentált feltételezésekkel feltételes előnézet is készülhet; a számítás korlátai és az érintett évek lenyithatók. Nem kell a történeti feltételezéseket elfogadnia ahhoz, hogy az előnézetet megtekintse.
 
-Egyes történeti jogviszonyoknál külön kutatási számítás érhető el (például éven átnyúló megbízási díj vagy mezőgazdasági szövetkezeti tagság esetén). A program előbb bemutatja a feltételezéseket, és csak külön elfogadás után jeleníti meg a tesztelt összegeket. Nem választ közülük nyugdíjösszeget. A tesztelt legkisebb és legnagyobb összeg nem jogi alsó és felső határ; a tényleges nyugdíj ezeken kívül is lehet.
+Egyes történeti jogviszonyoknál külön kutatási számítás érhető el (például éven átnyúló megbízási díj vagy mezőgazdasági szövetkezeti tagság esetén). A program közvetlenül megjeleníti a tesztelt összegeket, a feltételezésekkel és korlátokkal együtt. Az előnézet nem jelent felhasználói elfogadást vagy történeti igazolást. Nem választ közülük nyugdíjösszeget. A tesztelt legkisebb és legnagyobb összeg nem jogi alsó és felső határ; a tényleges nyugdíj ezeken kívül is lehet.
 
-A PDF időszaka utáni, támogatott munkabérek csak az erre alkalmas számítási útvonalakon adhatók meg. A külön kutatási számításokhoz nem adhatók hozzá későbbi keresetek, és ezekből nem készül MÁK-export. A 2027-es előrejelzés csak tájékoztató jellegű forgatókönyv. Nem minden PDF vagy történeti jogviszony támogatott; hiányzó adatok miatt a program megtagadhatja a számítást. A kapott összeg eltérhet a tényleges nyugdíjtól, és nem igazolja a jogosultságot.
+A PDF időszaka utáni, támogatott munkabérek csak az erre alkalmas számítási útvonalakon adhatók meg. A feltételes előnézet alapján történő további számításhoz a dokumentált feltételezéseket külön el kell fogadni. A külön kutatási számításokhoz nem adhatók hozzá későbbi keresetek, és ezekből nem készül MÁK-export. A 2027-es előrejelzés csak tájékoztató jellegű forgatókönyv. Nem minden PDF vagy történeti jogviszony támogatott; hiányzó adatok miatt a program megtagadhatja a számítást. A kapott összeg eltérhet a tényleges nyugdíjtól, és nem igazolja a jogosultságot.
 
 ## Adatvédelem
 

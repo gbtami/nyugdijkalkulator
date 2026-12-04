@@ -166,3 +166,17 @@ test('phase 364 deferred favourable treatment is explicitly qualified in both re
   assert.match(previewText(result),/334 nap nincs lefedve/);
   assert.equal(previewFind(view,n=>n.className==='pdf-recent-employment'),undefined);
 });
+
+test('phase 388 result-first other-work comparison shows all four amounts before any action',async()=>{
+  const {renderResultFirst,visiblePreviewNodes}=await import('./pdf-estimate-fixtures.mjs');
+  const r=make(true),before=structuredClone(r),expected=evaluate(r),view=await renderResultFirst(r),visible=visiblePreviewNodes(view);
+  const amounts=visible.filter(n=>n.className==='amount').map(n=>Number(n.textContent.replace(/\s|Ft\/hó/g,'')));
+  assert.deepEqual(amounts,[expected.simplified.reportedYear,expected.simplified.paymentYear,expected.detailed.reportedYear,expected.detailed.paymentYear]);
+  assert.ok(!visible.some(n=>n.tag==='button'||n.className==='pdf-blocked-heading'));
+  assert.match(visible.map(n=>n.textContent).join(' '),/nem teljes nyugdíjbecslés/);
+  assert.match(previewText(view),/16%/);
+  assert.ok(!previewFind(view,n=>n.className==='pdf-recent-employment'));
+  assert.equal(estimatePdfComparison(r).status,'unavailable');assert.deepEqual(r,before);
+  const blocked=await renderResultFirst(make(true,l=>l.issues.push({page:1,code:'unanchored-cell'})));
+  assert.ok(!previewFind(blocked,n=>n.className==='amount'));
+});

@@ -103,3 +103,23 @@ unverified earlier benefit classification and absent financial rows separately
 from missing wages. Both modes retain deferred favourable comparison. A
 continuity research result is explicitly not a complete pension estimate. See
 [HISTORICAL-BENEFIT-COMPOSITION-AUDIT](HISTORICAL-BENEFIT-COMPOSITION-AUDIT.md).
+
+## Phase 388 — result-first local preview
+
+The import UI displays all already-available PDF-only amounts immediately,
+including the documented grouped conditional scenarios and the two separate
+whole-career research paths. It uses exactly the previously successful
+preflight scopes and the same numerical helpers. Hypothetical tokens are not
+applicant acceptance: no preparation authorization is stored or exported, and
+no later-earnings workflow receives these tokens. A separate, optional user
+action issues fresh scoped confirmations for the existing supported
+later-earnings workflow. Neither research comparison supports that workflow.
+
+Both calculation modes (when available) and all research alternatives are
+prominent; no research alternative is selected. Important limitations remain
+visible with amounts, and complete qualifications, per-year assumptions and
+endpoint explanations are in closed disclosures. The old explicit opt-in
+developer renderer is retained for existing regression/parity checks. The
+actual import renderer has separate tests for preview amounts, missing data,
+structural blockers, and consent isolation. No numerical, preparation,
+private diagnostic, export, legal evidence or release-gate change.

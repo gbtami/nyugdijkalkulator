@@ -312,3 +312,12 @@ Phase 380 starts the v0.2.0 development-preview assessment, not a public
 release or a new legal audit. See [RELEASE-0.2.0](RELEASE-0.2.0.md) for
 reproducible local browser/packaging checks, candidate notes and outstanding
 gates. Keep the version unchanged until a separate tagging decision.
+
+
+Phase 388 addresses local GUI feedback before v0.2.0: display existing
+conditional PDF-only amounts immediately as hypothetical previews, with
+visible qualifications and collapsed historical assumptions. Preserve the
+ordinary preparation and structural guards, distinct research contracts,
+no selected research endpoint, and explicit scoped acceptance for supported
+later-earnings calculations. No release-gate change. Actual browser and
+privacy verification remain required.
