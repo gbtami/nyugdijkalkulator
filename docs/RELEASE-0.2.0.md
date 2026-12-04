@@ -67,14 +67,19 @@ not just CLI feasibility. Do not copy financial outputs, filenames,
 screenshots or authentic record details into the repository or release notes.
 The ordinary-estimate blocker on a research-only path is expected.
 
+## December review checkpoint
+
+See [RELEASE-0.2.0-REVIEW-FIXES](RELEASE-0.2.0-REVIEW-FIXES.md) for the
+corrections addressing F1–F5 and the remaining statutory cases.
+
 ## Remaining gates
 
 The existing [ROADMAP](ROADMAP.md) public release gates, independent statutory
 and award review, privacy/security/dependency audit, browser accessibility and
 additional PDF layouts remain outstanding unless separately demonstrated.
 Do not infer completion from regression counts or the availability of an
-experimental result. The original legal review remains a dated assessment;
-its P1 items are not closed by this checkpoint. The managed browser in the
+experimental result. Both legal reviews remain dated assessments;
+the remaining P1 items are not closed by this checkpoint. The managed browser in the
 Phase 380 test environment refused loopback navigation, so browser verification
 was not completed there. Packaging using an older test-only Go toolchain is
 not a distribution build. Do not publish those test binaries.
@@ -96,6 +101,7 @@ saját megbízható eszközön, helyi kipróbálásra használjon. Nyilvános va
 megosztott teszteléshez csak kitalált adatokat használjon. A binárisok nincsenek
 digitálisan aláírva. A biztonsági és jogi ellenőrzés még nem zárult le.
 
-Keep `package.json` and `package-lock.json` at the current version until the
-maintainer explicitly decides to prepare the candidate tag. The existing tag
-workflow creates a draft prerelease; it must not be published automatically.
+The consolidated candidate sets `package.json` and `package-lock.json` to
+0.2.0. This prepares version metadata only; do not tag until the maintainer
+completes the applicable development-preview checks. The existing tag workflow
+creates a draft prerelease; it must not be published automatically.

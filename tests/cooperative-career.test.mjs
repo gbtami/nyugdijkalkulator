@@ -218,7 +218,7 @@ test('conditional projection exposes only special-period zero-exclusion endpoint
   }
  }
  assert.deepEqual(p.assumptions.otherPreparationAssumptions,x.assumptions);
- for(const key of ['history','uncoveredAfterStatementDays','missingEarningsYears','deferredBenefitYears','benefitContinuityYears','incompleteBenefitYears','benefitEfo'])assert.deepEqual(p.qualifications[key],x[key]);
+ for(const key of ['history','earlierHistory','uncoveredAfterStatementDays','missingEarningsYears','deferredBenefitYears','benefitContinuityYears','incompleteBenefitYears','benefitEfo'])assert.deepEqual(p.qualifications[key],x[key]);
  assert.deepEqual(privateCooperativeProjection(r),{...p,acceptance:'local-hypothetical-research-only'});
  assert.doesNotMatch(JSON.stringify(p),/"sources"|"serial"|"page"|"valorised"|"gross"|"divisorDays"|"selected"|"weightedMonthly"/);
  assert.deepEqual(r,before);assert.equal(estimatePdfComparison(r,a).status,'unavailable');assert.throws(()=>privateMakFill(r,a));assert.throws(()=>privateModeComparison(r,a));

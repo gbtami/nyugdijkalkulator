@@ -1423,3 +1423,13 @@ hypothesis to supported preparation. Tested endpoints are not legal bounds.
 All prior qualifications and legal/release gates remain in force. See
 AGRICULTURAL-COOPERATIVE Phase 379. The earlier Phase 364 other-work research
 presentation remains complete and unchanged.
+
+
+## December review findings F1–F5 (Phases 382–386)
+
+See [the dated review](reviews/2026-12-04/LEGAL_CONFORMANCE_REVIEW.md) and
+[release correction checkpoint](RELEASE-0.2.0-REVIEW-FIXES.md). No rate or
+legal classification is promoted. The changes preserve the existing legal
+input boundaries; they improve structural validation, actual-day consistency
+and evidence disclosure. The applicable award-date review uses the Tny.
+2026-09-27 text and Vhr. 2026-07-01 text and the reviewed earlier 2026 versions.

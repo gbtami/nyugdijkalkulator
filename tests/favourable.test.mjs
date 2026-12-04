@@ -80,3 +80,26 @@ test('collective childcare inclusion can lose even when GYED alone would win',()
  assert.equal(both.included.serviceYears,both.excluded.serviceYears);
  assert.deepEqual(compareFavourable(input,group(high,low)),both);
 });
+
+// December review F3 and F4. The inputs are already-classified actual days;
+// no supplementation, no new grouping rule and no PDF evidence inference.
+const boundaryCommon=(days,amountServiceDays=7300)=>({start:'2026-01-01',historyConfirmed:true,serviceDays:7300,amountServiceDays,pensionType:'full',delayDays:0,
+ earnings:Array.from({length:Math.ceil(days/365)},(_,i)=>({year:2000+i,days:Math.min(365,days-i*365),regular:1800000,bonus:0,exempt:0}))});
+const boundaryPair=(included,excluded)=>group({year:2025,included:{net:250000,days:included},excluded:{net:120000,days:excluded}});
+test('phase 384 F3 validates coverage on complete alternatives, not common rows',()=>{
+ const input=boundaryCommon(3649),r=compareFavourable(input,boundaryPair(2,1));
+ assert.equal(r.requiredDays,3650);assert.equal(r.included.days,3651);assert.equal(r.excluded.days,3650);
+ const a=calculatePension({...boundaryCommon(3650),earnings:boundaryCommon(3650).earnings});
+ assert.equal(a.requiredDays,3650);
+ assert.equal(r.commonAnnual.reduce((n,y)=>n+y.days,0),3649);
+ assert.throws(()=>calculatePension(input),/Confirm pre-1988/);
+ assert.throws(()=>compareFavourable(boundaryCommon(3648),boundaryPair(2,1)),/Insufficient earnings coverage in alternative/);
+ assert.throws(()=>compareFavourable(boundaryCommon(3648),boundaryPair(1,2)),/Insufficient earnings coverage in alternative/);
+});
+test('phase 384 F4 rejects either over-service alternative, not proportional amount service',()=>{
+ assert.throws(()=>compareFavourable(boundaryCommon(7300),boundaryPair(2,1)),/exceed recognised service/);
+ assert.throws(()=>compareFavourable(boundaryCommon(7299),boundaryPair(1,2)),/exceed recognised service/);
+ const r=compareFavourable(boundaryCommon(7298,6500),boundaryPair(2,1));
+ assert.equal(r.included.days,7300);assert.equal(r.excluded.days,7299);
+ assert.equal(r.included.serviceYears,17);assert.equal(r.excluded.serviceYears,17);
+});

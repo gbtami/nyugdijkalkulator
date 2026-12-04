@@ -45,3 +45,7 @@ test('overview distinguishes detailed calculation and research comparisons from 
   assert.match(primary,/ettől nem feltétlenül pontosabb/);
   assert.match(primary,/A külön kutatási számítások feltételezett változatokat mutatnak, nem jogi alsó és felső határt/);
 });
+
+test('phase 386 unsupported statutory adjustments are visible in the scope notice',()=>{
+ for(const name of ['Korábbi külön határozat','rögzített nyugdíj','egészségügyi többletmunka','magánnyugdíjpénztári korrekció','katonai szolgálat','tanulmányi idő','keresetpótlás'])assert.ok(primary.includes(name),name);
+});

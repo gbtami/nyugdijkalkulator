@@ -1,4 +1,4 @@
-# PDF result qualifications (Phase 340)
+# PDF result qualifications (Phases 340, 382–383)
 
 Engineering response to the P0 result-semantics recommendation in
 [LEGAL_CONFORMANCE_REVIEW](../LEGAL_CONFORMANCE_REVIEW.md). This changes the
@@ -17,6 +17,7 @@ therefore reports `uncoveredAfterStatementDays: null`.
 
 | Field | Meaning |
 |---|---|
+| `earlierHistory` | `not-established`: the PDF interval does not establish that it contains the first insured period or every earlier decision; even a pre-1988 statement start cannot prove earlier service is absent. No missing years or earnings are inferred. |
 | `history` | `reported-history-only` for PDF-only calculation; `reported-history-with-supplement` for an explicitly supplied recent-employment scenario |
 | `uncoveredAfterStatementDays` | Calendar days from the day after the statement ends to the day before commencement, less validated supplemental days; not a claim of lost service or earnings; `null` if unknown |
 | `missingEarningsYears` | Selected incomplete-evidence years, including the sequential JENYI/JEL trace if its recognised membership interval contains uncovered earnings days |
@@ -39,14 +40,12 @@ Each amount's qualifications are independent and composable:
   compared for this particular amount. The simplified exclusion-only result
   retains this qualification even if the detailed mode successfully compares
   the alternatives. Research upper bounds do not remove the qualification.
-- `supported-estimate`: only when no other qualifications apply and the
-  statement covers through the commencement boundary. This means supported
-  within the ordinary input model, not independently verified statutory
-  entitlement or complete real-world data. The ordinary assumptions (including
-  no reported records in blank years, not verified zero earnings) remain
-  disclosed. A post-statement gap or unknown statement boundary is never
-  labelled complete; an empty flag array in this case still has the explicit
-  history scope and known gap or unknown boundary.
+- The former `supported-estimate` flag is no longer issued for PDF-only
+  calculations. A current end date does not establish earlier career
+  completeness. All amounts disclose `earlierHistory: not-established`,
+  including prepared-only, supplemented and research paths. No earlier-history
+  confirmation or prior-decision importer is implemented in this preview.
+  The absence of that evidence does not prove that earlier records exist.
 
 A successful detailed amount can carry different qualifications from the
 simplified amount. An unavailable detailed branch has no amount-specific
@@ -64,11 +63,15 @@ historical missing earnings or deferred benefit decisions. Existing test-result
 warnings and release-gate messaging are preserved. Reset/edit removes the
 corresponding amount and qualifications together.
 
-The 2027 planning sensitivity model is a distinct, already labelled research
-forecast, not a statutory PDF estimate; this phase does not change it. The
-manual development form, private numerical exports and amount-free diagnostic
-schemas are unchanged. The new metadata is not authority evidence or export
-authorization and is not transmitted or persisted.
+The 2027 planning sensitivity model is a distinct research forecast, not a
+statutory PDF estimate; its result now also carries the historical
+qualifications. Private `--compare-modes` and `--mak-fill` preserve the structured
+qualifications, including the tail gap and missing/benefit years. The private
+form expression carries a leading comment so copied output remains qualified;
+CLI stderr repeats the metadata. No extra export permissions are introduced.
+The manual development form and amount-free diagnostic schemas are unchanged.
+The metadata is not authority evidence or export authorization and is not
+transmitted or persisted by the application.
 
 ## Verification
 

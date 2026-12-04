@@ -71,6 +71,7 @@ try {
     stage='private export preparation';
     const fill=privateMakFill(review);
     console.error(`PRIVATE earnings: do not share, log or commit this output. MÁK is external and may receive the data. End date ${fill.endDate}; service years ${fill.years}; divisor ${fill.days}; local conditional result ${fill.final} HUF. Review and submit manually only if you accept disclosure.`);
+    console.error(`Result qualifications: ${JSON.stringify(fill.qualifications)}`);
     console.log(fill.snippet);
   } else if(privateComparison) {
     stage='private mode comparison';

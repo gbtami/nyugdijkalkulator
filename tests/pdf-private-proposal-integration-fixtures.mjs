@@ -28,7 +28,19 @@ export const privateCases=[...discoveryCases,
 ];
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function observedCall(fn){
-  try{return {status:'available',fingerprint:hash(fn())};}
+  try{
+    // Phase 383 deliberately adds qualifications to the private result and
+    // to the copied expression. Preserve the frozen pre-change numerical,
+    // acceptance and rejection oracle, testing new metadata separately.
+    const {qualifications,...legacy}=fn();
+    if(!qualifications||qualifications.earlierHistory!=='not-established')throw Error('Missing private qualifications');
+    if(legacy.snippet){
+      const prefix=`/* Local diagnostic; not a complete or official estimate. Qualifications: ${JSON.stringify(qualifications)} */\n`;
+      if(!legacy.snippet.startsWith(prefix))throw Error('Missing copied qualifications');
+      legacy.snippet=legacy.snippet.slice(prefix.length);
+    }
+    return {status:'available',fingerprint:hash(legacy)};
+  }
   catch(error){return {status:'rejected',reason:error.message};}
 }
 export function observePrivateConsumers(review){

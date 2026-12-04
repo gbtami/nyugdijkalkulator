@@ -453,3 +453,16 @@ test('partial historical engine requires explicit compatible window and feasible
  const mandate={...row,year:2010,days:355,assumedHistoricalRegime:'standard-insured-mandate',assumedHistoricalPartialWindow:'2010-after-jan10'};
  assert.equal(netEarnings(mandate).regularAfterContributions,507000);assert.throws(()=>netEarnings({...mandate,days:356}),RangeError);
 });
+
+test('phase 383 private outputs preserve missing earnings, earlier history and deferred benefits',()=>{
+ const l=conditionalComparisonHistory(),r=get(l),a=sequentialMixedConfirmation(r,[1994]),e=estimatePdfComparison(r,a);
+ assert.equal(e.status,'calculated');
+ const fill=privateMakFill(r,a),comparison=privateModeComparison(r,a);
+ assert.deepEqual(fill.qualifications,estimateSimplifiedPdf(r,a).qualifications);
+ assert.deepEqual(comparison.qualifications,e.qualifications);
+ assert.deepEqual(comparison.qualifications.missingEarningsYears,[1994,1996]);
+ assert.ok(comparison.qualifications.benefitYears.includes(1998));
+ assert.equal(comparison.qualifications.earlierHistory,'not-established');
+ assert.equal(comparison.qualifications.uncoveredAfterStatementDays,334);
+ assert.ok(fill.snippet.startsWith(`/* Local diagnostic; not a complete or official estimate. Qualifications: ${JSON.stringify(fill.qualifications)} */`));
+});

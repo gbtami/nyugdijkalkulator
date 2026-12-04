@@ -29,8 +29,10 @@ export function privateModeComparison(review,acceptance={confirmations:[]}) {
     if(preparation.status!=='prepared')throw Error('Comparison unavailable');
     const plan=prepareDetailedPlan(preparation.years,true);
     if(!plan||plan.some(y=>y.status!=='simplified'))throw Error('Ordinary detailed comparison unavailable');
+    const originalQualifications=e.qualifications;
     e=calculatePreparedOrdinaryPdf(preparation,plan);
     if(e.status!=='calculated')throw Error('Comparison unavailable');
+    e={...e,qualifications:{...e.qualifications,uncoveredAfterStatementDays:originalQualifications.uncoveredAfterStatementDays}};
     comparisonBasis='unchanged-baseline';
   }
   const {simplified:s,detailed:d}=e.result;
@@ -56,6 +58,6 @@ export function privateModeComparison(review,acceptance={confirmations:[]}) {
     ekhoYears:e.years.filter(y=>y.status==='ekho-scenario'||y.status==='mixed-regime-scenario'&&y.trace.ekhoOriginalBase).map(y=>y.year),
     unverifiedScenarioYears:selected.filter(p=>!['missing','sequential','mixed1998'].includes(p.kind)).map(p=>p.year)};
   return {awardStart:review.start,confirmedYears:accepted,assumptions:e.assumptions,
-    comparisonBasis,detailedStatus:d.status,deferredBenefitYears:d.deferredBenefitYears??[],makForm,
+    comparisonBasis,qualifications:e.qualifications,detailedStatus:d.status,deferredBenefitYears:d.deferredBenefitYears??[],makForm,
     simplified:summary(s),detailed:summary(c),delta:difference,changedYears:changed.map(a=>a.year),annual};
 }

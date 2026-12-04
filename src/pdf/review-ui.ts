@@ -199,6 +199,8 @@ function renderResultQualifications(q:PdfResultQualifications,mode:'simplified'|
     'deferred-favourable-calculation':`Kedvezőbb ellátásszámítás ebben a változatban nem történt (${q.benefitYears.join(', ')}); a kedvezőbb beszámítás nem eldöntött.`,
   };
   for(const flag of flags)panel.append(el('p',labels[flag]));
+  if(q.earlierHistory==='not-established')panel.append(el('p','Nem igazolt, hogy a dokumentum kezdete előtti szolgálati idő és kereset teljes körűen szerepel-e a számításban. Korábban egyeztetett időszak hiányozhat; ez nem teljes életpályára igazolt becslés.'));
+  panel.append(el('p','A rögzített nyugdíj, az egészségügyi többlet-szolgálati idő, a magánnyugdíjpénztári korrekció és a nemzetközi esetek nem részei ennek a számításnak. A PDF ezek hiányát nem igazolja.'));
   panel.append(el('p',q.history==='reported-history-only'?'Csak a nyilvántartott adatok alapján.':'A nyilvántartott adatok és a megadott későbbi béridőszakok alapján.'));
   if(q.uncoveredAfterStatementDays!==null&&q.uncoveredAfterStatementDays>0)panel.append(el('p',`A dokumentum vége után ${number.format(q.uncoveredAfterStatementDays)} nap nincs lefedve; erre nem számolunk keresetet vagy szolgálati időt.`));
   return panel;
@@ -226,7 +228,7 @@ function cooperativeQualifications(p:CooperativeProjection):PdfResultQualificati
   if(q.incompleteBenefitYears.length)flags.push('incomplete-benefit-evidence');
   if(q.benefitEfo)flags.push('unverified-benefit-efo-divisor');
   if(q.deferredBenefitYears.length)flags.push('deferred-favourable-calculation');
-  return {history:q.history,uncoveredAfterStatementDays:q.uncoveredAfterStatementDays,missingEarningsYears:q.missingEarningsYears,
+  return {history:q.history,earlierHistory:q.earlierHistory,uncoveredAfterStatementDays:q.uncoveredAfterStatementDays,missingEarningsYears:q.missingEarningsYears,
     benefitYears:q.deferredBenefitYears,benefitContinuityYears:q.benefitContinuityYears,incompleteBenefitYears:q.incompleteBenefitYears,simplified:flags,detailed:flags};
 }
 function cooperativeDisclosure(p:CooperativeProjection):HTMLElement {
@@ -911,7 +913,7 @@ function renderRecentEmployment(review:RegistryReview,years:PreparationAcceptanc
         }
         const cards=el('div');cards.className='pdf-estimate-comparison';
         const card=el('div');card.append(el('h4','Egyszerűsített előrejelzés'));
-        const amount=el('p',`${number.format(r.simplified.final)} Ft/hó`);amount.className='amount';card.append(amount);
+        const amount=el('p',`${number.format(r.simplified.final)} Ft/hó`);amount.className='amount';card.append(amount,renderResultQualifications(r.qualifications,'simplified'));
         const range=el('p',`${number.format(sensitivity.rates.lower/10)}–${number.format(sensitivity.rates.upper/10)}% bérnövekedéssel: ${number.format(sensitivity.lower.simplified.final)} – ${number.format(sensitivity.upper.simplified.final)} Ft/hó.`);range.className='pdf-forecast-range';card.append(range);
         cards.append(card);forecastResult.append(cards);
         const warning=el('p','Ez előrejelzés, nem hivatalos nyugdíjszámítás. A hiányzó adatok, a feltételezések és a még nem vizsgált ellátások miatt az összeg eltérhet. A jogosultságot nem vizsgáljuk.');warning.className='notice';forecastResult.append(warning);

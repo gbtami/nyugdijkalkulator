@@ -559,6 +559,21 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
       // money even without a vertical grid; it is not permission to move a
       // displaced token onto a different baseline or stitch a split amount.
       const financial=(w:Token)=>h.kind==='earnings'&&col(w)>=6;
+      // Preserve source-run grouping before the per-column integer parser.
+      // A printed thousands group must never become two valid monetary cells
+      // merely because an inferred boundary bisects its source text. If a
+      // real grid exists it still does not license splitting one expression.
+      // Do not guess its intended column or concatenate separate source runs.
+      if(h.kind==='earnings') {
+        const grouped=new Map<TextRun,Token[]>();
+        for(const w of body) {
+          if(!/^\s*\d{1,3}(?:\s+\d{3})+\s*$/u.test(w.source.text))continue;
+          const parts=grouped.get(w.source)??[];
+          parts.push(w);grouped.set(w.source,parts);
+        }
+        if([...grouped.values()].some(parts=>parts.some(financial)&&new Set(parts.map(col)).size>1))
+          issue(page.page,'column-boundary');
+      }
       const monetaryOwners=new Map<Token,Token[]>();
       for(const start of starts) {
         const line=body.filter(w=>Math.abs(w.y-start.y)<=2.5*unit);

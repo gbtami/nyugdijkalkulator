@@ -472,7 +472,7 @@ export function followingYearOtherWorkCareerReferences(review:RegistryReview,acc
     if(incompleteBenefitYears.length)flags.push('incomplete-benefit-evidence');
     if(benefitEfo)flags.push('unverified-benefit-efo-divisor');
     if(benefitYears.length)flags.push('deferred-favourable-calculation');
-    const qualifications:PdfResultQualifications={history:'reported-history-only',uncoveredAfterStatementDays:daysAfterStatement(review),missingEarningsYears,benefitYears,
+    const qualifications:PdfResultQualifications={history:'reported-history-only',earlierHistory:'not-established',uncoveredAfterStatementDays:daysAfterStatement(review),missingEarningsYears,benefitYears,
       ...(benefitContinuityYears.length?{benefitContinuityYears}:{}),...(incompleteBenefitYears.length?{incompleteBenefitYears}:{}),simplified:flags,detailed:[...flags]};
     return {status:'research-only' as const,simplified,detailed,recognisedServiceDays:input.serviceDays,amountServiceDays:input.amountServiceDays,
       assumptions:preparation.assumptions,qualifications,receivingYearStatus:receiving.status,ceilingHypothesis:'source-year-held-fixed' as const,
@@ -641,7 +641,7 @@ export function combinedCooperativeCareerReferences(review:RegistryReview,accept
         evaluatedCount:monthlyCount,specialDays,simplified:monthlySimplified!,detailed:monthlyDetailed!}:null,
       recognisedServiceDays:input.serviceDays,amountServiceDays:input.amountServiceDays,
       assumptions:preparation.assumptions,missingEarningsYears,deferredBenefitYears:benefitYears,benefitContinuityYears,incompleteBenefitYears,benefitEfo,
-      history:'reported-history-only' as const,uncoveredAfterStatementDays:daysAfterStatement(review),incomeEvidence:'assumed-taxable-eligible' as const,divisorEvidence:'assumed-not-established' as const};
+      history:'reported-history-only' as const,earlierHistory:'not-established' as const,uncoveredAfterStatementDays:daysAfterStatement(review),incomeEvidence:'assumed-taxable-eligible' as const,divisorEvidence:'assumed-not-established' as const};
   } catch(error) {if(!(error instanceof RangeError))throw error;return;}
 }
 
@@ -664,6 +664,8 @@ type PdfCalculationOutcome =
 export type ResultQualification = 'unverified-benefit-efo-divisor'|'unverified-benefit-continuity'|'incomplete-benefit-evidence'|'supported-estimate'|'conditional-assumptions'|'known-earnings-only'|'deferred-favourable-calculation';
 export interface PdfResultQualifications {
   readonly history: 'reported-history-only'|'reported-history-with-supplement';
+  /** A reconciliation interval does not establish that earlier service is absent. */
+  readonly earlierHistory: 'not-established';
   /** Calendar days after the statement not covered by the scenario; null when
    * only a prepared input (without a statement) is available. Not lost service. */
   readonly uncoveredAfterStatementDays: number|null;
@@ -678,9 +680,8 @@ export type PdfEstimate =
   | (Extract<PdfCalculationOutcome,{status:'calculated'}>&{qualifications:PdfResultQualifications})
   | Extract<PdfCalculationOutcome,{status:'unavailable'}>;
 
-// Only the common ordinary-model assumptions are compatible with the narrow
-// supported-estimate label. Other preparation assumptions need a qualification
-// even when they were applied automatically rather than explicitly confirmed.
+// Ordinary-model assumptions are distinguished from additional preparation
+// assumptions even though earlier career completeness remains unverified.
 const ordinaryModelAssumptions:readonly BaselineAssumption[]=[
   'reported-history-only','amount-service-equals-entitlement','ordinary-domestic-no-delay',
   'standard-ordinary-netting','blank-years-no-reported-earnings',
@@ -705,13 +706,14 @@ function qualifyEstimate(outcome:PdfCalculationOutcome,history:PdfResultQualific
     if(incompleteBenefitYears.length)values.push('incomplete-benefit-evidence');
     if(benefitEfo)values.push('unverified-benefit-efo-divisor');
     if(deferred&&benefitYears.length)values.push('deferred-favourable-calculation');
-    if(!values.length&&uncoveredAfterStatementDays===0)values.push('supported-estimate');
+    // No PDF-only input establishes the absence of earlier recognised service.
+    // Do not label an amount as supported on the strength of the end date alone.
     return values;
   };
   const d=result.detailed;
   const detailed=d.status==='favourable-calculated'?flags(false,true):
     d.status==='calculated'||d.status==='conditional-calculated'?flags(true,d.status==='conditional-calculated'||d.years.some(y=>y.status==='estimated'||y.status==='pdf-data')):null;
-  return {...outcome,qualifications:{history,uncoveredAfterStatementDays,missingEarningsYears,benefitYears,...(benefitContinuityYears.length?{benefitContinuityYears}:{}),...(incompleteBenefitYears.length?{incompleteBenefitYears}:{}),simplified:flags(true),detailed}};
+  return {...outcome,qualifications:{history,earlierHistory:'not-established',uncoveredAfterStatementDays,missingEarningsYears,benefitYears,...(benefitContinuityYears.length?{benefitContinuityYears}:{}),...(incompleteBenefitYears.length?{incompleteBenefitYears}:{}),simplified:flags(true),detailed}};
 }
 function daysAfterStatement(review:RegistryReview):number|null {
   if(!review.coverage)return null;
@@ -1003,7 +1005,9 @@ function preparePdfForecast(review:RegistryReview,periods:readonly RecentEmploym
       const excluded=project([...c.commonAnnual,...c.excluded.annual]);
       detailed=included.final>excluded.final?included:excluded;
     }
-    return {simplified,detailed,supplement};
+    const qualified=qualifyEstimate(estimate,'reported-history-with-supplement',supplement.uncoveredDays);
+    if(qualified.status!=='calculated')throw new RangeError('Forecast qualifications unavailable');
+    return {simplified,detailed,supplement,qualifications:qualified.qualifications};
   };
   return {projectScenario,baseline:estimate.result.simplified,input:preparation.input};
 }

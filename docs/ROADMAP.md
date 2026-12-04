@@ -12,6 +12,23 @@ remains part of this roadmap: moving it out of the active checklist does not
 resolve, waive or downgrade any item or release gate. Evidence status and
 synthetic test success are not release approval.
 
+## Phase 381 — Release sequence after the December review
+
+The [2026-12-04 independent review](reviews/2026-12-04/LEGAL_CONFORMANCE_REVIEW.md)
+is a dated AI-assisted legal and engineering assessment, not legal sign-off.
+Preserve its reproductions and address F1–F5 before the v0.2.0 candidate.
+Keep the development-preview scope and all public release gates.
+
+| Release | Objective | Work |
+|---|---|---|
+| v0.2.0 | Correctness and practical usability | F1–F5, explicit unsupported cases, synthetic regression and local browser/privacy verification; no new regimes |
+| v0.3.0 | Architecture and maintainability | Scenario descriptors, smaller modules, formatter/linter, rule-pack architecture, evidence-tagged tests, seeded properties, streamlined CI and current-state documentation; preserve numerical behaviour apart from documented fixes |
+| v0.4.0 | Systematic registry category coverage | Versioned vocabulary inventory from historical NYENYI/ONYF, NAV 08/58, legislation and MÁK guidance; distinguish label recognition, legal applicability and input sufficiency; synthetic composition tests and amount-free coverage feedback |
+
+A verified 2027 statutory rule pack remains legislation-dependent, not a
+version-number commitment. Reporting manuals are vocabulary evidence, never
+legal authority. No authentic financial records belong in the catalogue or tests.
+
 ## Maintain the 2026 baseline
 
 - Fix reproducible defects with synthetic regression tests; preserve the

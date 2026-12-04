@@ -62,3 +62,35 @@ for(const {name,value,parts} of [
   assert.equal(after.comparison.status,'unavailable');
   assert.deepEqual(after.amounts,[]);
 });
+
+// December review F1: one PDF text drawing containing a grouped amount
+// crosses an inferred financial column boundary. Unlike a missing token,
+// every digit has a row owner. Validate the real PDF.js positioned run and
+// end-to-end blocked calculation; do not rely on the token-centre oracle.
+test('phase 385 rejects a grouped amount divided across inferred monetary columns',async()=>{
+ const {monetaryExtractionPdf}=await import('./pdf-monetary-extraction-fixtures.mjs');
+ const pdfjs=await import('pdfjs-dist/legacy/build/pdf.mjs');
+ const {positionRegistryPage}=await import('../dist/pdf/text-layer.js');
+ const {extractRegistryLayout}=await import('../dist/pdf/registry-layout.js');
+ const {reviewRegistry}=await import('../dist/pdf/annual-review.js');
+ const {estimatePdfComparison}=await import('../dist/pdf/simplified-estimate.js');
+ const {renderPreview}=await import('./pdf-estimate-fixtures.mjs');
+ const flatten=n=>[n,...n.children.flatMap(flatten)];
+ for(const dx of [0,6,8,10,12,14,16,18]){
+  const task=pdfjs.getDocument({data:monetaryExtractionPdf({grid:'none',extra:[{field:'regular',row:19,value:3600000,parts:[{text:'3 600 000',dx,dy:0}]}]}),verbosity:0,disableFontFace:true,useSystemFonts:false,useWorkerFetch:false,useWasm:false,enableXfa:false,stopAtErrors:true,isOffscreenCanvasSupported:false,isImageDecoderSupported:false});
+  try{
+   const doc=await task.promise,pages=[];
+   for(let i=1;i<=doc.numPages;i++){
+    const page=await doc.getPage(i);pages.push(await positionRegistryPage(page,i,pdfjs,(await page.getTextContent()).items));page.cleanup();
+   }
+   assert.ok(pages[2].runs.some(r=>r.text==='3 600 000'));
+   const layout=extractRegistryLayout(pages),review=reviewRegistry(layout,'2026-12-01');
+   const result=estimatePdfComparison(review),view=await renderPreview(review);
+   if(dx<=8){
+    assert.deepEqual(layout.issues,[]);assert.equal(layout.earnings.at(-1).regular,3600000);assert.equal(result.status,'calculated');assert.equal(result.result.simplified.final,274490);
+   }else{
+    assert.ok(layout.issues.some(i=>i.code==='column-boundary'));assert.equal(result.status,'unavailable');assert.ok(!flatten(view).some(n=>n.className==='amount'));
+   }
+  }finally{await task.destroy();}
+ }
+});

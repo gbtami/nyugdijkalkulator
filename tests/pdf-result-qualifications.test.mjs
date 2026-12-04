@@ -8,7 +8,7 @@ const conditional='conditional-assumptions',missing='known-earnings-only',deferr
 const q=e=>{assert.equal(e.status,'calculated');return e.qualifications;};
 const flatten=n=>[n,...n.children.flatMap(flatten)];
 const panels=n=>flatten(n).filter(x=>x.className==='pdf-result-qualifications');
-const scope=(history,uncoveredAfterStatementDays,missingEarningsYears,benefitYears,simplified,detailed)=>({history,uncoveredAfterStatementDays,missingEarningsYears,benefitYears,simplified,detailed});
+const scope=(history,uncoveredAfterStatementDays,missingEarningsYears,benefitYears,simplified,detailed)=>({history,earlierHistory:'not-established',uncoveredAfterStatementDays,missingEarningsYears,benefitYears,simplified,detailed});
 const baseline=(days,missingYears,benefitYears,simple,detail)=>scope('reported-history-only',days,missingYears,benefitYears,simple,detail);
 function assertAdjacent(view,expected){
   const card=view.children.find(n=>n.className==='pdf-estimate-comparison');assert.ok(card);
@@ -34,13 +34,13 @@ function ordinaryModelCareer(){
   l.serviceStatements[0].start='2000-01-01';return l;
 }
 
-test('phase 340 ordinary complete reported interval differs from a history with a tail',async()=>{
+test('phase 382 current statement end cannot establish earlier career completeness',async()=>{
   const complete=get(ordinaryModelCareer(),'2026-01-01'),partial=get(ordinaryModelCareer());
   for(const fn of [estimateSimplifiedPdf,estimatePdfComparison]){
-    assert.deepEqual(q(fn(complete)),baseline(0,[],[],[supported],null));
+    assert.deepEqual(q(fn(complete)),baseline(0,[],[],[],null));
     assert.deepEqual(q(fn(partial)),baseline(334,[],[],[],null));
   }
-  assertAdjacent(await renderPreview(complete),[{includes:[supportedText,/Csak a nyilvántartott adatok/],excludes:[missingText,deferredText,conditionalText,/nap nincs lefedve/]}]);
+  assertAdjacent(await renderPreview(complete),[{includes:[/Nem igazolt, hogy a dokumentum kezdete előtti/,/Csak a nyilvántartott adatok/],excludes:[supportedText,missingText,deferredText,conditionalText,/nap nincs lefedve/]}]);
   assertAdjacent(await renderPreview(partial),[{includes:[/334 nap nincs lefedve/],excludes:[supportedText,missingText,deferredText]}]);
 });
 
@@ -151,4 +151,25 @@ test('phase 340 grouped missing-earnings confirmation and resetting do not retai
     for(const panel of panels(next))assert.match(previewText(panel),missingText);
     previewFind(next,n=>n.tag==='button'&&n.textContent==='Vissza az automatikus tesztszámításhoz').click();assert.equal(panels(next.replacement).length,0);
   }finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;if(prevWindow===undefined)delete globalThis.window;else globalThis.window=prevWindow;}
+});
+
+// A late statement start is not proof of either earlier employment or its
+// absence. Even an earlier statement is not proof of a first insured date.
+test('phase 382 earlier statement changes amount without proving complete career',()=>{
+  const late=ordinaryModelCareer(),early=ordinaryModelCareer();
+  for(let y=1994;y<2000;y++){
+    const w=wage(y,{regular:620000,serial:y-1990+50});
+    early.earnings.push(w);
+    early.insurance.push({page:1,serial:w.serial,start:w.start,end:w.end,category:'employee',recognisedDays:(Date.parse(w.end)-Date.parse(w.start))/86400000+1});
+  }
+  const total=early.insurance.reduce((n,r)=>n+r.recognisedDays,0);
+  Object.assign(early.serviceStatements[0],{start:'1994-01-01',years:Math.floor(total/365),days:total%365});
+  for(const l of [late,early]){
+    const result=estimateSimplifiedPdf(get(l,'2026-01-01'));
+    assert.equal(result.status,'calculated');
+    assert.equal(result.qualifications.earlierHistory,'not-established');
+    assert.equal(result.qualifications.uncoveredAfterStatementDays,0);
+    assert.ok(!result.qualifications.simplified.includes(supported));
+  }
+  assert.notEqual(estimateSimplifiedPdf(get(late,'2026-01-01')).result.simplified.final,estimateSimplifiedPdf(get(early,'2026-01-01')).result.simplified.final);
 });

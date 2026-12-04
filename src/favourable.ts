@@ -1,4 +1,4 @@
-import {calculatePension, pensionAmount, type PensionInput,type PensionRow} from './pension.js';
+import {prepareActualPensionHistory, pensionAmount, type PensionInput,type PensionRow} from './pension.js';
 import {factorThousandths} from './valorisation-2026.js';
 import {roundProduct} from './rounding.js';
 import {yearDays} from './historical.js';
@@ -28,7 +28,7 @@ function validNet(row: ReviewedNetYear, maxDays: number) {
 
 /** Experimental comparison of exactly two complete alternatives for ONE reviewed
  * group under Tny 22(2). Does not determine permissible groups or classify PDFs.
- * Only sufficient common earnings coverage is supported in this prototype; no
+ * Only pairs with sufficient actual coverage in both branches are supported; no
  * supplementation or alternative-specific service time. No arbitrary subsets. */
 export function compareFavourable(common: CommonInput, group: ReviewedBenefitGroup) {
   if(group.alternativesConfirmed!==true)throw new RangeError('Complete reviewed benefit alternatives required');
@@ -64,10 +64,9 @@ function compareAlternatives(common:CommonInput,alternatives:readonly BenefitYea
     validNet(row.included,maxDays);
     if(row.excluded!==null) validNet(row.excluded,maxDays);
   }
-  // The existing engine performs all ordinary validation and historical netting.
-  // With no supplementation input it fails closed on insufficient common coverage.
-  const base=calculatePension(common);
-  if(base.actualDays<base.requiredDays||base.pre1988.length||base.days!==base.actualDays) throw new RangeError('Supplementation not supported in favourable comparison');
+  // Net the common rows without requiring the incomplete history to satisfy
+  // the coverage test. Both complete branches must satisfy it independently.
+  const base=prepareActualPensionHistory(common);
   // For a mixed year the complete excluded baseline contains that year's wages.
   // Validate and remove that annual total before inserting either replacement;
   // coverage is established on the full baseline, not just unrelated years.
@@ -85,6 +84,7 @@ function compareAlternatives(common:CommonInput,alternatives:readonly BenefitYea
       return [{year:row.year,...value,factorThousandths:factor,valorised:roundProduct(value.net,factor,1000)}];
     }).sort((a,b)=>a.year-b.year);
     const total=annual.reduce((sum,r)=>sum+r.valorised,commonTotal),days=annual.reduce((sum,r)=>sum+r.days,commonDays);
+    if(days>common.serviceDays)throw new RangeError('Actual earning days exceed recognised service days in alternative');
     if(days<base.requiredDays)throw new RangeError('Insufficient earnings coverage in alternative');
     // Same recognised service duration in both branches. Pension minima, delay,
     // degression and final rounding are evaluated independently.

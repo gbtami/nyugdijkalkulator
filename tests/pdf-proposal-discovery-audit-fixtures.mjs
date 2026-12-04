@@ -37,7 +37,18 @@ const amount=node=>flatten(node).filter(n=>n.className==='amount').map(n=>n.text
 const grouped=node=>buttons(node).find(n=>n.className==='primary pdf-scenario-primary');
 const individual=node=>buttons(node).filter(n=>/^\d{4}: /.test(n.textContent));
 function observedCall(fn) {
-  try {return {status:'available',fingerprint:hash(fn())};}
+  try {
+    // Phase 383 adds mandatory private-result qualifications. Keep the
+    // original numerical and acceptance fingerprints immutable.
+    const {qualifications,...legacy}=fn();
+    if(!qualifications||qualifications.earlierHistory!=='not-established')throw Error('Missing private qualifications');
+    if(legacy.snippet){
+      const prefix=`/* Local diagnostic; not a complete or official estimate. Qualifications: ${JSON.stringify(qualifications)} */\n`;
+      if(!legacy.snippet.startsWith(prefix))throw Error('Missing copied qualifications');
+      legacy.snippet=legacy.snippet.slice(prefix.length);
+    }
+    return {status:'available',fingerprint:hash(legacy)};
+  }
   catch(error) {return {status:'rejected',reason:error.message};}
 }
 // Phase 338 adds service totals and Phase 340 adds qualifications to the result

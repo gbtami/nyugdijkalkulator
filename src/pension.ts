@@ -62,8 +62,9 @@ export function pensionAmount(total: number, days: number, amountServiceDays: nu
   return {daily,monthly,degressed,serviceYears,percent,scaled,minimumEligible,base,delayPeriods,increase,final};
 }
 
-/** Development-only 2026 calculation; not eligibility or record adjudication. */
-export function calculatePension(input: PensionInput) {
+/** Shared validation of classified actual annual rows, before any supplementation.
+ * This is not a coverage or eligibility decision on a partial alternative. */
+function validateActualHistory(input: PensionInput) {
   if(input.historyConfirmed!==true) throw new RangeError('Unconfirmed earnings history');
   const end=day(input.start);
   if(input.start<'2026-01-01'||input.start>'2026-12-31') throw new RangeError('Only 2026 awards supported');
@@ -87,6 +88,22 @@ export function calculatePension(input: PensionInput) {
   // Neither proportional amount-service nor later statutory supplements are
   // the measure for this consistency check.
   if(actualDays>input.serviceDays) throw new RangeError('Actual earning days exceed recognised service days');
+  return {rows,available,requiredDays,actualDays};
+}
+
+/** Validate and net common actual earnings without requiring them, on their
+ * own, to satisfy half coverage. Complete alternatives must separately check
+ * their actual days and eligibility before calculating a pension. */
+export function prepareActualPensionHistory(input:Omit<PensionInput,'pre1988'|'pre1988Exhausted'>) {
+  if('pre1988' in input||'pre1988Exhausted' in input)throw new RangeError('Supplementation not supported in actual history preparation');
+  const {rows,requiredDays,actualDays}=validateActualHistory(input);
+  const annual=[...rows.values()].sort((a,b)=>a.year-b.year).map(row=>({...netEarnings(row),supplementDates:[]}));
+  return {annual,requiredDays,actualDays};
+}
+
+/** Development-only 2026 calculation; not eligibility or record adjudication. */
+export function calculatePension(input: PensionInput) {
+  const {rows,available,requiredDays,actualDays}=validateActualHistory(input);
   let missing=Math.max(0,requiredDays-actualDays);
   const pre1988=[];
   const seen=new Set<number>();

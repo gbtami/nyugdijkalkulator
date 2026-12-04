@@ -41,6 +41,7 @@ export function cooperativeConditionalProjection(review:RegistryReview,acceptanc
     },
     qualifications:{
       history:result.history,
+      earlierHistory:result.earlierHistory,
       uncoveredAfterStatementDays:result.uncoveredAfterStatementDays,
       missingEarningsYears:result.missingEarningsYears,
       deferredBenefitYears:result.deferredBenefitYears,
