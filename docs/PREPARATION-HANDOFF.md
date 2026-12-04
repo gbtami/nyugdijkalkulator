@@ -17,7 +17,7 @@ An invented career illustrates the boundary. With ordinary wages and a two-day c
 | 2019 | Unavailable |
 | 2021 | Conditional EFO scenario accepted |
 
-The EFO adapter checks an explicit year list. This result demonstrates why a migration needs a test through the annual preparer even when the underlying helper works across dates. Extending EFO coverage requires its own effective-date and netting audit. [EFO adapter](../src/pdf/concurrent-efo-scenario.ts) · [EFO evidence](CASUAL-EMPLOYMENT.md)
+At Phase 225 the EFO adapter checked an explicit year list. This result demonstrates why a migration needs a test through the annual preparer even when the underlying helper works across dates. Extending EFO coverage requires its own effective-date and netting audit. [Current EFO composition](../src/pdf/efo-composition.ts) · [EFO evidence](CASUAL-EMPLOYMENT.md)
 
 ## Three review findings to carry forward
 

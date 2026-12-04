@@ -1,4 +1,9 @@
 {
+  "src/form-data.ts": {
+    "functions": [
+      203
+    ]
+  },
   "src/help-content.ts": {
     "longLines": 14
   },
@@ -7,70 +12,166 @@
     "longLines": 2
   },
   "src/net-earnings.ts": {
-    "lines": 620
+    "lines": 620,
+    "functions": [
+      434
+    ]
   },
   "src/pdf/annual-review.ts": {
-    "lines": 606
+    "lines": 606,
+    "functions": [
+      238
+    ]
+  },
+  "src/pdf/benefit-baseline.ts": {
+    "functions": [
+      161
+    ]
   },
   "src/pdf/benefit-upper-bound-reference.ts": {
-    "lines": 404
+    "lines": 404,
+    "functions": [
+      372
+    ]
+  },
+  "src/pdf/cooperative-jenyi-draft.ts": {
+    "functions": [
+      154
+    ]
+  },
+  "src/pdf/cooperative-transition-draft.ts": {
+    "functions": [
+      173
+    ]
   },
   "src/pdf/detailed-plan.ts": {
     "lines": 565,
-    "longLines": 20
+    "longLines": 20,
+    "functions": [
+      553,
+      546
+    ]
+  },
+  "src/pdf/efo-benefit-probe.ts": {
+    "functions": [
+      154
+    ]
+  },
+  "src/pdf/efo-composition.ts": {
+    "functions": [
+      252
+    ]
   },
   "src/pdf/ekho-composition.ts": {
-    "lines": 491
+    "lines": 491,
+    "functions": [
+      332
+    ]
+  },
+  "src/pdf/historical-benefit-exclusion.ts": {
+    "functions": [
+      196
+    ]
+  },
+  "src/pdf/jenyi-baseline.ts": {
+    "functions": [
+      201
+    ]
   },
   "src/pdf/mandate-composition.ts": {
-    "lines": 882
+    "lines": 882,
+    "functions": [
+      569
+    ]
   },
   "src/pdf/mixed-regime-composition.ts": {
-    "lines": 735
+    "lines": 735,
+    "functions": [
+      608
+    ]
   },
   "src/pdf/ordinary-absence.ts": {
-    "lines": 862
+    "lines": 862,
+    "functions": [
+      258,
+      192
+    ]
   },
   "src/pdf/overlapping-wage-composition.ts": {
-    "lines": 530
+    "lines": 530,
+    "functions": [
+      257
+    ]
   },
   "src/pdf/probe-details.ts": {
-    "lines": 613
+    "lines": 613,
+    "functions": [
+      153
+    ]
   },
   "src/pdf/registry-layout.ts": {
-    "lines": 1328,
-    "longLines": 4
+    "lines": 1349,
+    "longLines": 4,
+    "functions": [
+      749
+    ]
+  },
+  "src/pdf/reported-base-baseline.ts": {
+    "functions": [
+      253
+    ]
   },
   "src/pdf/review-annual-details.ts": {
-    "longLines": 32
+    "longLines": 32,
+    "functions": [
+      204
+    ]
   },
   "src/pdf/review-baseline.ts": {
     "lines": 1165,
-    "longLines": 49
+    "longLines": 49,
+    "functions": [
+      1128
+    ]
   },
   "src/pdf/review-copy.ts": {
     "longLines": 79
   },
   "src/pdf/review-install.ts": {
     "lines": 564,
-    "longLines": 14
+    "longLines": 14,
+    "functions": [
+      532,
+      324
+    ]
   },
   "src/pdf/review-qualifications.ts": {
     "longLines": 4
   },
   "src/pdf/review-recent-employment.ts": {
     "lines": 437,
-    "longLines": 6
+    "longLines": 6,
+    "functions": [
+      428,
+      153
+    ]
   },
   "src/pdf/review-research.ts": {
     "longLines": 3
   },
   "src/pdf/review-scenario-offers.ts": {
     "lines": 469,
-    "longLines": 19
+    "longLines": 19,
+    "functions": [
+      440
+    ]
   },
   "src/pdf/simplified-estimate.ts": {
-    "lines": 1460
+    "lines": 1460,
+    "functions": [
+      503,
+      231
+    ]
   },
   "src/pdf/source-dialog.ts": {
     "longLines": 3

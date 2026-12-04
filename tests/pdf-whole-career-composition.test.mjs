@@ -47,6 +47,9 @@ import {
     cappedConcurrentCareer,
 } from './pdf-estimate-fixtures.mjs';
 
+import { releaseParity } from './release-parity-helpers.mjs';
+const parity = await releaseParity(process.env.NYUGDIJ_PARITY_BASELINE);
+
 // Synthetic year fragments only. Each is first tested in the same ordinary
 // career, then combined without altering its dates, amounts or local references.
 const pooled = () => {
@@ -201,6 +204,7 @@ for (const c of [...cases, ...allExtra]) {
     assert.equal(p.status, 'prepared', `${c.name}: ${JSON.stringify(p.blockers)}`);
     assert.equal(e.status, 'calculated', c.name);
     assert.equal(p.input.serviceDays, n);
+    parity?.compare(l, scopes);
     controls.set(c.name, { r, scopes, a, p, e, reduction: p.input.serviceDays - p.input.amountServiceDays });
 }
 function inspect(selected) {
@@ -211,6 +215,7 @@ function inspect(selected) {
         a = accept(r, scopes),
         p = prepareSimplifiedPdf(r, a);
     const e = estimatePdfComparison(r, a);
+    parity?.compare(l, scopes);
     assert.deepEqual(r, before);
     assert.equal(r.recognisedDays, n);
     if (p.status !== 'prepared') {

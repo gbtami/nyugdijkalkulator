@@ -50,8 +50,8 @@ research endpoint, output qualification or user consent requirement.
 | 2. Commencement-year packs | Introduced explicit 2026 pack; future award support remains gated. |
 | 3. Extraction completeness | Retain P0 ownership checks and subsequent grouped-expression guard and fixtures. General completeness for unknown layouts is not proven; follow up in the coverage milestone. |
 | 4. Scenario descriptors | Centralize family identification and ordered disclosures. Further generic dispatch is deferred to avoid crossing the private research boundary. |
-| 5. Formatter, lint and split modules | Split the two main files; pinned Oxfmt and Oxlint, with a source-wide size/explicit-any/ts-ignore ratchet. Correctness lints are errors. |
-| 6. Test tiers and evidence | Complete file-level manifest, fast and extended tiers; both run in CI and `npm test` still runs everything. Seeded synthetic arithmetic properties do not constitute an independent oracle. |
+| 5. Formatter, lint and split modules | Split the two main files; pinned Oxfmt and Oxlint, with a `src/` file/function-size and suppression ratchet. Correctness lints are errors. |
+| 6. Test tiers and evidence | Complete file-level manifest, fast and extended tiers; both run in CI and `npm test` runs both Node tiers; separate PDF-tool gates run in CI. Seeded synthetic arithmetic properties do not constitute an independent oracle. |
 | 7. Contextual minimum-pension discrepancy | Existing external observations remain documented in ORACLE-TESTING. Result-specific UI wording remains follow-up work; this checkpoint prioritizes exact presentation parity. |
 | 8. Documentation | Current reference map and concise changelog; retain archival ledger and unresolved evidence. Do not erase historical provenance. |
 | 9. Real-shaped external validation | Deferred; use independently invented histories, never authentic or merely deidentified financial records in an external service. |
@@ -62,7 +62,8 @@ research endpoint, output qualification or user consent requirement.
 
 `npm run test:fast` runs the non-PDF engine/reference and supporting tests;
 `npm run test:extended` runs the remaining PDF and characterization tests.
-`npm test` runs both. `npm run compile` followed by the `:compiled` variants
+`npm test` runs both Node tiers. The separate `test:pdf:integration` and
+`test:pdf:redaction` commands exercise real synthetic PDFs and de-identification. `npm run compile` followed by the `:compiled` variants
 avoids repeated compilation when the source has not changed.
 
 `npm run format` uses Oxfmt 0.71.0 for TypeScript and JavaScript source,
@@ -78,14 +79,29 @@ ratchet). CI uses the latter before its single TypeScript compilation.
 
 The first Oxfmt migration remeasures physical lines and long-line counts for
 the formatted source; explicit-any and ts-ignore budgets are unchanged.
-New files retain the 400-line budget and no lines over 200 characters. Shrink
-existing budgets during future cleanup; do not regenerate the baseline to
+New files retain the 400-line budget and no lines over 200 characters. The
+ratchet also tracks the descending lengths of functions exceeding 150 lines
+per file, including nested functions, and counts suppression directives.
+Use `npm run lint:tighten` after cleanup to shrink existing budgets; do not regenerate the baseline to
 bypass a failing check. The intentional sparse-array negative fixture uses a
 narrow lint suppression. No historical observations were rewritten.
 
 Both Oxc tools are dev dependencies with optional platform-specific native
 bindings. Use `npm ci --include=optional` (or the matching platform's offline
-wheelhouse); the wheelhouse must be regenerated after lockfile changes.
+wheelhouse); the wheelhouse snapshot must match both `package.json` and `package-lock.json`;
+refresh it after either changes, even for script-only edits.
+
+## Remaining architectural gaps
+
+The 2026-only `historical-gyes-netting.ts`, `historical-cooperative-netting.ts`
+and `benefit-upper-bound.ts` still import 2026 factors directly. Award/date
+concepts still enter preparation through `form-data.ts`. The current year-keyed
+pack is not sufficient to represent intra-year effective-date transitions.
+Do not enable a new statutory award year before these paths are audited.
+The large preparation and presentation functions remain targets for incremental
+decomposition; file splitting alone did not remove function-level complexity.
+The [follow-up checkpoint](ENGINEERING-0.3.0-REVIEW-FIXES.md) records the
+additional safeguards and outstanding checks.
 
 ## Candidate release checks
 

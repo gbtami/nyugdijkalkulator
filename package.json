@@ -19,7 +19,11 @@
     "lint": "tsc --noEmit && npm run lint:source",
     "format": "oxfmt --write \"src/**/*.ts\" \"scripts/**/*.mjs\" \"scripts/**/*.js\" \"tests/**/*.mjs\" \"release_make/**/*.mjs\"",
     "format:check": "oxfmt --check \"src/**/*.ts\" \"scripts/**/*.mjs\" \"scripts/**/*.js\" \"tests/**/*.mjs\" \"release_make/**/*.mjs\"",
-    "lint:source": "oxlint --deny-warnings src scripts tests release_make && node scripts/source-quality.mjs"
+    "lint:source": "oxlint --deny-warnings src scripts tests release_make && node scripts/source-quality.mjs",
+    "test:pdf:integration": "uv run --locked --group fixtures python scripts/test-pdf-integration.py",
+    "test:pdf:redaction": "uv run --locked --group fixtures --group redact python tests/test_anonymize_pdf.py -v",
+    "test:release-parity": "node scripts/test-release-parity.mjs",
+    "lint:tighten": "node scripts/source-quality.mjs --tighten"
   },
   "devDependencies": {
     "oxfmt": "0.71.0",

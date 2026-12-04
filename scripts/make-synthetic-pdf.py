@@ -121,7 +121,10 @@ def write(text, x, y, size=9):
 
 def title(page):
     write('KITALÁLT TESZTDOKUMENTUM – NEM HATÓSÁGI IRAT', 421, 35, 14)
-    write(f'Minta / {page}', 421, 560)
+    # Open split rows have no closing horizontal boundary: keep their page
+    # number outside the financial columns. Ordinary fixtures intentionally
+    # retain a centered footer to exercise the closed-grid ownership guard.
+    write(f'Minta / {page}', 810 if args.split else 421, 560)
 
 
 def table(kind, top, rows, variant=False, open_last=False, headerless=False):

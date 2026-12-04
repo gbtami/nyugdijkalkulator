@@ -1,6 +1,6 @@
 # Test suites and evidence
 
-Run `npm test` for the complete suite; neither tier is optional in CI.
+Run `npm test` for the complete Node suite; neither tier is optional in CI.
 `npm run test:fast` is the shorter feedback loop for engine changes.
 `npm run test:extended` covers PDF and remaining characterization cases.
 After an up-to-date `npm run compile`, use the corresponding `:compiled`
@@ -23,6 +23,36 @@ in `suite-manifest.json`. Preserve original external observations and frozen
 fixtures; do not update a frozen expectation solely to make a refactor pass.
 Never add private earnings, PDFs, amount-free personal coverage reports or
 identifying career sequences to repository fixtures.
+
+## Real synthetic PDF gates and cross-release parity
+
+After `npm run compile`, run:
+
+```sh
+npm run test:pdf:integration
+npm run test:pdf:redaction
+```
+
+These separate CI gates use uv's locked fixture/redaction dependencies and
+invented PDFs, not private records. The integration runner discovers the
+standalone PDF checks and exercises isolated benefits and layout variants.
+The redaction suite checks privacy and preservation of calculation-relevant
+content; neither is a claim of complete real-world layout coverage.
+
+For a cross-release comparison, prepare a separate checkout of the released
+baseline (do not build into the candidate's `dist/`):
+
+```sh
+git worktree add --detach ../nyugdijkalkulator-v020 v0.2.0
+(cd ../nyugdijkalkulator-v020 && npm ci && npm run build)
+npm run compile
+npm run test:release-parity -- ../nyugdijkalkulator-v020
+```
+
+The two synthetic whole-career/discovery matrices compare prepared entries,
+assumption ordering, qualifications, scoped acceptance, results and simulated
+DOM presentation against the actual baseline implementation. The check is
+optional locally and does not replace independent legal or real-browser tests.
 
 ## Historical domain and fixture guide
 

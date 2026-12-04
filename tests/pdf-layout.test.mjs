@@ -2048,3 +2048,24 @@ for (const [label, closed, expected] of [
         assert.equal(r.insurance[0].category, 'conditional-benefit');
         assert.equal(r.insurance[0].benefitKind, expected);
     });
+
+test('closed intermediate earnings grid excludes its page-number line, not unowned cells', () => {
+    const fixture = () => {
+        const p = closingFixture().slice(0, 2);
+        p[1].runs.push(word('Minta', 410, 560), word('/', 430, 560), word('2', 450, 560));
+        p.push(ruled(page(3, [...head('earnings', 100), ...erow(2, 140)]), [118, 160]));
+        return p;
+    };
+    const p = fixture();
+    assert.deepEqual(extractRegistryLayout(p).issues, []);
+    assert.equal(extractRegistryLayout(p).earnings.length, 2);
+    for (const change of [
+        (p) => p[1].runs.push(word('98765', 450, 153)),
+        (p) => p[1].runs.push(word('98765', 450, 545)),
+        (p) => (p[1].verticalRules = []),
+    ]) {
+        const p = fixture();
+        change(p);
+        assert.ok(extractRegistryLayout(p).issues.length);
+    }
+});

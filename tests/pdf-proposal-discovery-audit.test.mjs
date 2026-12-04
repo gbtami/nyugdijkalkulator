@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 import { get } from './pdf-estimate-fixtures.mjs';
 import { discoveryCases, observeDiscovery } from './pdf-proposal-discovery-audit-fixtures.mjs';
 
+import { releaseParity } from './release-parity-helpers.mjs';
+const parity = await releaseParity(process.env.NYUGDIJ_PARITY_BASELINE);
+
 // Frozen against the Phase 329 production tree. Do not regenerate to make
 // a refactor pass: examine and explicitly document any intended differences.
 const observations = JSON.parse(
@@ -11,9 +14,29 @@ const observations = JSON.parse(
 );
 for (const [name, make] of discoveryCases)
     test(`phase 330 discovery and consumer policy: ${name}`, () => {
-        const r = get(make()),
+        const layout = make(),
+            r = get(layout),
             before = structuredClone(r);
-        assert.deepEqual(observeDiscovery(r), observations[name]);
+        const observed = observeDiscovery(r);
+        assert.deepEqual(observed, observations[name]);
+        if (parity) {
+            const scopes = [
+                ...new Map(
+                    observed.discovered
+                        .flatMap((p) => p.scopes)
+                        .map((s) => [
+                            JSON.stringify([
+                                s.year,
+                                s.rule,
+                                s.sources.map((r) => `${r.table}/${r.page}/${r.serial}`).sort(),
+                            ]),
+                            s,
+                        ]),
+                ).values(),
+            ];
+            const oldReview = parity.compare(layout, scopes, { ui: true });
+            assert.deepEqual(observed, parity.observe(oldReview), 'old discovery and private consumer parity');
+        }
         assert.deepEqual(r, before, 'proposal discovery and consumers must not mutate evidence');
     });
 test('phase 330 matrix covers every current conditional proposal family', () => {

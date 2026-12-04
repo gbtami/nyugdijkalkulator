@@ -16,7 +16,7 @@ synthetic test success are not release approval.
 
 The [2026-12-04 independent review](reviews/2026-12-04/LEGAL_CONFORMANCE_REVIEW.md)
 is a dated AI-assisted legal and engineering assessment, not legal sign-off.
-Preserve its reproductions and address F1–F5 before the v0.2.0 candidate.
+F1–F5 were addressed for v0.2.0; see [review fixes](RELEASE-0.2.0-REVIEW-FIXES.md). Preserve its reproductions.
 Keep the development-preview scope and all public release gates.
 
 | Release | Objective | Work |
@@ -28,6 +28,20 @@ Keep the development-preview scope and all public release gates.
 A verified 2027 statutory rule pack remains legislation-dependent, not a
 version-number commitment. Reporting manuals are vocabulary evidence, never
 legal authority. No authentic financial records belong in the catalogue or tests.
+
+## Engineering follow-up (Phases 397–407)
+
+See the [December 4 engineering review](reviews/2026-12-04/ENGINEERING_FOLLOWUP_REVIEW.md)
+and [remediation checkpoint](ENGINEERING-0.3.0-REVIEW-FIXES.md). Before tagging,
+verify the refreshed wheelhouse, the real-browser comparison, CI and native
+standalone checks. Public-use gates remain unchanged.
+
+Before expanding the v0.4.0 vocabulary, consolidate strict date handling and
+award-date selection, route remaining direct 2026 factor imports through an
+explicit award context, and complete the typed preparation-family registry.
+Decompose the large extraction and preparation functions with the cross-release
+parity harness in place. Add independent pack-parameterized properties and
+cell-accounting invariants; do not broaden legal eligibility or acceptance scopes.
 
 ## Maintain the 2026 baseline
 

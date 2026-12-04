@@ -72,7 +72,39 @@ try {
     assert.deepEqual(estimate.result.simplified, expected);
     assert.equal(expected.days, 7671);
     assert.equal(expected.final, 288010);
-    assert.equal(estimate.result.detailed.status, 'not-prepared');
+    // Explicit conditional refinements: compare the full annual calculation
+    // against independently assembled rows and pin the contribution arithmetic.
+    const detailed = estimate.result.detailed;
+    assert.equal(detailed.status, 'calculated');
+    const replacements = new Map([[1996, { assumedEarlyEntrepreneurBase: 915000 }]]);
+    const refined = earnings.map((row) => ({ ...row, ...replacements.get(row.year) }));
+    assert.deepEqual(
+        detailed.years.filter((y) => y.status === 'estimated').map((y) => y.year),
+        [...replacements.keys()],
+    );
+    for (const entry of detailed.years.filter((y) => y.status === 'estimated')) {
+        assert.deepEqual(entry.row, {
+            ...estimate.years.find((y) => y.year === entry.year).row,
+            ...replacements.get(entry.year),
+        });
+        assert.match(entry.reason, /feltételez/i);
+    }
+    assert.deepEqual(
+        detailed.calculation,
+        calculatePension({
+            start,
+            earnings: refined,
+            historyConfirmed: true,
+            serviceDays: expected.days,
+            amountServiceDays: expected.days,
+            pensionType: 'full',
+            delayDays: 0,
+        }),
+    );
+    assert.equal(detailed.calculation.final, 288225);
+    assert.equal(detailed.difference, 288225 - expected.final);
+    for (const [year, net] of [[1996, 823500]])
+        assert.equal(detailed.calculation.annual.find((a) => a.year === year).regularAfterContributions, net);
     assert.ok(estimate.assumptions.includes('primary-jel-base'));
     console.log(`Synthetic JEL PDF: 42 records, 7671 days, automatic simplified pension ${expected.final} HUF. PASS`);
 } catch {

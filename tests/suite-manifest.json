@@ -62,7 +62,7 @@
   "dev-server.test.mjs": {
     "tier": "fast",
     "evidence": "synthetic-regression",
-    "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+    "note": "Loopback HTTP requests test routing, path containment, methods and CSP consistency; not native browser validation."
   },
   "divisor-days.test.mjs": {
     "tier": "fast",
@@ -438,6 +438,11 @@
     "tier": "extended",
     "evidence": "synthetic-regression",
     "note": "Local synthetic scenario or implementation invariant; not independent legal validation."
+  },
+  "pdf-review-lifecycle.test.mjs": {
+    "tier": "extended",
+    "evidence": "synthetic-regression",
+    "note": "Actual installer handlers with a deterministic deferred reader and DOM stub; no browser security claim."
   },
   "pdf-review.test.mjs": {
     "tier": "extended",

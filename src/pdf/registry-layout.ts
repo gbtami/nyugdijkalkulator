@@ -556,6 +556,24 @@ function possibleTableText(words: Token[], page: number, unit: number): boolean 
             !words.some((v) => v !== w && Math.abs(v.y - w.y) <= 2.5 * unit && /\p{L}/u.test(v.text)),
     );
 }
+// Remove only a recognizable pagination line below a proven local grid.
+// A printed labeled page number need not equal the physical page index
+// (administrative sheets may have been inserted or removed).
+function paginationTokens(words: Token[], page: number, unit: number): Set<Token> {
+    const result = new Set<Token>();
+    for (const number of words.filter((w) => /^[1-9]\d{0,2}$/u.test(w.text))) {
+        const line = words.filter((w) => Math.abs(w.y - number.y) <= unit).sort((a, b) => a.x - b.x);
+        if (
+            (line.length === 1 && number.text === String(page)) ||
+            (line.length === 3 &&
+                /^(?:minta|oldal|page)$/iu.test(line[0]!.text) &&
+                line[1]!.text === '/' &&
+                line[2] === number)
+        )
+            for (const w of line) result.add(w);
+    }
+    return result;
+}
 function administrativeSuffix(pages: TextPage[], prior: Pick<PriorGrid, 'page' | 'width' | 'edges'>): boolean {
     return pages.every((page, i) => {
         const unit = page.width / 842;
@@ -710,6 +728,9 @@ export function extractRegistryLayout(pages: TextPage[]): LayoutResult {
                     })
                 ) {
                     body = body.filter((w) => w.y <= closedEnd.bottom + unit);
+                } else {
+                    const pagination = paginationTokens(after, page.page, unit);
+                    body = body.filter((w) => !pagination.has(w));
                 }
             }
             const starts = body.filter((w) => col(w) === 1 && datePattern.test(w.text)).sort((a, b) => a.y - b.y);

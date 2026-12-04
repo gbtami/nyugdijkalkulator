@@ -29,7 +29,7 @@ const stateLabels: Record<YearStatus, string> = {
     'simplified-manual': 'Részleges kézi adat elfogadva',
     omitted: 'Kihagyva a hiányos tesztszámításból',
 };
-export function installPdfReview(form: ReviewForm) {
+export function installPdfReview(form: ReviewForm, readReview = readPdfReview) {
     const file = document.querySelector<HTMLInputElement>('#pdf-file')!;
     const start = document.querySelector<HTMLInputElement>('#start')!;
     const pdfStatus = document.querySelector<HTMLElement>('#pdf-status')!;
@@ -502,7 +502,7 @@ export function installPdfReview(form: ReviewForm) {
         form.invalidate();
         pdfStatus.textContent = 'A helyi PDF ellenőrzése folyamatban…';
         try {
-            const review = await readPdfReview(selected, start.value, controller.signal);
+            const review = await readReview(selected, start.value, controller.signal);
             if (current !== controller) return;
             session = new PrefillSession(review);
             start.disabled = true;

@@ -13,7 +13,11 @@ legal evidence classification or release gate.
   for source formatting and growth using pinned Oxlint and Oxfmt.
 - Node loopback development server using the standalone CSP; no Python
   dependency for the ordinary development server.
-- No intended calculation or evidence-policy change from 0.2.0.
+- Closed-grid pagination fix, 33 synthetic PDF integration cases and the
+  existing Python redaction suite gated separately in CI.
+- Browser workflow and development-server regression tests, function-length
+  ratchet, stricter TypeScript options and cross-release parity harness.
+- No intended statutory calculation or evidence-policy change from 0.2.0.
 - See [engineering checkpoint](docs/ENGINEERING-0.3.0.md) for remaining work.
 
 ## 0.2.0 — 2026-12-04 development preview

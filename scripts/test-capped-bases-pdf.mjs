@@ -77,7 +77,49 @@ try {
     });
     assert.equal(expected.final, 292285);
     assert.deepEqual(estimate.result.simplified, expected);
-    assert.equal(estimate.result.detailed.status, 'not-prepared');
+    // Explicit conditional refinements: compare the full annual calculation
+    // against independently assembled rows and pin the contribution arithmetic.
+    const detailed = estimate.result.detailed;
+    assert.equal(detailed.status, 'calculated');
+    const replacements = new Map([
+        [2008, { assumedHistoricalRegime: 'standard-entrepreneur' }],
+        [2012, { assumedHistoricalRegime: 'standard-insured-mandate' }],
+    ]);
+    const refined = earnings.map((row) => ({
+        ...row,
+        ...([2008, 2012].includes(row.year) ? { capAlreadyApplied: true } : {}),
+        ...replacements.get(row.year),
+    }));
+    assert.deepEqual(
+        detailed.years.filter((y) => y.status === 'estimated').map((y) => y.year),
+        [...replacements.keys()],
+    );
+    for (const entry of detailed.years.filter((y) => y.status === 'estimated')) {
+        assert.deepEqual(entry.row, {
+            ...estimate.years.find((y) => y.year === entry.year).row,
+            ...replacements.get(entry.year),
+        });
+        assert.match(entry.reason, /feltételez/i);
+    }
+    assert.deepEqual(
+        detailed.calculation,
+        calculatePension({
+            start,
+            earnings: refined,
+            historyConfirmed: true,
+            serviceDays: expected.days,
+            amountServiceDays: expected.days,
+            pensionType: 'full',
+            delayDays: 0,
+        }),
+    );
+    assert.equal(detailed.calculation.final, 291825);
+    assert.equal(detailed.difference, 291825 - expected.final);
+    for (const [year, net] of [
+        [2008, 5745285],
+        [2012, 3984000],
+    ])
+        assert.equal(detailed.calculation.annual.find((a) => a.year === year).regularAfterContributions, net);
     assert.ok(estimate.assumptions.includes('capped-reported-base'));
     assert.ok(!estimate.assumptions.includes('historical-reported-base'));
     console.log(

@@ -77,7 +77,41 @@ try {
     assert.deepEqual(estimate.result.simplified, expected);
     assert.equal(expected.days, 7305);
     assert.equal(expected.final, 291215);
-    assert.equal(estimate.result.detailed.status, 'not-prepared');
+    // Explicit conditional refinements: compare the full annual calculation
+    // against independently assembled rows and pin the contribution arithmetic.
+    const detailed = estimate.result.detailed;
+    assert.equal(detailed.status, 'calculated');
+    const replacements = new Map([
+        [2012, { assumedMandateBase: 4342200, assumedMandatePeriod: '2011-2012-concurrent-standard' }],
+    ]);
+    const refined = earnings.map((row) => ({ ...row, ...replacements.get(row.year) }));
+    assert.deepEqual(
+        detailed.years.filter((y) => y.status === 'estimated').map((y) => y.year),
+        [...replacements.keys()],
+    );
+    for (const entry of detailed.years.filter((y) => y.status === 'estimated')) {
+        assert.deepEqual(entry.row, {
+            ...estimate.years.find((y) => y.year === entry.year).row,
+            ...replacements.get(entry.year),
+        });
+        assert.match(entry.reason, /feltételez/i);
+    }
+    assert.deepEqual(
+        detailed.calculation,
+        calculatePension({
+            start,
+            earnings: refined,
+            historyConfirmed: true,
+            serviceDays: expected.days,
+            amountServiceDays: expected.days,
+            pensionType: 'full',
+            delayDays: 0,
+        }),
+    );
+    assert.equal(detailed.calculation.final, 291525);
+    assert.equal(detailed.difference, 291525 - expected.final);
+    for (const [year, net] of [[2012, 6538026]])
+        assert.equal(detailed.calculation.annual.find((a) => a.year === year).regularAfterContributions, net);
     console.log(`Capped concurrent career: simplified ${expected.final} HUF; 7305 divisor days. PASS`);
 } catch {
     console.error(
